@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBSIDIA P1 — Universal Governance Console V1</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">OBSIDIA P1</div>
+      <div class="brand-sub">Universal Governance Console V1</div>
+    </div>
+    <nav id="nav-list">
+      <div class="nav-item active" data-view="dashboard"><span class="nav-code">A</span> Dashboard global</div>
+      <div class="nav-item" data-view="missions"><span class="nav-code">B</span> Direction des missions</div>
+      <div class="nav-item" data-view="agents"><span class="nav-code">C</span> Gouvernance des agents</div>
+      <div class="nav-item" data-view="workflows"><span class="nav-code">D</span> Workflows & orchestration</div>
+      <div class="nav-item" data-view="constitutional"><span class="nav-code">E</span> Gouvernance constitutionnelle</div>
+      <div class="nav-item" data-view="translator"><span class="nav-code">F</span> Traducteur universel</div>
+      <div class="nav-item" data-view="capabilities"><span class="nav-code">G</span> Catalogue des capacités</div>
+      <div class="nav-item" data-view="audit"><span class="nav-code">H</span> Audit & Replay</div>
+      <div class="nav-item" data-view="exceptions"><span class="nav-code">I</span> Gestion des exceptions</div>
+      <div class="nav-item" data-view="brody"><span class="nav-code">BR</span> Démonstrateur BRODY</div>
+      <div class="nav-item" data-view="config"><span class="nav-code">CF</span> Config PC1 / PC2</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div>Autorité : <strong style="color:#d4af37;">KX108_ONLY</strong></div>
+      <div>Frontend : <strong>NON-SOUVERAIN</strong></div>
+      <div>Release : <strong style="color:#f59e0b;">HOLD</strong></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="badges">
+        <span class="badge badge-gold">KX108_ONLY = TRUE</span>
+        <span class="badge badge-amber">RELEASE = HOLD</span>
+        <span class="badge badge-emerald" id="badge-runtime">RUNTIME : CHARGEMENT...</span>
+        <span class="badge badge-muted" id="badge-machine">NODE : LOCAL</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="btn-test-hold" title="Tester le refus natif d'une mutation non autorisée">Tester garde KX108 (HOLD)</button>
+        <button id="btn-refresh">Actualiser</button>
+      </div>
+    </header>
+    <section class="content" id="main-content">
+      <div class="panel">Chargement de la console P1...</div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

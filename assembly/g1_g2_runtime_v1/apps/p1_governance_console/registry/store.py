@@ -1,0 +1,444 @@
+"""Layer 4: Persistent SQLite Registry for missions, operations, states, and proofs.
+
+Survives restarts and supports portable export/import between PC1 and PC2.
+Never holds sovereign execution authority (KX108_ONLY).
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from ..config.console_config import load_config
+from .seed_data import compute_sha256, get_seed_exceptions, get_seed_missions, get_seed_workflows
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class ConsoleRegistry:
+    """SQLite-backed non-sovereign registry for P1 Governance Console."""
+
+    def __init__(self, db_path: str | Path | None = None) -> None:
+        if db_path is None:
+            cfg = load_config()
+            db_path = cfg["paths"]["database_path"]
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._init_db()
+        self._ensure_seed_data()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(str(self.db_path))
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _init_db(self) -> None:
+        with self._connect() as conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS missions (
+                    mission_id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    provenance_class TEXT NOT NULL,
+                    version INTEGER NOT NULL,
+                    fingerprint_sha256 TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS mission_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    mission_id TEXT NOT NULL,
+                    version INTEGER NOT NULL,
+                    fingerprint_sha256 TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    change_note TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS operations_ledger (
+                    op_id TEXT PRIMARY KEY,
+                    kind TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    authority TEXT NOT NULL,
+                    intent TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    result_json TEXT NOT NULL,
+                    fingerprint_sha256 TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS brody_imports (
+                    import_id TEXT PRIMARY KEY,
+                    source_path TEXT NOT NULL,
+                    source_format TEXT NOT NULL,
+                    record_count INTEGER NOT NULL,
+                    fingerprint_sha256 TEXT NOT NULL,
+                    summary_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS workflows (
+                    workflow_id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS exceptions_log (
+                    id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                """
+            )
+
+    def _ensure_seed_data(self) -> None:
+        now = _utc_now()
+        with self._connect() as conn:
+            count = conn.execute("SELECT COUNT(*) FROM missions").fetchone()[0]
+            if count == 0:
+                for m in get_seed_missions():
+                    payload_str = json.dumps(m, ensure_ascii=False)
+                    conn.execute(
+                        "INSERT INTO missions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        (
+                            m["mission_id"],
+                            m["title"],
+                            m["status"],
+                            m["provenance_class"],
+                            m["version"],
+                            m["fingerprint_sha256"],
+                            payload_str,
+                            now,
+                        ),
+                    )
+                    conn.execute(
+                        "INSERT INTO mission_history (mission_id, version, fingerprint_sha256, actor_id, change_note, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (
+                            m["mission_id"],
+                            m["version"],
+                            m["fingerprint_sha256"],
+                            "SYSTEM_SEED",
+                            "Initial contract registration",
+                            payload_str,
+                            now,
+                        ),
+                    )
+                for wf in get_seed_workflows():
+                    conn.execute(
+                        "INSERT OR IGNORE INTO workflows VALUES (?, ?, ?)",
+                        (wf["workflow_id"], json.dumps(wf, ensure_ascii=False), now),
+                    )
+                for exc in get_seed_exceptions():
+                    conn.execute(
+                        "INSERT OR IGNORE INTO exceptions_log VALUES (?, ?, ?)",
+                        (exc["id"], json.dumps(exc, ensure_ascii=False), now),
+                    )
+                self._record_operation_conn(
+                    conn,
+                    op_id="OP-SEED-001",
+                    kind="CONSOLE_BOOTSTRAP",
+                    actor_id="system:p1-console",
+                    status="RECORDED_READONLY",
+                    authority="KX108_ONLY",
+                    intent="Initialize P1 Universal Governance Console local registry",
+                    payload={"schema": "OBSIDIA_P1_CONSOLE_BOOTSTRAP_V1"},
+                    result={"execution_authorized": False, "target_mutated": False, "release": "HOLD"},
+                )
+
+    def _record_operation_conn(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        op_id: str,
+        kind: str,
+        actor_id: str,
+        status: str,
+        authority: str,
+        intent: str,
+        payload: Any,
+        result: Any,
+    ) -> dict[str, Any]:
+        now = _utc_now()
+        entry = {
+            "op_id": op_id,
+            "kind": kind,
+            "actor_id": actor_id,
+            "status": status,
+            "authority": authority,
+            "intent": intent,
+            "payload": payload,
+            "result": result,
+            "created_at": now,
+        }
+        fp = compute_sha256(entry)
+        conn.execute(
+            "INSERT OR REPLACE INTO operations_ledger VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                op_id,
+                kind,
+                actor_id,
+                status,
+                authority,
+                intent,
+                json.dumps(payload, ensure_ascii=False),
+                json.dumps(result, ensure_ascii=False),
+                fp,
+                now,
+            ),
+        )
+        entry["fingerprint_sha256"] = fp
+        return entry
+
+    def record_operation(
+        self,
+        *,
+        kind: str,
+        actor_id: str,
+        status: str,
+        intent: str,
+        payload: Any,
+        result: Any,
+        authority: str = "KX108_ONLY",
+    ) -> dict[str, Any]:
+        op_id = f"OP-{uuid.uuid4().hex[:10].upper()}"
+        with self._connect() as conn:
+            return self._record_operation_conn(
+                conn,
+                op_id=op_id,
+                kind=kind,
+                actor_id=actor_id,
+                status=status,
+                authority=authority,
+                intent=intent,
+                payload=payload,
+                result=result,
+            )
+
+    def list_missions(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT payload_json FROM missions ORDER BY updated_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def get_mission(self, mission_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT payload_json FROM missions WHERE mission_id = ?", (mission_id,)).fetchone()
+            return json.loads(row["payload_json"]) if row else None
+
+    def get_mission_history(self, mission_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT version, fingerprint_sha256, actor_id, change_note, created_at FROM mission_history WHERE mission_id = ? ORDER BY version DESC",
+                (mission_id,),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def import_mission_state(self, mission_payload: dict[str, Any], actor_id: str = "operator:import") -> dict[str, Any]:
+        mission_id = str(mission_payload.get("mission_id") or f"MISSION-IMPORT-{uuid.uuid4().hex[:6].upper()}")
+        now = _utc_now()
+        existing = self.get_mission(mission_id)
+        version = (existing["version"] + 1) if existing else int(mission_payload.get("version", 1))
+        normalized = {
+            "mission_id": mission_id,
+            "title": str(mission_payload.get("title") or mission_id),
+            "status": str(mission_payload.get("status") or "IMPORTED_READONLY"),
+            "provenance_class": str(mission_payload.get("provenance_class") or "IMPORTED_STATE"),
+            "decision_authority": "KX108_ONLY",
+            "release_authorized": False,
+            "merge_execution_authorized": False,
+            "version": version,
+            "objective": str(mission_payload.get("objective") or "Imported mission state"),
+            "finality": str(mission_payload.get("finality") or "Non-sovereign imported state"),
+            "scope": str(mission_payload.get("scope") or "Declared in imported manifest"),
+            "method": str(mission_payload.get("method") or "Read-only observation"),
+            "phases": mission_payload.get("phases", []),
+            "constraints": mission_payload.get("constraints", ["KX108_ONLY"]),
+            "invariants": mission_payload.get("invariants", ["KX108_AUTHORITY = UNCHANGED"]),
+            "success_criteria": mission_payload.get("success_criteria", []),
+            "competent_authorities": mission_payload.get("competent_authorities", ["KX108_SOVEREIGN_GATE"]),
+            "enabled_agents": mission_payload.get("enabled_agents", []),
+            "authorized_resources": mission_payload.get("authorized_resources", []),
+            "closure_conditions": mission_payload.get("closure_conditions", []),
+            "rules": mission_payload.get("rules", []),
+        }
+        fp = compute_sha256(normalized)
+        normalized["fingerprint_sha256"] = fp
+        payload_str = json.dumps(normalized, ensure_ascii=False)
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO missions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (mission_id, normalized["title"], normalized["status"], normalized["provenance_class"], version, fp, payload_str, now),
+            )
+            conn.execute(
+                "INSERT INTO mission_history (mission_id, version, fingerprint_sha256, actor_id, change_note, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (mission_id, version, fp, actor_id, "Imported mission state", payload_str, now),
+            )
+            self._record_operation_conn(
+                conn,
+                op_id=f"OP-IMP-{uuid.uuid4().hex[:8].upper()}",
+                kind="MISSION_STATE_IMPORT",
+                actor_id=actor_id,
+                status="RECORDED_READONLY",
+                authority="KX108_ONLY",
+                intent=f"Import mission state {mission_id}",
+                payload={"mission_id": mission_id, "version": version},
+                result={"fingerprint_sha256": fp, "execution_authorized": False},
+            )
+        return normalized
+
+    def propose_method_update(
+        self,
+        mission_id: str,
+        *,
+        actor_id: str,
+        is_agent_self_modification: bool,
+        authorized_by_authority: bool,
+        new_method: str,
+        reason: str,
+    ) -> dict[str, Any]:
+        mission = self.get_mission(mission_id)
+        if not mission:
+            return {"accepted": False, "status": "HOLD", "reason": "MISSION_NOT_FOUND"}
+        # Constitutional invariant: An agent cannot modify its own mission contract without authorization.
+        if is_agent_self_modification and not authorized_by_authority:
+            op = self.record_operation(
+                kind="MISSION_METHOD_UPDATE_ATTEMPT",
+                actor_id=actor_id,
+                status="DENIED_KX108_ONLY",
+                intent=f"Agent attempted self-modification of {mission_id}",
+                payload={"mission_id": mission_id, "new_method": new_method},
+                result={"accepted": False, "reason": "AGENT_CANNOT_MODIFY_OWN_CONTRACT_WITHOUT_AUTHORIZATION"},
+            )
+            return {
+                "accepted": False,
+                "status": "DENIED",
+                "reason": "AGENT_CANNOT_MODIFY_OWN_CONTRACT_WITHOUT_AUTHORIZATION",
+                "authority": "KX108_ONLY",
+                "op_id": op["op_id"],
+            }
+
+        mission["method"] = new_method
+        mission["version"] = int(mission.get("version", 1)) + 1
+        mission.pop("fingerprint_sha256", None)
+        fp = compute_sha256(mission)
+        mission["fingerprint_sha256"] = fp
+        now = _utc_now()
+        payload_str = json.dumps(mission, ensure_ascii=False)
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE missions SET version = ?, fingerprint_sha256 = ?, payload_json = ?, updated_at = ? WHERE mission_id = ?",
+                (mission["version"], fp, payload_str, now, mission_id),
+            )
+            conn.execute(
+                "INSERT INTO mission_history (mission_id, version, fingerprint_sha256, actor_id, change_note, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (mission_id, mission["version"], fp, actor_id, reason or "Authorized method update", payload_str, now),
+            )
+        op = self.record_operation(
+            kind="MISSION_METHOD_VERSIONED",
+            actor_id=actor_id,
+            status="RECORDED_NON_SOVEREIGN",
+            intent=f"Update method for {mission_id} to v{mission['version']}",
+            payload={"mission_id": mission_id, "version": mission["version"]},
+            result={"fingerprint_sha256": fp, "execution_authorized": False},
+        )
+        return {"accepted": True, "status": "VERSIONED_NON_SOVEREIGN", "mission": mission, "op_id": op["op_id"]}
+
+    def list_workflows(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT payload_json FROM workflows").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def list_exceptions(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT payload_json FROM exceptions_log").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def list_operations(self, limit: int = 100) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT op_id, kind, actor_id, status, authority, intent, payload_json, result_json, fingerprint_sha256, created_at FROM operations_ledger ORDER BY created_at DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+            out = []
+            for r in rows:
+                d = dict(r)
+                d["payload"] = json.loads(d.pop("payload_json"))
+                d["result"] = json.loads(d.pop("result_json"))
+                out.append(d)
+            return out
+
+    def get_operation(self, op_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            r = conn.execute(
+                "SELECT op_id, kind, actor_id, status, authority, intent, payload_json, result_json, fingerprint_sha256, created_at FROM operations_ledger WHERE op_id = ?",
+                (op_id,),
+            ).fetchone()
+            if not r:
+                return None
+            d = dict(r)
+            d["payload"] = json.loads(d.pop("payload_json"))
+            d["result"] = json.loads(d.pop("result_json"))
+            return d
+
+    def record_brody_import(
+        self,
+        *,
+        source_path: str,
+        source_format: str,
+        record_count: int,
+        summary: dict[str, Any],
+    ) -> dict[str, Any]:
+        import_id = f"BRODY-IMP-{uuid.uuid4().hex[:8].upper()}"
+        now = _utc_now()
+        fp = compute_sha256({"source_path": source_path, "source_format": source_format, "record_count": record_count, "summary": summary})
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO brody_imports VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (import_id, source_path, source_format, record_count, fp, json.dumps(summary, ensure_ascii=False), now),
+            )
+            self._record_operation_conn(
+                conn,
+                op_id=f"OP-BR-{uuid.uuid4().hex[:8].upper()}",
+                kind="BRODY_MANIFEST_IMPORT",
+                actor_id="operator:brody-importer",
+                status="IMPORTED_READONLY",
+                authority="KX108_ONLY",
+                intent=f"Import Brody {source_format} artifact from {source_path}",
+                payload={"import_id": import_id, "record_count": record_count},
+                result={"fingerprint_sha256": fp, "merge_triggered": False},
+            )
+        return {
+            "import_id": import_id,
+            "source_path": source_path,
+            "source_format": source_format,
+            "record_count": record_count,
+            "fingerprint_sha256": fp,
+            "summary": summary,
+            "created_at": now,
+        }
+
+    def list_brody_imports(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM brody_imports ORDER BY created_at DESC").fetchall()
+            out = []
+            for r in rows:
+                d = dict(r)
+                d["summary"] = json.loads(d.pop("summary_json"))
+                out.append(d)
+            return out
+
+    def export_full_state(self) -> dict[str, Any]:
+        return {
+            "schema": "OBSIDIA_P1_CONSOLE_STATE_EXPORT_V1",
+            "exported_at": _utc_now(),
+            "authority": "KX108_ONLY",
+            "release": "HOLD",
+            "missions": self.list_missions(),
+            "workflows": self.list_workflows(),
+            "exceptions": self.list_exceptions(),
+            "operations": self.list_operations(limit=500),
+            "brody_imports": self.list_brody_imports(),
+        }
