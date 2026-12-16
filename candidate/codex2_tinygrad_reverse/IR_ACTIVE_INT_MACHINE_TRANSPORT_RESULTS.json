@@ -1,0 +1,47 @@
+{
+  "boundary_cases": [
+    {
+      "bits": 0,
+      "law_holds": true,
+      "or_self_bits": 0,
+      "signed_interpretation": 0
+    },
+    {
+      "bits": 1,
+      "law_holds": true,
+      "or_self_bits": 1,
+      "signed_interpretation": 1
+    },
+    {
+      "bits": 2147483647,
+      "law_holds": true,
+      "or_self_bits": 2147483647,
+      "signed_interpretation": 2147483647
+    },
+    {
+      "bits": 2147483648,
+      "law_holds": true,
+      "or_self_bits": 2147483648,
+      "signed_interpretation": -2147483648
+    },
+    {
+      "bits": 4294967294,
+      "law_holds": true,
+      "or_self_bits": 4294967294,
+      "signed_interpretation": -2
+    },
+    {
+      "bits": 4294967295,
+      "law_holds": true,
+      "or_self_bits": 4294967295,
+      "signed_interpretation": -1
+    }
+  ],
+  "machine_runtime_conformance": "NOT_PROVEN",
+  "schema": "OBSIDIA_ACTIVE_INT_MACHINE_TRANSPORT_RESULTS_V1",
+  "scope": "OR idempotence only; no arithmetic overflow transport inferred",
+  "source_domain": "signed Int32 values represented by 32-bit patterns",
+  "target_model": "BitVec 32 OR",
+  "transport_condition": "bitwise OR is evaluated componentwise on equal-width bit patterns",
+  "transported_law": "tinygrad_i32_or_idempotence"
+}

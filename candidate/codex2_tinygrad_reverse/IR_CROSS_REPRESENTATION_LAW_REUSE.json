@@ -1,0 +1,47 @@
+{
+  "comparison": "Tinygrad fold_const_alu int32-labelled UOps versus explicit 32-bit modular arithmetic",
+  "qualification": "three boundary samples only; no universal cross-runtime equivalence",
+  "result": "native callback samples do not establish the same integer overflow law as BitVec32; a width/overflow contract is still required",
+  "rows": [
+    {
+      "bitvector32_result": 2147483648,
+      "inputs": [
+        2147483647,
+        1
+      ],
+      "op": "ADD",
+      "same_integer": true,
+      "status": "SAMPLE_MATCH_ONLY",
+      "tinygrad_dtype_bits_reported": 32,
+      "tinygrad_dtype_name": "int",
+      "tinygrad_result": 2147483648
+    },
+    {
+      "bitvector32_result": 0,
+      "inputs": [
+        65536,
+        65536
+      ],
+      "op": "MUL",
+      "same_integer": false,
+      "status": "CONTRACT_MISMATCH_WITNESS",
+      "tinygrad_dtype_bits_reported": 32,
+      "tinygrad_dtype_name": "int",
+      "tinygrad_result": 4294967296
+    },
+    {
+      "bitvector32_result": 2147483647,
+      "inputs": [
+        -2147483648,
+        1
+      ],
+      "op": "SUB",
+      "same_integer": false,
+      "status": "CONTRACT_MISMATCH_WITNESS",
+      "tinygrad_dtype_bits_reported": 32,
+      "tinygrad_dtype_name": "int",
+      "tinygrad_result": -2147483649
+    }
+  ],
+  "schema": "OBSIDIA_IR_CROSS_REPRESENTATION_LAW_REUSE_V1"
+}

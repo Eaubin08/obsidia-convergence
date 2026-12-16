@@ -1,0 +1,109 @@
+{
+  "all_formed": true,
+  "applications": [
+    {
+      "candidate_term": "ORDERED_CALL_SIGNATURE",
+      "formation_rule": "ordered indexed parameter slots plus one distinct result slot",
+      "parameter_count": 2,
+      "parameters": [
+        {
+          "direction": "IN",
+          "direction_source": "ITypeInfo PARAMFLAG bits",
+          "native_identity_preserved": true,
+          "native_type": {
+            "name": "VT_PTR",
+            "raw_vartype": 26,
+            "system": "COM_VARTYPE"
+          },
+          "optional": false,
+          "position": 0
+        },
+        {
+          "direction": "OUT",
+          "direction_source": "ITypeInfo PARAMFLAG bits",
+          "native_identity_preserved": true,
+          "native_type": {
+            "name": "VT_PTR",
+            "raw_vartype": 26,
+            "system": "COM_VARTYPE"
+          },
+          "optional": false,
+          "position": 1
+        }
+      ],
+      "result_type": {
+        "name": "VT_VOID",
+        "raw_vartype": 24,
+        "system": "COM_VARTYPE"
+      },
+      "source_family": "COM",
+      "source_identity": "{00000200-0000-0010-8000-00AA006D2EA4}:{00000512-0000-0010-8000-00AA006D2EA4}:memid:1610612736:QueryInterface",
+      "status": "STRUCTURE_FORMED_WITH_NATIVE_TYPES_OPAQUE",
+      "type_equivalence_across_families": "NOT_ASSERTED"
+    },
+    {
+      "candidate_term": "ORDERED_CALL_SIGNATURE",
+      "formation_rule": "ordered indexed parameter slots plus one distinct result slot",
+      "parameter_count": 0,
+      "parameters": [],
+      "result_type": {
+        "native": "Windows.AI.Actions.ActionEntityKind",
+        "system": "WINRT_SIGNATURE_TYPE"
+      },
+      "source_family": "WinRT",
+      "source_identity": "Windows.AI:Windows.AI.Actions:ActionEntity:33554434:method:100663297",
+      "status": "STRUCTURE_FORMED_WITH_NATIVE_TYPES_OPAQUE",
+      "type_equivalence_across_families": "NOT_ASSERTED"
+    },
+    {
+      "candidate_term": "ORDERED_CALL_SIGNATURE",
+      "formation_rule": "ordered indexed parameter slots plus one distinct result slot",
+      "parameter_count": 2,
+      "parameters": [
+        {
+          "direction": "IN",
+          "direction_source": "GIRepository ArgInfo.get_direction",
+          "native_identity_preserved": true,
+          "native_type": {
+            "native": 14,
+            "system": "GI_TYPE_TAG"
+          },
+          "optional": false,
+          "position": 0
+        },
+        {
+          "direction": "IN",
+          "direction_source": "GIRepository ArgInfo.get_direction",
+          "native_identity_preserved": true,
+          "native_type": {
+            "native": 13,
+            "system": "GI_TYPE_TAG"
+          },
+          "optional": false,
+          "position": 1
+        }
+      ],
+      "result_type": {
+        "native": 16,
+        "system": "GI_TYPE_TAG"
+      },
+      "source_family": "GObject_GI",
+      "source_identity": "GLib:IOChannel:GIOChannel:method:g_io_channel_new_file",
+      "status": "STRUCTURE_FORMED_WITH_NATIVE_TYPES_OPAQUE",
+      "type_equivalence_across_families": "NOT_ASSERTED"
+    }
+  ],
+  "families_applied": [
+    "COM",
+    "GObject_GI",
+    "WinRT"
+  ],
+  "law": {
+    "name": "ordered argument slots with a distinct result slot",
+    "origin": "native signatures exposed by ITypeInfo, System.Reflection.Metadata and GIRepository",
+    "scope": "structural formation only; type systems and invocation semantics remain distinct"
+  },
+  "schema": "IR_CROSS_FAMILY_FORMATION_LAW_REUSE_V1",
+  "status": "CROSS_FAMILY_STRUCTURAL_RULE_REUSED",
+  "type_equivalence_across_families_asserted": false
+}

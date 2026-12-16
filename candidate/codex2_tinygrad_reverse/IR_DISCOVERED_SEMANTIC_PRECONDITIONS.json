@@ -1,0 +1,24 @@
+{
+  "profiles": [
+    {
+      "operation": "Tinygrad fold_const_alu family probes",
+      "origin": "native profile probes",
+      "preconditions": [
+        "native matcher contains operation",
+        "native arity matches",
+        "source dtypes construct",
+        "callback returns CONST"
+      ],
+      "semantic_law_status": "NOT_GENERALIZED"
+    }
+  ],
+  "schema": "OBSIDIA_IR_DISCOVERED_SEMANTIC_PRECONDITIONS_V1",
+  "unexplored": [
+    "overflow rules",
+    "division by zero across all ops",
+    "rounding",
+    "aliasing",
+    "effects",
+    "undefined values"
+  ]
+}

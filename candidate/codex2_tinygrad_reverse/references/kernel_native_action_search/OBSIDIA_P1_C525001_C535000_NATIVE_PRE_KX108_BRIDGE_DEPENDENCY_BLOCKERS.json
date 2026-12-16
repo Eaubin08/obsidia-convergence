@@ -1,0 +1,40 @@
+[
+  {
+    "component": "BatchExecutionEnvelope",
+    "native_module": "scripts/obsidia_batch_execution.py",
+    "availability": "available",
+    "authentic_instance": "missing",
+    "evidence": "native translator returns ENVELOPE_NOT_FOUND for isolated empty store"
+  },
+  {
+    "component": "PreExecutionContext",
+    "native_module": "scripts/obsidia_pre_execution_context.py",
+    "availability": "available",
+    "authentic_instance": "missing",
+    "evidence": "not reached because authentic envelope absent"
+  },
+  {
+    "component": "HumanApproval",
+    "native_module": "scripts/obsidia_batch_execution.py",
+    "availability": "available",
+    "authentic_instance": "missing",
+    "evidence": "no approval id/artifact supplied; none fabricated"
+  },
+  {
+    "component": "PRE decision kernel",
+    "native_module": "sigma.protocols.run_tooling_build_pipeline + sigma.guard.GuardX108.decide",
+    "availability": "available",
+    "invocation": "blocked before kernel by missing PRE binding"
+  },
+  {
+    "component": "Decision record authentication key",
+    "native_module": "periphery.world_calls.sovereign_ticket.get_kernel_key",
+    "availability": "not queried",
+    "invocation": "not reached; no secret read or logged"
+  },
+  {
+    "component": "PRE_DECISION_WRITE_GLOBAL_CLOSURE / Merkle seal producer",
+    "availability": "unresolved in this native PRE flow",
+    "evidence": "not found under that identifier; Merkle references are protected-path checks only"
+  }
+]

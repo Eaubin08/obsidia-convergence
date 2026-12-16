@@ -1,0 +1,189 @@
+{
+  "attempts": [
+    {
+      "law_identity": "tinygrad_int_add_zero",
+      "result_candidate_ir_sha256": "f5a1f8fa0c524b476de8a1c149a03cac1ee112265e39d165c445521f7decd95c",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_int_add_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "738617c6c2f950fc3080cef91170848c60464791edfe4af49fce461754b422de",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.add",
+        "mlir": "arith.addi",
+        "wasm": "i32.add"
+      }
+    },
+    {
+      "law_identity": "tinygrad_int_mul_one",
+      "result_candidate_ir_sha256": "a1ac41c6964b6608be7dbdd909278fac8660ece0bef920ed6f07160d0068a4b1",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_int_mul_one:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "caf8e069d93dc14d137d973ba6143b9c9f644b51f362e24879453454336cd19e",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.mul",
+        "mlir": "arith.muli",
+        "wasm": "i32.mul"
+      }
+    },
+    {
+      "law_identity": "tinygrad_int_mul_zero",
+      "result_candidate_ir_sha256": "9178bf23d6a4d8c7290dfadca4d89c3d593543bfaee89f6b148999bb4174eb7c",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_int_mul_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "3d04479289f6d7ff10fd66f96ec84e19062721e8c91689d3b611ef2ad2b69b98",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.mul",
+        "mlir": "arith.muli",
+        "wasm": "i32.mul"
+      }
+    },
+    {
+      "law_identity": "tinygrad_i32_and_zero",
+      "result_candidate_ir_sha256": "b5c882068a193d954ebc2594faa1a1c6d6486777078ab40208423cc4cf35bc5f",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_i32_and_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "51d720e3fe68d3a197b9c5f43320a44e511703003d0ff0e69f20d7e75376f58a",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.and",
+        "mlir": "arith.andi",
+        "wasm": "i32.and"
+      }
+    },
+    {
+      "law_identity": "tinygrad_i32_or_zero",
+      "result_candidate_ir_sha256": "253e2ed07573ca6c5accdf58289e4e18ea01e0cc8d93cdf3f5dd2968d5dbd125",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_i32_or_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "18981b4b6225a4329162c33dada7d0962d7f117ebed8879832840e601129454e",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.or",
+        "mlir": "arith.ori",
+        "wasm": "i32.or"
+      }
+    },
+    {
+      "law_identity": "tinygrad_i32_xor_zero",
+      "result_candidate_ir_sha256": "49116902f964ad7ec2fa86d71d28597939ae504f2657bd9d94c1c8a8cfe5681f",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_i32_xor_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "1e383854e33b35681ccc39113ada27cf4c205cf5917e435c6607cb6ca1ef7d4f",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.xor",
+        "mlir": "arith.xori",
+        "wasm": "i32.xor"
+      }
+    }
+  ],
+  "consumed_by_profile_count": 6,
+  "registry_law_count": 6,
+  "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+  "schema": "OBSIDIA_IR_EXECUTABLE_LAW_SELECTION_RESULTS_V1",
+  "selected_count": 6,
+  "selection_contract": "exact operator at MLIR, LLVM and WASM stages, i32 signed type and [-100,100] source range",
+  "selections": [
+    {
+      "law_identity": "tinygrad_int_add_zero",
+      "result_candidate_ir_sha256": "f5a1f8fa0c524b476de8a1c149a03cac1ee112265e39d165c445521f7decd95c",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_int_add_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "738617c6c2f950fc3080cef91170848c60464791edfe4af49fce461754b422de",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.add",
+        "mlir": "arith.addi",
+        "wasm": "i32.add"
+      }
+    },
+    {
+      "law_identity": "tinygrad_int_mul_one",
+      "result_candidate_ir_sha256": "a1ac41c6964b6608be7dbdd909278fac8660ece0bef920ed6f07160d0068a4b1",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_int_mul_one:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "caf8e069d93dc14d137d973ba6143b9c9f644b51f362e24879453454336cd19e",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.mul",
+        "mlir": "arith.muli",
+        "wasm": "i32.mul"
+      }
+    },
+    {
+      "law_identity": "tinygrad_int_mul_zero",
+      "result_candidate_ir_sha256": "9178bf23d6a4d8c7290dfadca4d89c3d593543bfaee89f6b148999bb4174eb7c",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_int_mul_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "3d04479289f6d7ff10fd66f96ec84e19062721e8c91689d3b611ef2ad2b69b98",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.mul",
+        "mlir": "arith.muli",
+        "wasm": "i32.mul"
+      }
+    },
+    {
+      "law_identity": "tinygrad_i32_and_zero",
+      "result_candidate_ir_sha256": "b5c882068a193d954ebc2594faa1a1c6d6486777078ab40208423cc4cf35bc5f",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_i32_and_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "51d720e3fe68d3a197b9c5f43320a44e511703003d0ff0e69f20d7e75376f58a",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.and",
+        "mlir": "arith.andi",
+        "wasm": "i32.and"
+      }
+    },
+    {
+      "law_identity": "tinygrad_i32_or_zero",
+      "result_candidate_ir_sha256": "253e2ed07573ca6c5accdf58289e4e18ea01e0cc8d93cdf3f5dd2968d5dbd125",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_i32_or_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "18981b4b6225a4329162c33dada7d0962d7f117ebed8879832840e601129454e",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.or",
+        "mlir": "arith.ori",
+        "wasm": "i32.or"
+      }
+    },
+    {
+      "law_identity": "tinygrad_i32_xor_zero",
+      "result_candidate_ir_sha256": "49116902f964ad7ec2fa86d71d28597939ae504f2657bd9d94c1c8a8cfe5681f",
+      "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_id": "selection:tinygrad_i32_xor_zero:wasm32",
+      "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+      "source_candidate_ir_sha256": "1e383854e33b35681ccc39113ada27cf4c205cf5917e435c6607cb6ca1ef7d4f",
+      "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+      "target_operations": {
+        "llvm": "llvm.xor",
+        "mlir": "arith.xori",
+        "wasm": "i32.xor"
+      }
+    }
+  ],
+  "status": "SELECTIONS_CONSUMED_BY_ROUTE",
+  "unsupported_target_counterexample": {
+    "add_law_result": "REFUSED_TARGET_CONTRACT_INCOMPATIBLE",
+    "target_operations": {
+      "llvm": "llvm.sub",
+      "mlir": "arith.subi",
+      "wasm": "i32.sub"
+    }
+  }
+}

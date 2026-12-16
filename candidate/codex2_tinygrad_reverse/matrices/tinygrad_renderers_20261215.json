@@ -1,0 +1,93 @@
+{
+  "schema": "OBSIDIA_TINYGRAD_RENDERER_MATRIX_20261215_V1",
+  "tinygrad_version": "0.14.0",
+  "inspection_source": "references/dependencies/tinygrad-0.14.0-py3-none-any.whl",
+  "families": [
+    {
+      "renderer": "ClangRenderer",
+      "target": "C",
+      "status": "PROFILE_QUALIFIED",
+      "profiles": 9,
+      "validation": "Clang 18.1.3 -fsyntax-only: 9/9 PASS",
+      "scope": "render only; no compiled object or execution"
+    },
+    {
+      "renderer": "OpenCLRenderer",
+      "target": "OpenCL C 1.2",
+      "status": "PROFILE_QUALIFIED",
+      "profiles": 9,
+      "validation": "Clang -x cl -cl-std=CL1.2 -fsyntax-only: 9/9 PASS",
+      "scope": "render only; no OpenCL runtime"
+    },
+    {
+      "renderer": "CPULLVMRenderer",
+      "target": "LLVM IR",
+      "status": "PROFILE_QUALIFIED",
+      "profiles": 9,
+      "validation": "llvm-as parse and assemble to discarded output: 9/9 PASS under Ubuntu WSL2",
+      "scope": "no codegen to machine object and no execution"
+    },
+    {
+      "renderer": "PTXRenderer",
+      "target": "PTX",
+      "status": "TEMPLATE_FINALIZED_VALIDATION_BLOCKED",
+      "profiles": 9,
+      "validation": "Tinygrad PTXCompiler native replacement resolved VERSION/TARGET; llvm-mc NVPTX backend reports it cannot parse assembly; ptxas absent",
+      "scope": "template substitution only, no PTX assembly validation, no CUDA device"
+    },
+    {
+      "renderer": "WGSLRenderer",
+      "target": "WGSL",
+      "status": "AVAILABLE_UNVALIDATED",
+      "profiles": 9,
+      "validation": "not run; WGSL parser/validator absent",
+      "scope": "text generation only"
+    },
+    {
+      "renderer": "CUDARenderer/NVCCRenderer",
+      "target": "CUDA source",
+      "status": "DOCUMENTED_NOT_AVAILABLE",
+      "profiles": 0,
+      "validation": "construction needs NVRTC in this environment",
+      "scope": "no NVRTC/GPU"
+    },
+    {
+      "renderer": "HIPRenderer/HIPCCRenderer",
+      "target": "HIP",
+      "status": "DOCUMENTED_NOT_AVAILABLE",
+      "profiles": 0,
+      "validation": "construction needs COMGR in this environment",
+      "scope": "no HIP compiler/runtime"
+    },
+    {
+      "renderer": "MetalRenderer",
+      "target": "Metal",
+      "status": "PRESENT_IN_WHEEL_NOT_QUALIFIED",
+      "profiles": 0,
+      "validation": "platform/runtime requirements not satisfied on Windows/WSL2",
+      "scope": "not qualified"
+    }
+  ],
+  "profile_cases": [
+    "arithmetic_buffers",
+    "comparison_condition",
+    "type_conversion",
+    "vector_movement_reduction",
+    "shared_dependencies",
+    "indexing",
+    "boolean_logic",
+    "reduction_chain",
+    "cast_compare"
+  ],
+  "rendered_outputs_total": 45,
+  "program_executed": false,
+  "tensor_realized": false,
+  "device_selected": false,
+  "native_rewrite_trace": {
+    "status": "PROFILE_QUALIFIED_CONTROLLED_PATTERNMATCHER",
+    "report": "reports/tinygrad_native_rewrite_trace_20261215.json",
+    "mechanism": "Tinygrad 0.14.0 TrackedPatternMatcher with TRACK_MATCH_STATS=2",
+    "scope": "one controlled ADD constant-fold fixture; firing rule location and before/after UOp trace IDs are native trace records",
+    "limits": "not an instrumented trace of all internal full_rewrite_to_sink passes; not a behavioral equivalence proof"
+  }
+}

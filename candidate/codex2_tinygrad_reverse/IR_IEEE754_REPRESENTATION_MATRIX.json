@@ -1,0 +1,179 @@
+{
+  "field_profiles": [
+    {
+      "bytes_hex": "0000",
+      "expected_class": "ZERO",
+      "fields": {
+        "category": "ZERO",
+        "encoding": "IEEE754_BINARY16_FIELD_LAYOUT",
+        "exponent": 0,
+        "fraction": 0,
+        "sign": 0,
+        "width": 16
+      },
+      "status": "PASS",
+      "width": 16
+    },
+    {
+      "bytes_hex": "0080",
+      "expected_class": "ZERO",
+      "fields": {
+        "category": "ZERO",
+        "encoding": "IEEE754_BINARY16_FIELD_LAYOUT",
+        "exponent": 0,
+        "fraction": 0,
+        "sign": 1,
+        "width": 16
+      },
+      "status": "PASS",
+      "width": 16
+    },
+    {
+      "bytes_hex": "007c",
+      "expected_class": "INFINITY",
+      "fields": {
+        "category": "INFINITY",
+        "encoding": "IEEE754_BINARY16_FIELD_LAYOUT",
+        "exponent": 31,
+        "fraction": 0,
+        "sign": 0,
+        "width": 16
+      },
+      "status": "PASS",
+      "width": 16
+    },
+    {
+      "bytes_hex": "017c",
+      "expected_class": "NAN",
+      "fields": {
+        "category": "NAN",
+        "encoding": "IEEE754_BINARY16_FIELD_LAYOUT",
+        "exponent": 31,
+        "fraction": 1,
+        "sign": 0,
+        "width": 16
+      },
+      "status": "PASS",
+      "width": 16
+    },
+    {
+      "bytes_hex": "0100",
+      "expected_class": "SUBNORMAL",
+      "fields": {
+        "category": "SUBNORMAL",
+        "encoding": "IEEE754_BINARY16_FIELD_LAYOUT",
+        "exponent": 0,
+        "fraction": 1,
+        "sign": 0,
+        "width": 16
+      },
+      "status": "PASS",
+      "width": 16
+    },
+    {
+      "bytes_hex": "00000000",
+      "expected_class": "ZERO",
+      "fields": {
+        "category": "ZERO",
+        "encoding": "IEEE754_BINARY32_FIELD_LAYOUT",
+        "exponent": 0,
+        "fraction": 0,
+        "sign": 0,
+        "width": 32
+      },
+      "status": "PASS",
+      "width": 32
+    },
+    {
+      "bytes_hex": "0000807f",
+      "expected_class": "INFINITY",
+      "fields": {
+        "category": "INFINITY",
+        "encoding": "IEEE754_BINARY32_FIELD_LAYOUT",
+        "exponent": 255,
+        "fraction": 0,
+        "sign": 0,
+        "width": 32
+      },
+      "status": "PASS",
+      "width": 32
+    },
+    {
+      "bytes_hex": "0100807f",
+      "expected_class": "NAN",
+      "fields": {
+        "category": "NAN",
+        "encoding": "IEEE754_BINARY32_FIELD_LAYOUT",
+        "exponent": 255,
+        "fraction": 1,
+        "sign": 0,
+        "width": 32
+      },
+      "status": "PASS",
+      "width": 32
+    },
+    {
+      "bytes_hex": "01000000",
+      "expected_class": "SUBNORMAL",
+      "fields": {
+        "category": "SUBNORMAL",
+        "encoding": "IEEE754_BINARY32_FIELD_LAYOUT",
+        "exponent": 0,
+        "fraction": 1,
+        "sign": 0,
+        "width": 32
+      },
+      "status": "PASS",
+      "width": 32
+    },
+    {
+      "bytes_hex": "0000000000000000",
+      "expected_class": "ZERO",
+      "fields": {
+        "category": "ZERO",
+        "encoding": "IEEE754_BINARY64_FIELD_LAYOUT",
+        "exponent": 0,
+        "fraction": 0,
+        "sign": 0,
+        "width": 64
+      },
+      "status": "PASS",
+      "width": 64
+    },
+    {
+      "bytes_hex": "000000000000f07f",
+      "expected_class": "INFINITY",
+      "fields": {
+        "category": "INFINITY",
+        "encoding": "IEEE754_BINARY64_FIELD_LAYOUT",
+        "exponent": 2047,
+        "fraction": 0,
+        "sign": 0,
+        "width": 64
+      },
+      "status": "PASS",
+      "width": 64
+    },
+    {
+      "bytes_hex": "010000000000f07f",
+      "expected_class": "NAN",
+      "fields": {
+        "category": "NAN",
+        "encoding": "IEEE754_BINARY64_FIELD_LAYOUT",
+        "exponent": 2047,
+        "fraction": 1,
+        "sign": 0,
+        "width": 64
+      },
+      "status": "PASS",
+      "width": 64
+    }
+  ],
+  "non_claims": [
+    "no float arithmetic equivalence",
+    "no NaN payload roundtrip claim",
+    "no rounding proof"
+  ],
+  "schema": "OBSIDIA_IR_IEEE754_REPRESENTATION_MATRIX_V1",
+  "status": "FIELD_DECODING_FIXTURES_ONLY"
+}

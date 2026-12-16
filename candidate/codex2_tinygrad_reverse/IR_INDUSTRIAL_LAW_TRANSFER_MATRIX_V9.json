@@ -1,0 +1,511 @@
+{
+  "campaign": "IR_AUTOMATIC_LAW_REUSE_CAMPAIGN.json",
+  "historical_transfers_preserved": 6,
+  "new_end_to_end_native_transfers": 1,
+  "new_transfer": {
+    "artifacts": [
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.mlir",
+        "sha256": "d121106c1da9edaeb8db35f8690d126c4bb3fe650bbf3cc6fbec93a615211eb9",
+        "size_bytes": 120
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.canonical.mlir",
+        "sha256": "e76d28e5acc8c3a1d0de404bb103cec91eb9cfb8e4638b635bdbc6c954fc9af6",
+        "size_bytes": 87
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.llvm-dialect.mlir",
+        "sha256": "dd23949ee05bc364b5e3f3e3e16ccb3baeb1dd7c8ebddd834b83b2c4d592ad91",
+        "size_bytes": 92
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.ll",
+        "sha256": "7e7b6e3eaa668f0a258e43e286d875a1ec0c1c2c077fa4e3b896e627d5810390",
+        "size_bytes": 206
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.optimized.ll",
+        "sha256": "d9b0ed5140fba4c001ac50c1f0884e9e71db8155a471a23b5d478569a2e5f8e5",
+        "size_bytes": 263
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.bc",
+        "sha256": "54ff5a143563abfd66cec36d0bc9489fb2ca9a4864acda78098a84ded3407fa1",
+        "size_bytes": 1468
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.optimized.bc",
+        "sha256": "54ff5a143563abfd66cec36d0bc9489fb2ca9a4864acda78098a84ded3407fa1",
+        "size_bytes": 1468
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.o",
+        "sha256": "931297e366d1db54b5529f6200f11eb2f86417f0b4c6073aba8fb2084dec741f",
+        "size_bytes": 159
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.wasm",
+        "sha256": "96cbf529e9c1f0c3048516e5154e8c89aebf59cd482421f7340e9426bae0a8ff",
+        "size_bytes": 183
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.wat",
+        "sha256": "185aadc04ba9221b568158af9031ef9419a60af7ab78094ec3e93f73a3c56ca5",
+        "size_bytes": 305
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.roundtrip.wasm",
+        "sha256": "54eb1a4fd79b27d4aa4834dc85d4d90d56fea96c58e6701b00cbcb6a8db15c33",
+        "size_bytes": 71
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/obsidia_law_6.wasm-objdump.txt",
+        "sha256": "2ef1f54a9806567d25485ea54540b5d8794854bab22080611bd4b8ff2bfd949f",
+        "size_bytes": 780
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/wasm_reverse_candidate.json",
+        "sha256": "2e5acf7a11744e88bccd6e1833836e1c6d1c0e0cfec9cd5803898947afb44de4",
+        "size_bytes": 2073
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/source_result_graphs_and_expressions.json",
+        "sha256": "abca8b4527388e5bcfb56257385bc234f217fd8557470e34f2d16aa9663d9d13",
+        "size_bytes": 30654
+      },
+      {
+        "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_idempotence/commands.json",
+        "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+        "size_bytes": 919
+      }
+    ],
+    "canonical_result_is_argument": true,
+    "canonical_result_matches_law": true,
+    "commands": [
+      {
+        "exit": 0,
+        "stage": "mlir_parse_and_verify"
+      },
+      {
+        "exit": 0,
+        "stage": "mlir_canonicalize"
+      },
+      {
+        "exit": 0,
+        "stage": "mlir_convert_to_llvm_dialect"
+      },
+      {
+        "exit": 0,
+        "stage": "mlir_translate_to_llvm_ir"
+      },
+      {
+        "exit": 0,
+        "stage": "llvm_as"
+      },
+      {
+        "exit": 0,
+        "stage": "llvm_instcombine_and_verify"
+      },
+      {
+        "exit": 0,
+        "stage": "reassemble_verified_optimized_llvm_ir"
+      },
+      {
+        "exit": 0,
+        "stage": "llvm_to_wasm_object"
+      },
+      {
+        "exit": 0,
+        "stage": "wasm_link"
+      },
+      {
+        "exit": 0,
+        "stage": "wasm_validate"
+      },
+      {
+        "exit": 0,
+        "stage": "wasm2wat_reverse"
+      },
+      {
+        "exit": 0,
+        "stage": "wasm_objdump_sections_and_instructions"
+      },
+      {
+        "exit": 0,
+        "stage": "wat2wasm_roundtrip"
+      },
+      {
+        "exit": 0,
+        "stage": "wasm_validate_roundtrip"
+      }
+    ],
+    "execution_performed": false,
+    "function_type_preserved": true,
+    "gpu_execution_performed": false,
+    "law": "tinygrad_i32_or_idempotence",
+    "llvm_result_is_argument": true,
+    "llvm_result_matches_law": true,
+    "mlir_after_canonicalize": {
+      "block_label_count": 1,
+      "dialects_observed": [
+        "builtin",
+        "func"
+      ],
+      "function_type_attributes": [
+        "(i32)"
+      ],
+      "generic_ir_sha256": "e4fb23d40ee66f21f8d596c917cb59da39c46213ac46d967aff6c7c8e13faeca",
+      "native_attribute_clauses": [
+        "function_type = (i32) -> i32, sym_name = \"obsidia_law_6\""
+      ],
+      "operation_counts": {
+        "builtin.module": 1,
+        "func.func": 1,
+        "func.return": 1
+      },
+      "operation_names": [
+        "builtin.module",
+        "func.func",
+        "func.return"
+      ],
+      "regions_detected": 2,
+      "types_observed": [
+        "i32"
+      ]
+    },
+    "mlir_before": {
+      "block_label_count": 1,
+      "dialects_observed": [
+        "arith",
+        "builtin",
+        "func"
+      ],
+      "function_type_attributes": [
+        "(i32)"
+      ],
+      "generic_ir_sha256": "1f5237c19aa5f24ded2dde6369cb45928406c3799636d83f025b960e7339713f",
+      "native_attribute_clauses": [
+        "function_type = (i32) -> i32, sym_name = \"obsidia_law_6\""
+      ],
+      "operation_counts": {
+        "arith.ori": 1,
+        "builtin.module": 1,
+        "func.func": 1,
+        "func.return": 1
+      },
+      "operation_names": [
+        "builtin.module",
+        "func.func",
+        "arith.ori",
+        "func.return"
+      ],
+      "regions_detected": 2,
+      "types_observed": [
+        "i32"
+      ]
+    },
+    "mlir_llvm_dialect": {
+      "block_label_count": 1,
+      "dialects_observed": [
+        "builtin",
+        "llvm"
+      ],
+      "function_type_attributes": [],
+      "generic_ir_sha256": "7284dd9ab8034005a8476b8acfb2175a6344581222ad1c5f4b677b7d6542dcd0",
+      "native_attribute_clauses": [
+        "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_6\", unnamed_addr = 0 : i64, visibility_ = 0 : i64"
+      ],
+      "operation_counts": {
+        "builtin.module": 1,
+        "llvm.func": 1,
+        "llvm.return": 1
+      },
+      "operation_names": [
+        "builtin.module",
+        "llvm.func",
+        "llvm.return"
+      ],
+      "regions_detected": 2,
+      "types_observed": [
+        "i32",
+        "i64"
+      ]
+    },
+    "mlir_source_sha256": "c0c61f1e9ad9a966158b86e92185f516fbcaf6e73f86fe823e6ab4b5197b18a2",
+    "selected_llvm_operation_remains": false,
+    "selected_operations": {
+      "llvm": "llvm.or",
+      "mlir": "arith.ori",
+      "wasm": "i32.or"
+    },
+    "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+    "selection_consumed": true,
+    "selection_id": "selection:tinygrad_i32_or_idempotence:wasm32",
+    "stages": [
+      "Tinygrad UOp.simplify",
+      "typed candidate IR V2",
+      "MLIR arith parse/verify",
+      "MLIR canonicalize",
+      "MLIR convert-to-llvm",
+      "mlir-translate LLVM IR",
+      "llvm-as",
+      "opt InstCombine and verify-each",
+      "llc wasm32",
+      "wasm-ld",
+      "wasm-validate",
+      "wasm2wat",
+      "wat2wasm",
+      "wasm-validate rebuilt"
+    ],
+    "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED",
+    "tool_versions": {
+      "llvm": "18.1.3",
+      "mlir": "18.1.3",
+      "tinygrad": "0.14.0",
+      "wabt": "1.0.34"
+    },
+    "wasm_binary_sections": {
+      "binary_identical": false,
+      "core_sections_identical": true,
+      "custom_sections_removed": [
+        "name",
+        "target_features"
+      ],
+      "differences": [
+        {
+          "index": 6,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "name",
+            "encoded_section_sha256": "a227eb5dae41bc27e349d8704f28dee3fe3fdf99652ee8e2651807ae584bf083",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "01deded87053cd304da692cd0222384364932193a4adfe8322afbde9e79e0680",
+            "payload_size": 64
+          }
+        },
+        {
+          "index": 7,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        }
+      ],
+      "roundtrip": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "d461a219e01e33f7ba2b5028d98f62bd5e0c9237860b2c9958b549e0ea48daa6",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "bb7930eca99801cd0ad179f5c55d76bf5735d2d9215fba60d94317376f735401",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        }
+      ],
+      "roundtrip_module_sha256": "54eb1a4fd79b27d4aa4834dc85d4d90d56fea96c58e6701b00cbcb6a8db15c33",
+      "same_section_sequence": false,
+      "source": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "d461a219e01e33f7ba2b5028d98f62bd5e0c9237860b2c9958b549e0ea48daa6",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "bb7930eca99801cd0ad179f5c55d76bf5735d2d9215fba60d94317376f735401",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        },
+        {
+          "custom_name": "name",
+          "encoded_section_sha256": "a227eb5dae41bc27e349d8704f28dee3fe3fdf99652ee8e2651807ae584bf083",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "01deded87053cd304da692cd0222384364932193a4adfe8322afbde9e79e0680",
+          "payload_size": 64
+        },
+        {
+          "custom_name": "target_features",
+          "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+          "payload_size": 44
+        }
+      ],
+      "source_module_sha256": "96cbf529e9c1f0c3048516e5154e8c89aebf59cd482421f7340e9426bae0a8ff"
+    },
+    "wasm_object_input": "reassembled InstCombine output, not original unoptimized bitcode",
+    "wasm_operational_reverse": {
+      "behavioral_execution": false,
+      "candidate_graph": {
+        "native_context": {},
+        "nodes": [
+          {
+            "argument": 0,
+            "constraints": [],
+            "effect": "UNKNOWN",
+            "identity": "wasm:0",
+            "metadata": null,
+            "opcode": "WASM_LOCAL_GET",
+            "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+            "operand_relation_kind": "DATA_DEPENDENCY",
+            "operands": [],
+            "primitive": null,
+            "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+            "result_type": {
+              "address_space": null,
+              "bits": 32,
+              "element": null,
+              "family": "int",
+              "lanes": null,
+              "name": "i32",
+              "native_bitsize": null,
+              "native_format": null,
+              "native_priority": null,
+              "shape": [],
+              "signed": true
+            },
+            "scope": "wasm:function:obsidia_law_6",
+            "tag": null
+          }
+        ],
+        "relations": [],
+        "roots": [
+          "wasm:0"
+        ],
+        "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+      },
+      "control_flow": {
+        "branch_graph_reconstructed": false,
+        "fragment": "single straight-line function body",
+        "unconditional_return_terminates_path": true,
+        "unreachable_code_affects_expression": false
+      },
+      "expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "instruction_count": 1,
+      "instruction_stream_fully_consumed": true,
+      "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+      "instruction_trace": [
+        {
+          "opcode": "local.get",
+          "position": 0,
+          "reachable": true,
+          "stack_after": [
+            "i32"
+          ],
+          "stack_before": [],
+          "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+        }
+      ],
+      "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+      "primitive_mapping": "NONE_ASSIGNED",
+      "reachable_instruction_count": 1,
+      "result_type": "i32",
+      "unreachable_instruction_count": 0,
+      "unreachable_instructions": []
+    },
+    "wasm_wat_roundtrip": {
+      "binary_bytes_identical": false,
+      "fidelity": "WAT reparse and validation; byte identity reported separately",
+      "roundtrip_wasm_sha256": "54eb1a4fd79b27d4aa4834dc85d4d90d56fea96c58e6701b00cbcb6a8db15c33",
+      "source_wasm_sha256": "96cbf529e9c1f0c3048516e5154e8c89aebf59cd482421f7340e9426bae0a8ff",
+      "valid": true
+    }
+  },
+  "schema": "OBSIDIA_INDUSTRIAL_LAW_TRANSFER_MATRIX_V9",
+  "stages": {
+    "IR_TO_MLIR": "COMMON_TYPED_EXPRESSION_EMITTER_FOR_ADD_MUL_AND_OR_XOR_CONST_VAR",
+    "LLVM_TO_WASM": "NATIVE_LLC_LINK_AND_WABT_VALIDATION",
+    "MLIR_TO_LLVM": "NATIVE_DIALECT_CONVERSION_AND_TRANSLATION",
+    "TINYGRAD_TO_IR": "CANDIDATE_TYPED_GRAPH_VALIDATED"
+  },
+  "total_selected_and_consumed_profiles": 7,
+  "validation_boundary": "MLIR/LLVM/WASM structural and verifier path; no runtime behavior execution"
+}

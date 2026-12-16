@@ -1,0 +1,41 @@
+{
+  "claim_boundary": "Formation checks do not prove source-language runtime conversion semantics",
+  "qualified_formation_subset": [
+    {
+      "codomain": "integer bitvector",
+      "condition": "equal widths",
+      "domain": "integer bitvector",
+      "kind": "BIT_REINTERPRET",
+      "status": "FORMATION_CHECKED"
+    },
+    {
+      "codomain": "wider integer bitvector",
+      "condition": "source signed and target wider",
+      "domain": "signed integer bitvector",
+      "kind": "SIGN_EXTEND",
+      "status": "FORMATION_CHECKED"
+    },
+    {
+      "codomain": "wider integer bitvector",
+      "condition": "source unsigned and target wider",
+      "domain": "unsigned integer bitvector",
+      "kind": "ZERO_EXTEND",
+      "status": "FORMATION_CHECKED"
+    },
+    {
+      "codomain": "narrower integer bitvector",
+      "condition": "target narrower",
+      "domain": "integer bitvector",
+      "kind": "TRUNCATE",
+      "status": "FORMATION_CHECKED"
+    }
+  ],
+  "schema": "OBSIDIA_IR_CAST_CONVERSION_FAMILIES_CANDIDATE_V1",
+  "unsupported_without_authentic_contract": [
+    "integer-float",
+    "float-integer",
+    "text-numeric",
+    "pointer",
+    "structured"
+  ]
+}

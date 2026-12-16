@@ -1,0 +1,31 @@
+{
+  "contracts": [
+    {
+      "codomain": "bytes[1]",
+      "conditions": [
+        "width=8",
+        "two's-complement",
+        "little endian"
+      ],
+      "domain": "bytes[1]",
+      "method": "signed decode then signed encode",
+      "status": "256_OF_256_TESTED"
+    },
+    {
+      "codomain": "Tinygrad UOp structure",
+      "conditions": [
+        "complete type/arg descriptors",
+        "closed native op family"
+      ],
+      "domain": "Tinygrad UOp export record",
+      "status": "PRIOR_BOUNDED_PROFILE"
+    },
+    {
+      "codomain": "semantic operation",
+      "conditions": [],
+      "domain": "candidate native op FAKE",
+      "status": "REFUSED_UNLESS_EXPLICITLY_OPAQUE"
+    }
+  ],
+  "schema": "OBSIDIA_IR_REVERSE_RECONSTRUCTION_CONTRACTS_V1"
+}

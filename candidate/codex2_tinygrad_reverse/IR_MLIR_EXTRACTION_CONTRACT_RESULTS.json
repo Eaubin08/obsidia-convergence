@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "countertest_passed": true,
+      "expected_refusal": "UNSUPPORTED_NATIVE_OPERATION",
+      "identity": "unknown_operation",
+      "observed": "UNSUPPORTED_NATIVE_OPERATION"
+    },
+    {
+      "countertest_passed": true,
+      "expected_refusal": "UNSUPPORTED_NATIVE_OPERATION",
+      "identity": "func_call",
+      "observed": "UNSUPPORTED_NATIVE_OPERATION"
+    },
+    {
+      "countertest_passed": true,
+      "expected_refusal": "FUNCTION_ARGUMENT_TYPE_MISMATCH",
+      "identity": "argument_type_mismatch",
+      "observed": "FUNCTION_ARGUMENT_TYPE_MISMATCH"
+    },
+    {
+      "countertest_passed": true,
+      "expected_refusal": "FUNCTION_RESULT_TYPE_MISMATCH",
+      "identity": "return_type_mismatch",
+      "observed": "FUNCTION_RESULT_TYPE_MISMATCH"
+    },
+    {
+      "countertest_passed": true,
+      "expected_refusal": "UNRECOGNIZED_OR_UNSUPPORTED_OPERATION_LINE",
+      "identity": "malformed_unconsumed_operation",
+      "observed": "UNRECOGNIZED_OR_UNSUPPORTED_OPERATION_LINE"
+    }
+  ],
+  "countertests_passed": 5,
+  "countertests_total": 5,
+  "limitation": "countertest evidence exercises the postprocessor refusal contract; it does not claim each synthetic string is accepted by mlir-opt",
+  "native_verifier_remains_authoritative": true,
+  "schema": "OBSIDIA_MLIR_EXTRACTION_CONTRACT_RESULTS_V1",
+  "status": "FAIL_CLOSED_COUNTERTESTS_PASS"
+}

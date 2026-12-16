@@ -1,0 +1,173 @@
+{
+  "schema": "OBSIDIA_CODEX2_TECHNOLOGY_QUALIFICATION_V1",
+  "status_legend": [
+    "DETECTED",
+    "DOCUMENTED",
+    "AVAILABLE",
+    "CONNECTED",
+    "TESTED",
+    "PROFILE_QUALIFIED",
+    "REFUSED",
+    "UNSUPPORTED"
+  ],
+  "technologies": [
+    {
+      "name": "Tinygrad Ops registry",
+      "status": "AVAILABLE",
+      "evidence": "0.14.0 native Ops enum enumerated; 79/79 members recorded with native GroupOp family memberships."
+    },
+    {
+      "name": "Tinygrad UOp structural graph",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Native UOp export, strict content verifier, typed roundtrip, shared operand identity, argument redaction and bounded reverse tested on controlled graphs; nine operation-family shapes roundtripped including movement, index, load/store and control sink."
+    },
+    {
+      "name": "Tinygrad scalar DType catalogue",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "20 unique public DType objects catalogued; supported scalar types roundtripped from full native descriptors; ParamArg DType/address-space values reconstructed. No vector or pointer DType class exists in examined 0.14.0 module."
+    },
+    {
+      "name": "Tinygrad vector shapes",
+      "status": "TESTED",
+      "evidence": "STACK UOp shape (2,) roundtripped; vector shape is represented on UOp, not a vector DType class."
+    },
+    {
+      "name": "Tinygrad PatternMatcher/graph_rewrite",
+      "status": "TESTED",
+      "evidence": "Pinned native PatternMatcher and graph_rewrite applied a controlled constant-folding rule; separate native UOp.simplify profile also passed."
+    },
+    {
+      "name": "Tinygrad schedule_linear",
+      "status": "TESTED",
+      "evidence": "One synthetic Tensor expression scheduled on explicit PYTHON device; LINEAR UOp graph exported and verified. No realization, renderer or kernel execution."
+    },
+    {
+      "name": "Tinygrad renderers and codegen",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Tinygrad 0.14.0 lowering/linearize/render on 9 controlled graphs across C, OpenCL, PTX, WGSL and CPULLVMRenderer: 45 outputs. Clang -fsyntax-only 9/9 C and 9/9 OpenCL; llvm-as 9/9 LLVM. PTXCompiler resolves VERSION/TARGET using native template substitution only; no PTX parser/ptxas. WGSL unvalidated; Naga/Tint absent. No execution. A separate controlled native PatternMatcher trace records rule firing IDs/callsite; default full_rewrite_to_sink still yields stage snapshots only."
+    },
+    {
+      "name": "Tinygrad GPU backends",
+      "status": "CONNECTED",
+      "evidence": "C/OpenCL/PTX/WGSL renderers instantiated from the pinned wheel; renderer text only. CPULLVMRenderer exercised under WSL2. CUDARenderer/NVCCRenderer require NVRTC; HIPRenderer/HIPCCRenderer require COMGR; MetalRenderer and HIP target generation remain not qualified. PTX template formatting is not assembly validation. No GPU backend execution qualified."
+    },
+    {
+      "name": "Python AST/symtable/bytecode",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "CPython 3.13 parser, symbol tables, code-object compilation for disassembly and native ast.unparse structure roundtrip; analyzed code never executed."
+    },
+    {
+      "name": "Roslyn SyntaxTree/SemanticModel",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Installed .NET SDK 9.0.313 Roslyn assemblies parsed controlled C# source and returned declared symbols, references and type info; no emit or target execution."
+    },
+    {
+      "name": "Historical ContextPacketV2 readonly bridge",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Pinned Codex 1 final pack producer and Python boundary checker consumed IR L2 summary linked by UOp graph digest; Kernel Language atom mapping remains NOT_ESTABLISHED."
+    },
+    {
+      "name": "Rust HIR/THIR/MIR",
+      "status": "DOCUMENTED",
+      "evidence": "MIR docs checked; rustc/cargo/rustc-dev unavailable."
+    },
+    {
+      "name": "Ghidra SLEIGH/P-code and VEX/angr",
+      "status": "DOCUMENTED_SELECTIVELY",
+      "evidence": "API source documented; no local lifter/disassembler installed or qualified."
+    },
+    {
+      "name": "Tree-sitter/LSP/TypeScript",
+      "status": "PROFILE_QUALIFIED_CANDIDATE",
+      "evidence": "Tree-sitter native CST for 21 exercised grammars from a catalogue of 426; TypeScript Compiler API 6.0.2 AST, TypeChecker, symbols, diagnostics and bounded reconstruction. No LSP connected; Tree-sitter syntax-only."
+    },
+    {
+      "name": "LLVM/MLIR/WABT/LLD",
+      "status": "INHERITED_REFERENCE_ONLY",
+      "evidence": "Codex 1 final pack preserved byte-identically as read-only reference; this Codex 2 continuation did not modify those adapters."
+    },
+    {
+      "name": "Translation equivalence solvers",
+      "status": "NOT_CONNECTED",
+      "evidence": "No Alive2/CBMC/KLEE/Z3/cvc5 run or new equivalence claim."
+    },
+    {
+      "name": "Tinygrad UOp operation-family reverse",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Nine controlled native UOp forms across unary, binary, ternary, cast, movement, index, load, store and control families were reconstructed with native constructors and re-exported with matching graph digest and relations; no execution."
+    },
+    {
+      "name": "Clang JSON AST",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Clang 18.1.3 under Ubuntu WSL2 produced native JSON AST and declaration-reference relations on controlled C fixtures. Syntax errors distinguished; identifiers/types/literals redacted by default. Syntax-only, no object or execution."
+    },
+    {
+      "name": "Roslyn IOperation and ControlFlowGraph",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Local .NET SDK 9.0.313 helper emits IOperation trees, candidate IR roles, method/constructor ControlFlowGraph blocks/branches and AnalyzeDataFlow summaries. Privacy tests cover symbol/type/literal fields; reconstruction uses token records and Roslyn parser, not original source. No assembly emitted."
+    },
+    {
+      "name": "Python AST record reconstruction",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Exported AST constructor fields and relations are reconstructed without source text using native AST constructors, ast.unparse, reparsing and structural comparison. Redacted identifier/literal inputs refuse exact reconstruction; symtable matching remains candidate, not def-use proof."
+    },
+    {
+      "name": "Tree-sitter native CST family",
+      "status": "TESTED",
+      "evidence": "Native grammar CST nodes, fields, byte spans, points and error/missing-node flags exported for eight language grammars. Grammar licenses/revisions are in reports/tree_sitter_grammar_manifest.json. No type or symbol semantics claimed."
+    },
+    {
+      "name": "TypeScript Compiler API",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Pinned TypeScript 6.0.2 creates a no-emit Program, AST, TypeChecker type hashes, native symbol/declaration/reference links, separated syntax/semantic diagnostics, native printer output and bounded AST factory reconstruction. Redaction tests refuse reconstruction when names/literals are withheld. No source was emitted or executed."
+    },
+    {
+      "name": "HIP and Metal renderers",
+      "status": "DOCUMENTED",
+      "evidence": "Renderer paths inspected. HIP compiler/COMGR unavailable; Metal native platform unavailable. No profile qualified."
+    },
+    {
+      "name": "PTX assembly validator",
+      "status": "UNSUPPORTED",
+      "evidence": "No ptxas or PTX parser available. llvm-mc NVPTX cannot parse PTX assembly; placeholder substitution is not assembly validation."
+    },
+    {
+      "name": "WGSL validator",
+      "status": "UNSUPPORTED",
+      "evidence": "No Naga/Tint validator installed; generated candidates are not claimed valid."
+    },
+    {
+      "name": "Clang contextual operation roles",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Clang JSON AST candidate READ/WRITE roles use native parent/context categories; declarations and bare DeclRefExpr are not automatically treated as effects."
+    },
+    {
+      "name": "Roslyn operation/CFG/dataflow",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "IOperation, ControlFlowGraph, AnalyzeDataFlow, symbol privacy and bounded token reconstruction tested under .NET SDK 9.0.313."
+    },
+    {
+      "name": "TypeScript Compiler API 6.0.2",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "AST, TypeChecker, symbol/reference relations, diagnostics and bounded record reconstruction; four focused tests pass; no emit."
+    },
+    {
+      "name": "Tree-sitter 21 grammar family",
+      "status": "TESTED",
+      "evidence": "Native CST nodes/fields/spans/error flags exercised for C, C++, C#, Go, Java, Python, Rust, TypeScript, JavaScript, JSON, HTML, CSS, SQL, Bash, YAML, TOML, Ruby, PHP, Swift, Kotlin and Scala; 405 of 426 catalogued grammars not exercised; no semantics claimed."
+    },
+    {
+      "name": "Java javac Tree API and javap",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "JDK 17.0.18 parses/analyzes controlled source and javap inspects a temp-generated class; target class is not executed and source restoration is not claimed."
+    },
+    {
+      "name": "Tinygrad tracked PatternMatcher rewrites",
+      "status": "PROFILE_QUALIFIED",
+      "evidence": "Tinygrad 0.14.0 TrackedPatternMatcher + TRACK_MATCH_STATS=2 records actual controlled rewrite firing, input/output UOp trace ids and rule callsite. Fixture is 2+3 constant fold; this does not prove equivalence for arbitrary rewrites."
+    }
+  ],
+  "backend_profiles_qualified": [],
+  "gpu_code_executed": false,
+  "platform_profiles_qualified": []
+}

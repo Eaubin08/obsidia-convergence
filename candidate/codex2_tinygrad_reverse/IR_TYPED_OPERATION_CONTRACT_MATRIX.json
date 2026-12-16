@@ -1,0 +1,1739 @@
+{
+  "coverage": "26 bounded profiles, not exhaustive type/opcode products",
+  "mlir_profiles": [
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.addi",
+          "operator": "add",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:add_zero",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 3,
+          "native_operation": "func.return",
+          "operands": [
+            "%arg0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.addi",
+      "source_ops": [
+        {
+          "attributes": {
+            "value": 0
+          },
+          "constant": 0,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "attributes_text": "overflowFlags = #arith.overflow<none>",
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 4,
+          "math_mapping": {
+            "domain": "integer-like bitvector",
+            "lean_int": "+",
+            "operator": "add"
+          },
+          "native_operation": "arith.addi",
+          "operands": [
+            "%arg0",
+            "%0"
+          ],
+          "result": "%1",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 5,
+          "native_operation": "func.return",
+          "operands": [
+            "%1"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.subi",
+          "operator": "sub",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:sub_zero",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 3,
+          "native_operation": "func.return",
+          "operands": [
+            "%arg0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.subi",
+      "source_ops": [
+        {
+          "attributes": {
+            "value": 0
+          },
+          "constant": 0,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "attributes_text": "overflowFlags = #arith.overflow<none>",
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 4,
+          "math_mapping": {
+            "domain": "integer-like bitvector",
+            "lean_int": "-",
+            "operator": "sub"
+          },
+          "native_operation": "arith.subi",
+          "operands": [
+            "%arg0",
+            "%0"
+          ],
+          "result": "%1",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 5,
+          "native_operation": "func.return",
+          "operands": [
+            "%1"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "kind": "constant",
+          "native_operation": "arith.constant",
+          "native_ssa": "%0",
+          "type": "i32",
+          "value": 0
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.muli",
+          "operator": "mul",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:mul_zero",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "attributes": {
+            "value": 0
+          },
+          "constant": 0,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 4,
+          "native_operation": "func.return",
+          "operands": [
+            "%0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.muli",
+      "source_ops": [
+        {
+          "attributes": {
+            "value": 0
+          },
+          "constant": 0,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "attributes_text": "overflowFlags = #arith.overflow<none>",
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 4,
+          "math_mapping": {
+            "domain": "integer-like bitvector",
+            "lean_int": "*",
+            "operator": "mul"
+          },
+          "native_operation": "arith.muli",
+          "operands": [
+            "%arg0",
+            "%0"
+          ],
+          "result": "%1",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 5,
+          "native_operation": "func.return",
+          "operands": [
+            "%1"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 1
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.muli",
+          "operator": "mul",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:mul_one",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 3,
+          "native_operation": "func.return",
+          "operands": [
+            "%arg0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.muli",
+      "source_ops": [
+        {
+          "attributes": {
+            "value": 1
+          },
+          "constant": 1,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "attributes_text": "overflowFlags = #arith.overflow<none>",
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 4,
+          "math_mapping": {
+            "domain": "integer-like bitvector",
+            "lean_int": "*",
+            "operator": "mul"
+          },
+          "native_operation": "arith.muli",
+          "operands": [
+            "%arg0",
+            "%0"
+          ],
+          "result": "%1",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 5,
+          "native_operation": "func.return",
+          "operands": [
+            "%1"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 1
+            }
+          ],
+          "domain": "signed integer bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.divsi",
+          "operator": "signed_div",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:div_one",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 3,
+          "native_operation": "func.return",
+          "operands": [
+            "%arg0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.divsi",
+      "source_ops": [
+        {
+          "attributes": {
+            "value": 1
+          },
+          "constant": 1,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "attributes_text": null,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 4,
+          "math_mapping": {
+            "domain": "signed integer bitvector",
+            "lean_int": null,
+            "operator": "signed_div"
+          },
+          "native_operation": "arith.divsi",
+          "operands": [
+            "%arg0",
+            "%0"
+          ],
+          "result": "%1",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 5,
+          "native_operation": "func.return",
+          "operands": [
+            "%1"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "kind": "constant",
+          "native_operation": "arith.constant",
+          "native_ssa": "%0",
+          "type": "i32",
+          "value": 0
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 1
+            }
+          ],
+          "domain": "signed integer bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.remsi",
+          "operator": "signed_rem",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:rem_one",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "attributes": {
+            "value": 0
+          },
+          "constant": 0,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 4,
+          "native_operation": "func.return",
+          "operands": [
+            "%0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.remsi",
+      "source_ops": [
+        {
+          "attributes": {
+            "value": 1
+          },
+          "constant": 1,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "attributes_text": null,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 4,
+          "math_mapping": {
+            "domain": "signed integer bitvector",
+            "lean_int": null,
+            "operator": "signed_rem"
+          },
+          "native_operation": "arith.remsi",
+          "operands": [
+            "%arg0",
+            "%0"
+          ],
+          "result": "%1",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 5,
+          "native_operation": "func.return",
+          "operands": [
+            "%1"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "kind": "constant",
+          "native_operation": "arith.constant",
+          "native_ssa": "%0",
+          "type": "i32",
+          "value": 0
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.andi",
+          "operator": "bit_and",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:and_zero",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "attributes": {
+            "value": 0
+          },
+          "constant": 0,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 4,
+          "native_operation": "func.return",
+          "operands": [
+            "%0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.andi",
+      "source_ops": [
+        {
+          "attributes": {
+            "value": 0
+          },
+          "constant": 0,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "attributes_text": null,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 4,
+          "math_mapping": {
+            "domain": "bitvector",
+            "lean_int": null,
+            "operator": "bit_and"
+          },
+          "native_operation": "arith.andi",
+          "operands": [
+            "%arg0",
+            "%0"
+          ],
+          "result": "%1",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 5,
+          "native_operation": "func.return",
+          "operands": [
+            "%1"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.ori",
+          "operator": "bit_or",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:or_zero",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 3,
+          "native_operation": "func.return",
+          "operands": [
+            "%arg0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.ori",
+      "source_ops": [
+        {
+          "attributes": {
+            "value": 0
+          },
+          "constant": 0,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "attributes_text": null,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 4,
+          "math_mapping": {
+            "domain": "bitvector",
+            "lean_int": null,
+            "operator": "bit_or"
+          },
+          "native_operation": "arith.ori",
+          "operands": [
+            "%arg0",
+            "%0"
+          ],
+          "result": "%1",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 5,
+          "native_operation": "func.return",
+          "operands": [
+            "%1"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.xori",
+          "operator": "bit_xor",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:xor_zero",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 3,
+          "native_operation": "func.return",
+          "operands": [
+            "%arg0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.xori",
+      "source_ops": [
+        {
+          "attributes": {
+            "value": 0
+          },
+          "constant": 0,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "attributes_text": null,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 4,
+          "math_mapping": {
+            "domain": "bitvector",
+            "lean_int": null,
+            "operator": "bit_xor"
+          },
+          "native_operation": "arith.xori",
+          "operands": [
+            "%arg0",
+            "%0"
+          ],
+          "result": "%1",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 5,
+          "native_operation": "func.return",
+          "operands": [
+            "%1"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i32"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "kind": "constant",
+          "native_operation": "arith.constant",
+          "native_ssa": "%0",
+          "type": "i1",
+          "value": false
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            }
+          ],
+          "domain": "predicate-dependent bitvector",
+          "kind": "application",
+          "native_attributes": "predicate = 2 : i64",
+          "native_operation": "arith.cmpi",
+          "operator": "integer_compare",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i1"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": true
+      },
+      "identity": "mlir18:signed_less_self",
+      "qualification": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "result_ops": [
+        {
+          "attributes": {
+            "value": false
+          },
+          "constant": false,
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "line": 3,
+          "native_operation": "arith.constant",
+          "operands": [],
+          "result": "%0",
+          "result_type": "i1"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i1"
+          ],
+          "line": 4,
+          "native_operation": "func.return",
+          "operands": [
+            "%0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i1"
+      },
+      "source_native_operation": "arith.cmpi",
+      "source_ops": [
+        {
+          "attributes_text": "predicate = 2 : i64",
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 3,
+          "math_mapping": {
+            "domain": "predicate-dependent bitvector",
+            "lean_int": null,
+            "operator": "integer_compare"
+          },
+          "native_operation": "arith.cmpi",
+          "operands": [
+            "%arg0",
+            "%arg0"
+          ],
+          "result": "%0",
+          "result_type": "i1"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i1"
+          ],
+          "line": 4,
+          "native_operation": "func.return",
+          "operands": [
+            "%0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32"
+        ],
+        "result": "i1"
+      }
+    },
+    {
+      "candidate_relation": {
+        "relation": "RETURNED_EXPRESSION_TRANSFORMED_TO",
+        "result": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "argument_index": 1,
+              "kind": "variable",
+              "name": "v1",
+              "native_ssa": "%arg1",
+              "type": "i32"
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.addi",
+          "operator": "add",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "same_typed_signature": true,
+        "source": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "argument_index": 1,
+              "kind": "variable",
+              "name": "v1",
+              "native_ssa": "%arg1",
+              "type": "i32"
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.addi",
+          "operator": "add",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "status": "NATIVE_STRUCTURE_PAIR_EXTRACTED_CANDIDATE_RELATION",
+        "structurally_changed": false
+      },
+      "identity": "mlir18:add_two_variables",
+      "qualification": "OPERATION_RETAINED_OR_NOT_CANONICALIZED_IN_THIS_PROFILE",
+      "result_ops": [
+        {
+          "attributes_text": "overflowFlags = #arith.overflow<none>",
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 3,
+          "math_mapping": {
+            "domain": "integer-like bitvector",
+            "lean_int": "+",
+            "operator": "add"
+          },
+          "native_operation": "arith.addi",
+          "operands": [
+            "%arg0",
+            "%arg1"
+          ],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 4,
+          "native_operation": "func.return",
+          "operands": [
+            "%0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "result_signature": {
+        "arguments": [
+          "i32",
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "source_native_operation": "arith.addi",
+      "source_ops": [
+        {
+          "attributes_text": "overflowFlags = #arith.overflow<none>",
+          "effect": "PURE_BY_ARITH_DIALECT_CONTRACT",
+          "input_types": [
+            "i32",
+            "i32"
+          ],
+          "line": 3,
+          "math_mapping": {
+            "domain": "integer-like bitvector",
+            "lean_int": "+",
+            "operator": "add"
+          },
+          "native_operation": "arith.addi",
+          "operands": [
+            "%arg0",
+            "%arg1"
+          ],
+          "result": "%0",
+          "result_type": "i32"
+        },
+        {
+          "effect": "CONTROL_TERMINATOR",
+          "input_types": [
+            "i32"
+          ],
+          "line": 4,
+          "native_operation": "func.return",
+          "operands": [
+            "%0"
+          ],
+          "output_type": "()"
+        }
+      ],
+      "source_signature": {
+        "arguments": [
+          "i32",
+          "i32"
+        ],
+        "result": "i32"
+      }
+    }
+  ],
+  "schema": "OBSIDIA_IR_TYPED_OPERATION_CONTRACT_MATRIX_V1",
+  "tinygrad_profiles": [
+    {
+      "identity": "tinygrad-0.14.0:simplify:add_zero",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "ADD",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:sub_zero",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "SUB",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NO_TRANSFORMATION_OBSERVED_IN_FIXTURE"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:mul_zero",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "MUL",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:mul_one",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "MUL",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:floordiv_one",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "FLOORDIV",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:floormod_one",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "FLOORMOD",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:and_zero",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "AND",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:or_zero",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "OR",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:xor_zero",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "XOR",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:cmplt_self",
+      "input_type": {
+        "bitsize": 1,
+        "fmt": "?",
+        "name": "bool",
+        "native_type": "DType",
+        "priority": 0,
+        "reconstructible": true
+      },
+      "native_operation": "CMPLT",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 1,
+        "fmt": "?",
+        "name": "bool",
+        "native_type": "DType",
+        "priority": 0,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:cmpne_self",
+      "input_type": {
+        "bitsize": 1,
+        "fmt": "?",
+        "name": "bool",
+        "native_type": "DType",
+        "priority": 0,
+        "reconstructible": true
+      },
+      "native_operation": "CMPNE",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 1,
+        "fmt": "?",
+        "name": "bool",
+        "native_type": "DType",
+        "priority": 0,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:cmpeq_self",
+      "input_type": {
+        "bitsize": 1,
+        "fmt": "?",
+        "name": "bool",
+        "native_type": "DType",
+        "priority": 0,
+        "reconstructible": true
+      },
+      "native_operation": "CMPEQ",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 1,
+        "fmt": "?",
+        "name": "bool",
+        "native_type": "DType",
+        "priority": 0,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NO_TRANSFORMATION_OBSERVED_IN_FIXTURE"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:max_self",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "MAX",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NATIVE_FIXTURE_TRANSFORMATION_OBSERVED"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:add_two_variables",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "ADD",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NO_TRANSFORMATION_OBSERVED_IN_FIXTURE"
+    },
+    {
+      "identity": "tinygrad-0.14.0:simplify:mul_two_variables",
+      "input_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "native_operation": "MUL",
+      "native_semantics_qualified": false,
+      "operand_count": 2,
+      "result_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "result_type": {
+        "bitsize": 32,
+        "fmt": "i",
+        "name": "int",
+        "native_type": "DType",
+        "priority": 5,
+        "reconstructible": true
+      },
+      "shape": [],
+      "source_expression_status": "TYPED_MATH_EXPRESSION_CANDIDATE",
+      "transformation": "NO_TRANSFORMATION_OBSERVED_IN_FIXTURE"
+    }
+  ]
+}

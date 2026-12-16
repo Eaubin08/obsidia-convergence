@@ -1,0 +1,91 @@
+{
+  "agents": [
+    {
+      "agent_id": "ScopeIntegrityAgent",
+      "proposed_verdict": "READY_FOR_COMMIT_REVIEW",
+      "confidence": 0.95,
+      "unknowns": [],
+      "contradictions": [],
+      "risk_flags": [],
+      "rule_id": "",
+      "authority_level": "AuthorityLevel.ADVISORY"
+    },
+    {
+      "agent_id": "TestGateAgent",
+      "proposed_verdict": "BUILD_HOLD",
+      "confidence": 0.35,
+      "unknowns": [
+        "TEST_GATE_INCOMPLETE"
+      ],
+      "contradictions": [],
+      "risk_flags": [
+        "PARTIAL_FAILURE:NO_AUTHENTIC_PRE_OR_HUMAN_APPROVAL"
+      ],
+      "rule_id": "",
+      "authority_level": "AuthorityLevel.ADVISORY"
+    },
+    {
+      "agent_id": "SessionIntegrityAgent",
+      "proposed_verdict": "BUILD_BLOCK",
+      "confidence": 0.1,
+      "unknowns": [
+        "INDEPENDENT_MEASURE_ATTESTATION_MISSING",
+        "KX108_PRE_NOT_SUBMITTED"
+      ],
+      "contradictions": [
+        "HUMAN_APPROVAL_MISSING"
+      ],
+      "risk_flags": [
+        "LAB_ONLY_PROPOSAL"
+      ],
+      "rule_id": "",
+      "authority_level": "AuthorityLevel.ADVISORY"
+    },
+    {
+      "agent_id": "CommitGuardAgent",
+      "proposed_verdict": "READY_FOR_COMMIT_REVIEW",
+      "confidence": 0.97,
+      "unknowns": [],
+      "contradictions": [],
+      "risk_flags": [],
+      "rule_id": "",
+      "authority_level": "AuthorityLevel.ADVISORY"
+    }
+  ],
+  "aggregate": {
+    "domain": "tooling_build",
+    "market_verdict": "BUILD_BLOCK",
+    "guard_gate_observed": "BLOCK",
+    "reason_code": "MARKET_CONSENSUS_REJECT_BUILD_BLOCK",
+    "vote_count": 4,
+    "unknowns": [
+      "TEST_GATE_INCOMPLETE",
+      "INDEPENDENT_MEASURE_ATTESTATION_MISSING",
+      "KX108_PRE_NOT_SUBMITTED"
+    ],
+    "contradictions": [
+      "HUMAN_APPROVAL_MISSING"
+    ],
+    "risk_flags": [
+      "PARTIAL_FAILURE:NO_AUTHENTIC_PRE_OR_HUMAN_APPROVAL",
+      "LAB_ONLY_PROPOSAL"
+    ]
+  },
+  "qualification": {
+    "status": "SIGMA_ADVISORY_ONLY",
+    "authority": "ADVISORY_ONLY",
+    "rule_ids_present": false,
+    "independent_measure_attestation_present": false,
+    "action_ticket_issued": false,
+    "execution_authorized": false
+  },
+  "missing_evidence": [
+    "independently attested measures bound to the request",
+    "human approval",
+    "authentic KX108 PRE"
+  ],
+  "policies": {
+    "P1_C128": "RULELESS_VOTE_CANNOT_AUTHORIZE unchanged",
+    "P1_C132": "INDEPENDENT_MEASURE_ATTESTATION_REQUIRED unchanged"
+  }
+}

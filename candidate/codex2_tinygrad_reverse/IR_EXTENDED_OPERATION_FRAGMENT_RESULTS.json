@@ -1,0 +1,127 @@
+{
+  "all_callback_probes_pass": true,
+  "new_native_callback_probes": [
+    {
+      "arguments": [
+        -7,
+        3
+      ],
+      "expected_probe_result": -3,
+      "interpretation": "Python floor quotient; differs from truncating signed division for negative nonmultiples",
+      "matches_probe": true,
+      "native_machine_contract": "NOT_ESTABLISHED_BY_CALLBACK",
+      "operation": "FLOORDIV",
+      "python_alu_callable": "floordiv",
+      "result": -3,
+      "tinygrad_callback_source": "tinygrad.uop.ops.exec_alu and python_alu"
+    },
+    {
+      "arguments": [
+        -7,
+        3
+      ],
+      "expected_probe_result": 2,
+      "interpretation": "Python floor remainder paired with floor quotient",
+      "matches_probe": true,
+      "native_machine_contract": "NOT_ESTABLISHED_BY_CALLBACK",
+      "operation": "FLOORMOD",
+      "python_alu_callable": "floormod",
+      "result": 2,
+      "tinygrad_callback_source": "tinygrad.uop.ops.exec_alu and python_alu"
+    },
+    {
+      "arguments": [
+        -7,
+        3
+      ],
+      "expected_probe_result": 3,
+      "interpretation": "ordered maximum over callback integers",
+      "matches_probe": true,
+      "native_machine_contract": "NOT_ESTABLISHED_BY_CALLBACK",
+      "operation": "MAX",
+      "python_alu_callable": "max",
+      "result": 3,
+      "tinygrad_callback_source": "tinygrad.uop.ops.exec_alu and python_alu"
+    },
+    {
+      "arguments": [
+        -8,
+        1
+      ],
+      "expected_probe_result": -4,
+      "interpretation": "arithmetic right shift observed for negative Python integer",
+      "matches_probe": true,
+      "native_machine_contract": "NOT_ESTABLISHED_BY_CALLBACK",
+      "operation": "SHR",
+      "python_alu_callable": "rshift",
+      "result": -4,
+      "tinygrad_callback_source": "tinygrad.uop.ops.exec_alu and python_alu"
+    },
+    {
+      "arguments": [
+        -8,
+        1
+      ],
+      "expected_probe_result": -16,
+      "interpretation": "left shift observed on Python integer callback",
+      "matches_probe": true,
+      "native_machine_contract": "NOT_ESTABLISHED_BY_CALLBACK",
+      "operation": "SHL",
+      "python_alu_callable": "lshift",
+      "result": -16,
+      "tinygrad_callback_source": "tinygrad.uop.ops.exec_alu and python_alu"
+    },
+    {
+      "arguments": [
+        -7,
+        3
+      ],
+      "expected_probe_result": 1,
+      "interpretation": "comparison result represented as integer one for int32 callback",
+      "matches_probe": true,
+      "native_machine_contract": "NOT_ESTABLISHED_BY_CALLBACK",
+      "operation": "CMPLT",
+      "python_alu_callable": "lt",
+      "result": 1,
+      "tinygrad_callback_source": "tinygrad.uop.ops.exec_alu and python_alu"
+    },
+    {
+      "arguments": [
+        -7,
+        3
+      ],
+      "expected_probe_result": 1,
+      "interpretation": "comparison result represented as integer one for int32 callback",
+      "matches_probe": true,
+      "native_machine_contract": "NOT_ESTABLISHED_BY_CALLBACK",
+      "operation": "CMPNE",
+      "python_alu_callable": "ne",
+      "result": 1,
+      "tinygrad_callback_source": "tinygrad.uop.ops.exec_alu and python_alu"
+    },
+    {
+      "arguments": [
+        false,
+        5,
+        9
+      ],
+      "expected_probe_result": 9,
+      "interpretation": "false selects third operand in Tinygrad WHERE callback",
+      "matches_probe": true,
+      "native_machine_contract": "NOT_ESTABLISHED_BY_CALLBACK",
+      "operation": "WHERE",
+      "python_alu_callable": "<lambda>",
+      "result": 9,
+      "tinygrad_callback_source": "tinygrad.uop.ops.exec_alu and python_alu"
+    }
+  ],
+  "new_probe_count": 8,
+  "previous_out_of_fragment_observations": 109,
+  "previous_refusal_counts": {
+    "arguments_incomplete_for_reverse": 24,
+    "outside_transfer_grammar": 85
+  },
+  "schema": "OBSIDIA_EXTENDED_OPERATION_FRAGMENT_RESULTS_V3",
+  "semantic_boundary": "This qualifies the pinned Python callback result and observed argument convention only; LLVM/WASM or arbitrary UOp semantics are not inferred.",
+  "transfer_fragment_expansion": false
+}

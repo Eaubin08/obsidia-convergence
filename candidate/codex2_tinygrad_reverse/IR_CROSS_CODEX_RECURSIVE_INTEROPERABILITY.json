@@ -1,0 +1,179 @@
+{
+  "canonical_adoption": false,
+  "codex1_archived_contracts": {
+    "mathematical_contracts": {
+      "interop_profile": {
+        "archive_crc": "PASS",
+        "archive_sha256": "58d32bde50207d5d10893fc4bec2d62b084366b1ac5b9a02c90739fce3fbd2ae",
+        "cardinality_is_two": "TRUE",
+        "codex2_engine_reused_without_reimplementation": true,
+        "common_envelope_validation": "PASS",
+        "envelope_composition_preserved": "OPEN",
+        "envelope_qualification_preserved": "UNKNOWN",
+        "integer_interval_ge_2_and_le_1": "UNSATISFIABLE",
+        "invalid_or_unsupported_variable": "UNKNOWN",
+        "length_equals_one": {
+          "one_byte": "TRUE",
+          "two_bytes": "FALSE"
+        },
+        "relation_exists_in_observed_set": "TRUE",
+        "safety": {
+          "bus_messages_sent": false,
+          "eval_exec_used": false,
+          "native_application_methods_invoked": false,
+          "worktree_modified": false
+        },
+        "satisfiability_outside_interval_fragment": "UNKNOWN",
+        "scope": "bounded reuse of exact archived Codex2 predicate evaluator and envelope validator; UNKNOWN remains UNKNOWN",
+        "source_loaded_from_verified_archive": true
+      },
+      "no_parallel_predicate_engine": true,
+      "predicate_fragments": {
+        "cardinality_and_relation_exists": "delegated to archived Codex2 evaluator on explicit environment facts",
+        "equalities_and_relations": "delegated to archived Codex2 evaluator",
+        "integer_intervals": "delegated to archived Codex2 domain_satisfiability; UNSAT proved only in supported one-variable integer fragment",
+        "unknown_or_unsupported": "UNKNOWN; not coerced to TRUE/FALSE"
+      },
+      "reused_runtime": [
+        "Codex2 closed AST validator",
+        "Codex2 three-valued evaluator",
+        "Codex2 interval satisfiability",
+        "Codex2 common-envelope validator"
+      ],
+      "runtime_to_lean_binding": "not established by this adapter",
+      "schema": "IR_CROSS_CODEX_MATHEMATICAL_CONTRACTS_V2",
+      "source_archive": {
+        "crc": "PASS",
+        "entries": 479,
+        "path": "P1_TRANSLATOR_CODEX2_MATHEMATICAL_REVERSE_AND_BINARY_CONVERGENCE_20261215.zip",
+        "sha256": "58d32bde50207d5d10893fc4bec2d62b084366b1ac5b9a02c90739fce3fbd2ae"
+      }
+    },
+    "predicate_interop": {
+      "archive_crc": "PASS",
+      "archive_sha256": "58d32bde50207d5d10893fc4bec2d62b084366b1ac5b9a02c90739fce3fbd2ae",
+      "cardinality_is_two": "TRUE",
+      "codex2_engine_reused_without_reimplementation": true,
+      "common_envelope_validation": "PASS",
+      "envelope_composition_preserved": "OPEN",
+      "envelope_qualification_preserved": "UNKNOWN",
+      "integer_interval_ge_2_and_le_1": "UNSATISFIABLE",
+      "invalid_or_unsupported_variable": "UNKNOWN",
+      "length_equals_one": {
+        "one_byte": "TRUE",
+        "two_bytes": "FALSE"
+      },
+      "relation_exists_in_observed_set": "TRUE",
+      "safety": {
+        "bus_messages_sent": false,
+        "eval_exec_used": false,
+        "native_application_methods_invoked": false,
+        "worktree_modified": false
+      },
+      "satisfiability_outside_interval_fragment": "UNKNOWN",
+      "scope": "bounded reuse of exact archived Codex2 predicate evaluator and envelope validator; UNKNOWN remains UNKNOWN",
+      "source_loaded_from_verified_archive": true
+    },
+    "relational_constraint_learning": {
+      "candidate_law": {
+        "formal_proof": false,
+        "formula": "arity = length(parameter_types)",
+        "kind": "FIELD_EQUALS_LIST_LENGTH",
+        "left_path": "/arity",
+        "native_contract": false,
+        "right_path": "/parameter_types",
+        "status": "INDUCED_FROM_TRAINING_OBSERVATIONS"
+      },
+      "cross_family_reuse": "not claimed by this matcher profile; native signature conventions remain family-local",
+      "negative_relations": [
+        "arity 8 with a single parameter type is refused by learned rule"
+      ],
+      "schema": "IR_RELATIONAL_CONSTRAINT_LEARNING_V2",
+      "tests": [
+        {
+          "expected": true,
+          "id": "heldout-compatible",
+          "matched": true
+        },
+        {
+          "expected": false,
+          "id": "bad-python-type",
+          "matched": false
+        },
+        {
+          "expected": false,
+          "id": "arity-length-contradiction",
+          "matched": false
+        },
+        {
+          "expected": false,
+          "id": "unsupported-family-change-is-constant-refused",
+          "matched": false
+        }
+      ]
+    }
+  },
+  "codex1_reference": {
+    "archive_crc": "PASS",
+    "archive_entries": 45,
+    "archive_path": "C:\\Users\\User\\Downloads\\P1_TRANSLATOR_CODEX1_MATHEMATICAL_CONSTRAINT_LEARNING_AND_NATIVE_CONVERGENCE_20261215.zip",
+    "archive_sha256": "d0c7881c4d15b270c29e7217daf398ae46a848ea5a1a4ab21922224772f1f920",
+    "loaded_read_only": true,
+    "manifest_entry_count": 44,
+    "manifest_status": "PASS",
+    "selected_members": [
+      {
+        "local_copy": "references/codex1_constraint_learning_v2/IR_CROSS_CODEX_PREDICATE_INTEROPERABILITY_V2.json",
+        "member": "campaign/IR_CROSS_CODEX_PREDICATE_INTEROPERABILITY_V2.json",
+        "sha256": "bd30ac07a9006146e3a63f588db4bb7dd226d8ae753da1c814ee5d4424b6f55e"
+      },
+      {
+        "local_copy": "references/codex1_constraint_learning_v2/IR_CROSS_CODEX_MATHEMATICAL_CONTRACTS.json",
+        "member": "campaign/IR_CROSS_CODEX_MATHEMATICAL_CONTRACTS.json",
+        "sha256": "252f0209995893d95cbe0466889360ce69b50f5a7bfdf6fa95c1c6f2424e7260"
+      },
+      {
+        "local_copy": "references/codex1_constraint_learning_v2/IR_RELATIONAL_CONSTRAINT_LEARNING.json",
+        "member": "campaign/IR_RELATIONAL_CONSTRAINT_LEARNING.json",
+        "sha256": "79065dd682e0973568e9e883a1b6531e9be07968c324ce187e89c075e3769a36"
+      }
+    ],
+    "worktree_modified": false
+  },
+  "codex2_existing_predicate_engine_replay": {
+    "cardinality_two": "TRUE",
+    "contradictory_integer_interval": "UNSATISFIABLE",
+    "engine": "obsidia_codex2.binary_representation",
+    "matches_codex1_archived_result": true,
+    "matches_codex1_archived_result_cardinality_two": true,
+    "parallel_engine_created": false,
+    "relation_exists": "TRUE"
+  },
+  "common_contract_fields": [
+    "type",
+    "domain",
+    "preconditions",
+    "postconditions",
+    "relations",
+    "provenance",
+    "qualification"
+  ],
+  "composition": "uses Codex2 existing predicate evaluator and law selector; no third algebra created",
+  "law_registry_ids": [
+    "tinygrad_int_add_zero",
+    "tinygrad_int_mul_one",
+    "tinygrad_int_mul_zero",
+    "tinygrad_i32_and_zero",
+    "tinygrad_i32_or_zero",
+    "tinygrad_i32_xor_zero"
+  ],
+  "schema": "OBSIDIA_IR_CROSS_CODEX_RECURSIVE_INTEROPERABILITY_V1",
+  "transformation_preconditions_can_consume_codex1_predicate_fragment": true,
+  "transformation_result_formation_obligations": "candidate seam only; no generic recursive formation-rule translator claimed",
+  "unresolved": [
+    "general recursive type and collection unification",
+    "Codex1 relationship-law transfer into Tinygrad/MLIR transformations",
+    "runtime-to-Lean binding"
+  ],
+  "worktree_codex1_modified": false
+}

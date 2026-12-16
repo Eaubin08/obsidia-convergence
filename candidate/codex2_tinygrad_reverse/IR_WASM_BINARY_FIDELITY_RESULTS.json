@@ -1,0 +1,935 @@
+{
+  "classification": {
+    "behavioral_equivalence": "NOT_TESTED_NO_EXECUTION",
+    "byte_identity": "per-profile boolean and section hashes",
+    "instruction_equivalence": "bounded objdump reverse instruction fragment compared with reconstructed math expression",
+    "structure": "WAT parse/re-assembly and wasm-validate; section sequence/digests compared"
+  },
+  "profiles": [
+    {
+      "binary_identical": false,
+      "core_sections_identical": true,
+      "custom_sections_removed": [
+        "name",
+        "target_features"
+      ],
+      "differences": [
+        {
+          "index": 6,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "name",
+            "encoded_section_sha256": "f8f36b6ee314044773b97d5bb402c81b8522e26ffefc62c06bdc9ada507b3e2d",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2b3fb899375f6e737cb8584cf4cf8229535528601c8c07b8ad07a18ca58df49",
+            "payload_size": 64
+          }
+        },
+        {
+          "index": 7,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        }
+      ],
+      "law": "tinygrad_int_add_zero",
+      "roundtrip": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "168f8aaa82b06d4a1aca1c872100c2736ff5e2cdd8fe7eb18aacb499af211f60",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "7113aa422ecb5c8fe9ebfa01a902004ac0cfbdc876b8d62bf9e92f455055f9eb",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        }
+      ],
+      "roundtrip_module_sha256": "793fed93c3f46e22b8bc8788332e8f650248ec8b1704fa2c42634d79b73a06d0",
+      "same_section_sequence": false,
+      "source": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "168f8aaa82b06d4a1aca1c872100c2736ff5e2cdd8fe7eb18aacb499af211f60",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "7113aa422ecb5c8fe9ebfa01a902004ac0cfbdc876b8d62bf9e92f455055f9eb",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        },
+        {
+          "custom_name": "name",
+          "encoded_section_sha256": "f8f36b6ee314044773b97d5bb402c81b8522e26ffefc62c06bdc9ada507b3e2d",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "c2b3fb899375f6e737cb8584cf4cf8229535528601c8c07b8ad07a18ca58df49",
+          "payload_size": 64
+        },
+        {
+          "custom_name": "target_features",
+          "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+          "payload_size": 44
+        }
+      ],
+      "source_module_sha256": "d65a2167931440c385b4a9bc42ccb2e119fff92f9f1204fec01a891fd3f64fbc"
+    },
+    {
+      "binary_identical": false,
+      "core_sections_identical": true,
+      "custom_sections_removed": [
+        "name",
+        "target_features"
+      ],
+      "differences": [
+        {
+          "index": 6,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "name",
+            "encoded_section_sha256": "0f847a4b70c621cad52de146b3f838a00d2fb0118be4714c8a3b858b82922440",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "506f86f3c8bb4fba25037bd57279e60795d4d927f6e3802d4cf4d734d9bc9452",
+            "payload_size": 64
+          }
+        },
+        {
+          "index": 7,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        }
+      ],
+      "law": "tinygrad_int_mul_one",
+      "roundtrip": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "9303e280006a59f89bc481e387da4176ef50865223831ff18cb33a28edccc27b",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "fcc3347d33ad48c32d7aee39379b694e0ef9afa8ff96948ff3baf9321b40d956",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        }
+      ],
+      "roundtrip_module_sha256": "0b81f4e262dd881e55fcdddc650c5f298aae9276d99ef28b6631d2f69c8990b8",
+      "same_section_sequence": false,
+      "source": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "9303e280006a59f89bc481e387da4176ef50865223831ff18cb33a28edccc27b",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "fcc3347d33ad48c32d7aee39379b694e0ef9afa8ff96948ff3baf9321b40d956",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        },
+        {
+          "custom_name": "name",
+          "encoded_section_sha256": "0f847a4b70c621cad52de146b3f838a00d2fb0118be4714c8a3b858b82922440",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "506f86f3c8bb4fba25037bd57279e60795d4d927f6e3802d4cf4d734d9bc9452",
+          "payload_size": 64
+        },
+        {
+          "custom_name": "target_features",
+          "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+          "payload_size": 44
+        }
+      ],
+      "source_module_sha256": "11b6df15dd5940f4e85a5e58bd6422203300e37fa9c49d4b9424a9d0e9cd4da9"
+    },
+    {
+      "binary_identical": false,
+      "core_sections_identical": true,
+      "custom_sections_removed": [
+        "name",
+        "target_features"
+      ],
+      "differences": [
+        {
+          "index": 6,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "name",
+            "encoded_section_sha256": "67d3c9d50450a403d5c7f353c44ef4b07dbc1b37d9dc75b9349463bc3fee9fcf",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c69da8637ae213f57e8554d282601401e5c227496c0555f41842c1dc59e5c767",
+            "payload_size": 64
+          }
+        },
+        {
+          "index": 7,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        }
+      ],
+      "law": "tinygrad_int_mul_zero",
+      "roundtrip": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "9c2166d5fafb0b6003bc31df078c63b583426ceabd4f756559c9adce1aa15dba",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "07a04940037ab9cca8a758eafe60207d21450b1c54ae18bcd761a18feb8d46ef",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0c5f811cc887328f670f63d91f06f8f0c8cd0cbe30857a4f88ef9a5dbb3061bb",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "3a46e823414cb112003b8c4bd38ec842a55ca20cd75ab002b6e853885205bcd6",
+          "payload_size": 6
+        }
+      ],
+      "roundtrip_module_sha256": "c7eff27648c06e4dcd33e33859c794d4ec28435651d15bf588a628d4842470a5",
+      "same_section_sequence": false,
+      "source": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "9c2166d5fafb0b6003bc31df078c63b583426ceabd4f756559c9adce1aa15dba",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "07a04940037ab9cca8a758eafe60207d21450b1c54ae18bcd761a18feb8d46ef",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0c5f811cc887328f670f63d91f06f8f0c8cd0cbe30857a4f88ef9a5dbb3061bb",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "3a46e823414cb112003b8c4bd38ec842a55ca20cd75ab002b6e853885205bcd6",
+          "payload_size": 6
+        },
+        {
+          "custom_name": "name",
+          "encoded_section_sha256": "67d3c9d50450a403d5c7f353c44ef4b07dbc1b37d9dc75b9349463bc3fee9fcf",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "c69da8637ae213f57e8554d282601401e5c227496c0555f41842c1dc59e5c767",
+          "payload_size": 64
+        },
+        {
+          "custom_name": "target_features",
+          "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+          "payload_size": 44
+        }
+      ],
+      "source_module_sha256": "99c4150062d64daef6d52af581a5aff69979c3bf69a549fa869d7ed9a651910b"
+    },
+    {
+      "binary_identical": false,
+      "core_sections_identical": true,
+      "custom_sections_removed": [
+        "name",
+        "target_features"
+      ],
+      "differences": [
+        {
+          "index": 6,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "name",
+            "encoded_section_sha256": "f36c96da7fe1831cdc804bc8fe09c540ff65cf5cfdb6fad66b31b970be0fd3c7",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "52d53b3d449f1abb85524875152dce40b13e170ee5bffe857dd48584ce22fb30",
+            "payload_size": 64
+          }
+        },
+        {
+          "index": 7,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        }
+      ],
+      "law": "tinygrad_i32_and_zero",
+      "roundtrip": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "2ea3cd7110d52a4099da8c1f5abfad20ad40041b54cfeba2710c4babb425db74",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "6dfc2a6c4e2cf565481b1535ee9c255ed7fde1c7189e8e092e82d7998142482b",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0c5f811cc887328f670f63d91f06f8f0c8cd0cbe30857a4f88ef9a5dbb3061bb",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "3a46e823414cb112003b8c4bd38ec842a55ca20cd75ab002b6e853885205bcd6",
+          "payload_size": 6
+        }
+      ],
+      "roundtrip_module_sha256": "af80f70d34a4a10c72af9728973462f15856489749b363d382e9c83ae88e61f1",
+      "same_section_sequence": false,
+      "source": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "2ea3cd7110d52a4099da8c1f5abfad20ad40041b54cfeba2710c4babb425db74",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "6dfc2a6c4e2cf565481b1535ee9c255ed7fde1c7189e8e092e82d7998142482b",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0c5f811cc887328f670f63d91f06f8f0c8cd0cbe30857a4f88ef9a5dbb3061bb",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "3a46e823414cb112003b8c4bd38ec842a55ca20cd75ab002b6e853885205bcd6",
+          "payload_size": 6
+        },
+        {
+          "custom_name": "name",
+          "encoded_section_sha256": "f36c96da7fe1831cdc804bc8fe09c540ff65cf5cfdb6fad66b31b970be0fd3c7",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "52d53b3d449f1abb85524875152dce40b13e170ee5bffe857dd48584ce22fb30",
+          "payload_size": 64
+        },
+        {
+          "custom_name": "target_features",
+          "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+          "payload_size": 44
+        }
+      ],
+      "source_module_sha256": "aed26c9d5f2d916020865d14b6d61d4465891bae6405732461466f427cd9a102"
+    },
+    {
+      "binary_identical": false,
+      "core_sections_identical": true,
+      "custom_sections_removed": [
+        "name",
+        "target_features"
+      ],
+      "differences": [
+        {
+          "index": 6,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "name",
+            "encoded_section_sha256": "446ba70169f355347c92e352dbeff1c8c2f352659271638d016b031d6432c784",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "54139e798c1ac22bb3f2916740cf96a21583e9f083622e795e4311e8a6678695",
+            "payload_size": 64
+          }
+        },
+        {
+          "index": 7,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        }
+      ],
+      "law": "tinygrad_i32_or_zero",
+      "roundtrip": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "99bc6d8d2c01d42572d335295d88f298081dbcc1dd8d8c116e9bfbeec675ab43",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "95f0c2a145713b1c1d2c997bb3073664544e49240d7da6db58d4127caeb9ce53",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        }
+      ],
+      "roundtrip_module_sha256": "f58971de9a2f5ecb684d3dade28acbc0dfcf3675e0e3ae2d5260953e40d84d70",
+      "same_section_sequence": false,
+      "source": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "99bc6d8d2c01d42572d335295d88f298081dbcc1dd8d8c116e9bfbeec675ab43",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "95f0c2a145713b1c1d2c997bb3073664544e49240d7da6db58d4127caeb9ce53",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        },
+        {
+          "custom_name": "name",
+          "encoded_section_sha256": "446ba70169f355347c92e352dbeff1c8c2f352659271638d016b031d6432c784",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "54139e798c1ac22bb3f2916740cf96a21583e9f083622e795e4311e8a6678695",
+          "payload_size": 64
+        },
+        {
+          "custom_name": "target_features",
+          "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+          "payload_size": 44
+        }
+      ],
+      "source_module_sha256": "81d9a978520e8092c8a66e8aa6c7c30a9b060871b85b6166635432869378ed0a"
+    },
+    {
+      "binary_identical": false,
+      "core_sections_identical": true,
+      "custom_sections_removed": [
+        "name",
+        "target_features"
+      ],
+      "differences": [
+        {
+          "index": 6,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "name",
+            "encoded_section_sha256": "af14ae600a9147990059e94b2ae05557d5fe1c86d28d3eb958fa68a836749139",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "cfdaa5194b21388d30baf58285ccbac56423336b1ba11fceab00d49e8f997a70",
+            "payload_size": 64
+          }
+        },
+        {
+          "index": 7,
+          "rebuilt": null,
+          "source": {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        }
+      ],
+      "law": "tinygrad_i32_xor_zero",
+      "roundtrip": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "4a25418562013c241c9f386a90d0118a65951ec5f70d0ed3e030a564dae74463",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "4994ca262fd5bbc24ea9d9d4d3338cce074cf3944ed4a417cdf9ae6d8cdff112",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        }
+      ],
+      "roundtrip_module_sha256": "de6a728873d12243c6d83072a7b0c49ca33a5ad6b61846afae69ae0597145778",
+      "same_section_sequence": false,
+      "source": [
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+          "id": 1,
+          "name": "type",
+          "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+          "payload_size": 6
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+          "id": 3,
+          "name": "function",
+          "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "payload_size": 2
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+          "id": 5,
+          "name": "memory",
+          "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+          "payload_size": 3
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+          "id": 6,
+          "name": "global",
+          "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+          "payload_size": 8
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "4a25418562013c241c9f386a90d0118a65951ec5f70d0ed3e030a564dae74463",
+          "id": 7,
+          "name": "export",
+          "payload_sha256": "4994ca262fd5bbc24ea9d9d4d3338cce074cf3944ed4a417cdf9ae6d8cdff112",
+          "payload_size": 26
+        },
+        {
+          "custom_name": null,
+          "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+          "id": 10,
+          "name": "code",
+          "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+          "payload_size": 6
+        },
+        {
+          "custom_name": "name",
+          "encoded_section_sha256": "af14ae600a9147990059e94b2ae05557d5fe1c86d28d3eb958fa68a836749139",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "cfdaa5194b21388d30baf58285ccbac56423336b1ba11fceab00d49e8f997a70",
+          "payload_size": 64
+        },
+        {
+          "custom_name": "target_features",
+          "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+          "id": 0,
+          "name": "custom",
+          "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+          "payload_size": 44
+        }
+      ],
+      "source_module_sha256": "705fef67c7899be6841a2a19553ecb08164b186171354490538fabe142e34144"
+    }
+  ],
+  "schema": "OBSIDIA_IR_WASM_BINARY_FIDELITY_RESULTS_V1"
+}

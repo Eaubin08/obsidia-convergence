@@ -1,0 +1,39 @@
+{
+  "candidate_gap": "A single untyped FLOW relation would collapse relation semantics; a typed relation model may resolve this without alphabet expansion.",
+  "candidate_kinds": [
+    "DATA_DEPENDENCY",
+    "CONTROL_SUCCESSOR",
+    "CONTAINS",
+    "REFERENCES",
+    "ALIAS_OF",
+    "EQUIVALENT_TO",
+    "ORDERED_AFTER",
+    "SYNCHRONIZES_WITH",
+    "CAUSALITY_PROVEN",
+    "TRANSFORMS_VERSION"
+  ],
+  "causality_default": "UNKNOWN_UNLESS_NATIVE_EVIDENCE",
+  "llvm_mlir": "SSA use-def, CFG successors, region/block containment and memory/sync effects are distinct native relations.",
+  "roslyn_typescript": "AST containment and symbol/reference/type relations are distinct from CFG control flow.",
+  "schema": "OBSIDIA_IR_RELATION_MODEL_RESEARCH_V1",
+  "tinygrad": "UOp source edges establish operand dependency in the graph; they do not prove execution, control or causality.",
+  "grammar_v2_profile": {
+    "status": "BOUNDED",
+    "typed_relations": [
+      "DATA_DEPENDENCY",
+      "CONTROL_SUCCESSOR",
+      "CONTAINS",
+      "REFERENCES",
+      "ALIASES",
+      "ORDERED_AFTER",
+      "SYNCHRONIZES",
+      "TRANSFORMS_VERSION",
+      "EQUIVALENT_TO"
+    ],
+    "native_tests": [
+      "Tinygrad UOp dependency and operand index roundtrip",
+      "Python AST containment with field and list position roundtrip"
+    ],
+    "causality": "No native dependency is promoted to causal relation."
+  }
+}

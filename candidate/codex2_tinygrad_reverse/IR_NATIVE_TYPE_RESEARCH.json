@@ -1,0 +1,40 @@
+{
+  "families": {
+    "address_space": "native AddrSpace descriptor where present",
+    "boolean": "same",
+    "composite": "tuple/group ops; must preserve arity/order",
+    "floating": "same",
+    "function": "FUNCTION/CALL structures; signatures and control context need a contract",
+    "generic": "only where native API exposes it",
+    "interface": "not a Tinygrad scalar DType concept",
+    "opaque": "SPECIAL/backend target-dependent",
+    "pointer": "no general PtrDType in the pinned public catalogue; address-like ops/ParamArg/AddrSpace carry partial data",
+    "signed_integer": "DType descriptor name/bitsize/fmt/priority; exact 0.14.0 catalogue",
+    "tensor": "shape plus operation graph; no universal tensor DType claim",
+    "unsigned_integer": "same",
+    "vector": "UOp shape/argument context rather than a separate public scalar DType"
+  },
+  "finding": "TYPE is presently better modeled as a typed descriptor system than as a new primitive token; sufficiency remains open for families without full descriptors.",
+  "required_distinctions": [
+    "signedness",
+    "bit width",
+    "float format",
+    "vector shape",
+    "address space",
+    "alias/reference identity",
+    "target constraints",
+    "nullable/opaque status when present"
+  ],
+  "schema": "OBSIDIA_IR_NATIVE_TYPE_RESEARCH_V1",
+  "tinygrad_public_scalar_dtypes": 20,
+  "grammar_v2_profile": {
+    "status": "BOUNDED_NATIVE_ROUNDTRIPS",
+    "types": [
+      "Tinygrad DType descriptor (name, bitsize, priority, fmt)",
+      "Tinygrad shape including absent versus empty scalar shape",
+      "Python AST opaque syntax-kind type",
+      "signed integer versus unsigned and scalar versus vector remain separate constructors in Lean model"
+    ],
+    "loss_rule": "Unknown, redacted, or nonreconstructible native types are refused; display-name alone is insufficient."
+  }
+}

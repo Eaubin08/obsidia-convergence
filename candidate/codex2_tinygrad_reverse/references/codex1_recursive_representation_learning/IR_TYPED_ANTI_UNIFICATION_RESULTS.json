@@ -1,0 +1,223 @@
+{
+  "candidate_results": [
+    {
+      "expected": true,
+      "id": "heldout-compatible",
+      "matched": true
+    },
+    {
+      "expected": false,
+      "id": "bad-python-type",
+      "matched": false
+    },
+    {
+      "expected": false,
+      "id": "arity-length-contradiction",
+      "matched": false
+    },
+    {
+      "expected": false,
+      "id": "unsupported-family-change-is-constant-refused",
+      "matched": false
+    }
+  ],
+  "constraint_origins": [
+    "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF",
+    "INDUCED_FROM_TRAINING_OBSERVATIONS"
+  ],
+  "pattern": {
+    "constraints": [
+      {
+        "formal_proof": false,
+        "kind": "FIELD_EQUALS_LIST_LENGTH",
+        "left_path": "/arity",
+        "native_contract": false,
+        "right_path": "/parameter_flags",
+        "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
+        "training_examples": 3
+      },
+      {
+        "formal_proof": false,
+        "kind": "FIELD_EQUALS_LIST_LENGTH",
+        "left_path": "/arity",
+        "native_contract": false,
+        "right_path": "/parameter_types",
+        "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
+        "training_examples": 3
+      }
+    ],
+    "pattern": {
+      "arity": {
+        "$term_variable": {
+          "id": "V0",
+          "type_constraint": {
+            "allowed": [
+              "int"
+            ],
+            "kind": "EXACT_PYTHON_TYPE_SET",
+            "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+          }
+        }
+      },
+      "family": "COM",
+      "parameter_flags": {
+        "$term_variable": {
+          "id": "V1",
+          "type_constraint": {
+            "allowed": [
+              "list"
+            ],
+            "kind": "EXACT_PYTHON_TYPE_SET",
+            "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+          }
+        }
+      },
+      "parameter_types": {
+        "$term_variable": {
+          "id": "V2",
+          "type_constraint": {
+            "allowed": [
+              "list"
+            ],
+            "kind": "EXACT_PYTHON_TYPE_SET",
+            "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+          }
+        }
+      }
+    },
+    "sample_count": 3,
+    "scope": "structural anti-unification; exact observed Python type sets and repeated-capture equalities are enforced; relational constraints are induced candidates only; no semantic equivalence implied",
+    "variables": [
+      {
+        "binding": "FREE",
+        "observed_distinct_values": 3,
+        "observed_types": [
+          "int"
+        ],
+        "paths": [
+          "/arity"
+        ],
+        "sample_value_sha256": [
+          "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+          "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+          "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+        ],
+        "type_constraint": {
+          "allowed": [
+            "int"
+          ],
+          "kind": "EXACT_PYTHON_TYPE_SET",
+          "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+        },
+        "variable": "V0",
+        "variable_kind": "CONSTRAINED",
+        "variable_properties": [
+          "TYPED",
+          "CONSTRAINED"
+        ]
+      },
+      {
+        "binding": "FREE",
+        "observed_distinct_values": 3,
+        "observed_types": [
+          "list"
+        ],
+        "paths": [
+          "/parameter_flags"
+        ],
+        "sample_value_sha256": [
+          "19c43afa26675f57b6afb8d2091a52f7b3da421f564b4f54404dcb387ad00682",
+          "5872b4b59f892c8a883cf87ac844fdc947a5984ad8d69e861777adb1c8fa8d44",
+          "bdefe3cf37405e0ca5925a491d60143fc5593ca43523c30f1ba8255e6697e69a"
+        ],
+        "type_constraint": {
+          "allowed": [
+            "list"
+          ],
+          "kind": "EXACT_PYTHON_TYPE_SET",
+          "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+        },
+        "variable": "V1",
+        "variable_kind": "CONSTRAINED",
+        "variable_properties": [
+          "TYPED",
+          "CONSTRAINED"
+        ]
+      },
+      {
+        "binding": "FREE",
+        "observed_distinct_values": 3,
+        "observed_types": [
+          "list"
+        ],
+        "paths": [
+          "/parameter_types"
+        ],
+        "sample_value_sha256": [
+          "3d2d465c08596fbc2bc4a630a43d96bb7d5d8f5b9db06408e68b5e8597ce01fa",
+          "ca0e2f967eae7c19fb228498539fe434dcc3ae50df5b82b6020ad99235d47633",
+          "e71cdcd1f1a95e27d980e90fe6ee968aa816f4fd92ae2edef944a8f68961689d"
+        ],
+        "type_constraint": {
+          "allowed": [
+            "list"
+          ],
+          "kind": "EXACT_PYTHON_TYPE_SET",
+          "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+        },
+        "variable": "V2",
+        "variable_kind": "CONSTRAINED",
+        "variable_properties": [
+          "TYPED",
+          "CONSTRAINED"
+        ]
+      }
+    ]
+  },
+  "schema": "IR_TYPED_ANTI_UNIFICATION_RESULTS_V2",
+  "scope": "small discriminating corpus; no universal or native COM/WinRT/GI equivalence claim",
+  "training_examples": [
+    {
+      "arity": 1,
+      "family": "COM",
+      "parameter_flags": [
+        "IN"
+      ],
+      "parameter_types": [
+        "I4"
+      ]
+    },
+    {
+      "arity": 2,
+      "family": "COM",
+      "parameter_flags": [
+        "IN",
+        "OUT"
+      ],
+      "parameter_types": [
+        "I4",
+        "BSTR"
+      ]
+    },
+    {
+      "arity": 3,
+      "family": "COM",
+      "parameter_flags": [
+        "IN",
+        "IN",
+        "OUT"
+      ],
+      "parameter_types": [
+        "I4",
+        "BSTR",
+        "BOOL"
+      ]
+    }
+  ],
+  "variable_status_semantics": {
+    "BOUND": "multiple capture paths must remain equal",
+    "CONSTRAINED": "participates in an induced structural relation",
+    "FREE": "no observed type/binding/relation constraint",
+    "TYPED": "observed exact host-language kind constraint; not native type proof"
+  }
+}

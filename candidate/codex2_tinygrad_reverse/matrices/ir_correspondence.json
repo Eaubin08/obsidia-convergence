@@ -1,0 +1,154 @@
+{
+  "catalog": {
+    "individual_semantic_qualification": false,
+    "operation_count": 79,
+    "version": "Tinygrad 0.14.0"
+  },
+  "correspondences": [
+    {
+      "ir": "VALUE",
+      "status": "CANDIDATE_ONLY",
+      "tinygrad_ops": [
+        "ADD",
+        "AND",
+        "CMPEQ",
+        "CMPLT",
+        "CMPNE",
+        "CONST",
+        "FDIV",
+        "MAX",
+        "MUL",
+        "OR",
+        "PARAM",
+        "POW",
+        "SUB",
+        "XOR"
+      ],
+      "why": "Primitive projection is lossy without native opcode, dtype, args, operands, relations, effects and provenance."
+    },
+    {
+      "ir": "READ",
+      "status": "CANDIDATE_ONLY",
+      "tinygrad_ops": [
+        "LOAD"
+      ],
+      "why": "Primitive projection is lossy without native opcode, dtype, args, operands, relations, effects and provenance."
+    },
+    {
+      "ir": "WRITE",
+      "status": "CANDIDATE_ONLY",
+      "tinygrad_ops": [
+        "STORE"
+      ],
+      "why": "Primitive projection is lossy without native opcode, dtype, args, operands, relations, effects and provenance."
+    },
+    {
+      "ir": "COND",
+      "status": "CANDIDATE_ONLY",
+      "tinygrad_ops": [
+        "IF"
+      ],
+      "why": "Primitive projection is lossy without native opcode, dtype, args, operands, relations, effects and provenance."
+    },
+    {
+      "ir": "LOOP",
+      "status": "CANDIDATE_ONLY",
+      "tinygrad_ops": [
+        "RANGE"
+      ],
+      "why": "Primitive projection is lossy without native opcode, dtype, args, operands, relations, effects and provenance."
+    },
+    {
+      "ir": "CALL",
+      "status": "CANDIDATE_ONLY",
+      "tinygrad_ops": [
+        "CALL"
+      ],
+      "why": "Primitive projection is lossy without native opcode, dtype, args, operands, relations, effects and provenance."
+    }
+  ],
+  "historical_alphabet": [
+    "VALUE",
+    "STATE",
+    "READ",
+    "WRITE",
+    "FLOW",
+    "COND",
+    "LOOP",
+    "CALL",
+    "RETURN",
+    "EVENT",
+    "TIME",
+    "ERROR"
+  ],
+  "historical_return": "IR RETURN is preserved; no Tinygrad 0.14.0 Ops member named RETURN exists.",
+  "kernel_language": "NO_MAPPING_ESTABLISHED",
+  "relation_model": {
+    "causal": false,
+    "control": "NOT_INFERRED_FROM_DATA_EDGES",
+    "uop_source_edges": "DATA_DEPENDENCY_CANDIDATE"
+  },
+  "schema": "OBSIDIA_CODEX2_IR_CORRESPONDENCE_CANDIDATE_V2",
+  "unmapped_ops": [
+    "AFTER",
+    "ALLREDUCE",
+    "BARRIER",
+    "BINARY",
+    "BITCAST",
+    "BUFFER",
+    "CAST",
+    "CDIV",
+    "CMOD",
+    "CONTIGUOUS",
+    "CONTIGUOUS_BACKWARD",
+    "COPY",
+    "CUSTOM",
+    "CUSTOMI",
+    "CUSTOM_FUNCTION",
+    "DETACH",
+    "END",
+    "ENDIF",
+    "EXP2",
+    "EXPAND",
+    "FLIP",
+    "FLOORDIV",
+    "FLOORMOD",
+    "FUNCTION",
+    "GETADDR",
+    "GETTUPLE",
+    "GROUP",
+    "INDEX",
+    "INS",
+    "LINEAR",
+    "LOG2",
+    "MSELECT",
+    "MSTACK",
+    "MULACC",
+    "NEG",
+    "NOOP",
+    "PAD",
+    "PERMUTE",
+    "PROGRAM",
+    "PYLITERAL",
+    "RECIPROCAL",
+    "REDUCE",
+    "RESHAPE",
+    "REWRITE_ERROR",
+    "SHL",
+    "SHR",
+    "SHRINK",
+    "SIN",
+    "SINK",
+    "SOURCE",
+    "SPECIAL",
+    "SQRT",
+    "STACK",
+    "STAGE",
+    "THREEFRY",
+    "TRUNC",
+    "TUPLE",
+    "UNSHARD",
+    "WHERE",
+    "WMMA"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "families": [
+    {
+      "candidate_profiles": [
+        "ADD_ZERO",
+        "SUB_ZERO",
+        "MUL_ONE",
+        "FLOORDIV_ONE"
+      ],
+      "conditions_required": [
+        "domain",
+        "width",
+        "signedness",
+        "division contract"
+      ],
+      "family": "identity",
+      "status": "OBSERVED_FIXTURE_PAIRS_ONLY",
+      "universal_property_claimed": false
+    },
+    {
+      "candidate_profiles": [
+        "MUL_ZERO",
+        "AND_ZERO"
+      ],
+      "conditions_required": [
+        "typed operator domain",
+        "effects"
+      ],
+      "family": "absorbing_element",
+      "status": "OBSERVED_FIXTURE_PAIRS_ONLY",
+      "universal_property_claimed": false
+    },
+    {
+      "candidate_profiles": [
+        "MAX_SELF",
+        "CMPEQ_SELF",
+        "CMPNE_SELF",
+        "CMPLT_SELF"
+      ],
+      "conditions_required": [
+        "comparison semantics",
+        "NaN/ordering behavior",
+        "dtype"
+      ],
+      "family": "idempotence",
+      "status": "OBSERVED_OR_UNCHANGED_PROFILES",
+      "universal_property_claimed": false
+    },
+    {
+      "candidate_profiles": [
+        "AND_ZERO",
+        "OR_ZERO",
+        "XOR_ZERO"
+      ],
+      "conditions_required": [
+        "bit width",
+        "integer interpretation"
+      ],
+      "family": "bitwise_identity",
+      "status": "OBSERVED_FIXTURE_PAIRS_ONLY",
+      "universal_property_claimed": false
+    },
+    {
+      "candidate_profiles": [],
+      "conditions_required": [
+        "typed pre/post compatibility"
+      ],
+      "family": "composition",
+      "status": "NOT_ACQUIRED_IN_THIS_CORPUS",
+      "universal_property_claimed": false
+    },
+    {
+      "candidate_profiles": [],
+      "conditions_required": [
+        "source/target representation",
+        "rounding/loss"
+      ],
+      "family": "conversion",
+      "status": "NOT_ACQUIRED_IN_THIS_CORPUS",
+      "universal_property_claimed": false
+    }
+  ],
+  "interpretation": "family labels classify experiments; no law is inferred solely from its family name",
+  "schema": "OBSIDIA_IR_MATHEMATICAL_LAW_FAMILIES_V1"
+}

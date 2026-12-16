@@ -1,0 +1,97 @@
+{
+  "claim_boundary": "This index preserves and links existing measured evidence. It does not promote candidate observations to native semantic contracts or runtime equivalence.",
+  "evidence_sources": [
+    {
+      "evidence": {
+        "contracts": [
+          {
+            "operation": "unsigned_add",
+            "overflow": "wraparound",
+            "result": "(a+b) mod 2^w",
+            "status": "CANDIDATE_TESTED",
+            "width": "w>0"
+          },
+          {
+            "operation": "signed_twos_complement_add",
+            "result_bits": "unsigned modular result interpreted as signed",
+            "signed_overflow": "separate predicate",
+            "status": "CANDIDATE_TESTED",
+            "width": "w>0"
+          },
+          {
+            "operation": "llvm_nsw_nuw",
+            "result": null,
+            "status": "NOT_MAPPED_IN_THIS_PASS"
+          },
+          {
+            "operation": "C_signed_overflow",
+            "result": null,
+            "status": "NOT_MAPPED_IN_THIS_PASS"
+          },
+          {
+            "operation": "WASM_integer_wrap",
+            "result": null,
+            "status": "NOT_MAPPED_IN_THIS_PASS"
+          }
+        ],
+        "schema": "OBSIDIA_IR_MACHINE_ARITHMETIC_CONTRACTS_V1"
+      },
+      "path": "IR_MACHINE_ARITHMETIC_CONTRACTS.json",
+      "sha256": "bbe3e586b7c9900316d67e9dd4e8c9ccd09d34aab0e1c48367508434dde5a5db"
+    },
+    {
+      "evidence": {
+        "laws": [
+          "unsigned range",
+          "two-complement signed interpretation at 8 bits",
+          "generic-width addition modulo 2^w returns a value in Fin (2^w)",
+          "signed overflow distinct from modular result"
+        ],
+        "lean_file": "references/formal/IR_BINARY_INTERPRETATION_LAWS_V1.lean",
+        "limitations": [
+          "generic Lean theorem proves closure/formula but not signed interpretation for all widths",
+          "no C/LLVM/WASM cross-semantics binding",
+          "no floating-point formalization"
+        ],
+        "model": "Fin 256 in Lean for width 8; Python modular arithmetic for positive widths",
+        "schema": "OBSIDIA_IR_BITVECTOR_SEMANTICS_RESEARCH_V1",
+        "status": "BOUNDED_PROOFS_AND_TESTS"
+      },
+      "path": "IR_BITVECTOR_SEMANTICS_RESEARCH.json",
+      "sha256": "6cac5328de02d366e65ad1bf9dd5a171bd64e205977d1332d4c8c08b784d4542"
+    },
+    {
+      "evidence": {
+        "exit_code": 0,
+        "proof_kind": "Lean theorem reuse from BitVec library; mathematical BitVec facts, not runtime conformance",
+        "sorryAx_absent": true,
+        "source": "references/formal/IR_BITVECTOR_LAWS_V1.lean",
+        "source_sha256": "d0f384b720f7ede991404df78072debebe97df7e363c58a25c6bd0a87a64dadc",
+        "status": "LEAN_BITVECTOR_WIDTH_PARAMETRIC_LAWS_PASS",
+        "theorems": {
+          "and_zero": [
+            "propext",
+            "Quot.sound"
+          ],
+          "mul_zero": [
+            "propext"
+          ],
+          "or_zero": [
+            "propext",
+            "Quot.sound"
+          ],
+          "xor_zero": [
+            "propext",
+            "Quot.sound"
+          ]
+        },
+        "toolchain": "Lean 4.36.0",
+        "width_scope": "all Nat widths; no exhaustive width enumeration claimed"
+      },
+      "path": "IR_BITVECTOR_FORMAL_QUALIFICATION.json",
+      "sha256": "b383a0180f2c28af52ef1e881a2043c8adf1996ce117bc3eb9115942f949e6fc"
+    }
+  ],
+  "schema": "IR_INT_BITVEC_DOMAIN_TRANSPORT_RESULTS_V1",
+  "status": "EVIDENCE_INDEXED_WITH_OPEN_BOUNDARIES"
+}

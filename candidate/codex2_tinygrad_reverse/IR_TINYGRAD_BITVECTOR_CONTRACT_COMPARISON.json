@@ -1,0 +1,46 @@
+{
+  "interpretation": "Tinygrad direct callback currently returns Python integer arguments; BitVec32 is interpreted modulo 2^32, with signed view only after modular reduction.",
+  "prior_boundary_witnesses": [
+    {
+      "bitvector32_result": 2147483648,
+      "inputs": [
+        2147483647,
+        1
+      ],
+      "op": "ADD",
+      "same_integer": true,
+      "status": "SAMPLE_MATCH_ONLY",
+      "tinygrad_dtype_bits_reported": 32,
+      "tinygrad_dtype_name": "int",
+      "tinygrad_result": 2147483648
+    },
+    {
+      "bitvector32_result": 0,
+      "inputs": [
+        65536,
+        65536
+      ],
+      "op": "MUL",
+      "same_integer": false,
+      "status": "CONTRACT_MISMATCH_WITNESS",
+      "tinygrad_dtype_bits_reported": 32,
+      "tinygrad_dtype_name": "int",
+      "tinygrad_result": 4294967296
+    },
+    {
+      "bitvector32_result": 2147483647,
+      "inputs": [
+        -2147483648,
+        1
+      ],
+      "op": "SUB",
+      "same_integer": false,
+      "status": "CONTRACT_MISMATCH_WITNESS",
+      "tinygrad_dtype_bits_reported": 32,
+      "tinygrad_dtype_name": "int",
+      "tinygrad_result": -2147483649
+    }
+  ],
+  "qualification": "three boundary examples; no claim that every Tinygrad int32 UOp has Python-unbounded program semantics",
+  "schema": "OBSIDIA_IR_TINYGRAD_BITVECTOR_CONTRACT_COMPARISON_V1"
+}

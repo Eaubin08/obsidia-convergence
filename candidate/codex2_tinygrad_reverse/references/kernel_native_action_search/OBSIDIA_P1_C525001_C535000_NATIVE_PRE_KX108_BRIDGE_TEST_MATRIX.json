@@ -1,0 +1,72 @@
+[
+  {
+    "scenario": "Native PRE valide ? transmission KX108",
+    "status": "BLOCKED_NOT_TESTED",
+    "reason": "Aucune enveloppe, PreExecutionContext et approbation authentiques disponibles."
+  },
+  {
+    "scenario": "PRE absent",
+    "status": "PASS_REFUSED",
+    "evidence": "V?rificateur natif: ENVELOPE_NOT_FOUND sur racines de laboratoire vides."
+  },
+  {
+    "scenario": "PRE incomplet",
+    "status": "PASS_REFUSED",
+    "evidence": "Adaptateur et point d?entr?e natif; PRE_BINDING_FIELDS_MISSING, kernel_call_count=0."
+  },
+  {
+    "scenario": "Empreinte divergente",
+    "status": "PARTIAL_PASS_REFUSED",
+    "evidence": "Hash malformed refus?; mismatch contre une enveloppe sign?e non testable sans preuve authentique."
+  },
+  {
+    "scenario": "Provenance invalide",
+    "status": "PASS_REFUSED_FOR_SOURCE_PIN",
+    "evidence": "test C525 tampered pin; aucune provenance PRE authentique fournie."
+  },
+  {
+    "scenario": "Nonce r?utilis?",
+    "status": "PASS_REFUSED_LOCAL_PRIMITIVE",
+    "evidence": "R?servation native ticket_store dans fichier temporaire: premi?re r?servation true, seconde false; valeur explicitement test-only."
+  },
+  {
+    "scenario": "Ticket expir?",
+    "status": "BLOCKED_NOT_TESTED",
+    "reason": "Aucun ticket authentique expir? disponible; pas de ticket de substitution."
+  },
+  {
+    "scenario": "Cible non d?clar?e / chemin unsafe",
+    "status": "PASS_REFUSED_CANDIDATE_ADAPTER",
+    "evidence": "Chemin vide, parent traversal et chemin absolu refus?s."
+  },
+  {
+    "scenario": "Politique inconnue",
+    "status": "NOT_TESTED",
+    "reason": "Aucune politique nouvelle ou synth?tique introduite."
+  },
+  {
+    "scenario": "Sigma indisponible",
+    "status": "NOT_TESTED_NOT_APPLICABLE",
+    "reason": "Les quatre agents et le pipeline Sigma natifs sont disponibles et ont ?t? ex?cut?s."
+  },
+  {
+    "scenario": "KX108 natif indisponible",
+    "status": "NOT_TESTED_NOT_APPLICABLE",
+    "reason": "Point d?entr?e natif importable; moteur non sollicit? car PRE absent."
+  },
+  {
+    "scenario": "D?cision native HOLD",
+    "status": "BLOCKED_NOT_TESTED",
+    "reason": "Le kernel ne peut ?tre atteint sans PRE authentique."
+  },
+  {
+    "scenario": "D?cision native ALLOW",
+    "status": "NOT_TESTED_FORBIDDEN_SYNTHETIC_ALLOW",
+    "reason": "Aucun ALLOW synth?tique; chemin positif requiert preuves et approbation r?elles."
+  },
+  {
+    "scenario": "Tentative application directe",
+    "status": "PASS_REFUSED",
+    "evidence": "Deux tests natifs de refus + tentative C525 conserv?e; aucune cible appliqu?e."
+  }
+]

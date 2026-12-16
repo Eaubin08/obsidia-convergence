@@ -1,0 +1,4422 @@
+{
+  "alphabet_status": "HISTORICAL_ALPHABET_PRESERVED; CANDIDATE_GRAMMAR_NOT_CANONICAL",
+  "bounded_observation": "Token projection collisions are demonstrated; the B grammar preserves the tested distinctions in three native roundtrip families. No universal sufficiency or new primitive irreducibility is established.",
+  "corpus": {
+    "catalog_membership_is_not_semantic_qualification": true,
+    "catalog_sha256": "4bdb538b082089f40f28c174e9aa36875a521b20e766d1f63dc8c365919cb818",
+    "catalogued_operations": 79,
+    "family": "Tinygrad",
+    "individually_semantically_qualified": 0,
+    "native_ops_source": {
+      "path": "references/tinygrad/uop_init_0_14_0.py",
+      "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+    },
+    "version": "0.14.0"
+  },
+  "historical_alphabet": [
+    "VALUE",
+    "STATE",
+    "READ",
+    "WRITE",
+    "FLOW",
+    "COND",
+    "LOOP",
+    "CALL",
+    "RETURN",
+    "EVENT",
+    "TIME",
+    "ERROR"
+  ],
+  "schema": "OBSIDIA_IR_EXPRESSIVITY_RESEARCH_CANDIDATE_V1",
+  "scope_limit": "Finite catalog, fixtures, and candidate payloads; no universal sufficiency claim.",
+  "structures": [
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Associative",
+        "Binary",
+        "Broadcastable",
+        "Commutative",
+        "Elementwise",
+        "Reduce"
+      ],
+      "native_source": {
+        "comment": "BinaryOps",
+        "line": 64,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "ADD",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "RELATION",
+        "SYNC"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Ordering/dependency marker; must not be collapsed into data flow or causality.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "AFTER passes src[0] through and promises in the toposort that any consumers of the AFTER run after src[1:] GROUP is a NOOP that just merges things together",
+        "line": 35,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "AFTER",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "RELATION",
+        "SYNC"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "reduce",
+        "line": 100,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "ALLREDUCE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Associative",
+        "Binary",
+        "Broadcastable",
+        "Commutative",
+        "Elementwise",
+        "Idempotent"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 66,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "AND",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "RELATION",
+        "SYNC"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Synchronization operation; FLOW alone may erase synchronization scope and memory-order semantics.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "control flow ops",
+        "line": 76,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "control flow / consts / custom",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "BARRIER",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "renderer LINEAR is a list of UOps, SOURCE has a str arg that's human readable, BINARY has bytes arg that's compiled",
+        "line": 31,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "BINARY",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "TYPE",
+        "OPERATION"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": "UnaryOps",
+        "line": 60,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "BITCAST",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "ENTITY",
+        "REFERENCE",
+        "LIFECYCLE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Resource/buffer descriptor; identity, allocation and lifetime semantics are not equivalent to STATE without a typed resource contract.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Defines"
+      ],
+      "native_source": {
+        "comment": "BUFFER allocates global/local/register storage depending on its addrspace",
+        "line": 20,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "defines/special",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "BUFFER",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "CALL",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "FUNCTION has a TUPLE body and is gradient-able; CALL is an opaque kernel invocation",
+        "line": 27,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CALL",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "TYPE",
+        "OPERATION"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": "UnaryOps",
+        "line": 60,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CAST",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": "BinaryOps",
+        "line": 64,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CDIV",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": "BinaryOps",
+        "line": 64,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CMOD",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Commutative",
+        "Comparison",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 65,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CMPEQ",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Comparison",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 65,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CMPLT",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Commutative",
+        "Comparison",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 65,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CMPNE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "TYPE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Irreducible"
+      ],
+      "native_source": {
+        "comment": "const.",
+        "line": 79,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "control flow / consts / custom",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CONST",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "LIFECYCLE",
+        "TRANSFORM"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "ops that adjust the behavior of the scheduler",
+        "line": 90,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CONTIGUOUS",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "RELATION",
+        "LIFECYCLE",
+        "TRANSFORM"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "ops that adjust the behavior of the scheduler",
+        "line": 90,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CONTIGUOUS_BACKWARD",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "OPERATION"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Copy/movement operation; READ+WRITE composition is a candidate, but overlap/ordering/effects need a contract.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "buffer ops",
+        "line": 93,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "COPY",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "CUSTOM/CUSTOMI are used to output strings into codegen. the I makes the string inline",
+        "line": 82,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "control flow / consts / custom",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CUSTOM",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "CUSTOM/CUSTOMI are used to output strings into codegen. the I makes the string inline",
+        "line": 82,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "control flow / consts / custom",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CUSTOMI",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "buffer ops",
+        "line": 93,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "CUSTOM_FUNCTION",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "LIFECYCLE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "ops that adjust the behavior of the scheduler",
+        "line": 90,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "DETACH",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "RELATION"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Region/scope terminator; grammatical/control role is not established by a token name.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "control flow ops",
+        "line": 76,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "control flow / consts / custom",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "END",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "RELATION"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Conditional-region marker; pairing and region ownership are needed.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "control flow ops",
+        "line": 76,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "control flow / consts / custom",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "ENDIF",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Elementwise",
+        "Unary"
+      ],
+      "native_source": {
+        "comment": "UnaryOps",
+        "line": 60,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "EXP2",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "TRANSFORM"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Movement"
+      ],
+      "native_source": {
+        "comment": "the core 6 movement ops! these only exist in the tensor graph",
+        "line": 96,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "EXPAND",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 67,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "FDIV",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Movement"
+      ],
+      "native_source": {
+        "comment": "the core 6 movement ops! these only exist in the tensor graph",
+        "line": 96,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "FLIP",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 68,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "FLOORDIV",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 68,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "FLOORMOD",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "ENTITY",
+        "STRUCTURE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "FUNCTION has a TUPLE body and is gradient-able; CALL is an opaque kernel invocation",
+        "line": 27,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "FUNCTION",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "TYPE",
+        "REFERENCE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Irreducible"
+      ],
+      "native_source": {
+        "comment": "hcq specific",
+        "line": 44,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "GETADDR",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "STRUCTURE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "tuple/gettuple for function with multiple returns",
+        "line": 41,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "GETTUPLE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "STRUCTURE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "AFTER passes src[0] through and promises in the toposort that any consumers of the AFTER run after src[1:] GROUP is a NOOP that just merges things together",
+        "line": 35,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "GROUP",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "COND",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "control flow ops",
+        "line": 76,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "control flow / consts / custom",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "IF",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "TYPE",
+        "CONSTRAINT",
+        "REFERENCE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "INDEX is a BinaryOp similar to ADD, but it operates on pointers",
+        "line": 49,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "load/store",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "INDEX",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "INS is a machine instruction",
+        "line": 85,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "control flow / consts / custom",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "INS",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "STRUCTURE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "renderer LINEAR is a list of UOps, SOURCE has a str arg that's human readable, BINARY has bytes arg that's compiled",
+        "line": 31,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "LINEAR",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "TYPE",
+        "OPERATION"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "READ",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "load/store before math",
+        "line": 52,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "load/store",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "LOAD",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Elementwise",
+        "Unary"
+      ],
+      "native_source": {
+        "comment": "UnaryOps",
+        "line": 60,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "LOG2",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Associative",
+        "Binary",
+        "Broadcastable",
+        "Commutative",
+        "Elementwise",
+        "Idempotent",
+        "Reduce"
+      ],
+      "native_source": {
+        "comment": "BinaryOps",
+        "line": 64,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "MAX",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "buffer ops",
+        "line": 93,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "MSELECT",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "buffer ops",
+        "line": 93,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "MSTACK",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Associative",
+        "Binary",
+        "Broadcastable",
+        "Commutative",
+        "Elementwise",
+        "Reduce"
+      ],
+      "native_source": {
+        "comment": "BinaryOps",
+        "line": 64,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "MUL",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Broadcastable",
+        "Elementwise",
+        "Ternary"
+      ],
+      "native_source": {
+        "comment": "TernaryOps",
+        "line": 71,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "MULACC",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Elementwise",
+        "Unary"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 61,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "NEG",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "uops that aren't rendered",
+        "line": 25,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "NOOP",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Associative",
+        "Binary",
+        "Broadcastable",
+        "Commutative",
+        "Elementwise",
+        "Idempotent"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 66,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "OR",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "CONSTRAINT",
+        "TRANSFORM"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Movement"
+      ],
+      "native_source": {
+        "comment": "the core 6 movement ops! these only exist in the tensor graph",
+        "line": 96,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "PAD",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "ENTITY",
+        "TYPE",
+        "REFERENCE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Defines",
+        "Irreducible"
+      ],
+      "native_source": {
+        "comment": "FUNCTION has a TUPLE body and is gradient-able; CALL is an opaque kernel invocation",
+        "line": 27,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "PARAM",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "CONSTRAINT",
+        "TRANSFORM"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Movement"
+      ],
+      "native_source": {
+        "comment": "the core 6 movement ops! these only exist in the tensor graph",
+        "line": 96,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "PERMUTE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 67,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "POW",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "ENTITY",
+        "STRUCTURE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "renderer LINEAR is a list of UOps, SOURCE has a str arg that's human readable, BINARY has bytes arg that's compiled",
+        "line": 31,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "PROGRAM",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "PYLITERAL carries a Python literal as an arg for CUSTOM predicates",
+        "line": 104,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "pattern compiler IR (used in upat.py)",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "PYLITERAL",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "CONSTRAINT"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "LOOP",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Irreducible"
+      ],
+      "native_source": {
+        "comment": "control flow ops",
+        "line": 76,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "control flow / consts / custom",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "RANGE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Elementwise",
+        "Unary"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 61,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "RECIPROCAL",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "OPERATION"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Reduction computation; operator, axes, identity and shape constraints are required.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "reduce",
+        "line": 100,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "REDUCE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "CONSTRAINT",
+        "TRANSFORM"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Movement"
+      ],
+      "native_source": {
+        "comment": "the core 6 movement ops! these only exist in the tensor graph",
+        "line": 96,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "RESHAPE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "TRANSFORM"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "uops that aren't rendered",
+        "line": 25,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "REWRITE_ERROR",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": "BinaryOps",
+        "line": 64,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "SHL",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": "BinaryOps",
+        "line": 64,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "SHR",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "CONSTRAINT",
+        "TRANSFORM"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Movement"
+      ],
+      "native_source": {
+        "comment": "INDEX is a BinaryOp similar to ADD, but it operates on pointers",
+        "line": 49,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "load/store",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "SHRINK",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Elementwise",
+        "Unary"
+      ],
+      "native_source": {
+        "comment": "UnaryOps",
+        "line": 60,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "SIN",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "ENTITY",
+        "STRUCTURE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Graph/container boundary; not an operation result by itself.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "AFTER passes src[0] through and promises in the toposort that any consumers of the AFTER run after src[1:] GROUP is a NOOP that just merges things together",
+        "line": 35,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "SINK",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "ENTITY"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "renderer LINEAR is a list of UOps, SOURCE has a str arg that's human readable, BINARY has bytes arg that's compiled",
+        "line": 31,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "SOURCE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "CONSTRAINT"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Backend/special value; meaning is target- and context-dependent.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All",
+        "Irreducible"
+      ],
+      "native_source": {
+        "comment": "this is a RANGE for GPU dimensions, similar to symbolic shapes but not exactly",
+        "line": 17,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "defines/special",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "SPECIAL",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Elementwise",
+        "Unary"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 61,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "SQRT",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "STRUCTURE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Tuple/aggregate construction or extraction family; representable only if STRUCTURE/arity/field relations are retained.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "vector creation / item selection",
+        "line": 38,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "STACK",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "buffer ops",
+        "line": 93,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "STAGE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "TYPE",
+        "OPERATION"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "WRITE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "load/store before math",
+        "line": 52,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "load/store",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "STORE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 67,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "SUB",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 67,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "THREEFRY",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Elementwise",
+        "Unary"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 61,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "TRUNC",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "STRUCTURE"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "tuple/gettuple for function with multiple returns",
+        "line": 41,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "non op uops",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "TUPLE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 97,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "ops that don't exist in programs",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "UNSHARD",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Broadcastable",
+        "Elementwise",
+        "Ternary"
+      ],
+      "native_source": {
+        "comment": "TernaryOps",
+        "line": 71,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "WHERE",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [
+        "OPERATION"
+      ],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "Matrix-multiply-accumulate target operation; tile, layout, dtype and target constraints are required.",
+      "current_representation": {
+        "primitive": null,
+        "status": "UNMAPPED"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "All"
+      ],
+      "native_source": {
+        "comment": "tensor core math op, not elementwise",
+        "line": 57,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "WMMA",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    },
+    {
+      "candidate_extension": null,
+      "classification": {
+        "A_adapter": "NOT_FULLY_QUALIFIED",
+        "B_native_information": "INSPECTED_FROM_PINNED_CATALOG_ONLY",
+        "C_schema": "CANDIDATE_GAP_POSSIBLE",
+        "D_grammar": "OPEN",
+        "E_composition": "CANDIDATE_RULES_ONLY",
+        "F_type_system": "NEEDS_TYPED_DESCRIPTOR",
+        "G_relation_model": "NEEDS_TYPED_RELATIONS",
+        "H_intrinsic_loss": "PROFILE_DEPENDENT",
+        "I_alphabet": "UNRESOLVED",
+        "J_fidelity_contract": "NOT_UNIVERSALLY_DEFINED"
+      },
+      "composition_candidates": [],
+      "contract": "Pinned Tinygrad 0.14.0 Ops registry membership plus GroupOp family tags and nearby source comment; opcode semantics remain governed by native implementation, args, dtype and context.",
+      "counterexample_or_limit": "A candidate primitive label alone erases native operation identity; preserve opcode, types, arguments, operand roles and provenance in a typed schema.",
+      "current_representation": {
+        "primitive": "VALUE",
+        "status": "CANDIDATE_ONLY"
+      },
+      "evidence": {
+        "catalog_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "operation_catalogue_status": "AVAILABLE_REGISTRY_READ_ONLY",
+        "profile_status": "CATALOGUED_NOT_INDIVIDUALLY_QUALIFIED"
+      },
+      "family": "Tinygrad 0.14.0 Ops",
+      "information_at_risk": [
+        "native argument details if redacted",
+        "dtype/shape constraints if omitted",
+        "effect/synchronization semantics without an explicit contract"
+      ],
+      "information_preserved": [
+        "native opcode",
+        "source dependency indices",
+        "dtype/shape/argument only where export contract provides them"
+      ],
+      "native_families": [
+        "ALU",
+        "All",
+        "Binary",
+        "Broadcastable",
+        "Commutative",
+        "Elementwise"
+      ],
+      "native_source": {
+        "comment": null,
+        "line": 66,
+        "path": "references/tinygrad/uop_init_0_14_0.py",
+        "section": "math",
+        "sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa"
+      },
+      "native_structure": "XOR",
+      "qualification": "CATALOGUED; not a per-operation semantic or roundtrip qualification",
+      "reverse": "Bounded native reconstruction only for supported descriptor families; no behavioral equivalence implied."
+    }
+  ],
+  "research_model_comparison": {
+    "scope": "Same bounded fidelity obligations applied to the historical alphabet/contract, an isolated enriched grammar, and a candidate extended alphabet.",
+    "A_historical_alphabet_and_contract": {
+      "status": "HISTORICAL_CONTRACT_EXAMINED",
+      "contract": "Historical IR L2 stores recursive JSON values under the unchanged twelve primitive labels. It preserves JSON object/array/scalar structure but does not define a closed typed program-operation grammar, typed relation algebra, or general native operation constructor.",
+      "token_only_lower_bound": "Distinct native operators sharing VALUE collapse if native opcode/type/relations are not retained.",
+      "limits": [
+        "No authenticated universal operation payload schema found in the inspected historical L2 runtime.",
+        "The operation graph schema is explicitly a candidate structural view, not historical canonical per-token payload contract."
+      ]
+    },
+    "B_historical_alphabet_with_enriched_candidate_grammar": {
+      "status": "ISOLATED_MODEL_IMPLEMENTED_AND_BOUNDED_ROUNDTRIPS_TESTED",
+      "model": "IR_STRUCTURED_GRAMMAR_MODEL_V2.lean and obsidia_codex2.ir_grammar_model",
+      "features": [
+        "closed primitive set",
+        "opcode identity",
+        "typed type descriptors",
+        "entity and scope identities",
+        "indexed operand references",
+        "typed relation kinds",
+        "effects",
+        "constraints",
+        "provenance",
+        "bounded DAG checks",
+        "native constructor fields"
+      ],
+      "native_roundtrips": [
+        "Tinygrad 0.14.0 UOp export → candidate graph → JSON record → reconstructed export → native UOp constructor → re-export",
+        "CPython AST records → candidate graph → JSON record → native AST constructor/unparse/reparse"
+      ],
+      "limit": "These profiles demonstrate bounded representability and roundtrip for retained fields, not semantic or behavioral equivalence and not universal sufficiency."
+    },
+    "C_extended_alphabet_candidate": {
+      "status": "CANDIDATE_ONLY_NO_IRREDUCIBLE_ADDITION_DEMONSTRATED",
+      "candidates": [
+        "ENTITY",
+        "TYPE",
+        "RELATION",
+        "STRUCTURE",
+        "OPERATION",
+        "CONSTRAINT",
+        "REFERENCE",
+        "LIFECYCLE",
+        "SYNC",
+        "TRANSFORM"
+      ],
+      "result": "Lean model attaches derived candidate tags to the same enriched record; ADD and SUB retain identical added tags, so the tags do not repair that collision. The evidence does not prove all extensions redundant or that a new primitive is never needed.",
+      "costs": [
+        "larger vocabulary",
+        "overlap with typed fields and relation kinds",
+        "additional composition and compatibility rules"
+      ]
+    },
+    "shared_obligations": [
+      "operator distinction",
+      "type distinction",
+      "shape distinction",
+      "identity",
+      "typed relations",
+      "effects",
+      "reconstruction from the exported model"
+    ],
+    "conclusion": "B resolves the tested token-only collisions through explicit schema and grammar fields without changing the historical alphabet. A does not provide an authenticated general program grammar in the inspected contract. C has no demonstrated incremental fidelity benefit on the tested witnesses."
+  },
+  "native_roundtrip_profiles": [
+    {
+      "family": "Tinygrad 0.14.0",
+      "source": "UOp",
+      "path": "UOp → exported graph → typed candidate graph → serialized candidate → rebuilt native export → UOp constructor → re-export",
+      "status": "TESTED",
+      "preserved": [
+        "native opcode",
+        "DType descriptor",
+        "scalar versus empty shape",
+        "arguments",
+        "tags",
+        "metadata",
+        "shared dependencies",
+        "operand indices",
+        "source_ref"
+      ],
+      "execution": "NONE"
+    },
+    {
+      "family": "CPython",
+      "source": "AST records",
+      "path": "AST records → typed candidate graph → serialized candidate → AST constructor → ast.unparse → reparse",
+      "status": "TESTED",
+      "preserved": [
+        "AST node kind",
+        "constructor fields",
+        "node references",
+        "field/list position",
+        "included identifiers and literals"
+      ],
+      "execution": "NONE",
+      "redaction": "refuses incomplete/redacted constructor fields"
+    },
+    {
+      "family": "TypeScript 6.0.2",
+      "source": "Compiler API records",
+      "path": "native records -> typed candidate graph -> JSON -> native factory/printer -> reparse",
+      "status": "TESTED_BOUNDED_BINARY_EXPRESSION_SUBSET",
+      "preserved": [
+        "syntax kind",
+        "identifier/literal fields",
+        "child order",
+        "type/symbol descriptors",
+        "syntax diagnostics"
+      ],
+      "execution": "NONE"
+    },
+    {
+      "family": "LLVM/MLIR/Roslyn/Clang/Java/Tree-sitter",
+      "status": "PRIOR_PROFILES_PRESERVED_NOT_YET_ROUNDTRIPPED_THROUGH_V2_GRAMMAR",
+      "claim_limit": "Existing native extraction and qualification artifacts remain valid only for their previously declared profiles."
+    }
+  ]
+}

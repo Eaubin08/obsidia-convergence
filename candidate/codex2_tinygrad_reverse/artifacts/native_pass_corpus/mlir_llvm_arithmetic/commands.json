@@ -1,0 +1,108 @@
+[
+  {
+    "stage": "parse_verify",
+    "argv": [
+      "/usr/lib/llvm-18/bin/mlir-opt",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/input.mlir",
+      "--verify-each",
+      "--mlir-print-op-generic",
+      "-o",
+      "-"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "fe8b9debdf25437900c4b199100f33bd3482a0508b7a6f87f9e6d3a71153d411",
+    "stderr": ""
+  },
+  {
+    "stage": "canonicalize",
+    "argv": [
+      "/usr/lib/llvm-18/bin/mlir-opt",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/input.mlir",
+      "--canonicalize",
+      "--verify-each",
+      "-o",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/canonical.mlir"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "stage": "canonical_generic_verify",
+    "argv": [
+      "/usr/lib/llvm-18/bin/mlir-opt",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/canonical.mlir",
+      "--verify-each",
+      "--mlir-print-op-generic",
+      "-o",
+      "-"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "53b7d121b8f28f20c0478a7fc4617c14afedc47ac9964d287905ae1ddf42d0d1",
+    "stderr": ""
+  },
+  {
+    "stage": "lower_to_llvm_dialect",
+    "argv": [
+      "/usr/lib/llvm-18/bin/mlir-opt",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/canonical.mlir",
+      "--convert-to-llvm",
+      "--verify-each",
+      "-o",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/llvm_dialect.mlir"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "stage": "translate_to_llvm_ir",
+    "argv": [
+      "/usr/bin/mlir-translate-18",
+      "--mlir-to-llvmir",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/llvm_dialect.mlir"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "3f27edc68daec32de23f6298d96a602c2e6f5f603da1fa5522f75fcdaa43b3f3",
+    "stderr": ""
+  },
+  {
+    "stage": "llvm_assemble",
+    "argv": [
+      "/usr/bin/llvm-as-18",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/translated.ll",
+      "-o",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/translated.bc"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "stage": "instcombine_verify",
+    "argv": [
+      "/usr/bin/opt-18",
+      "-passes=instcombine",
+      "-verify-each",
+      "-S",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/translated.bc",
+      "-o",
+      "-"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "308e13550b9b1d9c945ab8acb1590860fc8a529196bc7e8889274e386fdb1e0a",
+    "stderr": ""
+  },
+  {
+    "stage": "reassemble_optimized",
+    "argv": [
+      "/usr/bin/llvm-as-18",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/instcombine.ll",
+      "-o",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/native_pass_corpus/mlir_llvm_arithmetic/instcombine.bc"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  }
+]

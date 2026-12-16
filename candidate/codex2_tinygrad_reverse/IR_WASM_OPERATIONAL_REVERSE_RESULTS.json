@@ -1,0 +1,491 @@
+{
+  "native_opcode_semantics": "recognized, retained as unqualified candidate nodes; no blanket historical primitive assignment",
+  "parser_contract": {
+    "every_body_atom_consumed": true,
+    "i32_eqz": "preserved as unqualified unary native node",
+    "line_and_nested_block_comments_removed": true,
+    "tokenizer": "comment-aware WAT S-expression tokenization",
+    "trailing_instructions_after_end": "refused",
+    "unknown_opcode": "explicit refusal"
+  },
+  "profiles": [
+    {
+      "law": "tinygrad_int_add_zero",
+      "reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_LOCAL_GET",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_0",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "local.get",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "selection_id": "selection:tinygrad_int_add_zero:wasm32",
+      "wasm_sha256": "d65a2167931440c385b4a9bc42ccb2e119fff92f9f1204fec01a891fd3f64fbc"
+    },
+    {
+      "law": "tinygrad_int_mul_one",
+      "reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_LOCAL_GET",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_1",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "local.get",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "selection_id": "selection:tinygrad_int_mul_one:wasm32",
+      "wasm_sha256": "11b6df15dd5940f4e85a5e58bd6422203300e37fa9c49d4b9424a9d0e9cd4da9"
+    },
+    {
+      "law": "tinygrad_int_mul_zero",
+      "reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_I32_CONST",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_2",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "constant",
+          "value": 0
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "i32.const",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "selection_id": "selection:tinygrad_int_mul_zero:wasm32",
+      "wasm_sha256": "99c4150062d64daef6d52af581a5aff69979c3bf69a549fa869d7ed9a651910b"
+    },
+    {
+      "law": "tinygrad_i32_and_zero",
+      "reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_I32_CONST",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_3",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "constant",
+          "value": 0
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "i32.const",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "selection_id": "selection:tinygrad_i32_and_zero:wasm32",
+      "wasm_sha256": "aed26c9d5f2d916020865d14b6d61d4465891bae6405732461466f427cd9a102"
+    },
+    {
+      "law": "tinygrad_i32_or_zero",
+      "reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_LOCAL_GET",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_4",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "local.get",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "selection_id": "selection:tinygrad_i32_or_zero:wasm32",
+      "wasm_sha256": "81d9a978520e8092c8a66e8aa6c7c30a9b060871b85b6166635432869378ed0a"
+    },
+    {
+      "law": "tinygrad_i32_xor_zero",
+      "reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_LOCAL_GET",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_5",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "local.get",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "selection_id": "selection:tinygrad_i32_xor_zero:wasm32",
+      "wasm_sha256": "705fef67c7899be6841a2a19553ecb08164b186171354490538fabe142e34144"
+    }
+  ],
+  "programs_executed": false,
+  "schema": "OBSIDIA_IR_WASM_OPERATIONAL_REVERSE_RESULTS_V1",
+  "status": "BOUNDED_WABT_WAT_INSTRUCTION_REVERSE",
+  "supported_instruction_fragment": [
+    "local.get 0",
+    "i32.const",
+    "i32.add",
+    "i32.sub",
+    "i32.mul",
+    "return",
+    "end"
+  ],
+  "tool": "WABT wasm2wat and wasm-objdump",
+  "unsupported": [
+    "control flow, locals other than parameter 0, memory, imports, tables, globals, calls, SIMD, reference types"
+  ]
+}

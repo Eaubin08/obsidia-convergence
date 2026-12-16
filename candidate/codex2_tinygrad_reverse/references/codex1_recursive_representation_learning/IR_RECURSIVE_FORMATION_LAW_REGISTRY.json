@@ -1,0 +1,61 @@
+{
+  "laws": [
+    {
+      "evidence": "runtime matcher tests",
+      "formal_proof": false,
+      "id": "recursive.sequence.element-schema",
+      "native_contract": false,
+      "preconditions": [
+        "JSON-like list capture",
+        "sequence length within observed min/max"
+      ],
+      "rule": {
+        "arity": {
+          "$term_variable": {
+            "id": "V0",
+            "type_constraint": {
+              "allowed": [
+                "int"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            }
+          }
+        },
+        "parameter_types": {
+          "$term_sequence": {
+            "element_pattern": {
+              "$term_variable": {
+                "id": "V1",
+                "type_constraint": {
+                  "allowed": [
+                    "str"
+                  ],
+                  "kind": "EXACT_PYTHON_TYPE_SET",
+                  "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+                }
+              }
+            },
+            "element_scope": "each collection element is checked with fresh local bindings",
+            "length_constraint": {
+              "formal_proof": false,
+              "maximum_observed": 2,
+              "minimum_observed": 1,
+              "native_contract": false,
+              "observed_lengths": [
+                1,
+                2
+              ],
+              "status": "INDUCED_FROM_TRAINING_OBSERVATIONS"
+            },
+            "path": "/parameter_types",
+            "sequence": "S0"
+          }
+        }
+      },
+      "status": "PROFILE_QUALIFIED_BOUNDED"
+    }
+  ],
+  "schema": "IR_RECURSIVE_FORMATION_LAW_REGISTRY_CANDIDATE_V1",
+  "shared_engine": "obsidia_native_formation_law_extraction_v1.anti_unify_structures"
+}

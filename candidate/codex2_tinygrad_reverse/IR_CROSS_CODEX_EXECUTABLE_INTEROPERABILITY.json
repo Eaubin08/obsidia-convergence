@@ -1,0 +1,1449 @@
+{
+  "codex1_reference": {
+    "archive_manifest_entries_checked": 42,
+    "canonical": false,
+    "common_schema": "IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE_V1",
+    "pack_sha256": "b0dde24cb36276e8da7519d606e3cc5c53daa17cefc68465a35887560497c34f",
+    "selected_source_copies": [
+      {
+        "archive_member": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE.json",
+        "byte_identical": true,
+        "local_copy": "references/codex1_mathematical_20261215/IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE.json",
+        "sha256": "27e270410f7209f62f9d050cdb6a5f02612d1884e3ad8007a54fe215f4c467a8"
+      },
+      {
+        "archive_member": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/IR_CROSS_CODEX_LAW_CONTRACT_COMPARISON.json",
+        "byte_identical": true,
+        "local_copy": "references/codex1_mathematical_20261215/IR_CROSS_CODEX_LAW_CONTRACT_COMPARISON.json",
+        "sha256": "c4a4e609e2b09c6a6401915b12d4794e6ecf0e1370b805f0d8e2dfc710cc0649"
+      },
+      {
+        "archive_member": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/IR_CROSS_FAMILY_FORMATION_LAW_REUSE.json",
+        "byte_identical": true,
+        "local_copy": "references/codex1_mathematical_20261215/IR_CROSS_FAMILY_FORMATION_LAW_REUSE.json",
+        "sha256": "1bc4ce775dcbb277ce27339ee8bab2589469b3632e5e7f34a817fe92e3fdf7b7"
+      },
+      {
+        "archive_member": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/IR_TRANSFORMATION_COMPOSITION_QUALIFICATION.json",
+        "byte_identical": true,
+        "local_copy": "references/codex1_mathematical_20261215/IR_TRANSFORMATION_COMPOSITION_QUALIFICATION.json",
+        "sha256": "24165ad1d718e93b1943e695769fab09dfa80a0072e800de79e9dfc2af07f76e"
+      },
+      {
+        "archive_member": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/IR_DBUS_BINARY_REPRESENTATION_RESULTS.json",
+        "byte_identical": true,
+        "local_copy": "references/codex1_mathematical_20261215/IR_DBUS_BINARY_REPRESENTATION_RESULTS.json",
+        "sha256": "32d66f9d3f3359df40fabd3347b119174ebe8a8e4e7a53f2404d061b4ff2cee5"
+      }
+    ]
+  },
+  "codex1_worktree_modified": false,
+  "codex2_envelopes": [
+    {
+      "canonical": false,
+      "composition": {
+        "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "seam": "RESOLVED",
+        "selection_id": "selection:tinygrad_int_add_zero:wasm32",
+        "unknown_predicate_policy": "candidate envelope only; native consumers must validate"
+      },
+      "identity": {
+        "candidate_ir_sha256": "738617c6c2f950fc3080cef91170848c60464791edfe4af49fce461754b422de",
+        "record_sha256": "6603befc4cbe86b3aae6351139d6934ded8e814bd75d9906d46da34828ccd7ef",
+        "source_graph_sha256": "18394cf58316a24b3d35f42602f0634f97a5a09d61c277dda94dd5ee157beceb",
+        "source_specific_id": "tinygrad_int_add_zero",
+        "source_system": "Codex2"
+      },
+      "invariants": [
+        {
+          "evidence": "native verifiers and structural inspection",
+          "property": "function type i32 -> i32 preserved",
+          "scope": "MLIR/LLVM/WASM profile",
+          "status": "PROFILE_TESTED"
+        }
+      ],
+      "losses": [
+        {
+          "information": "original source program and pre-optimization history not recoverable from final WASM",
+          "invertibility_proof": false,
+          "scope": "optimized identity function"
+        }
+      ],
+      "postconditions": [
+        {
+          "value": {
+            "expression": {
+              "kind": "variable",
+              "name": "x"
+            },
+            "op": "result_expression"
+          },
+          "variant": "opaque_extension"
+        },
+        {
+          "value": {
+            "meaning": "valid module only; no behavioral execution or cross-runtime equivalence claim",
+            "native_contract": "WASM module validated by WABT"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "preconditions": [
+        {
+          "value": {
+            "args": [
+              {
+                "args": [
+                  "value",
+                  "signed-int32"
+                ],
+                "op": "type_is"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      -100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "ge"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "le"
+              }
+            ],
+            "op": "and"
+          },
+          "variant": "codex2_predicate_ast"
+        },
+        {
+          "value": {
+            "contract": "validated candidate graph digest",
+            "interpretation": "identity binding only; no predicate evaluation",
+            "sha256": "738617c6c2f950fc3080cef91170848c60464791edfe4af49fce461754b422de"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "provenance": {
+        "candidate_ir_digest": "738617c6c2f950fc3080cef91170848c60464791edfe4af49fce461754b422de",
+        "digest_is_external_authenticity": false,
+        "native_graph_digest": "18394cf58316a24b3d35f42602f0634f97a5a09d61c277dda94dd5ee157beceb",
+        "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+        "target_artifacts": [
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.mlir",
+            "sha256": "11a183b67f52945a7589a00463074fa7540f16535272d3cbfada44eeb8393994",
+            "size_bytes": 156
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.canonical.mlir",
+            "sha256": "623bf6bdb14d1a7a9456830751e4cf60e8cd157db5bdb9ef21bfbdde0daaa37a",
+            "size_bytes": 87
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.llvm-dialect.mlir",
+            "sha256": "9fa8b24f890e1f4ef225c9fdf5e091ca129e30cc0473df8c73ec098e0b5d692d",
+            "size_bytes": 92
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.ll",
+            "sha256": "29c507f44c538a5bff8eb2934f4bcae4643bfb46b20b9093b1ce90b63320fd11",
+            "size_bytes": 206
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.optimized.ll",
+            "sha256": "d277c8929050b60327b6915c2dad91c9ba66dfdc3dd1b90e50b45b1afef79304",
+            "size_bytes": 263
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.bc",
+            "sha256": "6784573134deb9cd64cb5efb5392304faf17147b009c8bb967595a414c2cdaa0",
+            "size_bytes": 1468
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.optimized.bc",
+            "sha256": "6784573134deb9cd64cb5efb5392304faf17147b009c8bb967595a414c2cdaa0",
+            "size_bytes": 1468
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.o",
+            "sha256": "022dfc14b11fc9cdbda840c10c324408585c94f5fe5f8a030cb40a7f7f7e1937",
+            "size_bytes": 159
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.wasm",
+            "sha256": "d65a2167931440c385b4a9bc42ccb2e119fff92f9f1204fec01a891fd3f64fbc",
+            "size_bytes": 183
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.wat",
+            "sha256": "af6a13267b0685df18095e8df751b54bd838bc2a6fbe62b016a3d49d80fa5a1f",
+            "size_bytes": 305
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.roundtrip.wasm",
+            "sha256": "793fed93c3f46e22b8bc8788332e8f650248ec8b1704fa2c42634d79b73a06d0",
+            "size_bytes": 71
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.wasm-objdump.txt",
+            "sha256": "c265653962c86e279f61b5addaf70c9aa2bd0217afa9671b45a13bb51acc65bb",
+            "size_bytes": 780
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/wasm_reverse_candidate.json",
+            "sha256": "5b427c556cee35a8bd3b50dc36727cf08dbd545457424865c13cbca0269ca898",
+            "size_bytes": 2073
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/source_result_graphs_and_expressions.json",
+            "sha256": "67178aa5223d05a958e6addf6dac6bf8b30e7f7160ff367b56d083c4b22bde43",
+            "size_bytes": 28859
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/commands.json",
+            "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+            "size_bytes": 919
+          }
+        ],
+        "tinygrad_version": "0.14.0"
+      },
+      "qualification": {
+        "evidence_digest": "d65a2167931440c385b4a9bc42ccb2e119fff92f9f1204fec01a891fd3f64fbc",
+        "evidence_digest_is_authenticity": false,
+        "runtime_execution": false,
+        "scope": "two-law bounded i32 pipeline",
+        "state": "PROFILE_TESTED"
+      },
+      "schema": "IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE_V1",
+      "source_representation": {
+        "family": "Tinygrad UOp graph",
+        "native_id": "18394cf58316a24b3d35f42602f0634f97a5a09d61c277dda94dd5ee157beceb",
+        "scope": "input graph; Tinygrad 0.14.0",
+        "type_descriptor": {
+          "family": "integer",
+          "native_dtype": "int",
+          "shape": [],
+          "signed": true,
+          "width_bits": 32
+        }
+      },
+      "target_representation": {
+        "family": "WASM32 module",
+        "native_id": "d65a2167931440c385b4a9bc42ccb2e119fff92f9f1204fec01a891fd3f64fbc",
+        "scope": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "type_descriptor": {
+          "family": "integer",
+          "native_types": [
+            "MLIR i32",
+            "LLVM i32",
+            "WASM i32"
+          ],
+          "signed": true,
+          "width_bits": 32
+        }
+      }
+    },
+    {
+      "canonical": false,
+      "composition": {
+        "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "seam": "RESOLVED",
+        "selection_id": "selection:tinygrad_int_mul_one:wasm32",
+        "unknown_predicate_policy": "candidate envelope only; native consumers must validate"
+      },
+      "identity": {
+        "candidate_ir_sha256": "caf8e069d93dc14d137d973ba6143b9c9f644b51f362e24879453454336cd19e",
+        "record_sha256": "9386da6243c09ca35319a831311e245fb7cf7de4e5dbf8242b24cafadb66a5c7",
+        "source_graph_sha256": "d216f514e621f6d6052fa4415f1835b82d3be439075a2ac9e38e0e549648129f",
+        "source_specific_id": "tinygrad_int_mul_one",
+        "source_system": "Codex2"
+      },
+      "invariants": [
+        {
+          "evidence": "native verifiers and structural inspection",
+          "property": "function type i32 -> i32 preserved",
+          "scope": "MLIR/LLVM/WASM profile",
+          "status": "PROFILE_TESTED"
+        }
+      ],
+      "losses": [
+        {
+          "information": "original source program and pre-optimization history not recoverable from final WASM",
+          "invertibility_proof": false,
+          "scope": "optimized identity function"
+        }
+      ],
+      "postconditions": [
+        {
+          "value": {
+            "expression": {
+              "kind": "variable",
+              "name": "x"
+            },
+            "op": "result_expression"
+          },
+          "variant": "opaque_extension"
+        },
+        {
+          "value": {
+            "meaning": "valid module only; no behavioral execution or cross-runtime equivalence claim",
+            "native_contract": "WASM module validated by WABT"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "preconditions": [
+        {
+          "value": {
+            "args": [
+              {
+                "args": [
+                  "value",
+                  "signed-int32"
+                ],
+                "op": "type_is"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      -100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "ge"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "le"
+              }
+            ],
+            "op": "and"
+          },
+          "variant": "codex2_predicate_ast"
+        },
+        {
+          "value": {
+            "contract": "validated candidate graph digest",
+            "interpretation": "identity binding only; no predicate evaluation",
+            "sha256": "caf8e069d93dc14d137d973ba6143b9c9f644b51f362e24879453454336cd19e"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "provenance": {
+        "candidate_ir_digest": "caf8e069d93dc14d137d973ba6143b9c9f644b51f362e24879453454336cd19e",
+        "digest_is_external_authenticity": false,
+        "native_graph_digest": "d216f514e621f6d6052fa4415f1835b82d3be439075a2ac9e38e0e549648129f",
+        "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+        "target_artifacts": [
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.mlir",
+            "sha256": "a3ff2a789297f94a31896bef8c432cb1fc12ce151c34a038d99999429cf2d415",
+            "size_bytes": 156
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.canonical.mlir",
+            "sha256": "025c913f2cf58f4e81797c7b2dc4ec4f0a3af72b3c8b777dc75995f6d3ef9bc3",
+            "size_bytes": 87
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.llvm-dialect.mlir",
+            "sha256": "1fc44199948184558b94ae192b5a10734e145a0fc3893ee1d360609b2d8f4db5",
+            "size_bytes": 92
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.ll",
+            "sha256": "df0f5e89b86f38de2d67bfeac5da66f7b13d963a9258d8c625174aba66493968",
+            "size_bytes": 206
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.optimized.ll",
+            "sha256": "d357487b9e804b85448c26dda3d0041a851770b7d9e6582ce66a36c21ba176e7",
+            "size_bytes": 263
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.bc",
+            "sha256": "734cfde16454969d0b8fe2df802b65339c1abadd645f83e73bc26252d812f18b",
+            "size_bytes": 1468
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.optimized.bc",
+            "sha256": "734cfde16454969d0b8fe2df802b65339c1abadd645f83e73bc26252d812f18b",
+            "size_bytes": 1468
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.o",
+            "sha256": "2e3a59498f59e5dd2847ffa60d284f4608ef392d030aa5402d92cda37e3c240e",
+            "size_bytes": 159
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.wasm",
+            "sha256": "11b6df15dd5940f4e85a5e58bd6422203300e37fa9c49d4b9424a9d0e9cd4da9",
+            "size_bytes": 183
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.wat",
+            "sha256": "b54d8680d6b7bedfa0bfd5a60d0b70f86e5be52e445449962aac6e8fe1d5d520",
+            "size_bytes": 305
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.roundtrip.wasm",
+            "sha256": "0b81f4e262dd881e55fcdddc650c5f298aae9276d99ef28b6631d2f69c8990b8",
+            "size_bytes": 71
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.wasm-objdump.txt",
+            "sha256": "70a37ccc07200c112f115637fbb2684c6fa41c6cd0f887128e7d5b2b062a72c6",
+            "size_bytes": 780
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/wasm_reverse_candidate.json",
+            "sha256": "024fa74f20c67a1fa0c1d9e3991d07fca296ef1d253086f541c6f31a021a0ba5",
+            "size_bytes": 2073
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/source_result_graphs_and_expressions.json",
+            "sha256": "1a9777d394ae3c5b4e82279ef50d45ad5988a4be67745cd6b4b7812b8d933ae4",
+            "size_bytes": 28846
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/commands.json",
+            "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+            "size_bytes": 919
+          }
+        ],
+        "tinygrad_version": "0.14.0"
+      },
+      "qualification": {
+        "evidence_digest": "11b6df15dd5940f4e85a5e58bd6422203300e37fa9c49d4b9424a9d0e9cd4da9",
+        "evidence_digest_is_authenticity": false,
+        "runtime_execution": false,
+        "scope": "two-law bounded i32 pipeline",
+        "state": "PROFILE_TESTED"
+      },
+      "schema": "IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE_V1",
+      "source_representation": {
+        "family": "Tinygrad UOp graph",
+        "native_id": "d216f514e621f6d6052fa4415f1835b82d3be439075a2ac9e38e0e549648129f",
+        "scope": "input graph; Tinygrad 0.14.0",
+        "type_descriptor": {
+          "family": "integer",
+          "native_dtype": "int",
+          "shape": [],
+          "signed": true,
+          "width_bits": 32
+        }
+      },
+      "target_representation": {
+        "family": "WASM32 module",
+        "native_id": "11b6df15dd5940f4e85a5e58bd6422203300e37fa9c49d4b9424a9d0e9cd4da9",
+        "scope": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "type_descriptor": {
+          "family": "integer",
+          "native_types": [
+            "MLIR i32",
+            "LLVM i32",
+            "WASM i32"
+          ],
+          "signed": true,
+          "width_bits": 32
+        }
+      }
+    },
+    {
+      "canonical": false,
+      "composition": {
+        "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "seam": "RESOLVED",
+        "selection_id": "selection:tinygrad_int_mul_zero:wasm32",
+        "unknown_predicate_policy": "candidate envelope only; native consumers must validate"
+      },
+      "identity": {
+        "candidate_ir_sha256": "3d04479289f6d7ff10fd66f96ec84e19062721e8c91689d3b611ef2ad2b69b98",
+        "record_sha256": "bd7fcc81fee67e1f690389ee8248f91014f2bee2212362e169a5f2827bb5c6fc",
+        "source_graph_sha256": "70d7192095ea7f1bea0d213123a63d2f01393898b21c6b666374b2cc700517f5",
+        "source_specific_id": "tinygrad_int_mul_zero",
+        "source_system": "Codex2"
+      },
+      "invariants": [
+        {
+          "evidence": "native verifiers and structural inspection",
+          "property": "function type i32 -> i32 preserved",
+          "scope": "MLIR/LLVM/WASM profile",
+          "status": "PROFILE_TESTED"
+        }
+      ],
+      "losses": [
+        {
+          "information": "original source program and pre-optimization history not recoverable from final WASM",
+          "invertibility_proof": false,
+          "scope": "optimized identity function"
+        }
+      ],
+      "postconditions": [
+        {
+          "value": {
+            "expression": {
+              "kind": "constant",
+              "value": 0
+            },
+            "op": "result_expression"
+          },
+          "variant": "opaque_extension"
+        },
+        {
+          "value": {
+            "meaning": "valid module only; no behavioral execution or cross-runtime equivalence claim",
+            "native_contract": "WASM module validated by WABT"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "preconditions": [
+        {
+          "value": {
+            "args": [
+              {
+                "args": [
+                  "value",
+                  "signed-int32"
+                ],
+                "op": "type_is"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      -100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "ge"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "le"
+              }
+            ],
+            "op": "and"
+          },
+          "variant": "codex2_predicate_ast"
+        },
+        {
+          "value": {
+            "contract": "validated candidate graph digest",
+            "interpretation": "identity binding only; no predicate evaluation",
+            "sha256": "3d04479289f6d7ff10fd66f96ec84e19062721e8c91689d3b611ef2ad2b69b98"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "provenance": {
+        "candidate_ir_digest": "3d04479289f6d7ff10fd66f96ec84e19062721e8c91689d3b611ef2ad2b69b98",
+        "digest_is_external_authenticity": false,
+        "native_graph_digest": "70d7192095ea7f1bea0d213123a63d2f01393898b21c6b666374b2cc700517f5",
+        "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+        "target_artifacts": [
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.mlir",
+            "sha256": "cbb985aba05fbd302128d59fb827673a1c2cd33874ee39b4dc06289d347a2393",
+            "size_bytes": 156
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.canonical.mlir",
+            "sha256": "37dbd2f54d91aa4ad8f323f4082450f59f8a060305a7217daa3e26de9ece325e",
+            "size_bytes": 126
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.llvm-dialect.mlir",
+            "sha256": "fdcf74a24abce6c5a00a0b46a26a906d3f1708fc9cc00bd4b5fdf10a77346831",
+            "size_bytes": 132
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.ll",
+            "sha256": "500a7db42e016054cb9ae95e73b518eb09e2beaa04663e4b92d31264f5afb13c",
+            "size_bytes": 205
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.optimized.ll",
+            "sha256": "457fe44fdb933b7b50210389432b42e6136e5b2f578fe1f8f90c1a8f9f0dd1da",
+            "size_bytes": 262
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.bc",
+            "sha256": "7581fb6f97af0b792b0e8ba85467c02c1f795617a606c701a2d8e9a79fa14326",
+            "size_bytes": 1480
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.optimized.bc",
+            "sha256": "7581fb6f97af0b792b0e8ba85467c02c1f795617a606c701a2d8e9a79fa14326",
+            "size_bytes": 1480
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.o",
+            "sha256": "1edcfeb224a918971b916e034080fda0386e5cf0c246575f4bd5996ede7342e1",
+            "size_bytes": 159
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.wasm",
+            "sha256": "99c4150062d64daef6d52af581a5aff69979c3bf69a549fa869d7ed9a651910b",
+            "size_bytes": 183
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.wat",
+            "sha256": "d35cdd8a1a90a046c7e89221a5ed8534ca0e642fc8d24efa8c98b4a0afe7cc18",
+            "size_bytes": 305
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.roundtrip.wasm",
+            "sha256": "c7eff27648c06e4dcd33e33859c794d4ec28435651d15bf588a628d4842470a5",
+            "size_bytes": 71
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.wasm-objdump.txt",
+            "sha256": "7b1a3b61ec8774989b4cd3e4c208e7ac5c5ddef4102f9e84b9f49542b99ba890",
+            "size_bytes": 780
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/wasm_reverse_candidate.json",
+            "sha256": "2007ed0d1eec2d0401beb5799128fcc9aa206f4740033c1715c5ee536ee37723",
+            "size_bytes": 2072
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/source_result_graphs_and_expressions.json",
+            "sha256": "6881e69e9bf1452294b7c56055240fc6ca970f84b84e5c265f2b92c7b0361bb6",
+            "size_bytes": 25037
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/commands.json",
+            "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+            "size_bytes": 919
+          }
+        ],
+        "tinygrad_version": "0.14.0"
+      },
+      "qualification": {
+        "evidence_digest": "99c4150062d64daef6d52af581a5aff69979c3bf69a549fa869d7ed9a651910b",
+        "evidence_digest_is_authenticity": false,
+        "runtime_execution": false,
+        "scope": "two-law bounded i32 pipeline",
+        "state": "PROFILE_TESTED"
+      },
+      "schema": "IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE_V1",
+      "source_representation": {
+        "family": "Tinygrad UOp graph",
+        "native_id": "70d7192095ea7f1bea0d213123a63d2f01393898b21c6b666374b2cc700517f5",
+        "scope": "input graph; Tinygrad 0.14.0",
+        "type_descriptor": {
+          "family": "integer",
+          "native_dtype": "int",
+          "shape": [],
+          "signed": true,
+          "width_bits": 32
+        }
+      },
+      "target_representation": {
+        "family": "WASM32 module",
+        "native_id": "99c4150062d64daef6d52af581a5aff69979c3bf69a549fa869d7ed9a651910b",
+        "scope": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "type_descriptor": {
+          "family": "integer",
+          "native_types": [
+            "MLIR i32",
+            "LLVM i32",
+            "WASM i32"
+          ],
+          "signed": true,
+          "width_bits": 32
+        }
+      }
+    },
+    {
+      "canonical": false,
+      "composition": {
+        "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "seam": "RESOLVED",
+        "selection_id": "selection:tinygrad_i32_and_zero:wasm32",
+        "unknown_predicate_policy": "candidate envelope only; native consumers must validate"
+      },
+      "identity": {
+        "candidate_ir_sha256": "51d720e3fe68d3a197b9c5f43320a44e511703003d0ff0e69f20d7e75376f58a",
+        "record_sha256": "e1526fa7edc28c1f7a84ff24ec03617bcab9a1a7a530621fde0d11a13f47cd24",
+        "source_graph_sha256": "4588ff5e6200590074f7fc1a19d4b83a82c0f8e959e00b19bd8f962b43c525a2",
+        "source_specific_id": "tinygrad_i32_and_zero",
+        "source_system": "Codex2"
+      },
+      "invariants": [
+        {
+          "evidence": "native verifiers and structural inspection",
+          "property": "function type i32 -> i32 preserved",
+          "scope": "MLIR/LLVM/WASM profile",
+          "status": "PROFILE_TESTED"
+        }
+      ],
+      "losses": [
+        {
+          "information": "original source program and pre-optimization history not recoverable from final WASM",
+          "invertibility_proof": false,
+          "scope": "optimized identity function"
+        }
+      ],
+      "postconditions": [
+        {
+          "value": {
+            "expression": {
+              "kind": "constant",
+              "value": 0
+            },
+            "op": "result_expression"
+          },
+          "variant": "opaque_extension"
+        },
+        {
+          "value": {
+            "meaning": "valid module only; no behavioral execution or cross-runtime equivalence claim",
+            "native_contract": "WASM module validated by WABT"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "preconditions": [
+        {
+          "value": {
+            "args": [
+              {
+                "args": [
+                  "value",
+                  "signed-int32"
+                ],
+                "op": "type_is"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      -100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "ge"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "le"
+              }
+            ],
+            "op": "and"
+          },
+          "variant": "codex2_predicate_ast"
+        },
+        {
+          "value": {
+            "contract": "validated candidate graph digest",
+            "interpretation": "identity binding only; no predicate evaluation",
+            "sha256": "51d720e3fe68d3a197b9c5f43320a44e511703003d0ff0e69f20d7e75376f58a"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "provenance": {
+        "candidate_ir_digest": "51d720e3fe68d3a197b9c5f43320a44e511703003d0ff0e69f20d7e75376f58a",
+        "digest_is_external_authenticity": false,
+        "native_graph_digest": "4588ff5e6200590074f7fc1a19d4b83a82c0f8e959e00b19bd8f962b43c525a2",
+        "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+        "target_artifacts": [
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.mlir",
+            "sha256": "c964935dd6bfddddedf2b75eaad4c43d39e523806c5716672dcbb192f821b595",
+            "size_bytes": 156
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.canonical.mlir",
+            "sha256": "503d6b4ceccdf44f99c1281560bcbacdb9419b1e27670bf660735e7a98095a9f",
+            "size_bytes": 126
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.llvm-dialect.mlir",
+            "sha256": "25e18902f8ebfc15946e63bf9ad08e57c88a1498915f21d5e269db947c5b2a19",
+            "size_bytes": 132
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.ll",
+            "sha256": "8d6ce1f9521cf941769e68e53304c9d152c157bbea52de73d49f92ff3c20d418",
+            "size_bytes": 205
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.optimized.ll",
+            "sha256": "7920b18058af364720a79d15d3239a3d93cc179408bbc08d6592d4aba813f633",
+            "size_bytes": 262
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.bc",
+            "sha256": "979632f76b05e409d2436805850719f732d765e0f952f97eb8722062b29a4948",
+            "size_bytes": 1480
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.optimized.bc",
+            "sha256": "979632f76b05e409d2436805850719f732d765e0f952f97eb8722062b29a4948",
+            "size_bytes": 1480
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.o",
+            "sha256": "f217d9f4aa318aed5cd9e6b5abd345d6260b131ed2ba244b99e0fcab537b0dc1",
+            "size_bytes": 159
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.wasm",
+            "sha256": "aed26c9d5f2d916020865d14b6d61d4465891bae6405732461466f427cd9a102",
+            "size_bytes": 183
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.wat",
+            "sha256": "2473b8e67d815bf8c9888460d9c01965c81e50b5cf99f8e4c25a7277395a1870",
+            "size_bytes": 305
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.roundtrip.wasm",
+            "sha256": "af80f70d34a4a10c72af9728973462f15856489749b363d382e9c83ae88e61f1",
+            "size_bytes": 71
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.wasm-objdump.txt",
+            "sha256": "3f91dca548e7d39e96c41989f60214ca8b8736a27011a6b9eb95d598ffcc0594",
+            "size_bytes": 780
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/wasm_reverse_candidate.json",
+            "sha256": "804c90681913d7af6900ac0b68f0776f87bfeb09285fda6d041712610fcfa5e4",
+            "size_bytes": 2072
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/source_result_graphs_and_expressions.json",
+            "sha256": "2b9707927ab74bd1757158baa8b1fd549e072f6ed9826da23e10260287701fbe",
+            "size_bytes": 25058
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/commands.json",
+            "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+            "size_bytes": 919
+          }
+        ],
+        "tinygrad_version": "0.14.0"
+      },
+      "qualification": {
+        "evidence_digest": "aed26c9d5f2d916020865d14b6d61d4465891bae6405732461466f427cd9a102",
+        "evidence_digest_is_authenticity": false,
+        "runtime_execution": false,
+        "scope": "two-law bounded i32 pipeline",
+        "state": "PROFILE_TESTED"
+      },
+      "schema": "IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE_V1",
+      "source_representation": {
+        "family": "Tinygrad UOp graph",
+        "native_id": "4588ff5e6200590074f7fc1a19d4b83a82c0f8e959e00b19bd8f962b43c525a2",
+        "scope": "input graph; Tinygrad 0.14.0",
+        "type_descriptor": {
+          "family": "integer",
+          "native_dtype": "int",
+          "shape": [],
+          "signed": true,
+          "width_bits": 32
+        }
+      },
+      "target_representation": {
+        "family": "WASM32 module",
+        "native_id": "aed26c9d5f2d916020865d14b6d61d4465891bae6405732461466f427cd9a102",
+        "scope": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "type_descriptor": {
+          "family": "integer",
+          "native_types": [
+            "MLIR i32",
+            "LLVM i32",
+            "WASM i32"
+          ],
+          "signed": true,
+          "width_bits": 32
+        }
+      }
+    },
+    {
+      "canonical": false,
+      "composition": {
+        "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "seam": "RESOLVED",
+        "selection_id": "selection:tinygrad_i32_or_zero:wasm32",
+        "unknown_predicate_policy": "candidate envelope only; native consumers must validate"
+      },
+      "identity": {
+        "candidate_ir_sha256": "18981b4b6225a4329162c33dada7d0962d7f117ebed8879832840e601129454e",
+        "record_sha256": "138fecff0d88174c1e8a8067337de3c53c9b1abc7904c9467f4676869400a429",
+        "source_graph_sha256": "330b6412c8c321dbf3dd899acf517b79b9e879335747473e51dbab82bbbcd97b",
+        "source_specific_id": "tinygrad_i32_or_zero",
+        "source_system": "Codex2"
+      },
+      "invariants": [
+        {
+          "evidence": "native verifiers and structural inspection",
+          "property": "function type i32 -> i32 preserved",
+          "scope": "MLIR/LLVM/WASM profile",
+          "status": "PROFILE_TESTED"
+        }
+      ],
+      "losses": [
+        {
+          "information": "original source program and pre-optimization history not recoverable from final WASM",
+          "invertibility_proof": false,
+          "scope": "optimized identity function"
+        }
+      ],
+      "postconditions": [
+        {
+          "value": {
+            "expression": {
+              "kind": "variable",
+              "name": "x"
+            },
+            "op": "result_expression"
+          },
+          "variant": "opaque_extension"
+        },
+        {
+          "value": {
+            "meaning": "valid module only; no behavioral execution or cross-runtime equivalence claim",
+            "native_contract": "WASM module validated by WABT"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "preconditions": [
+        {
+          "value": {
+            "args": [
+              {
+                "args": [
+                  "value",
+                  "signed-int32"
+                ],
+                "op": "type_is"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      -100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "ge"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "le"
+              }
+            ],
+            "op": "and"
+          },
+          "variant": "codex2_predicate_ast"
+        },
+        {
+          "value": {
+            "contract": "validated candidate graph digest",
+            "interpretation": "identity binding only; no predicate evaluation",
+            "sha256": "18981b4b6225a4329162c33dada7d0962d7f117ebed8879832840e601129454e"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "provenance": {
+        "candidate_ir_digest": "18981b4b6225a4329162c33dada7d0962d7f117ebed8879832840e601129454e",
+        "digest_is_external_authenticity": false,
+        "native_graph_digest": "330b6412c8c321dbf3dd899acf517b79b9e879335747473e51dbab82bbbcd97b",
+        "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+        "target_artifacts": [
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.mlir",
+            "sha256": "a976aa6a06587288b0f8507ec975cef72c13ff28f4659be2f162f12e73830734",
+            "size_bytes": 155
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.canonical.mlir",
+            "sha256": "c3e7cd16d15dff918ef70b096c50c750ca5327406ceaa59a110469c95df1bc6f",
+            "size_bytes": 87
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.llvm-dialect.mlir",
+            "sha256": "2d02913d930f686c38a9260a36a31005369dc6e56e902529421bdff1fb479d62",
+            "size_bytes": 92
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.ll",
+            "sha256": "e24d2796aab6ec400a3e548c16f3246c493f12740321efdac79dbeb76da834e7",
+            "size_bytes": 206
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.optimized.ll",
+            "sha256": "200ad24bacc21a5687c1641f19a5e24fa11a41dc9d774f1c8c3fbfc041eda127",
+            "size_bytes": 263
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.bc",
+            "sha256": "6cbf8877f4868ecda4857d9545c744ec19c4a6fbf662723e2816453d190c89ba",
+            "size_bytes": 1468
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.optimized.bc",
+            "sha256": "6cbf8877f4868ecda4857d9545c744ec19c4a6fbf662723e2816453d190c89ba",
+            "size_bytes": 1468
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.o",
+            "sha256": "be7157b5700b9cba12bcb26c65d7933a738af7f3e80c3332fb0d3af625c500aa",
+            "size_bytes": 159
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.wasm",
+            "sha256": "81d9a978520e8092c8a66e8aa6c7c30a9b060871b85b6166635432869378ed0a",
+            "size_bytes": 183
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.wat",
+            "sha256": "eb98d3e44a6b64e62aaf1f78620610f6f4464bc39c247afd91e9371cc4c9aed2",
+            "size_bytes": 305
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.roundtrip.wasm",
+            "sha256": "f58971de9a2f5ecb684d3dade28acbc0dfcf3675e0e3ae2d5260953e40d84d70",
+            "size_bytes": 71
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.wasm-objdump.txt",
+            "sha256": "dd1a97eff26879d5e349876eee19d6cbf51c4322a7f8f05ec97161e3127b2aae",
+            "size_bytes": 780
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/wasm_reverse_candidate.json",
+            "sha256": "a8e3240c9aebaad588183ba63e498f21b27919039e38a385b9b3fbc714de910c",
+            "size_bytes": 2073
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/source_result_graphs_and_expressions.json",
+            "sha256": "8300df38e148dff4bdfc67c7b89cd47cbbf10b5c5df37cc077b7a4206f395544",
+            "size_bytes": 28860
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/commands.json",
+            "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+            "size_bytes": 919
+          }
+        ],
+        "tinygrad_version": "0.14.0"
+      },
+      "qualification": {
+        "evidence_digest": "81d9a978520e8092c8a66e8aa6c7c30a9b060871b85b6166635432869378ed0a",
+        "evidence_digest_is_authenticity": false,
+        "runtime_execution": false,
+        "scope": "two-law bounded i32 pipeline",
+        "state": "PROFILE_TESTED"
+      },
+      "schema": "IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE_V1",
+      "source_representation": {
+        "family": "Tinygrad UOp graph",
+        "native_id": "330b6412c8c321dbf3dd899acf517b79b9e879335747473e51dbab82bbbcd97b",
+        "scope": "input graph; Tinygrad 0.14.0",
+        "type_descriptor": {
+          "family": "integer",
+          "native_dtype": "int",
+          "shape": [],
+          "signed": true,
+          "width_bits": 32
+        }
+      },
+      "target_representation": {
+        "family": "WASM32 module",
+        "native_id": "81d9a978520e8092c8a66e8aa6c7c30a9b060871b85b6166635432869378ed0a",
+        "scope": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "type_descriptor": {
+          "family": "integer",
+          "native_types": [
+            "MLIR i32",
+            "LLVM i32",
+            "WASM i32"
+          ],
+          "signed": true,
+          "width_bits": 32
+        }
+      }
+    },
+    {
+      "canonical": false,
+      "composition": {
+        "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "seam": "RESOLVED",
+        "selection_id": "selection:tinygrad_i32_xor_zero:wasm32",
+        "unknown_predicate_policy": "candidate envelope only; native consumers must validate"
+      },
+      "identity": {
+        "candidate_ir_sha256": "1e383854e33b35681ccc39113ada27cf4c205cf5917e435c6607cb6ca1ef7d4f",
+        "record_sha256": "4e1e51d27357efd23f9f2f93249eb55f79b8850e92c22ef16ef316f09532d0e9",
+        "source_graph_sha256": "eb226087a3ce83f0d22d8f445ab7d5f6d60a557d00136797ddf2bc84970fb329",
+        "source_specific_id": "tinygrad_i32_xor_zero",
+        "source_system": "Codex2"
+      },
+      "invariants": [
+        {
+          "evidence": "native verifiers and structural inspection",
+          "property": "function type i32 -> i32 preserved",
+          "scope": "MLIR/LLVM/WASM profile",
+          "status": "PROFILE_TESTED"
+        }
+      ],
+      "losses": [
+        {
+          "information": "original source program and pre-optimization history not recoverable from final WASM",
+          "invertibility_proof": false,
+          "scope": "optimized identity function"
+        }
+      ],
+      "postconditions": [
+        {
+          "value": {
+            "expression": {
+              "kind": "variable",
+              "name": "x"
+            },
+            "op": "result_expression"
+          },
+          "variant": "opaque_extension"
+        },
+        {
+          "value": {
+            "meaning": "valid module only; no behavioral execution or cross-runtime equivalence claim",
+            "native_contract": "WASM module validated by WABT"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "preconditions": [
+        {
+          "value": {
+            "args": [
+              {
+                "args": [
+                  "value",
+                  "signed-int32"
+                ],
+                "op": "type_is"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      -100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "ge"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      "value"
+                    ],
+                    "op": "var"
+                  },
+                  {
+                    "args": [
+                      100
+                    ],
+                    "op": "literal"
+                  }
+                ],
+                "op": "le"
+              }
+            ],
+            "op": "and"
+          },
+          "variant": "codex2_predicate_ast"
+        },
+        {
+          "value": {
+            "contract": "validated candidate graph digest",
+            "interpretation": "identity binding only; no predicate evaluation",
+            "sha256": "1e383854e33b35681ccc39113ada27cf4c205cf5917e435c6607cb6ca1ef7d4f"
+          },
+          "variant": "opaque_extension"
+        }
+      ],
+      "provenance": {
+        "candidate_ir_digest": "1e383854e33b35681ccc39113ada27cf4c205cf5917e435c6607cb6ca1ef7d4f",
+        "digest_is_external_authenticity": false,
+        "native_graph_digest": "eb226087a3ce83f0d22d8f445ab7d5f6d60a557d00136797ddf2bc84970fb329",
+        "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+        "target_artifacts": [
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.mlir",
+            "sha256": "b5830ab7a46a205ec8771a2d222f87e18233e8f451ab9eb58444bda2a454344f",
+            "size_bytes": 156
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.canonical.mlir",
+            "sha256": "a16b5ba8fc4854c839d187eec789214173e18eeb451f3ec768fa09e57fa8f58c",
+            "size_bytes": 87
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.llvm-dialect.mlir",
+            "sha256": "394ed3abcdabb785d27957a75c57b6e6076689d7402aedead74f8bebe90d48b3",
+            "size_bytes": 92
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.ll",
+            "sha256": "5af007a889bfae61142d206d2520814cf8592c6cd0057f5c26a885a879264139",
+            "size_bytes": 206
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.optimized.ll",
+            "sha256": "65b3403619396a716d16160f2e3c5e736b7c8f740f29635c03ab3341cc47e69c",
+            "size_bytes": 263
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.bc",
+            "sha256": "4f8a1be755882c81697d43942227e9731dd9897dcd9962bc16b503a7217a53b1",
+            "size_bytes": 1468
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.optimized.bc",
+            "sha256": "4f8a1be755882c81697d43942227e9731dd9897dcd9962bc16b503a7217a53b1",
+            "size_bytes": 1468
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.o",
+            "sha256": "aabee1c4fe25901d0fcd67a635bf454532a86809e79bd8de9509c9de99f339eb",
+            "size_bytes": 159
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.wasm",
+            "sha256": "705fef67c7899be6841a2a19553ecb08164b186171354490538fabe142e34144",
+            "size_bytes": 183
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.wat",
+            "sha256": "b88df64cd59b293e7c54aeb3b3bd3d31c734eda7ba000237406f5ab5743cf7c2",
+            "size_bytes": 305
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.roundtrip.wasm",
+            "sha256": "de6a728873d12243c6d83072a7b0c49ca33a5ad6b61846afae69ae0597145778",
+            "size_bytes": 71
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.wasm-objdump.txt",
+            "sha256": "ea1864e74e696b0879055284f71355f4a44a4aa408d71c37504a61f28d2cdb26",
+            "size_bytes": 780
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/wasm_reverse_candidate.json",
+            "sha256": "ef2aef2ef3def7b474cba53b31ec0bec80cc6ba183e5bb0e6035cad0ccb44fc1",
+            "size_bytes": 2073
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/source_result_graphs_and_expressions.json",
+            "sha256": "6b29e66679a78cec9ba1b7226a6de953c5f45f57e4a42a36eba10ee545f085e7",
+            "size_bytes": 28880
+          },
+          {
+            "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/commands.json",
+            "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+            "size_bytes": 919
+          }
+        ],
+        "tinygrad_version": "0.14.0"
+      },
+      "qualification": {
+        "evidence_digest": "705fef67c7899be6841a2a19553ecb08164b186171354490538fabe142e34144",
+        "evidence_digest_is_authenticity": false,
+        "runtime_execution": false,
+        "scope": "two-law bounded i32 pipeline",
+        "state": "PROFILE_TESTED"
+      },
+      "schema": "IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE_V1",
+      "source_representation": {
+        "family": "Tinygrad UOp graph",
+        "native_id": "eb226087a3ce83f0d22d8f445ab7d5f6d60a557d00136797ddf2bc84970fb329",
+        "scope": "input graph; Tinygrad 0.14.0",
+        "type_descriptor": {
+          "family": "integer",
+          "native_dtype": "int",
+          "shape": [],
+          "signed": true,
+          "width_bits": 32
+        }
+      },
+      "target_representation": {
+        "family": "WASM32 module",
+        "native_id": "705fef67c7899be6841a2a19553ecb08164b186171354490538fabe142e34144",
+        "scope": "TINYGRAD_IR_MLIR_LLVM_WASM",
+        "type_descriptor": {
+          "family": "integer",
+          "native_types": [
+            "MLIR i32",
+            "LLVM i32",
+            "WASM i32"
+          ],
+          "signed": true,
+          "width_bits": 32
+        }
+      }
+    }
+  ],
+  "envelope_validation": "PASS",
+  "latest_codex1_constraint_pack": {
+    "archive_crc": "PASS",
+    "archive_entries": 45,
+    "archive_path": "C:\\Users\\User\\Downloads\\P1_TRANSLATOR_CODEX1_MATHEMATICAL_CONSTRAINT_LEARNING_AND_NATIVE_CONVERGENCE_20261215.zip",
+    "archive_sha256": "d0c7881c4d15b270c29e7217daf398ae46a848ea5a1a4ab21922224772f1f920",
+    "loaded_read_only": true,
+    "manifest_entry_count": 44,
+    "manifest_status": "PASS",
+    "selected_members": [
+      {
+        "local_copy": "references/codex1_constraint_learning_v2/IR_CROSS_CODEX_PREDICATE_INTEROPERABILITY_V2.json",
+        "member": "campaign/IR_CROSS_CODEX_PREDICATE_INTEROPERABILITY_V2.json",
+        "sha256": "bd30ac07a9006146e3a63f588db4bb7dd226d8ae753da1c814ee5d4424b6f55e"
+      },
+      {
+        "local_copy": "references/codex1_constraint_learning_v2/IR_CROSS_CODEX_MATHEMATICAL_CONTRACTS.json",
+        "member": "campaign/IR_CROSS_CODEX_MATHEMATICAL_CONTRACTS.json",
+        "sha256": "252f0209995893d95cbe0466889360ce69b50f5a7bfdf6fa95c1c6f2424e7260"
+      },
+      {
+        "local_copy": "references/codex1_constraint_learning_v2/IR_RELATIONAL_CONSTRAINT_LEARNING.json",
+        "member": "campaign/IR_RELATIONAL_CONSTRAINT_LEARNING.json",
+        "sha256": "79065dd682e0973568e9e883a1b6531e9be07968c324ce187e89c075e3769a36"
+      }
+    ],
+    "worktree_modified": false
+  },
+  "recursive_predicate_replay": {
+    "cardinality_two": "TRUE",
+    "interval_status": "UNSATISFIABLE",
+    "new_engine_created": false,
+    "relation_exists": "TRUE",
+    "uses_existing_codex2_engine": true
+  },
+  "schema": "OBSIDIA_IR_CROSS_CODEX_EXECUTABLE_INTEROPERABILITY_V1",
+  "scope": "serializes existing Codex 2 learned-law records into Codex 1's non-canonical common envelope; no second registry or predicate runtime is introduced",
+  "semantic_cross_codex_composition": "OPEN; representation/type variants and unknown predicates remain explicit"
+}

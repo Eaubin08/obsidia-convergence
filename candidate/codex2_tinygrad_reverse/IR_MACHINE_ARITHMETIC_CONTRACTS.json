@@ -1,0 +1,34 @@
+{
+  "contracts": [
+    {
+      "operation": "unsigned_add",
+      "overflow": "wraparound",
+      "result": "(a+b) mod 2^w",
+      "status": "CANDIDATE_TESTED",
+      "width": "w>0"
+    },
+    {
+      "operation": "signed_twos_complement_add",
+      "result_bits": "unsigned modular result interpreted as signed",
+      "signed_overflow": "separate predicate",
+      "status": "CANDIDATE_TESTED",
+      "width": "w>0"
+    },
+    {
+      "operation": "llvm_nsw_nuw",
+      "result": null,
+      "status": "NOT_MAPPED_IN_THIS_PASS"
+    },
+    {
+      "operation": "C_signed_overflow",
+      "result": null,
+      "status": "NOT_MAPPED_IN_THIS_PASS"
+    },
+    {
+      "operation": "WASM_integer_wrap",
+      "result": null,
+      "status": "NOT_MAPPED_IN_THIS_PASS"
+    }
+  ],
+  "schema": "OBSIDIA_IR_MACHINE_ARITHMETIC_CONTRACTS_V1"
+}

@@ -1,0 +1,34 @@
+{
+  "complete_instruction_stream_consumption": true,
+  "counterexamples": [
+    {
+      "input": "local.get 0; i32.eqz",
+      "outcome": "WASM_I32_EQZ retained in an unqualified candidate node",
+      "status": "PASS"
+    },
+    {
+      "input": "local.get 0; ;; i32.const 1 i32.add",
+      "outcome": "comment removed; expression remains x",
+      "status": "PASS"
+    },
+    {
+      "input": "local.get 0; return; i32.const 1; i32.add",
+      "outcome": "return terminates the reachable path; two following instructions are retained as unreachable and do not alter the result",
+      "reachable_instruction_count": 2,
+      "status": "PASS",
+      "unreachable_instruction_count": 2
+    },
+    {
+      "expected_refusal": "WASM_REVERSE_RESULT_STACK_NOT_SINGLETON",
+      "input": "local.get 0; i32.const 1; end (missing binary consumer)",
+      "outcome": "explicit result-stack cardinality refusal without secondary exception",
+      "status": "PASS"
+    }
+  ],
+  "execution": false,
+  "parser": "comment-aware WAT tokenizer plus S-expression parser and closed linear-instruction decoder",
+  "schema": "OBSIDIA_IR_WASM_REVERSE_STRICTNESS_RESULTS_V1",
+  "stack_contract": "linear typed stack profile; i32 expression fragment only; not a complete WASM validator",
+  "unknown_opcode_policy": "explicit refusal",
+  "unsupported_control_flow_policy": "explicit refusal for nested/branch control; unconditional return terminates the straight-line reachable path and tail instructions are marked unreachable"
+}

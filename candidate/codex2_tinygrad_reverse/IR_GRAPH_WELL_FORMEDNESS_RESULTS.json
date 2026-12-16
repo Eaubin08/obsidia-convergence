@@ -1,0 +1,36 @@
+{
+  "checks": [
+    "unique node ids",
+    "known roots",
+    "typed node descriptors",
+    "explicit opcode status",
+    "qualified operator arity/type/effect",
+    "operand-reference equality with typed edges",
+    "data-dependency DAG",
+    "constraint classification"
+  ],
+  "countertests": [
+    {
+      "case": "opaque string operands under ADD",
+      "result": "REJECTED_OPERATOR_OPERAND_TYPE_INCOMPATIBLE"
+    },
+    {
+      "case": "FAKE opcode with no status",
+      "result": "REJECTED_OPCODE_STATUS_REQUIRED"
+    },
+    {
+      "case": "missing operand relation / data cycle",
+      "result": "REJECTED_RELATION_MISMATCH_OR_CYCLE"
+    },
+    {
+      "case": "width_positive false",
+      "result": "REJECTED_CONSTRAINT_VIOLATED"
+    }
+  ],
+  "cycle_policy": {
+    "control_successor": "cycles permitted",
+    "data_dependency": "acyclic in this candidate graph profile",
+    "object_reference": "not analyzed as a DAG"
+  },
+  "schema": "OBSIDIA_IR_GRAPH_WELL_FORMEDNESS_RESULTS_V1"
+}

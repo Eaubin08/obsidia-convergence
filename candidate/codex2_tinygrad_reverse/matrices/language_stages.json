@@ -1,0 +1,231 @@
+{
+  "schema": "OBSIDIA_CODEX2_LANGUAGE_STAGES_V1",
+  "status": "WORKING_GRID_NOT_HISTORICAL_OBSIDIA_NOMENCLATURE",
+  "stages": [
+    {
+      "id": "L0",
+      "name": "lexical",
+      "structures": [
+        "characters",
+        "tokens",
+        "identifiers",
+        "literals",
+        "operators",
+        "keywords"
+      ],
+      "status": "CONNECTED_TESTED_FOR_PYTHON_CSHARP_CLANG_TYPESCRIPT_TREE_SITTER"
+    },
+    {
+      "id": "L1",
+      "name": "syntax",
+      "structures": [
+        "AST",
+        "CST",
+        "grammar",
+        "expressions",
+        "declarations"
+      ],
+      "status": "PROFILE_QUALIFIED_PYTHON_CSHARP_CLANG_TYPESCRIPT_TREE_SITTER_21_GRAMMARS"
+    },
+    {
+      "id": "L2_STRUCTURAL",
+      "name": "program structure",
+      "structures": [
+        "modules",
+        "functions",
+        "classes",
+        "objects",
+        "imports",
+        "exports",
+        "dependencies"
+      ],
+      "status": "PROFILE_QUALIFIED_PYTHON_CSHARP_CLANG_DECLARATIONS"
+    },
+    {
+      "id": "L3",
+      "name": "language semantics",
+      "structures": [
+        "types",
+        "symbols",
+        "scopes",
+        "references",
+        "name resolution",
+        "signatures",
+        "constraints",
+        "generics"
+      ],
+      "status": "PROFILE_QUALIFIED_PYTHON_SYMTABLE_ROSLYN_TYPESCRIPT_TYPECHECKER_CLANG_TYPES_AND_REFERENCES"
+    },
+    {
+      "id": "L4",
+      "name": "operational",
+      "structures": [
+        "instructions",
+        "blocks",
+        "values",
+        "control flow",
+        "calls",
+        "returns",
+        "reads",
+        "writes",
+        "effects"
+      ],
+      "status": "PYTHON_BYTECODE_TINYGRAD_UOPS_ROSLYN_IOPERATION_AND_CFG_PROFILED; CLANG ROLES CONTEXT-SENSITIVE CANDIDATES"
+    },
+    {
+      "id": "L5",
+      "name": "functional",
+      "structures": [
+        "preconditions",
+        "postconditions",
+        "contracts",
+        "properties",
+        "invariants",
+        "observed effects"
+      ],
+      "status": "NOT_CONNECTED"
+    },
+    {
+      "id": "L6",
+      "name": "contextual",
+      "structures": [
+        "operation role in application context",
+        "public object contracts",
+        "declared dependencies"
+      ],
+      "status": "NOT_CONNECTED"
+    },
+    {
+      "id": "L7",
+      "name": "intrinsic KX108",
+      "structures": [
+        "native types",
+        "action contracts",
+        "admissibility",
+        "proof obligations"
+      ],
+      "status": "ACTION_LANGUAGE_CONTRACT_MISSING"
+    }
+  ],
+  "available_interfaces_examined": [
+    {
+      "ecosystem": "Python",
+      "interfaces": [
+        "ast",
+        "symtable",
+        "compile-to-code-object",
+        "dis"
+      ],
+      "status": "PROFILE_QUALIFIED; SOURCE PARSED/COMPILED FOR DISASSEMBLY, NEVER EXECUTED"
+    },
+    {
+      "ecosystem": "C#",
+      "interfaces": [
+        "Roslyn SyntaxTree",
+        "CSharpCompilation SemanticModel",
+        "GetDeclaredSymbol",
+        "GetTypeInfo",
+        "GetSymbolInfo"
+      ],
+      "status": "PROFILE_QUALIFIED; SDK 9.0.313; SYNTHETIC FIXTURE; NO EMIT OR EXECUTION"
+    },
+    {
+      "ecosystem": "Rust",
+      "interfaces": [
+        "rustc AST",
+        "HIR",
+        "THIR",
+        "MIR",
+        "LLVM IR",
+        "Rust-analyzer"
+      ],
+      "status": "rustc/cargo/rust-analyzer UNAVAILABLE; Tree-sitter Rust CST TESTED; HIR/THIR/MIR NOT EXTRACTED"
+    },
+    {
+      "ecosystem": "C/C++",
+      "interfaces": [
+        "Clang AST",
+        "types",
+        "declarations",
+        "constraints"
+      ],
+      "status": "Clang 18.1.3 JSON AST PROFILE QUALIFIED IN WSL2; no C++ compilation profile"
+    },
+    {
+      "ecosystem": "TypeScript/JavaScript",
+      "interfaces": [
+        "Compiler API",
+        "AST",
+        "types",
+        "source maps"
+      ],
+      "status": "TypeScript 6.0.2 Compiler API PROFILE QUALIFIED; Tree-sitter JS/TS CST PROFILED"
+    },
+    {
+      "ecosystem": "Go",
+      "interfaces": [
+        "go/ast",
+        "go/types",
+        "SSA"
+      ],
+      "status": "GO TOOLCHAIN UNAVAILABLE"
+    },
+    {
+      "ecosystem": "Java",
+      "interfaces": [
+        "JVM",
+        "ASM",
+        "analyzers"
+      ],
+      "status": "JDK 17.0.18 javac Tree API parse/analyze and javap controlled bytecode profile; target not executed"
+    },
+    {
+      "ecosystem": "multilingual",
+      "interfaces": [
+        "Tree-sitter",
+        "LSP",
+        "Joern",
+        "CodeQL"
+      ],
+      "status": "Tree-sitter CST PROFILE QUALIFIED FOR 21 GRAMMARS; 426 catalogued; LSP, Joern and CodeQL not connected"
+    },
+    {
+      "ecosystem": "C/C++",
+      "interfaces": [
+        "Clang 18.1.3 JSON AST",
+        "native referencedDecl ids",
+        "syntax diagnostics"
+      ],
+      "status": "WSL2_PROFILE_QUALIFIED",
+      "limitations": [
+        "Syntax and declaration links only; not a full C++ semantic model; no binary/object emitted."
+      ]
+    },
+    {
+      "ecosystem": "C#",
+      "interfaces": [
+        "Roslyn IOperation",
+        "ControlFlowGraph",
+        "AnalyzeDataFlow",
+        "SyntaxFactory token parser"
+      ],
+      "status": "PROFILE_QUALIFIED_WITH_DOTNET_9",
+      "limitations": [
+        "Controlled synthetic source; operation mappings remain candidate; token reconstruction is not original source restoration."
+      ]
+    },
+    {
+      "ecosystem": "Python",
+      "interfaces": [
+        "AST constructor fields",
+        "ast.unparse",
+        "symtable",
+        "bytecode"
+      ],
+      "status": "PROFILE_QUALIFIED",
+      "limitations": [
+        "symtable name hashes do not by themselves prove def-use; identifiers/literals must be preserved for exact structural reverse."
+      ]
+    }
+  ]
+}

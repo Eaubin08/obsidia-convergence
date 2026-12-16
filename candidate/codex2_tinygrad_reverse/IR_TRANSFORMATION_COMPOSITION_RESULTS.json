@@ -1,0 +1,41 @@
+{
+  "composition": {
+    "codomain": "bytes[1]",
+    "compatibility": {
+      "component_contracts": "QUALIFIED_INPUT_CONTRACTS",
+      "declared_type": "STRUCTURALLY_COMPATIBLE",
+      "effects": "ORDERED_COMPOSITION",
+      "invariants": "ONLY_IDENTICAL_PROVEN_CLAIMS_INTERSECT",
+      "losses": "ACCUMULATED_AS_EVIDENCE_NOT_IRREVERSIBILITY_PROOF",
+      "nominal": "COMPATIBLE",
+      "precondition_entailment": "PROVEN"
+    },
+    "components": [
+      "BYTES_LE_TO_U8",
+      "U8_TWOS_COMPLEMENT_TO_I8",
+      "I8_TO_BYTES_LE"
+    ],
+    "contract_status": "COMPOSITION_CONTRACTS_PROVEN_BOUNDED",
+    "domain": "bytes[1]",
+    "equivalence_scope": "exact byte identity for the bounded 8-bit domain",
+    "roundtrip_matches": 256,
+    "sample_space": "all 256 bytes",
+    "status": "256_OF_256_SAMPLE_ROUNDTRIPS_PASS"
+  },
+  "proof_limit": "The byte roundtrip is exhaustive for the finite 8-bit contract; entailment supports a sound bounded fragment and returns UNKNOWN otherwise.",
+  "rejected_compositions": [
+    {
+      "status": "COMPOSITION_REFUSED_NOMINAL_MISMATCH",
+      "test": "test_incompatible_transform_domains_do_not_compose"
+    },
+    {
+      "example": "first post value=1; second pre value=2",
+      "status": "COMPOSITION_REFUSED_PRECONDITION_CONTRADICTION"
+    },
+    {
+      "example": "relation predicate outside implemented entailment fragment",
+      "status": "COMPOSITION_CANDIDATE_PRECONDITION_UNKNOWN"
+    }
+  ],
+  "schema": "OBSIDIA_IR_TRANSFORMATION_COMPOSITION_RESULTS_V1"
+}

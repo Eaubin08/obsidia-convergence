@@ -1,0 +1,324 @@
+{
+  "composition_statuses": [
+    "COMPOSITION_CONTRACTS_PROVEN_BOUNDED",
+    "COMPOSITION_REFUSED_PRECONDITION_CONTRADICTION",
+    "COMPOSITION_CANDIDATE_PRECONDITION_UNKNOWN",
+    "COMPOSITION_REFUSED_NOMINAL_MISMATCH"
+  ],
+  "laws": [
+    {
+      "codomain": "uint8",
+      "codomain_type": {
+        "encoding": "unsigned",
+        "family": "integer",
+        "name": "uint8",
+        "shape": null,
+        "signed": false,
+        "width_bits": 8
+      },
+      "domain": "bytes[1]",
+      "domain_type": {
+        "encoding": "little-endian",
+        "family": "bytes",
+        "name": "bytes[1]",
+        "shape": null,
+        "signed": null,
+        "width_bits": 8
+      },
+      "effects": [
+        "PURE"
+      ],
+      "identity": "BYTES_LE_TO_U8",
+      "losses": [],
+      "postconditions": [
+        {
+          "args": [
+            {
+              "args": [
+                "value"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                0
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "ge"
+        },
+        {
+          "args": [
+            {
+              "args": [
+                "value"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                255
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "le"
+        }
+      ],
+      "preconditions": [
+        {
+          "args": [
+            {
+              "args": [
+                "length"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                1
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "eq"
+        }
+      ],
+      "preserved": [
+        {
+          "identity": "bit-pattern",
+          "provenance": "fixed-width conversion contract",
+          "scope": "8-bit representation",
+          "status": "PROVEN"
+        }
+      ],
+      "provenance": "Python int.from_bytes(..., 'little', signed=False); width=8",
+      "status": "STANDARD_LIBRARY_CONTRACT_AND_TESTED"
+    },
+    {
+      "codomain": "int8",
+      "codomain_type": {
+        "encoding": "two-complement",
+        "family": "integer",
+        "name": "int8",
+        "shape": null,
+        "signed": true,
+        "width_bits": 8
+      },
+      "domain": "uint8",
+      "domain_type": {
+        "encoding": "unsigned",
+        "family": "integer",
+        "name": "uint8",
+        "shape": null,
+        "signed": false,
+        "width_bits": 8
+      },
+      "effects": [
+        "PURE"
+      ],
+      "identity": "U8_TWOS_COMPLEMENT_TO_I8",
+      "losses": [],
+      "postconditions": [
+        {
+          "args": [
+            {
+              "args": [
+                "value"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                -128
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "ge"
+        },
+        {
+          "args": [
+            {
+              "args": [
+                "value"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                127
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "le"
+        }
+      ],
+      "preconditions": [
+        {
+          "args": [
+            {
+              "args": [
+                "value"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                0
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "ge"
+        },
+        {
+          "args": [
+            {
+              "args": [
+                "value"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                255
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "le"
+        }
+      ],
+      "preserved": [
+        {
+          "identity": "bit-pattern",
+          "provenance": "fixed-width conversion contract",
+          "scope": "8-bit representation",
+          "status": "PROVEN"
+        }
+      ],
+      "provenance": "Two's-complement interpretation rule; bounded mathematical definition",
+      "status": "MATHEMATICAL_DEFINITION_TESTED"
+    },
+    {
+      "codomain": "bytes[1]",
+      "codomain_type": {
+        "encoding": "little-endian",
+        "family": "bytes",
+        "name": "bytes[1]",
+        "shape": null,
+        "signed": null,
+        "width_bits": 8
+      },
+      "domain": "int8",
+      "domain_type": {
+        "encoding": "two-complement",
+        "family": "integer",
+        "name": "int8",
+        "shape": null,
+        "signed": true,
+        "width_bits": 8
+      },
+      "effects": [
+        "PURE"
+      ],
+      "identity": "I8_TO_BYTES_LE",
+      "losses": [],
+      "postconditions": [
+        {
+          "args": [
+            {
+              "args": [
+                "length"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                1
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "eq"
+        }
+      ],
+      "preconditions": [
+        {
+          "args": [
+            {
+              "args": [
+                "value"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                -128
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "ge"
+        },
+        {
+          "args": [
+            {
+              "args": [
+                "value"
+              ],
+              "op": "var"
+            },
+            {
+              "args": [
+                127
+              ],
+              "op": "literal"
+            }
+          ],
+          "op": "le"
+        }
+      ],
+      "preserved": [
+        {
+          "identity": "bit-pattern",
+          "provenance": "fixed-width conversion contract",
+          "scope": "8-bit representation",
+          "status": "PROVEN"
+        }
+      ],
+      "provenance": "Strict fixed-width encoder encode_twos_complement; width=8",
+      "status": "STANDARD_LIBRARY_CONTRACT_AND_TESTED"
+    }
+  ],
+  "limitations": [
+    "No general SMT entailment",
+    "nominal domains currently use declared representation identifiers",
+    "property claims require matching identity, scope, provenance and PROVEN status"
+  ],
+  "predicate_language": {
+    "execution": "closed evaluator; no eval/exec",
+    "operators": [
+      "eq",
+      "ne",
+      "lt",
+      "le",
+      "gt",
+      "ge",
+      "type_is",
+      "width_is",
+      "cardinality_is",
+      "dimension_is",
+      "relation_exists",
+      "and",
+      "or",
+      "not",
+      "implies"
+    ],
+    "unknown_behavior": "not qualified"
+  },
+  "schema": "OBSIDIA_IR_EXECUTABLE_TRANSFORMATION_CONTRACTS_CANDIDATE_V1"
+}

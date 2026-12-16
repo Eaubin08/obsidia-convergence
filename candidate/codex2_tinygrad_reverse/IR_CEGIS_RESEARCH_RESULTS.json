@@ -1,0 +1,165 @@
+{
+  "heldout": {
+    "distinct_holdout_case_count": 2,
+    "duplicate_records_ignored": 0,
+    "empirical_validation": true,
+    "holdout_record_count": 2,
+    "minimum_distinct_holdout_count": 2,
+    "mismatches": [],
+    "native_observation_hashes": [
+      "03d5bdf2ff30e870d1db353231eb07e744b2dd1c16e8a3f2f593dde10519a02e",
+      "251b971d3be95e5646569dd87e63ed52a13d94f7fe3655dc890614ed90b0d51b"
+    ],
+    "problem_identity": "2773500d2aa40fd317a9e43f005b4accaced3f967ba5dc3dcf32c7b64f9d4221",
+    "proof_status": "NOT_A_GENERAL_THEOREM",
+    "semantic_case_ids": [
+      "907335c00174ac03fc94e99cb1042fac0fbf900ccac491ab4184392fc0ec3ac8",
+      "b3f3e7f174fb5a3138f555d4f6de1daad95cc398aa209b39604c8a18d7f58392"
+    ],
+    "status": "EMPIRICALLY_MATCHED_ON_NATIVE_HOLDOUT"
+  },
+  "induction": {
+    "counterexamples": [
+      {
+        "input": [
+          0,
+          1
+        ],
+        "native_target_eliminates_rejected": true,
+        "native_target_matches_selected": true,
+        "native_target_operation": "ADD",
+        "native_witness": {
+          "context": "UOp constants; fold_const_alu callback; no realization",
+          "dtype": "int",
+          "dtype_count": null,
+          "dtype_name": "int32",
+          "execution_performed": false,
+          "input_dtype_names": [
+            "int32",
+            "int32"
+          ],
+          "inputs": [
+            0,
+            1
+          ],
+          "itemsize_bytes": 4,
+          "matcher": "symbolic_simple",
+          "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "observation_sha256": "12cfd25f1d3d47c1b6d0cc960cbdf72b60adf773e9fc53a3249890071307189a",
+          "observation_status": "NATIVE_CALLBACK_REPLAYED",
+          "op": "ADD",
+          "output": 1,
+          "pattern_index": 40,
+          "provenance_status": "LOCAL_NATIVE_REPLAY_NOT_CRYPTOGRAPHIC_ATTESTATION",
+          "rule": "fold_const_alu",
+          "source_line": 36,
+          "source_path": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+          "source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "tinygrad_version": "0.14.0",
+          "width_bits": 32
+        },
+        "rejected_hypothesis": "SUB",
+        "rejected_output": -1,
+        "selected_output": 1
+      },
+      {
+        "input": [
+          0,
+          1
+        ],
+        "native_target_eliminates_rejected": true,
+        "native_target_matches_selected": true,
+        "native_target_operation": "ADD",
+        "native_witness": {
+          "context": "UOp constants; fold_const_alu callback; no realization",
+          "dtype": "int",
+          "dtype_count": null,
+          "dtype_name": "int32",
+          "execution_performed": false,
+          "input_dtype_names": [
+            "int32",
+            "int32"
+          ],
+          "inputs": [
+            0,
+            1
+          ],
+          "itemsize_bytes": 4,
+          "matcher": "symbolic_simple",
+          "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "observation_sha256": "12cfd25f1d3d47c1b6d0cc960cbdf72b60adf773e9fc53a3249890071307189a",
+          "observation_status": "NATIVE_CALLBACK_REPLAYED",
+          "op": "ADD",
+          "output": 1,
+          "pattern_index": 40,
+          "provenance_status": "LOCAL_NATIVE_REPLAY_NOT_CRYPTOGRAPHIC_ATTESTATION",
+          "rule": "fold_const_alu",
+          "source_line": 36,
+          "source_path": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+          "source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "tinygrad_version": "0.14.0",
+          "width_bits": 32
+        },
+        "rejected_hypothesis": "MUL",
+        "rejected_output": 0,
+        "selected_output": 1
+      }
+    ],
+    "human_specified": [
+      "candidate hypothesis class",
+      "training input selection",
+      "fidelity scope"
+    ],
+    "hypothesis_class": [
+      "ADD",
+      "MUL",
+      "SUB"
+    ],
+    "integrity_status": "EACH_OBSERVATION_REPLAYED_LOCALLY",
+    "mechanism_hashes": [
+      "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778"
+    ],
+    "observation_hashes": [
+      "a52d3ac13340e17f182e8fac6cfd79f7387114ecd730c7278547dd056c43f226",
+      "bd111f58c14e16201f498454267fbe295bfc86943ea0061d02ebe68168c19e20",
+      "d10c0b2ae6ee33f47630ba9008a69a3aead086861abf92a86f1bf4abd95a7b18"
+    ],
+    "problem_identity": "2773500d2aa40fd317a9e43f005b4accaced3f967ba5dc3dcf32c7b64f9d4221",
+    "proof_status": "NOT_A_GENERAL_THEOREM",
+    "selected": "ADD",
+    "status": "INDUCED_IN_BOUNDED_HYPOTHESIS_CLASS",
+    "target_contract": {
+      "arity": 2,
+      "codomain": "folded UOp CONST arg under the reported Tinygrad DType",
+      "domain": "exact Python int inputs accepted by pinned UOp constant constructor",
+      "dtype_count": null,
+      "dtype_name_requested": "int32",
+      "dtype_name_result": "int",
+      "engine": "tinygrad",
+      "input_dtype_names": [
+        "int32",
+        "int32"
+      ],
+      "interpretation": "direct fold_const_alu UOp CONST arg; no graph rewrite, lowering or execution",
+      "itemsize_bytes": 4,
+      "matcher": "symbolic_simple",
+      "mechanism": "fold_const_alu",
+      "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "operation": "ADD",
+      "pattern_index": 40,
+      "version": "0.14.0",
+      "width_bits": 32
+    },
+    "training_observation_count": 3
+  },
+  "loop": [
+    "bounded hypothesis class",
+    "native replayed training observations",
+    "generated distinguishing witness",
+    "native mechanism queried on witness",
+    "candidate agreement compared",
+    "held-out observations replayed"
+  ],
+  "schema": "OBSIDIA_IR_CEGIS_RESEARCH_RESULTS_V1",
+  "status": "BOUNDED_CEGIS_LIKE_EXPERIMENT_NOT_GENERAL_PROOF"
+}

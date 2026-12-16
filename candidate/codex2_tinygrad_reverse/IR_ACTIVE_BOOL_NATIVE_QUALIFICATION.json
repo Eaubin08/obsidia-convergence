@@ -1,0 +1,86 @@
+{
+  "exhaustive_case_count": 20,
+  "input_domain": [
+    [
+      false,
+      false
+    ],
+    [
+      false,
+      true
+    ],
+    [
+      true,
+      false
+    ],
+    [
+      true,
+      true
+    ]
+  ],
+  "interpretation": {
+    "ADD": "matches OR on pinned dtypes.bool callback",
+    "AND_OR_XOR": "matches corresponding logical truth tables",
+    "MUL": "matches AND on pinned dtypes.bool callback"
+  },
+  "not_established": [
+    "physical storage width",
+    "Bool is identical to BitVec 1",
+    "compiled machine behavior",
+    "cross-version guarantee"
+  ],
+  "operations": {
+    "ADD": {
+      "matches_logical_operator": true,
+      "source": "tinygrad.uop.ops.exec_alu; tinygrad 0.14.0; dtypes.bool",
+      "truth_table": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    "AND": {
+      "matches_logical_operator": true,
+      "source": "tinygrad.uop.ops.exec_alu; tinygrad 0.14.0; dtypes.bool",
+      "truth_table": [
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "MUL": {
+      "matches_logical_operator": true,
+      "source": "tinygrad.uop.ops.exec_alu; tinygrad 0.14.0; dtypes.bool",
+      "truth_table": [
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    "OR": {
+      "matches_logical_operator": true,
+      "source": "tinygrad.uop.ops.exec_alu; tinygrad 0.14.0; dtypes.bool",
+      "truth_table": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    "XOR": {
+      "matches_logical_operator": true,
+      "source": "tinygrad.uop.ops.exec_alu; tinygrad 0.14.0; dtypes.bool",
+      "truth_table": [
+        false,
+        true,
+        true,
+        false
+      ]
+    }
+  },
+  "schema": "OBSIDIA_ACTIVE_BOOL_NATIVE_QUALIFICATION_V1",
+  "tinygrad_version": "0.14.0"
+}

@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "candidate_recovery": "retain operator descriptor or distinction fails",
+      "classification": "SCHEMA_OR_PAYLOAD_GAP_CANDIDATE; alphabet insufficiency not established",
+      "loss_if_projected_to_token_only": "native opcode erased",
+      "pair": "ADD_vs_SUB",
+      "shared_primitive": "VALUE"
+    },
+    {
+      "candidate_recovery": "retain full dtype identity/width/format",
+      "classification": "SCHEMA_OR_PAYLOAD_GAP_CANDIDATE; alphabet insufficiency not established",
+      "loss_if_projected_to_token_only": "dtype erased",
+      "pair": "CONST_signed_vs_unsigned",
+      "shared_primitive": "VALUE"
+    },
+    {
+      "candidate_recovery": "retain shape and broadcast constraints",
+      "classification": "SCHEMA_OR_PAYLOAD_GAP_CANDIDATE; alphabet insufficiency not established",
+      "loss_if_projected_to_token_only": "shape erased",
+      "pair": "scalar_vs_vector",
+      "shared_primitive": "VALUE"
+    },
+    {
+      "candidate_recovery": "typed relation labels required",
+      "classification": "SCHEMA_OR_PAYLOAD_GAP_CANDIDATE; alphabet insufficiency not established",
+      "loss_if_projected_to_token_only": "edge role erased",
+      "pair": "data_edge_vs_control_edge",
+      "shared_primitive": "FLOW"
+    },
+    {
+      "candidate_recovery": "preserve effect/alias/address-space contract",
+      "classification": "SCHEMA_OR_PAYLOAD_GAP_CANDIDATE; alphabet insufficiency not established",
+      "loss_if_projected_to_token_only": "effect contract erased",
+      "pair": "PURE_ADD_vs_MEMORY_EFFECT",
+      "shared_primitive": "VALUE"
+    },
+    {
+      "candidate_recovery": "preserve scoped object identity and alias relation",
+      "classification": "SCHEMA_OR_PAYLOAD_GAP_CANDIDATE; alphabet insufficiency not established",
+      "loss_if_projected_to_token_only": "entity identity erased",
+      "pair": "distinct_buffer_identity_same_shape",
+      "shared_primitive": "STATE"
+    },
+    {
+      "candidate_recovery": "retain native sync scope and memory order",
+      "classification": "SCHEMA_OR_PAYLOAD_GAP_CANDIDATE; alphabet insufficiency not established",
+      "loss_if_projected_to_token_only": "ordering and synchronization collapsed",
+      "pair": "BARRIER_vs_AFTER",
+      "shared_primitive": "FLOW"
+    },
+    {
+      "candidate_recovery": "preserve operator, axes, identity and shape",
+      "classification": "SCHEMA_OR_PAYLOAD_GAP_CANDIDATE; alphabet insufficiency not established",
+      "loss_if_projected_to_token_only": "axes/reduction semantics erased",
+      "pair": "REDUCE_vs_elementwise",
+      "shared_primitive": "VALUE"
+    }
+  ],
+  "schema": "OBSIDIA_IR_REVERSE_COUNTEREXAMPLES_V1",
+  "typed_grammar_v2_profiles": [
+    {
+      "distinction": "ADD versus SUB",
+      "native_source": "Tinygrad UOp",
+      "status": "ROUNDTRIP_TESTED",
+      "preserved_by": [
+        "native opcode",
+        "typed result",
+        "operand order"
+      ]
+    },
+    {
+      "distinction": "int32 versus uint32",
+      "native_source": "Tinygrad dtype registry and Lean TypeDesc",
+      "status": "CONSTRUCTOR_DISTINCTION_FORMAL; Tinygrad reverse profile remains dtype-registry bounded",
+      "preserved_by": [
+        "native DType fields",
+        "name",
+        "bitsize",
+        "priority",
+        "format"
+      ]
+    },
+    {
+      "distinction": "scalar shape [] versus absent shape null",
+      "native_source": "Tinygrad UOp export",
+      "status": "ROUNDTRIP_TESTED",
+      "preserved_by": [
+        "optional shape field"
+      ]
+    },
+    {
+      "distinction": "data dependency versus control successor",
+      "native_source": "candidate typed relation algebra and Lean",
+      "status": "MODEL_DISTINCT; native multi-adapter roundtrip open",
+      "preserved_by": [
+        "relation kind"
+      ]
+    },
+    {
+      "distinction": "pure versus memory effect",
+      "native_source": "Lean Effect model",
+      "status": "FORMALLY_DISTINCT; native effect mapping open",
+      "preserved_by": [
+        "effect constructor"
+      ]
+    },
+    {
+      "distinction": "AST containment field/index",
+      "native_source": "CPython AST records",
+      "status": "ROUNDTRIP_TESTED",
+      "preserved_by": [
+        "typed relation",
+        "field",
+        "list index"
+      ]
+    }
+  ],
+  "status_note": "The original eight witnesses are retained; added rows distinguish formal/model evidence from native runtime roundtrip evidence."
+}

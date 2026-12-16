@@ -1,0 +1,282 @@
+{
+  "bit_models": {
+    "codex1_lean_theorem": "bounded_unsigned_bit_encoding_roundtrip: List Bool low-to-high bits decode to Nat",
+    "codex2_model": "Fin (2^width) indexed bitvector; unsigned value is Fin.val; signed two's-complement is a separate interpretation",
+    "codex2_theorem_sources": {
+      "IR_BINARY_INTERPRETATION_LAWS_V1.lean": {
+        "path": "codex2_tinygrad_reverse/references/formal/IR_BINARY_INTERPRETATION_LAWS_V1.lean",
+        "sha256": "7e633c95116f620f213f3599fb20829bc3244f133a66020ba37efa4f410ae60f",
+        "source": "/-\n  Bounded mathematical laws for interpreting the same 8-bit pattern as uint8\n  or signed two's-complement int8. This does not model a complete ABI or\n  floating-point formats.\n-/\nimport Lean\n\nnamespace ObsidiaIRBinaryResearch\n\nabbrev Pattern8 := Fin 256\n\ndef unsigned8 (bits : Pattern8) : Nat := bits.val\n\ndef signedTwosComplement8 (bits : Pattern8) : Int :=\n  if bits.val < 128 then Int.ofNat bits.val else Int.ofNat bits.val - 256\n\ndef addMod8 (left right : Pattern8) : Pattern8 :=\n  ⟨(left.val + right.val) % 256, Nat.mod_lt _ (by decide)⟩\n\ndef addModWidth (width : Nat) (left right : Fin (2 ^ width)) : Fin (2 ^ width) :=\n  ⟨(left.val + right.val) % (2 ^ width), Nat.mod_lt _ (Nat.two_pow_pos width)⟩\n\ntheorem add_mod_width_result_is_in_domain (width : Nat) (left right : Fin (2 ^ width)) :\n    (addModWidth width left right).val < 2 ^ width := by\n  exact (addModWidth width left right).isLt\n\ntheorem add_mod_width_uses_modular_sum (width : Nat) (left right : Fin (2 ^ width)) :\n    (addModWidth width left right).val = (left.val + right.val) % (2 ^ width) := by\n  rfl\n\ntheorem same_bits_unsigned_255_signed_minus_one :\n    unsigned8 (⟨255, by decide⟩ : Pattern8) = 255 ∧\n    signedTwosComplement8 (⟨255, by decide⟩ : Pattern8) = -1 := by\n  decide\n\ntheorem same_bits_can_have_distinct_interpretations :\n    (unsigned8 (⟨255, by decide⟩ : Pattern8) : Int) ≠\n    signedTwosComplement8 (⟨255, by decide⟩ : Pattern8) := by\n  decide\n\ntheorem modular_addition_wraps_255_plus_1 :\n    unsigned8 (addMod8 (⟨255, by decide⟩ : Pattern8) ⟨1, by decide⟩) = 0 := by\n  decide\n\ntheorem signed_maximum_plus_one_wraps_to_minimum_pattern :\n    signedTwosComplement8 (addMod8 (⟨127, by decide⟩ : Pattern8) ⟨1, by decide⟩) = -128 := by\n  decide\n\ndef littleEndianTwoByteValue (low high : Fin 256) : Nat := low.val + 256 * high.val\n\ntheorem little_endian_two_byte_value (low high : Fin 256) :\n    littleEndianTwoByteValue low high = low.val + 256 * high.val := by\n  rfl\n\n#print axioms same_bits_unsigned_255_signed_minus_one\n#print axioms same_bits_can_have_distinct_interpretations\n#print axioms modular_addition_wraps_255_plus_1\n#print axioms signed_maximum_plus_one_wraps_to_minimum_pattern\n#print axioms little_endian_two_byte_value\n#print axioms add_mod_width_result_is_in_domain\n#print axioms add_mod_width_uses_modular_sum\n\nend ObsidiaIRBinaryResearch\n"
+      },
+      "IR_WIDTH_INTERPRETATION_LAWS_V1.lean": {
+        "path": "codex2_tinygrad_reverse/references/formal/IR_WIDTH_INTERPRETATION_LAWS_V1.lean",
+        "sha256": "1e76c114fb05da8ea5d61ee5fd519dbb2a6a210dfe53d9d03703bbc3014a89e7",
+        "source": "/-\n  Width-indexed bitvector interpretation obligations. These propositions cover\n  mathematical Fin models and selected 8-bit examples, not compiler runtime\n  conformance or IEEE floating-point arithmetic.\n-/\nimport Lean\n\nnamespace ObsidiaIRWidthLaws\n\nabbrev Bits (width : Nat) := Fin (2 ^ width)\n\ndef unsignedInterpret {width : Nat} (bits : Bits width) : Nat := bits.val\n\ndef signedInterpret (width : Nat) (bits : Bits width) : Int :=\n  if bits.val < 2 ^ (width - 1) then Int.ofNat bits.val\n  else Int.ofNat bits.val - Int.ofNat (2 ^ width)\n\ndef addModulo {width : Nat} (left right : Bits width) : Bits width :=\n  ⟨(left.val + right.val) % (2 ^ width), Nat.mod_lt _ (Nat.two_pow_pos width)⟩\n\ntheorem unsigned_interpretation_is_in_range (width : Nat) (bits : Bits width) :\n    unsignedInterpret bits < 2 ^ width := bits.isLt\n\ntheorem modular_addition_is_closed (width : Nat) (left right : Bits width) :\n    (addModulo left right).val < 2 ^ width := (addModulo left right).isLt\n\ntheorem modular_addition_definition (width : Nat) (left right : Bits width) :\n    (addModulo left right).val = (left.val + right.val) % (2 ^ width) := rfl\n\ntheorem signed_interpret_8_ff :\n    signedInterpret 8 (⟨255, by decide⟩ : Bits 8) = -1 := by decide\n\ntheorem signed_interpret_8_minimum :\n    signedInterpret 8 (⟨128, by decide⟩ : Bits 8) = -128 := by decide\n\ntheorem signed_interpret_8_maximum :\n    signedInterpret 8 (⟨127, by decide⟩ : Bits 8) = 127 := by decide\n\ntheorem unsigned_and_signed_are_distinct_at_ff :\n    (unsignedInterpret (⟨255, by decide⟩ : Bits 8) : Int) ≠\n    signedInterpret 8 (⟨255, by decide⟩ : Bits 8) := by decide\n\n#print axioms unsigned_interpretation_is_in_range\n#print axioms modular_addition_is_closed\n#print axioms modular_addition_definition\n#print axioms signed_interpret_8_ff\n#print axioms signed_interpret_8_minimum\n#print axioms signed_interpret_8_maximum\n#print axioms unsigned_and_signed_are_distinct_at_ff\n\nend ObsidiaIRWidthLaws\n"
+      }
+    },
+    "python_runtime_conformance_proved": false,
+    "relationship": "bounded bijection between P1 bit-list encoding and Fin value for n < 2^width; bit-list is an encoding, Fin is a value-domain representation"
+  },
+  "codex1": {
+    "fields": [
+      "law_id",
+      "source_space",
+      "target_space",
+      "preconditions:string[]",
+      "postconditions:string[]",
+      "invariants:string[]",
+      "losses:string[]",
+      "inverse_law_id",
+      "evidence_origin",
+      "evidence_ref",
+      "qualification declaration",
+      "locally executed profile-check receipt"
+    ],
+    "law_count_in_current_candidate_index": 4,
+    "law_type": "TransformationLaw",
+    "predicate_fragment": "exact atom equality; contradiction only when same variable has unequal literal; all other seams OPEN",
+    "qualification_boundary": "PROFILE_QUALIFIED field is declarative; composition status requires profile verifier receipts and resolved seams"
+  },
+  "codex2": {
+    "compatibility_summary": {
+      "composition": {
+        "component_contracts": "QUALIFIED_INPUT_CONTRACTS",
+        "declared_type": "STRUCTURALLY_COMPATIBLE",
+        "effects": "ORDERED_COMPOSITION",
+        "invariants": "ONLY_IDENTICAL_PROVEN_CLAIMS_INTERSECT",
+        "losses": "ACCUMULATED_AS_EVIDENCE_NOT_IRREVERSIBILITY_PROOF",
+        "nominal": "COMPATIBLE",
+        "precondition_entailment": "PROVEN"
+      },
+      "precondition_counterexample": {
+        "first_post": "value == 1",
+        "result": "CONTRADICTED",
+        "second_pre": "value == 2"
+      },
+      "schema": "OBSIDIA_IR_TRANSFORMATION_COMPOSITION_COMPATIBILITY_V1",
+      "status": "COMPOSITION_CONTRACTS_PROVEN_BOUNDED",
+      "unknown_predicate_policy": "retain candidate; do not execute or qualify"
+    },
+    "composition_result": {
+      "codomain": "bytes[1]",
+      "compatibility": {
+        "component_contracts": "QUALIFIED_INPUT_CONTRACTS",
+        "declared_type": "STRUCTURALLY_COMPATIBLE",
+        "effects": "ORDERED_COMPOSITION",
+        "invariants": "ONLY_IDENTICAL_PROVEN_CLAIMS_INTERSECT",
+        "losses": "ACCUMULATED_AS_EVIDENCE_NOT_IRREVERSIBILITY_PROOF",
+        "nominal": "COMPATIBLE",
+        "precondition_entailment": "PROVEN"
+      },
+      "components": [
+        "BYTES_LE_TO_U8",
+        "U8_TWOS_COMPLEMENT_TO_I8",
+        "I8_TO_BYTES_LE"
+      ],
+      "contract_status": "COMPOSITION_CONTRACTS_PROVEN_BOUNDED",
+      "domain": "bytes[1]",
+      "equivalence_scope": "exact byte identity for the bounded 8-bit domain",
+      "roundtrip_matches": 256,
+      "sample_space": "all 256 bytes",
+      "status": "256_OF_256_SAMPLE_ROUNDTRIPS_PASS"
+    },
+    "counterexamples": [
+      {
+        "status": "COMPOSITION_REFUSED_NOMINAL_MISMATCH",
+        "test": "test_incompatible_transform_domains_do_not_compose"
+      },
+      {
+        "example": "first post value=1; second pre value=2",
+        "status": "COMPOSITION_REFUSED_PRECONDITION_CONTRADICTION"
+      },
+      {
+        "example": "relation predicate outside implemented entailment fragment",
+        "status": "COMPOSITION_CANDIDATE_PRECONDITION_UNKNOWN"
+      }
+    ],
+    "fields_observed": [
+      "codomain",
+      "codomain_type",
+      "domain",
+      "domain_type",
+      "effects",
+      "identity",
+      "losses",
+      "postconditions",
+      "preconditions",
+      "preserved",
+      "provenance",
+      "status"
+    ],
+    "law_count": 3,
+    "law_type": "TransformLaw candidate records",
+    "learned_law_count": 1,
+    "predicate_representation": "expression AST objects",
+    "representation_space": {
+      "canonical": false,
+      "dimensions": [
+        "support",
+        "domain",
+        "width",
+        "encoding",
+        "type",
+        "shape",
+        "identity",
+        "relations",
+        "constraints",
+        "interpretation",
+        "provenance"
+      ],
+      "instances": [
+        "byte string",
+        "unsigned bitvector",
+        "signed two-complement interpretation",
+        "typed operation graph",
+        "Tinygrad UOp graph",
+        "Python AST constructor graph",
+        "TypeScript BinaryExpression record graph"
+      ],
+      "schema": "OBSIDIA_IR_REPRESENTATION_SPACE_CANDIDATE_V1",
+      "status": "CANDIDATE_SCHEMA_NOT_UNIVERSAL"
+    },
+    "typed_fields": [
+      "domain_type",
+      "codomain_type"
+    ]
+  },
+  "convergence": {
+    "candidate_interop_rule": "preserve native predicate ASTs; map only exact shared atoms into the bounded atom fragment; otherwise retain OPAQUE/UNKNOWN",
+    "no_codex2_engine_imported": true,
+    "non_equivalent_dimensions": [
+      "Codex1 string atoms are not equivalent to Codex2 predicate ASTs",
+      "Codex2 nominal/type contracts are richer than Codex1 space-name seams",
+      "declared evidence references are not attestations in either pack"
+    ],
+    "shared_dimensions": [
+      "source/domain",
+      "target/codomain",
+      "preconditions",
+      "postconditions",
+      "invariants/preserved",
+      "losses",
+      "provenance/evidence",
+      "qualification status"
+    ]
+  },
+  "cross_family_structural_reuse": {
+    "all_formed": true,
+    "applications": [
+      {
+        "candidate_term": "ORDERED_CALL_SIGNATURE",
+        "formation_rule": "ordered indexed parameter slots plus one distinct result slot",
+        "parameter_count": 2,
+        "parameters": [
+          {
+            "direction": "IN",
+            "direction_source": "ITypeInfo PARAMFLAG bits",
+            "native_identity_preserved": true,
+            "native_type": {
+              "name": "VT_PTR",
+              "raw_vartype": 26,
+              "system": "COM_VARTYPE"
+            },
+            "optional": false,
+            "position": 0
+          },
+          {
+            "direction": "OUT",
+            "direction_source": "ITypeInfo PARAMFLAG bits",
+            "native_identity_preserved": true,
+            "native_type": {
+              "name": "VT_PTR",
+              "raw_vartype": 26,
+              "system": "COM_VARTYPE"
+            },
+            "optional": false,
+            "position": 1
+          }
+        ],
+        "result_type": {
+          "name": "VT_VOID",
+          "raw_vartype": 24,
+          "system": "COM_VARTYPE"
+        },
+        "source_family": "COM",
+        "source_identity": "{00000200-0000-0010-8000-00AA006D2EA4}:{00000512-0000-0010-8000-00AA006D2EA4}:memid:1610612736:QueryInterface",
+        "status": "STRUCTURE_FORMED_WITH_NATIVE_TYPES_OPAQUE",
+        "type_equivalence_across_families": "NOT_ASSERTED"
+      },
+      {
+        "candidate_term": "ORDERED_CALL_SIGNATURE",
+        "formation_rule": "ordered indexed parameter slots plus one distinct result slot",
+        "parameter_count": 0,
+        "parameters": [],
+        "result_type": {
+          "native": "Windows.AI.Actions.ActionEntityKind",
+          "system": "WINRT_SIGNATURE_TYPE"
+        },
+        "source_family": "WinRT",
+        "source_identity": "Windows.AI:Windows.AI.Actions:ActionEntity:33554434:method:100663297",
+        "status": "STRUCTURE_FORMED_WITH_NATIVE_TYPES_OPAQUE",
+        "type_equivalence_across_families": "NOT_ASSERTED"
+      },
+      {
+        "candidate_term": "ORDERED_CALL_SIGNATURE",
+        "formation_rule": "ordered indexed parameter slots plus one distinct result slot",
+        "parameter_count": 2,
+        "parameters": [
+          {
+            "direction": "IN",
+            "direction_source": "GIRepository ArgInfo.get_direction",
+            "native_identity_preserved": true,
+            "native_type": {
+              "native": 14,
+              "system": "GI_TYPE_TAG"
+            },
+            "optional": false,
+            "position": 0
+          },
+          {
+            "direction": "IN",
+            "direction_source": "GIRepository ArgInfo.get_direction",
+            "native_identity_preserved": true,
+            "native_type": {
+              "native": 13,
+              "system": "GI_TYPE_TAG"
+            },
+            "optional": false,
+            "position": 1
+          }
+        ],
+        "result_type": {
+          "native": 16,
+          "system": "GI_TYPE_TAG"
+        },
+        "source_family": "GObject_GI",
+        "source_identity": "GLib:IOChannel:GIOChannel:method:g_io_channel_new_file",
+        "status": "STRUCTURE_FORMED_WITH_NATIVE_TYPES_OPAQUE",
+        "type_equivalence_across_families": "NOT_ASSERTED"
+      }
+    ],
+    "families_applied": [
+      "COM",
+      "GObject_GI",
+      "WinRT"
+    ],
+    "law": {
+      "name": "ordered argument slots with a distinct result slot",
+      "origin": "native signatures exposed by ITypeInfo, System.Reflection.Metadata and GIRepository",
+      "scope": "structural formation only; type systems and invocation semantics remain distinct"
+    },
+    "schema": "IR_CROSS_FAMILY_FORMATION_LAW_REUSE_V1",
+    "status": "CROSS_FAMILY_STRUCTURAL_RULE_REUSED",
+    "type_equivalence_across_families_asserted": false
+  },
+  "schema": "IR_CROSS_CODEX_LAW_CONTRACT_COMPARISON_V1",
+  "source_archives": {
+    "codex1_sha256": "5a8b05897a7cfabc8e323d07a7ebd77b73cf311cfae829d6fb269680dbc4f047",
+    "codex2_read_only": true,
+    "codex2_sha256": "fe5d94949b766f14f728622bc8f17fc7c2af9164ec13da8c1ae8e150efa9e1a3",
+    "codex2_worktree_modified": false
+  }
+}

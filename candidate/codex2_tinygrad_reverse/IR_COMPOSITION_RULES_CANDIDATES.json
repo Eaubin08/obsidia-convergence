@@ -1,0 +1,92 @@
+{
+  "rules": [
+    {
+      "proof_status": "UNPROVED_GENERAL_RULE",
+      "relation_kind": "DATA_DEPENDENCY",
+      "rule": "producer value to consumer operand; not causality"
+    },
+    {
+      "proof_status": "UNPROVED_GENERAL_RULE",
+      "relation_kind": "CONTROL_SUCCESSOR",
+      "rule": "basic block/branch successor; not data flow"
+    },
+    {
+      "proof_status": "UNPROVED_GENERAL_RULE",
+      "relation_kind": "CONTAINS",
+      "rule": "scoped structure containment with order/field key"
+    },
+    {
+      "proof_status": "UNPROVED_GENERAL_RULE",
+      "relation_kind": "REFERENCES",
+      "rule": "symbol or object identity reference in declared scope"
+    },
+    {
+      "proof_status": "UNPROVED_GENERAL_RULE",
+      "relation_kind": "READ_EFFECT",
+      "rule": "operation reads resource under address-space/alias contract"
+    },
+    {
+      "proof_status": "UNPROVED_GENERAL_RULE",
+      "relation_kind": "WRITE_EFFECT",
+      "rule": "operation writes resource under memory/effect contract"
+    },
+    {
+      "proof_status": "UNPROVED_GENERAL_RULE",
+      "relation_kind": "ORDERED_AFTER",
+      "rule": "ordering relation without inferring synchronization"
+    },
+    {
+      "proof_status": "UNPROVED_GENERAL_RULE",
+      "relation_kind": "SYNCHRONIZES_WITH",
+      "rule": "only when native memory model supplies proof/contract"
+    },
+    {
+      "proof_status": "UNPROVED_GENERAL_RULE",
+      "relation_kind": "TRANSFORMS_VERSION",
+      "rule": "source graph version to target graph version with rule/provenance/loss map"
+    }
+  ],
+  "schema": "OBSIDIA_IR_COMPOSITION_RULES_CANDIDATE_V1",
+  "status": "CANDIDATE_NOT_CANONICAL",
+  "grammar_v2_rules": [
+    {
+      "rule": "typed_binary",
+      "preconditions": [
+        "binary opcode arity is 2",
+        "operand references resolve",
+        "operand result types equal"
+      ],
+      "preserves": [
+        "opcode",
+        "operand order",
+        "result type",
+        "data dependency indices"
+      ],
+      "status": "RUNTIME_VALIDATED_ON_TINYGRAD_ADD_SUB_FIXTURES"
+    },
+    {
+      "rule": "ast_containment",
+      "preconditions": [
+        "AST kind is a native ast.AST class",
+        "constructor fields equal class _fields",
+        "all node references resolve"
+      ],
+      "preserves": [
+        "node kind",
+        "field names",
+        "list indices",
+        "identifier/literal fields when retained"
+      ],
+      "status": "RUNTIME_VALIDATED_ON_CONTROLLED_PYTHON_FIXTURE"
+    },
+    {
+      "rule": "loss_refusal",
+      "preconditions": [
+        "required native type/argument/constructor field is absent or redacted"
+      ],
+      "result": "REFUSE_RECONSTRUCTION",
+      "status": "NEGATIVE_TESTED"
+    }
+  ],
+  "canonical_status": "CANDIDATE_ONLY"
+}

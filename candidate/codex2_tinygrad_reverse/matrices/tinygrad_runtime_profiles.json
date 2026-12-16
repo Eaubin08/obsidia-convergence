@@ -1,0 +1,94 @@
+{
+  "schema": "OBSIDIA_CODEX2_TINYGRAD_RUNTIME_PROFILES_V1",
+  "version": "0.14.0",
+  "operations_discovered": 79,
+  "ops_catalog_sha256": "4bdb538b082089f40f28c174e9aa36875a521b20e766d1f63dc8c365919cb818",
+  "public_dtype_values_discovered": 20,
+  "dtype_catalog_sha256": "061c4e2d03d7976cf49cced6fd559446d2cead0d83dfc7f002e3893b8e6000e4",
+  "profiles": [
+    {
+      "family": "UOp graph export/verifier",
+      "status": "PROFILE_QUALIFIED",
+      "tests": 1
+    },
+    {
+      "family": "DType scalar roundtrip",
+      "status": "PROFILE_QUALIFIED",
+      "types_iterated": "all public scalar DType values except void"
+    },
+    {
+      "family": "Native operation-family roundtrip",
+      "status": "PROFILE_QUALIFIED",
+      "families": [
+        "unary",
+        "binary",
+        "ternary",
+        "cast",
+        "movement",
+        "index",
+        "memory load",
+        "memory store",
+        "control sink"
+      ],
+      "method": "native UOp constructor -> graph export -> typed constructor -> graph re-export; no device realization or kernel execution"
+    },
+    {
+      "family": "vector-shaped UOp",
+      "status": "TESTED",
+      "shape_source": "STACK/UOp.shape; no vector DType class"
+    },
+    {
+      "family": "shared dependency identity",
+      "status": "TESTED"
+    },
+    {
+      "family": "symbolic simplify",
+      "status": "TESTED"
+    },
+    {
+      "family": "PatternMatcher/graph_rewrite",
+      "status": "PROFILE_QUALIFIED",
+      "rule": "synthetic int32 constant addition fold",
+      "native_trace": "reports/tinygrad_native_rewrite_trace_20261215.json; actual firing IDs and rule location captured by TrackedPatternMatcher + TRACK_MATCH_STATS=2"
+    },
+    {
+      "family": "schedule_linear",
+      "status": "TESTED",
+      "device": "PYTHON",
+      "realization": false
+    },
+    {
+      "family": "rendering/codegen",
+      "status": "PROFILE_QUALIFIED",
+      "profiles": 45,
+      "targets": [
+        "Clang C",
+        "OpenCL",
+        "PTX",
+        "WGSL",
+        "CPULLVMRenderer"
+      ],
+      "validation": "Clang syntax-only 9/9 C and 9/9 OpenCL; llvm-as 9/9 LLVM; PTX assembly and WGSL unvalidated; no execution",
+      "report": "reports/tinygrad_renderer_codegen.json"
+    },
+    {
+      "family": "pointer dtype",
+      "status": "NOT_PRESENT_AS_DTYPE_CLASS_IN_0_14_0",
+      "notes": "ParamArg type, DType, address-space enum and metadata are reconstructed where serialized fields are complete; opaque runtime buffers remain refused"
+    },
+    {
+      "family": "GPU backends",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "family": "tracked native rewrite firing trace",
+      "status": "PROFILE_QUALIFIED",
+      "fixture": "controlled int32 ADD constant fold",
+      "mechanism": "Tinygrad 0.14.0 TrackedPatternMatcher + TRACK_MATCH_STATS=2",
+      "report": "reports/tinygrad_native_rewrite_trace_20261215.json",
+      "execution": false
+    }
+  ],
+  "decision_authority": "KX108_ONLY",
+  "gpu_code_executed": false
+}

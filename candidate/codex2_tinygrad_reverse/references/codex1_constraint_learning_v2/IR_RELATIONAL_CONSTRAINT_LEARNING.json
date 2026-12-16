@@ -1,0 +1,38 @@
+{
+  "candidate_law": {
+    "formal_proof": false,
+    "formula": "arity = length(parameter_types)",
+    "kind": "FIELD_EQUALS_LIST_LENGTH",
+    "left_path": "/arity",
+    "native_contract": false,
+    "right_path": "/parameter_types",
+    "status": "INDUCED_FROM_TRAINING_OBSERVATIONS"
+  },
+  "cross_family_reuse": "not claimed by this matcher profile; native signature conventions remain family-local",
+  "negative_relations": [
+    "arity 8 with a single parameter type is refused by learned rule"
+  ],
+  "schema": "IR_RELATIONAL_CONSTRAINT_LEARNING_V2",
+  "tests": [
+    {
+      "expected": true,
+      "id": "heldout-compatible",
+      "matched": true
+    },
+    {
+      "expected": false,
+      "id": "bad-python-type",
+      "matched": false
+    },
+    {
+      "expected": false,
+      "id": "arity-length-contradiction",
+      "matched": false
+    },
+    {
+      "expected": false,
+      "id": "unsupported-family-change-is-constant-refused",
+      "matched": false
+    }
+  ]
+}

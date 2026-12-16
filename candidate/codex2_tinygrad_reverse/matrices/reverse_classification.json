@@ -1,0 +1,66 @@
+{
+  "schema": "OBSIDIA_CODEX2_REVERSE_CLASSIFICATION_V1",
+  "classes": [
+    {
+      "name": "intrinsic_exact_inverse",
+      "status": "NOT_DEMONSTRATED",
+      "reason": "No exact inverse claim; tested Tinygrad roundtrips are structural and limited to portable args, native DType descriptors, DAG dependencies, shared identity and observed shape."
+    },
+    {
+      "name": "structural_inverse_spec",
+      "status": "IMPLEMENTED_CANDIDATE",
+      "scope": "UOp-like DAG, acyclic, portable args explicitly retained, type/shape checks on rebuild."
+    },
+    {
+      "name": "syntax_reconstruction",
+      "status": "NOT_IMPLEMENTED",
+      "reason": "UOps do not retain original source syntax, comments, or all high-level expression structure."
+    },
+    {
+      "name": "enriched_reconstruction",
+      "status": "PARTIAL_CANDIDATE",
+      "reason": "Argument/dtype/shape snapshots can enrich a structural constructor spec; redacted or unsupported arguments block it."
+    },
+    {
+      "name": "functional_reconstruction",
+      "status": "NOT_QUALIFIED",
+      "reason": "No translation validator or backend execution run."
+    },
+    {
+      "name": "source_restoration",
+      "status": "NOT_CLAIMED",
+      "reason": "Original source is neither stored nor reconstructed."
+    },
+    {
+      "name": "non_reconstructible",
+      "status": "REFUSED_WHEN_CYCLE_OR_REQUIRED_ARGS_MISSING",
+      "reason": "Bounded adapter returns explicit errors."
+    },
+    {
+      "name": "native_tinygrad_roundtrip",
+      "status": "PROFILE_QUALIFIED",
+      "scope": "Tinygrad 0.14.0 native UOp constructor; scalar DType descriptor and shared source identity; STACK vector shape; portable arguments; re-export digest equality."
+    },
+    {
+      "name": "python_ast_syntax_reconstruction",
+      "status": "PROFILE_QUALIFIED",
+      "scope": "CPython ast.unparse output reparses to equal AST structure; comments/formatting and exact source text not restored."
+    },
+    {
+      "name": "python_ast_record_reconstruction",
+      "status": "PROFILE_QUALIFIED",
+      "scope": "Rebuilds Python AST from exported constructor fields only, invokes native ast.unparse, reparses and compares normalized structure. Refuses when identifiers or literals are redacted; does not restore original formatting/comments."
+    },
+    {
+      "name": "roslyn_token_record_reconstruction",
+      "status": "PROFILE_QUALIFIED_BOUNDED",
+      "scope": "Builds token stream from exported token records, parses via Roslyn and compares syntax/token kinds. Does not restore exact whitespace or original source file."
+    },
+    {
+      "name": "clang_ast_reverse",
+      "status": "NOT_IMPLEMENTED",
+      "scope": "Clang JSON AST is read-only export in this candidate; no C AST constructor/reverse emitted."
+    }
+  ],
+  "policy": "Never treat restoration, syntax validity or structural replay as behavioral equivalence."
+}

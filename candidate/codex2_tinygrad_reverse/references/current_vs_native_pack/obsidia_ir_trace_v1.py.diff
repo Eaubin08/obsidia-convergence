@@ -1,0 +1,51 @@
+--- native-pack/assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py
++++ current-canonical/assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py
+@@ -12,6 +12,7 @@
+ import dis
+ import inspect
+ import json
++import math
+ import sys
+ import textwrap
+ import time
+@@ -40,6 +41,13 @@
+     "HTTPX_RESPONSE_EVENT_HOOK": ({"RETURN"}, "OBSERVED_IN_LOCAL_LAB"),
+     "HTTPX_TRANSPORT_ERROR": ({"ERROR"}, "OBSERVED_IN_LOCAL_LAB"),
+     "PLAYWRIGHT_DOM_EVENT_LISTENER": ({"EVENT"}, "OBSERVED_IN_LOCAL_LAB"),
++    "PLAYWRIGHT_DOM_PERFORMANCE_CLOCK": ({"TIME"}, "OBSERVED_IN_LOCAL_LAB"),
++    "PLAYWRIGHT_DOM_STATE_SNAPSHOT": ({"STATE"}, "OBSERVED_IN_LOCAL_LAB"),
++    "PLAYWRIGHT_DOM_MUTATION_OBSERVER": ({"WRITE"}, "OBSERVED_IN_LOCAL_LAB"),
++    "WINDOWS_UIA_INVOKE_CALL": ({"CALL"}, "OBSERVED_IN_LOCAL_LAB"),
++    "STRACE_SYSCALL_RECORD": ({"CALL", "RETURN", "ERROR"}, "OBSERVED_IN_LOCAL_LAB"),
++    "STRACE_SYSCALL_TIME": ({"TIME"}, "OBSERVED_IN_LOCAL_LAB"),
++    "WSL_FILE_STATE_SNAPSHOT": ({"STATE"}, "OBSERVED_IN_LOCAL_LAB"),
+ }
+ _TRACE_PROFILES = {
+     "LOCAL_PYTHON_TRANSITION_TRACE_V1",
+@@ -464,6 +472,13 @@
+                 or type(payload.get("target")) is not dict
+                 or type(payload.get("browser_sequence")) is not int):
+             raise IRTraceError("IR_TRACE_DOM_EVENT_PAYLOAD_INVALID")
++    if capture == "PLAYWRIGHT_DOM_PERFORMANCE_CLOCK":
++        value_ms=payload.get("value_ms") if type(payload) is dict else None
++        if (type(payload) is not dict or payload.get("clock_domain")!="BROWSER_PERFORMANCE_MONOTONIC"
++                or type(value_ms) not in (int,float) or not math.isfinite(value_ms) or value_ms<0
++                or type(payload.get("event_sequence")) is not int or payload["event_sequence"]<0
++                or payload.get("unit")!="milliseconds"):
++            raise IRTraceError("IR_TRACE_BROWSER_CLOCK_PAYLOAD_INVALID")
+     if capture == "PYTHON_OPCODE_TRACE":
+         if (type(payload) is not dict or type(payload.get("opcode")) is not str
+                 or type(payload.get("offset")) is not int):
+@@ -500,6 +515,12 @@
+                 or type(payload.get("ended_ns")) is not int
+                 or payload["ended_ns"] < payload["started_ns"]):
+             raise IRTraceError("IR_TRACE_CLOCK_PAYLOAD_INVALID")
++    if capture == "STRACE_SYSCALL_TIME":
++        if (type(payload) is not dict or type(payload.get("timestamp_epoch_seconds")) not in (int,float)
++                or type(payload.get("duration_seconds")) not in (int,float)
++                or payload["timestamp_epoch_seconds"] < 0 or payload["duration_seconds"] < 0
++                or payload.get("timestamp_clock_domain") != "UNIX_REALTIME_EPOCH"):
++            raise IRTraceError("IR_TRACE_STRACE_TIME_PAYLOAD_INVALID")
+     if capture == "TRACE_SEQUENCE_CONTAINER":
+         if type(payload) is not dict or type(payload.get("ordered_event_count")) is not int:
+             raise IRTraceError("IR_TRACE_FLOW_PAYLOAD_INVALID")
