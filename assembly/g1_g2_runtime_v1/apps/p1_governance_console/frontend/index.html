@@ -9,27 +9,27 @@
 <body>
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-title">OBSIDIA P1 — V5</div>
-      <div class="brand-sub">Multi-Project Workstation & Interoperability</div>
+      <div class="brand-title">OBSIDIA P1 — V7</div>
+      <div class="brand-sub">Poste de Travail Produit (3 Univers)</div>
     </div>
     <nav id="nav-list">
-      <div class="nav-item active" data-view="dashboard"><span class="nav-code">01</span> Vue générale</div>
-      <div class="nav-item" data-view="constitutional"><span class="nav-code">02</span> Administration</div>
-      <div class="nav-item" data-view="missions"><span class="nav-code">03</span> Missions</div>
-      <div class="nav-item" data-view="workflows"><span class="nav-code">04</span> Workflows</div>
-      <div class="nav-item" data-view="agents"><span class="nav-code">05</span> Agents et moteurs</div>
-      <div class="nav-item" data-view="capabilities"><span class="nav-code">06</span> Outils et skills</div>
-      <div class="nav-item" data-view="contracts"><span class="nav-code">07</span> Contrats et contraintes</div>
-      <div class="nav-item" data-view="brody"><span class="nav-code">08</span> Réunification</div>
-      <div class="nav-item" data-view="conservation"><span class="nav-code">09</span> Conservation</div>
-      <div class="nav-item" data-view="executions"><span class="nav-code">10</span> Exécutions</div>
-      <div class="nav-item" data-view="checkpoints"><span class="nav-code">11</span> Checkpoints et reprises</div>
-      <div class="nav-item" data-view="audit"><span class="nav-code">12</span> Preuves et décisions</div>
-      <div class="nav-item" data-view="pc_resources"><span class="nav-code">13</span> Ressources PC1/PC2</div>
-      <div class="nav-item" data-view="diagnostics"><span class="nav-code">14</span> Paramètres et diagnostics</div>
-      <div class="nav-item" data-view="heritage"><span class="nav-code">15</span> Explorateur patrimoine</div>
-      <div class="nav-item" data-view="gateway"><span class="nav-code">16</span> Passerelle terminaux</div>
-      <div class="nav-item" data-view="campaigns"><span class="nav-code">17</span> Multicampagnes</div>
+      <div class="nav-item active" data-view="dashboard" data-universe="ALL"><span class="nav-code">01</span> Vue générale (Reprise)</div>
+      <div class="nav-item" data-view="constitutional" data-universe="A"><span class="nav-code">A1</span> Administration (B01–06)</div>
+      <div class="nav-item" data-view="contracts" data-universe="A"><span class="nav-code">A2</span> Contrats et contraintes</div>
+      <div class="nav-item" data-view="audit" data-universe="A"><span class="nav-code">A3</span> Preuves et décisions</div>
+      <div class="nav-item" data-view="missions" data-universe="B"><span class="nav-code">B1</span> Missions</div>
+      <div class="nav-item" data-view="workflows" data-universe="B"><span class="nav-code">B2</span> Workflows</div>
+      <div class="nav-item" data-view="agents" data-universe="B"><span class="nav-code">B3</span> Agents et moteurs</div>
+      <div class="nav-item" data-view="capabilities" data-universe="B"><span class="nav-code">B4</span> Outils et skills</div>
+      <div class="nav-item" data-view="executions" data-universe="B"><span class="nav-code">B5</span> Exécutions & Retours</div>
+      <div class="nav-item" data-view="checkpoints" data-universe="B"><span class="nav-code">B6</span> Checkpoints et reprises</div>
+      <div class="nav-item" data-view="gateway" data-universe="B"><span class="nav-code">B7</span> Passerelle terminaux</div>
+      <div class="nav-item" data-view="campaigns" data-universe="B"><span class="nav-code">B8</span> Multicampagnes</div>
+      <div class="nav-item" data-view="brody" data-universe="C"><span class="nav-code">C1</span> Réunification</div>
+      <div class="nav-item" data-view="conservation" data-universe="C"><span class="nav-code">C2</span> Conservation</div>
+      <div class="nav-item" data-view="heritage" data-universe="C"><span class="nav-code">C3</span> Explorateur patrimoine</div>
+      <div class="nav-item" data-view="pc_resources" data-universe="C"><span class="nav-code">C4</span> Ressources PC1/PC2</div>
+      <div class="nav-item" data-view="diagnostics" data-universe="C"><span class="nav-code">C5</span> Intelligence (B08) & Diag</div>
     </nav>
     <div class="sidebar-footer">
       <div>Autorité : <strong style="color:#d4af37;">KX108_ONLY</strong></div>
@@ -47,7 +47,13 @@
         <span class="badge badge-muted" id="badge-machine">NODE : LOCAL</span>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <select id="project-selector" style="width:190px;padding:6px 10px;"></select>
+        <select id="universe-selector" style="width:170px;padding:6px 10px;">
+          <option value="ALL">Tous les univers</option>
+          <option value="A">A — Administration</option>
+          <option value="B">B — Opérationnel</option>
+          <option value="C">C — Intelligence</option>
+        </select>
+        <select id="project-selector" style="width:175px;padding:6px 10px;"></select>
         <input id="global-search" placeholder="Recherche globale..." style="width:170px;padding:6px 10px;" />
         <label style="font-size:12px;color:#8fa3bf;display:flex;align-items:center;gap:4px;cursor:pointer;">
           <input type="checkbox" id="auto-refresh-toggle" style="width:auto;" /> Auto-refresh (5s)

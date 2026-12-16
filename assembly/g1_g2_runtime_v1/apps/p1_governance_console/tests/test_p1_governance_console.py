@@ -803,8 +803,158 @@ def test_37_v6_diagnostic_portability_level_build08_and_150k_detailed(console_cl
     assert lvl["pc2_tested_remotely"] is False
 
     b08 = client.get("/api/build08/slots").json()
-    assert b08["overall_status"] == "NATIVE_BUILD08_NOT_DELIVERED"
-    assert len(b08["slots"]) == 8
+    assert b08["overall_status"] in {"BUILT_TESTED_SYNTHETIC_GOVERNED_CANDIDATES_ONLY", "NATIVE_BUILD08_NOT_DELIVERED"}
+    assert len(b08["slots"]) >= 8
+
+
+def test_38_v7_admin_universe_build01_06_linked_entities(console_client):
+    client, _, _ = console_client
+    adm = client.get("/api/admin/overview").json()
+    assert adm["competing_db_created"] is False
+    assert adm["unauthorized_writes_state"] == "HOLD"
+    assert len(adm["build01_06_modules"]) == 6
+    lk = adm["linked_entities"]
+    assert lk["organisations"] and lk["acteurs"] and lk["responsabilites"] and lk["autorisations"]
+
+
+def test_39_v7_build08_real_status_analyze_and_to_mission(console_client):
+    client, _, _ = console_client
+    st = client.get("/api/build08/status").json()
+    assert st["found"] is True
+    assert st["manifest_verified"] is True
+
+    an = client.post(
+        "/api/build08/analyze",
+        json={
+            "model": {
+                "scope": ["P1_CONSOLE"],
+                "sources": ["api.py"],
+                "entities": [{"id": "E1", "kind": "TASK"}, {"id": "E2", "kind": "TASK"}],
+                "relations": [{"source": "E1", "target": "E2"}],
+                "facts": [{"id": "F1", "epistemic_state": "OBSERVED", "sources": ["api.py"]}],
+            }
+        },
+    ).json()
+    assert an["qualification"] == "NATIVE_CALL_OBSERVED"
+    assert an["authorizing"] is False
+
+    tm = client.post(
+        "/api/build08/to-mission",
+        json={
+            "candidate": {
+                "candidate_id": "CAND-V7-1",
+                "objective": "Reduce calls",
+                "baseline": {"calls": 5},
+                "transformation": {"calls": 4},
+                "constraints": ["NO_CLIENT_REAL_EFFECT"],
+                "source_refs": ["api.py"],
+            }
+        },
+    ).json()
+    assert tm["qualification"] == "NATIVE_CALL_OBSERVED"
+    assert tm["authorization"] == "NOT_GRANTED"
+
+
+def test_40_v7_cross_cutting_search_and_out_of_scope_refusal(console_client):
+    client, _, _ = console_client
+    r_ok = client.get("/api/search?q=BRODY").json()
+    assert r_ok["ok"] is True
+    assert r_ok["total"] >= 1
+
+    r_bad = client.get("/api/search?q=../../etc/passwd")
+    assert r_bad.status_code == 400
+    assert r_bad.json()["detail"]["status"] == "REFUSED_OUT_OF_SCOPE"
+
+
+def test_41_v7_command_center_preparation_no_auto_exec(console_client):
+    client, _, _ = console_client
+    r = client.post(
+        "/api/commands/prepare",
+        json={"command_type": "POWERSHELL", "command_text": "Get-Process", "project_id": "PROJ-P1-GOV"},
+    ).json()
+    assert r["ok"] is True
+    assert r["command"]["auto_executed"] is False
+    assert r["command"]["authorization_state"] == "PREPARED_DOCUMENTARY_NO_AUTO_EXEC"
+    assert len(r["command"]["command_sha256"]) == 64
+
+
+def test_42_v7_validation_tracker_no_double_counting(console_client):
+    client, _, _ = console_client
+    client.post("/api/validations/import", json={"campaign_id": "CMP-V7", "milestone": "M1", "new_tests": 10, "passed": 10})
+    client.post("/api/validations/import", json={"campaign_id": "CMP-V7", "milestone": "M2", "new_tests": 5, "historical_replayed": 10, "passed": 15})
+    cmp_res = client.get("/api/validations/compare?campaign_id=CMP-V7").json()
+    assert cmp_res["ok"] is True
+    assert cmp_res["comparison"]["cumulative_double_count_prevented"] is True
+    assert cmp_res["comparison"]["delta_passed"] == 5
+
+
+def test_43_v7_workstation_resume_and_full_18_step_user_journey(console_client, tmp_path):
+    client, db_file, _ = console_client
+    # 1. Open/create project
+    client.post("/api/projects", json={"project_id": "PROJ-E2E-V7", "name": "E2E V7 Project"})
+    client.post("/api/workspace/select-project", json={"project_id": "PROJ-E2E-V7"})
+
+    # 2. Heritage
+    doc = tmp_path / "e2e_source.py"
+    doc.write_text("def f():\n    return 1\n", encoding="utf-8")
+    her = client.post("/api/heritage/inspect", json={"path": str(doc), "project_id": "PROJ-E2E-V7"}).json()
+    assert her["ok"] is True
+
+    # 3-4. Create & decompose mission
+    m_res = client.post(
+        "/api/missions/create",
+        json={
+            "mission": {
+                "mission_id": "M-E2E-V7",
+                "project_id": "PROJ-E2E-V7",
+                "title": "Mission E2E V7",
+                "tasks": [{"task_id": "T1", "phase_id": "P1", "title": "Inspect", "agent": "agent-python-local", "depends_on": []}],
+            }
+        },
+    ).json()
+    assert m_res["ok"] is True
+
+    # 5. Workflow
+    wf = client.post(
+        "/api/workflows/save",
+        json={"workflow": {"workflow_id": "WF-E2E-V7", "planned_nodes": [{"id": "n1", "kind": "INPUT"}], "planned_edges": []}},
+    ).json()
+    assert wf["ok"] is True
+
+    # 6. Validate contract via BUILD07
+    b07_c = {
+        "mission_id": "M-E2E-V7", "objective": "E2E", "scope": ["readonly"], "agent": "agent-python-local",
+        "tools": ["ast"], "skills": ["inspect"], "resources": ["local"], "environment": "PC1",
+        "source_refs": [str(doc)], "effect_policy": "NO_CLIENT_REAL_EFFECT",
+    }
+    assert client.post("/api/build07/validate-contract", json={"contract": b07_c}).json()["native_result"]["valid"] is True
+
+    # 7-9. Resources & prepare/export instruction
+    assert client.get("/api/resources/local").status_code == 200
+    prep = client.post("/api/gateway/prepare", json={"project_id": "PROJ-E2E-V7", "mission_id": "M-E2E-V7", "objective": "E2E"}).json()
+    hid = prep["handoff"]["handoff_id"]
+    assert client.post(f"/api/gateway/{hid}/export").json()["ok"] is True
+
+    # 10-12. Import return, verify, check proofs
+    imp = client.post(
+        f"/api/gateway/{hid}/import-return",
+        json={"returned_payload": {"delivered_outputs": ["structured_result", "proof_sha256"], "proof_sha256": "a" * 64}},
+    ).json()
+    assert imp["comparison"]["verification"]["blocking_count"] == 0
+    assert len(client.get("/api/audit").json()["operations"]) >= 1
+
+    # 13-14. Checkpoint & substitute candidate
+    assert client.post("/api/build07/checkpoint", json={"mission_id": "M-E2E-V7", "source_sha256": her["sha256"], "state": {"step": 13}}).json()["verification"]["valid"] is True
+    assert client.post("/api/build07/substitute", json={"contract": b07_c, "replacement": "agent-powershell-local", "reviewed": True}).json()["qualification"] == "NATIVE_CALL_OBSERVED"
+
+    # 15-18. Export portable bundle, restart console, retrieve mission & authority limits
+    bundle = client.get("/api/portable/export?project_id=PROJ-E2E-V7").json()
+    assert bundle["schema"] == "OBSIDIA_P1_PORTABLE_BUNDLE_V5"
+
+    restarted = TestClient(create_app(db_path=db_file))
+    assert restarted.get("/api/workspace/resume-summary").json()["last_project_id"] == "PROJ-E2E-V7"
+    assert restarted.get("/api/missions/M-E2E-V7").status_code == 200
+    assert restarted.get("/api/health").json()["decision_authority"] == "KX108_ONLY"
 
     det = client.get("/api/heritage/benchmark-150k-detailed?repetitions=2").json()
     assert det["total_entries"] == 150_000

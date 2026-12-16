@@ -71,13 +71,20 @@ with sync_playwright() as p:
         timeout=5000,
     )
 
-    # Interactive V6 test: BUILD07 native contract validation & CLIENT_WRITE native refusal
+    # Interactive V6/V7 test: BUILD07 & BUILD08 native calls in diagnostics view
     page.locator('#nav-list .nav-item[data-view="diagnostics"]').click()
     page.wait_for_selector("#btn-b07-val")
     page.click("#btn-b07-val")
     page.wait_for_function("document.getElementById('b07-out').textContent.includes('NATIVE_CALL_OBSERVED')", timeout=5000)
     page.click("#btn-b07-cw")
     page.wait_for_function("document.getElementById('b07-out').textContent.includes('NATIVE_REFUSAL_OBSERVED')", timeout=5000)
+    page.click("#btn-b08-analyze")
+    page.wait_for_function("document.getElementById('b08-out').textContent.includes('NATIVE_CALL_OBSERVED')", timeout=5000)
+
+    # Interactive V7 test: Universe selector filtering
+    page.select_option("#universe-selector", "A")
+    assert page.locator('#nav-list .nav-item[data-universe="A"]').first.is_visible()
+    page.select_option("#universe-selector", "ALL")
     browser.close()
 
 assert not errors, f"Browser errors: {errors}"

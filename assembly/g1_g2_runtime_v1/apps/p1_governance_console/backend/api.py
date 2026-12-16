@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from ..adapters.admin_universe_adapter import get_admin_universe_overview
 from ..adapters.agent_adapters import get_agent_adapters, prepare_agent_handoff
 from ..adapters.brody_explorer import compare_python_versions_readonly, inspect_python_ast_readonly
 from ..adapters.brody_importer import inspect_and_import_brody_file
@@ -26,9 +27,16 @@ from ..adapters.build07_adapter import (
     get_authority_chain_visualization,
     inspect_build07_artifacts,
 )
+from ..adapters.build08_adapter import (
+    call_build08_analyze_structure,
+    call_build08_compare_candidates,
+    call_build08_to_mission_candidate,
+    inspect_build08_status,
+)
 from ..adapters.build08_placeholder import get_build08_placeholders
 from ..adapters.campaign_reports import import_real_campaign_report
 from ..adapters.codex3_convergence import get_codex3_capability_registry, inspect_build07_convergence
+from ..adapters.command_center_v7 import compare_validation_milestones, prepare_command_entry, search_workspace_bounded
 from ..adapters.constitutional_adapter import get_constitutional_snapshot
 from ..adapters.dependency_closure import compute_portability_level, inspect_dependency_closure
 from ..adapters.heritage_explorer import (
@@ -891,7 +899,80 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.get("/api/build08/slots")
     def build08_slots() -> dict[str, Any]:
+        real = inspect_build08_status()
+        if real.get("found"):
+            return {
+                "schema": "OBSIDIA_BUILD08_REAL_REGISTRY_V7",
+                "overall_status": real["status"],
+                "found": True,
+                "manifest_verified": real.get("manifest_verified", False),
+                "capability_registry": real.get("capability_registry", {}),
+                "slots": real.get("capability_registry", {}).get("capabilities", []),
+            }
         return get_build08_placeholders()
+
+    @app.get("/api/build08/status")
+    def build08_status() -> dict[str, Any]:
+        return inspect_build08_status()
+
+    @app.post("/api/build08/analyze")
+    def build08_analyze(body: dict[str, Any]) -> dict[str, Any]:
+        return call_build08_analyze_structure(body.get("model", body))
+
+    @app.post("/api/build08/compare")
+    def build08_compare(body: dict[str, Any]) -> dict[str, Any]:
+        return call_build08_compare_candidates(body.get("candidates", []), body.get("criteria", []))
+
+    @app.post("/api/build08/to-mission")
+    def build08_to_mission(body: dict[str, Any]) -> dict[str, Any]:
+        return call_build08_to_mission_candidate(body.get("candidate", body))
+
+    @app.get("/api/admin/overview")
+    def admin_overview() -> dict[str, Any]:
+        return get_admin_universe_overview()
+
+    @app.get("/api/search")
+    def workspace_search(q: str = "") -> dict[str, Any]:
+        res = search_workspace_bounded(registry, q)
+        if not res.get("ok"):
+            raise HTTPException(status_code=400, detail=res)
+        return res
+
+    @app.get("/api/commands")
+    def commands_list(project_id: str | None = None) -> dict[str, Any]:
+        return {"commands": registry.list_commands(project_id=project_id)}
+
+    @app.post("/api/commands/prepare")
+    def commands_prepare(body: dict[str, Any]) -> dict[str, Any]:
+        entry = prepare_command_entry(body)
+        saved = registry.save_command_entry(entry)
+        return {"ok": True, "command": saved}
+
+    @app.get("/api/validations")
+    def validations_list(campaign_id: str | None = None) -> dict[str, Any]:
+        return {"runs": registry.list_validation_runs(campaign_id=campaign_id)}
+
+    @app.post("/api/validations/import")
+    def validations_import(body: dict[str, Any]) -> dict[str, Any]:
+        saved = registry.save_validation_run(body)
+        return {"ok": True, "run": saved}
+
+    @app.get("/api/validations/compare")
+    def validations_compare(campaign_id: str) -> dict[str, Any]:
+        runs = registry.list_validation_runs(campaign_id=campaign_id)
+        if len(runs) < 2:
+            return {"ok": False, "reason": "AT_LEAST_TWO_RUNS_REQUIRED", "count": len(runs)}
+        return {"ok": True, "comparison": compare_validation_milestones(runs[1], runs[0])}
+
+    @app.get("/api/workspace/resume-summary")
+    def workspace_resume_summary() -> dict[str, Any]:
+        return registry.get_workstation_resume_summary()
+
+    @app.post("/api/workspace/select-project")
+    def workspace_select_project(body: dict[str, Any]) -> dict[str, Any]:
+        pid = str(body.get("project_id") or "PROJ-P1-GOV")
+        registry.set_workstation_pref("last_project_id", pid)
+        return {"ok": True, "last_project_id": pid}
 
     return app
 

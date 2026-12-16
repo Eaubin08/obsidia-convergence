@@ -52,7 +52,21 @@
       const sel = document.getElementById("project-selector");
       if (sel && prj.projects) {
         sel.innerHTML = prj.projects.map((p) => `<option value="${esc(p.project_id)}" ${p.project_id === currentProjectId ? "selected" : ""}>${esc(p.name)}</option>`).join("");
-        sel.onchange = () => { currentProjectId = sel.value; navigate(currentView); };
+        sel.onchange = async () => {
+          currentProjectId = sel.value;
+          await apiPost("/api/workspace/select-project", { project_id: currentProjectId });
+          navigate(currentView);
+        };
+      }
+      const uSel = document.getElementById("universe-selector");
+      if (uSel) {
+        uSel.onchange = () => {
+          const u = uSel.value;
+          document.querySelectorAll("#nav-list .nav-item").forEach((el) => {
+            const itemU = el.dataset.universe || "ALL";
+            el.style.display = u === "ALL" || itemU === "ALL" || itemU === u ? "" : "none";
+          });
+        };
       }
     } catch (e) {
       document.getElementById("badge-runtime").textContent = "ERREUR CONNEXION API";
@@ -481,18 +495,33 @@
     };
   }
 
-  // E — Gouvernance constitutionnelle
+  // A1 — Univers Administratif (BUILD01-06 & Constitution)
   async function renderConstitutional() {
-    const c = await apiGet("/api/constitutional");
+    const [adm, c] = await Promise.all([apiGet("/api/admin/overview"), apiGet("/api/constitutional")]);
     const j = c.jurisdiction || {};
     const cm = c.company_model || {};
+    const bRows = (adm.build01_06_modules || [])
+      .map((m) => `<tr><td><code>${esc(m.build)}</code></td><td>${esc(m.name)}</td><td><code>${esc(m.module)}</code></td><td>${provBadge(m.connection_state)}</td></tr>`)
+      .join("");
+    const lk = adm.linked_entities || {};
+    const actRows = (lk.acteurs || [])
+      .map((a) => `<tr><td><code>${esc(a.id)}</code></td><td>${esc(a.name)}</td><td>${esc(a.hat)}</td><td><code>${esc((a.responsibility_ids || []).join(", "))}</code></td></tr>`)
+      .join("");
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
-          <h1>E — Gouvernance constitutionnelle</h1>
-          <div class="section-sub">Mécanismes natifs lus sans simulation de nouvelles autorités</div>
+          <h1>A1 — Univers Administratif (BUILD01–06 & Constitution)</h1>
+          <div class="section-sub">Navigation reliée : Organisation → Acteurs → Responsabilités → Autorisations → Preuves</div>
         </div>
         ${provBadge(c.provenance_class)}
+      </div>
+      <div class="panel">
+        <h2>Capacités natives BUILD01–06 raccordées (Lecture seule)</h2>
+        <table><thead><tr><th>Build</th><th>Domaine</th><th>Module</th><th>État</th></tr></thead><tbody>${bRows}</tbody></table>
+      </div>
+      <div class="panel">
+        <h2>Fiches reliées : Acteurs, Casquettes & Responsabilités</h2>
+        <table><thead><tr><th>ID</th><th>Acteur</th><th>Casquette</th><th>Responsabilités</th></tr></thead><tbody>${actRows}</tbody></table>
       </div>
       <div class="grid-2">
         <div class="panel">
@@ -500,16 +529,12 @@
           <p><strong>Contrat :</strong> <code>${esc(j.contract_id)}</code></p>
           <p><strong>Droits jamais accordés :</strong> ${esc((j.never_granted_rights || []).join(", "))}</p>
           <p><strong>Finalités prohibées (Art. 9) :</strong> ${esc((j.article9_prohibited_finalities || []).join(", "))}</p>
-          <p><strong>Classes d'information :</strong> ${esc((j.info_classes || []).join(", "))}</p>
-          <p><strong>Transitions gouvernées :</strong> ${esc((j.transition_kinds || []).join(", "))}</p>
         </div>
         <div class="panel">
-          <h2>Casquettes individuelles & organisationnelles</h2>
-          <p><strong>Individuelles :</strong> ${(c.hats_model.individual_hats || []).map((h) => esc(h.label)).join(" | ")}</p>
-          <p><strong>Organisationnelles :</strong> ${(c.hats_model.organizational_hats || []).map((h) => esc(h.label)).join(" | ")}</p>
+          <h2>Casquettes & Company Model C1</h2>
           <p><strong>HOLD Actif :</strong> ${esc(c.hold_states.hold_actif.scope)}</p>
           <p><strong>HOLD Passif :</strong> ${esc(c.hold_states.hold_passif.scope)}</p>
-          <p><strong>Company Model C1 :</strong> <code>${esc(cm.schema)}</code> (${esc((cm.kinds || []).join(", "))})</p>
+          <p><strong>Company Model C1 :</strong> <code>${esc(cm.schema)}</code></p>
         </div>
       </div>`;
   }
@@ -1009,23 +1034,32 @@
       .map((c) => `<tr><td><code>${esc(c.id)}</code></td><td><code>${esc(c.owner_module)}</code></td><td>${esc(c.availability_level)}</td><td>${esc(c.connection_state)}</td></tr>`)
       .join("");
     const b08Rows = (b08.slots || [])
-      .map((s) => `<tr><td><code>${esc(s.slot_id)}</code></td><td>${esc(s.name)}</td><td><span class="badge badge-muted">${esc(s.status)}</span></td></tr>`)
+      .map((s) => `<tr><td><code>${esc(s.id || s.slot_id)}</code></td><td>${esc(s.module || s.name)}</td><td><span class="badge ${s.status === "IMPLEMENTED_AND_TESTED" ? "badge-emerald" : "badge-muted"}">${esc(s.status)}</span></td></tr>`)
       .join("");
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
-          <h1>14 — Paramètres, BUILD07/08 & Diagnostics</h1>
+          <h1>C5 — Intelligence (BUILD08), BUILD07 & Diagnostics</h1>
           <div class="section-sub">Registre Codex 3 (${codex3.available_count} disponibles) · BUILD08 : ${esc(b08.overall_status)}</div>
         </div>
       </div>
-      <div class="panel">
-        <h2>Appels natifs réels BUILD07 (obsidia_product_governed_execution_v1)</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <button id="btn-b07-val" class="btn-emerald">Valider contrat natif</button>
-          <button id="btn-b07-ins">Évaluer INSPECT (ALLOW)</button>
-          <button id="btn-b07-cw">Évaluer CLIENT_WRITE (Refus natif)</button>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Appels natifs réels BUILD07 (obsidia_product_governed_execution_v1)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button id="btn-b07-val" class="btn-emerald">Valider contrat natif</button>
+            <button id="btn-b07-ins">Évaluer INSPECT (ALLOW)</button>
+            <button id="btn-b07-cw">Évaluer CLIENT_WRITE (Refus natif)</button>
+          </div>
+          <pre class="mono-box" id="b07-out">Prêt pour appel natif BUILD07.</pre>
         </div>
-        <pre class="mono-box" id="b07-out">Prêt pour appel natif BUILD07.</pre>
+        <div class="panel">
+          <h2>Intelligence & Analyse Structurelle BUILD08 (obsidia_product_structural_optimization_v1)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button id="btn-b08-analyze" class="btn-emerald">Analyser structure (BUILD08)</button>
+          </div>
+          <pre class="mono-box" id="b08-out">Prêt pour analyse structurelle BUILD08.</pre>
+        </div>
       </div>
       <div class="grid-2">
         <div class="panel">
@@ -1057,6 +1091,18 @@
     document.getElementById("btn-b07-cw").onclick = async () => {
       const r = await apiPost("/api/build07/evaluate-operation", { operation: "CLIENT_WRITE", contract: sampleB07Contract });
       document.getElementById("b07-out").textContent = JSON.stringify(r.data, null, 2);
+    };
+    document.getElementById("btn-b08-analyze").onclick = async () => {
+      const r = await apiPost("/api/build08/analyze", {
+        model: {
+          scope: ["P1_CONSOLE"],
+          sources: ["app.js"],
+          entities: [{ id: "E1", kind: "TASK" }, { id: "E2", kind: "TASK" }],
+          relations: [{ source: "E1", target: "E2" }],
+          facts: [{ id: "F1", epistemic_state: "OBSERVED", sources: ["app.js"] }],
+        },
+      });
+      document.getElementById("b08-out").textContent = JSON.stringify(r.data, null, 2);
     };
   }
 

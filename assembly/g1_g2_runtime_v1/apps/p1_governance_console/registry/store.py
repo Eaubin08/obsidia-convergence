@@ -169,6 +169,25 @@ class ConsoleRegistry:
                     payload_json TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS commands_registry (
+                    command_id TEXT PRIMARY KEY,
+                    project_id TEXT NOT NULL,
+                    command_type TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS validation_runs (
+                    run_id TEXT PRIMARY KEY,
+                    campaign_id TEXT NOT NULL,
+                    milestone TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS workstation_prefs (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
                 """
             )
             cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
@@ -1052,6 +1071,77 @@ class ConsoleRegistry:
             "imported_projects": imported_projects,
             "imported_missions": imported_missions,
             "conflicts": conflicts,
+        }
+
+    def save_command_entry(self, entry: dict[str, Any]) -> dict[str, Any]:
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO commands_registry VALUES (?, ?, ?, ?, ?)",
+                (entry["command_id"], entry["project_id"], entry["command_type"], json.dumps(entry, ensure_ascii=False), entry["created_at"]),
+            )
+        return entry
+
+    def list_commands(self, project_id: str | None = None) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if project_id:
+                rows = conn.execute("SELECT payload_json FROM commands_registry WHERE project_id = ? ORDER BY created_at DESC", (project_id,)).fetchall()
+            else:
+                rows = conn.execute("SELECT payload_json FROM commands_registry ORDER BY created_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def save_validation_run(self, run: dict[str, Any]) -> dict[str, Any]:
+        rid = str(run.get("run_id") or f"VAL-{uuid.uuid4().hex[:8].upper()}")
+        now = _utc_now()
+        entry = {
+            "run_id": rid,
+            "campaign_id": str(run.get("campaign_id") or "CMP-P1"),
+            "milestone": str(run.get("milestone") or "V7"),
+            "new_tests": int(run.get("new_tests", 0)),
+            "historical_replayed": int(run.get("historical_replayed", 0)),
+            "passed": int(run.get("passed", 0)),
+            "failed": int(run.get("failed", 0)),
+            "skipped": int(run.get("skipped", 0)),
+            "duration_s": float(run.get("duration_s", 0.0)),
+            "scope": str(run.get("scope") or "p1_governance_console"),
+            "scenarios": run.get("scenarios") or [],
+            "proofs": run.get("proofs") or [],
+            "blockers": run.get("blockers") or [],
+            "created_at": now,
+        }
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO validation_runs VALUES (?, ?, ?, ?, ?)",
+                (rid, entry["campaign_id"], entry["milestone"], json.dumps(entry, ensure_ascii=False), now),
+            )
+        return entry
+
+    def list_validation_runs(self, campaign_id: str | None = None) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if campaign_id:
+                rows = conn.execute("SELECT payload_json FROM validation_runs WHERE campaign_id = ? ORDER BY created_at DESC", (campaign_id,)).fetchall()
+            else:
+                rows = conn.execute("SELECT payload_json FROM validation_runs ORDER BY created_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def set_workstation_pref(self, key: str, value: str) -> None:
+        with self._connect() as conn:
+            conn.execute("INSERT OR REPLACE INTO workstation_prefs VALUES (?, ?, ?)", (key, value, _utc_now()))
+
+    def get_workstation_pref(self, key: str, default: str = "") -> str:
+        with self._connect() as conn:
+            row = conn.execute("SELECT value FROM workstation_prefs WHERE key = ?", (key,)).fetchone()
+            return str(row["value"]) if row else default
+
+    def get_workstation_resume_summary(self) -> dict[str, Any]:
+        last_project = self.get_workstation_pref("last_project_id", "PROJ-P1-GOV")
+        return {
+            "last_project_id": last_project,
+            "campaigns": self.list_campaigns()[:10],
+            "latest_instructions": self.list_terminal_handoffs()[:5],
+            "latest_commands": self.list_commands()[:5],
+            "latest_operations": self.list_operations(limit=8),
+            "latest_heritage": self.list_heritage_sources()[:5],
+            "blockers": self.list_exceptions(),
         }
 
     def export_full_state(self) -> dict[str, Any]:
