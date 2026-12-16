@@ -104,6 +104,15 @@ class ConsoleRegistry:
                     fingerprint_sha256 TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS mission_checkpoints (
+                    checkpoint_id TEXT PRIMARY KEY,
+                    mission_id TEXT NOT NULL,
+                    note TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    state_json TEXT NOT NULL,
+                    fingerprint_sha256 TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
@@ -315,6 +324,134 @@ class ConsoleRegistry:
                 result={"fingerprint_sha256": fp, "execution_authorized": False},
             )
         return normalized
+
+    def create_mission(self, payload: dict[str, Any], actor_id: str = "operator:mission-director") -> dict[str, Any]:
+        mission_id = str(payload.get("mission_id") or f"MISSION-{uuid.uuid4().hex[:6].upper()}")
+        now = _utc_now()
+        phases = payload.get("phases") or [{"id": "P1", "name": "Initialisation", "status": "PENDING"}]
+        tasks = payload.get("tasks") or [
+            {"task_id": "T1", "phase_id": "P1", "title": "Collecte & Lecture", "agent": "agent-python-local", "tool": "ast_readonly", "depends_on": [], "status": "PENDING", "result": None}
+        ]
+        normalized = {
+            "mission_id": mission_id,
+            "title": str(payload.get("title") or mission_id),
+            "status": "CANDIDATE_ACTIVE",
+            "provenance_class": "CONSOLE_EVENT",
+            "decision_authority": "KX108_ONLY",
+            "release_authorized": False,
+            "merge_execution_authorized": False,
+            "version": 1,
+            "objective": str(payload.get("objective") or "Mission candidate créée depuis la console"),
+            "finality": str(payload.get("finality") or "Pilotage gouverné sans autorité souveraine frontend"),
+            "scope": str(payload.get("scope") or "Périmètre borné"),
+            "method": str(payload.get("method") or "Décomposition en tâches -> Checkpoints -> Garde KX108"),
+            "phases": phases,
+            "tasks": tasks,
+            "conservation_criteria": payload.get("conservation_criteria") or ["NO_SILENT_DROP", "PROVENANCE_PRESERVED"],
+            "constraints": payload.get("constraints") or ["KX108_ONLY", "NO_UNILATERAL_AGENT_EDIT"],
+            "invariants": ["KX108_ONLY = TRUE", "RELEASE = HOLD"],
+            "success_criteria": payload.get("success_criteria") or ["Preuves SHA-256 complètes"],
+            "competent_authorities": payload.get("competent_authorities") or ["KX108_SOVEREIGN_GATE"],
+            "enabled_agents": payload.get("enabled_agents") or ["agent-python-local", "agent-powershell-local"],
+            "authorized_resources": payload.get("authorized_resources") or ["isolated_workspace"],
+            "closure_conditions": payload.get("closure_conditions") or ["Validation KX108"],
+            "rules": payload.get("rules") or [],
+        }
+        fp = compute_sha256(normalized)
+        normalized["fingerprint_sha256"] = fp
+        payload_str = json.dumps(normalized, ensure_ascii=False)
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO missions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (mission_id, normalized["title"], normalized["status"], normalized["provenance_class"], 1, fp, payload_str, now),
+            )
+            conn.execute(
+                "INSERT INTO mission_history (mission_id, version, fingerprint_sha256, actor_id, change_note, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (mission_id, 1, fp, actor_id, "Mission candidate created", payload_str, now),
+            )
+            self._record_operation_conn(
+                conn,
+                op_id=f"OP-MC-{uuid.uuid4().hex[:8].upper()}",
+                kind="MISSION_CREATED",
+                actor_id=actor_id,
+                status="CANDIDATE_NON_SOVEREIGN",
+                authority="KX108_ONLY",
+                intent=f"Create candidate mission {mission_id}",
+                payload={"mission_id": mission_id, "tasks_count": len(tasks)},
+                result={"fingerprint_sha256": fp, "execution_authorized": False},
+                provenance_class="CONSOLE_EVENT",
+                provenance_source="mission_director_v3",
+            )
+        return normalized
+
+    def save_mission_checkpoint(self, mission_id: str, note: str, actor_id: str = "operator:checkpoint") -> dict[str, Any]:
+        mission = self.get_mission(mission_id)
+        if not mission:
+            return {"ok": False, "status": "UNKNOWN_STATE", "reason": "MISSION_NOT_FOUND"}
+        cp_id = f"CP-{uuid.uuid4().hex[:8].upper()}"
+        now = _utc_now()
+        fp = compute_sha256({"mission_id": mission_id, "version": mission["version"], "note": note, "tasks": mission.get("tasks", [])})
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO mission_checkpoints VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (cp_id, mission_id, note, actor_id, json.dumps(mission, ensure_ascii=False), fp, now),
+            )
+            self._record_operation_conn(
+                conn,
+                op_id=f"OP-CP-{uuid.uuid4().hex[:8].upper()}",
+                kind="MISSION_CHECKPOINT",
+                actor_id=actor_id,
+                status="CHECKPOINT_SAVED",
+                authority="KX108_ONLY",
+                intent=f"Save checkpoint {cp_id} for {mission_id}",
+                payload={"mission_id": mission_id, "checkpoint_id": cp_id},
+                result={"fingerprint_sha256": fp},
+                provenance_class="CONSOLE_EVENT",
+                provenance_source="mission_director_v3",
+            )
+        return {"ok": True, "checkpoint_id": cp_id, "mission_id": mission_id, "fingerprint_sha256": fp, "created_at": now}
+
+    def list_mission_checkpoints(self, mission_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT checkpoint_id, mission_id, note, actor_id, fingerprint_sha256, created_at FROM mission_checkpoints WHERE mission_id = ? ORDER BY created_at DESC",
+                (mission_id,),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def resume_mission(self, mission_id: str, actor_id: str = "operator:resume") -> dict[str, Any]:
+        mission = self.get_mission(mission_id)
+        if not mission:
+            return {"ok": False, "status": "UNKNOWN_STATE", "reason": "MISSION_NOT_FOUND"}
+        checkpoints = self.list_mission_checkpoints(mission_id)
+        last_cp = checkpoints[0]["checkpoint_id"] if checkpoints else "INITIAL_STATE"
+        mission["status"] = "RESUMED_CANDIDATE"
+        mission["version"] = int(mission.get("version", 1)) + 1
+        mission.pop("fingerprint_sha256", None)
+        fp = compute_sha256(mission)
+        mission["fingerprint_sha256"] = fp
+        now = _utc_now()
+        payload_str = json.dumps(mission, ensure_ascii=False)
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE missions SET status = ?, version = ?, fingerprint_sha256 = ?, payload_json = ?, updated_at = ? WHERE mission_id = ?",
+                (mission["status"], mission["version"], fp, payload_str, now, mission_id),
+            )
+            conn.execute(
+                "INSERT INTO mission_history (mission_id, version, fingerprint_sha256, actor_id, change_note, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (mission_id, mission["version"], fp, actor_id, f"Resumed from checkpoint {last_cp}", payload_str, now),
+            )
+        op = self.record_operation(
+            kind="MISSION_RESUMED",
+            actor_id=actor_id,
+            status="RESUMED_NON_SOVEREIGN",
+            intent=f"Resume mission {mission_id} from {last_cp}",
+            payload={"mission_id": mission_id, "checkpoint_id": last_cp},
+            result={"fingerprint_sha256": fp, "execution_authorized": False},
+            provenance_class="CONSOLE_EVENT",
+            provenance_source="mission_director_v3",
+        )
+        return {"ok": True, "resumed_from": last_cp, "mission": mission, "op_id": op["op_id"]}
 
     def propose_method_update(
         self,

@@ -323,3 +323,97 @@ def test_16_v2_lab_smoke_matrix_and_dependency_closure(console_client):
     dep = client.get("/api/dependencies/closure").json()
     assert dep["missing_count"] == 0
     assert dep["codex_campaigns_preserved"] is True
+    assert dep["uncommitted_in_worktree_count"] == 9
+    for item in dep["uncommitted_inventory"]:
+        assert len(item["sha256"]) == 64
+        assert item["campaign_ownership"]
+        assert item["necessity_for_console"]
+
+
+def test_17_v3_mission_director_create_checkpoint_resume(console_client):
+    client, _, _ = console_client
+    cr = client.post(
+        "/api/missions/create",
+        json={
+            "mission": {
+                "mission_id": "MISSION-V3-TEST",
+                "title": "Mission V3 Test",
+                "objective": "Vérifier cycle complet",
+                "tasks": [
+                    {"task_id": "T1", "phase_id": "P1", "title": "Init", "agent": "agent-python-local", "depends_on": [], "status": "PENDING"}
+                ],
+            }
+        },
+    ).json()
+    assert cr["ok"] is True
+    assert cr["mission"]["mission_id"] == "MISSION-V3-TEST"
+
+    cp = client.post("/api/missions/MISSION-V3-TEST/checkpoint", json={"note": "CP-1"}).json()
+    assert cp["ok"] is True
+
+    cps = client.get("/api/missions/MISSION-V3-TEST/checkpoints").json()["checkpoints"]
+    assert len(cps) == 1
+
+    resumed = client.post("/api/missions/MISSION-V3-TEST/resume").json()
+    assert resumed["ok"] is True
+    assert resumed["resumed_from"] == cp["checkpoint_id"]
+    assert resumed["mission"]["version"] == 2
+
+
+def test_18_v3_local_orchestrator_execution_substitution_and_resume(console_client):
+    client, _, _ = console_client
+    ifaces = client.get("/api/orchestrator/interfaces").json()["interfaces"]
+    assert any(i["agent_id"] == "agent-python-local" and i["exploitable_locally"] for i in ifaces)
+
+    # 1. Negative: unauthorized task kind -> HOLD
+    neg = client.post(
+        "/api/orchestrator/execute-isolated",
+        json={"task_kind": "DELETE_PRODUCTION_DB", "preferred_agent": "agent-python-local"},
+    ).json()
+    assert neg["ok"] is False
+    assert neg["status"] == "HOLD_UNAUTHORIZED_TASK_KIND"
+
+    # 2. Simulate interruption -> checkpoint saved
+    inter = client.post(
+        "/api/orchestrator/execute-isolated",
+        json={"task_id": "T-INT", "task_kind": "LOCAL_PROBE", "preferred_agent": "agent-python-local", "simulate_interruption": True},
+    ).json()
+    assert inter["status"] == "INTERRUPTED_CHECKPOINT_SAVED"
+    cp_token = inter["checkpoint_token"]
+
+    # 3. Resume + agent substitution (unavailable agent-hermes -> fallback agent-python-local)
+    resumed = client.post(
+        "/api/orchestrator/execute-isolated",
+        json={
+            "task_id": "T-INT",
+            "task_kind": "LOCAL_PROBE",
+            "preferred_agent": "agent-hermes",
+            "fallback_agent": "agent-python-local",
+            "resume_from_checkpoint": cp_token,
+            "mission_contract_sha256": "abc123",
+        },
+    ).json()
+    assert resumed["ok"] is True
+    assert resumed["proof"]["substituted"] is True
+    assert resumed["proof"]["executed_by"] == "agent-python-local"
+    assert resumed["proof"]["resumed_from"] == cp_token
+    assert resumed["proof"]["contract_conserved"] is True
+    assert len(resumed["proof"]["proof_sha256"]) == 64
+
+
+def test_19_v3_governed_reunification_and_conservation_matrix(console_client):
+    client, _, _ = console_client
+    res = client.post("/api/reunification/run", json={}).json()
+    assert res["decision_authority"] == "KX108_ONLY"
+    assert res["merge_executed"] is False
+    assert res["ast_equals_behavior"] is False
+    assert res["zero_silent_loss"] is True
+    assert res["initial_count"] == res["accounted_count"] == 6
+    assert len(res["localized_holds"]) >= 2  # homonyms with distinct objectives
+    assert len(res["repair_queue"]) >= 1     # missing dependency
+
+    # Resume from checkpoint without restarting already processed elements
+    cp = res["resume_checkpoint"]
+    res2 = client.post("/api/reunification/run", json={"resume_checkpoint": cp}).json()
+    assert res2["zero_silent_loss"] is True
+    assert len(res2["conservation_matrix"]) == 0  # all 6 already accounted for in checkpoint

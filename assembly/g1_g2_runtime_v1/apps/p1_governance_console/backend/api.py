@@ -18,6 +18,7 @@ from ..adapters.brody_explorer import compare_python_versions_readonly, inspect_
 from ..adapters.brody_importer import inspect_and_import_brody_file
 from ..adapters.constitutional_adapter import get_constitutional_snapshot
 from ..adapters.dependency_closure import inspect_dependency_closure
+from ..adapters.local_orchestrator import execute_isolated_task, probe_executor_interfaces
 from ..adapters.native_organs_probe import probe_native_organs
 from ..adapters.native_runtime_adapter import (
     compute_merkle_readonly,
@@ -26,6 +27,7 @@ from ..adapters.native_runtime_adapter import (
     get_sigma_descriptor,
     run_native_lab_smoke_matrix,
 )
+from ..adapters.reunification_engine import get_synthetic_isolated_corpus, run_governed_reunification
 from ..adapters.telemetry_adapter import collect_telemetry_snapshot, get_telemetry_history
 from ..adapters.translator_adapter import get_translator_capabilities, inspect_ir_l2
 from ..config.console_config import CONSOLE_ROOT, load_config, save_config
@@ -88,6 +90,32 @@ class BrodyDecisionRequest(BaseModel):
     decision_category: str = "LOCALIZED_HOLD"
     justification: str
     actor_id: str = "operator:brody-reviewer"
+
+
+class MissionCreateRequest(BaseModel):
+    mission: dict[str, Any]
+    actor_id: str = "operator:mission-director"
+
+
+class CheckpointRequest(BaseModel):
+    note: str = "Checkpoint opérateur"
+    actor_id: str = "operator:checkpoint"
+
+
+class IsolatedTaskRequest(BaseModel):
+    mission_id: str = "MISSION-P1-CONSOLE-PILOTAGE-V1"
+    task_id: str = "T1"
+    task_kind: str = "LOCAL_PROBE"
+    preferred_agent: str = "agent-python-local"
+    fallback_agent: str | None = "agent-powershell-local"
+    simulate_interruption: bool = False
+    resume_from_checkpoint: str | None = None
+    mission_contract_sha256: str = ""
+
+
+class ReunificationRunRequest(BaseModel):
+    corpus: dict[str, Any] | None = None
+    resume_checkpoint: dict[str, Any] | None = None
 
 
 def create_app(db_path: str | Path | None = None) -> FastAPI:
@@ -372,6 +400,77 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.get("/api/dependencies/closure")
     def dependency_closure() -> dict[str, Any]:
         return inspect_dependency_closure()
+
+    @app.post("/api/missions/create")
+    def mission_create(req: MissionCreateRequest) -> dict[str, Any]:
+        m = registry.create_mission(req.mission, actor_id=req.actor_id)
+        return {"ok": True, "mission": m}
+
+    @app.post("/api/missions/{mission_id}/checkpoint")
+    def mission_checkpoint(mission_id: str, req: CheckpointRequest) -> dict[str, Any]:
+        res = registry.save_mission_checkpoint(mission_id, req.note, actor_id=req.actor_id)
+        if not res.get("ok"):
+            raise HTTPException(status_code=404, detail=res)
+        return res
+
+    @app.get("/api/missions/{mission_id}/checkpoints")
+    def mission_checkpoints(mission_id: str) -> dict[str, Any]:
+        return {"mission_id": mission_id, "checkpoints": registry.list_mission_checkpoints(mission_id)}
+
+    @app.post("/api/missions/{mission_id}/resume")
+    def mission_resume(mission_id: str) -> dict[str, Any]:
+        res = registry.resume_mission(mission_id)
+        if not res.get("ok"):
+            raise HTTPException(status_code=404, detail=res)
+        return res
+
+    @app.get("/api/orchestrator/interfaces")
+    def orchestrator_interfaces() -> dict[str, Any]:
+        return {"interfaces": probe_executor_interfaces()}
+
+    @app.post("/api/orchestrator/execute-isolated")
+    def orchestrator_execute_isolated(req: IsolatedTaskRequest) -> dict[str, Any]:
+        res = execute_isolated_task(
+            mission_id=req.mission_id,
+            task_id=req.task_id,
+            task_kind=req.task_kind,
+            preferred_agent=req.preferred_agent,
+            fallback_agent=req.fallback_agent,
+            simulate_interruption=req.simulate_interruption,
+            resume_from_checkpoint=req.resume_from_checkpoint,
+            mission_contract_sha256=req.mission_contract_sha256,
+        )
+        registry.record_operation(
+            kind="ORCHESTRATOR_ISOLATED_TASK",
+            actor_id=req.preferred_agent,
+            status=str(res.get("status", "HOLD")),
+            intent=f"Execute bounded {req.task_kind} for {req.mission_id}",
+            payload={"task_id": req.task_id, "preferred_agent": req.preferred_agent, "fallback_agent": req.fallback_agent},
+            result=res,
+            provenance_class="READONLY_CONNECTED" if res.get("ok") else "CONSOLE_EVENT",
+            provenance_source="adapters/local_orchestrator.py",
+        )
+        return res
+
+    @app.get("/api/reunification/sample-corpus")
+    def reunification_sample_corpus() -> dict[str, Any]:
+        return get_synthetic_isolated_corpus()
+
+    @app.post("/api/reunification/run")
+    def reunification_run(req: ReunificationRunRequest) -> dict[str, Any]:
+        corpus = req.corpus or get_synthetic_isolated_corpus()
+        res = run_governed_reunification(corpus, resume_checkpoint=req.resume_checkpoint)
+        registry.record_operation(
+            kind="REUNIFICATION_ENGINE_RUN",
+            actor_id="operator:reunification",
+            status="ANALYZED_NO_MERGE",
+            intent=f"Run governed reunification on {corpus.get('corpus_id', 'CUSTOM')}",
+            payload={"initial_count": res["initial_count"]},
+            result={"zero_silent_loss": res["zero_silent_loss"], "state_counts": res["state_counts"]},
+            provenance_class="READONLY_CONNECTED",
+            provenance_source="adapters/reunification_engine.py",
+        )
+        return res
 
     @app.post("/api/governed/execute-attempt")
     def governed_execute_attempt(req: ExecuteAttemptRequest) -> dict[str, Any]:

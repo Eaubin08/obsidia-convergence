@@ -164,9 +164,21 @@
           </div>
         </div>
         <div class="panel">
-          <h2>Importer un état de mission (JSON)</h2>
-          <textarea id="import-mission-json" rows="6">{"mission_id":"MISSION-IMPORT-LAB-01","title":"Mission Importée Portable","status":"ACTIVE","objective":"Validation portabilité PC1/PC2"}</textarea>
-          <button id="btn-import-mission" style="margin-top:10px;" class="btn-emerald">Importer l'état de mission</button>
+          <h2>Créer une mission candidate (V3) & Checkpoints</h2>
+          <div style="display:grid;gap:8px;">
+            <input id="new-m-title" placeholder="Titre de la mission candidate" value="Mission Inspection Locale V3" />
+            <input id="new-m-obj" placeholder="Objectif..." value="Vérifier la conservation des contrats" />
+            <input id="new-m-method" placeholder="Méthode..." value="Phases -> Checkpoints -> KX108_ONLY" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-create-mission" class="btn-emerald">Créer mission</button>
+              <button id="btn-cp-mission">Sauvegarder Checkpoint</button>
+              <button id="btn-resume-mission">Reprendre mission</button>
+            </div>
+            <pre class="mono-box" id="new-m-out">Prêt.</pre>
+          </div>
+          <h3 style="margin-top:12px;">Importer un état de mission (JSON)</h3>
+          <textarea id="import-mission-json" rows="3">{"mission_id":"MISSION-IMPORT-LAB-01","title":"Mission Importée Portable","status":"ACTIVE","objective":"Validation portabilité PC1/PC2"}</textarea>
+          <button id="btn-import-mission" style="margin-top:8px;" class="btn-emerald">Importer l'état de mission</button>
           <pre class="mono-box" id="import-mission-result">Prêt.</pre>
         </div>
       </div>`;
@@ -232,6 +244,26 @@
         document.getElementById("import-mission-result").textContent = "Erreur JSON: " + e.message;
       }
     };
+    document.getElementById("btn-create-mission").onclick = async () => {
+      const res = await apiPost("/api/missions/create", {
+        mission: {
+          title: document.getElementById("new-m-title").value,
+          objective: document.getElementById("new-m-obj").value,
+          method: document.getElementById("new-m-method").value,
+        },
+      });
+      document.getElementById("new-m-out").textContent = JSON.stringify(res.data, null, 2);
+      if (res.ok) await renderMissions();
+    };
+    document.getElementById("btn-cp-mission").onclick = async () => {
+      const res = await apiPost("/api/missions/" + encodeURIComponent(sel.value) + "/checkpoint", { note: "Checkpoint V3 UI" });
+      document.getElementById("new-m-out").textContent = JSON.stringify(res.data, null, 2);
+    };
+    document.getElementById("btn-resume-mission").onclick = async () => {
+      const res = await apiPost("/api/missions/" + encodeURIComponent(sel.value) + "/resume", {});
+      document.getElementById("new-m-out").textContent = JSON.stringify(res.data, null, 2);
+      if (res.ok) await loadMissionDetail(sel.value);
+    };
   }
 
   // C — Orchestration & Gouvernance des agents
@@ -268,12 +300,15 @@
         </table>
       </div>
       <div class="panel">
-        <h2>Préparer une transmission de mission candidate (sans exécution externe)</h2>
-        <div style="display:grid;gap:10px;max-width:640px;">
+        <h2>Orchestration locale isolée & Substitution d'agent (V3)</h2>
+        <div style="display:grid;gap:10px;max-width:680px;">
           <select id="handoff-agent">${agentOpts}</select>
           <input id="handoff-mission" value="MISSION-P1-CONSOLE-PILOTAGE-V1" />
           <input id="handoff-obj" value="Inspection lecture seule et préparation de preuve" />
-          <button id="btn-prepare-handoff" class="btn-emerald">Préparer l'enveloppe candidate (HOLD)</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-prepare-handoff">Préparer enveloppe (HOLD)</button>
+            <button id="btn-exec-isolated" class="btn-emerald">Exécuter tâche bornée isolée (avec substitution)</button>
+          </div>
           <pre class="mono-box" id="handoff-out">Prêt.</pre>
         </div>
       </div>`;
@@ -283,6 +318,16 @@
         agent_id: document.getElementById("handoff-agent").value,
         mission_id: document.getElementById("handoff-mission").value,
         objective: document.getElementById("handoff-obj").value,
+      });
+      document.getElementById("handoff-out").textContent = JSON.stringify(res.data, null, 2);
+    };
+    document.getElementById("btn-exec-isolated").onclick = async () => {
+      const res = await apiPost("/api/orchestrator/execute-isolated", {
+        mission_id: document.getElementById("handoff-mission").value,
+        task_id: "T-ISO-V3",
+        task_kind: "LOCAL_PROBE",
+        preferred_agent: document.getElementById("handoff-agent").value,
+        fallback_agent: "agent-python-local",
       });
       document.getElementById("handoff-out").textContent = JSON.stringify(res.data, null, 2);
     };
@@ -692,10 +737,20 @@
           <table style="margin-top:10px;"><thead><tr><th>ID</th><th>Élément</th><th>File</th><th>Décision</th><th>Justification</th></tr></thead><tbody>${decRows || '<tr><td colspan="5">Aucune décision enregistrée</td></tr>'}</tbody></table>
         </div>
         <div class="panel">
+          <h2>Moteur générique de réunification & Matrice de conservation (V3)</h2>
+          <button id="btn-run-reunification" class="btn-emerald">Exécuter sur corpus synthétique isolé (sans lancer Brody PC1)</button>
+          <pre class="mono-box" id="reunif-out">Aucune perte silencieuse tolérée. L'égalité AST ne prouve jamais l'équivalence comportementale.</pre>
+        </div>
+        <div class="panel">
           <h2>12 Règles de réunification Brody</h2>
           <table><thead><tr><th>Code</th><th>Règle</th><th>Garde</th></tr></thead><tbody>${rulesRows}</tbody></table>
         </div>
       </div>`;
+
+    document.getElementById("btn-run-reunification").onclick = async () => {
+      const res = await apiPost("/api/reunification/run", {});
+      document.getElementById("reunif-out").textContent = JSON.stringify(res.data, null, 2);
+    };
 
     document.getElementById("btn-brody-import").onclick = async () => {
       const fp = document.getElementById("brody-file-path").value;
