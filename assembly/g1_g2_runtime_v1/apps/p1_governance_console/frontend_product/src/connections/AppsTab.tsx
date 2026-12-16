@@ -12,7 +12,7 @@ import { GitHubConnectorPanel } from "./GitHubConnectorPanel";
 type Provider = {
   app_id: string; name: string; family: string; logo?: string; stage?: string; readiness_state?: string;
   auth_mode?: string; scope_status?: string; permissions_required?: string[]; external_prerequisites?: string[];
-  official_docs_url?: string; generic_http_client_available?: boolean; real_connection_observed?: boolean; operations?: Array<{ op: string; tier: string }>;
+  official_docs_url?: string; generic_http_client_available?: boolean; real_connection_observed?: boolean; observed_models_count?: number; operations?: Array<{ op: string; tier: string }>;
 };
 type Catalog = { apps: Provider[]; total_catalog_apps: number; families: string[] };
 type GovernanceConfig = { config?: Record<string, unknown> };
@@ -21,8 +21,8 @@ const priorityOrder = ["APP-GMAIL", "APP-GDRIVE", "APP-GCALENDAR", "APP-GITHUB",
 
 function ProviderReadiness({ app }: { app: Provider }) {
   const state = app.readiness_state || app.stage || "SOURCE_DETECTED";
-  const tone = state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" || state === "AUTHENTICATED_READ_ONLY" ? "green" : state === "GENERIC_HTTP_CLIENT_ONLY" ? "blue" : "amber";
-  const text = state === "AUTHENTICATED_READ_ONLY" ? "Authentifié - lecture seule" : state === "OAUTH_CONFIGURATION_REQUIRED" ? "Configuration OAuth requise" : state === "TOKEN_CONFIGURATION_REQUIRED" ? "Jeton limité à configurer" : state === "USER_CONSENT_REQUIRED" ? "Consentement Google requis" : state === "REAUTHORIZATION_REQUIRED" ? "Réauthentification requise" : state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" ? "Sonde réelle disponible" : state === "GENERIC_HTTP_CLIENT_ONLY" ? "Client HTTP générique" : state === "OAUTH_FLOW_NOT_IMPLEMENTED" ? "OAuth non configuré" : "Configuration candidate";
+  const tone = state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" || state === "LOCAL_SERVICE_REACHABLE_READ_ONLY" || state === "AUTHENTICATED_READ_ONLY" ? "green" : state === "GENERIC_HTTP_CLIENT_ONLY" ? "blue" : "amber";
+  const text = state === "AUTHENTICATED_READ_ONLY" ? "Authentifié - lecture seule" : state === "OAUTH_CONFIGURATION_REQUIRED" ? "Configuration OAuth requise" : state === "TOKEN_CONFIGURATION_REQUIRED" ? "Jeton limité à configurer" : state === "USER_CONSENT_REQUIRED" ? "Consentement Google requis" : state === "REAUTHORIZATION_REQUIRED" ? "Réauthentification requise" : state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" ? "Sonde réelle disponible" : state === "LOCAL_SERVICE_REACHABLE_READ_ONLY" ? `Ollama joignable · ${app.observed_models_count ?? 0} modèle(s)` : state === "LOCAL_SERVICE_NOT_REACHABLE" ? "Ollama non joignable" : state === "GENERIC_HTTP_CLIENT_ONLY" ? (app.app_id === "APP-GITHUB" ? "Connecteur GitHub · jeton à configurer" : "Client HTTP générique") : state === "OAUTH_FLOW_NOT_IMPLEMENTED" ? "OAuth non configuré" : "Configuration candidate";
   return <Badge tone={tone}>{text}</Badge>;
 }
 
@@ -89,7 +89,7 @@ export function AppsTab() {
     if (!selected) return;
     setBusy(true); setNotice(""); setErrorText("");
     try {
-      const result = await post<Record<string, unknown>>("/api/v13/connectors/test-lab", { app_id: selected.app_id });
+      const result = await post<Record<string, unknown>>("/api/v13/connectors/test-lab", { app_id: selected.app_id, environment });
       if (result.ok) setNotice(`Sonde réelle réussie : ${selected.name}. Résultat observé dans le laboratoire.`);
       else setErrorText(String(result.error || result.readiness_state || "Aucune connexion fournisseur établie."));
     } catch (reason) { setErrorText(reason instanceof Error ? reason.message : "Diagnostic impossible"); }
@@ -126,7 +126,7 @@ export function AppsTab() {
         {savedConfig && <Badge tone="blue">Configuration candidate enregistrée</Badge>}
         <FormError>{errorText}</FormError>
         {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
-        <div className="form-actions"><Button type="button" variant="ghost" onClick={() => setSelected(null)}>Fermer</Button>{selected.readiness_state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" && <Button type="button" variant="secondary" busy={busy} onClick={() => void checkProvider()}>Tester la sonde locale</Button>}<Button type="submit" busy={busy}>Enregistrer la configuration</Button></div>
+        <div className="form-actions"><Button type="button" variant="ghost" onClick={() => setSelected(null)}>Fermer</Button>{selected.app_id === "APP-OLLAMA" && <Button type="button" variant="secondary" busy={busy} onClick={() => void checkProvider()}>Tester la sonde locale</Button>}<Button type="submit" busy={busy}>Enregistrer la configuration</Button></div>
       </form>
     </Panel>}</Dialog>}
   </div>;

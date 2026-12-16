@@ -7,6 +7,23 @@ export class ApiError extends Error {
   }
 }
 
+const apiErrorLabels: Record<string, string> = {
+  GOOGLE_WEB_OAUTH_CLIENT_ID_REQUIRED: "Entrez un ID client OAuth Google de type Application Web.",
+  GOOGLE_WEB_OAUTH_CLIENT_SECRET_REQUIRED: "Entrez le secret client Google ou importez le fichier OAuth Web.",
+  GOOGLE_WEB_OAUTH_CLIENT_SECRET_INVALID_LENGTH: "Le secret OAuth semble incomplet. Vérifiez la valeur fournie par Google.",
+  OS_SECRET_STORE_UNAVAILABLE: "Le coffre DPAPI Windows n’est pas disponible dans ce processus.",
+  OS_SECRET_STORE_OPERATION_FAILED: "Windows n’a pas pu chiffrer le secret avec DPAPI.",
+  SECRET_VAULT_UNREADABLE: "Le coffre local est illisible. Aucun nouveau secret n’a été confirmé.",
+  LEGACY_PLAINTEXT_VAULT_MIGRATION_REQUIRED: "Le coffre contient un ancien format. Une migration sécurisée est requise avant d’enregistrer un secret.",
+  SECRET_STORE_WRITE_FAILED: "Le coffre Windows a refusé l’enregistrement du secret.",
+  SECRET_VAULT_WRITE_FAILED: "Le coffre a chiffré le secret, mais n’a pas pu enregistrer son fichier.",
+  WINDOWS_DPAPI_SECRET_STORE_UNAVAILABLE: "Le coffre DPAPI Windows n’a pas pu enregistrer le secret.",
+  GOOGLE_OAUTH_CONFIGURATION_REGISTRY_WRITE_FAILED: "Le secret a été chiffré, mais le registre local n’a pas confirmé la configuration. Réessayez et vérifiez l’état avant de continuer.",
+  GOOGLE_OAUTH_CONFIGURATION_REQUIRED: "Enregistrez d’abord le client OAuth et son secret.",
+  GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_ORIGIN: "La configuration OAuth locale exige d’ouvrir Obsidia sur localhost ou 127.0.0.1.",
+  GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_CLIENT: "La requête doit provenir du navigateur local de cette machine.",
+};
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -23,7 +40,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     const body = payload as { detail?: unknown; reason?: string };
     const detail = body?.detail ?? body?.reason ?? payload;
     const reason = typeof detail === "string" ? detail : (detail as { reason?: string })?.reason;
-    throw new ApiError(reason || `Erreur serveur (${response.status})`, response.status, detail);
+    throw new ApiError((reason && apiErrorLabels[reason]) || reason || `Erreur serveur (${response.status})`, response.status, detail);
   }
   return payload as T;
 }

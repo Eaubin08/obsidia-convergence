@@ -25,6 +25,17 @@ This matrix describes the new independent React application in `frontend_product
 
 `KX108_ONLY=TRUE`; `FRONTEND_AUTHORITY=NONE`; `KX108_AUTHORITY=UNCHANGED`; `CONSTITUTION_MUTATION=FALSE`; `NO_CLIENT_REAL_EFFECT=TRUE`; `FREEZE=HOLD`; `RELEASE=HOLD`; `VOIE_B=HOLD`.
 
+## Connector configuration repair - 2026-12-16
+
+| Capability | Current observed behavior | Validation | Limit |
+|---|---|---|---|
+| Gmail manual configuration | Visible form POST includes selected `CLIENT` or `FOUNDER` environment, client ID and secret. A successful response updates the dialog immediately and displays the consent continuation action. Typing alone remains an unsaved browser candidate. | Playwright on product port 8413 saved a synthetic Client config; a second browser flow imported a synthetic Google OAuth Web JSON and saved it in Founder. Both returned HTTP 200 and maintained `connected=false`. | No Google identity or Gmail account was authenticated. |
+| Gmail OAuth JSON import | Local browser parsing accepts a Google `web` client file, fills client ID and password field, and does not upload/store the source file. It rejects installed/Desktop JSON and oversized/malformed files. | Actual browser input-file interaction and save on port 8413; screenshot/result under `evidence/screenshots/gmail_vertical/`. | Founder must still register the exact localhost callback and complete Google consent. |
+| DPAPI and restart | Synthetic secrets were encrypted in the Windows vault, decrypted by a new backend process after restarting the product on port 8413, and not present as plaintext in the vault. Registry state restored separately for CLIENT and FOUNDER. Test entries were removed after verification. | Direct DPAPI decrypt check after real process restart; browser reopened Founder assistant with client ID and visible Continue action but no secret returned. | This validates local Windows user-context storage; it does not qualify multi-user or production key management. |
+| Gmail errors and readiness | Known OAuth, DPAPI, legacy vault and registry failures return stable safe reasons mapped to clear French messages. Catalog reports consent required only after configuration and reports account authenticated only after real provider verification. | Targeted failure-path test; live catalog state observed after synthetic save and after cleanup. | External OAuth failure cases remain untested without founder-owned Google credentials. |
+| GitHub readiness | Client catalog now reports limited-token setup instead of generic HTTP readiness. No token is sent or connection inferred when none is provided. | Browser opened provider-specific setup; API reports `TOKEN_CONFIGURATION_REQUIRED`; unauthenticated route remains closed. | Real account/token/repository path awaits a founder-created fine-grained token. |
+| Ollama local check | Catalog status reflects a real `/api/tags` loopback probe. The visible provider panel exposes the probe action and reports observed model count without invoking inference. | Playwright action in the product UI; live HTTP probe returned success and observed 3 models. | Local reachability and model listing do not qualify inference, an agent, or permission to act. |
+
 
 ## Vertical provider connector continuation - 2026-12-16
 

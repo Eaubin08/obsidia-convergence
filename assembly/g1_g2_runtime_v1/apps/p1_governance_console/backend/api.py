@@ -1648,6 +1648,11 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 provider["real_connection_observed"] = github_connection.get("status") == "AUTHENTICATED_READ_ONLY"
                 continue
             if provider.get("app_id") != "APP-GMAIL":
+                if provider.get("app_id") == "APP-OLLAMA":
+                    probe = probe_ollama_live()
+                    provider["readiness_state"] = "LOCAL_SERVICE_REACHABLE_READ_ONLY" if probe.get("ok") else "LOCAL_SERVICE_NOT_REACHABLE"
+                    provider["real_connection_observed"] = bool(probe.get("ok"))
+                    provider["observed_models_count"] = probe.get("models_count", 0)
                 continue
             if gmail_connection.get("status") == "AUTHENTICATED_READ_ONLY":
                 provider["readiness_state"] = "AUTHENTICATED_READ_ONLY"
@@ -1828,18 +1833,25 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 raise HTTPException(status_code=422, detail={"reason": "GOOGLE_WEB_OAUTH_CLIENT_SECRET_INVALID_LENGTH"})
             try:
                 put_secret(f"gmail-oauth-client-{environment}", f"google-oauth:{client_id}", "google_oauth_client_secret", client_secret_value, secret_vault_path)
-            except Exception as exc:
-                raise HTTPException(status_code=503, detail={"reason": "WINDOWS_DPAPI_SECRET_STORE_UNAVAILABLE"}) from exc
+            except RuntimeError as exc:
+                known = {"OS_SECRET_STORE_UNAVAILABLE", "OS_SECRET_STORE_OPERATION_FAILED", "SECRET_VAULT_UNREADABLE", "LEGACY_PLAINTEXT_VAULT_MIGRATION_REQUIRED"}
+                reason = str(exc) if str(exc) in known else "SECRET_STORE_WRITE_FAILED"
+                raise HTTPException(status_code=503, detail={"reason": reason}) from exc
+            except OSError as exc:
+                raise HTTPException(status_code=503, detail={"reason": "SECRET_VAULT_WRITE_FAILED"}) from exc
             secret_configured = True
         elif old.get("client_id") != client_id:
             secret_configured = False
         if not secret_configured:
             raise HTTPException(status_code=422, detail={"reason": "GOOGLE_WEB_OAUTH_CLIENT_SECRET_REQUIRED"})
-        registry.save_product_state(gmail_config_key(environment), {
-            "client_id": client_id,
-            "client_secret_configured": True,
-            "configured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        })
+        try:
+            registry.save_product_state(gmail_config_key(environment), {
+                "client_id": client_id,
+                "client_secret_configured": True,
+                "configured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            })
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail={"reason": "GOOGLE_OAUTH_CONFIGURATION_REGISTRY_WRITE_FAILED"}) from exc
         return {"ok": True, **gmail_public_connection(environment, request)}
 
     @app.post("/api/v16/gmail/authorize")
@@ -2078,7 +2090,10 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     def v13_connectors_test_lab(body: dict[str, Any]) -> dict[str, Any]:
         app_id = str(body.get("app_id", ""))
         if app_id == "APP-OLLAMA":
-            return probe_ollama_live()
+            result = probe_ollama_live()
+            return {**result, "app_id": app_id, "provider_connector_built": True,
+                    "readiness_state": "LOCAL_SERVICE_REACHABLE_READ_ONLY" if result.get("ok") else "LOCAL_SERVICE_NOT_REACHABLE",
+                    "real_connection_observed": bool(result.get("ok")), "read_only": True}
         if app_id == "APP-GITHUB":
             environment = product_environment(body.get("environment", "CLIENT"))
             state = registry.get_product_state(github_connection_key(environment)) or {}

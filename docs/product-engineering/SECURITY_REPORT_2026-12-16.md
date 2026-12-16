@@ -43,3 +43,11 @@
 - Client candidate project IDs and Founder project IDs are resolved in separate storage paths before a repository relation can be recorded. Cross-environment project references are rejected.
 - Provider capability IDs enter agent/workflow validation only after a provider connection status is backed by an observed account identity. This is connection/discovery, not KX108 permission or business authorization.
 - `KX108_ONLY`, frontend authority `NONE`, `NO_CLIENT_REAL_EFFECT`, and release/freeze `HOLD` remain unchanged.
+
+## Gmail configuration save and import repair - 2026-12-16
+
+- The save route now returns stable, sanitized error reasons for DPAPI failure, legacy vault format, filesystem write failure, and registry persistence failure. The browser maps these reasons to French remediation text; native exception text and secret contents are not returned.
+- OAuth JSON import parses only a bounded Google `web` client file in the browser, fills the form, and never uploads or persists the source file. The secret remains in a password input until explicit save, then is cleared from React state.
+- On the observed port 8413 instance, form submission succeeded in both scopes with synthetic data. Only explicit submission writes state; input alone is not a backend operation. A real server restart preserved both records and DPAPI decrypted each synthetic secret under the same Windows user. Test records were then removed and both environments returned to unconfigured/disconnected.
+- GitHub was tested without a token and remained unconnected. Its catalog label is provider-specific. Ollama's visible local probe called the live loopback HTTP endpoint and observed 3 models; no model inference was invoked.
+- Screenshots and sanitized results are in `evidence/screenshots/gmail_vertical/`. They contain no OAuth client secret or access token.

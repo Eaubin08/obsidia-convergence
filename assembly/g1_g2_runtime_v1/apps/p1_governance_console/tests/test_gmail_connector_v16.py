@@ -121,10 +121,35 @@ def test_google_client_secret_is_dpapi_protected_and_never_returned(tmp_path):
     assert secret not in response.text
     assert "client_secret" not in response.json()
     assert response.json()["client_secret_configured"] is True
+    assert response.json()["environment"] == "CLIENT"
     vault = (tmp_path / "secrets_vault.json").read_text(encoding="utf-8")
     assert secret not in vault
     assert "ciphertext" in vault
     assert client.get("/api/v16/gmail/connection?environment=CLIENT").json()["connected"] is False
+    catalog = client.get("/api/v13/connectors/catalog?environment=CLIENT").json()
+    gmail = next(app for app in catalog["apps"] if app["app_id"] == "APP-GMAIL")
+    assert gmail["readiness_state"] == "USER_CONSENT_REQUIRED"
+
+
+def test_gmail_configuration_isolated_by_selected_environment_and_catalog_status(tmp_path):
+    client = _client(tmp_path)
+    saved = client.post("/api/v16/gmail/config", json={
+        "environment": "FOUNDER",
+        "client_id": "founder-lab.apps.googleusercontent.com",
+        "client_secret": "founder-synthetic-secret-0987654321",
+    })
+    assert saved.status_code == 200
+    assert saved.json()["environment"] == "FOUNDER"
+    assert client.get("/api/v16/gmail/connection?environment=CLIENT").json()["configured"] is False
+    founder = client.get("/api/v16/gmail/connection?environment=FOUNDER").json()
+    assert founder["configured"] is True and founder["client_secret_configured"] is True
+    assert founder["connected"] is False
+    catalog = client.get("/api/v13/connectors/catalog?environment=FOUNDER").json()
+    gmail = next(app for app in catalog["apps"] if app["app_id"] == "APP-GMAIL")
+    assert gmail["readiness_state"] == "USER_CONSENT_REQUIRED"
+    client_catalog = client.get("/api/v13/connectors/catalog?environment=CLIENT").json()
+    github = next(app for app in client_catalog["apps"] if app["app_id"] == "APP-GITHUB")
+    assert github["readiness_state"] == "TOKEN_CONFIGURATION_REQUIRED"
 
 
 def test_github_repo_associations_cannot_cross_client_and_founder_projects(tmp_path):
@@ -161,3 +186,22 @@ def test_oauth_client_configuration_persists_across_restart_without_authenticati
     assert restored["connected"] is False
     assert second.get("/api/v16/gmail/connection?environment=FOUNDER").json()["configured"] is False
     assert secret not in (tmp_path / "secrets_vault.json").read_text(encoding="utf-8")
+
+
+def test_gmail_configuration_returns_safe_dpapi_failure_reason(tmp_path, monkeypatch):
+    import p1_governance_console.backend.api as api_module
+
+    def fail_store(*args, **kwargs):
+        raise RuntimeError("OS_SECRET_STORE_OPERATION_FAILED")
+
+    monkeypatch.setattr(api_module, "put_secret", fail_store)
+    client = _client(tmp_path)
+    response = client.post("/api/v16/gmail/config", json={
+        "environment": "CLIENT",
+        "client_id": "lab.apps.googleusercontent.com",
+        "client_secret": "synthetic-secret-for-dpapi-error",
+    })
+    assert response.status_code == 503
+    assert response.json()["detail"]["reason"] == "OS_SECRET_STORE_OPERATION_FAILED"
+    assert "synthetic-secret" not in response.text
+    assert client.get("/api/v16/gmail/connection?environment=CLIENT").json()["configured"] is False
