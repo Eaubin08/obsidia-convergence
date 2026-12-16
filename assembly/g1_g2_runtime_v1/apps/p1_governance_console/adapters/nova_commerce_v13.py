@@ -233,3 +233,13 @@ def update_nova_agent(agent_id: str, updates: dict[str, Any]) -> dict[str, Any]:
                     ag[k] = updates[k]
             return {"ok": True, "agent": copy.deepcopy(ag)}
     return {"ok": False, "reason": "AGENT_NOT_FOUND"}
+
+
+def update_nova_collaborator(col_id: str, updates: dict[str, Any]) -> dict[str, Any]:
+    for col in _NOVA_STATE["collaborators"]:
+        if col["id"] == col_id:
+            for k in ("role", "service", "hats", "transversal_responsibility", "mandate_candidate"):
+                if k in updates:
+                    col[k] = updates[k]
+            return {"ok": True, "collaborator": copy.deepcopy(col)}
+    return {"ok": False, "reason": "COLLABORATOR_NOT_FOUND"}

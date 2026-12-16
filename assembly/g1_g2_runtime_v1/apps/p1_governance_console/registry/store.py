@@ -204,6 +204,11 @@ class ConsoleRegistry:
                     payload_json TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS app_governance_configs (
+                    app_id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
                 """
             )
             cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
@@ -1296,3 +1301,30 @@ class ConsoleRegistry:
         with self._connect() as conn:
             rows = conn.execute("SELECT payload_json FROM founder_ecosystem ORDER BY updated_at DESC").fetchall()
             return [json.loads(r["payload_json"]) for r in rows]
+
+    def save_app_governance_config(self, app_id: str, cfg: dict[str, Any]) -> dict[str, Any]:
+        now = _utc_now()
+        entry = {
+            "app_id": app_id,
+            "app_name": str(cfg.get("app_name") or app_id),
+            "account_instance": str(cfg.get("account_instance") or ""),
+            "selected_capabilities": cfg.get("selected_capabilities") or [],
+            "allowed_users": str(cfg.get("allowed_users") or ""),
+            "service": str(cfg.get("service") or ""),
+            "mission_scope": str(cfg.get("mission_scope") or ""),
+            "restrictions": str(cfg.get("restrictions") or ""),
+            "duration": str(cfg.get("duration") or "Temporaire (30 jours)"),
+            "responsibility": str(cfg.get("responsibility") or ""),
+            "auth_mechanism": str(cfg.get("auth_mechanism") or "OAuth2 borné (non connecté)"),
+            "state": "CANDIDATE_CONFIG_NOT_CONNECTED",
+            "secrets_stored": False,
+            "updated_at": now,
+        }
+        with self._connect() as conn:
+            conn.execute("INSERT OR REPLACE INTO app_governance_configs VALUES (?, ?, ?)", (app_id, json.dumps(entry, ensure_ascii=False), now))
+        return entry
+
+    def get_app_governance_config(self, app_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT payload_json FROM app_governance_configs WHERE app_id = ?", (app_id,)).fetchone()
+            return json.loads(row["payload_json"]) if row else None

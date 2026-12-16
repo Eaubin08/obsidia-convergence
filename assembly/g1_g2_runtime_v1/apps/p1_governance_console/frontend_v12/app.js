@@ -175,11 +175,20 @@
     document.querySelectorAll(".nova-sit-btn").forEach((b) => {
       b.onclick = () => {
         const sit = (nova.situations || []).find((x) => x.id === b.dataset.sid);
-        setDrawerContext("Situation pratique : " + (sit ? sit.title : ""), {
-          rules: ["SYNTHETIC_DEMO_DATA", sit ? sit.recommended_engine : "BUILD07"],
-          proof: sit,
+        if (!sit) return;
+        const pres = window.ObsidiaPresentation.renderBusinessResult({
+          objectLabel: sit.linked_ref,
+          actionLabel: sit.title,
+          stateLabel: "Situation prête pour traitement (" + sit.severity + ")",
+          stateTone: "amber",
+          whatDone: sit.summary,
+          missingConditions: "Décision humaine ou validation de contrat requise avant effet réel.",
+          nextActions: "Ouvrir le workflow associé (" + sit.workflow_id + ") ou préparer une opération.",
+          proofLabel: "Voir la preuve de situation",
         });
-        openDrawer();
+        document.getElementById("c-goal-verdict").innerHTML = pres.html;
+        setDrawerContext("Situation pratique : " + sit.title, { rules: ["SYNTHETIC_DEMO_DATA", sit.recommended_engine], proof: sit });
+        document.getElementById(pres.proofId).onclick = openDrawer;
       };
     });
 
@@ -251,6 +260,7 @@
       <div class="verdict-col">
         <strong>${esc(c.name)}</strong> <span class="pill pill-muted">${esc(c.service)}</span>
         <div class="muted">${esc(c.role)} · ${esc((c.hats || []).join(", "))}</div>
+        <button class="btn-ghost col-open-btn" data-cid="${esc(c.id)}" style="margin-top:6px;">Ouvrir &amp; modifier</button>
       </div>`).join("");
 
     const agHtml = (nova.agents || []).map((a) => `
@@ -278,6 +288,7 @@
       <div class="v12-card">
         <h2>Collaborateurs &amp; Casquettes (${(nova.collaborators || []).length} recensés)</h2>
         <div class="v12-grid-3">${colHtml}</div>
+        <div id="col-detail-panel" style="margin-top:12px;"></div>
       </div>
       <div class="v12-card">
         <h2>Agents spécialisés (${(nova.agents || []).length} agents)</h2>
@@ -299,6 +310,62 @@
           <button id="org-open-gov" class="btn-secondary">Voir mandats et règles applicables</button>
         </div>
       </div>`;
+
+    document.querySelectorAll(".col-open-btn").forEach((b) => {
+      b.onclick = () => {
+        const col = (nova.collaborators || []).find((x) => x.id === b.dataset.cid);
+        if (!col) return;
+        const panel = document.getElementById("col-detail-panel");
+        panel.innerHTML = `
+          <div class="v12-card" style="border-color:rgba(16,185,129,0.4);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h3 style="margin:0;">${esc(col.name)} — ${esc(col.role)}</h3>
+                <div class="muted">Service : ${esc(col.service)} · Casquettes : ${esc((col.hats || []).join(", "))}</div>
+              </div>
+              <span class="pill pill-gold">Responsabilité &amp; Mandat candidat</span>
+            </div>
+            <div class="v12-grid-2" style="margin-top:10px;">
+              <div>
+                <label class="muted">Responsabilité transverse candidate</label>
+                <input id="col-resp-input" value="${esc(col.transversal_responsibility || "")}" />
+              </div>
+              <div>
+                <label class="muted">Mandat candidat</label>
+                <input id="col-mandate-input" value="${esc(col.mandate_candidate || "Mandat opérationnel borné")}" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button id="col-save-btn" class="btn-primary">Enregistrer responsabilité &amp; mandat</button>
+              <button id="col-proof-btn" class="btn-ghost">Voir la preuve</button>
+            </div>
+            <div id="col-save-res" style="margin-top:8px;"></div>
+          </div>`;
+        setDrawerContext("Collaborateur : " + col.name, { rules: ["RULE-ORG-NON-OVERRIDE", "C655_CANDIDATE"], proof: col });
+        document.getElementById("col-proof-btn").onclick = openDrawer;
+        document.getElementById("col-save-btn").onclick = async () => {
+          const respVal = document.getElementById("col-resp-input").value;
+          const mandVal = document.getElementById("col-mandate-input").value;
+          const r = await apiPost(`/api/v13/nova/collaborators/${encodeURIComponent(col.id)}`, {
+            transversal_responsibility: respVal,
+            mandate_candidate: mandVal,
+          });
+          const pres = window.ObsidiaPresentation.renderBusinessResult({
+            objectLabel: col.name,
+            actionLabel: "Mise à jour responsabilité & mandat",
+            stateLabel: "Mandat candidat enregistré",
+            stateTone: "emerald",
+            whatDone: `Responsabilité (« ${respVal} ») et mandat (« ${mandVal} ») préparés pour ${col.name}.`,
+            missingConditions: "Reconnaissance formelle C655/C875 requise avant activation souveraine.",
+            nextActions: "Consulter les contrôles applicables ou affecter à un workflow.",
+            proofLabel: "Examiner le contrat",
+          });
+          document.getElementById("col-save-res").innerHTML = pres.html;
+          setDrawerContext("Mandat candidat : " + col.name, { rules: ["C655_CANDIDATE", "ART-31"], proof: r.data });
+          document.getElementById(pres.proofId).onclick = openDrawer;
+        };
+      };
+    });
 
     document.getElementById("org-open-gov").onclick = () => {
       setDrawerContext("Gouvernance organisationnelle", { rules: ["RULE-ORG-NON-OVERRIDE", "ART-29", "ART-31"], proof: adm });
@@ -338,6 +405,7 @@
           <select id="cat-fam" style="width:220px;"><option value="">Toutes les familles (20)</option>${famOptions}</select>
         </div>
         <div class="v12-grid-3" id="cat-grid"></div>
+        <div id="app-config-panel" style="margin-top:12px;"></div>
       </div>
       <div class="v12-grid-2">
         <div class="v12-card">
@@ -366,22 +434,100 @@
           <strong>${esc(a.name)}</strong> <span class="pill pill-muted">${esc(a.stage)}</span>
           <div class="muted">${esc(a.family)} · ${esc(a.auth_mode)}</div>
           <div style="display:flex;gap:6px;margin-top:6px;">
-            <button class="btn-ghost cat-gov-btn" data-aid="${esc(a.app_id)}">Gouvernance</button>
-            <button class="btn-ghost cat-lab-btn" data-aid="${esc(a.app_id)}">Test Labo</button>
+            <button class="btn-primary cat-open-btn" data-aid="${esc(a.app_id)}">Configurer &amp; Gouverner</button>
           </div>
         </div>`).join("");
-      document.querySelectorAll(".cat-gov-btn").forEach((b) => {
-        b.onclick = () => {
-          const app = (cat.apps || []).find((x) => x.app_id === b.dataset.aid);
-          setDrawerContext("Gouvernance App : " + (app ? app.name : ""), { rules: ["LECTURE != EFFET_REEL", "NO_CLIENT_REAL_EFFECT = TRUE"], proof: app });
-          openDrawer();
-        };
-      });
-      document.querySelectorAll(".cat-lab-btn").forEach((b) => {
+
+      document.querySelectorAll(".cat-open-btn").forEach((b) => {
         b.onclick = async () => {
-          const r = await apiPost("/api/v13/connectors/test-lab", { app_id: b.dataset.aid });
-          setDrawerContext("Test Laboratoire Connecteur", { rules: ["CONTRACT_MOCK_CHECK_PASSED"], proof: r.data });
-          openDrawer();
+          const app = (cat.apps || []).find((x) => x.app_id === b.dataset.aid);
+          if (!app) return;
+          const savedRes = await apiGet(`/api/v14/apps/${encodeURIComponent(app.app_id)}/governance`);
+          const cfg = (savedRes && savedRes.config) || {};
+          const ops = app.operations || [];
+          const selectedCaps = new Set(cfg.selected_capabilities || ops.filter((o) => o.tier === "LECTURE").map((o) => o.op));
+          const panel = document.getElementById("app-config-panel");
+          panel.innerHTML = `
+            <div class="v12-card" style="border-color:rgba(212,175,55,0.45);">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <h3 style="margin:0;">Configuration &amp; Gouvernance : ${esc(app.name)}</h3>
+                  <div class="muted">Famille : ${esc(app.family)} · Authentification prévue : ${esc(app.auth_mode)} · État réel : ${esc(app.stage)}</div>
+                </div>
+                <span class="pill pill-amber">Connexion réelle requise</span>
+              </div>
+              <div class="v12-grid-2" style="margin-top:10px;">
+                <div>
+                  <label class="muted">Capacités souhaitées pour ${esc(app.name)}</label>
+                  <div style="display:grid;gap:4px;margin-top:6px;">
+                    ${ops.map((o) => `
+                      <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+                        <input type="checkbox" class="app-cap-chk" value="${esc(o.op)}" ${selectedCaps.has(o.op) ? "checked" : ""} style="width:auto;" />
+                        <span>${esc(o.op)}</span> <span class="pill pill-muted">${esc(o.tier)}</span>
+                      </label>`).join("")}
+                  </div>
+                </div>
+                <div style="display:grid;gap:6px;">
+                  <input id="app-cfg-acc" placeholder="Compte ou instance (ex : contact@nova-commerce.fr)" value="${esc(cfg.account_instance || "")}" />
+                  <input id="app-cfg-users" placeholder="Qui peut l'utiliser (ex : Équipe Support)" value="${esc(cfg.allowed_users || "Équipe Support")}" />
+                  <input id="app-cfg-srv" placeholder="Service concerné (ex : Support client)" value="${esc(cfg.service || "Support client")}" />
+                  <input id="app-cfg-mission" placeholder="Mission autorisée (ex : Lecture et préparation de réponses)" value="${esc(cfg.mission_scope || "Lecture et préparation")}" />
+                  <input id="app-cfg-rest" placeholder="Restrictions (ex : Aucun envoi automatique)" value="${esc(cfg.restrictions || "Validation humaine requise avant envoi")}" />
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                <button id="app-cfg-save" class="btn-primary">Enregistrer la configuration</button>
+                <button id="app-cfg-test" class="btn-secondary">Tester en laboratoire</button>
+                <button id="app-cfg-proof" class="btn-ghost">Voir la preuve</button>
+                <button id="app-cfg-close" class="btn-ghost">Revenir au catalogue</button>
+              </div>
+              <div id="app-cfg-result"></div>
+            </div>`;
+          setDrawerContext("Application : " + app.name, { rules: ["NO_CLIENT_REAL_EFFECT = TRUE", "LECTURE != EFFET_REEL"], proof: { app, cfg } });
+          document.getElementById("app-cfg-proof").onclick = openDrawer;
+          document.getElementById("app-cfg-close").onclick = () => { panel.innerHTML = ""; };
+          document.getElementById("app-cfg-save").onclick = async () => {
+            const caps = Array.from(document.querySelectorAll(".app-cap-chk:checked")).map((c) => c.value);
+            const r = await apiPost(`/api/v14/apps/${encodeURIComponent(app.app_id)}/governance`, {
+              app_name: app.name,
+              account_instance: document.getElementById("app-cfg-acc").value,
+              selected_capabilities: caps,
+              allowed_users: document.getElementById("app-cfg-users").value,
+              service: document.getElementById("app-cfg-srv").value,
+              mission_scope: document.getElementById("app-cfg-mission").value,
+              restrictions: document.getElementById("app-cfg-rest").value,
+              auth_mechanism: app.auth_mode,
+            });
+            const pres = window.ObsidiaPresentation.renderBusinessResult({
+              objectLabel: app.name,
+              actionLabel: "Configuration & Gouvernance",
+              stateLabel: "Configuration candidate enregistrée",
+              stateTone: "emerald",
+              whatDone: `${caps.length} capacité(s) sélectionnée(s) pour ${document.getElementById("app-cfg-srv").value}.`,
+              missingConditions: `Authentification ${app.auth_mode} non connectée (aucun mot de passe stocké).`,
+              nextActions: "Lancer un test de contrat en laboratoire ou revenir au catalogue.",
+              proofLabel: "Examiner la configuration enregistrée",
+            });
+            document.getElementById("app-cfg-result").innerHTML = pres.html;
+            setDrawerContext("Config enregistrée : " + app.name, { rules: ["CANDIDATE_CONFIG_NOT_CONNECTED"], proof: r.data });
+            document.getElementById(pres.proofId).onclick = openDrawer;
+          };
+          document.getElementById("app-cfg-test").onclick = async () => {
+            const r = await apiPost("/api/v13/connectors/test-lab", { app_id: app.app_id });
+            const pres = window.ObsidiaPresentation.renderBusinessResult({
+              objectLabel: app.name,
+              actionLabel: "Test de contrat en laboratoire",
+              stateLabel: "Connexion réelle nécessaire",
+              stateTone: "amber",
+              whatDone: "Le contrat d'interface a été vérifié en laboratoire sans appel réseau externe.",
+              missingConditions: `Aucun jeton OAuth/API réel configuré (${app.auth_mode}).`,
+              nextActions: "Compléter la gouvernance ou préparer l'authentification bornée.",
+              proofLabel: "Voir le reçu de test laboratoire",
+            });
+            document.getElementById("app-cfg-result").innerHTML = pres.html;
+            setDrawerContext("Test laboratoire : " + app.name, { rules: ["CONTRACT_MOCK_CHECK_PASSED", "real_connection_observed=false"], proof: r.data });
+            document.getElementById(pres.proofId).onclick = openDrawer;
+          };
         };
       });
     }
@@ -445,8 +591,10 @@
             <strong>${esc(w.name)}</strong>
             <div class="muted">${esc(w.objective)} · Outils : ${esc((w.tools || []).join(", "))}</div>
             <div class="muted">Étapes : ${esc((w.steps || []).join(" → "))}</div>
+            <button class="btn-ghost wf-open-btn" data-wid="${esc(w.id)}" style="margin-top:6px;">Ouvrir &amp; Configurer</button>
           </div>`).join("")}
         </div>
+        <div id="wf-editor-panel" style="margin-top:12px;"></div>
       </div>
 
       <div class="v12-grid-2">
@@ -477,12 +625,80 @@
         )}
       </div>`;
 
+    document.querySelectorAll(".wf-open-btn").forEach((b) => {
+      b.onclick = () => {
+        const wf = workflows.find((x) => x.id === b.dataset.wid);
+        if (!wf) return;
+        const panel = document.getElementById("wf-editor-panel");
+        panel.innerHTML = `
+          <div class="v12-card" style="border-color:rgba(16,185,129,0.4);">
+            <h3 style="margin:0 0 6px;">Éditeur de workflow : ${esc(wf.name)}</h3>
+            <div class="muted">Acteurs : ${esc((wf.actors || []).join(", "))} · Outils : ${esc((wf.tools || []).join(", "))}</div>
+            <div class="v12-grid-2" style="margin-top:10px;">
+              <div>
+                <label class="muted">Objectif du workflow</label>
+                <input id="wf-edit-obj" value="${esc(wf.objective || "")}" />
+              </div>
+              <div>
+                <label class="muted">Responsable principal</label>
+                <input id="wf-edit-actor" value="${esc((wf.actors || [])[0] || "")}" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button id="wf-save-btn" class="btn-primary">Enregistrer les paramètres du workflow</button>
+              <button id="wf-prep-op-btn" class="btn-secondary">Préparer une opération depuis ce workflow</button>
+              <button id="wf-proof-btn" class="btn-ghost">Voir la preuve</button>
+            </div>
+            <div id="wf-save-res"></div>
+          </div>`;
+        setDrawerContext("Workflow : " + wf.name, { rules: wf.rules || ["BUILD07"], proof: wf });
+        document.getElementById("wf-proof-btn").onclick = openDrawer;
+        document.getElementById("wf-prep-op-btn").onclick = () => {
+          document.getElementById("op-title").value = wf.name + " — Opération candidate";
+          document.getElementById("op-obj").value = document.getElementById("wf-edit-obj").value;
+          document.getElementById("op-title").focus();
+        };
+        document.getElementById("wf-save-btn").onclick = async () => {
+          const newObj = document.getElementById("wf-edit-obj").value;
+          const newActor = document.getElementById("wf-edit-actor").value;
+          const r = await apiPost(`/api/v13/nova/workflows/${encodeURIComponent(wf.id)}`, {
+            objective: newObj,
+            actors: newActor ? [newActor] : wf.actors,
+          });
+          const pres = window.ObsidiaPresentation.renderBusinessResult({
+            objectLabel: wf.name,
+            actionLabel: "Mise à jour du workflow",
+            stateLabel: "Workflow enregistré",
+            stateTone: "emerald",
+            whatDone: `Objectif et responsable (${newActor}) conservés dans le workflow.`,
+            missingConditions: "Aucune modification des outils externes appliquée.",
+            nextActions: "Préparer une opération depuis ce workflow.",
+            proofLabel: "Examiner le workflow",
+          });
+          document.getElementById("wf-save-res").innerHTML = pres.html;
+          setDrawerContext("Workflow enregistré : " + wf.name, { rules: ["REVERSIBILITY_PRESERVED"], proof: r.data });
+          document.getElementById(pres.proofId).onclick = openDrawer;
+        };
+      };
+    });
+
     document.getElementById("op-create-btn").onclick = async () => {
-      const title = document.getElementById("op-title").value || "Opération client V13";
+      const title = document.getElementById("op-title").value || "Opération client V14";
       const obj = document.getElementById("op-obj").value || "Vérifier et synchroniser les données";
-      const r = await apiPost("/api/missions/create", { title, objective: obj, method: "Gouvernance P1 BUILD07" });
+      const r = await apiPost("/api/missions/create", { mission: { title, objective: obj, method: "Gouvernance P1 BUILD07" } });
+      const pres = window.ObsidiaPresentation.renderBusinessResult({
+        objectLabel: title,
+        actionLabel: "Préparation d'opération",
+        stateLabel: "Opération préparée",
+        stateTone: "emerald",
+        whatDone: `L'opération « ${title} » a été enregistrée et contrôlée sans effet réel.`,
+        missingConditions: "Validation d'exécution humaine (EAH) requise avant exécution.",
+        nextActions: "Tester l'autorisation d'exécution ou enregistrer un checkpoint.",
+        proofLabel: "Examiner le contrat",
+      });
+      document.getElementById("op-verdict-box").innerHTML = pres.html;
       setDrawerContext("Opération préparée", { rules: ["BUILD07", "KX108_ONLY"], proof: r.data });
-      await renderClientOperations();
+      document.getElementById(pres.proofId).onclick = openDrawer;
     };
 
     document.getElementById("op-eval-btn").onclick = async () => {
@@ -501,9 +717,20 @@
 
     document.getElementById("op-ckpt-btn").onclick = async () => {
       if (!active.mission_id) return;
-      const r = await apiPost(`/api/missions/${encodeURIComponent(active.mission_id)}/checkpoint`, { note: "Checkpoint utilisateur V13" });
+      const r = await apiPost(`/api/missions/${encodeURIComponent(active.mission_id)}/checkpoint`, { note: "Checkpoint utilisateur V14" });
+      const pres = window.ObsidiaPresentation.renderBusinessResult({
+        objectLabel: active.title,
+        actionLabel: "Checkpoint",
+        stateLabel: "Point de reprise enregistré",
+        stateTone: "emerald",
+        whatDone: "L'état courant a été sauvegardé pour reprise ultérieure sans perte.",
+        missingConditions: "Aucune condition bloquante pour la sauvegarde locale.",
+        nextActions: "Poursuivre le parcours ou reprendre plus tard.",
+        proofLabel: "Voir le reçu du checkpoint",
+      });
+      document.getElementById("op-verdict-box").innerHTML = pres.html;
       setDrawerContext("Checkpoint enregistré", { rules: ["REVERSIBILITY_PRESERVED"], proof: r.data });
-      openDrawer();
+      document.getElementById(pres.proofId).onclick = openDrawer;
     };
   }
 
@@ -553,22 +780,47 @@
 
     document.getElementById("opt-analyze-btn").onclick = async () => {
       const r = await apiPost("/api/v11/client/intelligence/analyze", { problem_text: document.getElementById("opt-need").value });
+      const prepId = "opt-prep-mission-btn";
+      const proofId = "opt-b08-proof-btn";
+      document.getElementById("opt-compare-out").innerHTML = window.ObsidiaPresentation.renderBuild08Findings(r.data, prepId, proofId);
       setDrawerContext("Analyse structurelle BUILD08", { rules: ["SIGMA_AUTHORITY = CONSULTATIVE_ONLY"], proof: r.data });
-      openDrawer();
+      document.getElementById(proofId).onclick = openDrawer;
+      document.getElementById(prepId).onclick = async () => {
+        const mRes = await apiPost("/api/missions/create", {
+          mission: {
+            title: "Optimisation : " + (document.getElementById("opt-need").value || "Processus").slice(0, 48),
+            objective: (r.data.mission_candidate && r.data.mission_candidate.objective) || "Optimiser le processus",
+            method: "BUILD08 -> BUILD07",
+          },
+        });
+        const pres = window.ObsidiaPresentation.renderBusinessResult({
+          objectLabel: "Mission candidate",
+          actionLabel: "Transformation de possibilité",
+          stateLabel: "Opération préparée",
+          stateTone: "emerald",
+          whatDone: "La possibilité retenue a été transformée en mission candidate dans Mes Opérations.",
+          missingConditions: "Autorisation EAH requise avant exécution.",
+          nextActions: "Retrouver la mission dans Mes Opérations & Processus.",
+          proofLabel: "Examiner le contrat",
+        });
+        document.getElementById("opt-compare-out").innerHTML += pres.html;
+        setDrawerContext("Mission candidate créée", { rules: ["BUILD08", "BUILD07"], proof: mRes.data });
+        document.getElementById(pres.proofId).onclick = openDrawer;
+      };
     };
 
     document.getElementById("opt-b09-btn").onclick = async () => {
+      const desc = document.getElementById("opt-b09-desc").value;
       const r = await apiPost("/api/v11/client/autonomy/prepare", {
         need_type: document.getElementById("opt-b09-mode").value,
-        description: document.getElementById("opt-b09-desc").value,
+        description: desc,
       });
-      document.getElementById("opt-b09-out").innerHTML = renderThreeStateVerdict(
-        esc(r.data.plain_summary),
-        "Simulation et contrôle de patch en mémoire uniquement",
-        "Proposition générée en laboratoire sans toucher vos logiciels",
-        "Patch NOT_APPLIED et autorisation NOT_GRANTED par sécurité."
-      );
+      const proofId = "opt-b09-proof-btn";
+      const diffId = "opt-b09-diff-btn";
+      document.getElementById("opt-b09-out").innerHTML = window.ObsidiaPresentation.renderBuild09Proposal(r.data, desc, proofId, diffId);
       setDrawerContext("Construction candidate BUILD09", { rules: ["OBSIDURE_SOVEREIGNTY = NONE", "NOT_APPLIED", "NOT_GRANTED"], proof: r.data.technical_detail });
+      document.getElementById(proofId).onclick = openDrawer;
+      document.getElementById(diffId).onclick = openDrawer;
     };
   }
 
@@ -615,7 +867,7 @@
     stage.innerHTML = `
       <div class="v12-header">
         <h1>Campagnes &amp; Machines (${list.length} chantiers · PC1 / PC2)</h1>
-        <p>Suivi des chantiers réels sans interrompre les sessions actives (PC2 Brody, Codex 1/2/3).</p>
+        <p>Pilotez vos chantiers, préparez une instruction, importez un retour et enregistrez un checkpoint sans interrompre PC2 ou Codex.</p>
       </div>
       <div class="v12-grid-2">${machines.map((m) => `
         <div class="v12-card"><h2>${esc(m.id)}</h2><p class="muted">${esc(m.role)}</p><span class="pill pill-emerald">${esc(m.status)}</span></div>`).join("")}
@@ -625,8 +877,75 @@
           <h2>${esc(cm.name)}</h2>
           <p class="muted">Machine : ${esc(cm.machine)} · Tests : ${esc(cm.tests)}</p>
           <span class="pill pill-gold">${esc(cm.status)}</span>
+          <button class="btn-ghost f-cmp-open" data-cid="${esc(cm.id)}" style="margin-top:8px;">Piloter ce chantier</button>
         </div>`).join("")}
-      </div>`;
+      </div>
+      <div id="f-cmp-panel"></div>`;
+
+    document.querySelectorAll(".f-cmp-open").forEach((b) => {
+      b.onclick = () => {
+        const cm = list.find((x) => x.id === b.dataset.cid);
+        if (!cm) return;
+        document.getElementById("f-cmp-panel").innerHTML = `
+          <div class="v12-card" style="border-color:rgba(212,175,55,0.45);">
+            <h2 style="margin:0 0 8px;">Direction du chantier : ${esc(cm.name)}</h2>
+            <div class="v12-grid-2">
+              <div style="display:grid;gap:6px;">
+                <input id="f-mission-title" placeholder="Mission candidate" value="Suite ${esc(cm.id)}" />
+                <select id="f-agent-sel"><option value="agent-python-local">agent-python-local (PC1)</option><option value="Codex">Codex (passerelle documentaire)</option><option value="AGY">AGY (passerelle documentaire)</option></select>
+                <button id="f-prep-inst-btn" class="btn-primary">Préparer l'instruction candidate</button>
+              </div>
+              <div style="display:grid;gap:6px;">
+                <textarea id="f-return-txt" rows="3" placeholder="Coller un retour d'agent pour vérification..."></textarea>
+                <button id="f-imp-ret-btn" class="btn-secondary">Importer et vérifier le retour</button>
+              </div>
+            </div>
+            <div id="f-cmp-res"></div>
+          </div>`;
+        document.getElementById("f-prep-inst-btn").onclick = async () => {
+          const r = await apiPost("/api/gateway/prepare", {
+            project_id: "PROJ-P1-GOV",
+            agent_target: document.getElementById("f-agent-sel").value,
+            mission_id: cm.id,
+            task_id: "TASK-1",
+            objective: document.getElementById("f-mission-title").value,
+          });
+          const pres = window.ObsidiaPresentation.renderBusinessResult({
+            objectLabel: cm.name,
+            actionLabel: "Préparation d'instruction",
+            stateLabel: "Instruction préparée (non transmise)",
+            stateTone: "emerald",
+            whatDone: `Instruction préparée pour ${document.getElementById("f-agent-sel").value}.`,
+            missingConditions: "Aucune session active interrompue ; export manuel requis.",
+            nextActions: "Importer le retour une fois le travail terminé.",
+            proofLabel: "Voir l'instruction préparée",
+          });
+          document.getElementById("f-cmp-res").innerHTML = pres.html;
+          setDrawerContext("Instruction : " + cm.id, { rules: ["INSTRUCTION_PREPARED"], proof: r.data });
+          document.getElementById(pres.proofId).onclick = openDrawer;
+        };
+        document.getElementById("f-imp-ret-btn").onclick = async () => {
+          const r = await apiPost("/api/campaigns/import-report", {
+            campaign_id: cm.id,
+            source_agent: document.getElementById("f-agent-sel").value,
+            raw_text: document.getElementById("f-return-txt").value || "Rapport de chantier importé",
+          });
+          const pres = window.ObsidiaPresentation.renderBusinessResult({
+            objectLabel: cm.name,
+            actionLabel: "Import de retour",
+            stateLabel: "Retour enregistré (déclaration conservée)",
+            stateTone: "gold",
+            whatDone: "Le texte original a été conservé sans modification.",
+            missingConditions: "Vérification des preuves requise avant validation.",
+            nextActions: "Consulter les preuves ou préparer la prochaine étape.",
+            proofLabel: "Voir le reçu d'import",
+          });
+          document.getElementById("f-cmp-res").innerHTML = pres.html;
+          setDrawerContext("Retour importé : " + cm.id, { rules: ["RAW_TEXT_PRESERVED"], proof: r.data });
+          document.getElementById(pres.proofId).onclick = openDrawer;
+        };
+      };
+    });
   }
 
   async function renderFounderReunification() {

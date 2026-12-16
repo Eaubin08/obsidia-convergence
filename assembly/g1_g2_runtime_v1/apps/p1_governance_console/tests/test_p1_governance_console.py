@@ -1439,3 +1439,48 @@ def test_85_v13_start_script_has_restart_and_v12_probe():
     from pathlib import Path
     ps = (Path(__file__).resolve().parents[1] / "scripts" / "START_P1_CONSOLE.ps1").read_text(encoding="utf-8")
     assert "[switch]$Restart" in ps and "/v12" in ps
+
+
+def test_86_v14_collaborator_mandate_update(console_client):
+    client, _, _ = console_client
+    r = client.post("/api/v13/nova/collaborators/COL-01", json={
+        "transversal_responsibility": "Arbitrage incidents critiques",
+        "mandate_candidate": "Mandat Direction V14",
+    }).json()
+    assert r["ok"] is True
+    assert r["collaborator"]["mandate_candidate"] == "Mandat Direction V14"
+    client.post("/api/v13/nova/reset", json={"confirm": True})
+
+
+def test_87_v14_app_governance_persistence_and_secret_refusal(console_client):
+    client, _, _ = console_client
+    r_sec = client.post("/api/v14/apps/APP-GMAIL/governance", json={"password": "bad"})
+    assert r_sec.status_code == 403
+    r_ok = client.post("/api/v14/apps/APP-GMAIL/governance", json={
+        "app_name": "Gmail",
+        "account_instance": "support@nova-commerce.fr",
+        "selected_capabilities": ["Consulter les messages", "Préparer un brouillon"],
+        "allowed_users": "Équipe Support",
+        "service": "Support client",
+    }).json()
+    assert r_ok["ok"] is True
+    assert r_ok["config"]["state"] == "CANDIDATE_CONFIG_NOT_CONNECTED"
+    got = client.get("/api/v14/apps/APP-GMAIL/governance").json()
+    assert got["config"]["account_instance"] == "support@nova-commerce.fr"
+
+
+def test_88_v14_presentation_layer_served_and_no_json_stringify_in_views(console_client):
+    from pathlib import Path
+    client, _, _ = console_client
+    assert client.get("/static_v12/presentation.js").status_code == 200
+    assert "/static_v12/presentation.js" in client.get("/v12").text
+    app_js = (Path(__file__).resolve().parents[1] / "frontend_v12" / "app.js").read_text(encoding="utf-8")
+    # JSON.stringify only allowed in apiPost body & drawer proof renderer
+    assert app_js.count("JSON.stringify") <= 2
+
+
+def test_89_v14_audit_and_matrix_files_present():
+    from pathlib import Path
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    assert (docs / "V14_FRONTEND_INTERACTION_AUDIT.md").is_file()
+    assert (docs / "V14_RESULT_PRESENTATION_MATRIX.json").is_file()

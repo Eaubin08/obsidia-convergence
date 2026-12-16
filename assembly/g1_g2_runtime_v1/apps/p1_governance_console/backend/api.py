@@ -42,6 +42,7 @@ from ..adapters.nova_commerce_v13 import (
     get_nova_commerce_state,
     reset_nova_commerce_state,
     update_nova_agent,
+    update_nova_collaborator,
     update_nova_workflow,
 )
 from ..adapters.universal_connector_v13 import query_universal_catalog, test_connector_lab
@@ -1295,6 +1296,24 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             list(body.get("dispositions", ["ART-6"])),
             list(body.get("capabilities", ["CAP-01"])),
         )
+
+    @app.post("/api/v13/nova/collaborators/{col_id}")
+    def v13_nova_update_collaborator(col_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        res = update_nova_collaborator(col_id, body)
+        if not res.get("ok"):
+            raise HTTPException(status_code=404, detail=res)
+        return res
+
+    @app.get("/api/v14/apps/{app_id}/governance")
+    def v14_get_app_governance(app_id: str) -> dict[str, Any]:
+        return {"ok": True, "config": registry.get_app_governance_config(app_id)}
+
+    @app.post("/api/v14/apps/{app_id}/governance")
+    def v14_save_app_governance(app_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        if body.get("raw_secret") or body.get("password") or body.get("api_secret"):
+            raise HTTPException(status_code=403, detail={"reason": "RAW_SECRETS_FORBIDDEN_IN_CONSOLE"})
+        saved = registry.save_app_governance_config(app_id, body)
+        return {"ok": True, "config": saved}
 
     return app
 
