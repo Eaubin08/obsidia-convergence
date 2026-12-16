@@ -1,0 +1,62 @@
+{
+  "after_consumption": {
+    "correctly_filtered_refusals": 393,
+    "native_acceptances": 1099,
+    "predicted_admissible_and_sent_to_native": 1099,
+    "predicted_and_filtered_before_native": 393,
+    "unexpected_native_refusals_after_gate": 0
+  },
+  "before_consumption": {
+    "candidate_attempts": 1492,
+    "invalid_candidates_sent_to_native": 1492,
+    "native_acceptances": 1099,
+    "native_or_exact_formation_refusals": 393
+  },
+  "constraints": [
+    {
+      "consumer": "candidate structural formation gate before native construction",
+      "id": "UNIFORM_ARRAY_ELEMENT_SIGNATURE",
+      "native_basis": "GLib typed array plus recursive IR formation",
+      "origin": "INDUCED_FROM_TRAINING_REFUSALS; predicate implemented explicitly in candidate gate",
+      "training_observations": 864
+    },
+    {
+      "consumer": "candidate structural formation gate before Gio serialization",
+      "id": "NONEMPTY_DBUS_MESSAGE_BODY",
+      "native_basis": "Gio body serialization/parse must preserve a nonempty body",
+      "origin": "EXTRACTED_FROM_TRAINING_GIO_REFUSALS; predicate implemented explicitly in candidate gate",
+      "training_observations": 393
+    }
+  ],
+  "generation_round": {
+    "candidate_attempts": 1492,
+    "constraint_gate_executed_before_native_validation": true,
+    "generated_and_checked": 1492,
+    "kind": "regenerated_candidates_from_heldout_source_signatures_with_new_scalar_values",
+    "signature_domain_disjoint_from_training": true
+  },
+  "independent_validation": {
+    "artifact": "IR_STRUCTURAL_CONSTRAINT_HOLDOUT_VALIDATION_20261216.json",
+    "false_accept_predictions": 0,
+    "false_refusal_predictions": 0,
+    "holdout_signatures": 119,
+    "indeterminate": 0,
+    "perturbed_values": true,
+    "true_accept_predictions": 1099,
+    "true_refusal_predictions": 393,
+    "validated_candidates": 1492
+  },
+  "limits": [
+    "Holdout domain is the bounded 512-derivation D-Bus grammar and its generated structural edits.",
+    "GLib may coerce Python bool/int values; exact typed projection comparison counts coercion that changes the candidate representation as invalid.",
+    "No universal rule across COM/WinRT/GI/ETW or Tinygrad is inferred."
+  ],
+  "qualification": "ACTIVE_CONSTRAINT_CONSUMPTION_WITH_HELDOUT_NATIVE_VALIDATION",
+  "schema": "IR_LEARNED_STRUCTURAL_CONSTRAINT_CONSUMPTION_V1",
+  "source_matrix": "IR_512_STRUCTURAL_LAW_FINAL_MATRIX_20261216.json",
+  "training_partition": {
+    "attempts": 4636,
+    "observed_refusals": 1257,
+    "signatures": 393
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "classification": {
+    "EQUAL_TARGETS": 6,
+    "NONCOMMUTING_TARGETS": 10
+  },
+  "equivalence_by_ordered_pair": {
+    "INSERT->INSERT": "EQUAL_TARGETS",
+    "INSERT->PERMUTE": "NONCOMMUTING_TARGETS",
+    "INSERT->REMOVE": "NONCOMMUTING_TARGETS",
+    "INSERT->REPLACE": "EQUAL_TARGETS",
+    "PERMUTE->INSERT": "NONCOMMUTING_TARGETS",
+    "PERMUTE->PERMUTE": "EQUAL_TARGETS",
+    "PERMUTE->REMOVE": "NONCOMMUTING_TARGETS",
+    "PERMUTE->REPLACE": "NONCOMMUTING_TARGETS",
+    "REMOVE->INSERT": "NONCOMMUTING_TARGETS",
+    "REMOVE->PERMUTE": "NONCOMMUTING_TARGETS",
+    "REMOVE->REMOVE": "EQUAL_TARGETS",
+    "REMOVE->REPLACE": "NONCOMMUTING_TARGETS",
+    "REPLACE->INSERT": "EQUAL_TARGETS",
+    "REPLACE->PERMUTE": "NONCOMMUTING_TARGETS",
+    "REPLACE->REMOVE": "NONCOMMUTING_TARGETS",
+    "REPLACE->REPLACE": "EQUAL_TARGETS"
+  },
+  "equivalence_definitions": {
+    "effect": "not independently qualified beyond typed IR output",
+    "information_loss": "all selected operations in this bounded profile carry reversible residuals; information loss outside projection not assessed",
+    "inverse": "target and residuals consumed in reverse order",
+    "path": "ordered family names equal",
+    "target": "canonical typed IR bytes equal"
+  },
+  "external_source_comparison": true,
+  "families": [
+    "REMOVE",
+    "INSERT",
+    "REPLACE",
+    "PERMUTE"
+  ],
+  "native_calls": "local GLib/Gio only, no bus transport",
+  "ordered_pairs_attempted": 16,
+  "qualification": "Bounded three-field structure with value-changing replacement and inserted unsigned scalar. Commutativity is measured pairwise; no universal algebraic law inferred.",
+  "rows": [
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": true,
+      "equal_transform_path_identity": true,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(b)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(b)",
+        "(b)"
+      ],
+      "ordered_pair": "REMOVE->REMOVE",
+      "residual_order_reversed": true,
+      "residuals_differ": false,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(b)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(sub)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(sub)",
+        "(usb)"
+      ],
+      "ordered_pair": "REMOVE->INSERT",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(usb)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(sb)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(sb)",
+        "(sb)"
+      ],
+      "ordered_pair": "REMOVE->REPLACE",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(sb)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(bs)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(bs)",
+        "(ib)"
+      ],
+      "ordered_pair": "REMOVE->PERMUTE",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(ib)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(usb)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(usb)",
+        "(sub)"
+      ],
+      "ordered_pair": "INSERT->REMOVE",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(sub)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": true,
+      "equal_transform_path_identity": true,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(iuusb)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(iuusb)",
+        "(iuusb)"
+      ],
+      "ordered_pair": "INSERT->INSERT",
+      "residual_order_reversed": true,
+      "residuals_differ": false,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(iuusb)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": true,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(iusb)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(iusb)",
+        "(iusb)"
+      ],
+      "ordered_pair": "INSERT->REPLACE",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(iusb)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(uisb)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(uisb)",
+        "(suib)"
+      ],
+      "ordered_pair": "INSERT->PERMUTE",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(suib)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(sb)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(sb)",
+        "(sb)"
+      ],
+      "ordered_pair": "REPLACE->REMOVE",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(sb)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": true,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(iusb)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(iusb)",
+        "(iusb)"
+      ],
+      "ordered_pair": "REPLACE->INSERT",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(iusb)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": true,
+      "equal_transform_path_identity": true,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(isb)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(isb)",
+        "(isb)"
+      ],
+      "ordered_pair": "REPLACE->REPLACE",
+      "residual_order_reversed": true,
+      "residuals_differ": false,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(isb)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(sib)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(sib)",
+        "(sib)"
+      ],
+      "ordered_pair": "REPLACE->PERMUTE",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(sib)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(ib)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(ib)",
+        "(bs)"
+      ],
+      "ordered_pair": "PERMUTE->REMOVE",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(bs)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(suib)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(suib)",
+        "(uisb)"
+      ],
+      "ordered_pair": "PERMUTE->INSERT",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(uisb)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": false,
+      "equal_transform_path_identity": false,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(sib)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(sib)",
+        "(sib)"
+      ],
+      "ordered_pair": "PERMUTE->REPLACE",
+      "residual_order_reversed": true,
+      "residuals_differ": true,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(sib)"
+    },
+    {
+      "both_orders_compatible": true,
+      "equal_final_typed_representation": true,
+      "equal_transform_path_identity": true,
+      "equality_qualification": "target equality only; does not establish historical path/effect/residual equality",
+      "left_then_right_signature": "(isb)",
+      "native_gio_left_then_right": true,
+      "native_gio_right_then_left": true,
+      "native_signatures": [
+        "(isb)",
+        "(isb)"
+      ],
+      "ordered_pair": "PERMUTE->PERMUTE",
+      "residual_order_reversed": true,
+      "residuals_differ": false,
+      "reverse_left_then_right": true,
+      "reverse_right_then_left": true,
+      "right_then_left_signature": "(isb)"
+    }
+  ],
+  "schema": "IR_STRUCTURAL_COMPOSITION_EQUIVALENCE_RESULTS_V1",
+  "source_signature": "(isb)",
+  "source_used_by_inverse": false
+}

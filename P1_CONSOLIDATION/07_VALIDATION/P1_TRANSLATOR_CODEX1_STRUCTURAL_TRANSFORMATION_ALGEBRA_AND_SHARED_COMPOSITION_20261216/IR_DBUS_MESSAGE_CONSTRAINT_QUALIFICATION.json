@@ -1,0 +1,288 @@
+﻿{
+    "handle_resource_constraint":  {
+                                       "glib_type_descriptor_valid":  true,
+                                       "handle_value_constructed":  false,
+                                       "qualification":  "STRUCTURAL_HANDLE_TYPE_ONLY; FD RESOURCE AND TRANSPORT NOT QUALIFIED",
+                                       "signature":  "h",
+                                       "transport_performed":  false,
+                                       "unix_fd_list_attached":  false
+                                   },
+    "limits":  [
+                   "fixed synthetic messages only",
+                   "no transport state reconstructed",
+                   "unix fd handles are type-checked only and not transported",
+                   "optional/required header rules are tested only on these four message profiles"
+               ],
+    "message_kinds":  [
+                          "METHOD_CALL",
+                          "SIGNAL",
+                          "METHOD_RETURN",
+                          "ERROR"
+                      ],
+    "metadata_constraint_profiles":  [
+                                         {
+                                             "case":  "unsupported_type",
+                                             "diagnostic":  "DBUS_MESSAGE_TYPE_UNSUPPORTED",
+                                             "expected":  "DBUS_MESSAGE_TYPE_UNSUPPORTED",
+                                             "field":  "message_type",
+                                             "observed":  "REFUSED",
+                                             "passed":  true
+                                         },
+                                         {
+                                             "case":  "non_integer_serial",
+                                             "diagnostic":  "DBUS_MESSAGE_INTEGER_FIELD_TYPE_INVALID:serial",
+                                             "expected":  "DBUS_MESSAGE_INTEGER_FIELD_TYPE_INVALID:serial",
+                                             "field":  "serial",
+                                             "observed":  "REFUSED",
+                                             "passed":  true
+                                         },
+                                         {
+                                             "case":  "zero_serial",
+                                             "diagnostic":  "DBUS_MESSAGE_SERIAL_INVALID",
+                                             "expected":  "DBUS_MESSAGE_SERIAL_INVALID",
+                                             "field":  "serial",
+                                             "observed":  "REFUSED",
+                                             "passed":  true
+                                         },
+                                         {
+                                             "case":  "unknown_byteorder",
+                                             "diagnostic":  "DBUS_MESSAGE_BYTEORDER_INVALID",
+                                             "expected":  "DBUS_MESSAGE_BYTEORDER_INVALID",
+                                             "field":  "byteorder",
+                                             "observed":  "REFUSED",
+                                             "passed":  true
+                                         },
+                                         {
+                                             "case":  "missing_call_path",
+                                             "diagnostic":  "DBUS_METHOD_CALL_REQUIRED_HEADER_MISSING",
+                                             "expected":  "DBUS_METHOD_CALL_REQUIRED_HEADER_MISSING",
+                                             "field":  "path",
+                                             "observed":  "REFUSED",
+                                             "passed":  true
+                                         },
+                                         {
+                                             "case":  "mismatched_body_signature",
+                                             "diagnostic":  "DBUS_MESSAGE_BODY_SIGNATURE_MISMATCH",
+                                             "expected":  "DBUS_MESSAGE_BODY_SIGNATURE_MISMATCH",
+                                             "field":  "signature",
+                                             "observed":  "REFUSED",
+                                             "passed":  true
+                                         }
+                                     ],
+    "metadata_constraint_profiles_passed":  6,
+    "metadata_fields":  [
+                            "message_type",
+                            "flags",
+                            "serial",
+                            "reply_serial",
+                            "byteorder",
+                            "signature",
+                            "path",
+                            "interface",
+                            "member",
+                            "destination",
+                            "sender",
+                            "error_name"
+                        ],
+    "passed":  8,
+    "profiles":  8,
+    "refused_or_mismatched":  0,
+    "rows":  [
+                 {
+                     "body_type_and_values_preserved":  true,
+                     "byteorder":  "little",
+                     "full_message_bytes_identical":  true,
+                     "message_kind":  "METHOD_CALL",
+                     "metadata_extracted":  {
+                                                "byteorder":  "little",
+                                                "destination":  "org.example.Target",
+                                                "error_name":  null,
+                                                "flags":  0,
+                                                "interface":  "org.example.Lab",
+                                                "member":  "Compute",
+                                                "message_type":  1,
+                                                "path":  "/org/example/Lab",
+                                                "reply_serial":  0,
+                                                "sender":  "org.example.Source",
+                                                "serial":  701,
+                                                "signature":  "is"
+                                            },
+                     "metadata_preserved":  true,
+                     "source_blob_retained":  false,
+                     "source_message_passed_to_reverse":  false,
+                     "status":  "PASS"
+                 },
+                 {
+                     "body_type_and_values_preserved":  true,
+                     "byteorder":  "big",
+                     "full_message_bytes_identical":  true,
+                     "message_kind":  "METHOD_CALL",
+                     "metadata_extracted":  {
+                                                "byteorder":  "big",
+                                                "destination":  "org.example.Target",
+                                                "error_name":  null,
+                                                "flags":  0,
+                                                "interface":  "org.example.Lab",
+                                                "member":  "Compute",
+                                                "message_type":  1,
+                                                "path":  "/org/example/Lab",
+                                                "reply_serial":  0,
+                                                "sender":  "org.example.Source",
+                                                "serial":  701,
+                                                "signature":  "is"
+                                            },
+                     "metadata_preserved":  true,
+                     "source_blob_retained":  false,
+                     "source_message_passed_to_reverse":  false,
+                     "status":  "PASS"
+                 },
+                 {
+                     "body_type_and_values_preserved":  true,
+                     "byteorder":  "little",
+                     "full_message_bytes_identical":  true,
+                     "message_kind":  "SIGNAL",
+                     "metadata_extracted":  {
+                                                "byteorder":  "little",
+                                                "destination":  null,
+                                                "error_name":  null,
+                                                "flags":  1,
+                                                "interface":  "org.example.Lab",
+                                                "member":  "Changed",
+                                                "message_type":  4,
+                                                "path":  "/org/example/Lab",
+                                                "reply_serial":  0,
+                                                "sender":  "org.example.Source",
+                                                "serial":  702,
+                                                "signature":  "s"
+                                            },
+                     "metadata_preserved":  true,
+                     "source_blob_retained":  false,
+                     "source_message_passed_to_reverse":  false,
+                     "status":  "PASS"
+                 },
+                 {
+                     "body_type_and_values_preserved":  true,
+                     "byteorder":  "big",
+                     "full_message_bytes_identical":  true,
+                     "message_kind":  "SIGNAL",
+                     "metadata_extracted":  {
+                                                "byteorder":  "big",
+                                                "destination":  null,
+                                                "error_name":  null,
+                                                "flags":  1,
+                                                "interface":  "org.example.Lab",
+                                                "member":  "Changed",
+                                                "message_type":  4,
+                                                "path":  "/org/example/Lab",
+                                                "reply_serial":  0,
+                                                "sender":  "org.example.Source",
+                                                "serial":  702,
+                                                "signature":  "s"
+                                            },
+                     "metadata_preserved":  true,
+                     "source_blob_retained":  false,
+                     "source_message_passed_to_reverse":  false,
+                     "status":  "PASS"
+                 },
+                 {
+                     "body_type_and_values_preserved":  true,
+                     "byteorder":  "little",
+                     "full_message_bytes_identical":  true,
+                     "message_kind":  "METHOD_RETURN",
+                     "metadata_extracted":  {
+                                                "byteorder":  "little",
+                                                "destination":  "org.example.Target",
+                                                "error_name":  null,
+                                                "flags":  1,
+                                                "interface":  null,
+                                                "member":  null,
+                                                "message_type":  2,
+                                                "path":  null,
+                                                "reply_serial":  703,
+                                                "sender":  null,
+                                                "serial":  704,
+                                                "signature":  "s"
+                                            },
+                     "metadata_preserved":  true,
+                     "source_blob_retained":  false,
+                     "source_message_passed_to_reverse":  false,
+                     "status":  "PASS"
+                 },
+                 {
+                     "body_type_and_values_preserved":  true,
+                     "byteorder":  "big",
+                     "full_message_bytes_identical":  true,
+                     "message_kind":  "METHOD_RETURN",
+                     "metadata_extracted":  {
+                                                "byteorder":  "big",
+                                                "destination":  "org.example.Target",
+                                                "error_name":  null,
+                                                "flags":  1,
+                                                "interface":  null,
+                                                "member":  null,
+                                                "message_type":  2,
+                                                "path":  null,
+                                                "reply_serial":  703,
+                                                "sender":  null,
+                                                "serial":  704,
+                                                "signature":  "s"
+                                            },
+                     "metadata_preserved":  true,
+                     "source_blob_retained":  false,
+                     "source_message_passed_to_reverse":  false,
+                     "status":  "PASS"
+                 },
+                 {
+                     "body_type_and_values_preserved":  true,
+                     "byteorder":  "little",
+                     "full_message_bytes_identical":  true,
+                     "message_kind":  "ERROR",
+                     "metadata_extracted":  {
+                                                "byteorder":  "little",
+                                                "destination":  "org.example.Target",
+                                                "error_name":  "org.example.Lab.Failure",
+                                                "flags":  1,
+                                                "interface":  null,
+                                                "member":  null,
+                                                "message_type":  3,
+                                                "path":  null,
+                                                "reply_serial":  705,
+                                                "sender":  null,
+                                                "serial":  706,
+                                                "signature":  "s"
+                                            },
+                     "metadata_preserved":  true,
+                     "source_blob_retained":  false,
+                     "source_message_passed_to_reverse":  false,
+                     "status":  "PASS"
+                 },
+                 {
+                     "body_type_and_values_preserved":  true,
+                     "byteorder":  "big",
+                     "full_message_bytes_identical":  true,
+                     "message_kind":  "ERROR",
+                     "metadata_extracted":  {
+                                                "byteorder":  "big",
+                                                "destination":  "org.example.Target",
+                                                "error_name":  "org.example.Lab.Failure",
+                                                "flags":  1,
+                                                "interface":  null,
+                                                "member":  null,
+                                                "message_type":  3,
+                                                "path":  null,
+                                                "reply_serial":  705,
+                                                "sender":  null,
+                                                "serial":  706,
+                                                "signature":  "s"
+                                            },
+                     "metadata_preserved":  true,
+                     "source_blob_retained":  false,
+                     "source_message_passed_to_reverse":  false,
+                     "status":  "PASS"
+                 }
+             ],
+    "schema":  "IR_DBUS_FULL_MESSAGE_REVERSE_PROFILE_V1",
+    "service_method_invoked":  false,
+    "source_blob_retained":  false,
+    "transport_performed":  false
+}

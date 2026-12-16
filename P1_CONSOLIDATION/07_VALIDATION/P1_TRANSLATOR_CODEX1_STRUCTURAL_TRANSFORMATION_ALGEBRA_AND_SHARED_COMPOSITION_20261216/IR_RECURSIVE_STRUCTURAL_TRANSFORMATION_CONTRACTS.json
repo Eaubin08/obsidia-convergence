@@ -1,0 +1,32 @@
+﻿{
+    "schema":  "IR_RECURSIVE_STRUCTURAL_TRANSFORMATION_CONTRACTS_V1",
+    "validator":  "existing _validate_typed_ir_component in dbus_binary_representation_profile_wsl.py",
+    "signature_refresh":  "existing _refresh_ir_signatures",
+    "scope":  "typed D-Bus IR candidate components",
+    "checks":  [
+                   "GLib signature grammar",
+                   "recursive node and child types",
+                   "scalar GLib value formation",
+                   "kind-signature derivation for structures, arrays and dictionary entries",
+                   "variant unary child",
+                   "dictionary entry arity 2",
+                   "homogeneous array children",
+                   "path type and resolution",
+                   "whole-tree recursive validation before and after forward transforms and reverse",
+                   "Python scalar type and width/range checks before GLib construction",
+                   "UTF-8, object path and D-Bus signature string value constraints"
+               ],
+    "propagation":  {
+                        "variant":  "signature remains v",
+                        "structure":  "recomputed from child signatures",
+                        "array":  "child type propagated; heterogeneity refused with IR_ARRAY_HETEROGENEOUS_AFTER_TRANSFORM",
+                        "dictionary_entry":  "recomputed from exactly two children"
+                    },
+    "validity_layers":  [
+                            "Python value representability",
+                            "GLib.Variant typed formation",
+                            "Gio D-Bus message serialization and parse"
+                        ],
+    "qualification":  "BOUNDED_NATIVE_TYPED_IR_VALIDATION; not a universal type validator",
+    "evidence":  "IR_512_DERIVATION_STRUCTURAL_LAW_CAMPAIGN.json"
+}

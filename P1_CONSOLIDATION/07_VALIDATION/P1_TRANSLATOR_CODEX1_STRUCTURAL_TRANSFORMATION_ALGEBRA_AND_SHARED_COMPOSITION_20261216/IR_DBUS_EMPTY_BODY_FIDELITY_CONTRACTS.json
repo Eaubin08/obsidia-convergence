@@ -1,0 +1,46 @@
+{
+  "interpretation": {
+    "explicit_empty_tuple": "serializes, but parse returns absent body; explicit empty tuple presence is not preserved",
+    "no_arguments_without_body": "accepted and body absence preserved",
+    "nonempty_tuple": "body signature/value preserved",
+    "policy": "Do not universally reject no-argument messages. A lossless transformation promising explicit-body-presence identity must distinguish absent body from explicit empty tuple and refuse or encode the loss."
+  },
+  "native": "Gio.DBusMessage local serialize/parse",
+  "qualification_boundary": "Local Gio message representation only; no service invocation, bus transport, or service-specific method contract.",
+  "schema": "IR_DBUS_EMPTY_BODY_FIDELITY_CONTRACTS_V1",
+  "trials": [
+    {
+      "blob_bytes": 120,
+      "body_presence_preserved": true,
+      "bus_transport": false,
+      "case": "NO_ARGUMENTS_BODY_ABSENT",
+      "constructed_body_signature": null,
+      "method_invoked": false,
+      "parsed_body_signature": null,
+      "serialization_parse": "PASS",
+      "value_equal_when_both_present": false
+    },
+    {
+      "blob_bytes": 128,
+      "body_presence_preserved": false,
+      "bus_transport": false,
+      "case": "EXPLICIT_EMPTY_TUPLE_BODY",
+      "constructed_body_signature": "()",
+      "method_invoked": false,
+      "parsed_body_signature": null,
+      "serialization_parse": "PASS",
+      "value_equal_when_both_present": false
+    },
+    {
+      "blob_bytes": 134,
+      "body_presence_preserved": true,
+      "bus_transport": false,
+      "case": "ONE_ARGUMENT_BODY",
+      "constructed_body_signature": "(s)",
+      "method_invoked": false,
+      "parsed_body_signature": "(s)",
+      "serialization_parse": "PASS",
+      "value_equal_when_both_present": true
+    }
+  ]
+}

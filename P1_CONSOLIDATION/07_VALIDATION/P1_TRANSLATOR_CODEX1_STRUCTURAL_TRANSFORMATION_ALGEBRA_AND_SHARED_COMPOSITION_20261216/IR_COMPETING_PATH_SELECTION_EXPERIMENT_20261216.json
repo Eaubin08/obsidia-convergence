@@ -1,0 +1,69 @@
+{
+  "composition_called": true,
+  "composition_result_keys": [
+    "allowed_to_act",
+    "allowed_to_decide",
+    "composition_sha256",
+    "contract_status",
+    "decision_authority",
+    "epistemic_status",
+    "execution_authorized",
+    "information_loss",
+    "initial_profile_properties",
+    "path",
+    "path_selection_basis",
+    "path_selection_score",
+    "precondition_policy",
+    "result",
+    "result_sha256",
+    "source_authenticity",
+    "source_format",
+    "source_ref",
+    "source_sha256",
+    "static_source_relation_graph",
+    "status",
+    "target_format",
+    "target_mutated",
+    "transformation_graph",
+    "unknowns"
+  ],
+  "contract_incompatible_intermediate_route": {
+    "engines": [
+      "bad-a",
+      "bad-b"
+    ],
+    "result": "TRANSLATION_PATH_UNAVAILABLE:S->T",
+    "runtime_representation_validator": "NOT_PROVIDED_BY_SELECTOR",
+    "static_contract_checked": true
+  },
+  "eligible_routes": 3,
+  "engine": "existing obsidia_translation_composition_v1.select_transformation_path / compose_translation",
+  "failed_precondition_route": {
+    "engine": "gated-a",
+    "result": "TRANSLATION_PATH_UNAVAILABLE:S->T"
+  },
+  "limits": [
+    "This synthetic experiment qualifies static route filtering and declared-cost selection only.",
+    "The selector does not validate arbitrary runtime intermediate values; the contract-incompatible path was filtered before execution.",
+    "No residual-policy optimization beyond declared inverse metadata is claimed."
+  ],
+  "lossy_noninvertible_route": {
+    "declared_loss": [
+      "VALUE_DETAIL_LOST"
+    ],
+    "eligible": true,
+    "engines": [
+      "lossy-a",
+      "lossy-b"
+    ],
+    "selected": false
+  },
+  "qualification": "BOUNDED_EXISTING_ENGINE_COMPETITION_EXPERIMENT",
+  "schema": "IR_COMPETING_PATH_SELECTION_EXPERIMENT_20261216_V1",
+  "selected_engines": [
+    "clean-a",
+    "clean-b"
+  ],
+  "selected_path_composed": true,
+  "selection_basis": "declared loss count, inverse qualification, edge count"
+}
