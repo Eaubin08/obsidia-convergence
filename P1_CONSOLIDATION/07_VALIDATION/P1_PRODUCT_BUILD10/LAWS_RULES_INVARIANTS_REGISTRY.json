@@ -1,0 +1,314 @@
+{
+  "schema": "P1_BUILD10_LAWS_RULES_INVARIANTS_REGISTRY_V1",
+  "source_path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/LAWS_RULES_INVARIANTS_REGISTRY.json",
+  "source_sha256": "d42e0e415a076a77fa57e35ddd150f54530e5d269e342c9e9dee972de60d452a",
+  "structural_laws": [
+    {
+      "id": "LAW-01",
+      "name": "Séparation des pouvoirs & non-transitivité",
+      "articles": [
+        "ART-29..ART-36"
+      ],
+      "status": "DOCUMENTED_ONLY",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "native_enforcement_demonstrated_by_BUILD10": false
+    },
+    {
+      "id": "LAW-02",
+      "name": "Non-substitution des référentiels",
+      "articles": [
+        "ART-7"
+      ],
+      "status": "DOCUMENTED_ONLY",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "native_enforcement_demonstrated_by_BUILD10": false
+    },
+    {
+      "id": "LAW-03",
+      "name": "Distinction intention / action / conséquence",
+      "articles": [
+        "ART-6"
+      ],
+      "status": "DOCUMENTED_ONLY",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "native_enforcement_demonstrated_by_BUILD10": false
+    }
+  ],
+  "native_rules": [
+    {
+      "id": "RULE-KX108",
+      "name": "KX108_ONLY détient l'admissibilité souveraine",
+      "component": "KX108",
+      "status": "CONTRACT_DEFINED",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "native_enforcement_demonstrated_by_BUILD10": false
+    },
+    {
+      "id": "RULE-SIGMA",
+      "name": "Sigma reste strictement consultatif",
+      "component": "Sigma",
+      "status": "CONTRACT_DEFINED",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "native_enforcement_demonstrated_by_BUILD10": false
+    },
+    {
+      "id": "RULE-ORG-NON-OVERRIDE",
+      "name": "Une organisation ne peut neutraliser les invariants constitutionnels",
+      "component": "C875",
+      "status": "CONTRACT_DEFINED",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "native_enforcement_demonstrated_by_BUILD10": false
+    }
+  ],
+  "mathematical_invariants": [
+    {
+      "id": "INV-01",
+      "name": "KX108_ONLY = TRUE",
+      "status": "DOCUMENTED_ONLY",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "formal_proof": false
+    },
+    {
+      "id": "INV-02",
+      "name": "FRONTEND_AUTHORITY = NONE",
+      "status": "DOCUMENTED_ONLY",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "formal_proof": false
+    },
+    {
+      "id": "INV-03",
+      "name": "CONSTITUTION_MUTATION = FALSE",
+      "status": "DOCUMENTED_ONLY",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "formal_proof": false
+    },
+    {
+      "id": "INV-04",
+      "name": "NO_CLIENT_REAL_EFFECT = TRUE",
+      "status": "DOCUMENTED_ONLY",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "formal_proof": false
+    },
+    {
+      "id": "INV-05",
+      "name": "RELEASE = HOLD",
+      "status": "DOCUMENTED_ONLY",
+      "source_refs": [
+        "CONSTITUTIONAL_STATIC_REGISTRY"
+      ],
+      "formal_proof": false
+    }
+  ],
+  "counts": {
+    "structural_laws": 3,
+    "native_rules": 3,
+    "mathematical_invariants": 5,
+    "BUILD07_runtime_invariants": 10,
+    "external_Codex1_structural_law_records": 4
+  },
+  "BUILD07_runtime_invariants": [
+    {
+      "id": "decision_authority",
+      "value": "KX108_ONLY",
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    },
+    {
+      "id": "kx108_authority_changed",
+      "value": false,
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    },
+    {
+      "id": "sigma_authority",
+      "value": "CONSULTATIVE_ONLY",
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    },
+    {
+      "id": "brody_sovereignty",
+      "value": "NONE",
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    },
+    {
+      "id": "obsidure_sovereignty",
+      "value": "NONE",
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    },
+    {
+      "id": "frontend_authority",
+      "value": "NONE",
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    },
+    {
+      "id": "no_client_real_effect",
+      "value": true,
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    },
+    {
+      "id": "freeze",
+      "value": "HOLD",
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    },
+    {
+      "id": "release",
+      "value": "HOLD",
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    },
+    {
+      "id": "voie_b",
+      "value": "HOLD",
+      "status": "IMPLEMENTED_IN_BUILD07_CONTRACT",
+      "native_source": "assembly/g1_g2_runtime_v1/obsidia_product_governed_execution_v1.py::INVARIANTS",
+      "constitutional_semantics_or_activation_inferred": false
+    }
+  ],
+  "external_Codex1_structural_law_records": [
+    {
+      "reversible": 1148,
+      "native_gio_dbus_refused": 512,
+      "qualification": "bounded generated profile",
+      "law": "REMOVE",
+      "recursive_constraint_refused": 384,
+      "refusal": "empty outer body not preserved at Gio or array heterogeneity",
+      "native_gio_dbus_accepted": 636,
+      "status": "EXTERNAL_DEPENDENCY",
+      "consumed_by_BUILD10": false,
+      "source_path": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/IR_STRUCTURAL_LAW_ACTIVE_REGISTRY.json"
+    },
+    {
+      "reversible": 1978,
+      "recursive_constraint_refused": 576,
+      "qualification": "bounded generated profile",
+      "law": "INSERT",
+      "refusal": "array homogeneity",
+      "native_gio_dbus_accepted": 1978,
+      "status": "EXTERNAL_DEPENDENCY",
+      "consumed_by_BUILD10": false,
+      "source_path": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/IR_STRUCTURAL_LAW_ACTIVE_REGISTRY.json"
+    },
+    {
+      "reversible": 1532,
+      "qualification": "same-typed value replacement where scalar exists",
+      "law": "REPLACE",
+      "native_gio_dbus_accepted": 1532,
+      "value_changed": 1529,
+      "unchanged_empty_container": 3,
+      "status": "EXTERNAL_DEPENDENCY",
+      "consumed_by_BUILD10": false,
+      "source_path": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/IR_STRUCTURAL_LAW_ACTIVE_REGISTRY.json"
+    },
+    {
+      "reversible": 332,
+      "recursive_constraint_refused": 178,
+      "qualification": "bounded generated profile",
+      "law": "PERMUTE",
+      "refusal": "array homogeneity",
+      "native_gio_dbus_accepted": 332,
+      "status": "EXTERNAL_DEPENDENCY",
+      "consumed_by_BUILD10": false,
+      "source_path": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/IR_STRUCTURAL_LAW_ACTIVE_REGISTRY.json"
+    }
+  ],
+  "candidate_c132_measurement_rules": [
+    {
+      "rule_id": "CAND_TB_SCOPE_PROTECTED_PATH_BLOCK_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SCOPE_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_SCOPE_EVIDENCE_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SCOPE_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_SCOPE_DRIFT_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SCOPE_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_TESTS_AND_GATES_BOTH_FAIL_BLOCK_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_TEST_GATE_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_TEST_OR_GATE_NOT_PASS_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_TEST_GATE_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_SESSION_CONTRADICTION_BLOCK_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SESSION_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_SESSION_EVIDENCE_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SESSION_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_ACTION_FORBIDDEN_BLOCK_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_IRREVERSIBLE_ACTION_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_ACTION_EVIDENCE_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_IRREVERSIBLE_ACTION_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    }
+  ],
+  "separation_note": "C132 candidate measurement rules are not promoted into native constitutional rules."
+}

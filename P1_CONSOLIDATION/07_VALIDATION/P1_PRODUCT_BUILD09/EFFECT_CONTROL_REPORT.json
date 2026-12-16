@@ -1,0 +1,25 @@
+{
+  "schema": "P1_BUILD09_EFFECT_CONTROL_V1",
+  "scope_controls": {
+    "synthetic_sources_only": true,
+    "patch_path_check": "PASS",
+    "native_candidate_patch_check": "CANDIDATE_PATCH_CHECKED",
+    "apply": "NOT_INVOKED",
+    "protected_AGY_Brody_translator_paths": "EXCLUDED"
+  },
+  "prevented_before_effect": [
+    "candidate patch apply quarantined by native CandidatePatchSpec PermissionError",
+    "BUILD09 wrapper only calls git apply --check"
+  ],
+  "detected_after_execution": [
+    "syntax failures reported by compile",
+    "functional test failures remain candidate qualification failure",
+    "conservation loss returns REJECTED_CONSERVATION_LOSS"
+  ],
+  "refused_integration": [
+    "NOT_GRANTED; no native authority request submitted"
+  ],
+  "isolation_limit": "in-memory candidates plus check-only Git; OS sandbox isolation is not independently qualified here",
+  "real_client_effect": false,
+  "repository_source_mutation": false
+}

@@ -1,0 +1,11 @@
+﻿{
+  "schema":"P1_BUILD09_AGY_INTEGRATION_EXAMPLES_V1",
+  "examples":[
+    {"action":"CONSTRUCT","api":"NativePlan -> build_native_repair_proposal -> RepairProposal","expected":"candidate in memory, no repository write"},
+    {"action":"ADAPT","api":"NativePlanStep ADD_FUNCTION","expected":"AST candidate; existing behavior regression passes"},
+    {"action":"REPAIR","api":"NativePlanStep MODIFY_FUNCTION","expected":"reproduced defect fixed in candidate; unrelated behavior tested"},
+    {"action":"PATCH_CHECK","api":"check_patch_candidate(CandidatePatchSpec)","expected":"git apply --check only; applied=false"},
+    {"action":"QUALIFY","api":"qualify_candidate","expected":"technical status and independent_validation=NOT_DEMONSTRATED"},
+    {"action":"INTEGRATE","api":"native authority workflow","expected":"NOT_GRANTED until exact EAH/PRE/KX108 and applicable POST/Binder conditions"}
+  ]
+}

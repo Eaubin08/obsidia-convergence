@@ -1,0 +1,127 @@
+{
+  "schema": "P1_C132_MEASUREMENT_REQUIREMENTS_V1",
+  "measurement_fields": [
+    "rule_id",
+    "rule_version",
+    "domain",
+    "observed_value",
+    "producer_id",
+    "provenance",
+    "proposal_id",
+    "batch_execution_id",
+    "proposal_hash",
+    "candidate_patch_hash",
+    "scope_hash",
+    "measured_at",
+    "measure_age_s",
+    "measure_valid",
+    "integrity_sha256"
+  ],
+  "required_rule_measurements": [
+    {
+      "rule_id": "CAND_TB_SCOPE_PROTECTED_PATH_BLOCK_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SCOPE_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_SCOPE_EVIDENCE_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SCOPE_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_SCOPE_DRIFT_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SCOPE_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_TESTS_AND_GATES_BOTH_FAIL_BLOCK_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_TEST_GATE_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_TEST_OR_GATE_NOT_PASS_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_TEST_GATE_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_SESSION_CONTRADICTION_BLOCK_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SESSION_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_SESSION_EVIDENCE_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_SESSION_INTEGRITY_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_ACTION_FORBIDDEN_BLOCK_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_IRREVERSIBLE_ACTION_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    },
+    {
+      "rule_id": "CAND_TB_ACTION_EVIDENCE_HOLD_V1",
+      "version": "1.0-candidate",
+      "origin": "P1_TOOLING_BUILD_ATOMIC_CANDIDATE_FROM:CAND_TB_IRREVERSIBLE_ACTION_V1",
+      "authority_level": "AuthorityLevel.CONTRACT_UNRESOLVED",
+      "status": "CANDIDATE_CONTRACT_NOT_AUTHORITY"
+    }
+  ],
+  "challenge_binds": [
+    "measurement SHA256",
+    "candidate patch hash",
+    "scope hash",
+    "proposal id/hash",
+    "batch execution id",
+    "execution authority hash",
+    "PRE context id/hash",
+    "nonce",
+    "issue/expiry"
+  ],
+  "verifier_requirements": [
+    "native signature verification",
+    "recognized verifier and machine identity",
+    "recognized issuer",
+    "certificate DER hash and public-key fingerprint",
+    "certificate validity at check",
+    "fresh signed revocation snapshot",
+    "scope exactly TOOLING_BUILD_RULE_MEASUREMENTS",
+    "independence dossier bound into verifier signature",
+    "independence policy evidence for physical, cryptographic and administrative separation",
+    "durable atomic nonce consumption/replay store",
+    "measurement and challenge hashes and source provenance"
+  ],
+  "independence_contract_keys": [
+    "no_self_review",
+    "distinct_keys_and_signatures",
+    "no_admin_control_by_operator",
+    "isolated_environment",
+    "mandate_and_competence",
+    "replayable_measurements",
+    "traceable_results_and_contradictions",
+    "cannot_modify_evaluated_results",
+    "kx108_remains_exclusive_execution_authority"
+  ],
+  "freshness": "challenge TTL 30..900 seconds and certificate/revocation freshness enforced by native verifier",
+  "producer_origin": "registered verifier identity and source provenance; test producer or self-attestation cannot qualify",
+  "current_availability": "no recognized independent verifier attestation supplied by BUILD09; fixture remains explicitly synthetic",
+  "native_calls_observed": {
+    "challenge": "UNSIGNED_AWAITING_INDEPENDENT_C132_ATTESTATION",
+    "empty_bundle": "rejected; independent_attestation=false"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "P1_BUILD11_NATIVE_VERSION_DIVERGENCE_V1",
+  "divergences": [
+    {
+      "path": "Sigma GuardX108, Sigma protocols/decision store, PRE adapter",
+      "native": "published BUILD10 base f224592",
+      "concurrent": "uncommitted shared worktree observed at 1d13d5209c4e8741cc33a6022efea9cf131184e2",
+      "difference": "C132 rule_measurements transport and verification",
+      "affected_tests": "four Sigma failures; PRE HOLD mismatch; 21 POST setup errors",
+      "authority_effect": "material: changes evidence entering PRE/KX108",
+      "resolution": "kept separate; no KX108 changes; HOLD",
+      "cause": "parallel worktree version divergence"
+    },
+    {
+      "path": "proofs/audit_merkle_readonly_4a1.py",
+      "difference": "read-only inclusion proof helper absent from published base",
+      "authority_effect": "none; proof query only",
+      "resolution": "additive helper ported from shared candidate, two S11 tests pass"
+    }
+  ]
+}

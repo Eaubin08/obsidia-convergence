@@ -1,0 +1,73 @@
+{
+  "schema": "P1_NATIVE_PRECONDITION_CLOSURE_V1",
+  "stages": [
+    {
+      "stage": "C132_MEASUREMENT",
+      "required": [
+        "nine versioned candidate rule measurement records",
+        "exact source/proposal/patch/scope/batch binding",
+        "fresh challenge bound to exact EAH and PEC",
+        "recognized independent verifier and machine identity",
+        "issuer/certificate recognized and currently valid",
+        "signed fresh revocation snapshot",
+        "physical/cryptographic/administrative independence evidence",
+        "nine-element independence contract bound by signature",
+        "durable one-time nonce replay store"
+      ],
+      "current": "HOLD; only synthetic lab challenge exercised",
+      "native_control": "verify_c132_measurement_attestation; GuardX108 validates measurement set separately"
+    },
+    {
+      "stage": "EAH",
+      "required": [
+        "persisted canonical execution envelope",
+        "current execution authority hash recomputed exactly",
+        "persisted verified pre-execution context bound to target/source/scope/test contract",
+        "canonical human approval artifact for exact EAH and scope",
+        "approval identity/mandate applicable to operation",
+        "recognized identity for approving participant",
+        "applicable mandate, scope and jurisdiction",
+        "approval artifact unexpired at verification time"
+      ],
+      "current": "HOLD; no human approval created",
+      "native_control": "obsidia_governed_execution_driver.execute_governed_remediation exact hash checks"
+    },
+    {
+      "stage": "PRE",
+      "required": [
+        "complete PRE binding fields including batch_execution_id, child_execution_id, approval_id, context, target and tests",
+        "eligible C132 evidence",
+        "native kernel invocation through decision store"
+      ],
+      "current": "HOLD in regression; no ALLOW created",
+      "native_control": "run_and_persist_kx108_pre_execution_decision"
+    },
+    {
+      "stage": "POST",
+      "required": [
+        "actual eligible execution result",
+        "linked canonical PRE ALLOW record",
+        "same EAH, approval, batch/child, test result and integrity binding"
+      ],
+      "current": "HOLD; negative missing-binding guard only",
+      "native_control": "run_and_persist_kx108_post_execution_decision"
+    },
+    {
+      "stage": "BINDER",
+      "required": [
+        "canonical receipt from eligible execution",
+        "exact decision/receipt identity and integrity"
+      ],
+      "current": "NOT_REACHED; no eligible execution receipt",
+      "native_control": "canonical receipt replay/binder validation"
+    }
+  ],
+  "actions_requiring_legitimate_external_participant": [
+    "produce independent measurements and signed C132 attestation under recognized verifier policy",
+    "authenticate any exact EAH approval through existing human workflow",
+    "satisfy applicable mandate/identity/jurisdiction and time checks"
+  ],
+  "no_bypass": true,
+  "no_fabricated_authorization": true,
+  "build10_note": "Copied as current BUILD09 evidence; not modified or promoted."
+}

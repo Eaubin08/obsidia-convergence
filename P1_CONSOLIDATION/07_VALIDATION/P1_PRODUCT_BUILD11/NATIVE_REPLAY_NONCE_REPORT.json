@@ -1,0 +1,17 @@
+{
+  "schema": "P1_BUILD11_NATIVE_REPLAY_NONCE_V1",
+  "contract": "periphery/world_calls/ticket_store.py::reserve_ticket_nonce and verify_and_consume_sovereign_ticket",
+  "order": [
+    "verify PRE linkage",
+    "reserve nonce once",
+    "consume one-time marker",
+    "commit ticket"
+  ],
+  "nonce_reuse": "rejected",
+  "request_reuse": "one-time marker rejects",
+  "receipt_replay": "read-only lookup; no action",
+  "context_substitution": "rejected by bound fields",
+  "positive_authorization_created": false,
+  "effects_executed": false,
+  "expiry": "not positively exercised without authentic ticket"
+}

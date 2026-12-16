@@ -1,0 +1,110 @@
+{
+  "analysis_status": "ANALYZED",
+  "possibility": {
+    "schema": "P1_OPTIMIZATION_CANDIDATE_V1",
+    "candidate_id": "opt-b09",
+    "objective": "unblock task t1",
+    "baseline": {
+      "blocked": 1
+    },
+    "transformation": {
+      "kind": "add-validator"
+    },
+    "resources": [
+      "r1"
+    ],
+    "dependencies": [],
+    "constraints": [],
+    "preserve": [
+      "task-t1"
+    ],
+    "expected_effects": {
+      "blocked": 0
+    },
+    "adverse_effects": [],
+    "validation_method": "fixture test",
+    "rollback": null,
+    "provenance": {
+      "sources": [
+        "fixture:queue"
+      ],
+      "analysis_sha256": "3cda62086fcdfa1475fdf3583a81aad87fb3fe60f00e7f7c37ab3aed76ab7188"
+    },
+    "status": "CANDIDATE",
+    "authorizing": false,
+    "candidate_sha256": "5e660be7a3ee313ca30f4bbe085805f6d47e41c373c708cc52bc87857cd6e8ae"
+  },
+  "mission_candidate_status": "MISSION_CANDIDATE",
+  "engineering_contract_validation": {
+    "valid": true,
+    "contract_sha256": "4d2e66b069a0b8cfd2aff50a507e75680a81cc98b612cc83b3300c407401c048",
+    "revision": 1,
+    "authority": "NON_SOVEREIGN"
+  },
+  "obsidure_invoked": true,
+  "obsidure_proposal_status": "REPAIR_PROPOSAL_READY",
+  "technical_qualification": {
+    "schema": "P1_ENGINEERING_CANDIDATE_QUALIFICATION_V1",
+    "contract": {
+      "valid": true,
+      "contract_sha256": "4d2e66b069a0b8cfd2aff50a507e75680a81cc98b612cc83b3300c407401c048",
+      "revision": 1,
+      "authority": "NON_SOVEREIGN"
+    },
+    "scope": [
+      "periphery/agents/build09_loop_candidate.py"
+    ],
+    "out_of_scope": [],
+    "syntax": {
+      "periphery/agents/build09_loop_candidate.py": "SYNTAX_VERIFIED"
+    },
+    "dependencies": {
+      "obsidure-native-executor": "AVAILABLE"
+    },
+    "missing_dependencies": [],
+    "tests": [
+      {
+        "name": "returns_ready_items",
+        "status": "PASS"
+      },
+      {
+        "name": "source_unchanged",
+        "status": "PASS"
+      }
+    ],
+    "tests_passed": true,
+    "conservation": {
+      "schema": "P1_ENGINEERING_CONSERVATION_V1",
+      "matrix": [
+        {
+          "reference": "task-t1",
+          "candidate": "present",
+          "correspondence": "SAME_IDENTIFIER",
+          "preserved": true,
+          "equivalence": "NOT_DEMONSTRATED"
+        },
+        {
+          "reference": "validator",
+          "candidate": "added",
+          "correspondence": "ADDED",
+          "preserved": false,
+          "equivalence": "NOT_DEMONSTRATED"
+        }
+      ],
+      "missing_protected_features": [],
+      "status": "PRESERVATION_CHECK_PASS",
+      "behavioral_equivalence": "NOT_DEMONSTRATED",
+      "authorizing": false
+    },
+    "status": "TECHNICAL_CANDIDATE_READY_FOR_REVIEW",
+    "reasons": [],
+    "independent_validation": "NOT_DEMONSTRATED",
+    "authorization": "NOT_GRANTED",
+    "integration": "NOT_APPLIED",
+    "decision_authority": "KX108_ONLY",
+    "client_effect": false
+  },
+  "authorization": "NOT_GRANTED",
+  "integration": "NOT_APPLIED",
+  "client_effect": false
+}
