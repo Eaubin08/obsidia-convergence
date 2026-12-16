@@ -65,7 +65,8 @@ from ..adapters.constitutional_reconciliation_v10 import get_constitutional_reco
 from ..adapters.constitutional_universe_v8 import load_constitutional_universe
 from ..adapters.dependency_closure import compute_portability_level, inspect_dependency_closure
 from ..adapters.executors_v8 import discover_mcp_and_skills, get_v8_executors_registry, suggest_task_routing
-from ..adapters.qualification_center_v9 import get_qualification_center, run_full_product_loop
+from ..adapters.qualification_center_v10 import get_qualification_center, run_full_product_loop
+from ..adapters.build11_adapter import inspect_build11_convergence
 from ..adapters.security_boundary_v10 import get_security_boundary_summary, guard_boundary_payload, validate_safe_path
 from ..adapters.traceability_v12 import compare_four_strategies, get_v12_traceability_matrix
 from ..adapters.heritage_explorer import (
@@ -933,10 +934,12 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/campaigns/import-report")
     def campaigns_import_report(body: dict[str, Any]) -> dict[str, Any]:
+        campaign_id = str(body.get("campaign_id", "CMP-IMPORT"))
+        existing = next((c for c in registry.list_campaigns() if c.get("campaign_id") == campaign_id), {})
         parsed = import_real_campaign_report(
-            campaign_id=str(body.get("campaign_id", "CMP-IMPORT")),
-            project_id=str(body.get("project_id", "PROJ-P1-GOV")),
-            origin=str(body.get("origin", "manual_import")),
+            campaign_id=campaign_id,
+            project_id=str(body.get("project_id") or existing.get("project_id") or "PROJ-P1-GOV"),
+            origin=str(body.get("origin") or body.get("source_agent") or "manual_import"),
             raw_text=str(body.get("raw_text", "")),
             declared_date=str(body.get("declared_date", "")),
             branch=str(body.get("branch", "")),
@@ -946,14 +949,13 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             verified_proofs=body.get("verified_proofs"),
         )
         saved = registry.save_campaign({
+            **existing,
             "campaign_id": parsed["campaign_id"],
             "project_id": parsed["project_id"],
-            "name": f"{parsed['origin']} ({parsed['campaign_id']})",
-            "executor_declared": parsed["origin"],
-            "branch": parsed["extracted_metadata"]["branch"],
-            "declared_status": parsed["verification_state"],
-            "verified_status": parsed["verification_state"],
-            "report": parsed,
+            "name": existing.get("name") or f"{parsed['origin']} ({parsed['campaign_id']})",
+            "last_report_origin": parsed["origin"],
+            "last_report_verification": parsed["verification_state"],
+            "reports": [*(existing.get("reports") or []), parsed],
         })
         return {"ok": True, "campaign": saved, "report": parsed}
 
@@ -1128,6 +1130,10 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.get("/api/v9/build10/status")
     def v9_build10_status() -> dict[str, Any]:
         return inspect_build10_convergence()
+
+    @app.get("/api/v11/build11/status")
+    def v11_build11_status() -> dict[str, Any]:
+        return inspect_build11_convergence()
 
     @app.post("/api/v9/build09/engineering-run")
     def v9_build09_engineering_run(body: dict[str, Any]) -> dict[str, Any]:

@@ -1330,36 +1330,89 @@
 
   async function renderFounderCampaigns() {
     const pop = await apiGet("/api/v13/founder/populated");
-    const list = pop.campaigns || [];
+    const nativeCampaigns = pop.campaigns || [];
+    const [projectsResult, savedCampaignsResult] = await Promise.all([
+      apiGet("/api/projects"), apiGet("/api/campaigns"),
+    ]);
+    const projects = projectsResult.projects || [];
+    const savedCampaigns = savedCampaignsResult.campaigns || [];
     const machines = pop.machines || [];
     stage.innerHTML = `
       <div class="v12-header">
-        <h1>Campagnes &amp; Machines (${list.length} chantiers · PC1 / PC2)</h1>
+        <h1>Projets, campagnes &amp; reprises</h1>
         <p>Pilotez vos chantiers, préparez une instruction, importez un retour et enregistrez un checkpoint sans interrompre PC2 ou Codex.</p>
       </div>
       <div class="v12-grid-2">${machines.map((m) => `
-        <div class="v12-card"><h2>${esc(m.id)}</h2><p class="muted">${esc(m.role)}</p><span class="pill pill-emerald">${esc(m.status)}</span></div>`).join("")}
+        <div class="v12-card"><h2>${esc(m.id)}</h2><p class="muted">${esc(m.role)}</p><span class="pill ${String(m.status).includes("AVAILABLE") ? "pill-emerald" : "pill-gold"}">${esc(m.status)}</span></div>`).join("")}
       </div>
-      <div class="v12-grid-2">${list.map((cm) => `
+      <div class="v12-grid-2" style="margin-top:14px;">
+        <form id="f-project-create" class="v12-card" style="display:grid;gap:8px;">
+          <h2>Créer un projet</h2>
+          <input name="name" required maxlength="120" placeholder="Nom du projet" />
+          <input name="description" maxlength="500" placeholder="Description et contexte" />
+          <button class="btn-primary" type="submit">Enregistrer le projet</button>
+          <div class="muted" id="f-project-result" aria-live="polite"></div>
+        </form>
+        <form id="f-campaign-create" class="v12-card" style="display:grid;gap:8px;">
+          <h2>Créer une campagne</h2>
+          <input name="name" required maxlength="120" placeholder="Nom de la campagne" />
+          <select name="project_id" required>${projects.map((p) => `<option value="${esc(p.project_id)}">${esc(p.name)}</option>`).join("")}</select>
+          <textarea name="objective" rows="2" maxlength="2000" placeholder="Objectif de la campagne"></textarea>
+          <button class="btn-primary" type="submit" ${projects.length ? "" : "disabled"}>Enregistrer la campagne</button>
+          <div class="muted" id="f-campaign-result" aria-live="polite">${projects.length ? "La campagne sera enregistrée comme candidate." : "Créez d’abord un projet pour y rattacher la campagne."}</div>
+        </form>
+      </div>
+      <div class="v12-card" style="margin-top:14px;"><h2>Vos projets (${projects.length})</h2>
+        <div class="v12-grid-2">${projects.map((p) => `<div class="verdict-col"><strong>${esc(p.name)}</strong><div class="muted">${esc(p.project_id)} · ${esc(p.kind || "USER_DEFINED")}</div><div class="muted">${esc(p.description || "Aucune description")}</div></div>`).join("") || `<p class="muted">Aucun projet créé pour le moment.</p>`}</div>
+      </div>
+      <div class="v12-card" style="margin-top:14px;"><h2>Vos campagnes enregistrées (${savedCampaigns.length})</h2>
+        <div class="v12-grid-2">${savedCampaigns.map((cm) => `
+          <div class="verdict-col"><strong>${esc(cm.name || cm.campaign_id)}</strong><div class="muted">Projet ${esc(cm.project_id)} · ${esc(cm.status || "CANDIDATE")}</div>
+          <button class="btn-ghost f-cmp-open" data-cid="${esc(cm.campaign_id)}" data-source="saved" style="margin-top:8px;">Reprendre cette campagne</button></div>`).join("") || `<p class="muted">Aucune campagne créée pour le moment.</p>`}</div>
+      </div>
+      <div class="v12-card" style="margin-top:14px;"><h2>État des constructions natives</h2><p class="muted">Ces reçus décrivent l’état des constructions et ne sont pas des campagnes de travail.</p>
+      <div class="v12-grid-2">${nativeCampaigns.map((cm) => `
         <div class="v12-card">
           <h2>${esc(cm.name)}</h2>
           <p class="muted">Machine : ${esc(cm.machine)} · Tests : ${esc(cm.tests)}</p>
           <span class="pill pill-gold">${esc(cm.status)}</span>
-          <button class="btn-ghost f-cmp-open" data-cid="${esc(cm.id)}" style="margin-top:8px;">Piloter ce chantier</button>
         </div>`).join("")}
-      </div>
+      </div></div>
       <div id="f-cmp-panel"></div>`;
+
+    document.getElementById("f-project-create").onsubmit = async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const values = Object.fromEntries(new FormData(form));
+      const result = await apiPost("/api/projects", { name: values.name.trim(), description: values.description.trim(), kind: "FOUNDER_PROJECT" });
+      const status = document.getElementById("f-project-result");
+      if (!result.ok || !result.data.project?.project_id) { status.textContent = "Le projet n’a pas été enregistré. Réessayez."; return; }
+      const notice = `Projet enregistré : ${result.data.project.name} (${result.data.project.project_id}).`;
+      await renderFounderCampaigns();
+      document.getElementById("f-project-result").textContent = notice;
+    };
+    document.getElementById("f-campaign-create").onsubmit = async (event) => {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(event.currentTarget));
+      const result = await apiPost("/api/campaigns", { campaign: { name: values.name.trim(), project_id: values.project_id, objective: values.objective.trim(), status: "CANDIDATE", authority: "KX108_ONLY", release: "HOLD" } });
+      if (!result.ok || !result.data.campaign?.campaign_id) { document.getElementById("f-campaign-result").textContent = "La campagne n’a pas été enregistrée. Réessayez."; return; }
+      const notice = `Campagne enregistrée : ${result.data.campaign.name} (${result.data.campaign.campaign_id}).`;
+      await renderFounderCampaigns();
+      document.getElementById("f-campaign-result").textContent = notice;
+    };
 
     document.querySelectorAll(".f-cmp-open").forEach((b) => {
       b.onclick = () => {
-        const cm = list.find((x) => x.id === b.dataset.cid);
+        const sourceList = b.dataset.source === "saved" ? savedCampaigns : nativeCampaigns;
+        const cm = sourceList.find((x) => (x.campaign_id || x.id) === b.dataset.cid);
         if (!cm) return;
+        const campaignId = cm.campaign_id || cm.id;
         document.getElementById("f-cmp-panel").innerHTML = `
           <div class="v12-card" style="border-color:rgba(212,175,55,0.45);">
             <h2 style="margin:0 0 8px;">Direction du chantier : ${esc(cm.name)}</h2>
             <div class="v12-grid-2">
               <div style="display:grid;gap:6px;">
-                <input id="f-mission-title" placeholder="Mission candidate" value="Suite ${esc(cm.id)}" />
+                <input id="f-mission-title" placeholder="Mission candidate" value="Suite ${esc(campaignId)}" />
                 <select id="f-agent-sel"><option value="agent-python-local">agent-python-local (PC1)</option><option value="Codex">Codex (passerelle documentaire)</option><option value="AGY">AGY (passerelle documentaire)</option></select>
                 <button id="f-prep-inst-btn" class="btn-primary">Préparer l'instruction candidate</button>
               </div>
@@ -1372,9 +1425,9 @@
           </div>`;
         document.getElementById("f-prep-inst-btn").onclick = async () => {
           const r = await apiPost("/api/gateway/prepare", {
-            project_id: "PROJ-P1-GOV",
+            project_id: cm.project_id || "PROJ-P1-GOV",
             agent_target: document.getElementById("f-agent-sel").value,
-            mission_id: cm.id,
+            mission_id: campaignId,
             task_id: "TASK-1",
             objective: document.getElementById("f-mission-title").value,
           });
@@ -1389,13 +1442,14 @@
             proofLabel: "Voir l'instruction préparée",
           });
           document.getElementById("f-cmp-res").innerHTML = pres.html;
-          setDrawerContext("Instruction : " + cm.id, { rules: ["INSTRUCTION_PREPARED"], proof: r.data });
+          setDrawerContext("Instruction : " + campaignId, { rules: ["INSTRUCTION_PREPARED"], proof: r.data });
           document.getElementById(pres.proofId).onclick = openDrawer;
         };
         document.getElementById("f-imp-ret-btn").onclick = async () => {
           const r = await apiPost("/api/campaigns/import-report", {
-            campaign_id: cm.id,
-            source_agent: document.getElementById("f-agent-sel").value,
+            campaign_id: campaignId,
+            project_id: cm.project_id || "PROJ-P1-GOV",
+            origin: document.getElementById("f-agent-sel").value,
             raw_text: document.getElementById("f-return-txt").value || "Rapport de chantier importé",
           });
           const pres = window.ObsidiaPresentation.renderBusinessResult({
@@ -1409,7 +1463,7 @@
             proofLabel: "Voir le reçu d'import",
           });
           document.getElementById("f-cmp-res").innerHTML = pres.html;
-          setDrawerContext("Retour importé : " + cm.id, { rules: ["RAW_TEXT_PRESERVED"], proof: r.data });
+          setDrawerContext("Retour importé : " + campaignId, { rules: ["RAW_TEXT_PRESERVED"], proof: r.data });
           document.getElementById(pres.proofId).onclick = openDrawer;
         };
       };
@@ -1469,21 +1523,27 @@
 
   async function renderFounderQualification() {
     const qc = await apiGet("/api/v9/qualification/center");
+    const badge = (value, label, tone) => value == null ? "" : `<span class="pill ${tone}">${esc(value)} ${label}</span>`;
     stage.innerHTML = `
       <div class="v12-header">
         <h1>Qualification &amp; Natif</h1>
-        <p>Suites séparées (aucune addition cumulative) et causes réelles des 22 SKIP natifs.</p>
+        <p>Résultats affichés depuis les reçus natifs BUILD10/11. Chaque suite garde ses propres échecs et erreurs.</p>
       </div>
       <div class="v12-grid-2">${(qc.suites || []).map((s) => `
         <div class="v12-card">
           <h2>${esc(s.suite)}</h2>
-          <p><span class="pill pill-emerald">${s.passed} PASS</span> <span class="pill pill-amber">${s.skipped} SKIP</span></p>
-          <div class="muted">${esc(s.note)}</div>
+          <p>${badge(s.passed, "PASS", "pill-emerald")} ${badge(s.failed, "FAIL", "pill-amber")} ${badge(s.errors, "ERROR", "pill-amber")} ${badge(s.skipped, "SKIP", "pill-muted")} ${badge(s.subtests, "sous-tests", "pill-muted")}</p>
+          <div class="muted">${esc(s.status || "Résultat non renseigné")} · ${esc(s.provenance || "")}<br />${esc(s.evidence || "")}</div>
         </div>`).join("")}
       </div>
       <div class="hold-banner">
-        <strong>Causes des 22 SKIP natifs :</strong> ${esc(qc.skip_22_root_causes.pre_authentic)} · ${esc(qc.skip_22_root_causes.c132_missing)} · ${esc(qc.skip_22_root_causes.eah_distinct)} · ${esc(qc.skip_22_root_causes.binder_distinct)}
+        <strong>BUILD11 :</strong> ${esc(qc.build11?.status || "RECEIPT_UNAVAILABLE")} · manifeste ${qc.build11?.manifest_verified ? "vérifié" : "non vérifié"} (${qc.build11?.manifest_entries_verified || 0}/${qc.build11?.manifest_entries_expected || 0}). Le rejeu historique reste distinct des validations produit de cette interface.
+        <button id="build11-proof-btn" class="btn-ghost" style="margin-left:8px;">Voir le reçu et le rapport natif</button>
       </div>`;
+    document.getElementById("build11-proof-btn").onclick = () => {
+      setDrawerContext("Preuves natives BUILD11", { rules: ["KX108_ONLY", "RELEASE=HOLD", "NOT_GRANTED", "NOT_APPLIED"], proof: qc.build11 });
+      openDrawer();
+    };
   }
 
   const RENDERERS = {

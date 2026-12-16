@@ -14,6 +14,7 @@ from .build07_adapter import inspect_build07_artifacts
 from .build08_adapter import inspect_build08_status
 from .build09_obsidure_adapter import inspect_build09_and_obsidure
 from .build10_adapter import inspect_build10_convergence
+from .build11_adapter import inspect_build11_convergence
 
 _FOUNDER_ENTITIES: list[dict[str, Any]] = [
     {"id": "OBS-P1", "name": "Produit 1 (P1) — Gouvernance Universelle", "category": "PRODUIT", "source": "P1_CONSOLIDATION/00_DIRECTION/PLAN_DIRECTEUR_P1.md", "status": "CONSOLE_V13_ACTIVE_LOCAL"},
@@ -43,34 +44,49 @@ _SOURCED_RELATIONS: list[dict[str, str]] = [
 ]
 
 
+def _receipt_test_summary(tests: Any, evidence: str) -> str:
+    if not isinstance(tests, dict) or not any(key in tests for key in ("passed", "failed", "errors", "skipped")):
+        return "Aucun résultat chiffré présent dans le reçu connecté."
+    parts = []
+    for key, label in (("passed", "PASS"), ("failed", "FAIL"), ("errors", "ERROR"), ("skipped", "SKIP"), ("subtests_passed", "sous-tests")):
+        if tests.get(key) is not None:
+            parts.append(f"{tests[key]} {label}")
+    return "Reçu natif rapporté · " + " / ".join(parts) + " · " + evidence
+
+
 def get_founder_populated_workspace() -> dict[str, Any]:
     b07 = inspect_build07_artifacts()
     b08 = inspect_build08_status()
     b09 = inspect_build09_and_obsidure()
     b10 = inspect_build10_convergence()
+    b11 = inspect_build11_convergence()
+    report = b11.get("test_report", {})
+    b09_receipt = (b09.get("reports") or {}).get("FINAL_RECEIPT_BUILD09.json", {})
+    native_evidence = "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD11/TEST_REPORT.json"
 
     campaigns = [
-        {"id": "CMP-BUILD07", "name": "Codex 3 — P1_PRODUCT_BUILD07", "status": "DELIVERED_VERIFIED" if b07.get("found") else "ABSENT", "tests": "66 PASS / 22 SKIP / 0 FAIL", "machine": "PC1"},
-        {"id": "CMP-BUILD08", "name": "Codex 3 — P1_PRODUCT_BUILD08", "status": "DELIVERED_VERIFIED" if b08.get("found") else "ABSENT", "tests": "94 PASS / 22 SKIP / 0 FAIL", "machine": "PC1"},
-        {"id": "CMP-BUILD09", "name": "Codex 3 — P1_PRODUCT_BUILD09 (Obsidure)", "status": b09.get("build09_status"), "tests": "184 PASS / 22 SKIP / 50 subtests / 0 FAIL", "machine": "PC1"},
-        {"id": "CMP-BUILD10", "name": "Codex 3 — P1_PRODUCT_BUILD10 (Constitution)", "status": b10.get("status"), "tests": "267 PASS + 15 new / 22 SKIP / 50 subtests / 0 FAIL", "machine": "PC1"},
-        {"id": "CMP-AGY-V13", "name": "AGY — P1 Governance Console V13", "status": "ACTIVE_LOCAL", "tests": "77+ PASS / 0 FAIL", "machine": "PC1"},
-        {"id": "CMP-BRODY", "name": "Brody — Réunification PC2", "status": "ACTIVE_EXTERNAL_UNTOUCHED", "tests": "SOURCE_ABSENTE sur PC1", "machine": "PC2"},
-        {"id": "CMP-TRAD", "name": "Codex 1 & 2 — Traducteur Universel / IR", "status": "PARALLEL_UNTOUCHED", "tests": "Campagnes parallèles actives", "machine": "PC1"},
+        {"id": "CMP-BUILD07", "name": "P1_PRODUCT_BUILD07 — Gouvernance", "status": "RECEIPT_CONNECTED" if b07.get("found") else "SOURCE_ABSENT", "tests": _receipt_test_summary((b07.get("final_receipt") or {}).get("tests"), "reçu BUILD07"), "machine": "Sources locales"},
+        {"id": "CMP-BUILD08", "name": "P1_PRODUCT_BUILD08 — Intelligence organisationnelle", "status": "RECEIPT_CONNECTED" if b08.get("found") else "SOURCE_ABSENT", "tests": _receipt_test_summary((b08.get("final_receipt") or {}).get("tests"), "reçu BUILD08"), "machine": "Sources locales"},
+        {"id": "CMP-BUILD09", "name": "P1_PRODUCT_BUILD09 — Obsidure", "status": b09.get("build09_status", "SOURCE_ABSENT"), "tests": _receipt_test_summary(b09_receipt.get("tests"), "reçu BUILD09"), "machine": "Sources locales"},
+        {"id": "CMP-BUILD10", "name": "P1_PRODUCT_BUILD10 — Convergence native", "status": b10.get("status", "SOURCE_ABSENT"), "tests": _receipt_test_summary(report.get("BUILD10_native"), native_evidence), "machine": "Rejeu natif publié"},
+        {"id": "CMP-BUILD11", "name": "P1_PRODUCT_BUILD11 — Reproductibilité & gouvernance", "status": b11.get("status", "SOURCE_ABSENT"), "tests": _receipt_test_summary(report.get("targeted_historical_regression"), native_evidence), "machine": "Rejeu natif publié", "focused_native_checks": _receipt_test_summary(report.get("new_tests"), native_evidence), "manifest_verified": b11.get("manifest_verified", False)},
     ]
 
     machines = [
-        {"id": "PC1", "role": "Machine locale (AGY / Codex 1-3)", "os": platform.platform(), "python": platform.python_version(), "status": "ONLINE_LOCAL"},
-        {"id": "PC2", "role": "Machine fixe distante (Brody PowerShell)", "os": "Windows (externe)", "python": "UNKNOWN", "status": "DIAGNOSE_PC2_READY_NOT_IMPORTED"},
+        {"id": "PC1", "role": "Poste local courant", "os": platform.platform(), "python": platform.python_version(), "status": "LOCAL_MACHINE_DETECTED"},
+        {"id": "PC2", "role": "Poste externe; aucun pilotage direct connecté", "os": "NOT_OBSERVED", "python": "NOT_OBSERVED", "status": "EXTERNAL_STATE_NOT_OBSERVED"},
     ]
 
     return {
-        "schema": "OBSIDIA_P1_FOUNDER_POPULATED_V13",
+        "schema": "OBSIDIA_P1_FOUNDER_POPULATED_V14",
         "entities": _FOUNDER_ENTITIES,
         "relations": _SOURCED_RELATIONS,
         "campaigns": campaigns,
         "machines": machines,
         "build10": b10,
+        "build11": b11,
         "repo_root_present": REPO_ROOT.exists(),
         "assembly_root_present": ASSEMBLY_ROOT.exists(),
+        "direct_agent_sessions_connected": False,
+        "manual_handoff_available": True,
     }

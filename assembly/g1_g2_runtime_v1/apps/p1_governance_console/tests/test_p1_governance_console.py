@@ -1091,8 +1091,12 @@ def test_54_v9_qualification_center_no_cumulative_summing(console_client):
     qc = client.get("/api/v9/qualification/center").json()
     assert qc["cumulative_summing_disabled"] is True
     assert qc["production_qualified"] is False
-    assert len(qc["suites"]) >= 4
+    assert len(qc["suites"]) >= 3
     assert len(qc["blockers_7_categories"]) == 7
+    assert qc["build11"]["manifest_verified"] is True
+    regression = next(s for s in qc["suites"] if "broader regression" in s["suite"])
+    assert regression["failed"] == 5
+    assert regression["errors"] == 21
 
 
 def test_55_v9_full_integrated_product_loop(console_client):
@@ -1147,12 +1151,13 @@ def test_58_v10_build09_diff_visualization(console_client):
     assert "normalize" in r["protected_functions"]
 
 
-def test_59_v10_qualification_center_lifecycle_and_skip_causes(console_client):
+def test_59_v10_qualification_center_uses_current_native_receipt(console_client):
     client, _, _ = console_client
     qc = client.get("/api/v9/qualification/center").json()
-    assert qc["schema"] == "OBSIDIA_QUALIFICATION_CENTER_V10"
-    assert len(qc["lifecycle_stages_9"]) == 9
-    assert qc["skip_22_root_causes"]["pre_authentic"] == "HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE"
+    assert qc["schema"] == "OBSIDIA_QUALIFICATION_CENTER_V11"
+    assert qc["build11"]["source_branch"] == "p1-native-build11"
+    assert qc["build11"]["manifest_verified"] is True
+    assert "skip_22_root_causes" not in qc
     assert qc["production_qualified"] is False
 
 
@@ -1410,8 +1415,22 @@ def test_81_v13_founder_populated_workspace(console_client):
     pop = client.get("/api/v13/founder/populated").json()
     assert len(pop["entities"]) >= 14
     assert len(pop["relations"]) >= 7
-    assert len(pop["campaigns"]) >= 7
+    assert len(pop["campaigns"]) >= 5
     assert [m["id"] for m in pop["machines"]] == ["PC1", "PC2"]
+    assert pop["machines"][1]["status"] == "EXTERNAL_STATE_NOT_OBSERVED"
+    assert pop["direct_agent_sessions_connected"] is False
+
+
+def test_98_v11_build11_manifest_and_receipt_status(console_client):
+    client, _, _ = console_client
+    response = client.get("/api/v11/build11/status")
+    assert response.status_code == 200
+    build11 = response.json()
+    assert build11["status"] == "BUILD11_RECEIPT_VERIFIED"
+    assert build11["manifest_verified"] is True
+    assert build11["manifest_entries_verified"] == build11["manifest_entries_expected"]
+    assert build11["authority"]["NOT_GRANTED"] is True
+    assert build11["authority"]["RELEASE"] == "HOLD"
 
 
 def test_82_v13_build10_real_integration_and_counts(console_client):
@@ -1864,3 +1883,58 @@ def test_97_v16_explicit_legacy_vault_migration_encrypts_without_printing_values
     with pytest.raises(RuntimeError, match="LEGACY_SECRET_SERVICE_BINDING_MISSING"):
         migrate_legacy_plaintext_vault(registry.list_api_connections(), vault_path)
     assert vault_path.read_bytes() == before
+
+
+def test_99_founder_projects_and_campaigns_persist_across_restart(console_client):
+    client, db_file, _tmp_path = console_client
+    project_response = client.post("/api/projects", json={
+        "name": "Synthetic founder project",
+        "kind": "FOUNDER_PROJECT",
+        "description": "Persistence verification",
+    })
+    assert project_response.status_code == 200
+    project = project_response.json()["project"]
+    campaign_response = client.post("/api/campaigns", json={"campaign": {
+        "name": "Synthetic founder campaign",
+        "project_id": project["project_id"],
+        "objective": "Resume work after restart",
+        "status": "CANDIDATE",
+        "authority": "KX108_ONLY",
+        "release": "HOLD",
+    }})
+    assert campaign_response.status_code == 200
+    campaign = campaign_response.json()["campaign"]
+    assert campaign["campaign_id"]
+
+    restarted = TestClient(create_app(db_path=db_file))
+    projects = restarted.get("/api/projects").json()["projects"]
+    campaigns = restarted.get("/api/campaigns", params={"project_id": project["project_id"]}).json()["campaigns"]
+    assert any(p["project_id"] == project["project_id"] for p in projects)
+    assert any(c["campaign_id"] == campaign["campaign_id"] and c["objective"] == "Resume work after restart" for c in campaigns)
+
+
+def test_100_campaign_report_import_preserves_campaign_and_project(console_client):
+    client, _, _tmp_path = console_client
+    project = client.post("/api/projects", json={"name": "Report import parent"}).json()["project"]
+    campaign = client.post("/api/campaigns", json={"campaign": {
+        "name": "Keep this campaign name",
+        "project_id": project["project_id"],
+        "objective": "Keep this objective",
+        "status": "CANDIDATE",
+    }}).json()["campaign"]
+
+    imported = client.post("/api/campaigns/import-report", json={
+        "campaign_id": campaign["campaign_id"],
+        "source_agent": "manual-lab-return",
+        "raw_text": "Synthetic report only: 2 PASS.",
+    })
+    assert imported.status_code == 200
+    saved = imported.json()["campaign"]
+    assert saved["campaign_id"] == campaign["campaign_id"]
+    assert saved["project_id"] == project["project_id"]
+    assert saved["name"] == "Keep this campaign name"
+    assert saved["objective"] == "Keep this objective"
+    assert saved["status"] == "CANDIDATE"
+    assert saved["last_report_origin"] == "manual-lab-return"
+    assert saved["last_report_verification"] == "DECLARATION_ONLY"
+    assert saved["reports"][-1]["raw_text"] == "Synthetic report only: 2 PASS."
