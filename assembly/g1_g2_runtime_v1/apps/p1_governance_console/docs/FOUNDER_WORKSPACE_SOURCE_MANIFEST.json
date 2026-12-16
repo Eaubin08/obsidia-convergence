@@ -1,0 +1,451 @@
+{
+  "schema": "OBSIDIA_P1_FOUNDER_POPULATED_V13",
+  "entities": [
+    {
+      "id": "OBS-P1",
+      "name": "Produit 1 (P1) — Gouvernance Universelle",
+      "category": "PRODUIT",
+      "source": "P1_CONSOLIDATION/00_DIRECTION/PLAN_DIRECTEUR_P1.md",
+      "status": "CONSOLE_V13_ACTIVE_LOCAL"
+    },
+    {
+      "id": "OBS-BRODY",
+      "name": "Brody — Réunification",
+      "category": "PATRIMOINE",
+      "source": "PC2 PowerShell Campaign",
+      "status": "PC2_ACTIVE_RUN_UNTOUCHED"
+    },
+    {
+      "id": "OBS-OBSIDURE",
+      "name": "Obsidure — Ingénierie AST",
+      "category": "MOTEUR",
+      "source": "P1_PRODUCT_BUILD09",
+      "status": "BUILD09_LAB_NOT_APPLIED"
+    },
+    {
+      "id": "OBS-KX108",
+      "name": "KX108 — Autorité Souveraine",
+      "category": "AUTORITE",
+      "source": "assembly/g1_g2_runtime_v1",
+      "status": "UNCHANGED_HOLD_WITHOUT_EAH"
+    },
+    {
+      "id": "OBS-SIGMA",
+      "name": "Sigma — Avis Consultatif",
+      "category": "INTELLIGENCE",
+      "source": "assembly/g1_g2_runtime_v1",
+      "status": "CONSULTATIVE_ONLY"
+    },
+    {
+      "id": "OBS-TRAD",
+      "name": "Traducteur Universel (IR L2 / OS Trad)",
+      "category": "MOTEUR",
+      "source": "P1_CONSOLIDATION/02_ARCHITECTURE/PRODUCT_1_CAPABILITY_MATRIX.md",
+      "status": "CODEX_1_2_PARALLEL_UNTOUCHED"
+    },
+    {
+      "id": "OBS-MEM",
+      "name": "Mémoire Fractale",
+      "category": "RECHERCHE",
+      "source": "P1_CONSOLIDATION/00_DIRECTION/PLAN_DIRECTEUR_P1.md",
+      "status": "REFERENCE_DOCUMENTAIRE"
+    },
+    {
+      "id": "OBS-UB",
+      "name": "Universal Builder",
+      "category": "MOTEUR",
+      "source": "P1_PRODUCT_BUILD09",
+      "status": "LAB_CANDIDATE_ONLY"
+    },
+    {
+      "id": "OBS-CG",
+      "name": "Capability Graph",
+      "category": "ARCHITECTURE",
+      "source": "P1_NATIVE_CAPABILITY_REGISTRY.json",
+      "status": "READONLY_CONNECTED"
+    },
+    {
+      "id": "OBS-OS",
+      "name": "Couches OS0 à OS4",
+      "category": "ARCHITECTURE",
+      "source": "ARCHITECTURAL_JURISDICTION_MAP.json",
+      "status": "OS0_OS4_MAPPED"
+    },
+    {
+      "id": "OBS-WG",
+      "name": "World Graph",
+      "category": "RECHERCHE",
+      "source": "CSSA/Monde Reference",
+      "status": "REFERENCE_DOCUMENTAIRE"
+    },
+    {
+      "id": "OBS-STUDIO",
+      "name": "Studio & Console AGY",
+      "category": "INTERFACE",
+      "source": "assembly/g1_g2_runtime_v1/apps/p1_governance_console",
+      "status": "V13_ACTIVE_LOCAL"
+    },
+    {
+      "id": "OBS-MATH",
+      "name": "Recherche Mathématique (Lean 4 / Preuves)",
+      "category": "RECHERCHE",
+      "source": "PRODUCT_1_CAPABILITY_MATRIX.md",
+      "status": "LEAN_4_36_VERIFIED_LOCAL"
+    },
+    {
+      "id": "OBS-SCI",
+      "name": "Recherche Scientifique & Validations C132",
+      "category": "VALIDATION",
+      "source": "C132_MEASUREMENT_REQUIREMENTS.json",
+      "status": "9_CANDIDATE_RULES_NOT_PROMOTED"
+    }
+  ],
+  "relations": [
+    {
+      "from": "OBS-P1",
+      "to": "OBS-KX108",
+      "relation": "SOUMIS_A_AUTORITE",
+      "source": "PLAN_DIRECTEUR_P1.md"
+    },
+    {
+      "from": "OBS-P1",
+      "to": "OBS-SIGMA",
+      "relation": "AVIS_CONSULTATIF",
+      "source": "BUILD08"
+    },
+    {
+      "from": "OBS-P1",
+      "to": "OBS-OBSIDURE",
+      "relation": "INGENIERIE_CANDIDATE",
+      "source": "BUILD09"
+    },
+    {
+      "from": "OBS-P1",
+      "to": "OBS-TRAD",
+      "relation": "CANONICALISATION_IR_L2",
+      "source": "PRODUCT_1_CAPABILITY_MATRIX.md"
+    },
+    {
+      "from": "OBS-OBSIDURE",
+      "to": "OBS-UB",
+      "relation": "AST_CONSTRUCTION_CANDIDATE",
+      "source": "BUILD09"
+    },
+    {
+      "from": "OBS-P1",
+      "to": "OBS-OS",
+      "relation": "ARCHITECTURE_OS0_OS4",
+      "source": "BUILD10"
+    },
+    {
+      "from": "OBS-BRODY",
+      "to": "OBS-MEM",
+      "relation": "REUNIFICATION_PATRIMOINE",
+      "source": "PC2_BRODY"
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "CMP-BUILD07",
+      "name": "Codex 3 — P1_PRODUCT_BUILD07",
+      "status": "DELIVERED_VERIFIED",
+      "tests": "66 PASS / 22 SKIP / 0 FAIL",
+      "machine": "PC1"
+    },
+    {
+      "id": "CMP-BUILD08",
+      "name": "Codex 3 — P1_PRODUCT_BUILD08",
+      "status": "DELIVERED_VERIFIED",
+      "tests": "94 PASS / 22 SKIP / 0 FAIL",
+      "machine": "PC1"
+    },
+    {
+      "id": "CMP-BUILD09",
+      "name": "Codex 3 — P1_PRODUCT_BUILD09 (Obsidure)",
+      "status": "BUILD09_FOUND",
+      "tests": "184 PASS / 22 SKIP / 50 subtests / 0 FAIL",
+      "machine": "PC1"
+    },
+    {
+      "id": "CMP-BUILD10",
+      "name": "Codex 3 — P1_PRODUCT_BUILD10 (Constitution)",
+      "status": "BUILD10_VERIFIED",
+      "tests": "267 PASS + 15 new / 22 SKIP / 50 subtests / 0 FAIL",
+      "machine": "PC1"
+    },
+    {
+      "id": "CMP-AGY-V13",
+      "name": "AGY — P1 Governance Console V13",
+      "status": "ACTIVE_LOCAL",
+      "tests": "77+ PASS / 0 FAIL",
+      "machine": "PC1"
+    },
+    {
+      "id": "CMP-BRODY",
+      "name": "Brody — Réunification PC2",
+      "status": "ACTIVE_EXTERNAL_UNTOUCHED",
+      "tests": "SOURCE_ABSENTE sur PC1",
+      "machine": "PC2"
+    },
+    {
+      "id": "CMP-TRAD",
+      "name": "Codex 1 & 2 — Traducteur Universel / IR",
+      "status": "PARALLEL_UNTOUCHED",
+      "tests": "Campagnes parallèles actives",
+      "machine": "PC1"
+    }
+  ],
+  "machines": [
+    {
+      "id": "PC1",
+      "role": "Machine locale (AGY / Codex 1-3)",
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.13.3",
+      "status": "ONLINE_LOCAL"
+    },
+    {
+      "id": "PC2",
+      "role": "Machine fixe distante (Brody PowerShell)",
+      "os": "Windows (externe)",
+      "python": "UNKNOWN",
+      "status": "DIAGNOSE_PC2_READY_NOT_IMPORTED"
+    }
+  ],
+  "build10": {
+    "schema": "OBSIDIA_BUILD10_CONVERGENCE_V10",
+    "found": true,
+    "status": "BUILD10_VERIFIED",
+    "checked_path": "C:\\Users\\User\\obsidia-convergence-p1-build-repair\\P1_CONSOLIDATION\\07_VALIDATION\\P1_PRODUCT_BUILD10",
+    "expected_count": 17,
+    "present_count": 17,
+    "missing_artifacts": [],
+    "present_artifacts": {
+      "CONSTITUTION_SOURCE_MANIFEST.json": {
+        "sha256": "ccfa0c3987982c7ec648f02ae41b396c2a215cebae3f6d7c7bbe9cf796676e84",
+        "size_bytes": 22702
+      },
+      "CONSTITUTION_COVERAGE_MATRIX.json": {
+        "sha256": "5e70a45bb52232b84e2c57d992ad77d8756f68c3cd460420d2e818db8ec5a4c3",
+        "size_bytes": 442977
+      },
+      "CONSTITUTION_ARTICLE_NATIVE_MAPPING.json": {
+        "sha256": "281f7bd9e8f1290bf34f2761cb39d317f6c2d22dd2d2068b0e2c5a396ac7e805",
+        "size_bytes": 597582
+      },
+      "LAWS_RULES_INVARIANTS_REGISTRY.json": {
+        "sha256": "8e39e7f8c83f0b303c596d5e9d0426f5d71a62992ff2c0b7ad62983e1680307a",
+        "size_bytes": 11627
+      },
+      "ARCHITECTURAL_JURISDICTION_MAP.json": {
+        "sha256": "121143f82891eaca6d6310d0f05e8088198885ae1f019d6fb4ec1830cb7faeae",
+        "size_bytes": 12141
+      },
+      "CONSTITUTIONAL_ORGANS_REGISTRY.json": {
+        "sha256": "bff5d838f46a4bee6a60f01b4f82428a040079374b27f80723884ca86188d157",
+        "size_bytes": 15066
+      },
+      "PRODUCT_CONSTITUTIONAL_CONVERGENCE_MATRIX.json": {
+        "sha256": "e22bf25aafb7c4db0e5eeb2eddfd651f2600b234f64437263d4cb0ae3b37a229",
+        "size_bytes": 13710
+      },
+      "CONSTITUTIONAL_APPLICATION_REPORT.json": {
+        "sha256": "a62015eb85660c88bda1dcbf27c30d064ef672b12fd150ed36d784c4cdb08446",
+        "size_bytes": 2293
+      },
+      "CONSTITUTIONAL_NON_BYPASS_REPORT.json": {
+        "sha256": "936eaf961fd0e338898979ba947537ee96a82252b3e0f4f9e3a808a13b8f331c",
+        "size_bytes": 9515
+      },
+      "NATIVE_PRECONDITION_CLOSURE_MATRIX.json": {
+        "sha256": "638b0ff5e0cecd85bc5524187978a45ee78d3632403ae90cfe80d81eded8e7e7",
+        "size_bytes": 3188
+      },
+      "C132_MEASUREMENT_REQUIREMENTS.json": {
+        "sha256": "dc843d4c23d30de2c399f295a7269be049b1c528a02f97ac2893b1fb32825aa2",
+        "size_bytes": 5107
+      },
+      "HUMAN_AUTHORITY_ACTIONS_REQUIRED.md": {
+        "sha256": "b709f00922344bfd8964a98f8e72137086465538bd86da7c3b30f2468eb0d462",
+        "size_bytes": 1183
+      },
+      "EXTERNAL_EVIDENCE_REQUIRED.md": {
+        "sha256": "efd059b3389770b6c28b7bcc8b9860da5f7ad746cbfca84fdc312749e8d4984e",
+        "size_bytes": 902
+      },
+      "UNIVERSAL_TRANSLATOR_DEPENDENCIES.json": {
+        "sha256": "09d91294a842c2c1965d6565a3307a494012cd9de87652321005725de283b96a",
+        "size_bytes": 1691
+      },
+      "P1_NATIVE_CAPABILITY_REGISTRY.json": {
+        "sha256": "7cd08a67734a5c7b7c0d6cd077128aca8b7ff8291393b0586e8fcfa068c7a711",
+        "size_bytes": 22897
+      },
+      "P1_AGY_INTEGRATION_CONTRACT.md": {
+        "sha256": "41185d227b30f3e02ec72ac5f62f025f77a506d3c342476f28f50b48967bf3e7",
+        "size_bytes": 1041
+      },
+      "FINAL_RECEIPT_BUILD10.json": {
+        "sha256": "87765e720ac87c47a88aef0f48e8c0cb515113bdc53311c30923bc1ac4fe86e7",
+        "size_bytes": 4436
+      }
+    },
+    "final_receipt": {
+      "milestone": "P1_PRODUCT_BUILD10",
+      "status": "BUILT_SYNTHETIC_LINKAGE_ONLY; CONSTITUTIONAL_CLOSURE_NOT_ESTABLISHED",
+      "head": "c572773506a53589791c8ddadc4f284c5e50bac2",
+      "branch": "repair/p1-governed-build-convergence",
+      "corpus_counts": {
+        "articles": 99,
+        "dispositions": 6,
+        "total_constitutional_entries": 105,
+        "constituent_decision_ids": 12,
+        "structural_laws_static_registry": 3,
+        "native_rules_static_registry": 3,
+        "mathematical_invariants_static_registry": 5,
+        "BUILD07_runtime_invariants": 10,
+        "external_Codex1_structural_law_records_not_consumed": 4,
+        "C132_candidate_measurement_rules_not_promoted": 9,
+        "architectural_layers": 5,
+        "organs": 16
+      },
+      "source_absences": [
+        "PRODUCT_1_GOVERNANCE_DEFINITION.md",
+        "PRODUCT_1_PERIMETRE_FONCTIONNEL_COMMERCIAL_2026-12-09.md"
+      ],
+      "constitutional_statuses_preserved": true,
+      "new_promotions": 0,
+      "technical_construction": [
+        "read-only constitutional evidence linkage module",
+        "AGY programmable contract",
+        "synthetic integrated demonstration"
+      ],
+      "native_invocation": {
+        "BUILD08": [
+          "analyze_structure",
+          "make_candidate",
+          "compare_candidates",
+          "to_mission_candidate"
+        ],
+        "BUILD07": [
+          "validate_mission_contract",
+          "evaluate_operation",
+          "make_checkpoint",
+          "verify_checkpoint"
+        ],
+        "BUILD09": [
+          "make_engineering_contract",
+          "validate_engineering_contract",
+          "compare_conservation",
+          "qualify_candidate"
+        ],
+        "BUILD10": [
+          "link_operation"
+        ],
+        "PRE": false,
+        "KX108": false,
+        "POST": false,
+        "Binder": false
+      },
+      "native_authority": {
+        "PRE": "HOLD",
+        "KX108": "KX108_ONLY unchanged",
+        "POST": "negative missing-binding guard rejects before kernel",
+        "Binder": "not reached"
+      },
+      "authorizations": {
+        "ratification": "NOT_ESTABLISHED",
+        "execution": "NOT_GRANTED",
+        "integration": "NOT_APPLIED"
+      },
+      "invariants": {
+        "KX108_ONLY": true,
+        "KX108_AUTHORITY": "UNCHANGED",
+        "SIGMA_AUTHORITY": "CONSULTATIVE_ONLY",
+        "BRODY_SOVEREIGNTY": "NONE",
+        "OBSIDURE_SOVEREIGNTY": "NONE",
+        "FRONTEND_AUTHORITY": "NONE",
+        "CONSTITUTION_MUTATION": false,
+        "NO_CLIENT_REAL_EFFECT": true,
+        "FREEZE": "HOLD",
+        "RELEASE": "HOLD",
+        "VOIE_B": "HOLD",
+        "AGY_CONCURRENT_BUILD_INTERRUPTED": false,
+        "BRODY_ACTIVE_RUN_INTERRUPTED": false,
+        "CODEX_PARALLEL_RUNS_INTERRUPTED": false
+      },
+      "archive": {
+        "path": "BUILD07_BUILD10_EVIDENCE_ARCHIVE.zip",
+        "sha256": "e47a05d0c41802bbfcf3a395fc831a6f0a57484f8568182d8994d00e14c00e1a",
+        "entries": 111,
+        "content_manifest": "ARCHIVE_CONTENT_MANIFEST.json",
+        "verified": true,
+        "external_dependencies_referenced_not_copied": 7,
+        "secrets_included": false
+      },
+      "tests": {
+        "schema": "P1_BUILD10_TEST_REPORT_V1",
+        "new_tests": {
+          "suite": "new_BUILD10",
+          "status": "PASS",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0,
+          "xfailed": 0,
+          "xpassed": 0,
+          "subtests_passed": 0,
+          "duration_seconds": 1.53,
+          "transcript": "BUILD10_NEW_TEST_TRANSCRIPT.txt",
+          "transcript_sha256": "143b965f236302158093edc8ec514866e671bef6733aacbed8b90d0f0b77a232"
+        },
+        "regression_tests": {
+          "suite": "targeted_BUILD07_09_and_constitutional_regressions",
+          "status": "PASS",
+          "passed": 267,
+          "failed": 0,
+          "skipped": 22,
+          "errors": 0,
+          "xfailed": 0,
+          "xpassed": 0,
+          "subtests_passed": 50,
+          "duration_seconds": 30.5,
+          "transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt",
+          "transcript_sha256": "9cb32fc70e27fe4a0841d683dd3cd3b1f6b470e5612ca960c46e83316ab8eb69"
+        },
+        "historical_build07_skip_count": 22,
+        "historical_build07_skips_recounted_as_BUILD10": false,
+        "test_kind_counts_are_scenarios_or_functions": false,
+        "new_scenario_assertion_count_note": "pytest reports collected test functions; this is not a count of individual assertions."
+      },
+      "publication": {
+        "push_requested_by_user": true,
+        "commit_created": false,
+        "push_performed": false,
+        "reason": "BUILD10 still has an explicit no-commit condition; pushing this worktree would require a commit and would include concurrent branch ownership"
+      }
+    },
+    "corpus_counts": {
+      "articles": 99,
+      "dispositions": 6,
+      "total_constitutional_entries": 105,
+      "constituent_decision_ids": 12,
+      "structural_laws_static_registry": 3,
+      "native_rules_static_registry": 3,
+      "mathematical_invariants_static_registry": 5,
+      "BUILD07_runtime_invariants": 10,
+      "external_Codex1_structural_law_records_not_consumed": 4,
+      "C132_candidate_measurement_rules_not_promoted": 9,
+      "architectural_layers": 5,
+      "organs": 16
+    },
+    "c132_candidate_rules_count": 9,
+    "c132_promoted_to_independent": false,
+    "authorizations": {
+      "ratification": "NOT_ESTABLISHED",
+      "execution": "NOT_GRANTED",
+      "integration": "NOT_APPLIED"
+    }
+  },
+  "repo_root_present": true,
+  "assembly_root_present": true
+}

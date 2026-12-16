@@ -36,7 +36,15 @@ from ..adapters.build08_adapter import (
 from ..adapters.blockers_v8 import get_v8_blockers_matrix
 from ..adapters.build08_placeholder import get_build08_placeholders
 from ..adapters.build09_obsidure_adapter import inspect_build09_and_obsidure, run_build09_engineering_candidate
-from ..adapters.build10_adapter import inspect_build10_convergence
+from ..adapters.build10_adapter import call_build10_link_operation, inspect_build10_convergence
+from ..adapters.founder_workspace_v13 import get_founder_populated_workspace
+from ..adapters.nova_commerce_v13 import (
+    get_nova_commerce_state,
+    reset_nova_commerce_state,
+    update_nova_agent,
+    update_nova_workflow,
+)
+from ..adapters.universal_connector_v13 import query_universal_catalog, test_connector_lab
 from ..adapters.campaign_reports import import_real_campaign_report
 from ..adapters.codex3_convergence import get_codex3_capability_registry, inspect_build07_convergence
 from ..adapters.command_center_v7 import compare_validation_milestones, prepare_command_entry, search_workspace_bounded
@@ -1225,6 +1233,68 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/v12/compare-strategies")
     def v12_compare_strategies(body: dict[str, Any]) -> dict[str, Any]:
         return compare_four_strategies(str(body.get("need", "")))
+
+    @app.get("/api/v13/nova")
+    def v13_nova_state() -> dict[str, Any]:
+        return get_nova_commerce_state()
+
+    @app.post("/api/v13/nova/reset")
+    def v13_nova_reset(body: dict[str, Any]) -> dict[str, Any]:
+        res = reset_nova_commerce_state(bool(body.get("confirm", False)))
+        if not res.get("ok"):
+            raise HTTPException(status_code=400, detail=res)
+        return res
+
+    @app.post("/api/v13/nova/workflows/{workflow_id}")
+    def v13_nova_update_workflow(workflow_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        res = update_nova_workflow(workflow_id, body)
+        if not res.get("ok"):
+            raise HTTPException(status_code=404, detail=res)
+        return res
+
+    @app.post("/api/v13/nova/agents/{agent_id}")
+    def v13_nova_update_agent(agent_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        res = update_nova_agent(agent_id, body)
+        if not res.get("ok"):
+            raise HTTPException(status_code=404, detail=res)
+        return res
+
+    @app.get("/api/v13/connectors/catalog")
+    def v13_connectors_catalog(q: str = "", family: str = "") -> dict[str, Any]:
+        return {
+            **query_universal_catalog(q=q, family=family),
+            "custom_connectors": registry.list_client_connector_drafts(),
+        }
+
+    @app.post("/api/v13/connectors/test-lab")
+    def v13_connectors_test_lab(body: dict[str, Any]) -> dict[str, Any]:
+        return test_connector_lab(str(body.get("app_id", "")), str(body.get("interface_type", "API REST")))
+
+    @app.post("/api/v13/connectors/custom")
+    def v13_connectors_custom(body: dict[str, Any]) -> dict[str, Any]:
+        if body.get("raw_secret") or body.get("password") or body.get("api_secret"):
+            raise HTTPException(status_code=403, detail={"reason": "RAW_SECRETS_FORBIDDEN_IN_CONSOLE"})
+        saved = registry.save_client_connector_draft({
+            "family": body.get("family", "Applications métier"),
+            "tool_name": body.get("name", "Outil personnalisé"),
+            "endpoint_or_scope": f"{body.get('interface_type', 'API REST')} · {body.get('operations', 'Lecture')}",
+        })
+        return {"ok": True, "connector": saved}
+
+    @app.get("/api/v13/founder/populated")
+    def v13_founder_populated() -> dict[str, Any]:
+        return {
+            **get_founder_populated_workspace(),
+            "custom_items": registry.list_founder_ecosystem_items(),
+        }
+
+    @app.post("/api/v13/build10/link-operation")
+    def v13_build10_link(body: dict[str, Any]) -> dict[str, Any]:
+        return call_build10_link_operation(
+            str(body.get("operation", "DEMO_OP")),
+            list(body.get("dispositions", ["ART-6"])),
+            list(body.get("capabilities", ["CAP-01"])),
+        )
 
     return app
 

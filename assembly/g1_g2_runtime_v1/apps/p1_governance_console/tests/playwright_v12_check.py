@@ -48,9 +48,14 @@ with sync_playwright() as p:
     page.wait_for_selector("svg")
     page.screenshot(path=str(SHOTS / "02_client_org.png"))
 
-    # 3. Resources & 18-family connector assistant
+    # 3. Resources & Universal Connection Center (catalog search, governance, lab test, custom tool)
     with page.expect_response(lambda r: "/api/v8/executors" in r.url):
         page.click('#v12-nav .v12-nav-item[data-view="resources"]')
+    page.wait_for_selector("#cat-q")
+    page.fill("#cat-q", "Shopify")
+    page.locator(".cat-lab-btn").first.click()
+    page.wait_for_selector("#v12-drawer.open", timeout=5000)
+    page.click("#v12-drawer-close")
     page.wait_for_selector("#res-add-btn")
     page.fill("#res-tool", "Shopify Test")
     with page.expect_response(lambda r: "/api/v8/executors" in r.url):
@@ -88,6 +93,9 @@ with sync_playwright() as p:
     for v in ("campaigns", "reunification", "governance", "qualification"):
         page.click(f'#v12-nav .v12-nav-item[data-view="{v}"]')
         page.wait_for_selector("#v12-stage h1", timeout=5000)
+        if v == "governance":
+            page.click("#fg-b10-link")
+            page.wait_for_function("document.getElementById('fg-b10-out').textContent.includes('CANDIDATE_LINKAGE_ONLY')", timeout=5000)
     page.screenshot(path=str(SHOTS / "07_founder_qualification.png"))
 
     # 10. Resume & restore CLIENT mode

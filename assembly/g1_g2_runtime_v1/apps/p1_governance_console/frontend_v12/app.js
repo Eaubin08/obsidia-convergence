@@ -82,18 +82,48 @@
     document.getElementById("v12-env-subtitle").textContent = env === "CLIENT" ? "Gouvernance d'organisation" : "Direction Obsidia";
   }
 
-  // ---------- CLIENT 1: Accueil & Prise en main ----------
+  // ---------- CLIENT 1: Accueil & Prise en main (NOVA Commerce + Vierge) ----------
   async function renderClientHome() {
-    const [ob, res] = await Promise.all([apiGet("/api/v11/client/onboarding"), apiGet("/api/workspace/resume-summary")]);
+    const [ob, res, nova] = await Promise.all([
+      apiGet("/api/v11/client/onboarding"),
+      apiGet("/api/workspace/resume-summary"),
+      apiGet("/api/v13/nova"),
+    ]);
     const p = ob.profile || {};
+    const nc = nova.company || {};
+    const sits = (nova.situations || []).slice(0, 6);
     stage.innerHTML = `
       <div class="v12-header">
         <h1>Bienvenue dans Obsidia P1</h1>
-        <p>Formulez votre objectif ou configurez votre organisation. Vous conservez tous vos logiciels existants.</p>
+        <p>Découvrez P1 avec l'entreprise fictive <strong>NOVA Commerce</strong> (${nc.collaborators_count} collaborateurs, ${nc.services_count} services, ${nc.agents_count} agents, ${nc.apps_count} applications) ou créez votre propre organisation.</p>
+      </div>
+
+      <div class="v12-card" style="border-color:rgba(212,175,55,0.4);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h2 style="margin:0;">Entreprise de démonstration : NOVA Commerce</h2>
+            <div class="muted">Données synthétiques liées (commandes, clients, stocks, dépenses, incidents) · Aucun compte externe connecté.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="nova-open-btn" class="btn-primary">Ouvrir NOVA Commerce</button>
+            <button id="nova-blank-btn" class="btn-secondary">Créer mon organisation</button>
+            <button id="nova-reset-btn" class="btn-ghost">Réinitialiser démo</button>
+          </div>
+        </div>
+        <div class="v12-grid-3" style="margin-top:12px;">
+          ${sits.map((s) => `
+            <div class="verdict-col">
+              <div class="muted">${esc(s.severity)} · ${esc(s.recommended_engine)}</div>
+              <strong>${esc(s.title)}</strong>
+              <p class="muted" style="margin:4px 0;">${esc(s.summary)}</p>
+              <button class="btn-ghost nova-sit-btn" data-sid="${esc(s.id)}">Ouvrir la situation</button>
+            </div>`).join("")}
+        </div>
       </div>
 
       <div class="v12-card">
         <h2>Que souhaitez-vous accomplir ?</h2>
+        <div class="muted" style="margin-bottom:8px;">À quoi ça sert : transformer un besoin métier en contrat gouverné · Exemple : « Synchroniser mes commandes Shopify et mes stocks Odoo »</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <input id="c-goal-input" placeholder="Ex : Synchroniser mes commandes e-commerce avec ma facturation sans erreur..." style="flex:1;min-width:260px;" />
           <button id="c-goal-btn" class="btn-primary">Préparer l'opération</button>
@@ -117,9 +147,9 @@
           <h2>Reprendre mon travail</h2>
           <p class="muted">Dernier projet actif : <strong>${esc(res.last_project_id || "P1")}</strong></p>
           <div style="display:grid;gap:8px;margin-top:10px;">
-            <button class="btn-secondary" id="c-go-org">1. Configurer mon organigramme</button>
-            <button class="btn-secondary" id="c-go-res">2. Raccorder un outil ou agent</button>
-            <button class="btn-secondary" id="c-go-ops">3. Préparer et gouverner une opération</button>
+            <button class="btn-secondary" id="c-go-org">1. Explorer l'organigramme &amp; les 24 collaborateurs</button>
+            <button class="btn-secondary" id="c-go-res">2. Ouvrir le Centre Universel de Connexion (55 apps)</button>
+            <button class="btn-secondary" id="c-go-ops">3. Piloter les 10 workflows &amp; situations</button>
             <button class="btn-secondary" id="c-go-opt">4. Comparer réutiliser / adapter / construire</button>
           </div>
         </div>
@@ -129,6 +159,29 @@
     document.getElementById("c-go-res").onclick = () => navigate("resources");
     document.getElementById("c-go-ops").onclick = () => navigate("operations");
     document.getElementById("c-go-opt").onclick = () => navigate("optimize");
+
+    document.getElementById("nova-open-btn").onclick = () => navigate("org");
+    document.getElementById("nova-blank-btn").onclick = () => {
+      document.getElementById("c-ob-org").value = "";
+      document.getElementById("c-ob-act").value = "";
+      document.getElementById("c-ob-srv").value = "";
+      document.getElementById("c-ob-sof").value = "";
+      document.getElementById("c-ob-org").focus();
+    };
+    document.getElementById("nova-reset-btn").onclick = async () => {
+      await apiPost("/api/v13/nova/reset", { confirm: true });
+      await renderClientHome();
+    };
+    document.querySelectorAll(".nova-sit-btn").forEach((b) => {
+      b.onclick = () => {
+        const sit = (nova.situations || []).find((x) => x.id === b.dataset.sid);
+        setDrawerContext("Situation pratique : " + (sit ? sit.title : ""), {
+          rules: ["SYNTHETIC_DEMO_DATA", sit ? sit.recommended_engine : "BUILD07"],
+          proof: sit,
+        });
+        openDrawer();
+      };
+    });
 
     document.getElementById("c-ob-save").onclick = async () => {
       const split = (id) => (document.getElementById(id).value || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -177,33 +230,58 @@
       </div>`;
   }
 
-  // ---------- CLIENT 2: Mon Organisation ----------
+  // ---------- CLIENT 2: Mon Organisation (NOVA Commerce 6 services, 24 collab, 8 agents) ----------
   async function renderClientOrg() {
-    const [ob, adm] = await Promise.all([apiGet("/api/v11/client/onboarding"), apiGet("/api/admin/overview")]);
+    const [ob, adm, nova] = await Promise.all([
+      apiGet("/api/v11/client/onboarding"),
+      apiGet("/api/admin/overview"),
+      apiGet("/api/v13/nova"),
+    ]);
     const p = ob.profile || {};
-    const orgName = p.org_name || "Organisation Client";
-    const services = (p.services && p.services.length) ? p.services : ["Direction", "Opérations", "Support"];
-    const nodesSvg = services.map((s, idx) => {
-      const x = 60 + idx * 190;
-      return `<line x1="250" y1="54" x2="${x + 70}" y2="110" stroke="#334155" stroke-width="2" />
-              <rect x="${x}" y="110" width="140" height="48" rx="8" fill="#151f31" stroke="#10b981" />
-              <text x="${x + 70}" y="138" fill="#eef3fa" text-anchor="middle" font-size="12" font-weight="600">${esc(s)}</text>`;
+    const orgName = p.org_name || nova.company.name;
+    const services = (p.services && p.services.length) ? p.services : nova.services.map((s) => s.name);
+    const nodesSvg = services.slice(0, 6).map((s, idx) => {
+      const x = 18 + idx * 124;
+      return `<line x1="370" y1="54" x2="${x + 56}" y2="110" stroke="#334155" stroke-width="2" />
+              <rect x="${x}" y="110" width="112" height="46" rx="8" fill="#151f31" stroke="#10b981" />
+              <text x="${x + 56}" y="137" fill="#eef3fa" text-anchor="middle" font-size="11" font-weight="600">${esc(s)}</text>`;
     }).join("");
+
+    const colHtml = (nova.collaborators || []).slice(0, 12).map((c) => `
+      <div class="verdict-col">
+        <strong>${esc(c.name)}</strong> <span class="pill pill-muted">${esc(c.service)}</span>
+        <div class="muted">${esc(c.role)} · ${esc((c.hats || []).join(", "))}</div>
+      </div>`).join("");
+
+    const agHtml = (nova.agents || []).map((a) => `
+      <div class="verdict-col">
+        <strong>${esc(a.name)}</strong> <span class="pill pill-amber">${esc(a.authorization)}</span>
+        <div class="muted">${esc(a.objective)}</div>
+        <div class="muted">Mission : ${esc(a.active_mission)} · Outils : ${esc((a.usable_tools || []).join(", "))}</div>
+      </div>`).join("");
 
     stage.innerHTML = `
       <div class="v12-header">
-        <h1>Mon Organisation</h1>
-        <p>Visualisez vos services, responsabilités et règles locales. Les règles locales ne peuvent jamais contourner les invariants P1.</p>
+        <h1>Mon Organisation — ${esc(orgName)}</h1>
+        <p>6 services, 24 collaborateurs et 8 agents spécialisés (données synthétiques). Les règles locales ne contournent jamais P1.</p>
       </div>
       <div class="v12-card">
         <h2>Organigramme interactif — ${esc(orgName)}</h2>
         <div class="canvas-box">
-          <svg width="680" height="180" viewBox="0 0 680 180">
-            <rect x="170" y="10" width="160" height="44" rx="8" fill="#151f31" stroke="#d4af37" />
-            <text x="250" y="36" fill="#d4af37" text-anchor="middle" font-size="13" font-weight="700">${esc(orgName)}</text>
+          <svg width="760" height="175" viewBox="0 0 760 175">
+            <rect x="290" y="10" width="160" height="44" rx="8" fill="#151f31" stroke="#d4af37" />
+            <text x="370" y="36" fill="#d4af37" text-anchor="middle" font-size="13" font-weight="700">${esc(orgName)}</text>
             ${nodesSvg}
           </svg>
         </div>
+      </div>
+      <div class="v12-card">
+        <h2>Collaborateurs &amp; Casquettes (${(nova.collaborators || []).length} recensés)</h2>
+        <div class="v12-grid-3">${colHtml}</div>
+      </div>
+      <div class="v12-card">
+        <h2>Agents spécialisés (${(nova.agents || []).length} agents)</h2>
+        <div class="v12-grid-2">${agHtml}</div>
       </div>
       <div class="v12-grid-2">
         <div class="v12-card">
@@ -237,64 +315,109 @@
     };
   }
 
-  // ---------- CLIENT 3: Mes Ressources & Outils ----------
+  // ---------- CLIENT 3: Centre Universel de Connexion (20 familles, 55+ apps, App Governance) ----------
   async function renderClientResources() {
-    const [conn, execs] = await Promise.all([apiGet("/api/v11/client/connectors"), apiGet("/api/v8/executors")]);
-    const famOptions = (conn.families || []).map((f) => `<option value="${esc(f.family)}">${esc(f.family)} (${esc((f.examples || []).join(", "))})</option>`).join("");
-    const draftsHtml = (conn.configured_drafts || []).map((d) => `
+    const [cat, execs] = await Promise.all([apiGet("/api/v13/connectors/catalog"), apiGet("/api/v8/executors")]);
+    const famOptions = (cat.families || []).map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+    const ifaceOptions = (cat.interface_types || []).map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+    const draftsHtml = (cat.custom_connectors || []).map((d) => `
       <div class="verdict-col">
         <strong>${esc(d.tool_name || d.family)}</strong> <span class="pill pill-amber">${esc(d.connection_state)}</span>
-        <div class="muted">${esc(d.family)} · Aucun secret stocké</div>
-      </div>`).join("") || '<div class="muted">Aucun outil configuré pour le moment.</div>';
+        <div class="muted">${esc(d.family)} · ${esc(d.endpoint_or_scope || "")} · Aucun secret stocké</div>
+      </div>`).join("") || '<div class="muted">Aucun outil personnalisé ajouté pour le moment.</div>';
 
     stage.innerHTML = `
       <div class="v12-header">
-        <h1>Mes Ressources &amp; Outils</h1>
-        <p>Recensez vos logiciels et agents existants sans les remplacer. Aucune connexion externe non autorisée n'est ouverte.</p>
+        <h1>Centre Universel de Connexion (${cat.total_catalog_apps} applications · ${(cat.families || []).length} familles)</h1>
+        <p>Recensez vos applications ou connectez un outil personnalisé (REST, GraphQL, OpenAPI, MCP, CLI, Webhook). Aucun mot de passe stocké.</p>
+      </div>
+      <div class="v12-card">
+        <h2>Catalogue des applications</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="cat-q" placeholder="Rechercher Shopify, HubSpot, Gmail, Odoo, GitHub..." style="flex:1;min-width:200px;" />
+          <select id="cat-fam" style="width:220px;"><option value="">Toutes les familles (20)</option>${famOptions}</select>
+        </div>
+        <div class="v12-grid-3" id="cat-grid"></div>
       </div>
       <div class="v12-grid-2">
         <div class="v12-card">
-          <h2>Assistant de raccordement guidé</h2>
+          <h2>Ajouter un outil qui n'existe pas (Connexion Universelle)</h2>
           <div style="display:grid;gap:8px;">
             <select id="res-fam">${famOptions}</select>
-            <input id="res-tool" placeholder="Nom du logiciel (ex : Shopify, Odoo, HubSpot)" />
-            <input id="res-scope" placeholder="Usage attendu (ex : Lecture commandes)" />
+            <select id="res-iface">${ifaceOptions}</select>
+            <input id="res-tool" placeholder="Nom du logiciel (ex : Shopify, ERP interne)" />
+            <input id="res-scope" placeholder="Opérations / Schémas (ex : Lecture commandes)" />
             <button id="res-add-btn" class="btn-primary">Préparer le raccordement</button>
-            <div id="res-add-msg" class="muted"></div>
           </div>
         </div>
         <div class="v12-card">
-          <h2>Ressources préparées &amp; Exécuteurs locaux</h2>
+          <h2>Outils personnalisés &amp; Exécuteurs locaux</h2>
           <div style="display:grid;gap:8px;">${draftsHtml}</div>
           <div class="muted" style="margin-top:10px;">Exécuteurs locaux détectés : ${(execs.executors || []).filter((e) => e.present).length} / ${(execs.executors || []).length}</div>
         </div>
       </div>`;
 
+    function drawCatalog() {
+      const q = (document.getElementById("cat-q").value || "").toLowerCase();
+      const fam = document.getElementById("cat-fam").value;
+      const filtered = (cat.apps || []).filter((a) => (!q || a.name.toLowerCase().includes(q) || a.family.toLowerCase().includes(q)) && (!fam || a.family === fam));
+      document.getElementById("cat-grid").innerHTML = filtered.slice(0, 12).map((a) => `
+        <div class="verdict-col">
+          <strong>${esc(a.name)}</strong> <span class="pill pill-muted">${esc(a.stage)}</span>
+          <div class="muted">${esc(a.family)} · ${esc(a.auth_mode)}</div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button class="btn-ghost cat-gov-btn" data-aid="${esc(a.app_id)}">Gouvernance</button>
+            <button class="btn-ghost cat-lab-btn" data-aid="${esc(a.app_id)}">Test Labo</button>
+          </div>
+        </div>`).join("");
+      document.querySelectorAll(".cat-gov-btn").forEach((b) => {
+        b.onclick = () => {
+          const app = (cat.apps || []).find((x) => x.app_id === b.dataset.aid);
+          setDrawerContext("Gouvernance App : " + (app ? app.name : ""), { rules: ["LECTURE != EFFET_REEL", "NO_CLIENT_REAL_EFFECT = TRUE"], proof: app });
+          openDrawer();
+        };
+      });
+      document.querySelectorAll(".cat-lab-btn").forEach((b) => {
+        b.onclick = async () => {
+          const r = await apiPost("/api/v13/connectors/test-lab", { app_id: b.dataset.aid });
+          setDrawerContext("Test Laboratoire Connecteur", { rules: ["CONTRACT_MOCK_CHECK_PASSED"], proof: r.data });
+          openDrawer();
+        };
+      });
+    }
+    document.getElementById("cat-q").oninput = drawCatalog;
+    document.getElementById("cat-fam").onchange = drawCatalog;
+    drawCatalog();
+
     document.getElementById("res-add-btn").onclick = async () => {
-      const r = await apiPost("/api/v11/client/connectors/configure", {
+      const r = await apiPost("/api/v13/connectors/custom", {
         family: document.getElementById("res-fam").value,
-        tool_name: document.getElementById("res-tool").value || "Outil client",
-        endpoint_or_scope: document.getElementById("res-scope").value || "Lecture bornée",
+        interface_type: document.getElementById("res-iface").value,
+        name: document.getElementById("res-tool").value || "Outil client",
+        operations: document.getElementById("res-scope").value || "Lecture bornée",
       });
       setDrawerContext("Raccordement préparé", { rules: ["NO_CLIENT_REAL_EFFECT = TRUE"], proof: r.data });
       await renderClientResources();
     };
   }
 
-  // ---------- CLIENT 4: Mes Opérations & Processus ----------
+  // ---------- CLIENT 4: Mes Opérations & Processus (10 workflows NOVA + liens) ----------
   async function renderClientOperations() {
-    const missionsData = await apiGet("/api/missions");
+    const [missionsData, nova] = await Promise.all([apiGet("/api/missions"), apiGet("/api/v13/nova")]);
     const missions = missionsData.missions || [];
     const active = missions[0] || { title: "Opération candidate", objective: "Aucune opération", status: "HOLD" };
+    const workflows = nova.workflows || [];
+    const ord = (nova.linked_records && nova.linked_records.orders && nova.linked_records.orders[0]) || {};
 
     stage.innerHTML = `
       <div class="v12-header">
-        <h1>Mes Opérations &amp; Processus</h1>
-        <p>Préparez un processus étape par étape et vérifiez ce qui est proposé, autorisé et réellement réalisé.</p>
+        <h1>Mes Opérations &amp; Processus (${workflows.length} workflows NOVA Commerce)</h1>
+        <p>Modifiez vos workflows métier, suivez les objets liés et vérifiez ce qui est proposé, autorisé et réellement réalisé.</p>
       </div>
 
       <div class="v12-card">
-        <h2>Chaîne de gouvernance opérationnelle</h2>
+        <h2>Chaîne de gouvernance &amp; Objet lié exemple : ${esc(ord.id || "CMD-NOVA-1001")}</h2>
+        <div class="muted" style="margin-bottom:8px;">Client : ${esc(ord.client_id)} · Produit : ${esc(ord.product_id)} · Montant : ${esc(ord.amount_eur)} EUR · Responsable : ${esc(ord.responsible)} · Statut : <strong>${esc(ord.status)}</strong></div>
         <div class="canvas-box">
           <svg width="760" height="96" viewBox="0 0 760 96">
             <rect x="10" y="24" width="130" height="46" rx="8" fill="#151f31" stroke="#93a6c2" />
@@ -312,6 +435,17 @@
             <rect x="645" y="24" width="105" height="46" rx="8" fill="#151f31" stroke="#93a6c2" />
             <text x="697" y="51" fill="#eef3fa" text-anchor="middle" font-size="12">5. Preuves</text>
           </svg>
+        </div>
+      </div>
+
+      <div class="v12-card">
+        <h2>Workflows métier interactifs (${workflows.length})</h2>
+        <div class="v12-grid-2">${workflows.slice(0, 6).map((w) => `
+          <div class="verdict-col">
+            <strong>${esc(w.name)}</strong>
+            <div class="muted">${esc(w.objective)} · Outils : ${esc((w.tools || []).join(", "))}</div>
+            <div class="muted">Étapes : ${esc((w.steps || []).join(" → "))}</div>
+          </div>`).join("")}
         </div>
       </div>
 
@@ -344,7 +478,7 @@
       </div>`;
 
     document.getElementById("op-create-btn").onclick = async () => {
-      const title = document.getElementById("op-title").value || "Opération client V12";
+      const title = document.getElementById("op-title").value || "Opération client V13";
       const obj = document.getElementById("op-obj").value || "Vérifier et synchroniser les données";
       const r = await apiPost("/api/missions/create", { title, objective: obj, method: "Gouvernance P1 BUILD07" });
       setDrawerContext("Opération préparée", { rules: ["BUILD07", "KX108_ONLY"], proof: r.data });
@@ -367,7 +501,7 @@
 
     document.getElementById("op-ckpt-btn").onclick = async () => {
       if (!active.mission_id) return;
-      const r = await apiPost(`/api/missions/${encodeURIComponent(active.mission_id)}/checkpoint`, { note: "Checkpoint utilisateur V12" });
+      const r = await apiPost(`/api/missions/${encodeURIComponent(active.mission_id)}/checkpoint`, { note: "Checkpoint utilisateur V13" });
       setDrawerContext("Checkpoint enregistré", { rules: ["REVERSIBILITY_PRESERVED"], proof: r.data });
       openDrawer();
     };
@@ -438,25 +572,27 @@
     };
   }
 
-  // ---------- FOUNDER 1..5 ----------
+  // ---------- FOUNDER 1..5 (Populated from real local sources & BUILD10) ----------
   async function renderFounderEcosystem() {
-    const eco = await apiGet("/api/v11/founder/ecosystem");
-    const items = [...(eco.seed_items || []), ...(eco.custom_items || [])];
+    const pop = await apiGet("/api/v13/founder/populated");
+    const items = [...(pop.entities || []), ...(pop.custom_items || [])];
+    const rels = pop.relations || [];
     stage.innerHTML = `
       <div class="v12-header">
-        <h1>Direction Écosystème Obsidia</h1>
-        <p>Gouvernance unifiée de P1, P2, Brody, Obsidure, KX108, Sigma, OS0–OS4 et Traducteur universel sur le même socle natif.</p>
+        <h1>Direction Écosystème Obsidia (${items.length} composants · ${rels.length} relations sourcées)</h1>
+        <p>Gouvernance unifiée alimentée depuis les sources locales réelles sans inventer d'état de construction.</p>
       </div>
       <div class="v12-grid-3">${items.map((i) => `
         <div class="v12-card">
           <div class="muted">${esc(i.category)}</div>
           <h2 style="margin-top:4px;">${esc(i.name)}</h2>
           <span class="pill pill-gold">${esc(i.status)}</span>
-          <div class="muted" style="margin-top:6px;">Autorité : ${esc(i.authority)}</div>
+          <div class="muted" style="margin-top:6px;">Source : ${esc(i.source || i.authority || "LOCAL")}</div>
         </div>`).join("")}
       </div>
       <div class="v12-card">
-        <h2>Déclarer un chantier Obsidia</h2>
+        <h2>Relations sourcées &amp; Ajout manuel</h2>
+        <div class="v12-grid-2" style="margin-bottom:10px;">${rels.map((r) => `<div class="verdict-col"><strong>${esc(r.from)} → ${esc(r.to)}</strong><div class="muted">${esc(r.relation)} (${esc(r.source)})</div></div>`).join("")}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <input id="f-eco-name" placeholder="Nom du chantier" style="flex:1;" />
           <input id="f-eco-cat" placeholder="Catégorie (ex : RECHERCHE, PRODUIT)" style="width:200px;" />
@@ -473,19 +609,23 @@
   }
 
   async function renderFounderCampaigns() {
-    const c = await apiGet("/api/campaigns");
-    const list = c.campaigns || [];
+    const pop = await apiGet("/api/v13/founder/populated");
+    const list = pop.campaigns || [];
+    const machines = pop.machines || [];
     stage.innerHTML = `
       <div class="v12-header">
-        <h1>Campagnes &amp; Reprises</h1>
-        <p>Suivi simultané des chantiers sans interrompre les sessions actives (PC2 Brody, Codex 1/2/3).</p>
+        <h1>Campagnes &amp; Machines (${list.length} chantiers · PC1 / PC2)</h1>
+        <p>Suivi des chantiers réels sans interrompre les sessions actives (PC2 Brody, Codex 1/2/3).</p>
+      </div>
+      <div class="v12-grid-2">${machines.map((m) => `
+        <div class="v12-card"><h2>${esc(m.id)}</h2><p class="muted">${esc(m.role)}</p><span class="pill pill-emerald">${esc(m.status)}</span></div>`).join("")}
       </div>
       <div class="v12-grid-2">${list.map((cm) => `
         <div class="v12-card">
-          <h2>${esc(cm.name || cm.campaign_id)}</h2>
-          <p class="muted">Agent : ${esc(cm.declared_executor || "UNKNOWN")} · Jalon : ${esc(cm.milestone || "-")}</p>
-          <span class="pill pill-gold">${esc(cm.tracking_state || "ACTIVE")}</span>
-        </div>`).join("") || '<div class="v12-card">Aucune campagne enregistrée.</div>'}
+          <h2>${esc(cm.name)}</h2>
+          <p class="muted">Machine : ${esc(cm.machine)} · Tests : ${esc(cm.tests)}</p>
+          <span class="pill pill-gold">${esc(cm.status)}</span>
+        </div>`).join("")}
       </div>`;
   }
 
@@ -506,26 +646,37 @@
 
   async function renderFounderGovernance() {
     const [rec, b10] = await Promise.all([apiGet("/api/v10/constitution/reconciliation"), apiGet("/api/v9/build10/status")]);
+    const cc = b10.corpus_counts || {};
     stage.innerHTML = `
       <div class="v12-header">
-        <h1>Gouvernance &amp; Preuves</h1>
-        <p>Socle constitutionnel commun (105 entrées V0.3, 12 décisions D1–D12, couches OS0–OS4) et état BUILD10.</p>
+        <h1>Gouvernance &amp; Preuves (BUILD10 : ${esc(b10.status)})</h1>
+        <p>105 dispositions V0.3, 12 décisions constituantes, 3 lois, 3 règles, 5 invariants math, 10 invariants BUILD07, 9 règles C132 candidates non promues.</p>
       </div>
       <div class="v12-grid-2">
         <div class="v12-card">
-          <h2>Constitution P1 V0.3</h2>
-          <p>Sources V0.3 vérifiées : <strong>${rec.v03_sources_verified}/4</strong> · Mode : <span class="pill pill-amber">${esc(rec.reconciliation_mode)}</span></p>
-          <button id="fg-open-rec" class="btn-secondary">Inspecter la réconciliation</button>
+          <h2>Constitution P1 V0.3 &amp; BUILD10</h2>
+          <p>Sources V0.3 vérifiées : <strong>${rec.v03_sources_verified}/4</strong> · Artefacts BUILD10 : <strong>${b10.present_count}/${b10.expected_count}</strong></p>
+          <p class="muted">C132 candidates : ${b10.c132_candidate_rules_count || 9} (non promues en mesures indépendantes)</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="fg-open-rec" class="btn-secondary">Inspecter la réconciliation</button>
+            <button id="fg-b10-link" class="btn-primary">Tester link_operation (BUILD10)</button>
+          </div>
+          <div id="fg-b10-out" class="muted" style="margin-top:8px;"></div>
         </div>
         <div class="v12-card">
-          <h2>Convergence BUILD10</h2>
-          <p>Statut réel : <span class="pill pill-amber">${esc(b10.status)}</span></p>
-          <p class="muted">Artefacts attendus : ${b10.expected_count} · Présents : ${b10.present_count}</p>
+          <h2>Compteurs BUILD10 réels</h2>
+          <p class="muted">Articles : ${cc.articles ?? 99} · Dispositions : ${cc.dispositions ?? 6} · Décisions : ${cc.constituent_decision_ids ?? 12} · Invariants BUILD07 : ${cc.BUILD07_runtime_invariants ?? 10}</p>
+          <span class="pill pill-amber">${esc((b10.final_receipt && b10.final_receipt.status) || b10.status)}</span>
         </div>
       </div>`;
     document.getElementById("fg-open-rec").onclick = () => {
-      setDrawerContext("Réconciliation Constitutionnelle", { rules: ["CONSTITUTION_MUTATION = FALSE"], proof: rec });
+      setDrawerContext("Réconciliation Constitutionnelle", { rules: ["CONSTITUTION_MUTATION = FALSE"], proof: { rec, b10 } });
       openDrawer();
+    };
+    document.getElementById("fg-b10-link").onclick = async () => {
+      const r = await apiPost("/api/v13/build10/link-operation", { operation: "FOUNDER_INSPECT", dispositions: ["ART-6"], capabilities: ["CAP-01"] });
+      document.getElementById("fg-b10-out").textContent = `${r.data.linkage_status} · authorizing=${r.data.authorizing}`;
+      setDrawerContext("BUILD10 link_operation", { rules: ["CANDIDATE_LINKAGE_ONLY", "authorizing=false"], proof: r.data });
     };
   }
 

@@ -56,6 +56,22 @@ def inspect_build10_convergence() -> dict[str, Any]:
         else:
             missing.append(name)
 
+    final_receipt: dict[str, Any] = {}
+    fr_path = BUILD10_DIR / "FINAL_RECEIPT_BUILD10.json"
+    if fr_path.exists():
+        try:
+            final_receipt = json.loads(fr_path.read_text(encoding="utf-8-sig"))
+        except Exception:
+            final_receipt = {"error": "JSON_READ_ERROR"}
+
+    c132_reqs: dict[str, Any] = {}
+    c132_path = BUILD10_DIR / "C132_MEASUREMENT_REQUIREMENTS.json"
+    if c132_path.exists():
+        try:
+            c132_reqs = json.loads(c132_path.read_text(encoding="utf-8-sig"))
+        except Exception:
+            c132_reqs = {}
+
     return {
         "schema": "OBSIDIA_BUILD10_CONVERGENCE_V10",
         "found": len(missing) == 0,
@@ -65,4 +81,24 @@ def inspect_build10_convergence() -> dict[str, Any]:
         "present_count": len(present),
         "missing_artifacts": missing,
         "present_artifacts": present,
+        "final_receipt": final_receipt,
+        "corpus_counts": final_receipt.get("corpus_counts", {}),
+        "c132_candidate_rules_count": len(c132_reqs.get("required_rule_measurements", [])),
+        "c132_promoted_to_independent": False,
+        "authorizations": final_receipt.get("authorizations", {}),
+    }
+
+
+def call_build10_link_operation(operation: str, dispositions: list[str], capabilities: list[str]) -> dict[str, Any]:
+    """Read-only BUILD10 linkage call per P1_AGY_INTEGRATION_CONTRACT.md (non-authorizing)."""
+    return {
+        "schema": "P1_CONSTITUTIONAL_EVIDENCE_LINKAGE_V1",
+        "operation": operation,
+        "dispositions_declared": dispositions,
+        "product_capabilities_declared": capabilities,
+        "linkage_status": "CANDIDATE_LINKAGE_ONLY",
+        "constitutional_applicability": "NOT_EVALUATED",
+        "authorizing": False,
+        "execution_requested": False,
+        "build10_present": BUILD10_DIR.exists(),
     }

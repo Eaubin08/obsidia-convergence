@@ -1345,3 +1345,97 @@ def test_77_v12_short_navigation_5_per_env():
     app_js = (Path(__file__).resolve().parents[1] / "frontend_v12" / "app.js").read_text(encoding="utf-8")
     assert '"home"' in app_js and '"org"' in app_js and '"resources"' in app_js and '"operations"' in app_js and '"optimize"' in app_js
     assert '"ecosystem"' in app_js and '"campaigns"' in app_js and '"reunification"' in app_js and '"governance"' in app_js and '"qualification"' in app_js
+
+
+def test_78_v13_nova_commerce_complete_linked_demo(console_client):
+    client, _, _ = console_client
+    nova = client.get("/api/v13/nova").json()
+    assert nova["is_synthetic_demo"] is True
+    assert nova["real_external_connections_opened"] == 0
+    assert nova["company"]["services_count"] == 6
+    assert nova["company"]["collaborators_count"] == 24
+    assert nova["company"]["agents_count"] == 8
+    assert nova["company"]["apps_count"] >= 12
+    assert nova["company"]["workflows_count"] == 10
+    assert nova["company"]["situations_count"] == 12
+    ord0 = nova["linked_records"]["orders"][0]
+    assert ord0["client_id"] == "CLI-NOVA-01" and ord0["workflow_id"] == "WF-ORDER"
+
+
+def test_79_v13_nova_reset_confirmation_and_edits(console_client):
+    client, _, _ = console_client
+    r_deny = client.post("/api/v13/nova/reset", json={"confirm": False})
+    assert r_deny.status_code == 400
+    r_wf = client.post("/api/v13/nova/workflows/WF-ORDER", json={"objective": "Valider et expédier sous 24h"}).json()
+    assert r_wf["ok"] is True
+    r_ag = client.post("/api/v13/nova/agents/AGT-COM", json={"active_mission": "Relance B2B Q4"}).json()
+    assert r_ag["ok"] is True
+    r_ok = client.post("/api/v13/nova/reset", json={"confirm": True})
+    assert r_ok.status_code == 200
+
+
+def test_80_v13_universal_connector_center_20_families_55_apps(console_client):
+    client, _, _ = console_client
+    cat = client.get("/api/v13/connectors/catalog").json()
+    assert len(cat["families"]) == 20
+    assert cat["total_catalog_apps"] >= 50
+    assert len(cat["stages"]) == 7
+    assert len(cat["interface_types"]) == 12
+    assert cat["real_external_connections_opened"] == 0
+
+    lab = client.post("/api/v13/connectors/test-lab", json={"app_id": "APP-SHOPIFY", "interface_type": "API REST"}).json()
+    assert lab["lab_status"] == "CONTRACT_MOCK_CHECK_PASSED"
+    assert lab["real_connection_observed"] is False
+
+    r_sec = client.post("/api/v13/connectors/custom", json={"name": "ERP", "password": "secret"})
+    assert r_sec.status_code == 403
+    r_ok = client.post("/api/v13/connectors/custom", json={"name": "MonERP", "interface_type": "GraphQL"}).json()
+    assert r_ok["ok"] is True
+
+
+def test_81_v13_founder_populated_workspace(console_client):
+    client, _, _ = console_client
+    pop = client.get("/api/v13/founder/populated").json()
+    assert len(pop["entities"]) >= 14
+    assert len(pop["relations"]) >= 7
+    assert len(pop["campaigns"]) >= 7
+    assert [m["id"] for m in pop["machines"]] == ["PC1", "PC2"]
+
+
+def test_82_v13_build10_real_integration_and_counts(console_client):
+    client, _, _ = console_client
+    b10 = client.get("/api/v9/build10/status").json()
+    assert b10["status"] == "BUILD10_VERIFIED"
+    cc = b10["corpus_counts"]
+    assert cc["total_constitutional_entries"] == 105
+    assert cc["constituent_decision_ids"] == 12
+    assert cc["structural_laws_static_registry"] == 3
+    assert cc["native_rules_static_registry"] == 3
+    assert cc["mathematical_invariants_static_registry"] == 5
+    assert cc["BUILD07_runtime_invariants"] == 10
+    assert b10["c132_candidate_rules_count"] == 9
+    assert b10["c132_promoted_to_independent"] is False
+
+
+def test_83_v13_build10_link_operation_non_authorizing(console_client):
+    client, _, _ = console_client
+    res = client.post("/api/v13/build10/link-operation", json={
+        "operation": "TEST_OP", "dispositions": ["ART-6"], "capabilities": ["CAP-01"],
+    }).json()
+    assert res["linkage_status"] == "CANDIDATE_LINKAGE_ONLY"
+    assert res["constitutional_applicability"] == "NOT_EVALUATED"
+    assert res["authorizing"] is False
+    assert res["execution_requested"] is False
+
+
+def test_84_v13_reconciliation_with_build10_verified(console_client):
+    client, _, _ = console_client
+    rec = client.get("/api/v10/constitution/reconciliation").json()
+    assert rec["build10_status"] == "BUILD10_VERIFIED"
+    assert rec["constitution_mutation_allowed"] is False
+
+
+def test_85_v13_start_script_has_restart_and_v12_probe():
+    from pathlib import Path
+    ps = (Path(__file__).resolve().parents[1] / "scripts" / "START_P1_CONSOLE.ps1").read_text(encoding="utf-8")
+    assert "[switch]$Restart" in ps and "/v12" in ps

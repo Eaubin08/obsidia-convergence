@@ -1,0 +1,1673 @@
+{
+  "schema": "OBSIDIA_P1_UNIVERSAL_CATALOG_V13",
+  "families": [
+    "Commerce et e-commerce",
+    "CRM",
+    "ERP",
+    "Comptabilité et facturation",
+    "Paiements",
+    "Messagerie",
+    "Réseaux sociaux",
+    "Marketing",
+    "Documents",
+    "Stockage",
+    "Calendriers",
+    "Gestion de projets",
+    "Développement",
+    "Agents IA",
+    "Modèles locaux et distants",
+    "Automatisation",
+    "Bases de données",
+    "Infrastructure",
+    "Applications métier",
+    "Systèmes physiques"
+  ],
+  "stages": [
+    "Entrée de catalogue",
+    "Connecteur construit",
+    "Configuration disponible",
+    "Authentification requise",
+    "Connexion réelle constatée",
+    "Capacités qualifiées",
+    "Opération autorisée"
+  ],
+  "interface_types": [
+    "API REST",
+    "GraphQL",
+    "OpenAPI",
+    "MCP",
+    "CLI",
+    "Webhook",
+    "Logiciel local",
+    "Script autorisé",
+    "Base de données",
+    "Source documentaire",
+    "Adaptateur spécialisé",
+    "Passerelle manuelle"
+  ],
+  "total_catalog_apps": 55,
+  "filtered_count": 55,
+  "apps": [
+    {
+      "app_id": "APP-SHOPIFY",
+      "name": "Shopify",
+      "family": "Commerce et e-commerce",
+      "auth_mode": "OAuth2 / Store Token",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter les produits",
+          "tier": "LECTURE",
+          "auth": "API_TOKEN_NOT_CONNECTED"
+        },
+        {
+          "op": "Consulter les commandes",
+          "tier": "LECTURE",
+          "auth": "API_TOKEN_NOT_CONNECTED"
+        },
+        {
+          "op": "Analyser les stocks",
+          "tier": "PROPOSITION",
+          "auth": "BUILD08_CONSULTATIVE"
+        },
+        {
+          "op": "Préparer une modification",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Préparer une opération commerciale",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-shopify"
+      ]
+    },
+    {
+      "app_id": "APP-WOO",
+      "name": "WooCommerce",
+      "family": "Commerce et e-commerce",
+      "auth_mode": "API Key Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter WooCommerce",
+          "tier": "LECTURE",
+          "auth": "API Key Scoped"
+        },
+        {
+          "op": "Préparer action WooCommerce",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action WooCommerce",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-woo"
+      ]
+    },
+    {
+      "app_id": "APP-PRESTA",
+      "name": "PrestaShop",
+      "family": "Commerce et e-commerce",
+      "auth_mode": "API Key Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter PrestaShop",
+          "tier": "LECTURE",
+          "auth": "API Key Scoped"
+        },
+        {
+          "op": "Préparer action PrestaShop",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action PrestaShop",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-presta"
+      ]
+    },
+    {
+      "app_id": "APP-HUBSPOT",
+      "name": "HubSpot",
+      "family": "CRM",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter HubSpot",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Scoped"
+        },
+        {
+          "op": "Préparer action HubSpot",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action HubSpot",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-hubspot"
+      ]
+    },
+    {
+      "app_id": "APP-SALESFORCE",
+      "name": "Salesforce",
+      "family": "CRM",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Salesforce",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Scoped"
+        },
+        {
+          "op": "Préparer action Salesforce",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Salesforce",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-salesforce"
+      ]
+    },
+    {
+      "app_id": "APP-PIPEDRIVE",
+      "name": "Pipedrive",
+      "family": "CRM",
+      "auth_mode": "API Token Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Pipedrive",
+          "tier": "LECTURE",
+          "auth": "API Token Scoped"
+        },
+        {
+          "op": "Préparer action Pipedrive",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Pipedrive",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-pipedrive"
+      ]
+    },
+    {
+      "app_id": "APP-ODOO",
+      "name": "Odoo",
+      "family": "ERP",
+      "auth_mode": "API Key / XML-RPC",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Odoo",
+          "tier": "LECTURE",
+          "auth": "API Key / XML-RPC"
+        },
+        {
+          "op": "Préparer action Odoo",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Odoo",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-odoo"
+      ]
+    },
+    {
+      "app_id": "APP-SAP",
+      "name": "SAP",
+      "family": "ERP",
+      "auth_mode": "OAuth2 / RFC",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter SAP",
+          "tier": "LECTURE",
+          "auth": "OAuth2 / RFC"
+        },
+        {
+          "op": "Préparer action SAP",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action SAP",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-sap"
+      ]
+    },
+    {
+      "app_id": "APP-DYNAMICS",
+      "name": "Microsoft Dynamics",
+      "family": "ERP",
+      "auth_mode": "OAuth2 Entra",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Microsoft Dynamics",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Entra"
+        },
+        {
+          "op": "Préparer action Microsoft Dynamics",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Microsoft Dynamics",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-dynamics"
+      ]
+    },
+    {
+      "app_id": "APP-GMAIL",
+      "name": "Gmail",
+      "family": "Messagerie",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter les messages",
+          "tier": "LECTURE",
+          "auth": "OAUTH2_SCOPED_NOT_CONNECTED"
+        },
+        {
+          "op": "Rechercher",
+          "tier": "LECTURE",
+          "auth": "OAUTH2_SCOPED_NOT_CONNECTED"
+        },
+        {
+          "op": "Préparer un brouillon",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Envoyer un message",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        },
+        {
+          "op": "Classer / Archiver",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-gmail"
+      ]
+    },
+    {
+      "app_id": "APP-OUTLOOK",
+      "name": "Outlook",
+      "family": "Messagerie",
+      "auth_mode": "OAuth2 Graph",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Outlook",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Graph"
+        },
+        {
+          "op": "Préparer action Outlook",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Outlook",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-outlook"
+      ]
+    },
+    {
+      "app_id": "APP-TEAMS",
+      "name": "Teams",
+      "family": "Messagerie",
+      "auth_mode": "OAuth2 Graph",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Teams",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Graph"
+        },
+        {
+          "op": "Préparer action Teams",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Teams",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-teams"
+      ]
+    },
+    {
+      "app_id": "APP-SLACK",
+      "name": "Slack",
+      "family": "Messagerie",
+      "auth_mode": "OAuth2 Bot Token",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Slack",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Bot Token"
+        },
+        {
+          "op": "Préparer action Slack",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Slack",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-slack"
+      ]
+    },
+    {
+      "app_id": "APP-DISCORD",
+      "name": "Discord",
+      "family": "Messagerie",
+      "auth_mode": "Bot Token Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Discord",
+          "tier": "LECTURE",
+          "auth": "Bot Token Scoped"
+        },
+        {
+          "op": "Préparer action Discord",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Discord",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-discord"
+      ]
+    },
+    {
+      "app_id": "APP-TELEGRAM",
+      "name": "Telegram",
+      "family": "Messagerie",
+      "auth_mode": "Bot Token Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Telegram",
+          "tier": "LECTURE",
+          "auth": "Bot Token Scoped"
+        },
+        {
+          "op": "Préparer action Telegram",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Telegram",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-telegram"
+      ]
+    },
+    {
+      "app_id": "APP-WHATSAPP",
+      "name": "WhatsApp Business",
+      "family": "Messagerie",
+      "auth_mode": "Meta Cloud Token",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter WhatsApp Business",
+          "tier": "LECTURE",
+          "auth": "Meta Cloud Token"
+        },
+        {
+          "op": "Préparer action WhatsApp Business",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action WhatsApp Business",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-whatsapp"
+      ]
+    },
+    {
+      "app_id": "APP-FB",
+      "name": "Facebook",
+      "family": "Réseaux sociaux",
+      "auth_mode": "OAuth2 Meta",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Facebook",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Meta"
+        },
+        {
+          "op": "Préparer action Facebook",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Facebook",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-fb"
+      ]
+    },
+    {
+      "app_id": "APP-IG",
+      "name": "Instagram",
+      "family": "Réseaux sociaux",
+      "auth_mode": "OAuth2 Meta",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Instagram",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Meta"
+        },
+        {
+          "op": "Préparer action Instagram",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Instagram",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-ig"
+      ]
+    },
+    {
+      "app_id": "APP-TIKTOK",
+      "name": "TikTok",
+      "family": "Réseaux sociaux",
+      "auth_mode": "OAuth2 TikTok",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter TikTok",
+          "tier": "LECTURE",
+          "auth": "OAuth2 TikTok"
+        },
+        {
+          "op": "Préparer action TikTok",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action TikTok",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-tiktok"
+      ]
+    },
+    {
+      "app_id": "APP-YT",
+      "name": "YouTube",
+      "family": "Réseaux sociaux",
+      "auth_mode": "OAuth2 Google",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter YouTube",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Google"
+        },
+        {
+          "op": "Préparer action YouTube",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action YouTube",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-yt"
+      ]
+    },
+    {
+      "app_id": "APP-LINKEDIN",
+      "name": "LinkedIn",
+      "family": "Réseaux sociaux",
+      "auth_mode": "OAuth2 LinkedIn",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter LinkedIn",
+          "tier": "LECTURE",
+          "auth": "OAuth2 LinkedIn"
+        },
+        {
+          "op": "Préparer action LinkedIn",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action LinkedIn",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-linkedin"
+      ]
+    },
+    {
+      "app_id": "APP-X",
+      "name": "X",
+      "family": "Réseaux sociaux",
+      "auth_mode": "OAuth2 X",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter X",
+          "tier": "LECTURE",
+          "auth": "OAuth2 X"
+        },
+        {
+          "op": "Préparer action X",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action X",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-x"
+      ]
+    },
+    {
+      "app_id": "APP-MARKETING",
+      "name": "Campagnes Marketing",
+      "family": "Marketing",
+      "auth_mode": "Contrat interne",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Campagnes Marketing",
+          "tier": "LECTURE",
+          "auth": "Contrat interne"
+        },
+        {
+          "op": "Préparer action Campagnes Marketing",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Campagnes Marketing",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-marketing"
+      ]
+    },
+    {
+      "app_id": "APP-GDRIVE",
+      "name": "Google Drive",
+      "family": "Stockage",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Google Drive",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Scoped"
+        },
+        {
+          "op": "Préparer action Google Drive",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Google Drive",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-gdrive"
+      ]
+    },
+    {
+      "app_id": "APP-ONEDRIVE",
+      "name": "OneDrive",
+      "family": "Stockage",
+      "auth_mode": "OAuth2 Graph",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter OneDrive",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Graph"
+        },
+        {
+          "op": "Préparer action OneDrive",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action OneDrive",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-onedrive"
+      ]
+    },
+    {
+      "app_id": "APP-GDOCS",
+      "name": "Google Docs",
+      "family": "Documents",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Google Docs",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Scoped"
+        },
+        {
+          "op": "Préparer action Google Docs",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Google Docs",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-gdocs"
+      ]
+    },
+    {
+      "app_id": "APP-GSHEETS",
+      "name": "Google Sheets",
+      "family": "Documents",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Google Sheets",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Scoped"
+        },
+        {
+          "op": "Préparer action Google Sheets",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Google Sheets",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-gsheets"
+      ]
+    },
+    {
+      "app_id": "APP-NOTION",
+      "name": "Notion",
+      "family": "Gestion de projets",
+      "auth_mode": "OAuth2 / Integration Token",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Notion",
+          "tier": "LECTURE",
+          "auth": "OAuth2 / Integration Token"
+        },
+        {
+          "op": "Préparer action Notion",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Notion",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-notion"
+      ]
+    },
+    {
+      "app_id": "APP-MONDAY",
+      "name": "Monday",
+      "family": "Gestion de projets",
+      "auth_mode": "API Token",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Monday",
+          "tier": "LECTURE",
+          "auth": "API Token"
+        },
+        {
+          "op": "Préparer action Monday",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Monday",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-monday"
+      ]
+    },
+    {
+      "app_id": "APP-JIRA",
+      "name": "Jira",
+      "family": "Gestion de projets",
+      "auth_mode": "OAuth2 Atlassian",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Jira",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Atlassian"
+        },
+        {
+          "op": "Préparer action Jira",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Jira",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-jira"
+      ]
+    },
+    {
+      "app_id": "APP-TRELLO",
+      "name": "Trello",
+      "family": "Gestion de projets",
+      "auth_mode": "API Key + Token",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Trello",
+          "tier": "LECTURE",
+          "auth": "API Key + Token"
+        },
+        {
+          "op": "Préparer action Trello",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Trello",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-trello"
+      ]
+    },
+    {
+      "app_id": "APP-GCAL",
+      "name": "Google Calendar",
+      "family": "Calendriers",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Google Calendar",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Scoped"
+        },
+        {
+          "op": "Préparer action Google Calendar",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Google Calendar",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-gcal"
+      ]
+    },
+    {
+      "app_id": "APP-GITHUB",
+      "name": "GitHub",
+      "family": "Développement",
+      "auth_mode": "OAuth2 / Git Local",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": true,
+      "operations": [
+        {
+          "op": "Consulter un dépôt",
+          "tier": "LECTURE",
+          "auth": "LOCAL_OR_TOKEN_READONLY"
+        },
+        {
+          "op": "Analyser des fichiers",
+          "tier": "PROPOSITION",
+          "auth": "AST_READONLY"
+        },
+        {
+          "op": "Préparer une modification",
+          "tier": "PREPARATION",
+          "auth": "BUILD09_NOT_APPLIED"
+        },
+        {
+          "op": "Préparer une intervention",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-github"
+      ]
+    },
+    {
+      "app_id": "APP-GITLAB",
+      "name": "GitLab",
+      "family": "Développement",
+      "auth_mode": "OAuth2 / PAT Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter GitLab",
+          "tier": "LECTURE",
+          "auth": "OAuth2 / PAT Scoped"
+        },
+        {
+          "op": "Préparer action GitLab",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action GitLab",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-gitlab"
+      ]
+    },
+    {
+      "app_id": "APP-LOCAL-REPOS",
+      "name": "Dépôts locaux",
+      "family": "Développement",
+      "auth_mode": "Accès lecture borné",
+      "stage": "Connecteur construit",
+      "real_connection_observed": false,
+      "local_available": true,
+      "operations": [
+        {
+          "op": "Consulter Dépôts locaux",
+          "tier": "LECTURE",
+          "auth": "Accès lecture borné"
+        },
+        {
+          "op": "Préparer action Dépôts locaux",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Dépôts locaux",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-local-repos"
+      ]
+    },
+    {
+      "app_id": "APP-N8N",
+      "name": "n8n",
+      "family": "Automatisation",
+      "auth_mode": "API Key / Webhook",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter n8n",
+          "tier": "LECTURE",
+          "auth": "API Key / Webhook"
+        },
+        {
+          "op": "Préparer action n8n",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action n8n",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-n8n"
+      ]
+    },
+    {
+      "app_id": "APP-MAKE",
+      "name": "Make",
+      "family": "Automatisation",
+      "auth_mode": "API Token / Webhook",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Make",
+          "tier": "LECTURE",
+          "auth": "API Token / Webhook"
+        },
+        {
+          "op": "Préparer action Make",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Make",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-make"
+      ]
+    },
+    {
+      "app_id": "APP-ZAPIER",
+      "name": "Zapier",
+      "family": "Automatisation",
+      "auth_mode": "Webhook signé",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Zapier",
+          "tier": "LECTURE",
+          "auth": "Webhook signé"
+        },
+        {
+          "op": "Préparer action Zapier",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Zapier",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-zapier"
+      ]
+    },
+    {
+      "app_id": "APP-WEBHOOKS",
+      "name": "Webhooks",
+      "family": "Automatisation",
+      "auth_mode": "HMAC Signature",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Webhooks",
+          "tier": "LECTURE",
+          "auth": "HMAC Signature"
+        },
+        {
+          "op": "Préparer action Webhooks",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Webhooks",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-webhooks"
+      ]
+    },
+    {
+      "app_id": "APP-OLLAMA",
+      "name": "Ollama",
+      "family": "Modèles locaux et distants",
+      "auth_mode": "Endpoint local",
+      "stage": "Configuration disponible",
+      "real_connection_observed": false,
+      "local_available": true,
+      "operations": [
+        {
+          "op": "Consulter Ollama",
+          "tier": "LECTURE",
+          "auth": "Endpoint local"
+        },
+        {
+          "op": "Préparer action Ollama",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Ollama",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-ollama"
+      ]
+    },
+    {
+      "app_id": "APP-QWEN",
+      "name": "Qwen",
+      "family": "Modèles locaux et distants",
+      "auth_mode": "Modèle local / API",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Qwen",
+          "tier": "LECTURE",
+          "auth": "Modèle local / API"
+        },
+        {
+          "op": "Préparer action Qwen",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Qwen",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-qwen"
+      ]
+    },
+    {
+      "app_id": "APP-LOCAL-AGENTS",
+      "name": "Agents locaux (Python/PS)",
+      "family": "Agents IA",
+      "auth_mode": "Exécution locale bornée",
+      "stage": "Connecteur construit",
+      "real_connection_observed": false,
+      "local_available": true,
+      "operations": [
+        {
+          "op": "Consulter Agents locaux (Python/PS)",
+          "tier": "LECTURE",
+          "auth": "Exécution locale bornée"
+        },
+        {
+          "op": "Préparer action Agents locaux (Python/PS)",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Agents locaux (Python/PS)",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-local-agents"
+      ]
+    },
+    {
+      "app_id": "APP-EXT-AGENTS",
+      "name": "Agents externes",
+      "family": "Agents IA",
+      "auth_mode": "Passerelle documentaire",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Agents externes",
+          "tier": "LECTURE",
+          "auth": "Passerelle documentaire"
+        },
+        {
+          "op": "Préparer action Agents externes",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Agents externes",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-ext-agents"
+      ]
+    },
+    {
+      "app_id": "APP-HERMES",
+      "name": "Hermes",
+      "family": "Agents IA",
+      "auth_mode": "Passerelle documentaire",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Hermes",
+          "tier": "LECTURE",
+          "auth": "Passerelle documentaire"
+        },
+        {
+          "op": "Préparer action Hermes",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Hermes",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-hermes"
+      ]
+    },
+    {
+      "app_id": "APP-AGY",
+      "name": "AGY",
+      "family": "Agents IA",
+      "auth_mode": "Passerelle documentaire",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter AGY",
+          "tier": "LECTURE",
+          "auth": "Passerelle documentaire"
+        },
+        {
+          "op": "Préparer action AGY",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action AGY",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-agy"
+      ]
+    },
+    {
+      "app_id": "APP-CODEX",
+      "name": "Codex",
+      "family": "Agents IA",
+      "auth_mode": "Passerelle documentaire",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Codex",
+          "tier": "LECTURE",
+          "auth": "Passerelle documentaire"
+        },
+        {
+          "op": "Préparer action Codex",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Codex",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-codex"
+      ]
+    },
+    {
+      "app_id": "APP-CLAUDE",
+      "name": "Claude",
+      "family": "Agents IA",
+      "auth_mode": "Passerelle documentaire",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Claude",
+          "tier": "LECTURE",
+          "auth": "Passerelle documentaire"
+        },
+        {
+          "op": "Préparer action Claude",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Claude",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-claude"
+      ]
+    },
+    {
+      "app_id": "APP-STRIPE",
+      "name": "Stripe",
+      "family": "Paiements",
+      "auth_mode": "API Key Restricted",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Stripe",
+          "tier": "LECTURE",
+          "auth": "API Key Restricted"
+        },
+        {
+          "op": "Préparer action Stripe",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Stripe",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-stripe"
+      ]
+    },
+    {
+      "app_id": "APP-PAYPAL",
+      "name": "PayPal",
+      "family": "Paiements",
+      "auth_mode": "OAuth2 Client",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter PayPal",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Client"
+        },
+        {
+          "op": "Préparer action PayPal",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action PayPal",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-paypal"
+      ]
+    },
+    {
+      "app_id": "APP-COMPTA",
+      "name": "Logiciels comptables",
+      "family": "Comptabilité et facturation",
+      "auth_mode": "Export / API",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Logiciels comptables",
+          "tier": "LECTURE",
+          "auth": "Export / API"
+        },
+        {
+          "op": "Préparer action Logiciels comptables",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Logiciels comptables",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-compta"
+      ]
+    },
+    {
+      "app_id": "APP-FACTURE",
+      "name": "Logiciels de facturation",
+      "family": "Comptabilité et facturation",
+      "auth_mode": "API Key",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Logiciels de facturation",
+          "tier": "LECTURE",
+          "auth": "API Key"
+        },
+        {
+          "op": "Préparer action Logiciels de facturation",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Logiciels de facturation",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-facture"
+      ]
+    },
+    {
+      "app_id": "APP-SQLITE",
+      "name": "SQLite Local",
+      "family": "Bases de données",
+      "auth_mode": "Registre borné",
+      "stage": "Connecteur construit",
+      "real_connection_observed": false,
+      "local_available": true,
+      "operations": [
+        {
+          "op": "Consulter SQLite Local",
+          "tier": "LECTURE",
+          "auth": "Registre borné"
+        },
+        {
+          "op": "Préparer action SQLite Local",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action SQLite Local",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-sqlite"
+      ]
+    },
+    {
+      "app_id": "APP-INFRA",
+      "name": "Infrastructure PC1/PC2",
+      "family": "Infrastructure",
+      "auth_mode": "Diagnostic non destructif",
+      "stage": "Connecteur construit",
+      "real_connection_observed": false,
+      "local_available": true,
+      "operations": [
+        {
+          "op": "Consulter Infrastructure PC1/PC2",
+          "tier": "LECTURE",
+          "auth": "Diagnostic non destructif"
+        },
+        {
+          "op": "Préparer action Infrastructure PC1/PC2",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Infrastructure PC1/PC2",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-infra"
+      ]
+    },
+    {
+      "app_id": "APP-CUSTOM",
+      "name": "Applications métier",
+      "family": "Applications métier",
+      "auth_mode": "Adaptateur candidat",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Applications métier",
+          "tier": "LECTURE",
+          "auth": "Adaptateur candidat"
+        },
+        {
+          "op": "Préparer action Applications métier",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Applications métier",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-custom"
+      ]
+    },
+    {
+      "app_id": "APP-PHYS",
+      "name": "Systèmes physiques",
+      "family": "Systèmes physiques",
+      "auth_mode": "Qualification C132 requise",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Systèmes physiques",
+          "tier": "LECTURE",
+          "auth": "Qualification C132 requise"
+        },
+        {
+          "op": "Préparer action Systèmes physiques",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Systèmes physiques",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-phys"
+      ]
+    }
+  ],
+  "real_external_connections_opened": 0
+}
