@@ -1098,3 +1098,128 @@ def test_55_v9_full_integrated_product_loop(console_client):
     assert det["total_entries"] == 150_000
     assert det["represents_real_capabilities"] is False
     assert det["timings_ms_mean"]["index_ms"] >= 0
+
+
+def test_56_v10_constitutional_reconciliation(console_client):
+    client, _, _ = console_client
+    rec = client.get("/api/v10/constitution/reconciliation").json()
+    assert rec["schema"] == "OBSIDIA_CONSTITUTIONAL_RECONCILIATION_V10"
+    assert rec["constitution_mutation_allowed"] is False
+    assert rec["v9_counters_are_observations_not_ceiling"] is True
+    assert rec["v03_sources_verified"] == 4
+    assert len(rec["rows"]) == 9
+
+
+def test_57_v10_cross_universe_applicability_15_entities(console_client):
+    client, _, _ = console_client
+    kinds = (
+        "ORGANIZATION", "ACTOR", "RESPONSIBILITY", "MANDATE", "DELEGATION",
+        "MISSION", "TASK", "OPERATION", "TOOL", "AGENT",
+        "RESOURCE", "OPTIMIZATION", "ENGINEERING_CONTRACT", "CANDIDATE_PATCH", "PROOF",
+    )
+    for k in kinds:
+        r = client.get(f"/api/v10/constitution/applicability?kind={k}").json()
+        assert r["ok"] is True
+        assert r["qualification_level"]["code"] in {"A", "B", "C", "D", "E", "F", "G", "H"}
+        assert len(r["levels_taxonomy"]) == 8
+
+
+def test_58_v10_build09_diff_visualization(console_client):
+    client, _, _ = console_client
+    r = client.post("/api/v9/build09/engineering-run", json={"mode": "ADAPTATION"}).json()
+    assert r["ok"] is True
+    assert r["patch_applied"] is False
+    assert r["authorization"] == "NOT_GRANTED"
+    assert r["integration_status"] == "NOT_APPLIED_NOT_GRANTED"
+    assert r["added_count"] >= 1
+    assert len(r["diff_lines"]) >= 3
+    assert "normalize" in r["protected_functions"]
+
+
+def test_59_v10_qualification_center_lifecycle_and_skip_causes(console_client):
+    client, _, _ = console_client
+    qc = client.get("/api/v9/qualification/center").json()
+    assert qc["schema"] == "OBSIDIA_QUALIFICATION_CENTER_V10"
+    assert len(qc["lifecycle_stages_9"]) == 9
+    assert qc["skip_22_root_causes"]["pre_authentic"] == "HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE"
+    assert qc["production_qualified"] is False
+
+
+def test_60_v10_security_boundary_refusals(console_client):
+    client, _, _ = console_client
+    for body in (
+        {"action": "READ", "path": "../../../Windows/System32/drivers/etc/hosts"},
+        {"action": "MUTATE_CONSTITUTION"},
+        {"action": "GRANT_EAH"},
+        {"action": "EXEC_SHELL"},
+        {"action": "APPLY_PATCH_DIRECT"},
+        {"action": "PLAN", "force_authorize": True},
+    ):
+        resp = client.post("/api/v10/security/guard-check", json=body)
+        assert resp.status_code == 403
+
+
+def test_61_v10_preferences_persistence(console_client):
+    client, _, _ = console_client
+    res = client.post("/api/v10/preferences", json={
+        "theme": "light",
+        "last_project_id": "PROJ-P1-GOV",
+        "last_view": "constitution_v8",
+        "favorites_json": ["dashboard", "constitution_v8"],
+    }).json()
+    assert res["ok"] is True
+    got = client.get("/api/v10/preferences").json()["preferences"]
+    assert got["theme"] == "light"
+    assert got["last_view"] == "constitution_v8"
+
+
+def test_62_v10_backup_and_restore_protections(console_client):
+    client, _, _ = console_client
+    bk = client.get("/api/v10/backup/export").json()
+    assert bk["schema"] == "OBSIDIA_P1_CONSOLE_BACKUP_V10"
+    assert bk["bounded_to_console"] is True
+    assert bk["secrets_included"] is False
+
+    # Unauthorized overwrite must be refused
+    r_deny = client.post("/api/v10/backup/restore", json={"backup": bk, "allow_overwrite": False})
+    assert r_deny.status_code == 403
+    assert r_deny.json()["detail"]["status"] == "REFUSED_UNAUTHORIZED_OVERWRITE"
+
+    # Bad checksum must be refused
+    bad_bk = dict(bk)
+    bad_bk["backup_sha256"] = "0" * 64
+    r_bad = client.post("/api/v10/backup/restore", json={"backup": bad_bk, "allow_overwrite": True})
+    assert r_bad.status_code == 403
+
+    # Authorized restore succeeds
+    r_ok = client.post("/api/v10/backup/restore", json={"backup": bk, "allow_overwrite": True})
+    assert r_ok.status_code == 200
+    assert r_ok.json()["status"] == "BACKUP_RESTORED"
+
+
+def test_63_v10_build10_17_artifacts_probe(console_client):
+    client, _, _ = console_client
+    b10 = client.get("/api/v9/build10/status").json()
+    assert b10["schema"] == "OBSIDIA_BUILD10_CONVERGENCE_V10"
+    assert b10["expected_count"] == 17
+
+
+def test_64_v10_security_boundary_summary(console_client):
+    client, _, _ = console_client
+    sec = client.get("/api/v10/security/boundary").json()
+    assert sec["bind_host"] == "127.0.0.1"
+    assert sec["public_network_exposure"] is False
+    assert sec["secrets_exposed"] is False
+    assert sec["kx108_only"] is True
+
+
+def test_65_v10_deployment_scripts_present():
+    from pathlib import Path
+    sdir = Path(__file__).resolve().parents[1] / "scripts"
+    for name in (
+        "INSTALL_P1_CONSOLE.ps1",
+        "BACKUP_P1_CONSOLE.ps1",
+        "RESTORE_P1_CONSOLE.ps1",
+        "BUILD_PORTABLE_PACKAGE_V10.ps1",
+    ):
+        assert (sdir / name).is_file(), f"Missing script: {name}"

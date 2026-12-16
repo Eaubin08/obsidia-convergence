@@ -43,10 +43,12 @@ from ..adapters.command_center_v7 import compare_validation_milestones, prepare_
 from ..adapters.command_center_v8 import classify_governed_command
 from ..adapters.constitutional_adapter import get_constitutional_snapshot
 from ..adapters.constitutional_closure_v9 import get_constitutional_corpus_closure, lookup_constitutional_applicability
+from ..adapters.constitutional_reconciliation_v10 import get_constitutional_reconciliation, lookup_applicability_v10
 from ..adapters.constitutional_universe_v8 import load_constitutional_universe
 from ..adapters.dependency_closure import compute_portability_level, inspect_dependency_closure
 from ..adapters.executors_v8 import discover_mcp_and_skills, get_v8_executors_registry, suggest_task_routing
 from ..adapters.qualification_center_v9 import get_qualification_center, run_full_product_loop
+from ..adapters.security_boundary_v10 import get_security_boundary_summary, guard_boundary_payload, validate_safe_path
 from ..adapters.heritage_explorer import (
     benchmark_150k_detailed,
     benchmark_150k_synthetic_inventory,
@@ -1069,6 +1071,53 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/v9/product-loop/run")
     def v9_product_loop_run() -> dict[str, Any]:
         return run_full_product_loop(registry)
+
+    @app.get("/api/v10/constitution/reconciliation")
+    def v10_constitution_reconciliation() -> dict[str, Any]:
+        return get_constitutional_reconciliation()
+
+    @app.get("/api/v10/constitution/applicability")
+    def v10_constitution_applicability(kind: str, ref: str = "") -> dict[str, Any]:
+        return lookup_applicability_v10(kind, ref)
+
+    @app.get("/api/v10/security/boundary")
+    def v10_security_boundary() -> dict[str, Any]:
+        return get_security_boundary_summary()
+
+    @app.post("/api/v10/security/guard-check")
+    def v10_security_guard_check(body: dict[str, Any]) -> dict[str, Any]:
+        action = str(body.get("action", ""))
+        raw_path = body.get("path")
+        if raw_path is not None:
+            pchk = validate_safe_path(str(raw_path))
+            if not pchk["ok"]:
+                raise HTTPException(status_code=403, detail=pchk)
+        res = guard_boundary_payload(action, body)
+        if not res["allowed"]:
+            raise HTTPException(status_code=403, detail=res)
+        return res
+
+    @app.get("/api/v10/preferences")
+    def v10_get_preferences() -> dict[str, Any]:
+        return {"ok": True, "preferences": registry.get_all_workstation_prefs()}
+
+    @app.post("/api/v10/preferences")
+    def v10_set_preferences(body: dict[str, Any]) -> dict[str, Any]:
+        prefs = registry.set_workstation_prefs_bulk(body.get("preferences", body))
+        return {"ok": True, "preferences": prefs}
+
+    @app.get("/api/v10/backup/export")
+    def v10_backup_export() -> dict[str, Any]:
+        return registry.create_console_backup()
+
+    @app.post("/api/v10/backup/restore")
+    def v10_backup_restore(body: dict[str, Any]) -> dict[str, Any]:
+        allow_overwrite = bool(body.get("allow_overwrite", False))
+        backup = body.get("backup", body)
+        res = registry.restore_console_backup(backup, allow_overwrite=allow_overwrite)
+        if not res.get("ok"):
+            raise HTTPException(status_code=403, detail=res)
+        return res
 
     return app
 

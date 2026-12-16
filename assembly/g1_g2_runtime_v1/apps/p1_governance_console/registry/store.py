@@ -1134,8 +1134,14 @@ class ConsoleRegistry:
 
     def get_workstation_resume_summary(self) -> dict[str, Any]:
         last_project = self.get_workstation_pref("last_project_id", "PROJ-P1-GOV")
+        last_mission = self.get_workstation_pref("last_mission_id", "")
+        last_view = self.get_workstation_pref("last_view", "dashboard")
+        theme = self.get_workstation_pref("theme", "dark")
         return {
             "last_project_id": last_project,
+            "last_mission_id": last_mission,
+            "last_view": last_view,
+            "theme": theme,
             "campaigns": self.list_campaigns()[:10],
             "latest_instructions": self.list_terminal_handoffs()[:5],
             "latest_commands": self.list_commands()[:5],
@@ -1143,6 +1149,65 @@ class ConsoleRegistry:
             "latest_heritage": self.list_heritage_sources()[:5],
             "blockers": self.list_exceptions(),
         }
+
+    def get_all_workstation_prefs(self) -> dict[str, str]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT key, value FROM workstation_prefs").fetchall()
+            return {str(r["key"]): str(r["value"]) for r in rows}
+
+    def set_workstation_prefs_bulk(self, prefs: dict[str, Any]) -> dict[str, str]:
+        allowed_keys = {
+            "theme", "last_project_id", "last_mission_id", "last_view",
+            "favorites_json", "nav_history_json", "filters_json",
+        }
+        now = _utc_now()
+        with self._connect() as conn:
+            for k, v in prefs.items():
+                if k in allowed_keys:
+                    val = json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else str(v)
+                    conn.execute("INSERT OR REPLACE INTO workstation_prefs VALUES (?, ?, ?)", (k, val, now))
+        return self.get_all_workstation_prefs()
+
+    def create_console_backup(self) -> dict[str, Any]:
+        """Bounded backup of console-owned SQLite tables only (no secrets, no external campaigns)."""
+        bundle = self.export_portable_bundle()
+        prefs = self.get_all_workstation_prefs()
+        payload = {
+            "schema": "OBSIDIA_P1_CONSOLE_BACKUP_V10",
+            "schema_version": 10,
+            "created_at": _utc_now(),
+            "bounded_to_console": True,
+            "secrets_included": False,
+            "preferences": prefs,
+            "bundle": bundle,
+        }
+        payload["backup_sha256"] = compute_sha256(payload["bundle"])
+        return payload
+
+    def restore_console_backup(self, backup: dict[str, Any], allow_overwrite: bool = False) -> dict[str, Any]:
+        """Restore console backup with schema check and unauthorized overwrite protection."""
+        if backup.get("schema") != "OBSIDIA_P1_CONSOLE_BACKUP_V10" or int(backup.get("schema_version", 0)) != 10:
+            return {"ok": False, "status": "REFUSED_INCOMPATIBLE_SCHEMA"}
+        bundle = backup.get("bundle")
+        if not isinstance(bundle, dict):
+            return {"ok": False, "status": "REFUSED_MALFORMED_BACKUP"}
+        expected_sha = compute_sha256(bundle)
+        if backup.get("backup_sha256") and backup.get("backup_sha256") != expected_sha:
+            return {"ok": False, "status": "REFUSED_CHECKSUM_MISMATCH"}
+
+        existing_missions = {m["mission_id"] for m in self.list_missions()}
+        incoming_missions = {m.get("mission_id") for m in bundle.get("missions", []) if m.get("mission_id")}
+        overlap = sorted(existing_missions.intersection(incoming_missions))
+        if overlap and not allow_overwrite:
+            return {
+                "ok": False,
+                "status": "REFUSED_UNAUTHORIZED_OVERWRITE",
+                "conflicting_missions": overlap,
+            }
+        res = self.import_portable_bundle(bundle)
+        if isinstance(backup.get("preferences"), dict):
+            self.set_workstation_prefs_bulk(backup["preferences"])
+        return {"ok": True, "status": "BACKUP_RESTORED", "import_result": res}
 
     def export_full_state(self) -> dict[str, Any]:
         return self.export_portable_bundle()

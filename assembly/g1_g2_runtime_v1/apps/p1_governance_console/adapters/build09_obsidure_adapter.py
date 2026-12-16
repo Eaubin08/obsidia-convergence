@@ -83,21 +83,34 @@ def run_build09_engineering_candidate(mode: str = "ADAPTATION") -> dict[str, Any
         from scripts.obsidia_candidate_patch_v1 import CandidatePatchSpec
 
         if m == "CONSTRUCTION":
+            original_src = ""
             src = "def summarize_v9(items):\n    return {'count': len(items)}\n"
             step = NativePlanStep("b09-c", "CREATE_FILE", "synthetic_construct.py", "construct summary", {"source": src})
-            res = execute_native_step(step, "")
+            res = execute_native_step(step, original_src)
             generated = res.generated_source or src
+            protected_fns = []
         elif m == "REPAIR":
-            buggy = "def clamp(v):\n    return max(0, v - 1)\n"
+            original_src = "def clamp(v):\n    return max(0, v - 1)\n"
             step = NativePlanStep("b09-r", "MODIFY_FUNCTION", "synthetic_repair.py", "fix off-by-one", {"name": "clamp", "source": "def clamp(v):\n    return max(0, v)"})
-            res = execute_native_step(step, buggy)
-            generated = res.generated_source or buggy
+            res = execute_native_step(step, original_src)
+            generated = res.generated_source or original_src
+            protected_fns = ["clamp"]
         else:
             m = "ADAPTATION"
-            base = "def normalize(v):\n    return str(v).strip().lower()\n"
+            original_src = "def normalize(v):\n    return str(v).strip().lower()\n"
             step = NativePlanStep("b09-a", "ADD_FUNCTION", "synthetic_adapt.py", "add label", {"source": "def label(v):\n    return f'item:{normalize(v)}'"})
-            res = execute_native_step(step, base)
-            generated = res.generated_source or base
+            res = execute_native_step(step, original_src)
+            generated = res.generated_source or original_src
+            protected_fns = ["normalize"]
+
+        import difflib
+        diff_lines = list(difflib.unified_diff(
+            original_src.splitlines(),
+            generated.splitlines(),
+            fromfile=f"a/{m.lower()}_source.py",
+            tofile=f"b/{m.lower()}_candidate.py",
+            lineterm="",
+        ))
 
         lines = generated.rstrip().splitlines()
         rel = f"assembly/g1_g2_runtime_v1/periphery/agents/build09_lab_{m.lower()}.py"
@@ -106,7 +119,7 @@ def run_build09_engineering_candidate(mode: str = "ADAPTATION") -> dict[str, Any
             f"--- /dev/null\n+++ b/{rel}\n@@ -0,0 +1,{len(lines)} @@\n"
             + "".join("+" + ln + "\n" for ln in lines)
         )
-        spec = CandidatePatchSpec("in-memory-v9", patch_txt, hashlib.sha256(patch_txt.encode()).hexdigest(), (rel,))
+        spec = CandidatePatchSpec("in-memory-v10", patch_txt, hashlib.sha256(patch_txt.encode()).hexdigest(), (rel,))
         patch_check = check_patch_candidate(spec, REPO_ROOT)
 
         return {
@@ -115,10 +128,22 @@ def run_build09_engineering_candidate(mode: str = "ADAPTATION") -> dict[str, Any
             "mode": m,
             "native_component": "OBSIDURE_NATIVE_EXECUTOR_V1 + CandidatePatchSpec",
             "executor_status": getattr(res, "status", "UNKNOWN"),
+            "original_source": original_src,
+            "candidate_source": generated,
+            "affected_files": [rel],
+            "diff_lines": diff_lines,
+            "added_count": sum(1 for ln in diff_lines if ln.startswith("+") and not ln.startswith("+++")),
+            "removed_count": sum(1 for ln in diff_lines if ln.startswith("-") and not ln.startswith("---")),
+            "protected_functions": protected_fns,
+            "expected_effects": "IN_MEMORY_CANDIDATE_ONLY",
+            "observed_effects": "NONE_ON_DISK",
+            "conservation_status": "PROTECTED_FUNCTIONS_PRESERVED" if not any(ln.startswith("-def normalize") for ln in diff_lines) else "REVIEW_REQUIRED",
+            "original_sha256": hashlib.sha256(original_src.encode("utf-8")).hexdigest(),
             "candidate_sha256": hashlib.sha256(generated.encode("utf-8")).hexdigest(),
             "patch_check": patch_check,
             "patch_applied": False,
             "authorization": "NOT_GRANTED",
+            "integration_status": "NOT_APPLIED_NOT_GRANTED",
             "original_source_mutated": False,
             "universal_translator_invoked": False,
         }

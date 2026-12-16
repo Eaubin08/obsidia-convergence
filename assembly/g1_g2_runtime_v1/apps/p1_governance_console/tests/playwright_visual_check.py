@@ -94,6 +94,43 @@ with sync_playwright() as p:
     page.wait_for_selector(".const-row")
     page.locator(".const-row").first.click()
     page.wait_for_function("document.getElementById('const-detail').textContent.includes('verbatim_text')", timeout=5000)
+
+    # V10 browser journey checks: applicability A..H, theme toggle, favorite, backup, reload persistence, 4-universe screenshots
+    page.select_option("#v10-app-kind", "ENGINEERING_CONTRACT")
+    page.click("#btn-v10-app-check")
+    page.wait_for_function("document.getElementById('v10-app-out').textContent.includes('NOT_APPLIED')", timeout=5000)
+    page.screenshot(path=str(SHOTS / "universe_D_constitution_v10.png"))
+
+    if "theme-light" not in (page.locator("body").get_attribute("class") or ""):
+        with page.expect_response(lambda r: "/api/v10/preferences" in r.url and r.request.method == "POST"):
+            page.click("#btn-theme-toggle")
+    page.click("#btn-fav-toggle")
+    page.locator('#nav-list .nav-item[data-view="dashboard"]').click()
+    page.wait_for_selector("#btn-v10-backup")
+    page.click("#btn-v10-backup")
+    page.wait_for_function("document.getElementById('v10-dash-out').textContent.includes('OBSIDIA_P1_CONSOLE_BACKUP_V10')", timeout=5000)
+    page.screenshot(path=str(SHOTS / "universe_0_dashboard_v10.png"))
+
+    page.locator('#nav-list .nav-item[data-view="constitutional"]').click()
+    page.wait_for_selector("#main-content h1")
+    page.screenshot(path=str(SHOTS / "universe_A_admin_v10.png"))
+
+    page.locator('#nav-list .nav-item[data-view="missions"]').click()
+    page.wait_for_selector("#main-content h1")
+    page.screenshot(path=str(SHOTS / "universe_B_operations_v10.png"))
+
+    page.locator('#nav-list .nav-item[data-view="diagnostics"]').click()
+    page.wait_for_selector("#btn-b09-adapt")
+    page.click("#btn-b09-adapt")
+    page.wait_for_selector("#b08-out .diff-box", timeout=5000)
+    page.screenshot(path=str(SHOTS / "universe_C_intelligence_v10.png"))
+
+    # Reload persistence check (theme-light & last_view=diagnostics)
+    page.reload(wait_until="networkidle")
+    page.wait_for_selector("#main-content h1")
+    assert "theme-light" in (page.locator("body").get_attribute("class") or ""), "Light theme did not persist across reload"
+    with page.expect_response(lambda r: "/api/v10/preferences" in r.url and r.request.method == "POST"):
+        page.click("#btn-theme-toggle")
     browser.close()
 
 assert not errors, f"Browser errors: {errors}"

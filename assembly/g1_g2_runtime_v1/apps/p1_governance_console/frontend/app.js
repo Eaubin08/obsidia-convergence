@@ -150,7 +150,27 @@
             <tbody>${chainRows}</tbody>
           </table>
         </div>
+      </div>
+      <div class="panel">
+        <h2>Persistance, Sauvegarde Bornée & Frontières de Sécurité (V10)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button id="btn-v10-backup" class="btn-emerald">Exporter Sauvegarde Console</button>
+          <button id="btn-v10-sec">Contrôler Frontières API</button>
+        </div>
+        <pre class="mono-box" id="v10-dash-out">Sauvegarde bornée au registre console (aucun secret, aucune campagne externe).</pre>
       </div>`;
+
+    document.getElementById("btn-v10-backup").onclick = async () => {
+      const res = await apiGet("/api/v10/backup/export");
+      document.getElementById("v10-dash-out").textContent = JSON.stringify({
+        schema: res.schema, created_at: res.created_at, backup_sha256: res.backup_sha256,
+        bounded_to_console: res.bounded_to_console, secrets_included: res.secrets_included,
+      }, null, 2);
+    };
+    document.getElementById("btn-v10-sec").onclick = async () => {
+      const res = await apiGet("/api/v10/security/boundary");
+      document.getElementById("v10-dash-out").textContent = JSON.stringify(res, null, 2);
+    };
 
     document.getElementById("btn-lab-matrix").onclick = async () => {
       const res = await apiGet("/api/lab/smoke-matrix");
@@ -1124,12 +1144,23 @@
     };
     document.getElementById("btn-b09-adapt").onclick = async () => {
       const r = await apiPost("/api/v9/build09/engineering-run", { mode: "ADAPTATION" });
-      document.getElementById("b08-out").textContent = JSON.stringify(r.data, null, 2);
+      renderB09DiffOutput(r.data);
     };
     document.getElementById("btn-b09-repair").onclick = async () => {
       const r = await apiPost("/api/v9/build09/engineering-run", { mode: "REPAIR" });
-      document.getElementById("b08-out").textContent = JSON.stringify(r.data, null, 2);
+      renderB09DiffOutput(r.data);
     };
+    function renderB09DiffOutput(d) {
+      const box = document.getElementById("b08-out");
+      const diffHtml = (d.diff_lines || []).map((ln) => {
+        const cls = ln.startsWith("+") ? "diff-add" : (ln.startsWith("-") ? "diff-rem" : "diff-ctx");
+        return `<span class="${cls}">${esc(ln)}</span>`;
+      }).join("");
+      box.innerHTML = `<strong>Mode:</strong> ${esc(d.mode)} · <strong>Autorisation:</strong> ${esc(d.authorization)} · <strong>Patch appliqué:</strong> ${esc(String(d.patch_applied))} · <strong>Conservation:</strong> ${esc(d.conservation_status || "UNKNOWN")}\n` +
+        `<strong>Fichiers:</strong> ${esc((d.affected_files || []).join(", "))} · <strong>Ajouts/Suppressions:</strong> +${d.added_count || 0} / -${d.removed_count || 0}\n` +
+        `<div class="diff-box" style="margin-top:6px;">${diffHtml || esc(JSON.stringify(d, null, 2))}</div>` +
+        `\n<details style="margin-top:6px;"><summary>JSON CandidatePatchSpec complet</summary>${esc(JSON.stringify(d, null, 2))}</details>`;
+    }
     document.getElementById("btn-full-loop").onclick = async () => {
       const r = await apiPost("/api/v9/product-loop/run", {});
       document.getElementById("b08-out").textContent = JSON.stringify(r.data, null, 2);
@@ -1298,14 +1329,16 @@
 
   // D1 — Univers Constitutionnel Intégral P1 (105 entrées + Fermeture V9)
   async function renderConstitutionV8() {
-    const [ov, ent, mp, cl] = await Promise.all([
+    const [ov, ent, mp, cl, rec] = await Promise.all([
       apiGet("/api/v8/constitution/overview"),
       apiGet("/api/v8/constitution/entries"),
       apiGet("/api/v8/constitution/map"),
       apiGet("/api/v9/constitution/corpus-closure"),
+      apiGet("/api/v10/constitution/reconciliation"),
     ]);
     const entries = ent.entries || [];
     const cc = cl.category_counters || {};
+    const recRows = (rec.rows || []).map((r) => `<tr><td>${esc(r.label)}</td><td>${esc(r.v9_observed)}</td><td>${esc(r.build10_native === null ? "SOURCE_ABSENTE" : r.build10_native)}</td><td><span class="badge badge-amber">${esc(r.reconciliation_status)}</span></td></tr>`).join("");
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
@@ -1320,6 +1353,27 @@
         <div class="kpi-card"><div class="kpi-label">Décisions D1–D12</div><div class="kpi-value">${cc.constituent_decisions_d1_d12}</div></div>
         <div class="kpi-card"><div class="kpi-label">Lois / Règles / Invariants</div><div class="kpi-value">${cc.structural_laws} / ${cc.native_rules} / ${cc.invariants}</div></div>
         <div class="kpi-card"><div class="kpi-label">Couches OS0–OS4 / Organes</div><div class="kpi-value">${cc.layers_os0_os4} / ${cc.organs}</div></div>
+      </div>
+      <div class="panel">
+        <h2>Réconciliation Constitutionnelle V9 vs BUILD10 (${esc(rec.reconciliation_mode)})</h2>
+        <table><thead><tr><th>Catégorie</th><th>Observé V9</th><th>Natif BUILD10</th><th>Statut</th></tr></thead><tbody>${recRows}</tbody></table>
+      </div>
+      <div class="panel">
+        <h2>Applicabilité Constitutionnelle Transversale (15 entités · Niveaux A–H)</h2>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+          <select id="v10-app-kind" style="width:240px;">
+            <option value="MISSION">MISSION</option><option value="OPERATION">OPERATION</option>
+            <option value="ENGINEERING_CONTRACT">ENGINEERING_CONTRACT</option><option value="CANDIDATE_PATCH">CANDIDATE_PATCH</option>
+            <option value="ORGANIZATION">ORGANIZATION</option><option value="ACTOR">ACTOR</option>
+            <option value="MANDATE">MANDATE</option><option value="DELEGATION">DELEGATION</option>
+            <option value="RESPONSIBILITY">RESPONSIBILITY</option><option value="TASK">TASK</option>
+            <option value="TOOL">TOOL</option><option value="AGENT">AGENT</option>
+            <option value="RESOURCE">RESOURCE</option><option value="OPTIMIZATION">OPTIMIZATION</option>
+            <option value="PROOF">PROOF</option>
+          </select>
+          <button id="btn-v10-app-check" class="btn-emerald">Consulter applicabilité</button>
+        </div>
+        <pre class="mono-box" id="v10-app-out">Sélectionnez un type d'entité pour consulter les dispositions et le niveau A–H observé.</pre>
       </div>
       <div class="grid-2">
         <div class="panel">
@@ -1338,6 +1392,12 @@
         <h2>Cartographie Lois, Règles, Invariants & Couches OS0–OS4</h2>
         <pre class="mono-box">${esc(JSON.stringify(mp, null, 2))}</pre>
       </div>`;
+
+    document.getElementById("btn-v10-app-check").onclick = async () => {
+      const k = document.getElementById("v10-app-kind").value;
+      const d = await apiGet("/api/v10/constitution/applicability?kind=" + encodeURIComponent(k));
+      document.getElementById("v10-app-out").textContent = JSON.stringify(d, null, 2);
+    };
 
     function drawEntries() {
       const q = (document.getElementById("const-q").value || "").toLowerCase();
@@ -1385,6 +1445,9 @@
     document.querySelectorAll(".nav-item").forEach((el) => {
       el.classList.toggle("active", el.dataset.view === view);
     });
+    const favBtn = document.getElementById("btn-fav-toggle");
+    if (favBtn) favBtn.textContent = favorites.has(view) ? "★ Favori (actif)" : "★ Favori";
+    recordNavHistory(view);
     contentEl.innerHTML = '<div class="panel">Chargement...</div>';
     try {
       await views[view]();
@@ -1422,6 +1485,39 @@
     }
   };
 
+  const navHistory = [];
+  const favorites = new Set();
+
+  function recordNavHistory(view) {
+    if (navHistory[navHistory.length - 1] !== view) navHistory.push(view);
+    if (navHistory.length > 15) navHistory.shift();
+    const sel = document.getElementById("nav-history-select");
+    if (sel) {
+      sel.innerHTML = '<option value="">Historique...</option>' + navHistory.slice().reverse().map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    }
+    apiPost("/api/v10/preferences", { last_view: view, last_project_id: currentProjectId }).catch(() => {});
+  }
+
+  document.getElementById("btn-theme-toggle").onclick = () => {
+    const isLight = document.body.classList.toggle("theme-light");
+    apiPost("/api/v10/preferences", { theme: isLight ? "light" : "dark" }).catch(() => {});
+  };
+
+  document.getElementById("btn-fav-toggle").onclick = () => {
+    if (favorites.has(currentView)) favorites.delete(currentView); else favorites.add(currentView);
+    apiPost("/api/v10/preferences", { favorites_json: Array.from(favorites) }).catch(() => {});
+    document.getElementById("btn-fav-toggle").textContent = favorites.has(currentView) ? "★ Favori (actif)" : "★ Favori";
+  };
+
+  document.getElementById("nav-history-select").onchange = (e) => {
+    if (e.target.value) navigate(e.target.value);
+  };
+
   refreshTopBadges();
-  navigate("dashboard");
+  apiGet("/api/v10/preferences").then((res) => {
+    const p = (res && res.preferences) || {};
+    if (p.theme === "light") document.body.classList.add("theme-light");
+    if (p.last_project_id) currentProjectId = p.last_project_id;
+    navigate(p.last_view && views[p.last_view] ? p.last_view : "dashboard");
+  }).catch(() => navigate("dashboard"));
 })();

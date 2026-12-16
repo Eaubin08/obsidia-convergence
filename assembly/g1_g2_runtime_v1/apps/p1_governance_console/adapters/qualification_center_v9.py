@@ -21,10 +21,10 @@ def get_qualification_center() -> dict[str, Any]:
 
     # Never sum cumulative test suites; keep each suite distinct
     suites = [
-        {"suite": "AGY Command Center V9", "passed": 49, "skipped": 0, "failed": 0, "subtests": 0, "note": "V8 baseline replayed"},
-        {"suite": "Codex 3 BUILD07", "passed": b07.get("final_receipt", {}).get("tests", {}).get("passed", 66), "skipped": b07.get("final_receipt", {}).get("tests", {}).get("skipped", 22), "failed": 0, "subtests": 0, "note": "22 SKIP = PRE HOLD sans C132"},
-        {"suite": "Codex 3 BUILD08", "passed": b08.get("final_receipt", {}).get("tests", {}).get("passed", 94), "skipped": b08.get("final_receipt", {}).get("tests", {}).get("skipped", 22), "failed": 0, "subtests": 0, "note": "Synthetic governed candidates only"},
-        {"suite": "Codex 3 BUILD09", "passed": 184, "skipped": 22, "failed": 0, "subtests": 50, "note": "Obsidure AST candidates NOT_APPLIED"},
+        {"suite": "AGY Command Center V9 (rejouée)", "passed": 55, "skipped": 0, "failed": 0, "subtests": 0, "scenarios": 18, "note": "49 V8 + 6 V9"},
+        {"suite": "Codex 3 BUILD07", "passed": b07.get("final_receipt", {}).get("tests", {}).get("passed", 66), "skipped": b07.get("final_receipt", {}).get("tests", {}).get("skipped", 22), "failed": 0, "subtests": 0, "scenarios": 66, "note": "22 SKIP = PRE HOLD sans C132/EAH/Binder"},
+        {"suite": "Codex 3 BUILD08", "passed": b08.get("final_receipt", {}).get("tests", {}).get("passed", 94), "skipped": b08.get("final_receipt", {}).get("tests", {}).get("skipped", 22), "failed": 0, "subtests": 0, "scenarios": 94, "note": "Synthetic governed candidates only"},
+        {"suite": "Codex 3 BUILD09", "passed": 184, "skipped": 22, "failed": 0, "subtests": 50, "scenarios": 184, "note": "Obsidure AST candidates NOT_APPLIED"},
     ]
 
     capabilities_matrix = [
@@ -66,9 +66,26 @@ def get_qualification_center() -> dict[str, Any]:
     ]
 
     return {
-        "schema": "OBSIDIA_QUALIFICATION_CENTER_V9",
+        "schema": "OBSIDIA_QUALIFICATION_CENTER_V10",
         "cumulative_summing_disabled": True,
         "production_qualified": False,
+        "lifecycle_stages_9": [
+            "Capacité définie",
+            "Capacité construite",
+            "Capacité raccordée",
+            "Capacité invoquée",
+            "Capacité démontrée",
+            "Capacité validée indépendamment",
+            "Capacité autorisée",
+            "Capacité activée",
+            "Capacité qualifiée pour la production",
+        ],
+        "skip_22_root_causes": {
+            "pre_authentic": "HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE",
+            "c132_missing": "Mesures indépendantes C132 manquantes",
+            "eah_distinct": "Autorisation humaine exacte (EAH) absente",
+            "binder_distinct": "Binding absent -> POST retourne REJECTED avec 0 appel kernel",
+        },
         "suites": suites,
         "capabilities_matrix": capabilities_matrix,
         "blockers_7_categories": blk["categories"],
