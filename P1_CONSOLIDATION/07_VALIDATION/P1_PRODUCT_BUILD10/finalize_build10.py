@@ -20,14 +20,26 @@ def sha(path: Path) -> str:
 def parse_report(name: str, kind: str) -> dict:
     path = OUT / name
     text = path.read_text(encoding="utf-8-sig", errors="replace") if path.exists() else ""
-    match = re.search(r"(?:(\d+) passed)?(?:,\s*(\d+) failed)?(?:,\s*(\d+) skipped)?(?:,\s*(\d+) error)?(?:,\s*(\d+) xfailed)?(?:,\s*(\d+) xpassed)?(?:,\s*(\d+) subtests passed)?\s+in\s+([0-9.]+)s", text)
-    if not match:
+    summary = next((line.strip() for line in reversed(text.splitlines())
+                    if re.search(r"\bin\s+[0-9.]+s\s*$", line.strip())), None)
+    if not summary:
         return {"suite": kind, "status": "SUMMARY_NOT_PARSED", "transcript": name,
                 "transcript_sha256": sha(path) if path.exists() else None}
-    vals = [int(x or 0) for x in match.groups()[:7]]
-    return {"suite": kind, "status": "PASS" if vals[1] == 0 and vals[3] == 0 else "FAIL",
-            "passed": vals[0], "failed": vals[1], "skipped": vals[2], "errors": vals[3],
-            "xfailed": vals[4], "xpassed": vals[5], "subtests_passed": vals[6], "duration_seconds": float(match.group(8)),
+    def count(pattern: str) -> int:
+        found = re.search(pattern, summary)
+        return int(found.group(1)) if found else 0
+    passed = count(r"(?<!subtests )\b(\d+) passed\b")
+    failed = count(r"\b(\d+) failed\b")
+    skipped = count(r"\b(\d+) skipped\b")
+    errors = count(r"\b(\d+) errors?\b")
+    xfailed = count(r"\b(\d+) xfailed\b")
+    xpassed = count(r"\b(\d+) xpassed\b")
+    subtests = count(r"\b(\d+) subtests passed\b")
+    duration_match = re.search(r"\bin\s+([0-9.]+)s\s*$", summary)
+    duration = float(duration_match.group(1)) if duration_match else 0.0
+    return {"suite": kind, "status": "PASS" if failed == 0 and errors == 0 else "FAIL",
+            "passed": passed, "failed": failed, "skipped": skipped, "errors": errors,
+            "xfailed": xfailed, "xpassed": xpassed, "subtests_passed": subtests, "duration_seconds": duration,
             "transcript": name, "transcript_sha256": sha(path) if path.exists() else None}
 
 
