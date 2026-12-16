@@ -2,6 +2,7 @@
   "use strict";
 
   let currentView = "dashboard";
+  let currentProjectId = "PROJ-P1-GOV";
   const contentEl = document.getElementById("main-content");
 
   function esc(val) {
@@ -43,11 +44,16 @@
 
   async function refreshTopBadges() {
     try {
-      const [h, cfg] = await Promise.all([apiGet("/api/health"), apiGet("/api/config")]);
+      const [h, cfg, prj] = await Promise.all([apiGet("/api/health"), apiGet("/api/config"), apiGet("/api/projects")]);
       const rtBadge = document.getElementById("badge-runtime");
       rtBadge.textContent = h.runtime_connected ? "RUNTIME NATIF : CONNECTÉ (LECTURE)" : "RUNTIME NATIF : NON RACCORDÉ";
       rtBadge.className = "badge " + (h.runtime_connected ? "badge-emerald" : "badge-red");
       document.getElementById("badge-machine").textContent = "NODE : " + (cfg.machine_role || "LOCAL");
+      const sel = document.getElementById("project-selector");
+      if (sel && prj.projects) {
+        sel.innerHTML = prj.projects.map((p) => `<option value="${esc(p.project_id)}" ${p.project_id === currentProjectId ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+        sel.onchange = () => { currentProjectId = sel.value; navigate(currentView); };
+      }
     } catch (e) {
       document.getElementById("badge-runtime").textContent = "ERREUR CONNEXION API";
     }
@@ -1003,6 +1009,166 @@
       </div>`;
   }
 
+  // 15 — Explorateur de patrimoine & Benchmark 150k (V5)
+  async function renderHeritage() {
+    const data = await apiGet("/api/heritage?project_id=" + encodeURIComponent(currentProjectId));
+    const rows = (data.sources || [])
+      .map((s) => `<tr><td><code>${esc(s.source_id)}</code></td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.format)}</td><td>${s.size_bytes} B</td><td><code>${esc((s.sha256 || "").slice(0, 14))}</code></td><td>${provBadge(s.availability)}</td></tr>`)
+      .join("");
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>15 — Explorateur de patrimoine (${esc(currentProjectId)})</h1>
+          <div class="section-sub">Inspection bornée sans exécution ni traversée dangereuse (ZipSlip/hors périmètre refusés)</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Inspecter une source locale (Fichier / Répertoire / ZIP)</h2>
+          <input id="her-path" placeholder="Chemin autorisé (ex: assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/REPRISE_V4.md)" />
+          <button id="btn-her-inspect" style="margin-top:8px;" class="btn-emerald">Inspecter & Enregistrer</button>
+          <pre class="mono-box" id="her-out">Prêt.</pre>
+        </div>
+        <div class="panel">
+          <h2>Benchmark inventaire synthétique 150 000 entrées</h2>
+          <div style="display:flex;gap:8px;">
+            <input id="her-q150" value="sym_149" placeholder="Filtre..." />
+            <button id="btn-her-150k" class="btn-emerald">Mesurer 150k entrées</button>
+          </div>
+          <pre class="mono-box" id="her-150-out">Ne représente pas 150 000 capacités réelles.</pre>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Sources enregistrées pour ${esc(currentProjectId)}</h2>
+        <table><thead><tr><th>ID</th><th>Nom</th><th>Format</th><th>Taille</th><th>SHA-256</th><th>Disponibilité</th></tr></thead><tbody>${rows || '<tr><td colspan="6">Aucune source enregistrée</td></tr>'}</tbody></table>
+      </div>`;
+    document.getElementById("btn-her-inspect").onclick = async () => {
+      const res = await apiPost("/api/heritage/inspect", { path: document.getElementById("her-path").value, project_id: currentProjectId });
+      document.getElementById("her-out").textContent = JSON.stringify(res.data, null, 2);
+      if (res.ok) await renderHeritage();
+    };
+    document.getElementById("btn-her-150k").onclick = async () => {
+      const q = document.getElementById("her-q150").value;
+      const res = await apiGet("/api/heritage/benchmark-150k?q=" + encodeURIComponent(q));
+      document.getElementById("her-150-out").textContent = JSON.stringify(res, null, 2);
+    };
+  }
+
+  // 16 — Passerelle des terminaux et agents externes (V5)
+  async function renderGateway() {
+    const data = await apiGet("/api/gateway/handoffs?project_id=" + encodeURIComponent(currentProjectId));
+    const rows = (data.handoffs || [])
+      .map((h) => `<tr><td><code>${esc(h.handoff_id)}</code></td><td>${esc(h.agent_target)}</td><td>${esc(h.mission_id)} / ${esc(h.task_id)}</td><td><span class="badge badge-gold">${esc(h.tracking_state)}</span></td><td><code>${esc((h.instruction_sha256 || "").slice(0, 14))}...</code></td></tr>`)
+      .join("");
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>16 — Passerelle documentaire des terminaux (AGY / Codex / Claude / Hermes)</h1>
+          <div class="section-sub">Suivi technique : PREPARED · EXPORTED · EXTERNAL_TRANSMISSION_DECLARED · RETURN_IMPORTED · RETURN_CHECKED · NATIVE_VALIDATION_REQUIRED</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Générer une instruction candidate</h2>
+          <div style="display:grid;gap:8px;">
+            <select id="gw-agent"><option>Codex</option><option>Claude</option><option>Hermes</option><option>AGY</option></select>
+            <input id="gw-mission" value="MISSION-P1-CONSOLE-PILOTAGE-V1" />
+            <input id="gw-obj" value="Analyser contrat en lecture seule" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-gw-prep" class="btn-emerald">1. Préparer instruction</button>
+              <button id="btn-gw-exp">2. Exporter TXT/JSON</button>
+            </div>
+            <pre class="mono-box" id="gw-out">Prêt.</pre>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Importer un retour manuel & Comparer</h2>
+          <input id="gw-hid" placeholder="Handoff ID (ex: HND-...)" />
+          <textarea id="gw-ret-json" rows="4" style="margin-top:6px;">{"delivered_outputs":["structured_result"],"proof_sha256":"","claimed_success":true}</textarea>
+          <button id="btn-gw-imp" style="margin-top:8px;" class="btn-emerald">Importer retour & Vérifier omissions</button>
+          <pre class="mono-box" id="gw-ret-out">Prêt.</pre>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Historique des instructions (${esc(currentProjectId)})</h2>
+        <table><thead><tr><th>ID</th><th>Agent cible</th><th>Mission/Tâche</th><th>État suivi</th><th>Empreinte</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Aucune instruction préparée</td></tr>'}</tbody></table>
+      </div>`;
+    let lastHid = (data.handoffs && data.handoffs[0]) ? data.handoffs[0].handoff_id : "";
+    if (lastHid) document.getElementById("gw-hid").value = lastHid;
+    document.getElementById("btn-gw-prep").onclick = async () => {
+      const res = await apiPost("/api/gateway/prepare", {
+        project_id: currentProjectId,
+        mission_id: document.getElementById("gw-mission").value,
+        agent_target: document.getElementById("gw-agent").value,
+        objective: document.getElementById("gw-obj").value,
+      });
+      document.getElementById("gw-out").textContent = JSON.stringify(res.data, null, 2);
+      if (res.ok) { lastHid = res.data.handoff.handoff_id; await renderGateway(); }
+    };
+    document.getElementById("btn-gw-exp").onclick = async () => {
+      const hid = document.getElementById("gw-hid").value || lastHid;
+      if (!hid) return;
+      const res = await apiPost("/api/gateway/" + encodeURIComponent(hid) + "/export", {});
+      document.getElementById("gw-out").textContent = res.data.txt || JSON.stringify(res.data, null, 2);
+    };
+    document.getElementById("btn-gw-imp").onclick = async () => {
+      const hid = document.getElementById("gw-hid").value;
+      const payload = JSON.parse(document.getElementById("gw-ret-json").value);
+      const res = await apiPost("/api/gateway/" + encodeURIComponent(hid) + "/import-return", { returned_payload: payload });
+      document.getElementById("gw-ret-out").textContent = JSON.stringify(res.data, null, 2);
+    };
+  }
+
+  // 17 — Direction multicampagnes & Projets (V5)
+  async function renderCampaigns() {
+    const [cmp, prj, loc, b07] = await Promise.all([
+      apiGet("/api/campaigns"),
+      apiGet("/api/projects"),
+      apiGet("/api/resources/local"),
+      apiGet("/api/codex3/build07"),
+    ]);
+    const cRows = (cmp.campaigns || [])
+      .map((c) => `<tr><td><code>${esc(c.campaign_id)}</code></td><td>${esc(c.project_id)}</td><td>${esc(c.executor_declared)}</td><td>${esc(c.branch || "—")}</td><td>${esc(c.declared_status || "DECLARED")}</td><td>${esc(c.verified_status || "UNVERIFIED")}</td></tr>`)
+      .join("");
+    const rRows = (loc.resources || [])
+      .map((r) => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.interface)}</td><td>${esc(r.version)}</td><td><span class="badge ${r.connection_state === "READONLY_CONNECTED" ? "badge-emerald" : r.connection_state === "SOURCE_DETECTED" ? "badge-amber" : "badge-red"}">${esc(r.visual_badge)}</span></td></tr>`)
+      .join("");
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>17 — Direction multicampagnes, Projets & BUILD07</h1>
+          <div class="section-sub">Codex 3 BUILD07 : <strong>${esc(b07.build07_status)}</strong> · Résultats déclarés distincts des résultats vérifiés</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Créer un projet isolé</h2>
+          <div style="display:grid;gap:8px;">
+            <input id="prj-name" placeholder="Nom du projet" value="Projet Lab Isolé" />
+            <input id="prj-desc" placeholder="Description" value="Espace séparé" />
+            <button id="btn-prj-create" class="btn-emerald">Créer le projet</button>
+            <pre class="mono-box" id="prj-out">Projets actifs : ${(prj.projects || []).length}</pre>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Ressources locales détectées (${esc(loc.machine)})</h2>
+          <table><thead><tr><th>Ressource</th><th>Interface</th><th>Version</th><th>État</th></tr></thead><tbody>${rRows}</tbody></table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Campagnes suivies</h2>
+        <table><thead><tr><th>ID</th><th>Projet</th><th>Exécutant</th><th>Branche</th><th>Déclaré</th><th>Vérifié</th></tr></thead><tbody>${cRows || '<tr><td colspan="6">Aucune campagne importée</td></tr>'}</tbody></table>
+      </div>`;
+    document.getElementById("btn-prj-create").onclick = async () => {
+      const res = await apiPost("/api/projects", {
+        name: document.getElementById("prj-name").value,
+        description: document.getElementById("prj-desc").value,
+      });
+      document.getElementById("prj-out").textContent = JSON.stringify(res.data, null, 2);
+      await refreshTopBadges();
+    };
+  }
+
   const views = {
     dashboard: renderDashboard,
     missions: renderMissions,
@@ -1020,6 +1186,9 @@
     brody: renderBrody,
     pc_resources: renderPcResources,
     diagnostics: renderDiagnostics,
+    heritage: renderHeritage,
+    gateway: renderGateway,
+    campaigns: renderCampaigns,
     config: renderConfig,
   };
 

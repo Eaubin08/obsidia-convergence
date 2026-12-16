@@ -30,17 +30,39 @@ with sync_playwright() as p:
 
     nav_items = page.locator("#nav-list .nav-item")
     count = nav_items.count()
-    assert count == 14, f"Expected 14 nav items, got {count}"
+    assert count == 17, f"Expected 17 nav items, got {count}"
 
     for i in range(count):
         item = nav_items.nth(i)
         view_name = item.get_attribute("data-view")
         item.click()
         page.wait_for_selector("#main-content h1", timeout=5000)
-        if view_name in {"missions", "workflows", "contracts", "conservation", "executions", "brody", "diagnostics"}:
+        if view_name in {"missions", "workflows", "contracts", "conservation", "executions", "brody", "diagnostics", "heritage", "gateway", "campaigns"}:
             page.screenshot(path=str(SHOTS / f"{view_name}.png"))
 
-    # Interactive test on executions return verifier
+    # Interactive V5 test 1: Create project in campaigns view
+    page.locator('#nav-list .nav-item[data-view="campaigns"]').click()
+    page.wait_for_selector("#btn-prj-create")
+    page.click("#btn-prj-create")
+    page.wait_for_function("document.getElementById('prj-out').textContent.includes('project_id')", timeout=5000)
+
+    # Interactive V5 test 2: Create mission in missions view
+    page.locator('#nav-list .nav-item[data-view="missions"]').click()
+    page.wait_for_selector("#btn-create-mission")
+    page.click("#btn-create-mission")
+    page.wait_for_function("document.getElementById('mission-select').textContent.includes('Mission Inspection Locale V3')", timeout=5000)
+
+    # Interactive V5 test 3: Prepare & export instruction, import return & verify in gateway view
+    page.locator('#nav-list .nav-item[data-view="gateway"]').click()
+    page.wait_for_selector("#btn-gw-prep")
+    page.click("#btn-gw-prep")
+    page.wait_for_selector("#btn-gw-exp")
+    page.click("#btn-gw-exp")
+    page.wait_for_function("document.getElementById('gw-out').textContent.includes('OBSIDIA P1 INSTRUCTION CANDIDATE')", timeout=5000)
+    page.click("#btn-gw-imp")
+    page.wait_for_function("document.getElementById('gw-ret-out').textContent.includes('RETURN_CHECKED')", timeout=5000)
+
+    # Interactive V4 test: Return verifier in executions view
     page.locator('#nav-list .nav-item[data-view="executions"]').click()
     page.wait_for_selector("#btn-verify-return")
     page.click("#btn-verify-return")

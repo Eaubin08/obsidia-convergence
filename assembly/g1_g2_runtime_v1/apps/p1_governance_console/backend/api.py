@@ -17,10 +17,12 @@ from ..adapters.agent_adapters import get_agent_adapters, prepare_agent_handoff
 from ..adapters.brody_explorer import compare_python_versions_readonly, inspect_python_ast_readonly
 from ..adapters.brody_importer import inspect_and_import_brody_file
 from ..adapters.brody_real_receipts import inspect_brody_real_receipts
-from ..adapters.codex3_convergence import get_codex3_capability_registry
+from ..adapters.codex3_convergence import get_codex3_capability_registry, inspect_build07_convergence
 from ..adapters.constitutional_adapter import get_constitutional_snapshot
 from ..adapters.dependency_closure import inspect_dependency_closure
+from ..adapters.heritage_explorer import benchmark_150k_synthetic_inventory, inspect_local_heritage_source
 from ..adapters.local_orchestrator import execute_isolated_task, probe_executor_interfaces
+from ..adapters.local_resources_v5 import inspect_local_resources
 from ..adapters.native_organs_probe import probe_native_organs
 from ..adapters.native_runtime_adapter import (
     compute_merkle_readonly,
@@ -32,7 +34,9 @@ from ..adapters.native_runtime_adapter import (
 from ..adapters.return_verifier import verify_agent_return
 from ..adapters.reunification_engine import get_synthetic_isolated_corpus, run_governed_reunification
 from ..adapters.telemetry_adapter import collect_telemetry_snapshot, get_telemetry_history
+from ..adapters.terminal_gateway import build_candidate_instruction, compare_instruction_and_return
 from ..adapters.translator_adapter import get_translator_capabilities, inspect_ir_l2
+from ..adapters.workflow_validator import validate_candidate_workflow_graph
 from ..config.console_config import CONSOLE_ROOT, load_config, save_config
 from ..contracts.mission_contract_v4 import build_task_contract, diff_contract_revisions
 from ..registry.seed_data import BRODY_PROVISIONAL_METRICS, BRODY_REUNIFICATION_RULES
@@ -154,6 +158,45 @@ class BrodyRealReceiptImportRequest(BaseModel):
     file_path: str | None = None
 
 
+class ProjectCreateRequest(BaseModel):
+    project_id: str | None = None
+    name: str
+    kind: str = "USER_DEFINED"
+    description: str = ""
+    objectives: list[str] = []
+    allowed_dirs: list[str] = []
+
+
+class HeritageInspectRequest(BaseModel):
+    path: str
+    project_id: str = "PROJ-P1-GOV"
+    save_to_registry: bool = True
+
+
+class GatewayPrepareRequest(BaseModel):
+    project_id: str = "PROJ-P1-GOV"
+    mission_id: str
+    task_id: str = "T1"
+    contract_version: int = 1
+    contract_sha256: str = ""
+    agent_target: str = "Codex"
+    objective: str
+    constraints: list[str] | None = None
+    expected_outputs: list[str] | None = None
+
+
+class GatewayReturnImportRequest(BaseModel):
+    returned_payload: dict[str, Any]
+
+
+class CampaignSaveRequest(BaseModel):
+    campaign: dict[str, Any]
+
+
+class PortableImportRequest(BaseModel):
+    bundle: dict[str, Any]
+
+
 def create_app(db_path: str | Path | None = None) -> FastAPI:
     app = FastAPI(
         title="OBSIDIA P1 — Universal Governance Console V1",
@@ -250,8 +293,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         return {"authority": "KX108_ONLY", "organs": probe_native_organs()}
 
     @app.get("/api/missions")
-    def list_missions() -> dict[str, Any]:
-        return {"missions": registry.list_missions()}
+    def list_missions(project_id: str | None = None) -> dict[str, Any]:
+        return {"missions": registry.list_missions(project_id=project_id)}
 
     @app.get("/api/missions/{mission_id}")
     def get_mission(mission_id: str) -> dict[str, Any]:
@@ -604,6 +647,121 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.get("/api/export")
     def export_state() -> dict[str, Any]:
         return registry.export_full_state()
+
+    @app.get("/api/projects")
+    def projects_list() -> dict[str, Any]:
+        return {"projects": registry.list_projects()}
+
+    @app.post("/api/projects")
+    def projects_create(req: ProjectCreateRequest) -> dict[str, Any]:
+        proj = registry.create_project(req.model_dump())
+        return {"ok": True, "project": proj}
+
+    @app.get("/api/projects/{project_id}")
+    def project_workspace(project_id: str) -> dict[str, Any]:
+        ws = registry.get_project_workspace(project_id)
+        if not ws:
+            raise HTTPException(status_code=404, detail={"status": "UNKNOWN_STATE", "reason": "PROJECT_NOT_FOUND"})
+        return ws
+
+    @app.get("/api/heritage")
+    def heritage_list(project_id: str | None = None) -> dict[str, Any]:
+        return {"sources": registry.list_heritage_sources(project_id=project_id)}
+
+    @app.post("/api/heritage/inspect")
+    def heritage_inspect(req: HeritageInspectRequest) -> dict[str, Any]:
+        res = inspect_local_heritage_source(req.path, project_id=req.project_id)
+        if not res.get("ok"):
+            raise HTTPException(status_code=400, detail=res)
+        if req.save_to_registry:
+            saved = registry.save_heritage_source(res)
+            res["source_id"] = saved["source_id"]
+        return res
+
+    @app.get("/api/heritage/benchmark-150k")
+    def heritage_benchmark_150k(q: str = "sym_149", offset: int = 0, limit: int = 50) -> dict[str, Any]:
+        return benchmark_150k_synthetic_inventory(query=q, offset=offset, limit=limit)
+
+    @app.post("/api/workflows/validate")
+    def workflow_validate(req: WorkflowSaveRequest) -> dict[str, Any]:
+        return validate_candidate_workflow_graph(req.workflow)
+
+    @app.get("/api/gateway/handoffs")
+    def gateway_list(project_id: str | None = None) -> dict[str, Any]:
+        return {"handoffs": registry.list_terminal_handoffs(project_id=project_id)}
+
+    @app.post("/api/gateway/prepare")
+    def gateway_prepare(req: GatewayPrepareRequest) -> dict[str, Any]:
+        built = build_candidate_instruction(
+            project_id=req.project_id,
+            mission_id=req.mission_id,
+            task_id=req.task_id,
+            contract_version=req.contract_version,
+            contract_sha256=req.contract_sha256,
+            agent_target=req.agent_target,
+            objective=req.objective,
+            constraints=req.constraints,
+            expected_outputs=req.expected_outputs,
+        )
+        saved = registry.save_terminal_handoff(built)
+        return {"ok": True, "handoff": saved}
+
+    @app.post("/api/gateway/{handoff_id}/export")
+    def gateway_export(handoff_id: str) -> dict[str, Any]:
+        h = registry.get_terminal_handoff(handoff_id)
+        if not h:
+            raise HTTPException(status_code=404, detail={"status": "UNKNOWN_STATE"})
+        h["tracking_state"] = "INSTRUCTION_EXPORTED"
+        saved = registry.save_terminal_handoff(h)
+        return {"ok": True, "handoff": saved, "txt": saved.get("instruction_txt", ""), "json": saved.get("instruction_json", {})}
+
+    @app.post("/api/gateway/{handoff_id}/declare-transmission")
+    def gateway_declare_transmission(handoff_id: str) -> dict[str, Any]:
+        h = registry.get_terminal_handoff(handoff_id)
+        if not h:
+            raise HTTPException(status_code=404, detail={"status": "UNKNOWN_STATE"})
+        h["tracking_state"] = "EXTERNAL_TRANSMISSION_DECLARED"
+        saved = registry.save_terminal_handoff(h)
+        return {"ok": True, "handoff": saved}
+
+    @app.post("/api/gateway/{handoff_id}/import-return")
+    def gateway_import_return(handoff_id: str, req: GatewayReturnImportRequest) -> dict[str, Any]:
+        h = registry.get_terminal_handoff(handoff_id)
+        if not h:
+            raise HTTPException(status_code=404, detail={"status": "UNKNOWN_STATE"})
+        h["tracking_state"] = "RETURN_IMPORTED"
+        h["returned_payload"] = req.returned_payload
+        cmp_res = compare_instruction_and_return(h, req.returned_payload)
+        h["tracking_state"] = cmp_res["tracking_state"]
+        h["verification"] = cmp_res["verification"]
+        h["resume_instruction_txt"] = cmp_res["resume_instruction_txt"]
+        saved = registry.save_terminal_handoff(h)
+        return {"ok": True, "handoff": saved, "comparison": cmp_res}
+
+    @app.get("/api/campaigns")
+    def campaigns_list(project_id: str | None = None) -> dict[str, Any]:
+        return {"campaigns": registry.list_campaigns(project_id=project_id)}
+
+    @app.post("/api/campaigns")
+    def campaigns_save(req: CampaignSaveRequest) -> dict[str, Any]:
+        c = registry.save_campaign(req.campaign)
+        return {"ok": True, "campaign": c}
+
+    @app.get("/api/resources/local")
+    def resources_local() -> dict[str, Any]:
+        return inspect_local_resources()
+
+    @app.get("/api/codex3/build07")
+    def codex3_build07() -> dict[str, Any]:
+        return inspect_build07_convergence()
+
+    @app.get("/api/portable/export")
+    def portable_export(project_id: str | None = None) -> dict[str, Any]:
+        return registry.export_portable_bundle(project_id=project_id)
+
+    @app.post("/api/portable/import")
+    def portable_import(req: PortableImportRequest) -> dict[str, Any]:
+        return registry.import_portable_bundle(req.bundle)
 
     return app
 

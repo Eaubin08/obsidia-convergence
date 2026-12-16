@@ -116,3 +116,50 @@ def get_codex3_capability_registry() -> dict[str, Any]:
         "missing_count": missing_count,
         "capabilities": entries,
     }
+
+
+def inspect_build07_convergence(explicit_dir: Path | None = None) -> dict[str, Any]:
+    """Check for future Codex 3 BUILD07 deliverables read-only; preserve NATIVE_BUILD07_PENDING if absent."""
+    base = explicit_dir or ASSEMBLY_ROOT
+    targets = [
+        "P1_NATIVE_CAPABILITY_REGISTRY.json",
+        "P1_AGY_INTEGRATION_CONTRACT.md",
+        "P1_AGY_INTEGRATION_EXAMPLES.json",
+    ]
+    found: dict[str, Any] = {}
+    for name in targets:
+        p = base / name
+        if p.exists() and p.is_file():
+            found[name] = {
+                "present": True,
+                "path": str(p),
+                "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+            }
+        else:
+            found[name] = {"present": False, "status": "NATIVE_BUILD07_PENDING"}
+
+    all_present = all(v["present"] for v in found.values())
+    v4_reg = get_codex3_capability_registry()
+    return {
+        "schema": "OBSIDIA_CODEX3_BUILD07_CONVERGENCE_V5",
+        "build07_status": "BUILD07_READONLY_CONSUMED" if all_present else "NATIVE_BUILD07_PENDING",
+        "codex_files_modified": False,
+        "build07_artifacts": found,
+        "v4_readonly_connected_preserved": v4_reg["available_count"],
+        "correspondence_matrix": [
+            {
+                "ui_feature": "Direction des missions & Contrats",
+                "required_native": "BUILD07 Native Mission Governance",
+                "found_native": "BUILD07" if all_present else "NATIVE_BUILD07_PENDING",
+                "state": "READONLY_CONNECTED" if all_present else "En attente de qualification",
+                "blocker": "NONE" if all_present else "Attend livraison Codex 3 P1_PRODUCT_BUILD07",
+            },
+            {
+                "ui_feature": "Garde KX108 & Merkle & IR L2",
+                "required_native": "ObsidiaGovernanceRuntime + 4A1 + IR L2",
+                "found_native": "ObsidiaGovernanceRuntime",
+                "state": "READONLY_CONNECTED",
+                "blocker": "RELEASE = HOLD",
+            },
+        ],
+    }

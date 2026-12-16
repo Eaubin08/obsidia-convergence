@@ -544,3 +544,160 @@ def test_24_v4_dependency_closure_axes(console_client):
         assert "exportable_separately" in m
         assert "required_for_boot" in m
         assert "absent_from_clean_env" in m
+
+
+def test_25_v5_multiproject_persistence_and_data_isolation(console_client):
+    client, db_file, _ = console_client
+    p1 = client.post("/api/projects", json={"project_id": "PROJ-A", "name": "Projet A"}).json()
+    p2 = client.post("/api/projects", json={"project_id": "PROJ-B", "name": "Projet B"}).json()
+    assert p1["ok"] and p2["ok"]
+
+    client.post("/api/missions/create", json={"mission": {"mission_id": "M-A1", "project_id": "PROJ-A", "title": "Mission A"}})
+    client.post("/api/missions/create", json={"mission": {"mission_id": "M-B1", "project_id": "PROJ-B", "title": "Mission B"}})
+
+    # Restart simulation
+    new_client = TestClient(create_app(db_path=db_file))
+    ws_a = new_client.get("/api/projects/PROJ-A").json()
+    ws_b = new_client.get("/api/projects/PROJ-B").json()
+    assert [m["mission_id"] for m in ws_a["missions"]] == ["M-A1"]
+    assert [m["mission_id"] for m in ws_b["missions"]] == ["M-B1"]
+
+
+def test_26_v5_heritage_import_out_of_scope_and_zipslip_refusal(console_client):
+    import zipfile
+    client, _, tmp_path = console_client
+
+    # Valid file import
+    doc = tmp_path / "note.md"
+    doc.write_text("# Test Heritage\n", encoding="utf-8")
+    r_ok = client.post("/api/heritage/inspect", json={"path": str(doc), "project_id": "PROJ-P1-GOV"})
+    assert r_ok.status_code == 200
+    assert len(r_ok.json()["sha256"]) == 64
+
+    # Out-of-scope refusal
+    r_out = client.post("/api/heritage/inspect", json={"path": "C:/Windows/System32/drivers/etc/hosts"})
+    assert r_out.status_code == 400
+    assert r_out.json()["detail"]["status"] == "REFUSED_OUT_OF_SCOPE"
+
+    # Dangerous ZipSlip archive refusal
+    bad_zip = tmp_path / "evil.zip"
+    with zipfile.ZipFile(bad_zip, "w") as zf:
+        zf.writestr("../../evil.txt", "boom")
+    r_zip = client.post("/api/heritage/inspect", json={"path": str(bad_zip)})
+    assert r_zip.status_code == 400
+    assert r_zip.json()["detail"]["status"] == "REFUSED_DANGEROUS_ARCHIVE"
+
+
+def test_27_v5_heritage_150k_synthetic_benchmark_and_pagination(console_client):
+    client, _, _ = console_client
+    r = client.get("/api/heritage/benchmark-150k?q=sym_1499&offset=0&limit=5")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["total_entries"] == 150_000
+    assert d["is_synthetic_benchmark"] is True
+    assert d["represents_real_capabilities"] is False
+    assert d["page_count"] <= 5
+    assert d["timings_ms"]["load_ms"] >= 0
+
+
+def test_28_v5_workflow_graph_validator_cycle_and_missing_ref(console_client):
+    client, _, _ = console_client
+    bad_cycle = client.post(
+        "/api/workflows/validate",
+        json={
+            "workflow": {
+                "planned_nodes": [{"id": "a"}, {"id": "b"}],
+                "planned_edges": [{"from": "a", "to": "b"}, {"from": "b", "to": "a"}],
+            }
+        },
+    ).json()
+    assert bad_cycle["valid"] is False
+    assert any(e["code"] == "UNAUTHORIZED_CYCLE" for e in bad_cycle["errors"])
+
+    bad_ref = client.post(
+        "/api/workflows/validate",
+        json={"workflow": {"planned_nodes": [{"id": "a"}], "planned_edges": [{"from": "a", "to": "ghost"}]}},
+    ).json()
+    assert bad_ref["valid"] is False
+    assert any(e["code"] == "MISSING_REFERENCE" for e in bad_ref["errors"])
+
+
+def test_29_v5_terminal_gateway_export_and_return_omissions(console_client):
+    client, _, _ = console_client
+    prep = client.post(
+        "/api/gateway/prepare",
+        json={"project_id": "PROJ-P1-GOV", "mission_id": "M1", "task_id": "T1", "agent_target": "Codex", "objective": "Test"},
+    ).json()
+    assert prep["ok"] is True
+    hid = prep["handoff"]["handoff_id"]
+    assert prep["handoff"]["tracking_state"] == "INSTRUCTION_PREPARED"
+    assert prep["handoff"]["auto_transmitted"] is False
+    assert prep["handoff"]["agent_activated"] is False
+
+    exp = client.post(f"/api/gateway/{hid}/export").json()
+    assert exp["handoff"]["tracking_state"] == "INSTRUCTION_EXPORTED"
+    assert "OBSIDIA P1 INSTRUCTION CANDIDATE" in exp["txt"]
+
+    imp = client.post(
+        f"/api/gateway/{hid}/import-return",
+        json={"returned_payload": {"delivered_outputs": ["structured_result"], "proof_sha256": "", "claimed_success": True}},
+    ).json()
+    assert imp["handoff"]["tracking_state"] == "RETURN_CHECKED"
+    assert imp["comparison"]["verification"]["blocking_count"] >= 2
+
+
+def test_30_v5_local_resources_and_build07_pending(console_client):
+    client, _, _ = console_client
+    res = client.get("/api/resources/local").json()
+    by_id = {r["id"]: r for r in res["resources"]}
+    assert by_id["RES-PYTHON"]["connection_state"] == "READONLY_CONNECTED"
+    assert by_id["RES-MCP-LOCAL"]["connection_state"] == "NOT_CONNECTED"
+
+    b07 = client.get("/api/codex3/build07").json()
+    assert b07["build07_status"] == "NATIVE_BUILD07_PENDING"
+    assert b07["codex_files_modified"] is False
+    assert b07["v4_readonly_connected_preserved"] >= 7
+
+
+def test_31_v5_four_simultaneous_campaigns_isolation(console_client):
+    client, _, _ = console_client
+    for idx in range(1, 5):
+        client.post(
+            "/api/campaigns",
+            json={
+                "campaign": {
+                    "campaign_id": f"CMP-SIM-{idx}",
+                    "project_id": f"PROJ-SIM-{idx}",
+                    "name": f"Campaign {idx}",
+                    "executor_declared": f"Agent-{idx}",
+                    "branch": f"branch-{idx}",
+                }
+            },
+        )
+    c1 = client.get("/api/campaigns?project_id=PROJ-SIM-1").json()["campaigns"]
+    c4 = client.get("/api/campaigns?project_id=PROJ-SIM-4").json()["campaigns"]
+    assert len(c1) == 1 and c1[0]["campaign_id"] == "CMP-SIM-1"
+    assert len(c4) == 1 and c4[0]["campaign_id"] == "CMP-SIM-4"
+
+
+def test_32_v5_portable_transfer_between_two_environments_and_conflict_detection(console_client, tmp_path):
+    client, _, _ = console_client
+    client.post("/api/projects", json={"project_id": "PROJ-XFER", "name": "Transfer Test"})
+    client.post("/api/missions/create", json={"mission": {"mission_id": "M-XFER-1", "project_id": "PROJ-XFER", "title": "Xfer Mission"}})
+
+    bundle = client.get("/api/portable/export?project_id=PROJ-XFER").json()
+    assert bundle["schema"] == "OBSIDIA_P1_PORTABLE_BUNDLE_V5"
+    assert len(bundle["bundle_sha256"]) == 64
+
+    # Second independent environment DB
+    db2 = tmp_path / "env2_registry.db"
+    client2 = TestClient(create_app(db_path=db2))
+    r1 = client2.post("/api/portable/import", json={"bundle": bundle}).json()
+    assert r1["status"] == "IMPORTED_CLEAN"
+    assert r1["imported_projects"] == 1
+    assert r1["imported_missions"] == 1
+
+    # Re-importing same bundle must detect conflicts and NOT overwrite
+    r2 = client2.post("/api/portable/import", json={"bundle": bundle}).json()
+    assert r2["status"] == "IMPORTED_WITH_CONFLICTS"
+    assert len(r2["conflicts"]) == 2

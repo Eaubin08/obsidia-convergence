@@ -135,6 +135,40 @@ class ConsoleRegistry:
                     payload_json TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS projects (
+                    project_id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS heritage_sources (
+                    source_id TEXT PRIMARY KEY,
+                    project_id TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    source_format TEXT NOT NULL,
+                    availability TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS terminal_handoffs (
+                    handoff_id TEXT PRIMARY KEY,
+                    project_id TEXT NOT NULL,
+                    mission_id TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    agent_target TEXT NOT NULL,
+                    tracking_state TEXT NOT NULL,
+                    instruction_sha256 TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS campaigns (
+                    campaign_id TEXT PRIMARY KEY,
+                    project_id TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
                 """
             )
             cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
@@ -142,6 +176,9 @@ class ConsoleRegistry:
                 conn.execute("ALTER TABLE operations_ledger ADD COLUMN provenance_class TEXT NOT NULL DEFAULT 'CONSOLE_EVENT'")
             if "provenance_source" not in cols:
                 conn.execute("ALTER TABLE operations_ledger ADD COLUMN provenance_source TEXT NOT NULL DEFAULT 'p1_governance_console'")
+            m_cols = {r[1] for r in conn.execute("PRAGMA table_info(missions)").fetchall()}
+            if "project_id" not in m_cols:
+                conn.execute("ALTER TABLE missions ADD COLUMN project_id TEXT NOT NULL DEFAULT 'PROJ-P1-GOV'")
 
     def _ensure_seed_data(self) -> None:
         now = _utc_now()
@@ -150,8 +187,9 @@ class ConsoleRegistry:
             if count == 0:
                 for m in get_seed_missions():
                     payload_str = json.dumps(m, ensure_ascii=False)
+                    proj_id = "PROJ-BRODY" if "BRODY" in m["mission_id"] else ("PROJ-TRAD-UNIV" if "TRADUCTION" in m["mission_id"] else "PROJ-P1-GOV")
                     conn.execute(
-                        "INSERT INTO missions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        "INSERT INTO missions (mission_id, title, status, provenance_class, version, fingerprint_sha256, payload_json, updated_at, project_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (
                             m["mission_id"],
                             m["title"],
@@ -161,6 +199,7 @@ class ConsoleRegistry:
                             m["fingerprint_sha256"],
                             payload_str,
                             now,
+                            proj_id,
                         ),
                     )
                     conn.execute(
@@ -196,6 +235,22 @@ class ConsoleRegistry:
                     payload={"schema": "OBSIDIA_P1_CONSOLE_BOOTSTRAP_V1"},
                     result={"execution_authorized": False, "target_mutated": False, "release": "HOLD"},
                 )
+
+            p_count = conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0]
+            if p_count == 0:
+                ref_projects = [
+                    {"project_id": "PROJ-P1-GOV", "name": "P1 Gouvernance", "kind": "REFERENCE_CANDIDATE", "description": "Espace de référence P1 (console non souveraine, KX108_ONLY)", "objectives": ["Pilotage gouverné"], "allowed_dirs": [], "repos": ["obsidia-convergence"]},
+                    {"project_id": "PROJ-TRAD-UNIV", "name": "Traducteur universel", "kind": "REFERENCE_DOCUMENTARY", "description": "Référence documentaire Codex 1/2 (IR L2, OS Trad, OS Reverse — lecture seule)", "objectives": ["Observation contrats IR"], "allowed_dirs": [], "repos": ["obsidia-convergence"]},
+                    {"project_id": "PROJ-BRODY", "name": "Brody", "kind": "REFERENCE_DOCUMENTARY", "description": "Référence documentaire Brody (campagne PC2 active intacte)", "objectives": ["Réunification sans perte"], "allowed_dirs": [], "repos": []},
+                    {"project_id": "PROJ-OBSIDURE", "name": "Obsidure", "kind": "REFERENCE_DOCUMENTARY", "description": "Référence documentaire Obsidure (R9/R10/C278 lecture seule)", "objectives": ["Inspection propositions"], "allowed_dirs": [], "repos": []},
+                    {"project_id": "PROJ-MEMOIRE", "name": "Mémoire", "kind": "REFERENCE_DOCUMENTARY", "description": "Référence documentaire Mémoire constitutionnelle (lecture seule)", "objectives": ["Traçabilité"], "allowed_dirs": [], "repos": []},
+                ]
+                for rp in ref_projects:
+                    rp["provenance_class"] = "REFERENCE_DOCUMENTARY"
+                    conn.execute(
+                        "INSERT INTO projects VALUES (?, ?, ?, ?, ?)",
+                        (rp["project_id"], rp["name"], rp["kind"], json.dumps(rp, ensure_ascii=False), now),
+                    )
 
     def _record_operation_conn(
         self,
@@ -276,10 +331,21 @@ class ConsoleRegistry:
                 provenance_source=provenance_source,
             )
 
-    def list_missions(self) -> list[dict[str, Any]]:
+    def list_missions(self, project_id: str | None = None) -> list[dict[str, Any]]:
         with self._connect() as conn:
-            rows = conn.execute("SELECT payload_json FROM missions ORDER BY updated_at DESC").fetchall()
-            return [json.loads(r["payload_json"]) for r in rows]
+            if project_id:
+                rows = conn.execute(
+                    "SELECT payload_json, project_id FROM missions WHERE project_id = ? ORDER BY updated_at DESC",
+                    (project_id,),
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT payload_json, project_id FROM missions ORDER BY updated_at DESC").fetchall()
+            out = []
+            for r in rows:
+                d = json.loads(r["payload_json"])
+                d.setdefault("project_id", r["project_id"])
+                out.append(d)
+            return out
 
     def get_mission(self, mission_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
@@ -327,8 +393,8 @@ class ConsoleRegistry:
         payload_str = json.dumps(normalized, ensure_ascii=False)
         with self._connect() as conn:
             conn.execute(
-                "INSERT OR REPLACE INTO missions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (mission_id, normalized["title"], normalized["status"], normalized["provenance_class"], version, fp, payload_str, now),
+                "INSERT OR REPLACE INTO missions (mission_id, title, status, provenance_class, version, fingerprint_sha256, payload_json, updated_at, project_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (mission_id, normalized["title"], normalized["status"], normalized["provenance_class"], version, fp, payload_str, now, str(mission_payload.get("project_id") or "PROJ-P1-GOV")),
             )
             conn.execute(
                 "INSERT INTO mission_history (mission_id, version, fingerprint_sha256, actor_id, change_note, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -384,8 +450,8 @@ class ConsoleRegistry:
         payload_str = json.dumps(normalized, ensure_ascii=False)
         with self._connect() as conn:
             conn.execute(
-                "INSERT OR REPLACE INTO missions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (mission_id, normalized["title"], normalized["status"], normalized["provenance_class"], 1, fp, payload_str, now),
+                "INSERT OR REPLACE INTO missions (mission_id, title, status, provenance_class, version, fingerprint_sha256, payload_json, updated_at, project_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (mission_id, normalized["title"], normalized["status"], normalized["provenance_class"], 1, fp, payload_str, now, str(payload.get("project_id") or "PROJ-P1-GOV")),
             )
             conn.execute(
                 "INSERT INTO mission_history (mission_id, version, fingerprint_sha256, actor_id, change_note, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -820,17 +886,173 @@ class ConsoleRegistry:
                 out.append(d)
             return out
 
-    def export_full_state(self) -> dict[str, Any]:
+    def list_projects(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT payload_json FROM projects ORDER BY updated_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def create_project(self, payload: dict[str, Any]) -> dict[str, Any]:
+        pid = str(payload.get("project_id") or f"PROJ-{uuid.uuid4().hex[:6].upper()}")
+        now = _utc_now()
+        proj = {
+            "project_id": pid,
+            "name": str(payload.get("name") or pid),
+            "kind": str(payload.get("kind") or "USER_DEFINED"),
+            "description": str(payload.get("description") or ""),
+            "objectives": payload.get("objectives") or [],
+            "reference_sources": payload.get("reference_sources") or [],
+            "allowed_dirs": payload.get("allowed_dirs") or [],
+            "repos": payload.get("repos") or [],
+            "provenance_class": "CONSOLE_EVENT",
+            "updated_at": now,
+        }
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO projects VALUES (?, ?, ?, ?, ?)",
+                (pid, proj["name"], proj["kind"], json.dumps(proj, ensure_ascii=False), now),
+            )
+        return proj
+
+    def get_project_workspace(self, project_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT payload_json FROM projects WHERE project_id = ?", (project_id,)).fetchone()
+            if not row:
+                return None
+            proj = json.loads(row["payload_json"])
         return {
-            "schema": "OBSIDIA_P1_CONSOLE_STATE_EXPORT_V4",
+            "project": proj,
+            "missions": self.list_missions(project_id=project_id),
+            "heritage_sources": self.list_heritage_sources(project_id=project_id),
+            "terminal_handoffs": self.list_terminal_handoffs(project_id=project_id),
+            "campaigns": self.list_campaigns(project_id=project_id),
+        }
+
+    def save_heritage_source(self, source: dict[str, Any]) -> dict[str, Any]:
+        sid = str(source.get("source_id") or f"SRC-{uuid.uuid4().hex[:8].upper()}")
+        pid = str(source.get("project_id") or "PROJ-P1-GOV")
+        now = _utc_now()
+        entry = {**source, "source_id": sid, "project_id": pid, "created_at": now}
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO heritage_sources VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (sid, pid, str(entry.get("name", sid)), str(entry.get("format", "FILE")), str(entry.get("availability", "SOURCE_DETECTED")), json.dumps(entry, ensure_ascii=False), now),
+            )
+        return entry
+
+    def list_heritage_sources(self, project_id: str | None = None) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if project_id:
+                rows = conn.execute("SELECT payload_json FROM heritage_sources WHERE project_id = ? ORDER BY created_at DESC", (project_id,)).fetchall()
+            else:
+                rows = conn.execute("SELECT payload_json FROM heritage_sources ORDER BY created_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def save_terminal_handoff(self, handoff: dict[str, Any]) -> dict[str, Any]:
+        hid = str(handoff.get("handoff_id") or f"HND-{uuid.uuid4().hex[:8].upper()}")
+        pid = str(handoff.get("project_id") or "PROJ-P1-GOV")
+        now = _utc_now()
+        entry = {**handoff, "handoff_id": hid, "project_id": pid, "updated_at": now}
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO terminal_handoffs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    hid,
+                    pid,
+                    str(entry.get("mission_id", "")),
+                    str(entry.get("task_id", "")),
+                    str(entry.get("agent_target", "")),
+                    str(entry.get("tracking_state", "INSTRUCTION_PREPARED")),
+                    str(entry.get("instruction_sha256", "")),
+                    json.dumps(entry, ensure_ascii=False),
+                    now,
+                ),
+            )
+        return entry
+
+    def get_terminal_handoff(self, handoff_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT payload_json FROM terminal_handoffs WHERE handoff_id = ?", (handoff_id,)).fetchone()
+            return json.loads(row["payload_json"]) if row else None
+
+    def list_terminal_handoffs(self, project_id: str | None = None) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if project_id:
+                rows = conn.execute("SELECT payload_json FROM terminal_handoffs WHERE project_id = ? ORDER BY updated_at DESC", (project_id,)).fetchall()
+            else:
+                rows = conn.execute("SELECT payload_json FROM terminal_handoffs ORDER BY updated_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def save_campaign(self, campaign: dict[str, Any]) -> dict[str, Any]:
+        cid = str(campaign.get("campaign_id") or f"CMP-{uuid.uuid4().hex[:6].upper()}")
+        pid = str(campaign.get("project_id") or "PROJ-P1-GOV")
+        now = _utc_now()
+        entry = {**campaign, "campaign_id": cid, "project_id": pid, "updated_at": now}
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO campaigns VALUES (?, ?, ?, ?, ?)",
+                (cid, pid, str(entry.get("name", cid)), json.dumps(entry, ensure_ascii=False), now),
+            )
+        return entry
+
+    def list_campaigns(self, project_id: str | None = None) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if project_id:
+                rows = conn.execute("SELECT payload_json FROM campaigns WHERE project_id = ? ORDER BY updated_at DESC", (project_id,)).fetchall()
+            else:
+                rows = conn.execute("SELECT payload_json FROM campaigns ORDER BY updated_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def export_portable_bundle(self, project_id: str | None = None) -> dict[str, Any]:
+        bundle = {
+            "schema": "OBSIDIA_P1_PORTABLE_BUNDLE_V5",
+            "schema_version": "5.0",
             "exported_at": _utc_now(),
             "authority": "KX108_ONLY",
             "release": "HOLD",
-            "missions": self.list_missions(),
+            "projects": self.list_projects() if not project_id else [p for p in self.list_projects() if p["project_id"] == project_id],
+            "missions": self.list_missions(project_id=project_id),
             "workflows": self.list_workflows(),
-            "exceptions": self.list_exceptions(),
+            "campaigns": self.list_campaigns(project_id=project_id),
+            "heritage_sources": self.list_heritage_sources(project_id=project_id),
+            "terminal_handoffs": self.list_terminal_handoffs(project_id=project_id),
             "operations": self.list_operations(limit=500),
-            "brody_imports": self.list_brody_imports(),
-            "brody_decisions": self.list_brody_decisions(),
-            "execution_events": self.list_execution_events(limit=200),
         }
+        bundle["bundle_sha256"] = compute_sha256(bundle)
+        return bundle
+
+    def import_portable_bundle(self, bundle: dict[str, Any]) -> dict[str, Any]:
+        if bundle.get("schema") != "OBSIDIA_P1_PORTABLE_BUNDLE_V5" or bundle.get("schema_version") != "5.0":
+            return {"ok": False, "status": "SCHEMA_VERSION_MISMATCH", "conflicts": []}
+
+        existing_projects = {p["project_id"] for p in self.list_projects()}
+        existing_missions = {m["mission_id"] for m in self.list_missions()}
+        conflicts: list[dict[str, str]] = []
+        imported_projects = 0
+        imported_missions = 0
+
+        for p in bundle.get("projects", []):
+            pid = p.get("project_id")
+            if pid in existing_projects:
+                conflicts.append({"kind": "PROJECT", "id": str(pid), "action": "SKIPPED_NO_OVERWRITE"})
+            else:
+                self.create_project(p)
+                imported_projects += 1
+
+        for m in bundle.get("missions", []):
+            mid = m.get("mission_id")
+            if mid in existing_missions:
+                conflicts.append({"kind": "MISSION", "id": str(mid), "action": "SKIPPED_NO_OVERWRITE"})
+            else:
+                self.import_mission_state(m, actor_id="portable:import")
+                imported_missions += 1
+
+        return {
+            "ok": True,
+            "status": "IMPORTED_WITH_CONFLICTS" if conflicts else "IMPORTED_CLEAN",
+            "imported_projects": imported_projects,
+            "imported_missions": imported_missions,
+            "conflicts": conflicts,
+        }
+
+    def export_full_state(self) -> dict[str, Any]:
+        return self.export_portable_bundle()
