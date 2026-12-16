@@ -90,7 +90,6 @@ def run_native_lab_smoke_matrix() -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     try:
         from obsidia_governance_cli_v1 import dispatch_command
-        from obsidia_ir_l2_v1 import decode_ir_to_value, encode_value_to_ir
 
         # 1. Positive: native status
         st = dispatch_command("status")
@@ -163,7 +162,14 @@ def run_native_lab_smoke_matrix() -> dict[str, Any]:
             "detail": m_neg.get("result", {}).get("reason"),
         })
 
-        # 6. Positive: IR L2 roundtrip
+    except Exception as exc:
+        checks.append({"id": "LAB-ERROR-KX108-RAILS", "path": "NEGATIVE", "rail": "obsidia_governance_cli_v1", "passed": False, "detail": str(exc)})
+
+    # IR L2 is an optional dependency owned by the independent translator lane.
+    # Its absence must not suppress the governance, Merkle, or HTTP checks above.
+    try:
+        from obsidia_ir_l2_v1 import decode_ir_to_value, encode_value_to_ir
+
         ir_tree = encode_value_to_ir({"probe": "ok", "n": 1})
         ir_back = decode_ir_to_value(ir_tree)
         checks.append({
@@ -174,7 +180,13 @@ def run_native_lab_smoke_matrix() -> dict[str, Any]:
             "detail": "REVERSIBLE_EXACT",
         })
     except Exception as exc:
-        checks.append({"id": "LAB-ERROR", "path": "NEGATIVE", "rail": "native_runtime", "passed": False, "detail": str(exc)})
+        checks.append({
+            "id": "LAB-BLOCKED-IR-L2",
+            "path": "DEPENDENCY_BLOCKED",
+            "rail": "obsidia_ir_l2_v1",
+            "passed": False,
+            "detail": str(exc),
+        })
 
     all_passed = all(c["passed"] for c in checks) and len(checks) >= 6
     return {

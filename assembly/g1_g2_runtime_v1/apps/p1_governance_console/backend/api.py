@@ -41,6 +41,7 @@ from ..adapters.build10_adapter import call_build10_link_operation, inspect_buil
 from ..adapters.founder_workspace_v13 import get_founder_populated_workspace
 from ..adapters.nova_commerce_v13 import (
     create_empty_nova_organization,
+    create_nova_agent,
     create_nova_collaborator,
     create_nova_workflow,
     get_nova_commerce_state,
@@ -307,6 +308,16 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     frontend_v12_dir = CONSOLE_ROOT / "frontend_v12"
     if frontend_v12_dir.exists():
         app.mount("/static_v12", StaticFiles(directory=str(frontend_v12_dir)), name="static_v12")
+
+    product_frontend_dir = CONSOLE_ROOT / "frontend_product" / "dist"
+    if product_frontend_dir.exists():
+        app.mount("/product-assets", StaticFiles(directory=str(product_frontend_dir)), name="product-assets")
+
+        @app.get("/product", include_in_schema=False)
+        @app.get("/product/", include_in_schema=False)
+        @app.get("/product/{product_path:path}", include_in_schema=False)
+        def product_index() -> FileResponse:
+            return FileResponse(str(product_frontend_dir / "index.html"))
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
@@ -855,6 +866,29 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     def resources_local() -> dict[str, Any]:
         return inspect_local_resources()
 
+    @app.get("/api/v16/resources")
+    def v16_resources(environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        items = [item for item in registry.list_founder_ecosystem_items() if item.get("environment") == scope]
+        return {"environment": scope, "resources": items}
+
+    @app.post("/api/v16/resources")
+    def v16_resource_create(body: dict[str, Any]) -> dict[str, Any]:
+        scope = product_environment(body.get("environment"))
+        name = str(body.get("name", "")).strip()
+        kind = str(body.get("kind", "")).strip()
+        if not name or not kind or len(name) > 160 or len(kind) > 80:
+            raise HTTPException(status_code=422, detail={"reason": "RESOURCE_NAME_AND_KIND_REQUIRED"})
+        item = registry.save_founder_ecosystem_item({
+            "name": name,
+            "category": kind,
+            "environment": scope,
+            "status": "CONFIGURATION_CANDIDATE",
+            "provenance": "USER_PROVIDED_REFERENCE",
+            "runtime_connected": False,
+        })
+        return {"ok": True, "resource": item, "environment": scope}
+
     @app.get("/api/codex3/build07")
     def codex3_build07() -> dict[str, Any]:
         return inspect_build07_convergence()
@@ -1329,6 +1363,16 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         registry.save_product_state(f"nova_organization_{organization_id}", state)
         return {"ok": True, "collaborator": collaborator, "organization_id": organization_id}
 
+    @app.post("/api/v13/nova/agents")
+    def v13_nova_create_agent(body: dict[str, Any]) -> dict[str, Any]:
+        values = {key: str(body.get(key, "")).strip() for key in ("name", "role", "objective", "restrictions")}
+        if not values["name"] or not values["role"] or not values["objective"] or any(len(value) > 1000 for value in values.values()):
+            raise HTTPException(status_code=422, detail={"reason": "AGENT_NAME_ROLE_OBJECTIVE_REQUIRED_OR_FIELD_TOO_LONG"})
+        organization_id, state = active_nova()
+        agent = create_nova_agent(values["name"], values["role"], values["objective"], values["restrictions"], state)
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
+        return {"ok": True, "agent": agent, "organization_id": organization_id}
+
     @app.post("/api/v13/nova/workflows")
     def v13_nova_create_workflow(body: dict[str, Any]) -> dict[str, Any]:
         name = str(body.get("name", "")).strip()
@@ -1365,7 +1409,12 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             node_ids: set[str] = set()
             available_agents = {str(agent.get("id")) for agent in state.get("agents", [])}
             available_capabilities = {
-                *(f"MCP:{server.get('name')}/{tool.get('name')}" for server in registry.list_mcp_connections("CLIENT") for tool in server.get("tools", [])),
+                *(
+                    f"MCP:{server.get('name')}/{tool.get('name')}"
+                    for server in registry.list_mcp_connections("CLIENT")
+                    for tool in server.get("tools", [])
+                    if tool.get("name") in server.get("selected_tools", [item.get("name") for item in server.get("tools", [])])
+                ),
                 *(f"API:{service.get('name')}/{operation.get('method')} {operation.get('path')}" for service in registry.list_api_connections("CLIENT") for operation in service.get("operations", [])),
             }
             for node in nodes:
@@ -1409,6 +1458,14 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/v13/nova/agents/{agent_id}")
     def v13_nova_update_agent(agent_id: str, body: dict[str, Any]) -> dict[str, Any]:
         organization_id, state = active_nova()
+        if "usable_tools" in body:
+            tools = body["usable_tools"]
+            available = {
+                *(f"MCP:{server.get('name')}/{tool.get('name')}" for server in registry.list_mcp_connections("CLIENT") for tool in server.get("tools", []) if tool.get("name") in server.get("selected_tools", [item.get("name") for item in server.get("tools", [])])),
+                *(f"API:{service.get('name')}/{operation.get('method')} {operation.get('path')}" for service in registry.list_api_connections("CLIENT") for operation in service.get("operations", [])),
+            }
+            if not isinstance(tools, list) or len(tools) > 100 or any(not isinstance(tool, str) or tool not in available for tool in tools):
+                raise HTTPException(status_code=422, detail={"reason": "AGENT_TOOL_MUST_BE_A_DISCOVERED_CLIENT_CAPABILITY"})
         res = update_nova_agent(agent_id, body, state)
         if not res.get("ok"):
             raise HTTPException(status_code=404, detail=res)
@@ -1556,6 +1613,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 "status": "CONNECTED_DISCOVERED",
                 "protocol_version": res.get("protocol_version", ""),
                 "tools": res.get("tools", []),
+                "selected_tools": body.get("selected_tools") if isinstance(body.get("selected_tools"), list) else [tool.get("name") for tool in res.get("tools", [])],
                 "resources": res.get("resources", []),
                 "prompts": res.get("prompts", []),
                 "auth_mode": auth_mode,
@@ -1588,6 +1646,23 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             res["saved_server"] = saved
         return res
 
+    @app.post("/api/v15/mcp/servers/{server_id}/selection")
+    def v15_mcp_select_tools(server_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        environment = product_environment(body.get("environment"))
+        server = next((s for s in registry.list_mcp_connections(environment) if s["server_id"] == server_id), None)
+        if not server:
+            raise HTTPException(status_code=404, detail={"reason": "MCP_SERVER_NOT_FOUND_IN_ENVIRONMENT"})
+        if server.get("status") != "CONNECTED_DISCOVERED":
+            raise HTTPException(status_code=409, detail={"reason": "MCP_SERVER_MUST_BE_CONNECTED_BEFORE_SELECTING_TOOLS"})
+        requested = body.get("selected_tools")
+        if not isinstance(requested, list) or any(not isinstance(name, str) for name in requested):
+            raise HTTPException(status_code=422, detail={"reason": "SELECTED_TOOLS_MUST_BE_A_LIST_OF_NAMES"})
+        discovered = {str(tool.get("name")) for tool in server.get("tools", []) if isinstance(tool, dict)}
+        if not set(requested).issubset(discovered):
+            raise HTTPException(status_code=422, detail={"reason": "SELECTION_CONTAINS_UNDISCOVERED_MCP_TOOL"})
+        saved = registry.save_mcp_connection({**server, "selected_tools": list(dict.fromkeys(requested))})
+        return {"ok": True, "server": saved, "selected_count": len(saved["selected_tools"])}
+
     @app.post("/api/v15/mcp/call-tool")
     def v15_mcp_call_tool(body: dict[str, Any]) -> dict[str, Any]:
         if body.get("lab_authorized") is not True:
@@ -1601,6 +1676,9 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         tool = next((t for t in server.get("tools", []) if t.get("name") == tool_name), None)
         if not tool:
             raise HTTPException(status_code=403, detail={"reason": "TOOL_NOT_DISCOVERED_ON_SAVED_SERVER"})
+        selected_tools = server.get("selected_tools", [item.get("name") for item in server.get("tools", [])])
+        if tool_name not in selected_tools:
+            raise HTTPException(status_code=403, detail={"reason": "MCP_TOOL_NOT_SELECTED_FOR_THIS_ENVIRONMENT"})
         arguments = dict(body.get("arguments") or {})
         try:
             import jsonschema
@@ -1670,15 +1748,24 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         query_params = body.get("query_params") or {}
         if not isinstance(query_params, dict):
             raise HTTPException(status_code=422, detail={"reason": "QUERY_PARAMETERS_MUST_BE_AN_OBJECT"})
-        declared_query = {
-            str(parameter.get("name")): parameter
+        declared_by_location = {
+            (str(parameter.get("in")), str(parameter.get("name"))): parameter
             for parameter in declared_operation.get("parameters", [])
-            if isinstance(parameter, dict) and parameter.get("in") == "query" and parameter.get("name")
+            if isinstance(parameter, dict) and parameter.get("in") in {"query", "header"} and parameter.get("name")
         }
+        declared_query = {name: p for (location, name), p in declared_by_location.items() if location == "query"}
+        declared_headers = {name: p for (location, name), p in declared_by_location.items() if location == "header"}
         if any(str(key) not in declared_query for key in query_params):
             raise HTTPException(status_code=422, detail={"reason": "QUERY_PARAMETER_NOT_DECLARED_FOR_OPERATION"})
         if any(parameter.get("required") and name not in query_params for name, parameter in declared_query.items()):
             raise HTTPException(status_code=422, detail={"reason": "REQUIRED_QUERY_PARAMETER_MISSING"})
+        request_headers = body.get("request_headers") or {}
+        if not isinstance(request_headers, dict):
+            raise HTTPException(status_code=422, detail={"reason": "REQUEST_HEADERS_MUST_BE_AN_OBJECT"})
+        if any(str(key) not in declared_headers for key in request_headers):
+            raise HTTPException(status_code=422, detail={"reason": "HEADER_NOT_DECLARED_FOR_OPERATION"})
+        if any(parameter.get("required") and name not in request_headers for name, parameter in declared_headers.items()):
+            raise HTTPException(status_code=422, detail={"reason": "REQUIRED_HEADER_MISSING"})
         json_body = body.get("json_body")
         if json_body is not None:
             schema = declared_operation.get("request_schema")
@@ -1700,10 +1787,11 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             method=method,
             auth_mode=auth_mode,
             secret_value=secret_val,
-            header_name=str(body.get("header_name") or "X-API-Key"),
+            header_name=str(service.get("header_name") or "X-API-Key"),
             query_params=query_params,
             json_body=json_body,
             lab_authorized=body.get("lab_authorized") is True,
+            extra_headers={str(k): str(v) for k, v in request_headers.items()},
         )
 
     @app.post("/api/v15/api-client/save")
@@ -1735,6 +1823,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             "base_url": destination["base_url"],
             "interface_type": body.get("interface_type", "REST"),
             "auth_mode": auth_mode,
+            "header_name": str(body.get("header_name") or (existing or {}).get("header_name") or "X-API-Key"),
             "has_secret": bool(secret_val) or retain_secret,
             "operations": operations,
             "observed_status": body.get("observed_status", "CONFIGURED"),

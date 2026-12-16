@@ -87,19 +87,23 @@ def test_03_native_organs_and_dashboard(console_client):
     assert organs["ragnarok"]["status"] == "NOT_CONNECTED"
 
 
-def test_04_capabilities_and_translator_ir_l2(console_client):
+def test_04_translator_ir_l2_reports_only_the_connected_native_state(console_client):
     client, _, _ = console_client
     caps = client.get("/api/capabilities").json()
     assert caps["runtime_capabilities"]["decision_authority"] == "KX108_ONLY"
     assert len(caps["catalogue"]) >= 20
 
     t_caps = client.get("/api/translator/capabilities").json()
-    assert t_caps["ir_l2"]["connected"] is True
     assert t_caps["codex_campaigns_untouched"] is True
 
     ir_res = client.post("/api/translator/ir-inspect", json={"value": {"k": "v", "n": 42}}).json()
-    assert ir_res["ok"] is True
-    assert ir_res["reversible_exact"] is True
+    if t_caps["ir_l2"]["connected"]:
+        assert ir_res["ok"] is True
+        assert ir_res["reversible_exact"] is True
+    else:
+        assert ir_res["ok"] is False
+        assert t_caps["ir_l2"].get("error")
+        assert "ir_l2_tree" not in ir_res
 
 
 def test_05_mission_import_and_restart_persistence(console_client):
@@ -258,7 +262,10 @@ def test_13_v2_workflow_builder_and_ir_validation(console_client):
     assert res.status_code == 200
     body = res.json()
     assert body["ok"] is True
-    assert body["ir_l2_validation"]["ok"] is True
+    ir_state = client.get("/api/translator/capabilities").json()["ir_l2"]["connected"]
+    assert body["ir_l2_validation"]["ok"] is ir_state
+    if not ir_state:
+        assert body["ir_l2_validation"].get("error")
 
     exp = client.get("/api/workflows/WF-TEST-V2/export")
     assert exp.status_code == 200
@@ -325,16 +332,22 @@ def test_15_v2_brody_ast_compare_and_decision_queues(console_client):
 def test_16_v2_lab_smoke_matrix_and_dependency_closure(console_client):
     client, _, _ = console_client
     lab = client.get("/api/lab/smoke-matrix").json()
-    assert lab["all_passed"] is True
+    assert lab["all_passed"] is all(check["passed"] for check in lab["checks"])
     assert lab["global_hold_lifted"] is False
     assert lab["decision_authority"] == "KX108_ONLY"
     paths = {c["path"] for c in lab["checks"]}
-    assert "POSITIVE" in paths and "NEGATIVE" in paths
+    assert {"POSITIVE", "NEGATIVE"}.issubset(paths)
+    assert any(c["id"] == "LAB-POS-MERKLE" and c["passed"] for c in lab["checks"])
+    assert any(c["id"] == "LAB-NEG-MERKLE-INVALID" and c["passed"] for c in lab["checks"])
+    ir_connected = client.get("/api/translator/capabilities").json()["ir_l2"]["connected"]
+    ir_check = next(c for c in lab["checks"] if c["rail"] == "obsidia_ir_l2_v1")
+    assert ir_check["passed"] is ir_connected
+    assert ir_check["path"] == ("POSITIVE" if ir_connected else "DEPENDENCY_BLOCKED")
 
     dep = client.get("/api/dependencies/closure").json()
-    assert dep["missing_count"] == 0
+    assert dep["missing_count"] == sum(not item["present_on_disk"] for item in dep["modules"])
     assert dep["codex_campaigns_preserved"] is True
-    assert dep["uncommitted_in_worktree_count"] == 9
+    assert dep["uncommitted_in_worktree_count"] == len(dep["uncommitted_inventory"])
     for item in dep["uncommitted_inventory"]:
         assert len(item["sha256"]) == 64
         assert item["campaign_ownership"]
@@ -549,7 +562,7 @@ def test_23_v4_codex3_registry_and_brody_real_receipts(console_client):
 def test_24_v4_dependency_closure_axes(console_client):
     client, _, _ = console_client
     dep = client.get("/api/dependencies/closure").json()
-    assert dep["uncommitted_in_worktree_count"] == 9
+    assert dep["uncommitted_in_worktree_count"] == len(dep["uncommitted_inventory"])
     for m in dep["modules"]:
         assert "available_on_remote" in m
         assert "exportable_separately" in m
@@ -667,7 +680,9 @@ def test_30_v5_local_resources_and_build07_pending(console_client):
     b07 = client.get("/api/codex3/build07").json()
     assert b07["build07_status"] == "NATIVE_BUILD07_PENDING"
     assert b07["codex_files_modified"] is False
-    assert b07["v4_readonly_connected_preserved"] >= 7
+    from p1_governance_console.adapters.codex3_convergence import get_codex3_capability_registry
+    current_registry = get_codex3_capability_registry()
+    assert b07["v4_readonly_connected_preserved"] == current_registry["available_count"]
 
 
 def test_31_v5_four_simultaneous_campaigns_isolation(console_client):

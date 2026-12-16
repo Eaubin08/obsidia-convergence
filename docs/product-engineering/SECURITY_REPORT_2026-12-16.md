@@ -1,0 +1,19 @@
+# Product frontend security report — 2026-12-16
+
+## Verified controls
+
+- The new frontend has no sovereign authority; backend health reports `KX108_ONLY`, `frontend_authority=NONE`, `kx108_authority_unchanged=true`, and `release=HOLD`.
+- API secrets are entered through a password control and retained by a vault reference. The lab test receipt explicitly confirms the secret was not included.
+- API calls in the browser journey were sent only to the loopback HTTP laboratory and produced an actual response. The lab's read-only endpoint requires its synthetic API key.
+- Agent capability assignment is checked against capabilities discovered by the backend; a forged MCP capability received HTTP 422 `AGENT_TOOL_MUST_BE_A_DISCOVERED_CLIENT_CAPABILITY`.
+- MCP stdio tools were negotiated and invoked against a synthetic read-only lab. The MCP tool-selection backend rejects calls to tools not selected for that connection.
+- Client and Founder resource/connection scope is separated in the registry and checked after restart.
+- Test data was created in a verified separate SQLite database after confirming config resolution. The earlier BOM-related run had touched the default local registry; exact test-created entries were removed, NOVA restored, and the pre-cleanup registry was preserved at `assembly/g1_g2_runtime_v1/apps/p1_governance_console/data/p1_console_registry_pre_e2e_cleanup.sqlite` (SHA-256 `252b7fae14550c624b0ae13e8b151c2c93d5f8db854fb4b5b3cc01b4fb034b90`). Cleanup inventory: [test-fixture-cleanup.json](evidence/test-fixture-cleanup.json).
+
+## Remaining review items
+
+- This is not a penetration test or full review of every native connector, protocol transport, OAuth path, or OpenAPI-described destination.
+- Confirm the vault's production-grade encryption, OS/user access controls, rotation, backup, and binding of each secret to a specific approved destination before broader deployment.
+- Review SSRF controls, redirect handling, DNS rebinding/private-network policy, STDIO executable/argument allowlists, imported MCP config validation, request-size/time limits, and logging redaction for every adapter.
+- Review authentication and authorization between the two environments and the backend, including multi-user deployment. Local registry scoping alone is not identity security.
+- Do not enable client real effects. No frontend or connector decision authorizes an operation; native KX108 remains authoritative and release remains HOLD.

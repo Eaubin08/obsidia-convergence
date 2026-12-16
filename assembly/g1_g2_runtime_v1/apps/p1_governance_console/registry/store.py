@@ -1306,6 +1306,9 @@ class ConsoleRegistry:
             "category": str(item.get("category") or "CHANTIER"),
             "status": str(item.get("status") or "DECLARED_CANDIDATE"),
             "authority": str(item.get("authority") or "HOLD"),
+            "environment": str(item.get("environment") or "FOUNDER"),
+            "provenance": str(item.get("provenance") or "FOUNDER_WORKSPACE_ENTRY"),
+            "runtime_connected": bool(item.get("runtime_connected", False)),
             "updated_at": now,
         }
         with self._connect() as conn:
@@ -1364,6 +1367,7 @@ class ConsoleRegistry:
             "prompts": srv.get("prompts") or [],
             "auth_mode": str(srv.get("auth_mode") or "none"),
             "header_name": str(srv.get("header_name") or "Authorization"),
+            "selected_tools": srv.get("selected_tools", [tool.get("name") for tool in (srv.get("tools") or []) if isinstance(tool, dict)]),
             "has_secret": bool(srv.get("has_secret", False)),
             "assigned_org": str(srv.get("assigned_org") or ""),
             "assigned_agent": str(srv.get("assigned_agent") or ""),
@@ -1394,6 +1398,7 @@ class ConsoleRegistry:
             "base_url": str(svc.get("base_url") or ""),
             "interface_type": str(svc.get("interface_type") or "REST"),
             "auth_mode": str(svc.get("auth_mode") or "none"),
+            "header_name": str(svc.get("header_name") or "X-API-Key"),
             "has_secret": bool(svc.get("has_secret", False)),
             "operations": svc.get("operations") or [],
             "observed_status": str(svc.get("observed_status") or "CONFIGURED"),

@@ -95,17 +95,47 @@ def parse_openapi_spec(raw_spec: str) -> dict[str, Any]:
             m = method.upper()
             if m not in {"GET", "POST", "PUT", "PATCH", "DELETE"} or not isinstance(meta, dict):
                 continue
-            params = [
-                {"name": p.get("name", ""), "in": p.get("in", "query"), "required": bool(p.get("required", False))}
-                for p in (meta.get("parameters") or [])
+            path_item = methods
+            merged_params = [
+                p for p in [*(path_item.get("parameters") or []), *(meta.get("parameters") or [])]
                 if isinstance(p, dict)
             ]
+            params = []
+            for parameter in merged_params:
+                schema = parameter.get("schema") if isinstance(parameter.get("schema"), dict) else {}
+                params.append({
+                    "name": str(parameter.get("name", "")),
+                    "in": str(parameter.get("in", "query")),
+                    "required": bool(parameter.get("required", False)),
+                    "type": schema.get("type", "string"),
+                    "description": str(parameter.get("description", "")),
+                    "enum": schema.get("enum") if isinstance(schema.get("enum"), list) else [],
+                })
+            request_schema: dict[str, Any] | None = None
+            request_body = meta.get("requestBody")
+            if isinstance(request_body, dict):
+                content = request_body.get("content") or {}
+                for content_type, media in content.items():
+                    if "json" in str(content_type).lower() and isinstance(media, dict) and isinstance(media.get("schema"), dict):
+                        request_schema = media["schema"]
+                        break
+            response_schemas: dict[str, Any] = {}
+            for status, response in (meta.get("responses") or {}).items():
+                if not isinstance(response, dict):
+                    continue
+                for content_type, media in (response.get("content") or {}).items():
+                    if "json" in str(content_type).lower() and isinstance(media, dict) and isinstance(media.get("schema"), dict):
+                        response_schemas[str(status)] = media["schema"]
+                        break
             ops.append({
                 "operation_id": meta.get("operationId") or f"{m}_{path}",
                 "method": m,
                 "path": path,
                 "summary": meta.get("summary") or "",
                 "parameters": params,
+                "request_schema": request_schema,
+                "request_body_required": bool(request_body.get("required", False)) if isinstance(request_body, dict) else False,
+                "response_schemas": response_schemas,
                 "status": "DECLARED_IN_OPENAPI_NOT_YET_OBSERVED",
             })
     info = doc.get("info") or {}
@@ -129,6 +159,7 @@ def execute_real_http_request(
     json_body: dict[str, Any] | None = None,
     timeout_s: float = 5.0,
     lab_authorized: bool = False,
+    extra_headers: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Execute a genuine HTTP request via httpx (follow_redirects=False)."""
     dest = validate_api_destination(base_url)
@@ -165,6 +196,14 @@ def execute_real_http_request(
         headers["Authorization"] = f"Bearer {secret_value}"
     elif auth_mode == "api_key_header" and secret_value:
         headers[header_name] = secret_value
+    for name, value in (extra_headers or {}).items():
+        if not _SAFE_HEADER_NAME.fullmatch(str(name)) or str(name).lower() in _RESERVED_HEADERS:
+            return {"ok": False, "error": "INVALID_EXTRA_HEADER_NAME", "real_network_called": False}
+        if not isinstance(value, str) or len(value) > 4096 or any(ch in value for ch in "\r\n\x00"):
+            return {"ok": False, "error": "INVALID_EXTRA_HEADER_VALUE", "real_network_called": False}
+        if str(name).lower() in {key.lower() for key in headers}:
+            return {"ok": False, "error": "EXTRA_HEADER_CONFLICTS_WITH_AUTH_HEADER", "real_network_called": False}
+        headers[str(name)] = value
 
     t0 = time.perf_counter()
     try:

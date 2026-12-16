@@ -283,6 +283,24 @@ def create_nova_collaborator(name: str, role: str, service: str, state: dict[str
     return copy.deepcopy(collaborator)
 
 
+def create_nova_agent(name: str, role: str, objective: str, restrictions: str, state: dict[str, Any]) -> dict[str, Any]:
+    agent = {
+        "id": f"AGT-{uuid.uuid4().hex[:10].upper()}",
+        "name": name,
+        "role": role,
+        "objective": objective,
+        "active_mission": "",
+        "restrictions": restrictions,
+        "usable_tools": [],
+        "state": "CONFIGURATION_CANDIDATE",
+        "runtime_connected": False,
+        "qualified": False,
+    }
+    state.setdefault("agents", []).append(agent)
+    _refresh_company_counts(state)
+    return copy.deepcopy(agent)
+
+
 def create_nova_workflow(name: str, objective: str, state: dict[str, Any]) -> dict[str, Any]:
     workflow = {
         "id": f"WF-{uuid.uuid4().hex[:10].upper()}",
@@ -327,7 +345,7 @@ def update_nova_agent(agent_id: str, updates: dict[str, Any], state: dict[str, A
     target = state if state is not None else _NOVA_STATE
     for ag in target["agents"]:
         if ag["id"] == agent_id:
-            for k in ("objective", "active_mission", "restrictions", "usable_tools"):
+            for k in ("role", "objective", "active_mission", "restrictions", "usable_tools"):
                 if k in updates:
                     ag[k] = updates[k]
             return {"ok": True, "agent": copy.deepcopy(ag)}
@@ -340,6 +358,9 @@ def update_nova_collaborator(col_id: str, updates: dict[str, Any], state: dict[s
         if col["id"] == col_id:
             for k in ("role", "service", "hats", "transversal_responsibility", "mandate_candidate"):
                 if k in updates:
-                    col[k] = updates[k]
+                    value = updates[k]
+                    if k == "hats" and isinstance(value, str):
+                        value = [item.strip() for item in value.split(",") if item.strip()]
+                    col[k] = value
             return {"ok": True, "collaborator": copy.deepcopy(col)}
     return {"ok": False, "reason": "COLLABORATOR_NOT_FOUND"}

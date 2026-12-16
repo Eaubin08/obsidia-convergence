@@ -1,0 +1,34 @@
+{
+  "schema": "OBSIDIA_P1_PRODUCT_FRONTEND_CHECKPOINT_V1",
+  "date": "2026-12-16",
+  "branch": "p1-product-engineering",
+  "worktree": "C:\\Users\\User\\obsidia-p1-product-engineering",
+  "product_frontend": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product",
+  "launch": "powershell -ExecutionPolicy Bypass -File .\\assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\scripts\\START_P1_PRODUCT.ps1",
+  "route": "http://127.0.0.1:8413/product/",
+  "invariants": {
+    "KX108_ONLY": true,
+    "FRONTEND_AUTHORITY": "NONE",
+    "KX108_AUTHORITY": "UNCHANGED",
+    "CONSTITUTION_MUTATION": false,
+    "NO_CLIENT_REAL_EFFECT": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "VOIE_B": "HOLD"
+  },
+  "validation": {
+    "frontend_typecheck": "PASS",
+    "frontend_production_build": "PASS_WITH_CHUNK_SIZE_WARNING",
+    "backend_pytest": "100 passed",
+    "playwright_isolated_lab_e2e": "9 tasks passed, 0 failures",
+    "restart_resume": "PASS",
+    "http_lab": "actual loopback request, HTTP 200",
+    "mcp_lab": "actual stdio initialize/list_tools/call_tool",
+    "provider_oauth": "NOT_TESTED",
+    "client_real_effect": "NOT_AUTHORIZED_NOT_PERFORMED"
+  },
+  "scope_matrix": "docs/product-engineering/PRODUCT_CAPABILITY_MATRIX_2026-12-16.md",
+  "security_report": "docs/product-engineering/SECURITY_REPORT_2026-12-16.md",
+  "checkpoint": "docs/product-engineering/CHECKPOINT_PRODUCT_FRONTEND_2026-12-16.md",
+  "limitations": "P1 scope remains incomplete; see capability matrix and checkpoint"
+}
