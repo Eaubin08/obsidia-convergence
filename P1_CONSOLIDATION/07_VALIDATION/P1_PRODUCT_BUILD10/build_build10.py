@@ -340,7 +340,8 @@ def main() -> None:
     law_source_path = native_reference_input(law_logical_path)
     law_registry = read_json(law_source_path)
     external_law_path = ROOT / "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/IR_STRUCTURAL_LAW_ACTIVE_REGISTRY.json"
-    external_laws = read_json(external_law_path)
+    external_law_present = external_law_path.is_file()
+    external_laws = read_json(external_law_path) if external_law_present else {"law_entries": []}
     write_json("LAWS_RULES_INVARIANTS_REGISTRY.json", {"schema": "P1_BUILD10_LAWS_RULES_INVARIANTS_REGISTRY_V1",
         "source_path": law_logical_path,
         "resolved_from": law_source_path.relative_to(ROOT).as_posix(),
@@ -358,6 +359,10 @@ def main() -> None:
           "constitutional_semantics_or_activation_inferred": False} for k, v in BUILD07_INVARIANTS.items()],
         "external_Codex1_structural_law_records": [{**x, "status": "EXTERNAL_DEPENDENCY", "consumed_by_BUILD10": False,
           "source_path": str(external_law_path.relative_to(ROOT)).replace("\\", "/")} for x in external_laws.get("law_entries", [])],
+        "external_Codex1_dependency": {"status": "PRESENT_REFERENCE_ONLY" if external_law_present else "ABSENT_EXTERNAL_DEPENDENCY",
+          "source_path": str(external_law_path.relative_to(ROOT)).replace("\\", "/"),
+          "source_sha256": sha(external_law_path) if external_law_present else None,
+          "expected_reference_sha256_if_present_in_shared_worktree": "d0f052d77a51457cce18f58e0a14cf539176e1ecb51a02188cd803e74cc55a34"},
         "candidate_c132_measurement_rules": read_json(ROOT / "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD09/C132_MEASUREMENT_REQUIREMENTS.json")["required_rule_measurements"],
         "separation_note": "C132 candidate measurement rules are not promoted into native constitutional rules."})
 
