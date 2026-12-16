@@ -1384,7 +1384,8 @@ def test_80_v13_universal_connector_center_20_families_55_apps(console_client):
     assert cat["real_external_connections_opened"] == 0
 
     lab = client.post("/api/v13/connectors/test-lab", json={"app_id": "APP-SHOPIFY", "interface_type": "API REST"}).json()
-    assert lab["lab_status"] == "CONTRACT_MOCK_CHECK_PASSED"
+    assert lab["ok"] is False
+    assert lab["auth_required"] is True
     assert lab["real_connection_observed"] is False
 
     r_sec = client.post("/api/v13/connectors/custom", json={"name": "ERP", "password": "secret"})
@@ -1484,3 +1485,126 @@ def test_89_v14_audit_and_matrix_files_present():
     docs = Path(__file__).resolve().parents[1] / "docs"
     assert (docs / "V14_FRONTEND_INTERACTION_AUDIT.md").is_file()
     assert (docs / "V14_RESULT_PRESENTATION_MATRIX.json").is_file()
+
+
+def test_90_v15_real_mcp_negotiation_discovery_and_errors(console_client):
+    client, _, _ = console_client
+    script = "assembly/g1_g2_runtime_v1/apps/p1_governance_console/tests/lab_mcp_server_v15.py"
+    res = client.post("/api/v15/mcp/connect", json={
+        "name": "Lab MCP V15",
+        "transport": "stdio",
+        "command": "python",
+        "args": [script],
+        "save": True,
+    }).json()
+    assert res["ok"] is True
+    assert res["real_mcp_negotiation"] is True
+    assert res["tools_count"] >= 2
+    tool_names = [t["name"] for t in res["tools"]]
+    assert "inspect_order_summary" in tool_names
+
+    call_res = client.post("/api/v15/mcp/call-tool", json={
+        "transport": "stdio",
+        "command": "python",
+        "args": [script],
+        "tool_name": "inspect_order_summary",
+        "arguments": {"order_id": "CMD-NOVA-1001"},
+    }).json()
+    assert call_res["ok"] is True
+    assert "CMD-NOVA-1001" in "".join(call_res["tool_call_output"]["content"])
+
+    # Negative cases: incompatible transport & out-of-scope script
+    bad_tr = client.post("/api/v15/mcp/connect", json={"transport": "telnet"}).json()
+    assert bad_tr["ok"] is False and bad_tr["error"] == "INCOMPATIBLE_TRANSPORT"
+    bad_cmd = client.post("/api/v15/mcp/connect", json={"transport": "stdio", "command": "powershell", "args": ["x.ps1"]}).json()
+    assert bad_cmd["ok"] is False and bad_cmd["error"] == "UNAUTHORISED_STDIO_COMMAND"
+
+
+def test_91_v15_real_http_openapi_client_and_guardrails(console_client):
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class LabHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == "/auth-check":
+                if self.headers.get("Authorization") != "Bearer valid-token":
+                    self.send_response(401)
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"auth": "ok"}).encode())
+                return
+            if self.path == "/health":
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "UP"}).encode())
+                return
+            self.send_response(404)
+            self.end_headers()
+
+        def log_message(self, format, *args):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), LabHandler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        client, _, _ = console_client
+        base_url = f"http://127.0.0.1:{port}"
+        r_ok = client.post("/api/v15/api-client/request", json={"base_url": base_url, "path": "/health", "method": "GET"}).json()
+        assert r_ok["ok"] is True and r_ok["real_network_called"] is True and r_ok["status_code"] == 200
+
+        r_401 = client.post("/api/v15/api-client/request", json={"base_url": base_url, "path": "/auth-check", "auth_mode": "bearer", "secret_value": "wrong"}).json()
+        assert r_401["ok"] is False and r_401["status_code"] == 401
+
+        r_auth = client.post("/api/v15/api-client/request", json={"base_url": base_url, "path": "/auth-check", "auth_mode": "bearer", "secret_value": "valid-token"}).json()
+        assert r_auth["ok"] is True and r_auth["status_code"] == 200
+
+        r_404 = client.post("/api/v15/api-client/request", json={"base_url": base_url, "path": "/missing"}).json()
+        assert r_404["ok"] is False and r_404["status_code"] == 404
+
+        r_meta = client.post("/api/v15/api-client/request", json={"base_url": "http://169.254.169.254"}).json()
+        assert r_meta["ok"] is False and r_meta["error"] == "BLOCKED_METADATA_DESTINATION"
+
+        openapi_doc = json.dumps({"openapi": "3.0.0", "info": {"title": "Lab API", "version": "1.0"}, "paths": {"/health": {"get": {"summary": "Health"}}}})
+        parsed = client.post("/api/v15/api-client/parse-openapi", json={"spec_text": openapi_doc}).json()
+        assert parsed["ok"] is True and parsed["operations_count"] == 1
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_92_v15_official_provider_scopes_no_mock_pass(console_client):
+    client, _, _ = console_client
+    cat = client.get("/api/v13/connectors/catalog").json()
+    gmail = next(a for a in cat["apps"] if a["app_id"] == "APP-GMAIL")
+    assert "https://www.googleapis.com/auth/gmail.readonly" in gmail["permissions_required"]
+    chk = client.post("/api/v13/connectors/test-lab", json={"app_id": "APP-GMAIL"}).json()
+    assert chk["ok"] is False
+    assert chk["real_connection_observed"] is False
+    assert chk["error"] == "EXTERNAL_AUTH_NOT_CONFIGURED"
+
+
+def test_93_v15_local_svg_logos_all_present(console_client):
+    from pathlib import Path
+    client, _, _ = console_client
+    cat = client.get("/api/v13/connectors/catalog").json()
+    logos_dir = Path(__file__).resolve().parents[1] / "frontend_v12" / "logos"
+    for a in cat["apps"]:
+        slug = a["app_id"].replace("APP-", "").lower()
+        assert (logos_dir / f"{slug}.svg").is_file(), f"Missing logo for {a['app_id']}"
+
+
+def test_94_v15_mcp_and_api_persistence_and_revocation(console_client):
+    client, _, _ = console_client
+    saved_api = client.post("/api/v15/api-client/save", json={
+        "name": "Service V15", "base_url": "http://127.0.0.1:9999", "auth_mode": "bearer", "secret_value": "tok-123",
+    }).json()
+    sid = saved_api["service"]["service_id"]
+    assert any(s["service_id"] == sid for s in client.get("/api/v15/api-client/services").json()["services"])
+    assert client.delete(f"/api/v15/api-client/services/{sid}").json()["ok"] is True

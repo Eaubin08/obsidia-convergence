@@ -45,7 +45,10 @@ from ..adapters.nova_commerce_v13 import (
     update_nova_collaborator,
     update_nova_workflow,
 )
-from ..adapters.universal_connector_v13 import query_universal_catalog, test_connector_lab
+from ..adapters.universal_connector_v13 import get_app_by_id, query_universal_catalog
+from ..adapters.mcp_client_v15 import connect_and_discover_mcp
+from ..adapters.api_client_v15 import execute_real_http_request, parse_openapi_spec
+from ..adapters.provider_auth_v15 import get_official_provider_spec, probe_ollama_live
 from ..adapters.campaign_reports import import_real_campaign_report
 from ..adapters.codex3_convergence import get_codex3_capability_registry, inspect_build07_convergence
 from ..adapters.command_center_v7 import compare_validation_milestones, prepare_command_entry, search_workspace_bounded
@@ -1269,7 +1272,23 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/v13/connectors/test-lab")
     def v13_connectors_test_lab(body: dict[str, Any]) -> dict[str, Any]:
-        return test_connector_lab(str(body.get("app_id", "")), str(body.get("interface_type", "API REST")))
+        app_id = str(body.get("app_id", ""))
+        if app_id == "APP-OLLAMA":
+            return probe_ollama_live()
+        spec = get_official_provider_spec(app_id)
+        app_info = get_app_by_id(app_id)
+        return {
+            "ok": False,
+            "app_id": app_id,
+            "app_name": app_info["name"] if app_info else app_id,
+            "real_connection_observed": False,
+            "auth_required": True,
+            "readiness_state": spec.get("readiness_state", "CONFIGURATION_EXTERNE_REQUISE"),
+            "auth_type": spec.get("auth_type"),
+            "official_scopes": spec.get("official_scopes", []),
+            "external_prerequisites": spec.get("external_prerequisites", []),
+            "error": "EXTERNAL_AUTH_NOT_CONFIGURED",
+        }
 
     @app.post("/api/v13/connectors/custom")
     def v13_connectors_custom(body: dict[str, Any]) -> dict[str, Any]:
@@ -1314,6 +1333,117 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=403, detail={"reason": "RAW_SECRETS_FORBIDDEN_IN_CONSOLE"})
         saved = registry.save_app_governance_config(app_id, body)
         return {"ok": True, "config": saved}
+
+    @app.get("/api/v15/mcp/servers")
+    def v15_mcp_list() -> dict[str, Any]:
+        return {"servers": registry.list_mcp_connections()}
+
+    @app.post("/api/v15/mcp/connect")
+    def v15_mcp_connect(body: dict[str, Any]) -> dict[str, Any]:
+        res = connect_and_discover_mcp(
+            transport=str(body.get("transport", "stdio")),
+            command=str(body.get("command", "python")),
+            args=list(body.get("args") or []),
+            url=str(body.get("url", "")),
+        )
+        if res.get("ok") and body.get("save", True):
+            saved = registry.save_mcp_connection({
+                "server_id": body.get("server_id"),
+                "name": body.get("name") or res.get("server_name") or "Serveur MCP",
+                "transport": body.get("transport", "stdio"),
+                "command": body.get("command", "python"),
+                "args": body.get("args") or [],
+                "url": body.get("url", ""),
+                "status": "CONNECTED_DISCOVERED",
+                "protocol_version": res.get("protocol_version", ""),
+                "tools": res.get("tools", []),
+                "resources": res.get("resources", []),
+                "prompts": res.get("prompts", []),
+                "assigned_org": body.get("assigned_org", ""),
+                "assigned_agent": body.get("assigned_agent", ""),
+            })
+            res["saved_server"] = saved
+        return res
+
+    @app.post("/api/v15/mcp/call-tool")
+    def v15_mcp_call_tool(body: dict[str, Any]) -> dict[str, Any]:
+        return connect_and_discover_mcp(
+            transport=str(body.get("transport", "stdio")),
+            command=str(body.get("command", "python")),
+            args=list(body.get("args") or []),
+            url=str(body.get("url", "")),
+            call_tool_name=str(body.get("tool_name", "")),
+            call_tool_args=dict(body.get("arguments") or {}),
+        )
+
+    @app.delete("/api/v15/mcp/servers/{server_id}")
+    def v15_mcp_delete(server_id: str) -> dict[str, Any]:
+        return {"ok": registry.delete_mcp_connection(server_id), "server_id": server_id}
+
+    @app.get("/api/v15/api-client/services")
+    def v15_api_list() -> dict[str, Any]:
+        return {"services": registry.list_api_connections()}
+
+    @app.post("/api/v15/api-client/parse-openapi")
+    def v15_api_parse_openapi(body: dict[str, Any]) -> dict[str, Any]:
+        return parse_openapi_spec(str(body.get("spec_text", "")))
+
+    @app.post("/api/v15/api-client/request")
+    def v15_api_request(body: dict[str, Any]) -> dict[str, Any]:
+        secret_val = str(body.get("secret_value", ""))
+        if not secret_val and body.get("service_id"):
+            vault_path = CONSOLE_ROOT / "data" / "secrets_vault.json"
+            if vault_path.exists():
+                import json as _json
+                vault = _json.loads(vault_path.read_text(encoding="utf-8"))
+                secret_val = vault.get(str(body["service_id"]), "")
+        return execute_real_http_request(
+            base_url=str(body.get("base_url", "")),
+            path=str(body.get("path", "/")),
+            method=str(body.get("method", "GET")),
+            auth_mode=str(body.get("auth_mode", "none")),
+            secret_value=secret_val,
+            header_name=str(body.get("header_name", "X-API-Key")),
+            query_params=body.get("query_params"),
+            json_body=body.get("json_body"),
+        )
+
+    @app.post("/api/v15/api-client/save")
+    def v15_api_save(body: dict[str, Any]) -> dict[str, Any]:
+        secret_val = str(body.get("secret_value", ""))
+        saved = registry.save_api_connection({
+            "service_id": body.get("service_id"),
+            "name": body.get("name") or "Service API",
+            "base_url": body.get("base_url", ""),
+            "interface_type": body.get("interface_type", "REST"),
+            "auth_mode": body.get("auth_mode", "none"),
+            "has_secret": bool(secret_val),
+            "operations": body.get("operations") or [],
+            "observed_status": body.get("observed_status", "CONFIGURED"),
+        })
+        if secret_val:
+            import json as _json
+            vault_path = CONSOLE_ROOT / "data" / "secrets_vault.json"
+            vault_path.parent.mkdir(parents=True, exist_ok=True)
+            vault = _json.loads(vault_path.read_text(encoding="utf-8")) if vault_path.exists() else {}
+            vault[saved["service_id"]] = secret_val
+            vault_path.write_text(_json.dumps(vault, indent=2), encoding="utf-8")
+        return {"ok": True, "service": saved}
+
+    @app.delete("/api/v15/api-client/services/{service_id}")
+    def v15_api_delete(service_id: str) -> dict[str, Any]:
+        vault_path = CONSOLE_ROOT / "data" / "secrets_vault.json"
+        if vault_path.exists():
+            import json as _json
+            vault = _json.loads(vault_path.read_text(encoding="utf-8"))
+            if service_id in vault:
+                del vault[service_id]
+                vault_path.write_text(_json.dumps(vault, indent=2), encoding="utf-8")
+        return {"ok": registry.delete_api_connection(service_id), "service_id": service_id}
+
+    @app.get("/api/v15/ollama/probe")
+    def v15_ollama_probe() -> dict[str, Any]:
+        return probe_ollama_live()
 
     return app
 

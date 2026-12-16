@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .provider_auth_v15 import get_official_provider_spec
+
 UNIVERSAL_FAMILIES_20: list[str] = [
     "Commerce et e-commerce",
     "CRM",
@@ -78,16 +80,22 @@ def _make_app(app_id: str, name: str, family: str, auth_mode: str, stage: str = 
         {"op": f"Préparer action {name}", "tier": "PREPARATION", "auth": "CANDIDATE_ONLY"},
         {"op": f"Exécuter action {name}", "tier": "EFFET_REEL", "auth": "HOLD_EAH_REQUIRED"},
     ])
+    spec = get_official_provider_spec(app_id)
+    logo_slug = app_id.replace("APP-", "").lower()
     return {
         "app_id": app_id,
         "name": name,
         "family": family,
-        "auth_mode": auth_mode,
+        "logo": f"/static_v12/logos/{logo_slug}.svg",
+        "auth_mode": spec.get("auth_type", auth_mode),
         "stage": stage,
         "real_connection_observed": False,
         "local_available": local_available,
         "operations": ops,
-        "permissions_required": [f"scope:read:{app_id.lower()}"],
+        "permissions_required": spec.get("official_scopes", []),
+        "external_prerequisites": spec.get("external_prerequisites", []),
+        "connector_built": bool(spec.get("connector_built", False)),
+        "readiness_state": spec.get("readiness_state", "ENTREE_CATALOGUE_UNIQUEMENT"),
     }
 
 
@@ -170,16 +178,5 @@ def query_universal_catalog(q: str = "", family: str = "") -> dict[str, Any]:
     }
 
 
-def test_connector_lab(app_id: str, interface_type: str = "API REST") -> dict[str, Any]:
-    """Run a non-destructive lab contract check without opening real external connections."""
-    app = next((a for a in CATALOG_APPS if a["app_id"] == app_id), None)
-    return {
-        "ok": True,
-        "app_id": app_id,
-        "app_name": app["name"] if app else app_id,
-        "interface_type": interface_type,
-        "lab_status": "CONTRACT_MOCK_CHECK_PASSED",
-        "real_connection_observed": False,
-        "external_network_called": False,
-        "next_requirement": "Authentification OAuth/Token bornée + autorisation EAH pour effet réel.",
-    }
+def get_app_by_id(app_id: str) -> dict[str, Any] | None:
+    return next((a for a in CATALOG_APPS if a["app_id"] == app_id), None)

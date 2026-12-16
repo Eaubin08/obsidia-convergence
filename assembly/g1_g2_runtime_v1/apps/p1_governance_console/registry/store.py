@@ -209,6 +209,16 @@ class ConsoleRegistry:
                     payload_json TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS mcp_connections (
+                    server_id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS api_connections (
+                    service_id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
                 """
             )
             cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
@@ -1328,3 +1338,64 @@ class ConsoleRegistry:
         with self._connect() as conn:
             row = conn.execute("SELECT payload_json FROM app_governance_configs WHERE app_id = ?", (app_id,)).fetchone()
             return json.loads(row["payload_json"]) if row else None
+
+    def save_mcp_connection(self, srv: dict[str, Any]) -> dict[str, Any]:
+        sid = str(srv.get("server_id") or f"MCP-{uuid.uuid4().hex[:8].upper()}")
+        now = _utc_now()
+        entry = {
+            "server_id": sid,
+            "name": str(srv.get("name") or sid),
+            "transport": str(srv.get("transport") or "stdio"),
+            "command": str(srv.get("command") or ""),
+            "args": srv.get("args") or [],
+            "url": str(srv.get("url") or ""),
+            "status": str(srv.get("status") or "CONNECTED_DISCOVERED"),
+            "protocol_version": str(srv.get("protocol_version") or ""),
+            "tools": srv.get("tools") or [],
+            "resources": srv.get("resources") or [],
+            "prompts": srv.get("prompts") or [],
+            "assigned_org": str(srv.get("assigned_org") or ""),
+            "assigned_agent": str(srv.get("assigned_agent") or ""),
+            "updated_at": now,
+        }
+        with self._connect() as conn:
+            conn.execute("INSERT OR REPLACE INTO mcp_connections VALUES (?, ?, ?)", (sid, json.dumps(entry, ensure_ascii=False), now))
+        return entry
+
+    def list_mcp_connections(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT payload_json FROM mcp_connections ORDER BY updated_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def delete_mcp_connection(self, server_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM mcp_connections WHERE server_id = ?", (server_id,))
+            return cur.rowcount > 0
+
+    def save_api_connection(self, svc: dict[str, Any]) -> dict[str, Any]:
+        sid = str(svc.get("service_id") or f"API-{uuid.uuid4().hex[:8].upper()}")
+        now = _utc_now()
+        entry = {
+            "service_id": sid,
+            "name": str(svc.get("name") or sid),
+            "base_url": str(svc.get("base_url") or ""),
+            "interface_type": str(svc.get("interface_type") or "REST"),
+            "auth_mode": str(svc.get("auth_mode") or "none"),
+            "has_secret": bool(svc.get("has_secret", False)),
+            "operations": svc.get("operations") or [],
+            "observed_status": str(svc.get("observed_status") or "CONFIGURED"),
+            "updated_at": now,
+        }
+        with self._connect() as conn:
+            conn.execute("INSERT OR REPLACE INTO api_connections VALUES (?, ?, ?)", (sid, json.dumps(entry, ensure_ascii=False), now))
+        return entry
+
+    def list_api_connections(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT payload_json FROM api_connections ORDER BY updated_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def delete_api_connection(self, service_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM api_connections WHERE service_id = ?", (service_id,))
+            return cur.rowcount > 0
