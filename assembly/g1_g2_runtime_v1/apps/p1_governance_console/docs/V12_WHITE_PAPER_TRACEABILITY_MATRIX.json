@@ -1,0 +1,109 @@
+{
+  "schema": "OBSIDIA_P1_V12_TRACEABILITY_MATRIX",
+  "internal_design_artifact": true,
+  "white_paper_features_count": 15,
+  "rows": [
+    {
+      "ref": "WP-P44-49",
+      "finality": "Exploiter les infrastructures existantes sans imposer leur remplacement",
+      "usage": "Recenser et gouverner CRM/ERP/API/agents existants + comparer réutiliser/intégrer/adapter/construire",
+      "user_journey": "Mes Ressources & Outils -> Optimiser & Construire",
+      "ui_components": [
+        "ConnectorAssistant",
+        "StrategyComparator"
+      ],
+      "native_capabilities": [
+        "BUILD08 analyze_structure",
+        "BUILD09 Obsidure lab",
+        "18-family connector catalog"
+      ],
+      "dependencies": [
+        "Connecteurs SaaS externes",
+        "EAH"
+      ],
+      "limits": "Aucune connexion SaaS externe ouverte",
+      "missing": "Connecteurs OAuth2 clients qualifiés"
+    },
+    {
+      "ref": "WP-P50-55",
+      "finality": "Adaptation aux contextes métiers sans interface réservée aux développeurs",
+      "usage": "Prise en main guidée, vocabulaire métier, détails techniques en tiroir contextuel",
+      "user_journey": "Accueil & Prise en main -> Mon Organisation",
+      "ui_components": [
+        "GuidedOnboarding",
+        "InteractiveOrgChart",
+        "ContextualGovernanceDrawer"
+      ],
+      "native_capabilities": [
+        "BUILD01-06 Company Model",
+        "product-intake"
+      ],
+      "dependencies": [
+        "C655/C875"
+      ],
+      "limits": "Brouillon local non souverain",
+      "missing": "Authentification multi-tenant"
+    },
+    {
+      "ref": "WP-P58",
+      "finality": "Préserver complémentarité et réversibilité",
+      "usage": "Checkpoints, conservation des sources, patchs candidats non appliqués",
+      "user_journey": "Mes Opérations & Processus -> Détails de gouvernance",
+      "ui_components": [
+        "ProcessCanvas",
+        "CheckpointResumeBar",
+        "PatchDiffSummary"
+      ],
+      "native_capabilities": [
+        "BUILD07 checkpoint",
+        "BUILD09 CandidatePatchSpec"
+      ],
+      "dependencies": [
+        "PRE authentique"
+      ],
+      "limits": "NOT_APPLIED / NOT_GRANTED",
+      "missing": "Témoin anti-rollback externe"
+    },
+    {
+      "ref": "WP-P65-66",
+      "finality": "Préserver maîtrise humaine, responsabilités, compréhension des décisions et réexamen",
+      "usage": "Afficher Proposé / Autorisé / Réellement réalisé + motif humain de HOLD",
+      "user_journey": "Gouvernance opération -> Décisions & Preuves",
+      "ui_components": [
+        "ThreeStateVerdictCard",
+        "HoldReasonExplainer",
+        "ProofDrawer"
+      ],
+      "native_capabilities": [
+        "KX108_ONLY",
+        "ReturnVerifier",
+        "Merkle SHA-256"
+      ],
+      "dependencies": [
+        "EAH",
+        "C132",
+        "Binder"
+      ],
+      "limits": "HOLD actif sur actions client réelles",
+      "missing": "Signature humaine EAH & mesures C132"
+    },
+    {
+      "ref": "WP-P75-77",
+      "finality": "Couvrir fonctions universelles et dimensions d'optimisation sans multiplier les menus",
+      "usage": "5 espaces orientés objets par environnement au lieu de 18+ menus techniques",
+      "user_journey": "Navigation courte 5 entrées (Client / Fondateur)",
+      "ui_components": [
+        "ShortSidebarNav",
+        "EnvironmentSwitcher"
+      ],
+      "native_capabilities": [
+        "Socle commun V1-V11"
+      ],
+      "dependencies": [
+        "BUILD10 (pending)"
+      ],
+      "limits": "BUILD10 absent localement",
+      "missing": "Livraison BUILD10"
+    }
+  ]
+}

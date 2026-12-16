@@ -49,6 +49,7 @@ from ..adapters.dependency_closure import compute_portability_level, inspect_dep
 from ..adapters.executors_v8 import discover_mcp_and_skills, get_v8_executors_registry, suggest_task_routing
 from ..adapters.qualification_center_v9 import get_qualification_center, run_full_product_loop
 from ..adapters.security_boundary_v10 import get_security_boundary_summary, guard_boundary_payload, validate_safe_path
+from ..adapters.traceability_v12 import compare_four_strategies, get_v12_traceability_matrix
 from ..adapters.heritage_explorer import (
     benchmark_150k_detailed,
     benchmark_150k_synthetic_inventory,
@@ -252,9 +253,18 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     if frontend_dir.exists():
         app.mount("/static", StaticFiles(directory=str(frontend_dir)), name="static")
 
+    frontend_v12_dir = CONSOLE_ROOT / "frontend_v12"
+    if frontend_v12_dir.exists():
+        app.mount("/static_v12", StaticFiles(directory=str(frontend_v12_dir)), name="static_v12")
+
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(str(frontend_dir / "index.html"))
+
+    @app.get("/v12", include_in_schema=False)
+    @app.get("/v12/", include_in_schema=False)
+    def index_v12() -> FileResponse:
+        return FileResponse(str(frontend_v12_dir / "index.html"))
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> Response:
@@ -1207,6 +1217,14 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/v11/demonstrators/run")
     def v11_run_demonstrator(body: dict[str, Any]) -> dict[str, Any]:
         return run_v11_demonstrator(str(body.get("demonstrator_id", "A")))
+
+    @app.get("/api/v12/traceability")
+    def v12_traceability() -> dict[str, Any]:
+        return get_v12_traceability_matrix()
+
+    @app.post("/api/v12/compare-strategies")
+    def v12_compare_strategies(body: dict[str, Any]) -> dict[str, Any]:
+        return compare_four_strategies(str(body.get("need", "")))
 
     return app
 

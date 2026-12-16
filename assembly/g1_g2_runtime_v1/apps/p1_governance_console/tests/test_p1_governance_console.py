@@ -1308,3 +1308,40 @@ def test_73_v11_demonstrators_a_through_f(console_client):
         assert r["is_synthetic_demonstrator"] is True
         assert r["real_client_exploitation"] is False
         assert r["authorization"] == "NOT_GRANTED"
+
+
+def test_74_v12_clean_sheet_ui_mounted_and_legacy_preserved(console_client):
+    client, _, _ = console_client
+    r_legacy = client.get("/")
+    assert r_legacy.status_code == 200
+    assert "OBSIDIA P1" in r_legacy.text
+    r_v12 = client.get("/v12")
+    assert r_v12.status_code == 200
+    assert "Poste de Gouvernance" in r_v12.text
+    assert client.get("/static_v12/app.js").status_code == 200
+    assert client.get("/static_v12/styles.css").status_code == 200
+
+
+def test_75_v12_internal_traceability_matrix(console_client):
+    client, _, _ = console_client
+    tm = client.get("/api/v12/traceability").json()
+    assert tm["schema"] == "OBSIDIA_P1_V12_TRACEABILITY_MATRIX"
+    assert tm["internal_design_artifact"] is True
+    assert len(tm["rows"]) >= 5
+
+
+def test_76_v12_four_way_strategy_comparison(console_client):
+    client, _, _ = console_client
+    cmp = client.post("/api/v12/compare-strategies", json={"need": "Synchroniser boutique et factures"}).json()
+    assert cmp["ok"] is True
+    assert cmp["gains_fabricated"] is False
+    strategies = [o["strategy"] for o in cmp["options"]]
+    assert strategies == ["REUTILISER", "INTEGRER", "ADAPTER", "CONSTRUIRE"]
+    assert all(o["reversible"] is True for o in cmp["options"])
+
+
+def test_77_v12_short_navigation_5_per_env():
+    from pathlib import Path
+    app_js = (Path(__file__).resolve().parents[1] / "frontend_v12" / "app.js").read_text(encoding="utf-8")
+    assert '"home"' in app_js and '"org"' in app_js and '"resources"' in app_js and '"operations"' in app_js and '"optimize"' in app_js
+    assert '"ecosystem"' in app_js and '"campaigns"' in app_js and '"reunification"' in app_js and '"governance"' in app_js and '"qualification"' in app_js
