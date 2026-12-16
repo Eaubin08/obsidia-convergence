@@ -218,3 +218,108 @@ def test_11_portability_config_no_hardcoded_user_paths(console_client):
     cfg = load_config()
     assert "paths" in cfg
     assert cfg["executors"]["paid_cloud_required"] is False
+
+
+def test_12_v2_telemetry_and_unknown_discipline(console_client):
+    client, _, _ = console_client
+    r = client.get("/api/telemetry")
+    assert r.status_code == 200
+    data = r.json()
+    snap = data["snapshot"]
+    assert snap["qualification"] == "READONLY_CONNECTED"
+    assert snap["process"]["pid"] > 0
+    assert len(data["history"]) >= 1
+
+
+def test_13_v2_workflow_builder_and_ir_validation(console_client):
+    client, db_file, _ = console_client
+    res = client.post(
+        "/api/workflows/save",
+        json={
+            "workflow": {
+                "workflow_id": "WF-TEST-V2",
+                "name": "Workflow Builder V2 Test",
+                "planned_nodes": [{"id": "n1", "label": "In", "kind": "INPUT", "status": "READY"}],
+                "planned_edges": [],
+            }
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["ok"] is True
+    assert body["ir_l2_validation"]["ok"] is True
+
+    exp = client.get("/api/workflows/WF-TEST-V2/export")
+    assert exp.status_code == 200
+    assert exp.json()["workflow_id"] == "WF-TEST-V2"
+
+    # Unknown workflow returns 404
+    assert client.get("/api/workflows/WF-UNKNOWN-999/export").status_code == 404
+
+
+def test_14_v2_agent_lifecycle_and_candidate_handoff(console_client):
+    client, _, _ = console_client
+    agents = client.get("/api/agents").json()["agents"]
+    by_id = {a["agent_id"]: a for a in agents}
+    assert by_id["agent-python-local"]["lifecycle"]["en_execution"] is True
+    assert by_id["agent-hermes"]["lifecycle"]["installe"] is False
+
+    # Positive handoff for habilited agent -> CANDIDATE_HANDOFF_PREPARED_HOLD (still no external execution)
+    pos = client.post(
+        "/api/agents/prepare-handoff",
+        json={"agent_id": "agent-obsidia-native", "mission_id": "M1", "objective": "Readonly check"},
+    ).json()
+    assert pos["ok"] is True
+    assert pos["execution_authorized"] is False
+
+    # Negative handoff for non-habilited agent -> HOLD_NOT_HABILITED
+    neg = client.post(
+        "/api/agents/prepare-handoff",
+        json={"agent_id": "agent-hermes", "mission_id": "M1", "objective": "Should hold"},
+    ).json()
+    assert neg["ok"] is False
+    assert neg["status"] == "HOLD_NOT_HABILITED"
+
+
+def test_15_v2_brody_ast_compare_and_decision_queues(console_client):
+    client, _, tmp_path = console_client
+    py_a = tmp_path / "mod_a.py"
+    py_b = tmp_path / "mod_b.py"
+    py_a.write_text("def alpha(x):\n    return x\n\ndef shared():\n    return 1\n", encoding="utf-8")
+    py_b.write_text("def beta(y):\n    return y\n\ndef shared():\n    return 2\n", encoding="utf-8")
+
+    ast_res = client.post("/api/brody/ast-inspect", json={"file_path": str(py_a)}).json()
+    assert ast_res["ok"] is True
+    assert "alpha" in ast_res["functions"]
+
+    cmp_res = client.post("/api/brody/compare", json={"path_a": str(py_a), "path_b": str(py_b)}).json()
+    assert cmp_res["ok"] is True
+    assert cmp_res["merge_authorized"] is False
+    assert "shared" in cmp_res["common_functions"]
+    assert "alpha" in cmp_res["only_in_a"]
+
+    dec = client.post(
+        "/api/brody/decision",
+        json={
+            "item_ref": "mod_a.py::alpha",
+            "queue_type": "SEPARATE_REPAIR_QUEUE",
+            "decision_category": "DEFERRED_REPAIR",
+            "justification": "Test R11 separate repair queue",
+        },
+    ).json()
+    assert dec["ok"] is True
+    assert dec["decision"]["queue_type"] == "SEPARATE_REPAIR_QUEUE"
+
+
+def test_16_v2_lab_smoke_matrix_and_dependency_closure(console_client):
+    client, _, _ = console_client
+    lab = client.get("/api/lab/smoke-matrix").json()
+    assert lab["all_passed"] is True
+    assert lab["global_hold_lifted"] is False
+    assert lab["decision_authority"] == "KX108_ONLY"
+    paths = {c["path"] for c in lab["checks"]}
+    assert "POSITIVE" in paths and "NEGATIVE" in paths
+
+    dep = client.get("/api/dependencies/closure").json()
+    assert dep["missing_count"] == 0
+    assert dep["codex_campaigns_preserved"] is True

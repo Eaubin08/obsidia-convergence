@@ -13,9 +13,15 @@
   }
 
   function provBadge(cls) {
-    if (cls === "REAL_NATIVE") return '<span class="badge badge-emerald">REAL_NATIVE</span>';
+    if (cls === "REAL_NATIVE" || cls === "READONLY_CONNECTED" || cls === "FUNCTIONALLY_TESTED" || cls === "OPERATIONALLY_QUALIFIED") {
+      return '<span class="badge badge-emerald">' + esc(cls) + "</span>";
+    }
+    if (cls === "SOURCE_DETECTED" || cls === "IMPORT_VERIFIED" || cls === "IMPORTED_FILE") {
+      return '<span class="badge badge-gold">' + esc(cls) + "</span>";
+    }
     if (cls === "INDICATIVE_UNCONSOLIDATED") return '<span class="badge badge-amber">INDICATIF / NON CONSOLIDÉ</span>';
-    if (cls === "NOT_CONNECTED") return '<span class="badge badge-red">NON RACCORDÉ</span>';
+    if (cls === "NOT_CONNECTED") return '<span class="badge badge-red">NOT_CONNECTED</span>';
+    if (cls === "UNKNOWN") return '<span class="badge badge-amber">UNKNOWN</span>';
     return '<span class="badge badge-muted">' + esc(cls || "FIXTURE_LAB") + "</span>";
   }
 
@@ -47,10 +53,20 @@
     }
   }
 
-  // A — Dashboard global
+  // A — Dashboard global & Supervision Réelle
   async function renderDashboard() {
-    const d = await apiGet("/api/dashboard");
+    const [d, tel] = await Promise.all([apiGet("/api/dashboard"), apiGet("/api/telemetry")]);
     const m = d.metrics;
+    const snap = tel.snapshot || {};
+    const hist = tel.history || [];
+    const ramPoints = hist
+      .map((h, i) => {
+        const x = 10 + i * 12;
+        const y = h.ram_percent != null ? Math.max(8, 68 - h.ram_percent * 0.6) : 38;
+        return `${x},${y}`;
+      })
+      .join(" ");
+
     const organsRows = d.organs
       .map(
         (o) => `<tr>
@@ -66,31 +82,51 @@
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
-          <h1>A — Dashboard global de gouvernance</h1>
-          <div class="section-sub">Supervision temps réel raccordée en lecture aux organes natifs G1/G2</div>
+          <h1>A — Dashboard global & Supervision Réelle</h1>
+          <div class="section-sub">Mesures observées (CPU/RAM/Process/SQLite) & organes natifs G1/G2 — Valeurs inconnues marquées UNKNOWN</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-lab-matrix" class="btn-emerald">Tester parcours Lab (Positif / Négatif)</button>
+          <button id="btn-dep-closure">Fermeture des dépendances (V2)</button>
         </div>
       </div>
       <div class="grid-kpi">
-        <div class="kpi-card"><div class="kpi-label">Missions actives</div><div class="kpi-value">${m.missions_active}</div><div class="kpi-note">Dont Brody PC2</div></div>
-        <div class="kpi-card"><div class="kpi-label">Missions terminées</div><div class="kpi-value">${m.missions_completed}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Missions suspendues</div><div class="kpi-value">${m.missions_suspended}</div></div>
+        <div class="kpi-card"><div class="kpi-label">RAM observée</div><div class="kpi-value">${esc(snap.ram ? snap.ram.ram_percent + "%" : "UNKNOWN")}</div><div class="kpi-note">${esc(snap.ram ? snap.ram.source : "UNKNOWN")}</div></div>
+        <div class="kpi-card"><div class="kpi-label">CPU observé</div><div class="kpi-value">${esc(snap.cpu ? snap.cpu.percent : "UNKNOWN")}</div><div class="kpi-note">${esc(snap.cpu ? snap.cpu.source : "UNKNOWN")}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Processus Console</div><div class="kpi-value">PID ${esc(snap.process ? snap.process.pid : "UNKNOWN")}</div><div class="kpi-note">Uptime ${esc(snap.process ? snap.process.uptime_seconds + "s" : "?")}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Registre SQLite</div><div class="kpi-value">${esc(snap.storage ? snap.storage.registry_db_kb + " KB" : "UNKNOWN")}</div><div class="kpi-note">${esc(snap.timestamp ? snap.timestamp.slice(11, 19) + " UTC" : "")}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Missions (Act/Susp)</div><div class="kpi-value">${m.missions_active} / ${m.missions_suspended}</div></div>
         <div class="kpi-card"><div class="kpi-label">Agents disponibles</div><div class="kpi-value">${m.agents_available} / ${m.agents_total}</div></div>
         <div class="kpi-card"><div class="kpi-label">Capacités natives</div><div class="kpi-value">${m.capabilities_available} / ${m.capabilities_total}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Opérations proposées</div><div class="kpi-value">${m.operations_proposed}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Opérations autorisées</div><div class="kpi-value">${m.operations_authorized}</div><div class="kpi-note">KX108_ONLY</div></div>
-        <div class="kpi-card"><div class="kpi-label">Opérations exécutées</div><div class="kpi-value">${m.operations_executed}</div></div>
-        <div class="kpi-card"><div class="kpi-label">HOLD actifs</div><div class="kpi-value" style="color:#f59e0b;">${m.hold_count}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Régressions</div><div class="kpi-value">${m.regressions}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Preuves enregistrées</div><div class="kpi-value">${m.proofs_count}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Ressources</div><div class="kpi-value" style="font-size:14px;">${esc(m.resource_consumption)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">HOLD actifs</div><div class="kpi-value" style="color:#f59e0b;">${m.hold_count}</div><div class="kpi-note">KX108_ONLY</div></div>
       </div>
-      <div class="panel">
-        <h2>État réel des organes natifs (Section 3)</h2>
-        <table>
-          <thead><tr><th>Organe</th><th>Famille</th><th>Chemin / Contrat</th><th>Provenance</th><th>Disponibilité</th></tr></thead>
-          <tbody>${organsRows}</tbody>
-        </table>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Courbe temporelle RAM observée</h2>
+          <div class="svg-graph-wrap">
+            <svg width="420" height="75" viewBox="0 0 420 75">
+              <polyline fill="none" stroke="#10b981" stroke-width="2" points="${ramPoints || "10,40 50,40"}" />
+            </svg>
+          </div>
+          <pre class="mono-box" id="lab-matrix-out">Cliquez sur "Tester parcours Lab" ou "Fermeture des dépendances" pour inspection en direct.</pre>
+        </div>
+        <div class="panel">
+          <h2>État réel des organes natifs (Section 3)</h2>
+          <table>
+            <thead><tr><th>Organe</th><th>Famille</th><th>Chemin / Contrat</th><th>Qualification</th><th>Disponibilité</th></tr></thead>
+            <tbody>${organsRows}</tbody>
+          </table>
+        </div>
       </div>`;
+
+    document.getElementById("btn-lab-matrix").onclick = async () => {
+      const res = await apiGet("/api/lab/smoke-matrix");
+      document.getElementById("lab-matrix-out").textContent = JSON.stringify(res, null, 2);
+    };
+    document.getElementById("btn-dep-closure").onclick = async () => {
+      const res = await apiGet("/api/dependencies/closure");
+      document.getElementById("lab-matrix-out").textContent = JSON.stringify(res, null, 2);
+    };
   }
 
   // B — Direction des missions
@@ -198,39 +234,58 @@
     };
   }
 
-  // C — Gouvernance des agents
+  // C — Orchestration & Gouvernance des agents
   async function renderAgents() {
     const data = await apiGet("/api/agents");
+    const chk = (v) => (v ? '<span style="color:#10b981;">✔</span>' : '<span style="color:#64748b;">—</span>');
     const rows = data.agents
       .map(
         (a) => `<tr>
           <td><strong>${esc(a.adapter)}</strong><br><small style="color:#8fa3bf;">${esc(a.identity)}</small></td>
-          <td>${esc(a.function)}</td>
+          <td>${provBadge(a.qualification)}<br><small style="color:#8fa3bf;">${esc(a.mandate_provenance || "")}</small></td>
           <td><code>${esc(a.mandate)}</code></td>
-          <td>${esc((a.habilitations || []).join(", ") || "AUCUNE")}</td>
-          <td>${esc((a.capabilities || []).join(", ") || "AUCUNE")}</td>
-          <td><code>${esc(a.assigned_mission)}</code></td>
-          <td><span class="badge ${a.state.includes("AVAILABLE") || a.state === "ACTIVE" ? "badge-emerald" : a.state === "HOLD" ? "badge-amber" : "badge-red"}">${esc(a.state)}</span></td>
-          <td>P:${a.proposals} / E:${a.executions} / X:${a.exceptions}</td>
+          <td>${chk(a.lifecycle.recense)} ${chk(a.lifecycle.installe)} ${chk(a.lifecycle.joignable)} ${chk(a.lifecycle.raccorde)} ${chk(a.lifecycle.qualifie)} ${chk(a.lifecycle.habilite)} ${chk(a.lifecycle.en_execution)}</td>
+          <td><span class="badge ${a.state.includes("QUALIF") || a.state === "EN_EXECUTION" || a.state === "JOIGNABLE" ? "badge-emerald" : a.state === "HOLD" ? "badge-amber" : "badge-red"}">${esc(a.state)}</span></td>
           <td>${esc(a.last_checkpoint)}</td>
         </tr>`
       )
       .join("");
 
+    const agentOpts = data.agents.map((a) => `<option value="${esc(a.agent_id)}">${esc(a.adapter)} (${esc(a.state)})</option>`).join("");
+
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
-          <h1>C — Gouvernance des agents</h1>
-          <div class="section-sub">Adaptateurs agnostiques (AGY, Codex, Claude, Hermes, Ollama, Qwen, PowerShell, Python, MCP, Obsidia, Exécuteurs)</div>
+          <h1>C — Orchestration & Gouvernance des agents</h1>
+          <div class="section-sub">Cycle complet : Recensé · Installé · Joignable · Raccordé · Qualifié · Habilité · En exécution</div>
         </div>
         <span class="badge badge-emerald">CONNEXION PAYANTE REQUISE : NON</span>
       </div>
       <div class="panel" style="overflow-x:auto;">
         <table>
-          <thead><tr><th>Agent / Adaptateur</th><th>Fonction</th><th>Mandat</th><th>Habilitations</th><th>Capacités</th><th>Mission</th><th>État</th><th>Prop/Exec/Exc</th><th>Dernier Checkpoint</th></tr></thead>
+          <thead><tr><th>Agent</th><th>Qualification & Provenance</th><th>Mandat</th><th>R·I·J·Ra·Q·H·E</th><th>État</th><th>Checkpoint</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
+      </div>
+      <div class="panel">
+        <h2>Préparer une transmission de mission candidate (sans exécution externe)</h2>
+        <div style="display:grid;gap:10px;max-width:640px;">
+          <select id="handoff-agent">${agentOpts}</select>
+          <input id="handoff-mission" value="MISSION-P1-CONSOLE-PILOTAGE-V1" />
+          <input id="handoff-obj" value="Inspection lecture seule et préparation de preuve" />
+          <button id="btn-prepare-handoff" class="btn-emerald">Préparer l'enveloppe candidate (HOLD)</button>
+          <pre class="mono-box" id="handoff-out">Prêt.</pre>
+        </div>
       </div>`;
+
+    document.getElementById("btn-prepare-handoff").onclick = async () => {
+      const res = await apiPost("/api/agents/prepare-handoff", {
+        agent_id: document.getElementById("handoff-agent").value,
+        mission_id: document.getElementById("handoff-mission").value,
+        objective: document.getElementById("handoff-obj").value,
+      });
+      document.getElementById("handoff-out").textContent = JSON.stringify(res.data, null, 2);
+    };
   }
 
   // D — Workflows et orchestration
@@ -286,10 +341,81 @@
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
-          <h1>D — Workflows et orchestration</h1>
-          <div class="section-sub">Distinction explicite entre workflow prévu (graphe) et workflow réellement exécuté (trace)</div>
+          <h1>D — Constructeur visuel de Workflows & Orchestration</h1>
+          <div class="section-sub">Éditeur interactif de workflows candidats (raccordé IR L2) + distinction prévu vs exécuté</div>
         </div>
-      </div>${blocks}`;
+      </div>
+      <div class="panel">
+        <h2>Constructeur interactif de workflow candidat (Non souverain — KX108_ONLY)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="wfb-id" value="WF-CANDIDATE-V2" style="max-width:190px;" placeholder="Workflow ID" />
+          <input id="wfb-name" value="Chaîne Candidate V2" style="max-width:220px;" placeholder="Nom" />
+          <input id="wfb-node-label" value="Validation KX108" style="max-width:190px;" placeholder="Libellé nœud" />
+          <select id="wfb-node-kind" style="max-width:160px;">
+            <option value="INPUT">INPUT</option>
+            <option value="TRANSFORM">TRANSFORM</option>
+            <option value="CONDITION">CONDITION</option>
+            <option value="PARALLEL">PARALLEL</option>
+            <option value="VALIDATION">VALIDATION</option>
+            <option value="CHECKPOINT">CHECKPOINT</option>
+            <option value="HOLD_LOCAL">HOLD_LOCAL</option>
+          </select>
+          <button id="btn-wfb-add">+ Ajouter nœud</button>
+          <button id="btn-wfb-save" class="btn-emerald">Enregistrer & Valider IR L2</button>
+          <button id="btn-wfb-export">Exporter JSON</button>
+        </div>
+        <div class="svg-graph-wrap" id="wfb-preview"></div>
+        <pre class="mono-box" id="wfb-out">Ajoutez des nœuds puis enregistrez le workflow candidat.</pre>
+      </div>
+      ${blocks}`;
+
+    const builderNodes = [
+      { id: "c1", label: "Entrée Source", kind: "INPUT", status: "READY" },
+      { id: "c2", label: "Transformation IR", kind: "TRANSFORM", status: "READY" },
+      { id: "c3", label: "Garde KX108", kind: "HOLD_LOCAL", status: "HOLD" },
+    ];
+    function drawBuilder() {
+      const w = Math.max(540, builderNodes.length * 155);
+      const svg = builderNodes
+        .map((n, i) => {
+          const x = 16 + i * 150;
+          const arrow = i < builderNodes.length - 1 ? `<line x1="${x + 125}" y1="45" x2="${x + 150}" y2="45" stroke="#d4af37" stroke-width="2" />` : "";
+          return `${arrow}<rect x="${x}" y="12" width="125" height="66" rx="8" fill="#111a2b" stroke="#10b981" stroke-width="2"/>
+            <text x="${x + 8}" y="30" fill="#d4af37" font-size="10" font-family="monospace">${esc(n.kind)}</text>
+            <text x="${x + 8}" y="48" fill="#e8eef7" font-size="11">${esc(n.label.slice(0, 17))}</text>
+            <text x="${x + 8}" y="66" fill="#8fa3bf" font-size="10">${esc(n.id)}</text>`;
+        })
+        .join("");
+      document.getElementById("wfb-preview").innerHTML = `<svg width="${w}" height="90" viewBox="0 0 ${w} 90">${svg}</svg>`;
+    }
+    drawBuilder();
+
+    document.getElementById("btn-wfb-add").onclick = () => {
+      const idx = builderNodes.length + 1;
+      const kind = document.getElementById("wfb-node-kind").value;
+      builderNodes.push({
+        id: "c" + idx,
+        label: document.getElementById("wfb-node-label").value || "Nœud " + idx,
+        kind,
+        status: kind === "HOLD_LOCAL" ? "HOLD" : "READY",
+      });
+      drawBuilder();
+    };
+    document.getElementById("btn-wfb-save").onclick = async () => {
+      const edges = builderNodes.slice(0, -1).map((n, i) => ({ from: n.id, to: builderNodes[i + 1].id, condition: "step_ok" }));
+      const res = await apiPost("/api/workflows/save", {
+        workflow: {
+          workflow_id: document.getElementById("wfb-id").value,
+          name: document.getElementById("wfb-name").value,
+          planned_nodes: builderNodes,
+          planned_edges: edges,
+        },
+      });
+      document.getElementById("wfb-out").textContent = JSON.stringify(res.data, null, 2);
+    };
+    document.getElementById("btn-wfb-export").onclick = () => {
+      document.getElementById("wfb-out").textContent = JSON.stringify({ workflow_id: document.getElementById("wfb-id").value, planned_nodes: builderNodes }, null, 2);
+    };
   }
 
   // E — Gouvernance constitutionnelle
@@ -510,11 +636,15 @@
       .map((i) => `<tr><td><code>${esc(i.import_id)}</code></td><td>${esc(i.source_format)}</td><td>${i.record_count}</td><td><code>${esc(i.source_path)}</code></td><td><code>${esc(i.fingerprint_sha256.slice(0, 16))}...</code></td></tr>`)
       .join("");
 
+    const decRows = (b.decisions || [])
+      .map((d) => `<tr><td><code>${esc(d.decision_id)}</code></td><td>${esc(d.item_ref)}</td><td><span class="badge badge-gold">${esc(d.queue_type)}</span></td><td>${esc(d.decision_category)}</td><td>${esc(d.justification)}</td></tr>`)
+      .join("");
+
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
           <h1>${esc(b.mission_title)}</h1>
-          <div class="section-sub">Démonstrateur industriel — aucune fusion lancée depuis PC1, campagne PC2 préservée</div>
+          <div class="section-sub">Exploration de corpus, AST, comparaison de versions, files d'examen & réparations (PC2 préservé)</div>
         </div>
         <span class="badge badge-emerald">PC2 INTERROMPU : NON | FUSION PC1 : NON</span>
       </div>
@@ -523,11 +653,43 @@
       <div class="grid-2">
         <div class="panel">
           <h2>Import de manifeste / checkpoint PC2 (JSON, JSONL, CSV, SQLite, Log)</h2>
-          <input id="brody-file-path" placeholder="Chemin du fichier autorisé (ex: ./data/manifests/brody_sample.json)" />
+          <input id="brody-file-path" placeholder="Chemin du fichier autorisé" />
           <button id="btn-brody-import" style="margin-top:10px;" class="btn-emerald">Importer en lecture seule</button>
           <pre class="mono-box" id="brody-import-out">Prêt pour import progressif.</pre>
           <h3 style="margin-top:12px;">Manifestes importés</h3>
           <table><thead><tr><th>ID</th><th>Format</th><th>Éléments</th><th>Source</th><th>Empreinte</th></tr></thead><tbody>${impRows || '<tr><td colspan="5">Aucun import enregistré</td></tr>'}</tbody></table>
+        </div>
+        <div class="panel">
+          <h2>Explorateur AST & Comparaison de versions (Lecture seule)</h2>
+          <input id="brody-ast-path" placeholder="Chemin fichier Python A (ex: assembly/g1_g2_runtime_v1/obsidia_ir_l2_v1.py)" />
+          <input id="brody-ast-path-b" placeholder="Chemin fichier Python B (optionnel pour comparaison)" style="margin-top:6px;" />
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button id="btn-brody-ast" class="btn-emerald">Explorer symboles AST</button>
+            <button id="btn-brody-cmp">Comparer A vs B</button>
+          </div>
+          <pre class="mono-box" id="brody-ast-out">L'équivalence syntaxique/AST ne prouve jamais l'équivalence fonctionnelle (R05).</pre>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>File commune vs File de réparations & Justification</h2>
+          <div style="display:grid;gap:8px;">
+            <input id="br-dec-item" placeholder="Référence élément / symbole (ex: core/v1/router.py::route)" />
+            <select id="br-dec-queue">
+              <option value="COMMON_REVIEW_QUEUE">File commune à examiner</option>
+              <option value="SEPARATE_REPAIR_QUEUE">File de réparations distincte (R11)</option>
+              <option value="CONSERVATION_CONTRACT">Contrat de conservation fonctionnelle</option>
+            </select>
+            <select id="br-dec-cat">
+              <option value="LOCALIZED_HOLD">HOLD localisé (incertitude)</option>
+              <option value="MERGE_CANDIDATE">Candidat de fusion (à valider KX108)</option>
+              <option value="KEEP_DISTINCT">Conserver objectifs distincts (R06)</option>
+              <option value="DEFERRED_REPAIR">Réparation différée (R10/R11)</option>
+            </select>
+            <input id="br-dec-just" placeholder="Justification obligatoire..." />
+            <button id="btn-br-dec" class="btn-emerald">Enregistrer la qualification (Non souverain)</button>
+          </div>
+          <table style="margin-top:10px;"><thead><tr><th>ID</th><th>Élément</th><th>File</th><th>Décision</th><th>Justification</th></tr></thead><tbody>${decRows || '<tr><td colspan="5">Aucune décision enregistrée</td></tr>'}</tbody></table>
         </div>
         <div class="panel">
           <h2>12 Règles de réunification Brody</h2>
@@ -539,6 +701,26 @@
       const fp = document.getElementById("brody-file-path").value;
       const res = await apiPost("/api/brody/import", { file_path: fp });
       document.getElementById("brody-import-out").textContent = JSON.stringify(res.data, null, 2);
+      if (res.ok) await renderBrody();
+    };
+    document.getElementById("btn-brody-ast").onclick = async () => {
+      const res = await apiPost("/api/brody/ast-inspect", { file_path: document.getElementById("brody-ast-path").value });
+      document.getElementById("brody-ast-out").textContent = JSON.stringify(res.data, null, 2);
+    };
+    document.getElementById("btn-brody-cmp").onclick = async () => {
+      const res = await apiPost("/api/brody/compare", {
+        path_a: document.getElementById("brody-ast-path").value,
+        path_b: document.getElementById("brody-ast-path-b").value,
+      });
+      document.getElementById("brody-ast-out").textContent = JSON.stringify(res.data, null, 2);
+    };
+    document.getElementById("btn-br-dec").onclick = async () => {
+      const res = await apiPost("/api/brody/decision", {
+        item_ref: document.getElementById("br-dec-item").value,
+        queue_type: document.getElementById("br-dec-queue").value,
+        decision_category: document.getElementById("br-dec-cat").value,
+        justification: document.getElementById("br-dec-just").value || "Qualification opérateur",
+      });
       if (res.ok) await renderBrody();
     };
   }
@@ -621,6 +803,21 @@
   document.getElementById("btn-test-hold").onclick = async () => {
     const res = await apiPost("/api/governed/execute-attempt", { operation: "WORLD_ACTION" });
     alert("Verdict natif KX108 :\n" + JSON.stringify(res.data.native_verdict, null, 2));
+  };
+
+  document.getElementById("global-search").oninput = function (e) {
+    const q = (e.target.value || "").toLowerCase();
+    document.querySelectorAll("#main-content tbody tr").forEach((tr) => {
+      tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  };
+
+  let refreshTimer = null;
+  document.getElementById("auto-refresh-toggle").onchange = function (e) {
+    if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+    if (e.target.checked) {
+      refreshTimer = setInterval(() => { refreshTopBadges(); navigate(currentView); }, 5000);
+    }
   };
 
   refreshTopBadges();

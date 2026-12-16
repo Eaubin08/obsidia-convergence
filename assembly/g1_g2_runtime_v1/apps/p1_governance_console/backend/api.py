@@ -13,16 +13,20 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from ..adapters.agent_adapters import get_agent_adapters
+from ..adapters.agent_adapters import get_agent_adapters, prepare_agent_handoff
+from ..adapters.brody_explorer import compare_python_versions_readonly, inspect_python_ast_readonly
 from ..adapters.brody_importer import inspect_and_import_brody_file
 from ..adapters.constitutional_adapter import get_constitutional_snapshot
+from ..adapters.dependency_closure import inspect_dependency_closure
 from ..adapters.native_organs_probe import probe_native_organs
 from ..adapters.native_runtime_adapter import (
     compute_merkle_readonly,
     evaluate_governed_execute_attempt,
     get_runtime_status,
     get_sigma_descriptor,
+    run_native_lab_smoke_matrix,
 )
+from ..adapters.telemetry_adapter import collect_telemetry_snapshot, get_telemetry_history
 from ..adapters.translator_adapter import get_translator_capabilities, inspect_ir_l2
 from ..config.console_config import CONSOLE_ROOT, load_config, save_config
 from ..registry.seed_data import BRODY_PROVISIONAL_METRICS, BRODY_REUNIFICATION_RULES
@@ -56,6 +60,34 @@ class ExecuteAttemptRequest(BaseModel):
 
 class BrodyImportRequest(BaseModel):
     file_path: str
+
+
+class WorkflowSaveRequest(BaseModel):
+    workflow: dict[str, Any]
+    actor_id: str = "operator:workflow-builder"
+
+
+class AgentHandoffRequest(BaseModel):
+    agent_id: str
+    mission_id: str
+    objective: str
+
+
+class BrodyAstRequest(BaseModel):
+    file_path: str
+
+
+class BrodyCompareRequest(BaseModel):
+    path_a: str
+    path_b: str
+
+
+class BrodyDecisionRequest(BaseModel):
+    item_ref: str
+    queue_type: str = "COMMON_REVIEW_QUEUE"
+    decision_category: str = "LOCALIZED_HOLD"
+    justification: str
+    actor_id: str = "operator:brody-reviewer"
 
 
 def create_app(db_path: str | Path | None = None) -> FastAPI:
@@ -267,6 +299,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             "reunification_rules": BRODY_REUNIFICATION_RULES,
             "mission_contract": mission,
             "imported_manifests": imports,
+            "decisions": registry.list_brody_decisions(),
         }
 
     @app.post("/api/brody/import")
@@ -281,6 +314,64 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             summary=res["summary"],
         )
         return {"ok": True, "import": saved}
+
+    @app.post("/api/brody/ast-inspect")
+    def brody_ast_inspect(req: BrodyAstRequest) -> dict[str, Any]:
+        return inspect_python_ast_readonly(req.file_path)
+
+    @app.post("/api/brody/compare")
+    def brody_compare(req: BrodyCompareRequest) -> dict[str, Any]:
+        return compare_python_versions_readonly(req.path_a, req.path_b)
+
+    @app.post("/api/brody/decision")
+    def brody_decision(req: BrodyDecisionRequest) -> dict[str, Any]:
+        return {"ok": True, "decision": registry.record_brody_decision(
+            item_ref=req.item_ref,
+            queue_type=req.queue_type,
+            decision_category=req.decision_category,
+            justification=req.justification,
+            actor_id=req.actor_id,
+        )}
+
+    @app.get("/api/telemetry")
+    def telemetry() -> dict[str, Any]:
+        return {"snapshot": collect_telemetry_snapshot(), "history": get_telemetry_history()}
+
+    @app.post("/api/workflows/save")
+    def workflow_save(req: WorkflowSaveRequest) -> dict[str, Any]:
+        wf = registry.save_workflow(req.workflow, actor_id=req.actor_id)
+        ir_check = inspect_ir_l2({"workflow_id": wf["workflow_id"], "nodes": len(wf["planned_nodes"]), "edges": len(wf["planned_edges"])})
+        return {"ok": True, "workflow": wf, "ir_l2_validation": ir_check}
+
+    @app.get("/api/workflows/{workflow_id}/export")
+    def workflow_export(workflow_id: str) -> dict[str, Any]:
+        wf = registry.get_workflow(workflow_id)
+        if not wf:
+            raise HTTPException(status_code=404, detail={"status": "UNKNOWN_STATE", "reason": "WORKFLOW_NOT_FOUND"})
+        return wf
+
+    @app.post("/api/agents/prepare-handoff")
+    def agent_prepare_handoff(req: AgentHandoffRequest) -> dict[str, Any]:
+        res = prepare_agent_handoff(req.agent_id, req.mission_id, req.objective)
+        registry.record_operation(
+            kind="AGENT_HANDOFF_PREPARED",
+            actor_id="operator:agent-orchestrator",
+            status=str(res.get("status", "HOLD")),
+            intent=f"Prepare candidate handoff for {req.agent_id} on {req.mission_id}",
+            payload={"agent_id": req.agent_id, "mission_id": req.mission_id},
+            result=res,
+            provenance_class="CONSOLE_EVENT",
+            provenance_source="adapters/agent_adapters.py",
+        )
+        return res
+
+    @app.get("/api/lab/smoke-matrix")
+    def lab_smoke_matrix() -> dict[str, Any]:
+        return run_native_lab_smoke_matrix()
+
+    @app.get("/api/dependencies/closure")
+    def dependency_closure() -> dict[str, Any]:
+        return inspect_dependency_closure()
 
     @app.post("/api/governed/execute-attempt")
     def governed_execute_attempt(req: ExecuteAttemptRequest) -> dict[str, Any]:

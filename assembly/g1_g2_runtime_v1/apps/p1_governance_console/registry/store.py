@@ -94,6 +94,16 @@ class ConsoleRegistry:
                     payload_json TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS brody_decisions (
+                    decision_id TEXT PRIMARY KEY,
+                    item_ref TEXT NOT NULL,
+                    queue_type TEXT NOT NULL,
+                    decision_category TEXT NOT NULL,
+                    justification TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    fingerprint_sha256 TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
@@ -449,6 +459,99 @@ class ConsoleRegistry:
                 out.append(d)
             return out
 
+    def save_workflow(self, workflow_payload: dict[str, Any], actor_id: str = "operator:workflow-builder") -> dict[str, Any]:
+        wf_id = str(workflow_payload.get("workflow_id") or f"WF-CANDIDATE-{uuid.uuid4().hex[:6].upper()}")
+        now = _utc_now()
+        normalized = {
+            "workflow_id": wf_id,
+            "name": str(workflow_payload.get("name") or wf_id),
+            "provenance_class": "CANDIDATE_BUILDER",
+            "decision_authority": "KX108_ONLY",
+            "planned_nodes": workflow_payload.get("planned_nodes", []),
+            "planned_edges": workflow_payload.get("planned_edges", []),
+            "executed_trace": workflow_payload.get("executed_trace", []),
+            "exceptions": workflow_payload.get("exceptions", []),
+            "retries": int(workflow_payload.get("retries", 0)),
+        }
+        fp = compute_sha256(normalized)
+        normalized["fingerprint_sha256"] = fp
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO workflows VALUES (?, ?, ?)",
+                (wf_id, json.dumps(normalized, ensure_ascii=False), now),
+            )
+            self._record_operation_conn(
+                conn,
+                op_id=f"OP-WF-{uuid.uuid4().hex[:8].upper()}",
+                kind="WORKFLOW_CANDIDATE_SAVED",
+                actor_id=actor_id,
+                status="CANDIDATE_NON_SOVEREIGN",
+                authority="KX108_ONLY",
+                intent=f"Save candidate workflow {wf_id}",
+                payload={"workflow_id": wf_id, "nodes": len(normalized["planned_nodes"]), "edges": len(normalized["planned_edges"])},
+                result={"fingerprint_sha256": fp, "execution_authorized": False},
+                provenance_class="CONSOLE_EVENT",
+                provenance_source="workflow_builder_v2",
+            )
+        return normalized
+
+    def get_workflow(self, workflow_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT payload_json FROM workflows WHERE workflow_id = ?", (workflow_id,)).fetchone()
+            return json.loads(row["payload_json"]) if row else None
+
+    def record_brody_decision(
+        self,
+        *,
+        item_ref: str,
+        queue_type: str,
+        decision_category: str,
+        justification: str,
+        actor_id: str = "operator:brody-reviewer",
+    ) -> dict[str, Any]:
+        decision_id = f"BR-DEC-{uuid.uuid4().hex[:8].upper()}"
+        now = _utc_now()
+        fp = compute_sha256({
+            "item_ref": item_ref,
+            "queue_type": queue_type,
+            "decision_category": decision_category,
+            "justification": justification,
+            "actor_id": actor_id,
+        })
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO brody_decisions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (decision_id, item_ref, queue_type, decision_category, justification, actor_id, fp, now),
+            )
+            self._record_operation_conn(
+                conn,
+                op_id=f"OP-BD-{uuid.uuid4().hex[:8].upper()}",
+                kind="BRODY_DECISION_RECORDED",
+                actor_id=actor_id,
+                status="RECORDED_NON_SOVEREIGN",
+                authority="KX108_ONLY",
+                intent=f"Classify {item_ref} into {queue_type} ({decision_category})",
+                payload={"decision_id": decision_id, "item_ref": item_ref, "queue_type": queue_type},
+                result={"fingerprint_sha256": fp, "merge_executed": False},
+                provenance_class="CONSOLE_EVENT",
+                provenance_source="brody_reunification_console",
+            )
+        return {
+            "decision_id": decision_id,
+            "item_ref": item_ref,
+            "queue_type": queue_type,
+            "decision_category": decision_category,
+            "justification": justification,
+            "actor_id": actor_id,
+            "fingerprint_sha256": fp,
+            "created_at": now,
+        }
+
+    def list_brody_decisions(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM brody_decisions ORDER BY created_at DESC").fetchall()
+            return [dict(r) for r in rows]
+
     def export_full_state(self) -> dict[str, Any]:
         return {
             "schema": "OBSIDIA_P1_CONSOLE_STATE_EXPORT_V1",
@@ -460,4 +563,5 @@ class ConsoleRegistry:
             "exceptions": self.list_exceptions(),
             "operations": self.list_operations(limit=500),
             "brody_imports": self.list_brody_imports(),
+            "brody_decisions": self.list_brody_decisions(),
         }

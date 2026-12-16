@@ -82,3 +82,106 @@ def evaluate_governed_execute_attempt(operation: str) -> dict[str, Any]:
                 "release_authorized": False,
             },
         }
+
+
+def run_native_lab_smoke_matrix() -> dict[str, Any]:
+    """Run positive and negative lab paths through native G1/G2 rails without lifting HOLD."""
+    _ensure_assembly_path()
+    checks: list[dict[str, Any]] = []
+    try:
+        from obsidia_governance_cli_v1 import dispatch_command
+        from obsidia_ir_l2_v1 import decode_ir_to_value, encode_value_to_ir
+
+        # 1. Positive: native status
+        st = dispatch_command("status")
+        checks.append({
+            "id": "LAB-POS-STATUS",
+            "path": "POSITIVE",
+            "rail": "obsidia_governance_cli_v1:status",
+            "passed": st.get("decision_authority") == "KX108_ONLY",
+            "detail": st.get("runtime", "OK"),
+        })
+
+        # 2. Positive: 4-vote Sigma tooling advisory (never issues ticket)
+        valid_votes = {
+            "schema": "OBSIDIA_SIGMA_TOOLING_ADVISORY_INPUT_V1",
+            "votes": [
+                {"agent_id": f"a{i}", "domain": "tooling_build", "claim": "ok", "proposed_verdict": "ACT", "confidence": 0.9}
+                for i in range(1, 5)
+            ],
+        }
+        sig_pos = dispatch_command("sigma-tooling", payload=valid_votes)
+        checks.append({
+            "id": "LAB-POS-SIGMA-4VOTES",
+            "path": "POSITIVE",
+            "rail": "obsidia_governance_cli_v1:sigma-tooling",
+            "passed": sig_pos.get("action_ticket_issued") is False and sig_pos.get("decision_authority") == "KX108_ONLY",
+            "detail": sig_pos.get("status"),
+        })
+
+        # 3. Negative: malformed Sigma input (2 votes instead of 0 or 4) -> HOLD
+        bad_votes = {
+            "schema": "OBSIDIA_SIGMA_TOOLING_ADVISORY_INPUT_V1",
+            "votes": [
+                {"agent_id": "a1", "domain": "tooling_build", "claim": "ok", "proposed_verdict": "ACT", "confidence": 0.9}
+            ],
+        }
+        sig_neg = dispatch_command("sigma-tooling", payload=bad_votes)
+        checks.append({
+            "id": "LAB-NEG-SIGMA-QUORUM",
+            "path": "NEGATIVE",
+            "rail": "obsidia_governance_cli_v1:sigma-tooling",
+            "passed": sig_neg.get("status") == "HOLD" and sig_neg.get("execution_authorized") is False,
+            "detail": sig_neg.get("reason"),
+        })
+
+        # 4. Negative: WORLD_ACTION execute attempt -> HOLD
+        exec_neg = dispatch_command("execute", operation="WORLD_ACTION")
+        checks.append({
+            "id": "LAB-NEG-WORLD-ACTION",
+            "path": "NEGATIVE",
+            "rail": "obsidia_governance_cli_v1:execute",
+            "passed": exec_neg.get("status") == "HOLD" and exec_neg.get("target_mutated") is False,
+            "detail": exec_neg.get("reason"),
+        })
+
+        # 5. Positive + Negative: Merkle 4A1 valid vs invalid digest
+        m_pos = compute_merkle_readonly(["a" * 64, "b" * 64])
+        m_neg = compute_merkle_readonly(["not_a_sha256"])
+        checks.append({
+            "id": "LAB-POS-MERKLE",
+            "path": "POSITIVE",
+            "rail": "audit_merkle_readonly_4a1",
+            "passed": bool(m_pos.get("result", {}).get("root")),
+            "detail": m_pos.get("result", {}).get("status"),
+        })
+        checks.append({
+            "id": "LAB-NEG-MERKLE-INVALID",
+            "path": "NEGATIVE",
+            "rail": "audit_merkle_readonly_4a1",
+            "passed": m_neg.get("result", {}).get("status") == "HOLD",
+            "detail": m_neg.get("result", {}).get("reason"),
+        })
+
+        # 6. Positive: IR L2 roundtrip
+        ir_tree = encode_value_to_ir({"probe": "ok", "n": 1})
+        ir_back = decode_ir_to_value(ir_tree)
+        checks.append({
+            "id": "LAB-POS-IR-L2",
+            "path": "POSITIVE",
+            "rail": "obsidia_ir_l2_v1",
+            "passed": ir_back == {"probe": "ok", "n": 1},
+            "detail": "REVERSIBLE_EXACT",
+        })
+    except Exception as exc:
+        checks.append({"id": "LAB-ERROR", "path": "NEGATIVE", "rail": "native_runtime", "passed": False, "detail": str(exc)})
+
+    all_passed = all(c["passed"] for c in checks) and len(checks) >= 6
+    return {
+        "schema": "OBSIDIA_P1_LAB_SMOKE_MATRIX_V2",
+        "qualification": "FUNCTIONALLY_TESTED" if all_passed else "SOURCE_DETECTED",
+        "decision_authority": "KX108_ONLY",
+        "global_hold_lifted": False,
+        "all_passed": all_passed,
+        "checks": checks,
+    }
