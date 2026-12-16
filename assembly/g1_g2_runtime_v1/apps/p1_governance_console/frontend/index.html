@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OBSIDIA P1 — Command Center V10</title>
+  <title>OBSIDIA P1 — V11 Product Realignment</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-title">OBSIDIA P1 — V10</div>
-      <div class="brand-sub">Poste de Travail Produit (4 Univers)</div>
+      <div class="brand-title">OBSIDIA P1 — V11</div>
+      <div class="brand-sub" id="brand-env-sub">Client & Fondateur · Socle Natif Commun</div>
     </div>
     <nav id="nav-list">
       <div class="nav-item active" data-view="dashboard" data-universe="ALL"><span class="nav-code">01</span> Vue générale (Reprise)</div>
@@ -48,6 +48,10 @@
         <span class="badge badge-muted" id="badge-machine">NODE : LOCAL</span>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select id="env-selector" style="width:165px;padding:6px 10px;border-color:var(--gold);" title="Basculer entre P1 Client et P1 Fondateur (aucune autorité ajoutée)">
+          <option value="CLIENT">P1 CLIENT</option>
+          <option value="FOUNDER">P1 FONDATEUR</option>
+        </select>
         <select id="universe-selector" style="width:170px;padding:6px 10px;">
           <option value="ALL">Tous les univers</option>
           <option value="A">A — Administration</option>

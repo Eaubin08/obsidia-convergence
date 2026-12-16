@@ -65,6 +65,15 @@ from ..adapters.native_runtime_adapter import (
     run_native_lab_smoke_matrix,
 )
 from ..adapters.pc2_diagnostic import run_bounded_local_diagnostic, validate_imported_diagnostic_receipt
+from ..adapters.product_realignment_v11 import (
+    CLIENT_CONNECTOR_FAMILIES,
+    FOUNDER_ECOSYSTEM_SEED,
+    get_white_paper_mapping,
+    process_client_goal_intake,
+    run_client_autonomy_request,
+    run_client_intelligence_diagnostic,
+    run_v11_demonstrator,
+)
 from ..adapters.return_verifier import verify_agent_return
 from ..adapters.reunification_engine import get_synthetic_isolated_corpus, run_governed_reunification
 from ..adapters.telemetry_adapter import collect_telemetry_snapshot, get_telemetry_history
@@ -1118,6 +1127,86 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         if not res.get("ok"):
             raise HTTPException(status_code=403, detail=res)
         return res
+
+    @app.get("/api/v11/white-paper/mapping")
+    def v11_white_paper_mapping() -> dict[str, Any]:
+        return get_white_paper_mapping()
+
+    @app.get("/api/v11/environment")
+    def v11_get_environment() -> dict[str, Any]:
+        mode = registry.get_workstation_pref("environment_mode", "CLIENT")
+        return {"environment_mode": mode, "authority_granted": "NONE", "kx108_only": True}
+
+    @app.post("/api/v11/environment")
+    def v11_set_environment(body: dict[str, Any]) -> dict[str, Any]:
+        mode = str(body.get("environment_mode", "CLIENT")).upper().strip()
+        if mode not in {"CLIENT", "FOUNDER"}:
+            raise HTTPException(status_code=400, detail={"reason": "INVALID_ENVIRONMENT_MODE"})
+        registry.set_workstation_prefs_bulk({"environment_mode": mode})
+        return {"ok": True, "environment_mode": mode, "authority_escalated": False, "kx108_only": True}
+
+    @app.get("/api/v11/client/onboarding")
+    def v11_get_client_onboarding() -> dict[str, Any]:
+        return {"ok": True, "profile": registry.get_client_onboarding()}
+
+    @app.post("/api/v11/client/onboarding")
+    def v11_save_client_onboarding(body: dict[str, Any]) -> dict[str, Any]:
+        saved = registry.save_client_onboarding(body)
+        return {"ok": True, "profile": saved}
+
+    @app.get("/api/v11/client/connectors")
+    def v11_list_client_connectors() -> dict[str, Any]:
+        return {
+            "families": CLIENT_CONNECTOR_FAMILIES,
+            "configured_drafts": registry.list_client_connector_drafts(),
+            "real_external_connections_opened": 0,
+        }
+
+    @app.post("/api/v11/client/connectors/configure")
+    def v11_configure_client_connector(body: dict[str, Any]) -> dict[str, Any]:
+        if body.get("raw_secret") or body.get("api_secret"):
+            raise HTTPException(status_code=403, detail={"reason": "RAW_SECRETS_NOT_STORED_IN_CONSOLE"})
+        saved = registry.save_client_connector_draft(body)
+        return {"ok": True, "connector": saved}
+
+    @app.post("/api/v11/client/goal-intake")
+    def v11_client_goal_intake(body: dict[str, Any]) -> dict[str, Any]:
+        return process_client_goal_intake(str(body.get("goal_text", "")), str(body.get("project_id", "PROJ-P1-GOV")))
+
+    @app.post("/api/v11/client/intelligence/analyze")
+    def v11_client_intelligence(body: dict[str, Any]) -> dict[str, Any]:
+        return run_client_intelligence_diagnostic(str(body.get("problem_text", "")), body.get("scope_items"))
+
+    @app.post("/api/v11/client/autonomy/prepare")
+    def v11_client_autonomy(body: dict[str, Any]) -> dict[str, Any]:
+        return run_client_autonomy_request(str(body.get("need_type", "OUTIL_MANQUANT")), str(body.get("description", "")))
+
+    @app.get("/api/v11/founder/ecosystem")
+    def v11_founder_ecosystem() -> dict[str, Any]:
+        custom = registry.list_founder_ecosystem_items()
+        return {"seed_items": FOUNDER_ECOSYSTEM_SEED, "custom_items": custom}
+
+    @app.post("/api/v11/founder/ecosystem/add")
+    def v11_founder_ecosystem_add(body: dict[str, Any]) -> dict[str, Any]:
+        saved = registry.save_founder_ecosystem_item(body)
+        return {"ok": True, "item": saved}
+
+    @app.get("/api/v11/demonstrators")
+    def v11_list_demonstrators() -> dict[str, Any]:
+        return {
+            "demonstrators": [
+                {"id": "A", "title": "Indépendant & E-commerce", "level": "NIVEAU_1"},
+                {"id": "B", "title": "PME (Services, CRM, ERP)", "level": "NIVEAU_1"},
+                {"id": "C", "title": "Organisation Multiagents", "level": "NIVEAU_1"},
+                {"id": "D", "title": "Optimisation Organisationnelle", "level": "NIVEAU_2"},
+                {"id": "E", "title": "Ingénierie Infrastructurelle (Obsidure)", "level": "NIVEAU_3"},
+                {"id": "F", "title": "Obsidia Fondateur (Multi-chantiers)", "level": "FONDATEUR"},
+            ]
+        }
+
+    @app.post("/api/v11/demonstrators/run")
+    def v11_run_demonstrator(body: dict[str, Any]) -> dict[str, Any]:
+        return run_v11_demonstrator(str(body.get("demonstrator_id", "A")))
 
     return app
 

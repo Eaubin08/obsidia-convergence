@@ -188,6 +188,22 @@ class ConsoleRegistry:
                     value TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS client_onboarding (
+                    profile_id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS client_connectors (
+                    connector_id TEXT PRIMARY KEY,
+                    family TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS founder_ecosystem (
+                    item_id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
                 """
             )
             cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
@@ -1158,7 +1174,7 @@ class ConsoleRegistry:
     def set_workstation_prefs_bulk(self, prefs: dict[str, Any]) -> dict[str, str]:
         allowed_keys = {
             "theme", "last_project_id", "last_mission_id", "last_view",
-            "favorites_json", "nav_history_json", "filters_json",
+            "favorites_json", "nav_history_json", "filters_json", "environment_mode",
         }
         now = _utc_now()
         with self._connect() as conn:
@@ -1211,3 +1227,72 @@ class ConsoleRegistry:
 
     def export_full_state(self) -> dict[str, Any]:
         return self.export_portable_bundle()
+
+    def save_client_onboarding(self, profile: dict[str, Any]) -> dict[str, Any]:
+        pid = str(profile.get("profile_id") or "CLIENT-DEFAULT")
+        now = _utc_now()
+        entry = {
+            "profile_id": pid,
+            "org_name": str(profile.get("org_name") or ""),
+            "activity_type": str(profile.get("activity_type") or ""),
+            "objectives": str(profile.get("objectives") or ""),
+            "services": profile.get("services") or [],
+            "collaborators": profile.get("collaborators") or [],
+            "softwares": profile.get("softwares") or [],
+            "agents": profile.get("agents") or [],
+            "resources": profile.get("resources") or [],
+            "business_rules": profile.get("business_rules") or [],
+            "permissions_draft": profile.get("permissions_draft") or [],
+            "first_processes": profile.get("first_processes") or [],
+            "state": "LOCAL_CANDIDATE_DRAFT_NOT_NATIVE_AUTHORIZED",
+            "updated_at": now,
+        }
+        with self._connect() as conn:
+            conn.execute("INSERT OR REPLACE INTO client_onboarding VALUES (?, ?, ?)", (pid, json.dumps(entry, ensure_ascii=False), now))
+        return entry
+
+    def get_client_onboarding(self, profile_id: str = "CLIENT-DEFAULT") -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT payload_json FROM client_onboarding WHERE profile_id = ?", (profile_id,)).fetchone()
+            return json.loads(row["payload_json"]) if row else None
+
+    def save_client_connector_draft(self, item: dict[str, Any]) -> dict[str, Any]:
+        cid = str(item.get("connector_id") or f"CONN-{uuid.uuid4().hex[:8].upper()}")
+        now = _utc_now()
+        entry = {
+            "connector_id": cid,
+            "family": str(item.get("family") or "API"),
+            "tool_name": str(item.get("tool_name") or ""),
+            "endpoint_or_scope": str(item.get("endpoint_or_scope") or ""),
+            "connection_state": "CANDIDATE_DRAFT_NOT_CONNECTED",
+            "secrets_stored": False,
+            "updated_at": now,
+        }
+        with self._connect() as conn:
+            conn.execute("INSERT OR REPLACE INTO client_connectors VALUES (?, ?, ?, ?)", (cid, entry["family"], json.dumps(entry, ensure_ascii=False), now))
+        return entry
+
+    def list_client_connector_drafts(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT payload_json FROM client_connectors ORDER BY updated_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def save_founder_ecosystem_item(self, item: dict[str, Any]) -> dict[str, Any]:
+        iid = str(item.get("id") or f"ECO-{uuid.uuid4().hex[:6].upper()}")
+        now = _utc_now()
+        entry = {
+            "id": iid,
+            "name": str(item.get("name") or iid),
+            "category": str(item.get("category") or "CHANTIER"),
+            "status": str(item.get("status") or "DECLARED_CANDIDATE"),
+            "authority": str(item.get("authority") or "HOLD"),
+            "updated_at": now,
+        }
+        with self._connect() as conn:
+            conn.execute("INSERT OR REPLACE INTO founder_ecosystem VALUES (?, ?, ?)", (iid, json.dumps(entry, ensure_ascii=False), now))
+        return entry
+
+    def list_founder_ecosystem_items(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT payload_json FROM founder_ecosystem ORDER BY updated_at DESC").fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]

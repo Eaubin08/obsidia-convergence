@@ -109,6 +109,22 @@ with sync_playwright() as p:
     page.wait_for_selector("#btn-v10-backup")
     page.click("#btn-v10-backup")
     page.wait_for_function("document.getElementById('v10-dash-out').textContent.includes('OBSIDIA_P1_CONSOLE_BACKUP_V10')", timeout=5000)
+
+    # V11 Client & Founder visible browser journey checks
+    page.select_option("#env-selector", "CLIENT")
+    page.wait_for_selector("#v11-goal-input")
+    page.fill("#v11-goal-input", "Synchroniser mes commandes Shopify et mon stock")
+    page.click("#btn-v11-goal-submit")
+    page.wait_for_function("document.getElementById('v11-goal-out').textContent.includes('NOT_GRANTED')", timeout=5000)
+    page.screenshot(path=str(SHOTS / "v11_client_workspace.png"))
+
+    page.select_option("#env-selector", "FOUNDER")
+    page.wait_for_selector('.v11-tab-btn[data-tab="ecosystem"]')
+    page.click('.v11-tab-btn[data-tab="ecosystem"]')
+    page.wait_for_function("document.getElementById('v11-workspace-panel').textContent.includes('ECO-KX108')", timeout=5000)
+    page.screenshot(path=str(SHOTS / "v11_founder_workspace.png"))
+    page.select_option("#env-selector", "CLIENT")
+    page.wait_for_selector("#v11-goal-input")
     page.screenshot(path=str(SHOTS / "universe_0_dashboard_v10.png"))
 
     page.locator('#nav-list .nav-item[data-view="constitutional"]').click()

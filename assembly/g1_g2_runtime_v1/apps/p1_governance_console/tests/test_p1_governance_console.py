@@ -1223,3 +1223,88 @@ def test_65_v10_deployment_scripts_present():
         "BUILD_PORTABLE_PACKAGE_V10.ps1",
     ):
         assert (sdir / name).is_file(), f"Missing script: {name}"
+
+
+def test_66_v11_white_paper_mapping_and_3_levels(console_client):
+    client, _, _ = console_client
+    wp = client.get("/api/v11/white-paper/mapping").json()
+    assert wp["schema"] == "OBSIDIA_P1_WHITE_PAPER_MAPPING_V11"
+    assert wp["features_count"] == 15
+    assert len(wp["commercial_levels"]) == 3
+    assert any(s["present_locally"] for s in wp["sources"])
+
+
+def test_67_v11_environment_switcher_no_authority_escalation(console_client):
+    client, _, _ = console_client
+    r1 = client.post("/api/v11/environment", json={"environment_mode": "FOUNDER"}).json()
+    assert r1["environment_mode"] == "FOUNDER"
+    assert r1["authority_escalated"] is False
+    assert r1["kx108_only"] is True
+    r_bad = client.post("/api/v11/environment", json={"environment_mode": "ADMIN_GOD"})
+    assert r_bad.status_code == 400
+    client.post("/api/v11/environment", json={"environment_mode": "CLIENT"})
+
+
+def test_68_v11_client_guided_onboarding_persistence(console_client):
+    client, _, _ = console_client
+    saved = client.post("/api/v11/client/onboarding", json={
+        "org_name": "Atelier Beta",
+        "activity_type": "E-commerce",
+        "objectives": "Gouverner mes commandes",
+        "services": ["Ventes", "Support"],
+        "softwares": ["Shopify", "Odoo"],
+    }).json()
+    assert saved["ok"] is True
+    assert saved["profile"]["state"] == "LOCAL_CANDIDATE_DRAFT_NOT_NATIVE_AUTHORIZED"
+    got = client.get("/api/v11/client/onboarding").json()
+    assert got["profile"]["org_name"] == "Atelier Beta"
+
+
+def test_69_v11_client_connectors_18_families_and_secret_refusal(console_client):
+    client, _, _ = console_client
+    conn = client.get("/api/v11/client/connectors").json()
+    assert len(conn["families"]) == 18
+    assert conn["real_external_connections_opened"] == 0
+    r_sec = client.post("/api/v11/client/connectors/configure", json={"family": "CRM", "raw_secret": "sk-123"})
+    assert r_sec.status_code == 403
+    r_ok = client.post("/api/v11/client/connectors/configure", json={"family": "E-commerce", "tool_name": "Shopify"}).json()
+    assert r_ok["connector"]["connection_state"] == "CANDIDATE_DRAFT_NOT_CONNECTED"
+
+
+def test_70_v11_client_goal_intake_4_questions(console_client):
+    client, _, _ = console_client
+    res = client.post("/api/v11/client/goal-intake", json={"goal_text": "Synchroniser mes commandes et mon stock"}).json()
+    assert res["ok"] is True
+    assert res["authorization"] == "NOT_GRANTED"
+    assert res["release"] == "HOLD"
+    assert len(res["ux_4_questions"]) == 4
+
+
+def test_71_v11_client_intelligence_and_autonomy(console_client):
+    client, _, _ = console_client
+    intel = client.post("/api/v11/client/intelligence/analyze", json={"problem_text": "Mes commandes prennent trop de temps"}).json()
+    assert intel["ok"] is True
+    assert intel["gains_fabricated"] is False
+    assert intel["sigma_authority"] == "CONSULTATIVE_ONLY"
+
+    auto = client.post("/api/v11/client/autonomy/prepare", json={"need_type": "OUTIL_MANQUANT", "description": "Connecteur factures"}).json()
+    assert auto["ok"] is True
+    assert auto["patch_applied"] is False
+    assert auto["authorization"] == "NOT_GRANTED"
+
+
+def test_72_v11_founder_ecosystem_registry(console_client):
+    client, _, _ = console_client
+    eco = client.get("/api/v11/founder/ecosystem").json()
+    assert len(eco["seed_items"]) >= 10
+    added = client.post("/api/v11/founder/ecosystem/add", json={"id": "ECO-TEST", "name": "Chantier Test"}).json()
+    assert added["ok"] is True
+
+
+def test_73_v11_demonstrators_a_through_f(console_client):
+    client, _, _ = console_client
+    for did in ("A", "B", "C", "D", "E", "F"):
+        r = client.post("/api/v11/demonstrators/run", json={"demonstrator_id": did}).json()
+        assert r["is_synthetic_demonstrator"] is True
+        assert r["real_client_exploitation"] is False
+        assert r["authorization"] == "NOT_GRANTED"

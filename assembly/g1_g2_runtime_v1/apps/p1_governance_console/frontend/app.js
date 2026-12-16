@@ -3,6 +3,7 @@
 
   let currentView = "dashboard";
   let currentProjectId = "PROJ-P1-GOV";
+  let currentEnvironment = "CLIENT";
   const contentEl = document.getElementById("main-content");
 
   function esc(val) {
@@ -109,11 +110,67 @@
       )
       .join("");
 
+    const v11Banner = currentEnvironment === "CLIENT"
+      ? `<div class="panel" style="border-color:var(--border-gold);">
+          <div class="section-header" style="margin-bottom:8px;">
+            <div>
+              <h2 style="color:var(--gold);margin:0;">Mon Espace Client P1 — Gouvernance Universelle (Niveaux 1, 2 & 3)</h2>
+              <div class="section-sub">Conservez vos outils existants · P1 gouverne, coordonne, contrôle et prouve sans jamais fabriquer d'autorisation.</div>
+            </div>
+            <span class="badge badge-gold">ENVIRONNEMENT CLIENT</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <input id="v11-goal-input" placeholder="Décrivez votre objectif en langage naturel (ex: Synchroniser mes commandes et mon stock)..." style="flex:1;min-width:260px;" />
+            <button id="btn-v11-goal-submit" class="btn-emerald">Préparer l'opération gouvernée</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;margin-bottom:10px;">
+            <button class="v11-tile" data-v11-nav="constitutional">Mon organisation</button>
+            <button class="v11-tile" data-v11-nav="constitutional">Mes collaborateurs</button>
+            <button class="v11-tile" data-v11-tab="connectors">Mes outils & infra (18)</button>
+            <button class="v11-tile" data-v11-nav="agents">Mes agents IA</button>
+            <button class="v11-tile" data-v11-nav="missions">Mes opérations</button>
+            <button class="v11-tile" data-v11-nav="workflows">Mes processus</button>
+            <button class="v11-tile" data-v11-nav="constitution_v8">Ma gouvernance</button>
+            <button class="v11-tile" data-v11-nav="audit">Mes décisions</button>
+            <button class="v11-tile" data-v11-nav="contracts">Mes autorisations</button>
+            <button class="v11-tile" data-v11-tab="intelligence">Mes optimisations (N2)</button>
+            <button class="v11-tile" data-v11-tab="autonomy">Mes constructions (N3)</button>
+            <button class="v11-tile" data-v11-nav="audit">Mes preuves</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="v11-tab-btn btn-emerald" data-tab="onboarding">Démarrage guidé (12 étapes)</button>
+            <button class="v11-tab-btn" data-tab="connectors">Centre de connexion (18 familles)</button>
+            <button class="v11-tab-btn" data-tab="intelligence">Intelligence (BUILD08)</button>
+            <button class="v11-tab-btn" data-tab="autonomy">Autonomie Obsidure (BUILD09)</button>
+            <button class="v11-tab-btn" data-tab="demos">Démonstrateurs (A–E)</button>
+            <button class="v11-tab-btn" data-tab="whitepaper">Livre Blanc (15 capacités)</button>
+          </div>
+          <div id="v11-workspace-panel"><pre class="mono-box" id="v11-goal-out">Choisissez un atelier ci-dessus ou formulez un objectif pour démarrer.</pre></div>
+        </div>`
+      : `<div class="panel" style="border-color:var(--border-gold);">
+          <div class="section-header" style="margin-bottom:8px;">
+            <div>
+              <h2 style="color:var(--gold);margin:0;">Espace Fondateur Obsidia — Direction Écosystème & Campagnes</h2>
+              <div class="section-sub">Même socle natif P1 · P1, P2, Brody, Obsidure, KX108, Sigma, OS0–OS4, Traducteur universel · Aucune interruption des campagnes actives.</div>
+            </div>
+            <span class="badge badge-gold">ENVIRONNEMENT FONDATEUR</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="v11-tab-btn btn-emerald" data-tab="ecosystem">Écosystème Obsidia</button>
+            <button class="v11-tab-btn" data-tab="demos">Démonstrateur F (Multi-chantiers)</button>
+            <button class="v11-tab-btn" data-tab="whitepaper">Matrice Livre Blanc (15)</button>
+            <button class="v11-tile" data-v11-nav="campaigns">Direction Campagnes</button>
+            <button class="v11-tile" data-v11-nav="brody">Réunification (7 états)</button>
+            <button class="v11-tile" data-v11-nav="constitution_v8">Constitution (105)</button>
+          </div>
+          <div id="v11-workspace-panel"><pre class="mono-box" id="v11-goal-out">Sélectionnez un onglet Fondateur ou ouvrez une vue spécialisée.</pre></div>
+        </div>`;
+
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
-          <h1>A — Dashboard global & Supervision Réelle</h1>
-          <div class="section-sub">Mesures observées (CPU/RAM/Process/SQLite) & organes natifs G1/G2 — Valeurs inconnues marquées UNKNOWN</div>
+          <h1>01 — ${currentEnvironment === "CLIENT" ? "Accueil Client P1" : "Cockpit Fondateur Obsidia"} (${esc(currentProjectId)})</h1>
+          <div class="section-sub">Environnement ${esc(currentEnvironment)} · Socle natif commun KX108_ONLY · Aucune autorité frontend</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="btn-lab-matrix" class="btn-emerald">Tester parcours Lab (Positif / Négatif)</button>
@@ -121,6 +178,7 @@
           <button id="btn-v8-blockers">Matrice Blocages (C132/PRE/EAH/Binder)</button>
         </div>
       </div>
+      ${v11Banner}
       <div class="grid-kpi">
         <div class="kpi-card"><div class="kpi-label">Portabilité</div><div class="kpi-value" style="font-size:13px;">${esc(pLvl.active_level)}</div><div class="kpi-note">BUILD07 : ${esc(b07.qualification)}</div></div>
         <div class="kpi-card"><div class="kpi-label">RAM observée</div><div class="kpi-value">${esc(snap.ram ? snap.ram.ram_percent + "%" : "UNKNOWN")}</div><div class="kpi-note">${esc(snap.ram ? snap.ram.source : "UNKNOWN")}</div></div>
@@ -184,6 +242,130 @@
       const res = await apiGet("/api/v8/blockers");
       document.getElementById("lab-matrix-out").textContent = JSON.stringify(res, null, 2);
     };
+    wireV11DashboardControls();
+  }
+
+  function wireV11DashboardControls() {
+    const goalBtn = document.getElementById("btn-v11-goal-submit");
+    if (goalBtn) {
+      goalBtn.onclick = async () => {
+        const txt = document.getElementById("v11-goal-input").value || "Synchroniser mes commandes et mon stock";
+        const r = await apiPost("/api/v11/client/goal-intake", { goal_text: txt, project_id: currentProjectId });
+        document.getElementById("v11-workspace-panel").innerHTML = `<pre class="mono-box" id="v11-goal-out">${esc(JSON.stringify(r.data, null, 2))}</pre>`;
+      };
+    }
+    document.querySelectorAll(".v11-tile[data-v11-nav]").forEach((btn) => {
+      btn.onclick = () => navigate(btn.dataset.v11Nav);
+    });
+    document.querySelectorAll(".v11-tile[data-v11-tab], .v11-tab-btn").forEach((btn) => {
+      btn.onclick = () => loadV11Tab(btn.dataset.v11Tab || btn.dataset.tab);
+    });
+  }
+
+  async function loadV11Tab(tab) {
+    const box = document.getElementById("v11-workspace-panel");
+    if (!box) return;
+    if (tab === "onboarding") {
+      const cur = await apiGet("/api/v11/client/onboarding");
+      const p = cur.profile || {};
+      box.innerHTML = `
+        <div class="grid-2" style="margin-top:8px;">
+          <div style="display:grid;gap:6px;">
+            <input id="ob-org" placeholder="1. Nom de votre organisation" value="${esc(p.org_name || "")}" />
+            <input id="ob-act" placeholder="2. Type d'activité (ex: E-commerce, PME)" value="${esc(p.activity_type || "")}" />
+            <input id="ob-obj" placeholder="3. Objectifs principaux" value="${esc(p.objectives || "")}" />
+            <input id="ob-srv" placeholder="4. Services (séparés par virgule)" value="${esc((p.services || []).join(", "))}" />
+            <input id="ob-col" placeholder="5. Collaborateurs (séparés par virgule)" value="${esc((p.collaborators || []).join(", "))}" />
+            <input id="ob-sof" placeholder="6. Logiciels utilisés (ex: Shopify, Odoo)" value="${esc((p.softwares || []).join(", "))}" />
+          </div>
+          <div style="display:grid;gap:6px;">
+            <input id="ob-agt" placeholder="7. Agents IA" value="${esc((p.agents || []).join(", "))}" />
+            <input id="ob-res" placeholder="8. Ressources" value="${esc((p.resources || []).join(", "))}" />
+            <input id="ob-rul" placeholder="9. Règles métier" value="${esc((p.business_rules || []).join(", "))}" />
+            <input id="ob-prm" placeholder="10. Autorisations candidates" value="${esc((p.permissions_draft || []).join(", "))}" />
+            <input id="ob-prc" placeholder="11. Premiers processus" value="${esc((p.first_processes || []).join(", "))}" />
+            <button id="btn-ob-save" class="btn-emerald">Enregistrer brouillon d'intégration client</button>
+          </div>
+        </div>
+        <pre class="mono-box" id="ob-out" style="margin-top:8px;">${esc(p.state || "Brouillon local prêt (aucune autorisation native accordée).")}</pre>`;
+      document.getElementById("btn-ob-save").onclick = async () => {
+        const splitCsv = (id) => (document.getElementById(id).value || "").split(",").map((s) => s.trim()).filter(Boolean);
+        const r = await apiPost("/api/v11/client/onboarding", {
+          org_name: document.getElementById("ob-org").value,
+          activity_type: document.getElementById("ob-act").value,
+          objectives: document.getElementById("ob-obj").value,
+          services: splitCsv("ob-srv"),
+          collaborators: splitCsv("ob-col"),
+          softwares: splitCsv("ob-sof"),
+          agents: splitCsv("ob-agt"),
+          resources: splitCsv("ob-res"),
+          business_rules: splitCsv("ob-rul"),
+          permissions_draft: splitCsv("ob-prm"),
+          first_processes: splitCsv("ob-prc"),
+        });
+        document.getElementById("ob-out").textContent = JSON.stringify(r.data, null, 2);
+      };
+    } else if (tab === "connectors") {
+      const data = await apiGet("/api/v11/client/connectors");
+      const rows = (data.families || []).map((f) => `<tr><td><strong>${esc(f.family)}</strong></td><td>${esc((f.examples || []).join(", "))}</td><td><span class="badge badge-muted">${esc(f.status)}</span></td><td>${esc(f.auth_required)}</td></tr>`).join("");
+      box.innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <input id="conn-family" placeholder="Famille (ex: E-commerce)" style="width:160px;" />
+          <input id="conn-tool" placeholder="Outil (ex: Shopify)" style="width:160px;" />
+          <button id="btn-conn-save" class="btn-emerald">Préparer brouillon connecteur</button>
+        </div>
+        <pre class="mono-box" id="conn-out" style="margin-bottom:8px;">Connexions externes réelles ouvertes : 0 (aucun secret stocké dans la console).</pre>
+        <div style="max-height:260px;overflow-y:auto;"><table><thead><tr><th>Famille (18)</th><th>Exemples documentaires</th><th>État réel</th><th>Prérequis</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      document.getElementById("btn-conn-save").onclick = async () => {
+        const r = await apiPost("/api/v11/client/connectors/configure", {
+          family: document.getElementById("conn-family").value || "E-commerce",
+          tool_name: document.getElementById("conn-tool").value || "Shopify",
+        });
+        document.getElementById("conn-out").textContent = JSON.stringify(r.data, null, 2);
+      };
+    } else if (tab === "intelligence") {
+      box.innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input id="int-prob" value="Mes commandes prennent trop de temps" style="flex:1;" />
+          <button id="btn-int-run" class="btn-emerald">Analyser avec BUILD08</button>
+        </div>
+        <pre class="mono-box" id="int-out">Décrivez un problème organisationnel pour obtenir des constats sourcés BUILD08 (sans gains inventés).</pre>`;
+      document.getElementById("btn-int-run").onclick = async () => {
+        const r = await apiPost("/api/v11/client/intelligence/analyze", { problem_text: document.getElementById("int-prob").value });
+        document.getElementById("int-out").textContent = JSON.stringify(r.data, null, 2);
+      };
+    } else if (tab === "autonomy") {
+      box.innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <select id="aut-need" style="width:200px;"><option value="OUTIL_MANQUANT">Outil manquant</option><option value="LOGICIEL_A_ADAPTER">Logiciel à adapter</option><option value="PANNE_A_REPARER">Panne à réparer</option></select>
+          <input id="aut-desc" value="Créer un connecteur de rapprochement factures" style="flex:1;" />
+          <button id="btn-aut-run" class="btn-emerald">Préparer via Obsidure (Labo)</button>
+        </div>
+        <pre class="mono-box" id="aut-out">Préparation candidate uniquement (NOT_APPLIED, NOT_GRANTED).</pre>`;
+      document.getElementById("btn-aut-run").onclick = async () => {
+        const r = await apiPost("/api/v11/client/autonomy/prepare", { need_type: document.getElementById("aut-need").value, description: document.getElementById("aut-desc").value });
+        document.getElementById("aut-out").textContent = JSON.stringify(r.data, null, 2);
+      };
+    } else if (tab === "demos") {
+      const list = await apiGet("/api/v11/demonstrators");
+      const btns = (list.demonstrators || []).map((d) => `<button class="v11-demo-btn" data-did="${esc(d.id)}">${esc(d.id)} — ${esc(d.title)}</button>`).join(" ");
+      box.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${btns}</div><pre class="mono-box" id="demo-out">Démonstrateurs synthétiques du Livre Blanc (jamais présentés comme exploitation client réelle).</pre>`;
+      document.querySelectorAll(".v11-demo-btn").forEach((b) => {
+        b.onclick = async () => {
+          const r = await apiPost("/api/v11/demonstrators/run", { demonstrator_id: b.dataset.did });
+          document.getElementById("demo-out").textContent = JSON.stringify(r.data, null, 2);
+        };
+      });
+    } else if (tab === "whitepaper") {
+      const wp = await apiGet("/api/v11/white-paper/mapping");
+      const rows = (wp.features || []).map((f) => `<tr><td>${f.id}</td><td>${esc(f.level)}</td><td><strong>${esc(f.commercial_feature)}</strong></td><td>${esc(f.native_capability)}</td><td><span class="badge badge-gold">${esc(f.qualification)}</span></td><td>${esc(f.blocker)}</td></tr>`).join("");
+      box.innerHTML = `<div style="max-height:300px;overflow-y:auto;"><table><thead><tr><th>#</th><th>Niveau</th><th>Fonctionnalité commerciale</th><th>Capacité native</th><th>Qualification</th><th>Blocage</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    } else if (tab === "ecosystem") {
+      const eco = await apiGet("/api/v11/founder/ecosystem");
+      const all = [...(eco.seed_items || []), ...(eco.custom_items || [])];
+      const rows = all.map((i) => `<tr><td><code>${esc(i.id)}</code></td><td><strong>${esc(i.name)}</strong></td><td>${esc(i.category)}</td><td><span class="badge badge-gold">${esc(i.status)}</span></td><td>${esc(i.authority)}</td></tr>`).join("");
+      box.innerHTML = `<table><thead><tr><th>ID</th><th>Élément Obsidia</th><th>Catégorie</th><th>État réel</th><th>Autorité</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
   }
 
   // B — Direction des missions
@@ -1513,11 +1695,21 @@
     if (e.target.value) navigate(e.target.value);
   };
 
+  document.getElementById("env-selector").onchange = async (e) => {
+    currentEnvironment = e.target.value;
+    await apiPost("/api/v11/environment", { environment_mode: currentEnvironment }).catch(() => {});
+    navigate("dashboard");
+  };
+
   refreshTopBadges();
-  apiGet("/api/v10/preferences").then((res) => {
-    const p = (res && res.preferences) || {};
+  Promise.all([apiGet("/api/v10/preferences"), apiGet("/api/v11/environment")]).then(([prefRes, envRes]) => {
+    const p = (prefRes && prefRes.preferences) || {};
     if (p.theme === "light") document.body.classList.add("theme-light");
     if (p.last_project_id) currentProjectId = p.last_project_id;
+    if (envRes && envRes.environment_mode) {
+      currentEnvironment = envRes.environment_mode;
+      document.getElementById("env-selector").value = currentEnvironment;
+    }
     navigate(p.last_view && views[p.last_view] ? p.last_view : "dashboard");
   }).catch(() => navigate("dashboard"));
 })();
