@@ -6,6 +6,7 @@ Never simulates real external connections or overrides a user's personal organiz
 from __future__ import annotations
 
 import copy
+import uuid
 from typing import Any
 
 _SERVICES = [
@@ -203,8 +204,104 @@ def _build_initial_nova() -> dict[str, Any]:
 _NOVA_STATE = _build_initial_nova()
 
 
-def get_nova_commerce_state() -> dict[str, Any]:
-    return copy.deepcopy(_NOVA_STATE)
+def create_empty_nova_organization(name: str, organization_id: str) -> dict[str, Any]:
+    """Create an empty, explicitly non-synthetic organization candidate."""
+    return {
+        "schema": "OBSIDIA_P1_NOVA_COMMERCE_V13",
+        "organization_id": organization_id,
+        "is_synthetic_demo": False,
+        "real_external_connections_opened": 0,
+        "company": {
+            "name": name,
+            "activity": "",
+            "services_count": 0,
+            "collaborators_count": 0,
+            "agents_count": 0,
+            "apps_count": 0,
+            "workflows_count": 0,
+            "situations_count": 0,
+        },
+        "services": [],
+        "business_rules": [],
+        "collaborators": [],
+        "agents": [],
+        "apps": [],
+        "linked_records": {},
+        "workflows": [],
+        "situations": [],
+    }
+
+
+def _refresh_company_counts(state: dict[str, Any]) -> None:
+    company = state.get("company")
+    if not isinstance(company, dict):
+        return
+    for key, collection in (
+        ("services_count", "services"),
+        ("collaborators_count", "collaborators"),
+        ("agents_count", "agents"),
+        ("apps_count", "apps"),
+        ("workflows_count", "workflows"),
+        ("situations_count", "situations"),
+    ):
+        company[key] = len(state.get(collection) or [])
+
+
+def get_nova_commerce_state(state: dict[str, Any] | None = None) -> dict[str, Any]:
+    return copy.deepcopy(state if state is not None else _NOVA_STATE)
+
+
+def update_nova_organization(state: dict[str, Any], updates: dict[str, Any]) -> dict[str, Any]:
+    company = state.setdefault("company", {})
+    for key in ("name", "activity"):
+        value = updates.get(key)
+        if isinstance(value, str) and value.strip():
+            company[key] = value.strip()
+    service_name = str(updates.get("add_service", "")).strip()
+    if service_name and not any((s.get("name") if isinstance(s, dict) else s) == service_name for s in state.setdefault("services", [])):
+        state["services"].append({"id": f"SRV-{uuid.uuid4().hex[:8].upper()}", "name": service_name, "record_state": "CANDIDATE"})
+    rule = str(updates.get("add_business_rule", "")).strip()
+    if rule and rule not in state.setdefault("business_rules", []):
+        state["business_rules"].append(rule)
+    _refresh_company_counts(state)
+    return copy.deepcopy(state)
+
+
+def create_nova_collaborator(name: str, role: str, service: str, state: dict[str, Any]) -> dict[str, Any]:
+    collaborator = {
+        "id": f"COL-{uuid.uuid4().hex[:10].upper()}",
+        "name": name,
+        "role": role,
+        "service": service,
+        "hats": [],
+        "transversal_responsibility": "",
+        "mandate_candidate": "",
+        "record_state": "CANDIDATE",
+    }
+    state.setdefault("collaborators", []).append(collaborator)
+    _refresh_company_counts(state)
+    return copy.deepcopy(collaborator)
+
+
+def create_nova_workflow(name: str, objective: str, state: dict[str, Any]) -> dict[str, Any]:
+    workflow = {
+        "id": f"WF-{uuid.uuid4().hex[:10].upper()}",
+        "name": name,
+        "objective": objective,
+        "inputs": [],
+        "steps": [],
+        "actors": [],
+        "agents": [],
+        "tools": [],
+        "rules": [],
+        "outputs": [],
+        "graph_nodes": [],
+        "graph_edges": [],
+        "record_state": "CANDIDATE",
+    }
+    state.setdefault("workflows", []).append(workflow)
+    _refresh_company_counts(state)
+    return copy.deepcopy(workflow)
 
 
 def reset_nova_commerce_state(confirm: bool = False) -> dict[str, Any]:
@@ -215,18 +312,20 @@ def reset_nova_commerce_state(confirm: bool = False) -> dict[str, Any]:
     return {"ok": True, "status": "NOVA_DEMO_RESET", "state": get_nova_commerce_state()}
 
 
-def update_nova_workflow(workflow_id: str, updates: dict[str, Any]) -> dict[str, Any]:
-    for wf in _NOVA_STATE["workflows"]:
+def update_nova_workflow(workflow_id: str, updates: dict[str, Any], state: dict[str, Any] | None = None) -> dict[str, Any]:
+    target = state if state is not None else _NOVA_STATE
+    for wf in target["workflows"]:
         if wf["id"] == workflow_id:
-            for k in ("name", "objective", "steps", "actors", "agents", "tools", "rules"):
+            for k in ("name", "objective", "steps", "actors", "agents", "tools", "rules", "graph_nodes", "graph_edges"):
                 if k in updates:
                     wf[k] = updates[k]
             return {"ok": True, "workflow": copy.deepcopy(wf)}
     return {"ok": False, "reason": "WORKFLOW_NOT_FOUND"}
 
 
-def update_nova_agent(agent_id: str, updates: dict[str, Any]) -> dict[str, Any]:
-    for ag in _NOVA_STATE["agents"]:
+def update_nova_agent(agent_id: str, updates: dict[str, Any], state: dict[str, Any] | None = None) -> dict[str, Any]:
+    target = state if state is not None else _NOVA_STATE
+    for ag in target["agents"]:
         if ag["id"] == agent_id:
             for k in ("objective", "active_mission", "restrictions", "usable_tools"):
                 if k in updates:
@@ -235,8 +334,9 @@ def update_nova_agent(agent_id: str, updates: dict[str, Any]) -> dict[str, Any]:
     return {"ok": False, "reason": "AGENT_NOT_FOUND"}
 
 
-def update_nova_collaborator(col_id: str, updates: dict[str, Any]) -> dict[str, Any]:
-    for col in _NOVA_STATE["collaborators"]:
+def update_nova_collaborator(col_id: str, updates: dict[str, Any], state: dict[str, Any] | None = None) -> dict[str, Any]:
+    target = state if state is not None else _NOVA_STATE
+    for col in target["collaborators"]:
         if col["id"] == col_id:
             for k in ("role", "service", "hats", "transversal_responsibility", "mandate_candidate"):
                 if k in updates:

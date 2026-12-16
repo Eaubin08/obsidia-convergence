@@ -93,7 +93,10 @@ def _make_app(app_id: str, name: str, family: str, auth_mode: str, stage: str = 
         "local_available": local_available,
         "operations": ops,
         "permissions_required": spec.get("official_scopes", []),
+        "scope_status": spec.get("scope_status", "NOT_DOCUMENTED"),
         "external_prerequisites": spec.get("external_prerequisites", []),
+        "official_docs_url": spec.get("official_docs_url", ""),
+        "generic_http_client_available": bool(spec.get("generic_http_client_available", True)),
         "connector_built": bool(spec.get("connector_built", False)),
         "readiness_state": spec.get("readiness_state", "ENTREE_CATALOGUE_UNIQUEMENT"),
     }

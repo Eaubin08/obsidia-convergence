@@ -10,6 +10,7 @@
   let env = "CLIENT";
   let activeView = "home";
   let lastContext = { title: "Poste P1", rules: ["KX108_ONLY = TRUE", "FRONTEND_AUTHORITY = NONE"], proof: null };
+  const workflowGraphEditorModule = import("/static_v12/workflow_graph.js");
 
   const NAV_BY_ENV = {
     CLIENT: [
@@ -20,6 +21,7 @@
       { id: "optimize", title: "Optimiser & Construire", desc: "Comparer, analyser et préparer" },
     ],
     FOUNDER: [
+      { id: "connections", title: "Connexions", desc: "Applications, API et MCP de l'environnement Fondateur" },
       { id: "ecosystem", title: "Direction Écosystème", desc: "P1, P2, Brody, Obsidure, KX108, OS0–OS4" },
       { id: "campaigns", title: "Campagnes & Reprises", desc: "Chantiers, instructions et checkpoints" },
       { id: "reunification", title: "Patrimoine & Réunification", desc: "7 états et conservation sans perte" },
@@ -241,14 +243,12 @@
 
   // ---------- CLIENT 2: Mon Organisation (NOVA Commerce 6 services, 24 collab, 8 agents) ----------
   async function renderClientOrg() {
-    const [ob, adm, nova] = await Promise.all([
-      apiGet("/api/v11/client/onboarding"),
+    const [adm, nova] = await Promise.all([
       apiGet("/api/admin/overview"),
       apiGet("/api/v13/nova"),
     ]);
-    const p = ob.profile || {};
-    const orgName = p.org_name || nova.company.name;
-    const services = (p.services && p.services.length) ? p.services : nova.services.map((s) => s.name);
+    const orgName = nova.company.name;
+    const services = (nova.services || []).map((s) => typeof s === "string" ? s : s.name);
     const nodesSvg = services.slice(0, 6).map((s, idx) => {
       const x = 18 + idx * 124;
       return `<line x1="370" y1="54" x2="${x + 56}" y2="110" stroke="#334155" stroke-width="2" />
@@ -273,7 +273,7 @@
     stage.innerHTML = `
       <div class="v12-header">
         <h1>Mon Organisation — ${esc(orgName)}</h1>
-        <p>6 services, 24 collaborateurs et 8 agents spécialisés (données synthétiques). Les règles locales ne contournent jamais P1.</p>
+        <p>${nova.is_synthetic_demo ? "Synthetic NOVA Commerce example" : "Candidate organization"} · ${esc((nova.services || []).length)} services · ${(nova.collaborators || []).length} collaborators · ${(nova.agents || []).length} agents. No external connection is implied.</p>
       </div>
       <div class="v12-card">
         <h2>Organigramme interactif — ${esc(orgName)}</h2>
@@ -285,6 +285,42 @@
           </svg>
         </div>
       </div>
+      <div class="v12-grid-2">
+        <div class="v12-card">
+          <h2>Active organization</h2>
+          <select id="org-select">${(nova.organizations || []).map((o) => `<option value="${esc(o.organization_id)}" ${o.organization_id === nova.active_organization_id ? "selected" : ""}>${esc(o.name)}${o.is_synthetic_demo ? " · synthetic example" : " · candidate"}</option>`).join("")}</select>
+          <label class="muted" for="org-new-name">Create a blank organization</label>
+          <div style="display:flex;gap:8px;">
+            <input id="org-new-name" placeholder="Organization name" />
+            <button id="org-create-btn" class="btn-primary">Create</button>
+          </div>
+          <div id="org-create-result" class="muted" role="status"></div>
+        </div>
+        <div class="v12-card">
+          <h2>Organization context</h2>
+          <label class="muted" for="org-activity">Activity</label>
+          <input id="org-activity" value="${esc((nova.company || {}).activity || "")}" placeholder="Organization activity" />
+          <button id="org-activity-save" class="btn-secondary">Save activity</button>
+        </div>
+      </div>
+      <div class="v12-grid-2">
+        <div class="v12-card">
+          <h2>Organisation active</h2>
+          <select id="org-select">${(nova.organizations || []).map((o) => `<option value="${esc(o.organization_id)}" ${o.organization_id === nova.active_organization_id ? "selected" : ""}>${esc(o.name)}${o.is_synthetic_demo ? " · exemple synthétique" : " · candidate"}</option>`).join("")}</select>
+          <label class="muted" for="org-new-name">Créer une organisation vierge</label>
+          <div style="display:flex;gap:8px;">
+            <input id="org-new-name" placeholder="Nom de l’organisation" />
+            <button id="org-create-btn" class="btn-primary">Créer</button>
+          </div>
+          <div id="org-create-result" class="muted" role="status"></div>
+        </div>
+        <div class="v12-card">
+          <h2>Contexte de l’organisation</h2>
+          <label class="muted" for="org-activity">Activité</label>
+          <input id="org-activity" value="${esc((nova.company || {}).activity || "")}" placeholder="Activité de l’organisation" />
+          <button id="org-activity-save" class="btn-secondary">Enregistrer</button>
+        </div>
+      </div>
       <div class="v12-card">
         <h2>Collaborateurs &amp; Casquettes (${(nova.collaborators || []).length} recensés)</h2>
         <div class="v12-grid-3">${colHtml}</div>
@@ -293,6 +329,16 @@
       <div class="v12-card">
         <h2>Agents spécialisés (${(nova.agents || []).length} agents)</h2>
         <div class="v12-grid-2">${agHtml}</div>
+      </div>
+      <div class="v12-card">
+        <h2>Ajouter un collaborateur</h2>
+        <div class="v12-grid-3">
+          <input id="org-col-name" placeholder="Nom du collaborateur" />
+          <input id="org-col-role" placeholder="Rôle / casquette candidate" />
+          <input id="org-col-service" placeholder="Service" />
+        </div>
+        <button id="org-col-create" class="btn-primary">Enregistrer le collaborateur</button>
+        <div id="org-col-result" class="muted" role="status"></div>
       </div>
       <div class="v12-grid-2">
         <div class="v12-card">
@@ -329,6 +375,12 @@
               <div>
                 <label class="muted">Responsabilité transverse candidate</label>
                 <input id="col-resp-input" value="${esc(col.transversal_responsibility || "")}" />
+                <label class="muted">Rôle / casquette candidate</label>
+                <input id="col-role-input" value="${esc(col.role || "")}" />
+                <label class="muted">Service</label>
+                <input id="col-service-input" value="${esc(col.service || "")}" />
+                <label class="muted">Casquettes complémentaires (séparées par des virgules)</label>
+                <input id="col-hats-input" value="${esc((col.hats || []).join(", "))}" />
               </div>
               <div>
                 <label class="muted">Mandat candidat</label>
@@ -346,7 +398,13 @@
         document.getElementById("col-save-btn").onclick = async () => {
           const respVal = document.getElementById("col-resp-input").value;
           const mandVal = document.getElementById("col-mandate-input").value;
+          const roleVal = document.getElementById("col-role-input").value.trim();
+          const serviceVal = document.getElementById("col-service-input").value.trim();
+          const hatsVal = document.getElementById("col-hats-input").value.split(",").map((value) => value.trim()).filter(Boolean);
           const r = await apiPost(`/api/v13/nova/collaborators/${encodeURIComponent(col.id)}`, {
+            role: roleVal,
+            service: serviceVal,
+            hats: hatsVal,
             transversal_responsibility: respVal,
             mandate_candidate: mandVal,
           });
@@ -371,12 +429,35 @@
       setDrawerContext("Gouvernance organisationnelle", { rules: ["RULE-ORG-NON-OVERRIDE", "ART-29", "ART-31"], proof: adm });
       openDrawer();
     };
+    document.getElementById("org-select").onchange = async (event) => {
+      const r = await apiPost(`/api/v13/nova/organizations/${encodeURIComponent(event.target.value)}/select`, {});
+      if (r.ok) await renderClientOrg();
+    };
+    document.getElementById("org-create-btn").onclick = async () => {
+      const name = document.getElementById("org-new-name").value.trim();
+      const r = await apiPost("/api/v13/nova/organizations", { name });
+      if (!r.ok) { document.getElementById("org-create-result").textContent = r.data.detail?.reason || "Création impossible."; return; }
+      await renderClientOrg();
+    };
+    document.getElementById("org-activity-save").onclick = async () => {
+      const r = await apiPost("/api/v13/nova", { activity: document.getElementById("org-activity").value });
+      if (r.ok) await renderClientOrg();
+    };
+    document.getElementById("org-col-create").onclick = async () => {
+      const body = {
+        name: document.getElementById("org-col-name").value.trim(),
+        role: document.getElementById("org-col-role").value.trim(),
+        service: document.getElementById("org-col-service").value.trim(),
+      };
+      const r = await apiPost("/api/v13/nova/collaborators", body);
+      if (!r.ok) { document.getElementById("org-col-result").textContent = r.data.detail?.reason || "Création impossible."; return; }
+      await renderClientOrg();
+    };
     document.getElementById("org-save-btn").onclick = async () => {
       const ns = document.getElementById("org-new-srv").value.trim();
       const nr = document.getElementById("org-new-rule").value.trim();
-      const updatedSrv = ns ? [...services, ns] : services;
-      const updatedRules = nr ? [...(p.business_rules || []), nr] : (p.business_rules || []);
-      await apiPost("/api/v11/client/onboarding", { ...p, org_name: orgName, services: updatedSrv, business_rules: updatedRules });
+      const saved = await apiPost("/api/v13/nova", { add_service: ns, add_business_rule: nr });
+      if (!saved.ok) { document.getElementById("org-save-msg").textContent = saved.data.detail?.reason || "Enregistrement impossible."; return; }
       document.getElementById("org-save-msg").textContent = "Organisation mise à jour.";
       await renderClientOrg();
     };
@@ -388,8 +469,8 @@
     const [cat, execs, mcpRes, apiRes] = await Promise.all([
       apiGet("/api/v13/connectors/catalog"),
       apiGet("/api/v8/executors"),
-      apiGet("/api/v15/mcp/servers"),
-      apiGet("/api/v15/api-client/services"),
+      apiGet(`/api/v15/mcp/servers?environment=${env}`),
+      apiGet(`/api/v15/api-client/services?environment=${env}`),
     ]);
     const famOptions = (cat.families || []).map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
     const mcpServers = mcpRes.servers || [];
@@ -397,7 +478,7 @@
 
     stage.innerHTML = `
       <div class="v12-header">
-        <h1>Centre de Connexion (${cat.total_catalog_apps} applications · ${mcpServers.length} MCP · ${apiServices.length} API)</h1>
+        <h1>Centre de Connexion — ${env} (${cat.total_catalog_apps} applications · ${mcpServers.length} MCP · ${apiServices.length} API)</h1>
         <p>Connectez vos applications, serveurs MCP et API REST/OpenAPI. Aucune simulation : chaque test MCP ou HTTP exécute un échange réel.</p>
       </div>
       <div class="v12-card">
@@ -452,7 +533,7 @@
             b.onclick = async () => {
               const app = (cat.apps || []).find((x) => x.app_id === b.dataset.aid);
               if (!app) return;
-              const savedRes = await apiGet(`/api/v14/apps/${encodeURIComponent(app.app_id)}/governance`);
+              const savedRes = await apiGet(`/api/v14/apps/${encodeURIComponent(app.app_id)}/governance?environment=${env}`);
               const cfg = (savedRes && savedRes.config) || {};
               const ops = app.operations || [];
               const selectedCaps = new Set(cfg.selected_capabilities || ops.filter((o) => o.tier === "LECTURE").map((o) => o.op));
@@ -469,8 +550,10 @@
                         <div class="muted">${esc(app.auth_mode)} · État : ${esc(app.readiness_state || app.stage)}</div>
                       </div>
                     </div>
-                    <span class="pill pill-amber">${esc(app.connector_built ? "Connecteur disponible" : "Configuration externe requise")}</span>
+                    <span class="pill pill-amber">${esc(app.readiness_state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" ? "Sonde locale en lecture seule" : app.readiness_state === "GENERIC_HTTP_CLIENT_ONLY" ? "Client HTTP générique uniquement" : app.readiness_state === "OAUTH_FLOW_NOT_IMPLEMENTED" ? "Parcours OAuth indisponible" : "Connecteur fournisseur indisponible")}</span>
                   </div>
+                  ${app.official_docs_url ? `<p class="muted">Documentation officielle : <a href="${esc(app.official_docs_url)}" target="_blank" rel="noopener noreferrer">${esc(app.official_docs_url)}</a></p>` : ""}
+                  <p class="muted">${esc(app.scope_status || "Permissions fournisseur non vérifiées")} · ${app.generic_http_client_available ? "Le client HTTP générique reste disponible via Connexions > API." : "Aucun client générique disponible."}</p>
                   <div class="v12-grid-2" style="margin-top:12px;">
                     <div>
                       <label class="muted">Capacités souhaitées</label>
@@ -506,6 +589,7 @@
               document.getElementById("app-cfg-save").onclick = async () => {
                 const caps = Array.from(document.querySelectorAll(".app-cap-chk:checked")).map((c) => c.value);
                 const r = await apiPost(`/api/v14/apps/${encodeURIComponent(app.app_id)}/governance`, {
+                  environment: env,
                   app_name: app.name,
                   account_instance: document.getElementById("app-cfg-acc").value,
                   selected_capabilities: caps,
@@ -535,7 +619,7 @@
                 const pres = window.ObsidiaPresentation.renderBusinessResult({
                   objectLabel: app.name,
                   actionLabel: "Vérification réelle de connexion",
-                  stateLabel: d.ok ? "Connexion locale active" : "Authentification externe requise",
+                  stateLabel: d.ok ? "Sonde locale réussie" : (d.readiness_state || "Aucune connexion fournisseur établie"),
                   stateTone: d.ok ? "emerald" : "amber",
                   whatDone: d.ok ? `Service joignable (${d.models_count ?? 0} modèles détectés).` : `Aucune connexion ouverte : ${d.error || "EXTERNAL_AUTH_NOT_CONFIGURED"}.`,
                   missingConditions: d.ok ? "Aucune." : (d.external_prerequisites || ["Identifiants OAuth/API requis"]).join(" · "),
@@ -556,86 +640,135 @@
         body.innerHTML = `
           <div class="v12-grid-2">
             <div style="display:grid;gap:8px;">
-              <h3 style="margin:0;">Connecter un serveur MCP réel</h3>
-              <input id="mcp-name" placeholder="Nom du serveur (ex : Serveur MCP Laboratoire)" value="Serveur MCP Local" />
-              <select id="mcp-transport">
-                <option value="stdio">stdio (script Python gouverné)</option>
-                <option value="sse">SSE (URL HTTP/HTTPS)</option>
-                <option value="streamable_http">Streamable HTTP</option>
-              </select>
-              <input id="mcp-args" placeholder="Chemin script stdio (ex : assembly/.../tests/lab_mcp_server_v15.py)" value="assembly/g1_g2_runtime_v1/apps/p1_governance_console/tests/lab_mcp_server_v15.py" />
-              <input id="mcp-url" placeholder="URL distante (pour SSE / Streamable HTTP)" />
-              <button id="mcp-connect-btn" class="btn-primary">Connecter, négocier &amp; découvrir les outils</button>
+              <h3 style="margin:0;">Connecter un serveur MCP</h3>
+              <select id="mcp-existing"><option value="">Nouvelle configuration...</option>${mcpServers.map((s) => `<option value="${esc(s.server_id)}">${esc(s.name)} (${esc(s.status)})</option>`).join("")}</select>
+              <input id="mcp-name" placeholder="Nom du serveur" value="Serveur MCP Local" />
+              <select id="mcp-transport"><option value="stdio">stdio (script Python local)</option><option value="sse">SSE</option><option value="streamable_http">Streamable HTTP</option></select>
+              <input id="mcp-script" placeholder="Chemin du script Python" value="assembly/g1_g2_runtime_v1/apps/p1_governance_console/tests/lab_mcp_server_v15.py" />
+              <input id="mcp-args" placeholder="Arguments supplementaires (separes par espaces)" />
+              <input id="mcp-url" placeholder="URL distante MCP (HTTP / HTTPS)" />
+              <select id="mcp-auth"><option value="none">Aucune authentification</option><option value="bearer">Bearer Token</option><option value="api_key_header">Cle API (Header)</option></select>
+              <input id="mcp-header" value="Authorization" placeholder="Nom de l'entete" />
+              <input id="mcp-secret" type="password" autocomplete="new-password" placeholder="Jeton (protege par le coffre Windows)" />
+              <button id="mcp-connect-btn" class="btn-primary">Negocier, decouvrir et enregistrer</button>
             </div>
-            <div id="mcp-result-box"><div class="muted">Aucune négociation MCP lancée pour le moment.</div></div>
+            <div>
+              <label style="display:flex;gap:8px;align-items:flex-start;"><input id="mcp-lab-confirm" type="checkbox" /><span>J'autorise l'invocation de l'outil selectionne sur cette configuration de laboratoire.</span></label>
+              <div id="mcp-result-box" style="margin-top:10px;"><div class="muted">Aucune negociation lancee.</div></div>
+              <div id="mcp-tool-form" style="margin-top:10px;"></div>
+              <div id="mcp-tool-call-out" style="margin-top:10px;"></div>
+            </div>
           </div>`;
+        let serverId = "";
+        let discoveredTools = [];
+        document.getElementById("mcp-existing").onchange = () => {
+          const selected = mcpServers.find((s) => s.server_id === document.getElementById("mcp-existing").value);
+          if (!selected) { serverId = ""; return; }
+          serverId = selected.server_id;
+          document.getElementById("mcp-name").value = selected.name || "";
+          document.getElementById("mcp-transport").value = selected.transport || "stdio";
+          document.getElementById("mcp-script").value = (selected.args || [])[0] || "";
+          document.getElementById("mcp-url").value = selected.url || "";
+          document.getElementById("mcp-auth").value = selected.auth_mode || "none";
+          discoveredTools = selected.tools || [];
+        };
         document.getElementById("mcp-connect-btn").onclick = async () => {
           const box = document.getElementById("mcp-result-box");
-          box.innerHTML = '<div class="muted">Négociation du protocole MCP en cours...</div>';
-          const tr = document.getElementById("mcp-transport").value;
-          const argsVal = document.getElementById("mcp-args").value.trim();
+          box.textContent = "Negociation du protocole MCP en cours...";
+          const transport = document.getElementById("mcp-transport").value;
+          const script = document.getElementById("mcp-script").value.trim();
+          const extraArgs = document.getElementById("mcp-args").value.trim().split(/\\s+/).filter(Boolean);
+          const args = script ? [script, ...extraArgs] : [];
           const r = await apiPost("/api/v15/mcp/connect", {
+            environment: env,
+            server_id: serverId || undefined,
             name: document.getElementById("mcp-name").value,
-            transport: tr,
+            transport,
             command: "python",
-            args: argsVal ? [argsVal] : [],
+            args,
             url: document.getElementById("mcp-url").value.trim(),
+            auth_mode: document.getElementById("mcp-auth").value,
+            header_name: document.getElementById("mcp-header").value.trim(),
+            secret_value: document.getElementById("mcp-secret").value,
             save: true,
           });
           const d = r.data;
+          if (d.saved_server) serverId = d.saved_server.server_id;
+          document.getElementById("mcp-secret").value = "";
           if (!d.ok) {
             const pres = window.ObsidiaPresentation.renderBusinessResult({
               objectLabel: document.getElementById("mcp-name").value,
-              actionLabel: "Connexion MCP (" + tr + ")",
-              stateLabel: "Connexion MCP impossible (" + (d.error || "ERREUR") + ")",
+              actionLabel: "Negociation MCP reelle (" + transport + ")",
+              stateLabel: "Connexion non etablie (" + (d.error || d.detail?.reason || "ERREUR") + ")",
               stateTone: "amber",
-              whatDone: "Tentative réelle de négociation MCP effectuée.",
-              missingConditions: d.detail || d.error || "Serveur indisponible ou hors périmètre.",
-              nextActions: "Vérifier le chemin du script ou l'URL du serveur MCP.",
-              proofLabel: "Voir l'erreur MCP",
+              whatDone: "La tentative de connexion a utilise le client MCP reel. La configuration candidate reste separee d'une connexion etablie.",
+              missingConditions: d.detail || d.error || "Verifier transport, destination, authentification ou script local.",
+              nextActions: "Corriger la configuration puis reconnecter le candidat enregistre.",
+              proofLabel: "Voir le resultat MCP",
             });
             box.innerHTML = pres.html;
-            setDrawerContext("Erreur MCP", { rules: ["REAL_MCP_CLIENT"], proof: d });
+            setDrawerContext("Echec MCP", { rules: ["NO_SYNTHETIC_SUCCESS"], proof: d });
             document.getElementById(pres.proofId).onclick = openDrawer;
             return;
           }
-          const toolsList = (d.tools || []).map((t) => `
+          discoveredTools = d.tools || [];
+          const toolCards = discoveredTools.map((tool) => `
             <div class="verdict-col" style="margin-top:6px;">
-              <strong>${esc(t.name)}</strong> <span class="muted">${esc(t.description)}</span>
-              <button class="btn-ghost mcp-call-btn" data-tname="${esc(t.name)}" style="margin-top:4px;">Tester en lecture</button>
+              <strong>${esc(tool.name)}</strong><div class="muted">${esc(tool.description || "")}</div>
+              <button class="btn-ghost mcp-configure-tool" data-tname="${esc(tool.name)}" style="margin-top:4px;">Configurer cette capacite</button>
             </div>`).join("");
           const pres = window.ObsidiaPresentation.renderBusinessResult({
             objectLabel: d.server_name || "Serveur MCP",
-            actionLabel: "Négociation MCP réelle",
-            stateLabel: `Connecté (${d.tools_count} outil(s) découvert(s))`,
+            actionLabel: "Negociation et decouverte MCP reelles",
+            stateLabel: `Connecte (${d.tools_count} capacite(s) decouverte(s))`,
             stateTone: "emerald",
-            whatDone: `Protocole ${d.protocol_version} négocié avec succès ; ${d.tools_count} outil(s) enregistré(s).`,
-            missingConditions: "Les outils découverts sont utilisables en lecture dans les workflows.",
-            nextActions: "Tester un outil en lecture ou l'affecter à un workflow.",
-            proofLabel: "Voir schémas & négociation",
+            whatDone: `Protocole ${d.protocol_version} negocie ; configuration et schemas persistes.`,
+            missingConditions: "Une capacite decouverte ne constitue pas une autorisation d'execution.",
+            nextActions: "Examiner un schema, l'affecter a un agent ou un workflow, et invoquer uniquement dans le laboratoire confirme.",
+            proofLabel: "Voir schemas et preuve de negociation",
           });
-          box.innerHTML = pres.html + toolsList + '<div id="mcp-tool-call-out"></div>';
-          setDrawerContext("Négociation MCP : " + d.server_name, { rules: ["REAL_MCP_NEGOTIATION"], proof: d });
+          box.innerHTML = pres.html + toolCards;
+          setDrawerContext("Negociation MCP : " + d.server_name, { rules: ["REAL_MCP_NEGOTIATION", "KX108_ONLY = TRUE"], proof: d });
           document.getElementById(pres.proofId).onclick = openDrawer;
-          document.querySelectorAll(".mcp-call-btn").forEach((tb) => {
-            tb.onclick = async () => {
-              const cr = await apiPost("/api/v15/mcp/call-tool", {
-                transport: tr, command: "python", args: argsVal ? [argsVal] : [], tool_name: tb.dataset.tname, arguments: {},
-              });
-              const out = cr.data.tool_call_output;
-              const cPres = window.ObsidiaPresentation.renderBusinessResult({
-                objectLabel: tb.dataset.tname,
-                actionLabel: "Appel outil MCP isolé",
-                stateLabel: cr.data.ok ? "Réponse MCP reçue" : "Erreur d'appel outil",
-                stateTone: cr.data.ok ? "emerald" : "amber",
-                whatDone: out ? (out.content || []).join(" ") : (cr.data.error || "Erreur"),
-                missingConditions: "Lecture isolée uniquement.",
-                nextActions: "Utiliser cet outil dans un workflow.",
-                proofLabel: "Voir échange MCP",
-              });
-              document.getElementById("mcp-tool-call-out").innerHTML = cPres.html;
-              setDrawerContext("Appel outil MCP : " + tb.dataset.tname, { rules: ["READONLY_TOOL_CALL"], proof: cr.data });
-              document.getElementById(cPres.proofId).onclick = openDrawer;
+          document.querySelectorAll(".mcp-configure-tool").forEach((button) => {
+            button.onclick = () => {
+              const tool = discoveredTools.find((item) => item.name === button.dataset.tname);
+              const schema = tool?.input_schema || {};
+              const props = schema.properties || {};
+              const required = new Set(schema.required || []);
+              const fields = Object.entries(props).map(([name, field]) => {
+                if (["object", "array"].includes(field.type)) return `<div class="muted">${esc(name)}: schema ${esc(field.type)} non pris en charge par ce formulaire.</div>`;
+                const val = field.default === undefined ? "" : String(field.default);
+                if (field.type === "boolean") return `<label><input type="checkbox" data-arg="${esc(name)}" data-type="boolean" ${field.default ? "checked" : ""}/> ${esc(name)} ${required.has(name) ? "(requis)" : ""}</label>`;
+                if (Array.isArray(field.enum)) return `<label>${esc(name)}<select data-arg="${esc(name)}" ${required.has(name) ? "required" : ""}>${field.enum.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select></label>`;
+                const inputType = ["integer", "number"].includes(field.type) ? "number" : "text";
+                return `<label>${esc(name)}<input type="${inputType}" data-arg="${esc(name)}" data-type="${esc(field.type || "string")}" value="${esc(val)}" ${required.has(name) ? "required" : ""} placeholder="${esc(field.description || "Valeur")}" /></label>`;
+              }).join("");
+              document.getElementById("mcp-tool-form").innerHTML = `<div class="v12-card"><h3>${esc(tool.name)}</h3><div class="muted">${esc(tool.description || "Schema decouvert")}</div><div style="display:grid;gap:8px;margin-top:8px;">${fields || '<span class="muted">Aucun parametre requis.</span>'}<button id="mcp-invoke-lab" class="btn-primary">Invoquer dans le laboratoire</button></div></div>`;
+              document.getElementById("mcp-invoke-lab").onclick = async () => {
+                if (!document.getElementById("mcp-lab-confirm").checked) { document.getElementById("mcp-tool-call-out").textContent = "Confirmez l'invocation de laboratoire avant l'appel."; return; }
+                const argsOut = {};
+                document.querySelectorAll("#mcp-tool-form [data-arg]").forEach((input) => {
+                  if (input.dataset.type === "boolean") argsOut[input.dataset.arg] = input.checked;
+                  else if (input.value !== "") argsOut[input.dataset.arg] = ["integer", "number"].includes(input.dataset.type) ? Number(input.value) : input.value;
+                });
+                const cr = await apiPost("/api/v15/mcp/call-tool", { environment: env, server_id: serverId, tool_name: tool.name, arguments: argsOut, lab_authorized: true });
+                const result = cr.data;
+                const out = result.tool_call_output;
+                const cPres = window.ObsidiaPresentation.renderBusinessResult({
+                  objectLabel: tool.name,
+                  actionLabel: "Echange MCP reel en laboratoire",
+                  stateLabel: result.ok ? "Reponse MCP recue" : "Invocation refusee ou en echec",
+                  stateTone: result.ok ? "emerald" : "amber",
+                  whatDone: out ? (out.content || []).join(" ") : (result.error || result.detail?.reason || "Erreur"),
+                  missingConditions: "Le resultat laboratoire ne vaut pas permission sur les ressources client.",
+                  nextActions: "Selectionner cette capacite dans le workflow concerne.",
+                  proofLabel: "Voir l'echange MCP",
+                });
+                document.getElementById("mcp-tool-call-out").innerHTML = cPres.html;
+                setDrawerContext("Appel outil MCP : " + tool.name, { rules: ["EXPLICIT_LAB_INVOCATION", "NO_CLIENT_REAL_EFFECT"], proof: result });
+                document.getElementById(cPres.proofId).onclick = openDrawer;
+              };
             };
           });
         };
@@ -644,83 +777,128 @@
           <div class="v12-grid-2">
             <div style="display:grid;gap:8px;">
               <h3 style="margin:0;">Connecter une API REST / OpenAPI</h3>
-              <input id="api-name" placeholder="Nom du service (ex : API Boutique Labo)" value="API Service Externe" />
-              <input id="api-url" placeholder="URL de base (ex : http://127.0.0.1:8430)" />
+              <input id="api-name" placeholder="Nom du service" value="API Service Externe" />
+              <input id="api-url" placeholder="URL de base, ex. http://127.0.0.1:8430" />
               <select id="api-iface"><option value="OPENAPI">OpenAPI 3.x</option><option value="REST">REST</option></select>
-              <select id="api-auth"><option value="none">Aucune authentification</option><option value="bearer">Bearer Token</option><option value="api_key_header">Clé API (Header)</option></select>
-              <input id="api-secret" type="password" placeholder="Jeton / Clé API (stockage local sécurisé hors Git)" />
-              <textarea id="api-spec" rows="4" placeholder="Coller une spécification OpenAPI JSON/YAML facultative..."></textarea>
+              <select id="api-auth"><option value="none">Aucune authentification</option><option value="bearer">Bearer Token</option><option value="api_key_header">Cle API (Header)</option></select>
+              <input id="api-secret" type="password" autocomplete="new-password" placeholder="Jeton / cle API (protege par le coffre Windows)" />
+              <textarea id="api-spec" rows="4" placeholder="Specification OpenAPI JSON/YAML facultative"></textarea>
+              <label class="muted" for="api-method">Operation a diagnostiquer</label>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button id="api-parse-btn" class="btn-secondary">Découvrir opérations OpenAPI</button>
-                <button id="api-test-btn" class="btn-primary">Tester requête HTTP réelle</button>
+                <select id="api-method"><option>GET</option><option>HEAD</option><option>OPTIONS</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+                <input id="api-path" value="/health" aria-label="Chemin de l'operation" />
+              </div>
+              <label style="display:flex;gap:8px;align-items:flex-start;"><input id="api-lab-confirm" type="checkbox" /><span>J'autorise cet echange reseau vers la destination configuree. Les methodes modificatrices sont limitees au laboratoire local.</span></label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="api-parse-btn" class="btn-secondary">Decouvrir les operations OpenAPI</button>
+                <button id="api-test-btn" class="btn-primary">Enregistrer et tester</button>
                 <button id="api-save-btn" class="btn-secondary">Enregistrer le service</button>
               </div>
             </div>
-            <div id="api-result-box"><div class="muted">Renseignez l'URL de base pour exécuter une requête HTTP réelle.</div></div>
+            <div id="api-result-box"><div class="muted">Renseignez l'URL de base et une operation.</div></div>
           </div>`;
         let parsedOps = [];
+        let savedServiceId = "";
+        const selectedOperation = () => ({
+          operation_id: `manual_${document.getElementById("api-method").value.toLowerCase()}`,
+          method: document.getElementById("api-method").value,
+          path: document.getElementById("api-path").value.trim() || "/",
+          status: "USER_DECLARED_NOT_YET_OBSERVED",
+        });
+        const operationsToSave = () => {
+          const ops = parsedOps.slice();
+          const selected = selectedOperation();
+          if (!ops.some((o) => String(o.method).toUpperCase() === selected.method && o.path === selected.path)) ops.push(selected);
+          return ops;
+        };
+        const saveApiService = async () => {
+          const r = await apiPost("/api/v15/api-client/save", {
+            environment: env,
+            service_id: savedServiceId || undefined,
+            name: document.getElementById("api-name").value,
+            base_url: document.getElementById("api-url").value,
+            interface_type: document.getElementById("api-iface").value,
+            auth_mode: document.getElementById("api-auth").value,
+            secret_value: document.getElementById("api-secret").value,
+            operations: operationsToSave(),
+          });
+          if (r.ok && r.data.ok) {
+            savedServiceId = r.data.service.service_id;
+            document.getElementById("api-secret").value = "";
+          }
+          return r;
+        };
+        const showApiError = (r) => {
+          const reason = r.data?.detail?.reason || r.data?.detail || r.data?.reason || "Impossible d'enregistrer la configuration.";
+          document.getElementById("api-result-box").textContent = String(reason);
+        };
         document.getElementById("api-parse-btn").onclick = async () => {
           const r = await apiPost("/api/v15/api-client/parse-openapi", { spec_text: document.getElementById("api-spec").value });
           parsedOps = r.data.operations || [];
+          const preferred = parsedOps.find((o) => ["GET", "HEAD", "OPTIONS"].includes(String(o.method).toUpperCase())) || parsedOps[0];
+          if (preferred) {
+            document.getElementById("api-method").value = String(preferred.method).toUpperCase();
+            document.getElementById("api-path").value = preferred.path;
+          }
           const pres = window.ObsidiaPresentation.renderBusinessResult({
             objectLabel: r.data.title || "OpenAPI",
-            actionLabel: "Analyse OpenAPI",
-            stateLabel: r.data.ok ? `${parsedOps.length} opération(s) déclarée(s)` : "Spécification invalide",
+            actionLabel: "Analyse de la specification",
+            stateLabel: r.data.ok ? `${parsedOps.length} operation(s) declaree(s)` : "Specification invalide",
             stateTone: r.data.ok ? "emerald" : "amber",
             whatDone: r.data.ok ? parsedOps.map((o) => `${o.method} ${o.path}`).join(", ") : (r.data.error || "Erreur OpenAPI"),
-            missingConditions: "Déclarations OpenAPI à confirmer par requête réelle.",
-            nextActions: "Tester une requête HTTP réelle puis enregistrer le service.",
-            proofLabel: "Voir le détail OpenAPI",
+            missingConditions: "Les declarations restent a confirmer par un echange HTTP reel.",
+            nextActions: "Choisir une operation, enregistrer le service et autoriser un diagnostic.",
+            proofLabel: "Voir le detail OpenAPI",
           });
           document.getElementById("api-result-box").innerHTML = pres.html;
           setDrawerContext("OpenAPI", { rules: ["DECLARED_NOT_YET_OBSERVED"], proof: r.data });
           document.getElementById(pres.proofId).onclick = openDrawer;
         };
         document.getElementById("api-test-btn").onclick = async () => {
-          const path = (parsedOps[0] && parsedOps[0].path) || "/health";
+          if (!document.getElementById("api-lab-confirm").checked) {
+            document.getElementById("api-result-box").textContent = "Confirmez d'abord la destination du diagnostic reseau.";
+            return;
+          }
+          const saved = await saveApiService();
+          if (!saved.ok || !saved.data.ok) { showApiError(saved); return; }
+          const operation = selectedOperation();
           const r = await apiPost("/api/v15/api-client/request", {
-            base_url: document.getElementById("api-url").value,
-            path,
-            method: "GET",
-            auth_mode: document.getElementById("api-auth").value,
-            secret_value: document.getElementById("api-secret").value,
+            environment: env,
+            service_id: savedServiceId,
+            path: operation.path,
+            method: operation.method,
+            lab_authorized: true,
           });
           const d = r.data;
           const pres = window.ObsidiaPresentation.renderBusinessResult({
             objectLabel: document.getElementById("api-name").value,
-            actionLabel: "Requête HTTP réelle (" + path + ")",
-            stateLabel: d.ok ? `Réponse HTTP ${d.status_code} (${d.latency_ms} ms)` : `Échec HTTP (${d.error || d.status_code || "ERREUR"})`,
+            actionLabel: "Diagnostic HTTP reel (" + operation.method + " " + operation.path + ")",
+            stateLabel: d.ok ? `Reponse HTTP ${d.status_code} (${d.latency_ms} ms)` : `Echec HTTP (${d.error || d.detail?.reason || d.status_code || "ERREUR"})`,
             stateTone: d.ok ? "emerald" : "amber",
-            whatDone: d.ok ? `Réponse reçue depuis ${d.url}.` : `La requête vers ${d.url || "l'URL"} a échoué (${d.error}).`,
-            missingConditions: d.ok ? "Aucune pour la lecture." : "Vérifier l'URL, la disponibilité du service ou le jeton d'authentification.",
-            nextActions: "Enregistrer le service pour l'utiliser dans vos workflows.",
-            proofLabel: "Voir réponse HTTP",
+            whatDone: d.ok ? `Reponse recue depuis ${d.url}.` : `Le diagnostic a echoue (${d.error || d.detail?.reason || "ERREUR"}).`,
+            missingConditions: d.ok ? "Aucune pour ce diagnostic." : "Verifier la destination, l'operation declaree et les restrictions laboratoire.",
+            nextActions: "Examiner le resultat puis selectionner cette capacite dans un workflow.",
+            proofLabel: "Voir la reponse HTTP",
           });
           document.getElementById("api-result-box").innerHTML = pres.html;
-          setDrawerContext("Requête API : " + document.getElementById("api-name").value, { rules: ["REAL_HTTP_EXCHANGE"], proof: d });
+          setDrawerContext("Diagnostic API : " + document.getElementById("api-name").value, { rules: ["REAL_HTTP_EXCHANGE", "DESTINATION_BOUND_TO_SAVED_SERVICE"], proof: d });
           document.getElementById(pres.proofId).onclick = openDrawer;
         };
         document.getElementById("api-save-btn").onclick = async () => {
-          const r = await apiPost("/api/v15/api-client/save", {
-            name: document.getElementById("api-name").value,
-            base_url: document.getElementById("api-url").value,
-            interface_type: document.getElementById("api-iface").value,
-            auth_mode: document.getElementById("api-auth").value,
-            secret_value: document.getElementById("api-secret").value,
-            operations: parsedOps,
-          });
+          const r = await saveApiService();
+          if (!r.ok || !r.data.ok) { showApiError(r); return; }
           const pres = window.ObsidiaPresentation.renderBusinessResult({
             objectLabel: document.getElementById("api-name").value,
-            actionLabel: "Enregistrement service API",
-            stateLabel: "Service API enregistré",
+            actionLabel: "Enregistrement du service API",
+            stateLabel: "Configuration candidate enregistree",
             stateTone: "emerald",
-            whatDone: "Configuration enregistrée ; le jeton éventuel est isolé hors Git.",
-            missingConditions: "Utilisable dans vos workflows.",
-            nextActions: "Ouvrir Mes Opérations & Processus pour mobiliser ce service.",
-            proofLabel: "Voir la configuration enregistrée",
+            whatDone: "Le secret est protege par DPAPI et lie a cette destination.",
+            missingConditions: "La configuration ne signifie pas que le compte fournisseur est connecte ou autorise.",
+            nextActions: "Confirmer le diagnostic reseau puis selectionner la capacite dans un workflow.",
+            proofLabel: "Voir la configuration enregistree",
           });
           document.getElementById("api-result-box").innerHTML = pres.html;
-          setDrawerContext("API enregistrée", { rules: ["NO_SECRETS_IN_GIT"], proof: r.data });
+          setDrawerContext("API enregistree", { rules: ["NO_PLAINTEXT_SECRET_STORAGE", "KX108_ONLY = TRUE"], proof: r.data.service });
           document.getElementById(pres.proofId).onclick = openDrawer;
         };
       } else if (activeConnTab === "local") {
@@ -766,10 +944,10 @@
           </div>`).join("");
         body.innerHTML = `<div class="v12-grid-2">${mcpHtml}${apiHtml}</div>` || '<div class="muted">Aucune connexion configurée.</div>';
         document.querySelectorAll(".del-mcp-btn").forEach((b) => {
-          b.onclick = async () => { await fetch(`/api/v15/mcp/servers/${encodeURIComponent(b.dataset.sid)}`, { method: "DELETE" }); await renderClientResources(); };
+          b.onclick = async () => { await fetch(`/api/v15/mcp/servers/${encodeURIComponent(b.dataset.sid)}?environment=${env}`, { method: "DELETE" }); await renderClientResources(); };
         });
         document.querySelectorAll(".del-api-btn").forEach((b) => {
-          b.onclick = async () => { await fetch(`/api/v15/api-client/services/${encodeURIComponent(b.dataset.sid)}`, { method: "DELETE" }); await renderClientResources(); };
+          b.onclick = async () => { await fetch(`/api/v15/api-client/services/${encodeURIComponent(b.dataset.sid)}?environment=${env}`, { method: "DELETE" }); await renderClientResources(); };
         });
       }
     }
@@ -832,6 +1010,12 @@
           </div>`).join("")}
         </div>
         <div id="wf-editor-panel" style="margin-top:12px;"></div>
+        <div class="v12-grid-3" style="margin-top:12px;">
+          <input id="wf-new-name" placeholder="Name the new workflow" />
+          <input id="wf-new-objective" placeholder="Workflow objective" />
+          <button id="wf-create-btn" class="btn-primary">Create candidate workflow</button>
+        </div>
+        <div id="wf-create-result" class="muted" role="status"></div>
       </div>
 
       <div class="v12-grid-2">
@@ -894,7 +1078,18 @@
               <button id="wf-proof-btn" class="btn-ghost">Voir la preuve</button>
             </div>
             <div id="wf-save-res"></div>
+            <div id="wf-graph-editor" style="margin-top:12px;"></div>
           </div>`;
+        workflowGraphEditorModule.then(({ mountWorkflowGraphEditor }) => mountWorkflowGraphEditor({
+          root: document.getElementById("wf-graph-editor"),
+          workflow: wf,
+          capabilities: connectedTools,
+          agents: nova.agents || [],
+          apiPost,
+          escapeHtml: esc,
+        })).catch((error) => {
+          document.getElementById("wf-graph-editor").textContent = `Workflow editor unavailable: ${error.message}`;
+        });
         setDrawerContext("Workflow : " + wf.name, { rules: wf.rules || ["BUILD07"], proof: wf });
         document.getElementById("wf-proof-btn").onclick = openDrawer;
         document.getElementById("wf-add-tool-step").onclick = async () => {
@@ -917,6 +1112,7 @@
           setDrawerContext("Outil associé : " + picked, { rules: ["WORKFLOW_TOOL_LINKED"], proof: r.data });
           document.getElementById(pres.proofId).onclick = openDrawer;
         };
+        document.getElementById("wf-conn-tool-sel").parentElement.remove();
         document.getElementById("wf-prep-op-btn").onclick = () => {
           document.getElementById("op-title").value = wf.name + " — Opération candidate";
           document.getElementById("op-obj").value = document.getElementById("wf-edit-obj").value;
@@ -945,6 +1141,14 @@
         };
       };
     });
+
+    document.getElementById("wf-create-btn").onclick = async () => {
+      const name = document.getElementById("wf-new-name").value.trim();
+      const objective = document.getElementById("wf-new-objective").value.trim();
+      const result = await apiPost("/api/v13/nova/workflows", { name, objective });
+      if (!result.ok) { document.getElementById("wf-create-result").textContent = result.data.detail?.reason || "Workflow was not created."; return; }
+      await renderClientOperations();
+    };
 
     document.getElementById("op-create-btn").onclick = async () => {
       const title = document.getElementById("op-title").value || "Opération client V14";
@@ -1290,6 +1494,7 @@
     optimize: renderClientOptimize,
     ecosystem: renderFounderEcosystem,
     campaigns: renderFounderCampaigns,
+    connections: renderClientResources,
     reunification: renderFounderReunification,
     governance: renderFounderGovernance,
     qualification: renderFounderQualification,

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+import uuid
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
@@ -39,15 +40,20 @@ from ..adapters.build09_obsidure_adapter import inspect_build09_and_obsidure, ru
 from ..adapters.build10_adapter import call_build10_link_operation, inspect_build10_convergence
 from ..adapters.founder_workspace_v13 import get_founder_populated_workspace
 from ..adapters.nova_commerce_v13 import (
+    create_empty_nova_organization,
+    create_nova_collaborator,
+    create_nova_workflow,
     get_nova_commerce_state,
     reset_nova_commerce_state,
     update_nova_agent,
     update_nova_collaborator,
+    update_nova_organization,
     update_nova_workflow,
 )
 from ..adapters.universal_connector_v13 import get_app_by_id, query_universal_catalog
 from ..adapters.mcp_client_v15 import connect_and_discover_mcp
-from ..adapters.api_client_v15 import execute_real_http_request, parse_openapi_spec
+from ..adapters.api_client_v15 import SUPPORTED_AUTH_MODES, execute_real_http_request, parse_openapi_spec, validate_api_destination
+from ..adapters.secret_store_v16 import delete_secret, get_secret, put_secret
 from ..adapters.provider_auth_v15 import get_official_provider_spec, probe_ollama_live
 from ..adapters.campaign_reports import import_real_campaign_report
 from ..adapters.codex3_convergence import get_codex3_capability_registry, inspect_build07_convergence
@@ -260,6 +266,38 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         description="Non-sovereign piloting interface under KX108_ONLY.",
     )
     registry = ConsoleRegistry(db_path=db_path)
+    secret_vault_path = registry.db_path.parent / "secrets_vault.json"
+
+    def active_nova() -> tuple[str, dict[str, Any]]:
+        organization_id = registry.get_product_state("nova_active_organization_id")
+        if not isinstance(organization_id, str) or not organization_id:
+            organization_id = "NOVA"
+            registry.save_product_state("nova_active_organization_id", organization_id)
+        state = registry.get_product_state(f"nova_organization_{organization_id}")
+        if state is None and organization_id == "NOVA":
+            state = get_nova_commerce_state()
+            state["organization_id"] = "NOVA"
+            state["is_synthetic_demo"] = True
+            registry.save_product_state("nova_organization_NOVA", state)
+        if state is None:
+            raise HTTPException(status_code=404, detail={"reason": "ACTIVE_ORGANIZATION_NOT_FOUND"})
+        return organization_id, state
+
+    def nova_organization_summaries() -> list[dict[str, Any]]:
+        return [
+            {
+                "organization_id": state.get("organization_id", key.removeprefix("nova_organization_")),
+                "name": (state.get("company") or {}).get("name", "Organisation"),
+                "is_synthetic_demo": bool(state.get("is_synthetic_demo", False)),
+            }
+            for key, state in registry.list_product_states("nova_organization_")
+        ]
+
+    def product_environment(value: Any) -> str:
+        environment = str(value or "CLIENT").upper()
+        if environment not in {"CLIENT", "FOUNDER"}:
+            raise HTTPException(status_code=422, detail={"reason": "INVALID_PRODUCT_ENVIRONMENT"})
+        return environment
 
     frontend_dir = CONSOLE_ROOT / "frontend"
     if frontend_dir.exists():
@@ -1240,27 +1278,135 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.get("/api/v13/nova")
     def v13_nova_state() -> dict[str, Any]:
-        return get_nova_commerce_state()
+        organization_id, state = active_nova()
+        return {**get_nova_commerce_state(state), "active_organization_id": organization_id, "organizations": nova_organization_summaries()}
+
+    @app.post("/api/v13/nova")
+    def v13_nova_update_organization(body: dict[str, Any]) -> dict[str, Any]:
+        for field in ("name", "activity", "add_service", "add_business_rule"):
+            value = body.get(field)
+            if value is not None and (not isinstance(value, str) or len(value) > 500):
+                raise HTTPException(status_code=422, detail={"reason": "INVALID_ORGANIZATION_FIELD", "field": field})
+        organization_id, state = active_nova()
+        updated = update_nova_organization(state, body)
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
+        return {"ok": True, "organization": updated, "active_organization_id": organization_id}
+
+    @app.post("/api/v13/nova/organizations")
+    def v13_nova_create_organization(body: dict[str, Any]) -> dict[str, Any]:
+        name = str(body.get("name", "")).strip()
+        if not name or len(name) > 160:
+            raise HTTPException(status_code=422, detail={"reason": "ORGANIZATION_NAME_REQUIRED_OR_TOO_LONG"})
+        organization_id = f"ORG-{uuid.uuid4().hex[:10].upper()}"
+        state = create_empty_nova_organization(name, organization_id)
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
+        registry.save_product_state("nova_active_organization_id", organization_id)
+        return {"ok": True, "organization": state, "active_organization_id": organization_id, "organizations": nova_organization_summaries()}
+
+    @app.post("/api/v13/nova/organizations/{organization_id}/select")
+    def v13_nova_select_organization(organization_id: str) -> dict[str, Any]:
+        state = registry.get_product_state(f"nova_organization_{organization_id}")
+        if state is None:
+            raise HTTPException(status_code=404, detail={"reason": "ORGANIZATION_NOT_FOUND"})
+        registry.save_product_state("nova_active_organization_id", organization_id)
+        return {"ok": True, "active_organization_id": organization_id, "organization": state}
+
+    @app.post("/api/v13/nova/collaborators")
+    def v13_nova_create_collaborator(body: dict[str, Any]) -> dict[str, Any]:
+        name = str(body.get("name", "")).strip()
+        role = str(body.get("role", "")).strip()
+        service = str(body.get("service", "")).strip()
+        if not name or not role or not service or any(len(value) > 160 for value in (name, role, service)):
+            raise HTTPException(status_code=422, detail={"reason": "COLLABORATOR_NAME_ROLE_SERVICE_REQUIRED_OR_TOO_LONG"})
+        organization_id, state = active_nova()
+        collaborator = create_nova_collaborator(name, role, service, state)
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
+        return {"ok": True, "collaborator": collaborator, "organization_id": organization_id}
+
+    @app.post("/api/v13/nova/workflows")
+    def v13_nova_create_workflow(body: dict[str, Any]) -> dict[str, Any]:
+        name = str(body.get("name", "")).strip()
+        objective = str(body.get("objective", "")).strip()
+        if not name or len(name) > 160 or len(objective) > 1000:
+            raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_NAME_REQUIRED_OR_FIELD_TOO_LONG"})
+        organization_id, state = active_nova()
+        workflow = create_nova_workflow(name, objective, state)
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
+        return {"ok": True, "workflow": workflow, "organization_id": organization_id}
 
     @app.post("/api/v13/nova/reset")
     def v13_nova_reset(body: dict[str, Any]) -> dict[str, Any]:
-        res = reset_nova_commerce_state(bool(body.get("confirm", False)))
-        if not res.get("ok"):
-            raise HTTPException(status_code=400, detail=res)
-        return res
+        if body.get("confirm") is not True:
+            raise HTTPException(status_code=400, detail={"reason": "CONFIRMATION_REQUIRED"})
+        state = get_nova_commerce_state()
+        state["organization_id"] = "NOVA"
+        state["is_synthetic_demo"] = True
+        registry.save_product_state("nova_organization_NOVA", state)
+        registry.save_product_state("nova_active_organization_id", "NOVA")
+        return {"ok": True, "status": "NOVA_DEMO_RESET", "state": state}
 
     @app.post("/api/v13/nova/workflows/{workflow_id}")
     def v13_nova_update_workflow(workflow_id: str, body: dict[str, Any]) -> dict[str, Any]:
-        res = update_nova_workflow(workflow_id, body)
+        organization_id, state = active_nova()
+        candidate = dict(body)
+        if "graph_nodes" in body or "graph_edges" in body:
+            nodes = body.get("graph_nodes", [])
+            edges = body.get("graph_edges", [])
+            if not isinstance(nodes, list) or not isinstance(edges, list) or len(nodes) > 100 or len(edges) > 500:
+                raise HTTPException(status_code=422, detail={"reason": "INVALID_WORKFLOW_GRAPH_SIZE_OR_SHAPE"})
+            node_fields = ("node_id", "label", "capability_id", "agent_id", "responsible", "condition", "inputs", "outputs")
+            safe_nodes: list[dict[str, str]] = []
+            node_ids: set[str] = set()
+            available_agents = {str(agent.get("id")) for agent in state.get("agents", [])}
+            available_capabilities = {
+                *(f"MCP:{server.get('name')}/{tool.get('name')}" for server in registry.list_mcp_connections("CLIENT") for tool in server.get("tools", [])),
+                *(f"API:{service.get('name')}/{operation.get('method')} {operation.get('path')}" for service in registry.list_api_connections("CLIENT") for operation in service.get("operations", [])),
+            }
+            for node in nodes:
+                if not isinstance(node, dict):
+                    raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_NODE_MUST_BE_AN_OBJECT"})
+                safe = {field: str(node.get(field) or "").strip() for field in node_fields}
+                if not safe["node_id"] or safe["node_id"] in node_ids or not safe["label"]:
+                    raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_NODE_ID_AND_LABEL_MUST_BE_UNIQUE_AND_PRESENT"})
+                if any(len(value) > 2000 for value in safe.values()):
+                    raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_NODE_FIELD_TOO_LONG"})
+                if safe["agent_id"] and safe["agent_id"] not in available_agents:
+                    raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_AGENT_NOT_IN_ACTIVE_ORGANIZATION"})
+                if safe["capability_id"] and safe["capability_id"] not in available_capabilities:
+                    raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_CAPABILITY_NOT_DISCOVERED_IN_CLIENT_ENVIRONMENT"})
+                node_ids.add(safe["node_id"])
+                safe_nodes.append(safe)
+            edge_fields = ("edge_id", "source", "target", "condition")
+            safe_edges: list[dict[str, str]] = []
+            edge_ids: set[str] = set()
+            for edge in edges:
+                if not isinstance(edge, dict):
+                    raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_EDGE_MUST_BE_AN_OBJECT"})
+                safe = {field: str(edge.get(field) or "").strip() for field in edge_fields}
+                if not safe["edge_id"] or safe["edge_id"] in edge_ids or safe["source"] not in node_ids or safe["target"] not in node_ids or safe["source"] == safe["target"]:
+                    raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_EDGE_ENDPOINTS_AND_ID_MUST_BE_VALID"})
+                if any(len(value) > 2000 for value in safe.values()):
+                    raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_EDGE_FIELD_TOO_LONG"})
+                edge_ids.add(safe["edge_id"])
+                safe_edges.append(safe)
+            candidate["graph_nodes"] = safe_nodes
+            candidate["graph_edges"] = safe_edges
+            candidate["steps"] = [node["label"] for node in safe_nodes]
+            candidate["tools"] = list(dict.fromkeys(node["capability_id"] for node in safe_nodes if node["capability_id"]))
+            candidate["agents"] = list(dict.fromkeys(node["agent_id"] for node in safe_nodes if node["agent_id"]))
+        res = update_nova_workflow(workflow_id, candidate, state)
         if not res.get("ok"):
             raise HTTPException(status_code=404, detail=res)
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
         return res
 
     @app.post("/api/v13/nova/agents/{agent_id}")
     def v13_nova_update_agent(agent_id: str, body: dict[str, Any]) -> dict[str, Any]:
-        res = update_nova_agent(agent_id, body)
+        organization_id, state = active_nova()
+        res = update_nova_agent(agent_id, body, state)
         if not res.get("ok"):
             raise HTTPException(status_code=404, detail=res)
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
         return res
 
     @app.get("/api/v13/connectors/catalog")
@@ -1283,11 +1429,15 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             "app_name": app_info["name"] if app_info else app_id,
             "real_connection_observed": False,
             "auth_required": True,
+            "provider_connector_built": bool(spec.get("connector_built", False)),
+            "generic_http_client_available": bool(spec.get("generic_http_client_available", True)),
             "readiness_state": spec.get("readiness_state", "CONFIGURATION_EXTERNE_REQUISE"),
             "auth_type": spec.get("auth_type"),
             "official_scopes": spec.get("official_scopes", []),
+            "scope_status": spec.get("scope_status", "NOT_DOCUMENTED"),
+            "official_docs_url": spec.get("official_docs_url", ""),
             "external_prerequisites": spec.get("external_prerequisites", []),
-            "error": "EXTERNAL_AUTH_NOT_CONFIGURED",
+            "error": "PROVIDER_SPECIFIC_CONNECTOR_NOT_IMPLEMENTED",
         }
 
     @app.post("/api/v13/connectors/custom")
@@ -1318,47 +1468,114 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/v13/nova/collaborators/{col_id}")
     def v13_nova_update_collaborator(col_id: str, body: dict[str, Any]) -> dict[str, Any]:
-        res = update_nova_collaborator(col_id, body)
+        organization_id, state = active_nova()
+        res = update_nova_collaborator(col_id, body, state)
         if not res.get("ok"):
             raise HTTPException(status_code=404, detail=res)
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
         return res
 
     @app.get("/api/v14/apps/{app_id}/governance")
-    def v14_get_app_governance(app_id: str) -> dict[str, Any]:
-        return {"ok": True, "config": registry.get_app_governance_config(app_id)}
+    def v14_get_app_governance(app_id: str, environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        return {"ok": True, "config": registry.get_app_governance_config(app_id, scope)}
 
     @app.post("/api/v14/apps/{app_id}/governance")
     def v14_save_app_governance(app_id: str, body: dict[str, Any]) -> dict[str, Any]:
         if body.get("raw_secret") or body.get("password") or body.get("api_secret"):
             raise HTTPException(status_code=403, detail={"reason": "RAW_SECRETS_FORBIDDEN_IN_CONSOLE"})
-        saved = registry.save_app_governance_config(app_id, body)
+        scope = product_environment(body.get("environment"))
+        saved = registry.save_app_governance_config(app_id, body, scope)
         return {"ok": True, "config": saved}
 
     @app.get("/api/v15/mcp/servers")
-    def v15_mcp_list() -> dict[str, Any]:
-        return {"servers": registry.list_mcp_connections()}
+    def v15_mcp_list(environment: str = "CLIENT") -> dict[str, Any]:
+        return {"servers": registry.list_mcp_connections(product_environment(environment))}
 
     @app.post("/api/v15/mcp/connect")
     def v15_mcp_connect(body: dict[str, Any]) -> dict[str, Any]:
+        environment = product_environment(body.get("environment"))
+        transport = str(body.get("transport", "stdio")).lower().strip()
+        server_id = str(body.get("server_id") or f"MCP-{uuid.uuid4().hex[:8].upper()}")
+        url = str(body.get("url", "")).strip()
+        auth_mode = str(body.get("auth_mode", "none")) if transport != "stdio" else "none"
+        secret_value = str(body.get("secret_value", ""))
+        all_existing = next((s for s in registry.list_mcp_connections() if s["server_id"] == server_id), None)
+        if all_existing and all_existing.get("environment", "CLIENT") != environment:
+            raise HTTPException(status_code=403, detail={"reason": "MCP_CONFIGURATION_BELONGS_TO_OTHER_ENVIRONMENT"})
+        existing = next((s for s in registry.list_mcp_connections(environment) if s["server_id"] == server_id), None)
+        header_name = str(body.get("header_name") or (existing or {}).get("header_name") or "Authorization")
+        if transport == "stdio" and secret_value:
+            raise HTTPException(status_code=422, detail={"reason": "STDIO_AUTHENTICATION_NOT_SUPPORTED"})
+        if transport != "stdio" and auth_mode not in SUPPORTED_AUTH_MODES:
+            raise HTTPException(status_code=422, detail={"reason": "UNSUPPORTED_MCP_AUTH_MODE"})
+        if transport != "stdio" and auth_mode == "none" and secret_value:
+            raise HTTPException(status_code=422, detail={"reason": "SECRET_NOT_ALLOWED_WITHOUT_AUTHENTICATION"})
+        if transport != "stdio" and auth_mode != "none" and not secret_value:
+            if existing and existing.get("url") == url and existing.get("auth_mode") == auth_mode and existing.get("has_secret"):
+                try:
+                    secret_value = get_secret(server_id, url, auth_mode, secret_vault_path)
+                except RuntimeError as exc:
+                    raise HTTPException(status_code=423, detail={"reason": str(exc)}) from exc
+            else:
+                raise HTTPException(status_code=422, detail={"reason": "MCP_AUTHENTICATION_SECRET_REQUIRED"})
+        if secret_value:
+            try:
+                put_secret(server_id, url, auth_mode, secret_value, secret_vault_path)
+            except RuntimeError as exc:
+                raise HTTPException(status_code=503, detail={"reason": str(exc)}) from exc
+        elif transport != "stdio" and auth_mode == "none":
+            try:
+                delete_secret(server_id, secret_vault_path)
+            except RuntimeError as exc:
+                raise HTTPException(status_code=423, detail={"reason": str(exc)}) from exc
         res = connect_and_discover_mcp(
-            transport=str(body.get("transport", "stdio")),
+            transport=transport,
             command=str(body.get("command", "python")),
             args=list(body.get("args") or []),
-            url=str(body.get("url", "")),
+            url=url,
+            auth_mode=auth_mode,
+            secret_value=secret_value,
+            header_name=header_name,
         )
         if res.get("ok") and body.get("save", True):
             saved = registry.save_mcp_connection({
-                "server_id": body.get("server_id"),
+                "server_id": server_id,
+                "environment": environment,
                 "name": body.get("name") or res.get("server_name") or "Serveur MCP",
-                "transport": body.get("transport", "stdio"),
+                "transport": transport,
                 "command": body.get("command", "python"),
                 "args": body.get("args") or [],
-                "url": body.get("url", ""),
+                "url": url,
                 "status": "CONNECTED_DISCOVERED",
                 "protocol_version": res.get("protocol_version", ""),
                 "tools": res.get("tools", []),
                 "resources": res.get("resources", []),
                 "prompts": res.get("prompts", []),
+                "auth_mode": auth_mode,
+                "header_name": header_name,
+                "has_secret": bool(secret_value or (existing and existing.get("has_secret"))) if auth_mode != "none" else False,
+                "assigned_org": body.get("assigned_org", ""),
+                "assigned_agent": body.get("assigned_agent", ""),
+            })
+            res["saved_server"] = saved
+        elif body.get("save", True):
+            saved = registry.save_mcp_connection({
+                "server_id": server_id,
+                "environment": environment,
+                "name": body.get("name") or "Serveur MCP",
+                "transport": transport,
+                "command": body.get("command", "python"),
+                "args": body.get("args") or [],
+                "url": url,
+                "status": "CONNECTION_FAILED_CANDIDATE",
+                "protocol_version": "",
+                "tools": [],
+                "resources": [],
+                "prompts": [],
+                "auth_mode": auth_mode,
+                "header_name": header_name,
+                "has_secret": bool(secret_value or (existing and existing.get("has_secret"))) if auth_mode != "none" else False,
                 "assigned_org": body.get("assigned_org", ""),
                 "assigned_agent": body.get("assigned_agent", ""),
             })
@@ -1367,22 +1584,57 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/v15/mcp/call-tool")
     def v15_mcp_call_tool(body: dict[str, Any]) -> dict[str, Any]:
+        if body.get("lab_authorized") is not True:
+            raise HTTPException(status_code=403, detail={"reason": "EXPLICIT_LAB_INVOCATION_REQUIRED"})
+        server_id = str(body.get("server_id") or "")
+        environment = product_environment(body.get("environment"))
+        server = next((s for s in registry.list_mcp_connections(environment) if s["server_id"] == server_id), None)
+        if not server or server.get("status") != "CONNECTED_DISCOVERED":
+            raise HTTPException(status_code=404, detail={"reason": "DISCOVERED_MCP_SERVER_REQUIRED"})
+        tool_name = str(body.get("tool_name", ""))
+        tool = next((t for t in server.get("tools", []) if t.get("name") == tool_name), None)
+        if not tool:
+            raise HTTPException(status_code=403, detail={"reason": "TOOL_NOT_DISCOVERED_ON_SAVED_SERVER"})
+        arguments = dict(body.get("arguments") or {})
+        try:
+            import jsonschema
+            jsonschema.validate(arguments, tool.get("input_schema") or {"type": "object"})
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail={"reason": "MCP_TOOL_ARGUMENTS_DO_NOT_MATCH_SCHEMA", "detail": str(exc)}) from exc
+        auth_mode = str(server.get("auth_mode", "none"))
+        secret_value = ""
+        if server.get("has_secret"):
+            try:
+                secret_value = get_secret(server_id, server["url"], auth_mode, secret_vault_path)
+            except RuntimeError as exc:
+                raise HTTPException(status_code=423, detail={"reason": str(exc)}) from exc
         return connect_and_discover_mcp(
-            transport=str(body.get("transport", "stdio")),
-            command=str(body.get("command", "python")),
-            args=list(body.get("args") or []),
-            url=str(body.get("url", "")),
-            call_tool_name=str(body.get("tool_name", "")),
-            call_tool_args=dict(body.get("arguments") or {}),
+            transport=server["transport"],
+            command=server.get("command", "python"),
+            args=list(server.get("args") or []),
+            url=server.get("url", ""),
+            call_tool_name=tool_name,
+            call_tool_args=arguments,
+            auth_mode=auth_mode,
+            secret_value=secret_value,
+            header_name=server.get("header_name", "Authorization"),
         )
 
     @app.delete("/api/v15/mcp/servers/{server_id}")
-    def v15_mcp_delete(server_id: str) -> dict[str, Any]:
+    def v15_mcp_delete(server_id: str, environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        server = next((s for s in registry.list_mcp_connections() if s["server_id"] == server_id), None)
+        if server and server.get("environment", "CLIENT") != scope:
+            raise HTTPException(status_code=403, detail={"reason": "MCP_CONFIGURATION_BELONGS_TO_OTHER_ENVIRONMENT"})
+        try:
+            delete_secret(server_id, secret_vault_path)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=423, detail={"reason": str(exc)}) from exc
         return {"ok": registry.delete_mcp_connection(server_id), "server_id": server_id}
 
     @app.get("/api/v15/api-client/services")
-    def v15_api_list() -> dict[str, Any]:
-        return {"services": registry.list_api_connections()}
+    def v15_api_list(environment: str = "CLIENT") -> dict[str, Any]:
+        return {"services": registry.list_api_connections(product_environment(environment))}
 
     @app.post("/api/v15/api-client/parse-openapi")
     def v15_api_parse_openapi(body: dict[str, Any]) -> dict[str, Any]:
@@ -1390,55 +1642,118 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/v15/api-client/request")
     def v15_api_request(body: dict[str, Any]) -> dict[str, Any]:
-        secret_val = str(body.get("secret_value", ""))
-        if not secret_val and body.get("service_id"):
-            vault_path = CONSOLE_ROOT / "data" / "secrets_vault.json"
-            if vault_path.exists():
-                import json as _json
-                vault = _json.loads(vault_path.read_text(encoding="utf-8"))
-                secret_val = vault.get(str(body["service_id"]), "")
+        environment = product_environment(body.get("environment"))
+        service_id = str(body.get("service_id") or "")
+        if not service_id:
+            raise HTTPException(status_code=400, detail={"reason": "SAVED_SERVICE_REQUIRED"})
+        service = next((s for s in registry.list_api_connections(environment) if s["service_id"] == service_id), None)
+        if not service:
+            raise HTTPException(status_code=404, detail={"reason": "API_SERVICE_NOT_FOUND"})
+        configured = validate_api_destination(service["base_url"])
+        requested = validate_api_destination(str(body.get("base_url") or service["base_url"]))
+        if not configured.get("ok") or not requested.get("ok") or configured["base_url"] != requested["base_url"]:
+            raise HTTPException(status_code=403, detail={"reason": "REQUEST_DESTINATION_DIFFERS_FROM_SAVED_SERVICE"})
+        method = str(body.get("method", "GET")).upper().strip()
+        path = str(body.get("path", "/"))
+        declared_operation = next((
+            op for op in service.get("operations", [])
+            if isinstance(op, dict) and str(op.get("method", "")).upper() == method and str(op.get("path", "")) == path
+        ), None)
+        if not declared_operation:
+            raise HTTPException(status_code=403, detail={"reason": "OPERATION_NOT_DECLARED_IN_SAVED_SERVICE"})
+        query_params = body.get("query_params") or {}
+        if not isinstance(query_params, dict):
+            raise HTTPException(status_code=422, detail={"reason": "QUERY_PARAMETERS_MUST_BE_AN_OBJECT"})
+        declared_query = {
+            str(parameter.get("name")): parameter
+            for parameter in declared_operation.get("parameters", [])
+            if isinstance(parameter, dict) and parameter.get("in") == "query" and parameter.get("name")
+        }
+        if any(str(key) not in declared_query for key in query_params):
+            raise HTTPException(status_code=422, detail={"reason": "QUERY_PARAMETER_NOT_DECLARED_FOR_OPERATION"})
+        if any(parameter.get("required") and name not in query_params for name, parameter in declared_query.items()):
+            raise HTTPException(status_code=422, detail={"reason": "REQUIRED_QUERY_PARAMETER_MISSING"})
+        json_body = body.get("json_body")
+        if json_body is not None:
+            schema = declared_operation.get("request_schema")
+            if not isinstance(schema, dict):
+                raise HTTPException(status_code=422, detail={"reason": "REQUEST_BODY_SCHEMA_NOT_DECLARED"})
+            try:
+                import jsonschema
+                jsonschema.validate(json_body, schema)
+            except Exception as exc:
+                raise HTTPException(status_code=422, detail={"reason": "REQUEST_BODY_DOES_NOT_MATCH_DECLARED_SCHEMA", "detail": str(exc)}) from exc
+        auth_mode = str(service.get("auth_mode", "none"))
+        try:
+            secret_val = get_secret(service_id, service["base_url"], auth_mode, secret_vault_path) if service.get("has_secret") else ""
+        except RuntimeError as exc:
+            raise HTTPException(status_code=423, detail={"reason": str(exc)}) from exc
         return execute_real_http_request(
-            base_url=str(body.get("base_url", "")),
-            path=str(body.get("path", "/")),
-            method=str(body.get("method", "GET")),
-            auth_mode=str(body.get("auth_mode", "none")),
+            base_url=service["base_url"],
+            path=path,
+            method=method,
+            auth_mode=auth_mode,
             secret_value=secret_val,
-            header_name=str(body.get("header_name", "X-API-Key")),
-            query_params=body.get("query_params"),
-            json_body=body.get("json_body"),
+            header_name=str(body.get("header_name") or "X-API-Key"),
+            query_params=query_params,
+            json_body=json_body,
+            lab_authorized=body.get("lab_authorized") is True,
         )
 
     @app.post("/api/v15/api-client/save")
     def v15_api_save(body: dict[str, Any]) -> dict[str, Any]:
+        environment = product_environment(body.get("environment"))
         secret_val = str(body.get("secret_value", ""))
+        destination = validate_api_destination(str(body.get("base_url", "")))
+        if not destination.get("ok"):
+            raise HTTPException(status_code=422, detail={"reason": destination.get("error")})
+        auth_mode = str(body.get("auth_mode", "none"))
+        if auth_mode not in SUPPORTED_AUTH_MODES:
+            raise HTTPException(status_code=422, detail={"reason": "UNSUPPORTED_AUTH_MODE"})
+        if auth_mode == "none" and secret_val:
+            raise HTTPException(status_code=422, detail={"reason": "SECRET_NOT_ALLOWED_WITHOUT_AUTHENTICATION"})
+        if auth_mode != "none" and not secret_val and not body.get("service_id"):
+            raise HTTPException(status_code=422, detail={"reason": "AUTHENTICATION_SECRET_REQUIRED"})
+        operations = body.get("operations") or []
+        if not isinstance(operations, list):
+            raise HTTPException(status_code=422, detail={"reason": "OPERATIONS_MUST_BE_A_LIST"})
+        all_existing = next((s for s in registry.list_api_connections() if s["service_id"] == str(body.get("service_id") or "")), None)
+        if all_existing and all_existing.get("environment", "CLIENT") != environment:
+            raise HTTPException(status_code=403, detail={"reason": "API_CONFIGURATION_BELONGS_TO_OTHER_ENVIRONMENT"})
+        existing = next((s for s in registry.list_api_connections(environment) if s["service_id"] == str(body.get("service_id") or "")), None)
+        retain_secret = bool(existing and existing.get("has_secret") and not secret_val and existing.get("base_url") == destination["base_url"] and existing.get("auth_mode") == auth_mode)
         saved = registry.save_api_connection({
             "service_id": body.get("service_id"),
+            "environment": environment,
             "name": body.get("name") or "Service API",
-            "base_url": body.get("base_url", ""),
+            "base_url": destination["base_url"],
             "interface_type": body.get("interface_type", "REST"),
-            "auth_mode": body.get("auth_mode", "none"),
-            "has_secret": bool(secret_val),
-            "operations": body.get("operations") or [],
+            "auth_mode": auth_mode,
+            "has_secret": bool(secret_val) or retain_secret,
+            "operations": operations,
             "observed_status": body.get("observed_status", "CONFIGURED"),
         })
-        if secret_val:
-            import json as _json
-            vault_path = CONSOLE_ROOT / "data" / "secrets_vault.json"
-            vault_path.parent.mkdir(parents=True, exist_ok=True)
-            vault = _json.loads(vault_path.read_text(encoding="utf-8")) if vault_path.exists() else {}
-            vault[saved["service_id"]] = secret_val
-            vault_path.write_text(_json.dumps(vault, indent=2), encoding="utf-8")
+        try:
+            if secret_val:
+                put_secret(saved["service_id"], saved["base_url"], auth_mode, secret_val, secret_vault_path)
+            elif not retain_secret:
+                delete_secret(saved["service_id"], secret_vault_path)
+        except RuntimeError as exc:
+            saved["has_secret"] = False
+            registry.save_api_connection(saved)
+            raise HTTPException(status_code=503, detail={"reason": str(exc), "configuration_saved": True, "credential_saved": False}) from exc
         return {"ok": True, "service": saved}
 
     @app.delete("/api/v15/api-client/services/{service_id}")
-    def v15_api_delete(service_id: str) -> dict[str, Any]:
-        vault_path = CONSOLE_ROOT / "data" / "secrets_vault.json"
-        if vault_path.exists():
-            import json as _json
-            vault = _json.loads(vault_path.read_text(encoding="utf-8"))
-            if service_id in vault:
-                del vault[service_id]
-                vault_path.write_text(_json.dumps(vault, indent=2), encoding="utf-8")
+    def v15_api_delete(service_id: str, environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        service = next((s for s in registry.list_api_connections() if s["service_id"] == service_id), None)
+        if service and service.get("environment", "CLIENT") != scope:
+            raise HTTPException(status_code=403, detail={"reason": "API_CONFIGURATION_BELONGS_TO_OTHER_ENVIRONMENT"})
+        try:
+            delete_secret(service_id, secret_vault_path)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=423, detail={"reason": str(exc)}) from exc
         return {"ok": registry.delete_api_connection(service_id), "service_id": service_id}
 
     @app.get("/api/v15/ollama/probe")

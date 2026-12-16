@@ -1,0 +1,69 @@
+{
+  "schema": "OBSIDIA_PRODUCT_ENGINEERING_HTTP_LAB_EVIDENCE_V1",
+  "destination": "http://127.0.0.1:55512",
+  "get_health": {
+    "ok": true,
+    "real_network_called": true,
+    "url": "http://127.0.0.1:55512/health",
+    "method": "GET",
+    "status_code": 200,
+    "latency_ms": 501.87,
+    "content_type": "application/json",
+    "body_preview": {
+      "status": "UP"
+    },
+    "error": null
+  },
+  "authenticated_get": {
+    "ok": true,
+    "real_network_called": true,
+    "url": "http://127.0.0.1:55512/auth-check",
+    "method": "GET",
+    "status_code": 200,
+    "latency_ms": 353.45,
+    "content_type": "application/json",
+    "body_preview": {
+      "auth": "ok"
+    },
+    "error": null
+  },
+  "secret_value_omitted_from_registry_response": true,
+  "cross_environment_request_http_status": 404,
+  "secret_binding_mismatch": "SECRET_DESTINATION_BINDING_MISMATCH",
+  "wrong_destination_http_status": 403,
+  "undeclared_operation_http_status": 403,
+  "mutating_request_without_lab_authorization": {
+    "ok": false,
+    "error": "MUTATING_REQUEST_REQUIRES_EXPLICIT_PRIVATE_LAB_SCOPE",
+    "real_network_called": false
+  },
+  "mutating_request_with_lab_authorization": {
+    "ok": true,
+    "real_network_called": true,
+    "url": "http://127.0.0.1:55512/create",
+    "method": "POST",
+    "status_code": 201,
+    "latency_ms": 388.53,
+    "content_type": "application/json",
+    "body_preview": {
+      "created": true
+    },
+    "error": null
+  },
+  "mutating_server_call_count": 1,
+  "blocked_metadata_reason": "BLOCKED_METADATA_OR_LINK_LOCAL_DESTINATION",
+  "openapi_discovered_operations": [
+    {
+      "operation_id": "GET_/health",
+      "method": "GET",
+      "path": "/health",
+      "summary": "Health",
+      "parameters": [],
+      "status": "DECLARED_IN_OPENAPI_NOT_YET_OBSERVED"
+    }
+  ],
+  "production_client_effect": false,
+  "lab_server_effects": {
+    "post_requests": 1
+  }
+}

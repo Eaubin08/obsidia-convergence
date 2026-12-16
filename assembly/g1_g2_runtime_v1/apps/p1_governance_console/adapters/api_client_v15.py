@@ -7,6 +7,9 @@ and surface genuine HTTP/auth/timeout/unavailable errors.
 from __future__ import annotations
 
 import json
+import ipaddress
+import re
+import socket
 import time
 from typing import Any
 from urllib.parse import urlparse
@@ -15,17 +18,61 @@ import httpx
 import yaml
 
 SUPPORTED_API_TYPES = ("REST", "OPENAPI")
-SUPPORTED_AUTH_MODES = ("none", "bearer", "api_key_header", "basic")
+SUPPORTED_AUTH_MODES = ("none", "bearer", "api_key_header")
+_METADATA_HOSTS = {
+    "metadata.google.internal", "metadata", "metadata.azure.internal",
+    "instance-data.ec2.internal",
+}
+_METADATA_IPS = {"169.254.169.254", "168.63.129.16", "100.100.100.200"}
+_SAFE_HEADER_NAME = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
+_RESERVED_HEADERS = {"host", "content-length", "connection", "transfer-encoding", "proxy-authorization"}
 
 
 def validate_api_destination(base_url: str) -> dict[str, Any]:
     parsed = urlparse((base_url or "").strip())
-    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
         return {"ok": False, "error": "INVALID_BASE_URL"}
+    if parsed.username is not None or parsed.password is not None or parsed.fragment or parsed.query:
+        return {"ok": False, "error": "URL_CREDENTIALS_OR_FRAGMENT_FORBIDDEN"}
     host = (parsed.hostname or "").lower()
-    if host.startswith("169.254.") or host == "metadata.google.internal":
+    try:
+        port = parsed.port
+    except ValueError:
+        return {"ok": False, "error": "INVALID_BASE_URL_PORT"}
+    if host in _METADATA_HOSTS:
         return {"ok": False, "error": "BLOCKED_METADATA_DESTINATION"}
-    return {"ok": True, "base_url": base_url.strip().rstrip("/")}
+    try:
+        addresses = {ipaddress.ip_address(host)} if _is_ip_literal(host) else {
+            ipaddress.ip_address(info[4][0])
+            for info in socket.getaddrinfo(host, port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+        }
+    except (OSError, ValueError):
+        return {"ok": False, "error": "DESTINATION_DNS_RESOLUTION_FAILED"}
+    if any(str(addr) in _METADATA_IPS or addr.is_link_local for addr in addresses):
+        return {"ok": False, "error": "BLOCKED_METADATA_OR_LINK_LOCAL_DESTINATION"}
+    normalized_host = f"[{host}]" if ":" in host else host
+    normalized = f"{parsed.scheme.lower()}://{normalized_host}"
+    if port is not None:
+        normalized += f":{port}"
+    normalized += parsed.path.rstrip("/")
+    return {"ok": True, "base_url": normalized, "resolved_addresses": sorted(str(a) for a in addresses)}
+
+
+def _is_ip_literal(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return False
+
+
+def is_private_destination(base_url: str) -> bool:
+    result = validate_api_destination(base_url)
+    if not result["ok"]:
+        return False
+    return bool(result["resolved_addresses"]) and all(
+        (ip := ipaddress.ip_address(addr)).is_private or ip.is_loopback for addr in result["resolved_addresses"]
+    )
 
 
 def parse_openapi_spec(raw_spec: str) -> dict[str, Any]:
@@ -81,6 +128,7 @@ def execute_real_http_request(
     query_params: dict[str, Any] | None = None,
     json_body: dict[str, Any] | None = None,
     timeout_s: float = 5.0,
+    lab_authorized: bool = False,
 ) -> dict[str, Any]:
     """Execute a genuine HTTP request via httpx (follow_redirects=False)."""
     dest = validate_api_destination(base_url)
@@ -88,17 +136,35 @@ def execute_real_http_request(
         return {**dest, "real_network_called": False}
 
     m = (method or "GET").upper().strip()
-    if m not in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"}:
+    if m not in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}:
         return {"ok": False, "error": "UNSUPPORTED_HTTP_METHOD", "real_network_called": False}
 
-    clean_path = "/" + path.lstrip("/") if path else "/"
+    if auth_mode not in SUPPORTED_AUTH_MODES:
+        return {"ok": False, "error": "UNSUPPORTED_AUTH_MODE", "real_network_called": False}
+    if auth_mode != "none" and not secret_value:
+        return {"ok": False, "error": "AUTHENTICATION_SECRET_REQUIRED", "real_network_called": False}
+    if auth_mode == "api_key_header":
+        header_name = header_name or "X-API-Key"
+        if not _SAFE_HEADER_NAME.fullmatch(header_name) or header_name.lower() in _RESERVED_HEADERS:
+            return {"ok": False, "error": "INVALID_AUTH_HEADER_NAME", "real_network_called": False}
+    mutating = m not in {"GET", "HEAD", "OPTIONS"}
+    if mutating and (not lab_authorized or not is_private_destination(dest["base_url"])):
+        return {"ok": False, "error": "MUTATING_REQUEST_REQUIRES_EXPLICIT_PRIVATE_LAB_SCOPE", "real_network_called": False}
+
+    requested_path = path or "/"
+    parsed_path = urlparse(requested_path)
+    if parsed_path.scheme or parsed_path.netloc or parsed_path.query or parsed_path.fragment or "\\" in requested_path:
+        return {"ok": False, "error": "INVALID_OPERATION_PATH", "real_network_called": False}
+    if any(part in {".", ".."} for part in parsed_path.path.split("/")):
+        return {"ok": False, "error": "PATH_TRAVERSAL_REJECTED", "real_network_called": False}
+    clean_path = "/" + parsed_path.path.lstrip("/") if parsed_path.path else "/"
     url = dest["base_url"] + clean_path
 
     headers: dict[str, str] = {"Accept": "application/json"}
     if auth_mode == "bearer" and secret_value:
         headers["Authorization"] = f"Bearer {secret_value}"
     elif auth_mode == "api_key_header" and secret_value:
-        headers[header_name or "X-API-Key"] = secret_value
+        headers[header_name] = secret_value
 
     t0 = time.perf_counter()
     try:

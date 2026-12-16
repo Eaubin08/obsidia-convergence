@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import sqlite3
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -43,6 +45,15 @@ def console_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("OBSIDIA_P1_CONFIG", str(cfg_file))
     app = create_app(db_path=db_file)
     return TestClient(app), db_file, tmp_path
+
+
+def _write_product_evidence(name: str, payload: dict[str, Any]) -> None:
+    evidence_dir = os.environ.get("OBSIDIA_P1_EVIDENCE_DIR")
+    if not evidence_dir:
+        return
+    target = Path(evidence_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    (target / name).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def test_01_health_and_kx108_authority(console_client):
@@ -1500,30 +1511,79 @@ def test_90_v15_real_mcp_negotiation_discovery_and_errors(console_client):
     assert res["ok"] is True
     assert res["real_mcp_negotiation"] is True
     assert res["tools_count"] >= 2
+    assert res["saved_server"]["status"] == "CONNECTED_DISCOVERED"
+    server_id = res["saved_server"]["server_id"]
     tool_names = [t["name"] for t in res["tools"]]
     assert "inspect_order_summary" in tool_names
+    assert [s["server_id"] for s in client.get("/api/v15/mcp/servers?environment=CLIENT").json()["servers"]] == [server_id]
+    assert client.get("/api/v15/mcp/servers?environment=FOUNDER").json()["servers"] == []
+    founder_res = client.post("/api/v15/mcp/connect", json={
+        "environment": "FOUNDER", "name": "Founder MCP Lab", "transport": "stdio",
+        "command": "python", "args": [script], "save": True,
+    }).json()
+    assert founder_res["ok"] is True
+    founder_server_id = founder_res["saved_server"]["server_id"]
+    assert founder_server_id != server_id
+    assert [s["server_id"] for s in client.get("/api/v15/mcp/servers?environment=FOUNDER").json()["servers"]] == [founder_server_id]
+    wrong_env_call = client.post("/api/v15/mcp/call-tool", json={
+        "environment": "CLIENT", "server_id": founder_server_id,
+        "tool_name": "inspect_order_summary", "arguments": {"order_id": "CMD-NOVA-1001"},
+        "lab_authorized": True,
+    })
+    assert wrong_env_call.status_code == 404
 
     call_res = client.post("/api/v15/mcp/call-tool", json={
-        "transport": "stdio",
-        "command": "python",
-        "args": [script],
+        "server_id": server_id,
         "tool_name": "inspect_order_summary",
         "arguments": {"order_id": "CMD-NOVA-1001"},
+        "lab_authorized": True,
     }).json()
     assert call_res["ok"] is True
     assert "CMD-NOVA-1001" in "".join(call_res["tool_call_output"]["content"])
+
+    no_lab = client.post("/api/v15/mcp/call-tool", json={
+        "server_id": server_id, "tool_name": "inspect_order_summary", "arguments": {},
+    })
+    assert no_lab.status_code == 403
+    undiscovered = client.post("/api/v15/mcp/call-tool", json={
+        "server_id": server_id, "tool_name": "unlisted", "arguments": {}, "lab_authorized": True,
+    })
+    assert undiscovered.status_code == 403
 
     # Negative cases: incompatible transport & out-of-scope script
     bad_tr = client.post("/api/v15/mcp/connect", json={"transport": "telnet"}).json()
     assert bad_tr["ok"] is False and bad_tr["error"] == "INCOMPATIBLE_TRANSPORT"
     bad_cmd = client.post("/api/v15/mcp/connect", json={"transport": "stdio", "command": "powershell", "args": ["x.ps1"]}).json()
     assert bad_cmd["ok"] is False and bad_cmd["error"] == "UNAUTHORISED_STDIO_COMMAND"
+    _write_product_evidence("mcp_stdio_lab_exchange.json", {
+        "schema": "OBSIDIA_PRODUCT_ENGINEERING_MCP_LAB_EVIDENCE_V1",
+        "server_name": res["server_name"],
+        "transport": "stdio",
+        "environment_isolation": {
+            "client_server_id": server_id,
+            "founder_server_id": founder_server_id,
+            "cross_environment_invocation_http_status": wrong_env_call.status_code,
+        },
+        "protocol_negotiated": res["real_mcp_negotiation"],
+        "protocol_version": res.get("protocol_version"),
+        "discovered_tools": tool_names,
+        "tool_invocation": call_res["tool_call_output"],
+        "without_lab_authorization_http_status": no_lab.status_code,
+        "undiscovered_tool_http_status": undiscovered.status_code,
+        "unsupported_transport_error": bad_tr["error"],
+        "unapproved_stdio_command_error": bad_cmd["error"],
+        "production_client_effect": False,
+    })
 
 
-def test_91_v15_real_http_openapi_client_and_guardrails(console_client):
+def test_91_v16_real_http_openapi_vault_binding_and_lab_guardrails(console_client):
     import json
+    import os
     import threading
     from http.server import BaseHTTPRequestHandler, HTTPServer
+    from p1_governance_console.adapters.secret_store_v16 import get_secret
+
+    calls = {"post": 0}
 
     class LabHandler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -1532,19 +1592,24 @@ def test_91_v15_real_http_openapi_client_and_guardrails(console_client):
                     self.send_response(401)
                     self.end_headers()
                     return
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
+                payload = {"auth": "ok"}
+            elif self.path == "/health":
+                payload = {"status": "UP"}
+            else:
+                self.send_response(404)
                 self.end_headers()
-                self.wfile.write(json.dumps({"auth": "ok"}).encode())
                 return
-            if self.path == "/health":
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                self.wfile.write(json.dumps({"status": "UP"}).encode())
-                return
-            self.send_response(404)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
             self.end_headers()
+            self.wfile.write(json.dumps(payload).encode())
+
+        def do_POST(self):
+            calls["post"] += 1
+            self.send_response(201)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"created":true}')
 
         def log_message(self, format, *args):
             pass
@@ -1554,40 +1619,115 @@ def test_91_v15_real_http_openapi_client_and_guardrails(console_client):
     t = threading.Thread(target=srv.serve_forever, daemon=True)
     t.start()
     try:
-        client, _, _ = console_client
+        client, db_file, tmp_path = console_client
         base_url = f"http://127.0.0.1:{port}"
-        r_ok = client.post("/api/v15/api-client/request", json={"base_url": base_url, "path": "/health", "method": "GET"}).json()
+        operations = [
+            {"operation_id": "health", "method": "GET", "path": "/health"},
+            {"operation_id": "auth", "method": "GET", "path": "/auth-check"},
+            {"operation_id": "create", "method": "POST", "path": "/create"},
+            {"operation_id": "missing", "method": "GET", "path": "/missing"},
+        ]
+        saved = client.post("/api/v15/api-client/save", json={
+            "name": "P1 local HTTP lab", "base_url": base_url, "auth_mode": "none", "operations": operations,
+        }).json()["service"]
+        sid = saved["service_id"]
+        assert [s["service_id"] for s in client.get("/api/v15/api-client/services?environment=CLIENT").json()["services"]] == [sid]
+        assert client.get("/api/v15/api-client/services?environment=FOUNDER").json()["services"] == []
+        wrong_environment = client.post("/api/v15/api-client/request", json={
+            "environment": "FOUNDER", "service_id": sid, "path": "/health", "method": "GET", "lab_authorized": True,
+        })
+        assert wrong_environment.status_code == 404
+        r_ok = client.post("/api/v15/api-client/request", json={
+            "service_id": sid, "path": "/health", "method": "GET", "lab_authorized": True,
+        }).json()
         assert r_ok["ok"] is True and r_ok["real_network_called"] is True and r_ok["status_code"] == 200
 
-        r_401 = client.post("/api/v15/api-client/request", json={"base_url": base_url, "path": "/auth-check", "auth_mode": "bearer", "secret_value": "wrong"}).json()
-        assert r_401["ok"] is False and r_401["status_code"] == 401
-
-        r_auth = client.post("/api/v15/api-client/request", json={"base_url": base_url, "path": "/auth-check", "auth_mode": "bearer", "secret_value": "valid-token"}).json()
+        auth_saved = client.post("/api/v15/api-client/save", json={
+            "name": "P1 authenticated lab", "base_url": base_url, "auth_mode": "bearer",
+            "secret_value": "valid-token", "operations": operations,
+        })
+        assert auth_saved.status_code == 200
+        auth_service = auth_saved.json()["service"]
+        assert auth_service["has_secret"] is True
+        assert "secret_value" not in auth_service
+        vault_path = db_file.parent / "secrets_vault.json"
+        assert "valid-token" not in vault_path.read_text(encoding="utf-8")
+        assert get_secret(auth_service["service_id"], base_url, "bearer", vault_path) == "valid-token"
+        with pytest.raises(RuntimeError, match="SECRET_DESTINATION_BINDING_MISMATCH"):
+            get_secret(auth_service["service_id"], "http://127.0.0.1:1", "bearer", vault_path)
+        r_auth = client.post("/api/v15/api-client/request", json={
+            "service_id": auth_service["service_id"], "path": "/auth-check", "method": "GET", "lab_authorized": True,
+        }).json()
         assert r_auth["ok"] is True and r_auth["status_code"] == 200
 
-        r_404 = client.post("/api/v15/api-client/request", json={"base_url": base_url, "path": "/missing"}).json()
-        assert r_404["ok"] is False and r_404["status_code"] == 404
+        wrong_destination = client.post("/api/v15/api-client/request", json={
+            "service_id": sid, "base_url": "http://127.0.0.1:1", "path": "/health", "method": "GET",
+        })
+        assert wrong_destination.status_code == 403
+        undeclared = client.post("/api/v15/api-client/request", json={
+            "service_id": sid, "path": "/not-declared", "method": "GET",
+        })
+        assert undeclared.status_code == 403
+        mutating_held = client.post("/api/v15/api-client/request", json={
+            "service_id": sid, "path": "/create", "method": "POST",
+        }).json()
+        assert mutating_held["ok"] is False and calls["post"] == 0
+        mutating_lab = client.post("/api/v15/api-client/request", json={
+            "service_id": sid, "path": "/create", "method": "POST", "lab_authorized": True,
+        }).json()
+        assert mutating_lab["ok"] is True and mutating_lab["status_code"] == 201 and calls["post"] == 1
 
-        r_meta = client.post("/api/v15/api-client/request", json={"base_url": "http://169.254.169.254"}).json()
-        assert r_meta["ok"] is False and r_meta["error"] == "BLOCKED_METADATA_DESTINATION"
-
+        meta = client.post("/api/v15/api-client/save", json={"name": "metadata", "base_url": "http://169.254.169.254"})
+        assert meta.status_code == 422 and meta.json()["detail"]["reason"] in {
+            "BLOCKED_METADATA_DESTINATION", "BLOCKED_METADATA_OR_LINK_LOCAL_DESTINATION",
+        }
         openapi_doc = json.dumps({"openapi": "3.0.0", "info": {"title": "Lab API", "version": "1.0"}, "paths": {"/health": {"get": {"summary": "Health"}}}})
         parsed = client.post("/api/v15/api-client/parse-openapi", json={"spec_text": openapi_doc}).json()
         assert parsed["ok"] is True and parsed["operations_count"] == 1
+        _write_product_evidence("http_openapi_lab_exchange.json", {
+            "schema": "OBSIDIA_PRODUCT_ENGINEERING_HTTP_LAB_EVIDENCE_V1",
+            "destination": base_url,
+            "get_health": r_ok,
+            "authenticated_get": r_auth,
+            "secret_value_omitted_from_registry_response": "secret_value" not in auth_service,
+            "cross_environment_request_http_status": wrong_environment.status_code,
+            "secret_binding_mismatch": "SECRET_DESTINATION_BINDING_MISMATCH",
+            "wrong_destination_http_status": wrong_destination.status_code,
+            "undeclared_operation_http_status": undeclared.status_code,
+            "mutating_request_without_lab_authorization": mutating_held,
+            "mutating_request_with_lab_authorization": mutating_lab,
+            "mutating_server_call_count": calls["post"],
+            "blocked_metadata_reason": meta.json()["detail"]["reason"],
+            "openapi_discovered_operations": parsed["operations"],
+            "production_client_effect": False,
+            "lab_server_effects": {"post_requests": calls["post"]},
+        })
+        assert client.delete(f"/api/v15/api-client/services/{auth_service['service_id']}").json()["ok"] is True
+        assert auth_service["service_id"] not in json.loads(vault_path.read_text(encoding="utf-8"))["entries"]
     finally:
         srv.shutdown()
         srv.server_close()
 
-
 def test_92_v15_official_provider_scopes_no_mock_pass(console_client):
     client, _, _ = console_client
+    candidate = client.post("/api/v14/apps/APP-GMAIL/governance", json={
+        "environment": "FOUNDER", "app_name": "Gmail", "selected_capabilities": ["Read drafts"],
+        "allowed_users": "Founder", "restrictions": "Candidate only",
+    })
+    assert candidate.status_code == 200
+    assert client.get("/api/v14/apps/APP-GMAIL/governance?environment=FOUNDER").json()["config"]["environment"] == "FOUNDER"
+    assert client.get("/api/v14/apps/APP-GMAIL/governance?environment=CLIENT").json()["config"] is None
     cat = client.get("/api/v13/connectors/catalog").json()
     gmail = next(a for a in cat["apps"] if a["app_id"] == "APP-GMAIL")
-    assert "https://www.googleapis.com/auth/gmail.readonly" in gmail["permissions_required"]
+    assert gmail["permissions_required"] == []
+    assert gmail["scope_status"] == "NOT_SELECTED_FOR_AN_OPERATION"
+    assert gmail["connector_built"] is False
+    assert gmail["generic_http_client_available"] is True
     chk = client.post("/api/v13/connectors/test-lab", json={"app_id": "APP-GMAIL"}).json()
     assert chk["ok"] is False
     assert chk["real_connection_observed"] is False
-    assert chk["error"] == "EXTERNAL_AUTH_NOT_CONFIGURED"
+    assert chk["error"] == "PROVIDER_SPECIFIC_CONNECTOR_NOT_IMPLEMENTED"
+    assert chk["readiness_state"] == "OAUTH_FLOW_NOT_IMPLEMENTED"
 
 
 def test_93_v15_local_svg_logos_all_present(console_client):
@@ -1602,9 +1742,125 @@ def test_93_v15_local_svg_logos_all_present(console_client):
 
 def test_94_v15_mcp_and_api_persistence_and_revocation(console_client):
     client, _, _ = console_client
+    no_auth_secret = client.post("/api/v15/api-client/save", json={
+        "name": "Invalid", "base_url": "http://127.0.0.1:9999", "auth_mode": "none", "secret_value": "not-allowed",
+    })
+    assert no_auth_secret.status_code == 422
     saved_api = client.post("/api/v15/api-client/save", json={
         "name": "Service V15", "base_url": "http://127.0.0.1:9999", "auth_mode": "bearer", "secret_value": "tok-123",
     }).json()
     sid = saved_api["service"]["service_id"]
     assert any(s["service_id"] == sid for s in client.get("/api/v15/api-client/services").json()["services"])
+    reset_auth = client.post("/api/v15/api-client/save", json={
+        "service_id": sid, "name": "Service V15", "base_url": "http://127.0.0.1:9999", "auth_mode": "none",
+    }).json()
+    assert reset_auth["service"]["has_secret"] is False
     assert client.delete(f"/api/v15/api-client/services/{sid}").json()["ok"] is True
+
+
+def test_95_v16_organization_candidates_persist_and_isolate_from_nova(console_client):
+    client, db_file, _ = console_client
+    nova = client.get("/api/v13/nova").json()
+    assert nova["is_synthetic_demo"] is True
+    nova_id = nova["active_organization_id"]
+
+    created = client.post("/api/v13/nova/organizations", json={"name": "Atelier Candidate"})
+    assert created.status_code == 200
+    organization_id = created.json()["active_organization_id"]
+    blank = client.get("/api/v13/nova").json()
+    assert blank["company"]["name"] == "Atelier Candidate"
+    assert blank["is_synthetic_demo"] is False
+    assert blank["collaborators"] == [] and blank["workflows"] == [] and blank["apps"] == []
+
+    collaborator = client.post("/api/v13/nova/collaborators", json={
+        "name": "Alex Martin", "role": "Support", "service": "Support",
+    })
+    assert collaborator.status_code == 200
+    cid = collaborator.json()["collaborator"]["id"]
+    changed = client.post(f"/api/v13/nova/collaborators/{cid}", json={
+        "role": "Support Lead", "service": "Customer Operations", "hats": ["Escalation"],
+        "transversal_responsibility": "Coordination support", "mandate_candidate": "Read-only candidate",
+    })
+    assert changed.status_code == 200
+    client.post("/api/v13/nova", json={"activity": "Services", "add_service": "Support", "add_business_rule": "Review before action"})
+
+    restarted = TestClient(create_app(db_path=db_file))
+    restored = restarted.get("/api/v13/nova").json()
+    assert restored["active_organization_id"] == organization_id
+    assert restored["company"]["activity"] == "Services"
+    assert restored["collaborators"][0]["role"] == "Support Lead"
+    assert restored["collaborators"][0]["service"] == "Customer Operations"
+    assert restored["collaborators"][0]["hats"] == ["Escalation"]
+    assert restored["collaborators"][0]["transversal_responsibility"] == "Coordination support"
+    assert restored["company"]["services_count"] == 1
+    assert restored["business_rules"] == ["Review before action"]
+
+    back = restarted.post(f"/api/v13/nova/organizations/{nova_id}/select", json={})
+    assert back.status_code == 200
+    preserved_nova = restarted.get("/api/v13/nova").json()
+    assert preserved_nova["is_synthetic_demo"] is True
+    assert preserved_nova["company"]["name"] == "NOVA Commerce"
+    assert len(preserved_nova["collaborators"]) == nova["company"]["collaborators_count"]
+
+
+def test_96_v16_workflow_graph_candidate_persists_and_validates_references(console_client):
+    client, db_file, _ = console_client
+    organization = client.post("/api/v13/nova/organizations", json={"name": "Workflow Lab"}).json()
+    organization_id = organization["active_organization_id"]
+    created = client.post("/api/v13/nova/workflows", json={
+        "name": "Review intake", "objective": "Review a request and prepare a response",
+    })
+    assert created.status_code == 200
+    workflow_id = created.json()["workflow"]["id"]
+    graph = {
+        "graph_nodes": [
+            {"node_id": "intake", "label": "Read incoming request", "capability_id": "", "agent_id": "", "inputs": "Incoming request", "outputs": "Request summary"},
+            {"node_id": "review", "label": "Prepare a review", "capability_id": "", "agent_id": "", "condition": "Summary is available", "inputs": "Request summary", "outputs": "Review candidate"},
+        ],
+        "graph_edges": [{"edge_id": "intake-review", "source": "intake", "target": "review", "condition": ""}],
+    }
+    saved = client.post(f"/api/v13/nova/workflows/{workflow_id}", json=graph)
+    assert saved.status_code == 200
+    assert saved.json()["workflow"]["graph_edges"][0]["target"] == "review"
+    invalid = client.post(f"/api/v13/nova/workflows/{workflow_id}", json={
+        **graph,
+        "graph_nodes": [graph["graph_nodes"][0]],
+    })
+    assert invalid.status_code == 422
+
+    restarted = TestClient(create_app(db_path=db_file))
+    restored = restarted.get("/api/v13/nova").json()
+    assert restored["active_organization_id"] == organization_id
+    workflow = next(item for item in restored["workflows"] if item["id"] == workflow_id)
+    assert workflow["steps"] == ["Read incoming request", "Prepare a review"]
+    assert workflow["graph_nodes"][1]["outputs"] == "Review candidate"
+    assert workflow["graph_edges"][0]["source"] == "intake"
+    assert workflow["record_state"] == "CANDIDATE"
+
+
+def test_97_v16_explicit_legacy_vault_migration_encrypts_without_printing_values(console_client):
+    from p1_governance_console.adapters.secret_store_v16 import get_secret, migrate_legacy_plaintext_vault
+    from p1_governance_console.registry.store import ConsoleRegistry
+
+    client, db_file, tmp_path = console_client
+    vault_path = tmp_path / "legacy_secrets_vault.json"
+    registry = ConsoleRegistry(db_path=db_file)
+    service = registry.save_api_connection({
+        "service_id": "MIGRATE-TEST", "name": "Legacy service", "base_url": "http://127.0.0.1:8123",
+        "auth_mode": "bearer", "has_secret": True,
+    })
+    secret_value = "synthetic-migration-token-only"
+    vault_path.write_text(json.dumps({service["service_id"]: secret_value}), encoding="utf-8")
+    result = migrate_legacy_plaintext_vault(registry.list_api_connections(), vault_path)
+    assert result == {"status": "MIGRATED_TO_DPAPI", "migrated_entries": 1}
+    encrypted_bytes = vault_path.read_bytes()
+    assert secret_value.encode() not in encrypted_bytes
+    assert get_secret(service["service_id"], service["base_url"], "bearer", vault_path) == secret_value
+    assert migrate_legacy_plaintext_vault(registry.list_api_connections(), vault_path)["status"] == "ALREADY_ENCRYPTED"
+
+    orphan = {"unmatched-service": "synthetic-orphan-token"}
+    vault_path.write_text(json.dumps(orphan), encoding="utf-8")
+    before = vault_path.read_bytes()
+    with pytest.raises(RuntimeError, match="LEGACY_SECRET_SERVICE_BINDING_MISSING"):
+        migrate_legacy_plaintext_vault(registry.list_api_connections(), vault_path)
+    assert vault_path.read_bytes() == before

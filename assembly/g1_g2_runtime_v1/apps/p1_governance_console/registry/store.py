@@ -219,6 +219,11 @@ class ConsoleRegistry:
                     payload_json TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS product_states (
+                    state_key TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
                 """
             )
             cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
@@ -1312,10 +1317,12 @@ class ConsoleRegistry:
             rows = conn.execute("SELECT payload_json FROM founder_ecosystem ORDER BY updated_at DESC").fetchall()
             return [json.loads(r["payload_json"]) for r in rows]
 
-    def save_app_governance_config(self, app_id: str, cfg: dict[str, Any]) -> dict[str, Any]:
+    def save_app_governance_config(self, app_id: str, cfg: dict[str, Any], environment: str = "CLIENT") -> dict[str, Any]:
         now = _utc_now()
+        scoped_id = f"{environment}:{app_id}"
         entry = {
             "app_id": app_id,
+            "environment": environment,
             "app_name": str(cfg.get("app_name") or app_id),
             "account_instance": str(cfg.get("account_instance") or ""),
             "selected_capabilities": cfg.get("selected_capabilities") or [],
@@ -1331,12 +1338,12 @@ class ConsoleRegistry:
             "updated_at": now,
         }
         with self._connect() as conn:
-            conn.execute("INSERT OR REPLACE INTO app_governance_configs VALUES (?, ?, ?)", (app_id, json.dumps(entry, ensure_ascii=False), now))
+            conn.execute("INSERT OR REPLACE INTO app_governance_configs VALUES (?, ?, ?)", (scoped_id, json.dumps(entry, ensure_ascii=False), now))
         return entry
 
-    def get_app_governance_config(self, app_id: str) -> dict[str, Any] | None:
+    def get_app_governance_config(self, app_id: str, environment: str = "CLIENT") -> dict[str, Any] | None:
         with self._connect() as conn:
-            row = conn.execute("SELECT payload_json FROM app_governance_configs WHERE app_id = ?", (app_id,)).fetchone()
+            row = conn.execute("SELECT payload_json FROM app_governance_configs WHERE app_id = ?", (f"{environment}:{app_id}",)).fetchone()
             return json.loads(row["payload_json"]) if row else None
 
     def save_mcp_connection(self, srv: dict[str, Any]) -> dict[str, Any]:
@@ -1344,6 +1351,7 @@ class ConsoleRegistry:
         now = _utc_now()
         entry = {
             "server_id": sid,
+            "environment": str(srv.get("environment") or "CLIENT"),
             "name": str(srv.get("name") or sid),
             "transport": str(srv.get("transport") or "stdio"),
             "command": str(srv.get("command") or ""),
@@ -1354,6 +1362,9 @@ class ConsoleRegistry:
             "tools": srv.get("tools") or [],
             "resources": srv.get("resources") or [],
             "prompts": srv.get("prompts") or [],
+            "auth_mode": str(srv.get("auth_mode") or "none"),
+            "header_name": str(srv.get("header_name") or "Authorization"),
+            "has_secret": bool(srv.get("has_secret", False)),
             "assigned_org": str(srv.get("assigned_org") or ""),
             "assigned_agent": str(srv.get("assigned_agent") or ""),
             "updated_at": now,
@@ -1362,10 +1373,11 @@ class ConsoleRegistry:
             conn.execute("INSERT OR REPLACE INTO mcp_connections VALUES (?, ?, ?)", (sid, json.dumps(entry, ensure_ascii=False), now))
         return entry
 
-    def list_mcp_connections(self) -> list[dict[str, Any]]:
+    def list_mcp_connections(self, environment: str | None = None) -> list[dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute("SELECT payload_json FROM mcp_connections ORDER BY updated_at DESC").fetchall()
-            return [json.loads(r["payload_json"]) for r in rows]
+            items = [json.loads(r["payload_json"]) for r in rows]
+            return items if environment is None else [item for item in items if item.get("environment", "CLIENT") == environment]
 
     def delete_mcp_connection(self, server_id: str) -> bool:
         with self._connect() as conn:
@@ -1377,6 +1389,7 @@ class ConsoleRegistry:
         now = _utc_now()
         entry = {
             "service_id": sid,
+            "environment": str(svc.get("environment") or "CLIENT"),
             "name": str(svc.get("name") or sid),
             "base_url": str(svc.get("base_url") or ""),
             "interface_type": str(svc.get("interface_type") or "REST"),
@@ -1390,12 +1403,35 @@ class ConsoleRegistry:
             conn.execute("INSERT OR REPLACE INTO api_connections VALUES (?, ?, ?)", (sid, json.dumps(entry, ensure_ascii=False), now))
         return entry
 
-    def list_api_connections(self) -> list[dict[str, Any]]:
+    def list_api_connections(self, environment: str | None = None) -> list[dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute("SELECT payload_json FROM api_connections ORDER BY updated_at DESC").fetchall()
-            return [json.loads(r["payload_json"]) for r in rows]
+            items = [json.loads(r["payload_json"]) for r in rows]
+            return items if environment is None else [item for item in items if item.get("environment", "CLIENT") == environment]
 
     def delete_api_connection(self, service_id: str) -> bool:
         with self._connect() as conn:
             cur = conn.execute("DELETE FROM api_connections WHERE service_id = ?", (service_id,))
             return cur.rowcount > 0
+
+    def get_product_state(self, state_key: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT payload_json FROM product_states WHERE state_key = ?", (state_key,)).fetchone()
+            return json.loads(row["payload_json"]) if row else None
+
+    def save_product_state(self, state_key: str, payload: dict[str, Any]) -> dict[str, Any]:
+        now = _utc_now()
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO product_states VALUES (?, ?, ?)",
+                (state_key, json.dumps(payload, ensure_ascii=False), now),
+            )
+        return {"state_key": state_key, "updated_at": now}
+
+    def list_product_states(self, prefix: str = "") -> list[tuple[str, dict[str, Any]]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT state_key, payload_json FROM product_states WHERE substr(state_key, 1, ?) = ? ORDER BY state_key",
+                (len(prefix), prefix),
+            ).fetchall()
+            return [(str(row["state_key"]), json.loads(row["payload_json"])) for row in rows]
