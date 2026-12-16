@@ -8,6 +8,7 @@ import { useEnvironment } from "../App";
 type Org = NovaOrganization;
 type External = { agents: Array<{ id: string; name: string; state: string; kind?: string; capabilities?: string[] }> };
 type Capability = { id: string; label: string };
+type GmailCapabilities = { capabilities: Array<{ id: string; label: string; read_only: boolean }> };
 
 export function AgentsPage() {
   const { environment } = useEnvironment();
@@ -15,16 +16,20 @@ export function AgentsPage() {
   const adapters = useLoad<External>("/api/agents");
   const mcp = useLoad<{ servers: McpServer[] }>(`/api/v15/mcp/servers?${environmentQuery(environment)}`);
   const apiServices = useLoad<{ services: ApiService[] }>(`/api/v15/api-client/services?${environmentQuery(environment)}`);
+  const gmail = useLoad<GmailCapabilities>(`/api/v16/gmail/capabilities?${environmentQuery(environment)}`);
+  const github = useLoad<{ capabilities: string[] }>(`/api/v16/github/connection?${environmentQuery(environment)}`);
   const [name, setName] = useState(""); const [role, setRole] = useState(""); const [objective, setObjective] = useState(""); const [restrictions, setRestrictions] = useState("");
   const [notice, setNotice] = useState(""); const [error, setError] = useState("");
   const capabilities = useMemo<Capability[]>(() => {
     const list: Capability[] = [
     ...(mcp.data?.servers || []).flatMap(server => (server.selected_tools || server.tools.map(tool => tool.name)).map(tool => ({ id: `MCP:${server.name}/${tool}`, label: `${server.name} · ${tool}` }))),
     ...(apiServices.data?.services || []).flatMap(service => service.operations.map(operation => ({ id: `API:${service.name}/${operation.method} ${operation.path}`, label: `${service.name} · ${operation.method} ${operation.path}` }))),
+    ...(environment === "CLIENT" ? (gmail.data?.capabilities || []).map(capability => ({ id: capability.id, label: capability.label })) : []),
+    ...(environment === "CLIENT" ? (github.data?.capabilities || []).map(id => ({ id, label: id.endsWith("/LIST_REPOSITORIES") ? "Lister les dépôts GitHub autorisés" : "Lire le contenu GitHub autorisé" })) : []),
     ];
     return [...new Map(list.map(item => [item.id, item])).values()];
-  }, [mcp.data, apiServices.data]);
-  if (org.loading || adapters.loading || mcp.loading || apiServices.loading) return <Loading />;
+  }, [mcp.data, apiServices.data, gmail.data, github.data, environment]);
+  if (org.loading || adapters.loading || mcp.loading || apiServices.loading || gmail.loading || github.loading) return <Loading />;
   async function create() {
     setError(""); setNotice("");
     try { await post("/api/v13/nova/agents", { name, role, objective, restrictions }); setName(""); setRole(""); setObjective(""); setRestrictions(""); setNotice("Agent candidate enregistre. Aucun executant n'a ete demarre."); await org.refresh(); }

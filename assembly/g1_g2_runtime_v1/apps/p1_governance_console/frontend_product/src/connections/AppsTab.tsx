@@ -1,15 +1,18 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ArrowUpRight, ChevronRight, ExternalLink, Search } from "lucide-react";
 import { useEnvironment } from "../App";
 import { BrandLogo } from "../components/BrandLogo";
 import { Badge, Button, Dialog, EmptyState, FormError, InlineNotice, Loading, Panel, TextField, TextAreaField } from "../components/ui";
 import { get, post } from "../lib/api";
 import { useLoad } from "../lib/useLoad";
+import { GmailConnectorPanel } from "./GmailConnectorPanel";
+import { GitHubConnectorPanel } from "./GitHubConnectorPanel";
 
 type Provider = {
   app_id: string; name: string; family: string; logo?: string; stage?: string; readiness_state?: string;
   auth_mode?: string; scope_status?: string; permissions_required?: string[]; external_prerequisites?: string[];
-  official_docs_url?: string; generic_http_client_available?: boolean; operations?: Array<{ op: string; tier: string }>;
+  official_docs_url?: string; generic_http_client_available?: boolean; real_connection_observed?: boolean; operations?: Array<{ op: string; tier: string }>;
 };
 type Catalog = { apps: Provider[]; total_catalog_apps: number; families: string[] };
 type GovernanceConfig = { config?: Record<string, unknown> };
@@ -18,14 +21,15 @@ const priorityOrder = ["APP-GMAIL", "APP-GDRIVE", "APP-GCALENDAR", "APP-GITHUB",
 
 function ProviderReadiness({ app }: { app: Provider }) {
   const state = app.readiness_state || app.stage || "SOURCE_DETECTED";
-  const tone = state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" ? "green" : state === "GENERIC_HTTP_CLIENT_ONLY" ? "blue" : "amber";
-  const text = state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" ? "Sonde réelle disponible" : state === "GENERIC_HTTP_CLIENT_ONLY" ? "Client HTTP générique" : state === "OAUTH_FLOW_NOT_IMPLEMENTED" ? "OAuth non configuré" : "Configuration candidate";
+  const tone = state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" || state === "AUTHENTICATED_READ_ONLY" ? "green" : state === "GENERIC_HTTP_CLIENT_ONLY" ? "blue" : "amber";
+  const text = state === "AUTHENTICATED_READ_ONLY" ? "Authentifié - lecture seule" : state === "OAUTH_CONFIGURATION_REQUIRED" ? "Configuration OAuth requise" : state === "TOKEN_CONFIGURATION_REQUIRED" ? "Jeton limité à configurer" : state === "USER_CONSENT_REQUIRED" ? "Consentement Google requis" : state === "REAUTHORIZATION_REQUIRED" ? "Réauthentification requise" : state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" ? "Sonde réelle disponible" : state === "GENERIC_HTTP_CLIENT_ONLY" ? "Client HTTP générique" : state === "OAUTH_FLOW_NOT_IMPLEMENTED" ? "OAuth non configuré" : "Configuration candidate";
   return <Badge tone={tone}>{text}</Badge>;
 }
 
 export function AppsTab() {
   const { environment } = useEnvironment();
-  const { data, loading, error, refresh } = useLoad<Catalog>("/api/v13/connectors/catalog");
+  const location = useLocation();
+  const { data, loading, error, refresh } = useLoad<Catalog>(`/api/v13/connectors/catalog?environment=${environment}`);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Provider | null>(null);
   const [config, setConfig] = useState<Record<string, unknown>>({});
@@ -39,6 +43,13 @@ export function AppsTab() {
     return all.filter((app) => !query || `${app.name} ${app.family}`.toLowerCase().includes(query.toLowerCase()))
       .sort((a, b) => (rank.get(a.app_id) ?? 100) - (rank.get(b.app_id) ?? 100));
   }, [data?.apps, query]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("provider") !== "APP-GMAIL" || !data?.apps) return;
+    const gmail = data.apps.find((item) => item.app_id === "APP-GMAIL");
+    if (gmail) setSelected(gmail);
+  }, [location.search, data?.apps]);
 
   async function openProvider(app: Provider) {
     setSelected(app); setNotice(""); setErrorText(""); setSavedConfig(null);
@@ -97,7 +108,7 @@ export function AppsTab() {
     </article>)}</div>
     {providers.length === 0 && <EmptyState title="Aucune application trouvée" description="Essayez un autre nom ou une autre famille." />}
 
-    {selected && <Dialog open={Boolean(selected)} onClose={() => setSelected(null)} title={`Configuration - ${selected.name}`} description="Verifiez les prerequis officiels et enregistrez un perimetre candidat. Les parcours externes indisponibles restent bloques."><Panel title={`${selected.name} · Configuration`} description="Enregistrez un périmètre d’usage candidat. La connexion fournisseur et ses permissions restent à établir séparément.">
+    {selected && <Dialog open={Boolean(selected)} onClose={() => setSelected(null)} title={`Configuration - ${selected.name}`} description={selected.app_id === "APP-GMAIL" ? "Configurez votre client OAuth Google, donnez votre consentement et consultez Gmail en lecture seule." : selected.app_id === "APP-GITHUB" ? "Vérifiez votre compte avec un jeton limité, puis consultez et reliez les dépôts autorisés." : "Vérifiez les prérequis officiels et définissez un périmètre candidat. Les parcours externes non pris en charge restent explicitement bloqués."}>{selected.app_id === "APP-GMAIL" ? <GmailConnectorPanel environment={environment} /> : selected.app_id === "APP-GITHUB" ? <GitHubConnectorPanel environment={environment} /> : <Panel title={`${selected.name} · Configuration`} description="Enregistrez un périmètre d’usage candidat. La connexion fournisseur et ses permissions restent à établir séparément.">
       <form className="stack" onSubmit={(event) => void saveProvider(event)}>
         <div className="provider-detail-heading"><BrandLogo src={selected.logo} name={selected.name} size={44} /><div><strong>{selected.name}</strong><small>{selected.auth_mode || "Authentification à qualifier"}</small></div><ProviderReadiness app={selected} /></div>
         {selected.readiness_state === "OAUTH_FLOW_NOT_IMPLEMENTED" && <InlineNotice tone="warning">Le parcours OAuth officiel n’est pas construit. Cette configuration peut être conservée comme candidate ; aucun bouton ne simulera une connexion.</InlineNotice>}
@@ -117,6 +128,6 @@ export function AppsTab() {
         {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
         <div className="form-actions"><Button type="button" variant="ghost" onClick={() => setSelected(null)}>Fermer</Button>{selected.readiness_state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" && <Button type="button" variant="secondary" busy={busy} onClick={() => void checkProvider()}>Tester la sonde locale</Button>}<Button type="submit" busy={busy}>Enregistrer la configuration</Button></div>
       </form>
-    </Panel></Dialog>}
+    </Panel>}</Dialog>}
   </div>;
 }

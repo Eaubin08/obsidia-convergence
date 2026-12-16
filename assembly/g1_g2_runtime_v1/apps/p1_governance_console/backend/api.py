@@ -8,9 +8,15 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 import uuid
+import hashlib
+import hmac
+import ipaddress
+import json
+import time
+from urllib.parse import parse_qs
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, Response
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -56,6 +62,12 @@ from ..adapters.universal_connector_v13 import get_app_by_id, query_universal_ca
 from ..adapters.mcp_client_v15 import connect_and_discover_mcp
 from ..adapters.api_client_v15 import SUPPORTED_AUTH_MODES, execute_real_http_request, parse_openapi_spec, validate_api_destination
 from ..adapters.secret_store_v16 import delete_secret, get_secret, put_secret
+from ..adapters.github_connector_v16 import github_get, list_repositories as github_list_repositories, read_repository_file as github_read_repository_file
+from ..adapters.gmail_connector_v16 import (
+    GMAIL_READONLY_SCOPE, REQUESTED_SCOPES, build_authorization_url as build_gmail_authorization_url,
+    exchange_code as exchange_gmail_code, gmail_get, new_pkce_pair, new_state,
+    refresh_access_token as refresh_gmail_token, revoke_google_token,
+)
 from ..adapters.provider_auth_v15 import get_official_provider_spec, probe_ollama_live
 from ..adapters.campaign_reports import import_real_campaign_report
 from ..adapters.codex3_convergence import get_codex3_capability_registry, inspect_build07_convergence
@@ -301,6 +313,129 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         if environment not in {"CLIENT", "FOUNDER"}:
             raise HTTPException(status_code=422, detail={"reason": "INVALID_PRODUCT_ENVIRONMENT"})
         return environment
+
+    def github_connection_key(environment: str) -> str:
+        return f"github_connection_{environment}"
+
+    def github_token_binding(environment: str) -> tuple[str, str, str]:
+        return (f"github-token-{environment}", "https://api.github.com", "github_fine_grained_pat")
+
+    def github_token(environment: str) -> str:
+        connection = registry.get_product_state(github_connection_key(environment)) or {}
+        if connection.get("status") != "AUTHENTICATED_READ_ONLY":
+            raise HTTPException(status_code=409, detail={"reason": "GITHUB_ACCOUNT_NOT_AUTHENTICATED"})
+        sid, destination, auth_mode = github_token_binding(environment)
+        try:
+            token = get_secret(sid, destination, auth_mode, secret_vault_path)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail={"reason": "GITHUB_TOKEN_STORE_UNAVAILABLE"}) from exc
+        if not token:
+            registry.save_product_state(github_connection_key(environment), {"status": "REAUTHORIZATION_REQUIRED", "login": connection.get("login", "")})
+            raise HTTPException(status_code=401, detail={"reason": "GITHUB_TOKEN_REAUTHENTICATION_REQUIRED"})
+        return token
+
+    def github_capability_ids(environment: str) -> set[str]:
+        connection = registry.get_product_state(github_connection_key(environment)) or {}
+        login = str(connection.get("login") or "")
+        if connection.get("status") != "AUTHENTICATED_READ_ONLY" or not login:
+            return set()
+        return {f"GITHUB:{login}/LIST_REPOSITORIES", f"GITHUB:{login}/READ_REPOSITORY_CONTENTS"}
+
+    def github_public_connection(environment: str) -> dict[str, Any]:
+        connection = registry.get_product_state(github_connection_key(environment)) or {"status": "NOT_CONNECTED"}
+        return {"environment": environment, "connection": connection,
+                "connected": connection.get("status") == "AUTHENTICATED_READ_ONLY",
+                "capabilities": sorted(github_capability_ids(environment))}
+
+    def gmail_config_key(environment: str) -> str:
+        return f"gmail_oauth_config_{environment}"
+
+    def gmail_connection_key(environment: str) -> str:
+        return f"gmail_oauth_connection_{environment}"
+
+    def gmail_config(environment: str) -> dict[str, Any]:
+        return registry.get_product_state(gmail_config_key(environment)) or {}
+
+    def gmail_tokens_binding(environment: str, client_id: str) -> tuple[str, str, str]:
+        return (f"gmail-oauth-tokens-{environment}", f"gmail:{environment}:{client_id}", "google_gmail_tokens")
+
+    def gmail_client_secret(environment: str, client_id: str) -> str:
+        try:
+            return get_secret(f"gmail-oauth-client-{environment}", f"google-oauth:{client_id}", "google_oauth_client_secret", secret_vault_path)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail={"reason": "GOOGLE_CLIENT_SECRET_UNAVAILABLE"}) from exc
+
+    def gmail_redirect_uri(request: Request) -> str:
+        hostname = (request.url.hostname or "").lower().strip("[]").rstrip(".")
+        if hostname not in {"localhost", "127.0.0.1", "::1"} or request.url.scheme != "http":
+            raise HTTPException(status_code=403, detail={"reason": "GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_ORIGIN"})
+        peer = request.client.host if request.client else ""
+        try:
+            if not ipaddress.ip_address(peer).is_loopback:
+                raise HTTPException(status_code=403, detail={"reason": "GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_CLIENT"})
+        except ValueError as exc:
+            raise HTTPException(status_code=403, detail={"reason": "GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_CLIENT"}) from exc
+        port = request.url.port or 80
+        return f"http://localhost:{port}/api/v16/gmail/oauth/callback"
+
+    def gmail_public_connection(environment: str, request: Request) -> dict[str, Any]:
+        config = gmail_config(environment)
+        connection = registry.get_product_state(gmail_connection_key(environment)) or {}
+        return {
+            "environment": environment,
+            "configured": bool(config.get("client_id")),
+            "client_id": config.get("client_id", ""),
+            "client_secret_configured": bool(config.get("client_secret_configured")),
+            "redirect_uri": gmail_redirect_uri(request),
+            "connection": connection,
+            "connected": connection.get("status") == "AUTHENTICATED_READ_ONLY",
+            "requested_scopes": list(REQUESTED_SCOPES),
+            "read_only_scope": GMAIL_READONLY_SCOPE,
+        }
+
+    def gmail_capability_ids(environment: str) -> set[str]:
+        connection = registry.get_product_state(gmail_connection_key(environment)) or {}
+        if connection.get("status") != "AUTHENTICATED_READ_ONLY" or GMAIL_READONLY_SCOPE not in connection.get("scopes", []):
+            return set()
+        account = str(connection.get("email_address") or "")
+        if "@" not in account:
+            return set()
+        return {f"GMAIL:{account}/PROFILE", f"GMAIL:{account}/LIST_MESSAGES", f"GMAIL:{account}/READ_MESSAGE_METADATA"}
+
+    def gmail_tokens(environment: str, *, refresh: bool = True) -> tuple[dict[str, Any], dict[str, Any]]:
+        config = gmail_config(environment)
+        connection = registry.get_product_state(gmail_connection_key(environment)) or {}
+        client_id = str(config.get("client_id") or "")
+        if not client_id or connection.get("status") != "AUTHENTICATED_READ_ONLY":
+            raise HTTPException(status_code=409, detail={"reason": "GMAIL_ACCOUNT_NOT_AUTHENTICATED"})
+        secret = gmail_client_secret(environment, client_id)
+        sid, binding, mode = gmail_tokens_binding(environment, client_id)
+        try:
+            raw = get_secret(sid, binding, mode, secret_vault_path)
+            tokens = json.loads(raw)
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail={"reason": "GMAIL_TOKEN_STORE_UNAVAILABLE"}) from exc
+        if not isinstance(tokens, dict) or not tokens.get("refresh_token"):
+            connection["status"] = "REAUTHORIZATION_REQUIRED"
+            registry.save_product_state(gmail_connection_key(environment), connection)
+            raise HTTPException(status_code=401, detail={"reason": "GMAIL_REAUTHORIZATION_REQUIRED"})
+        if refresh and float(tokens.get("expires_at", 0)) <= time.time() + 60:
+            try:
+                fresh = refresh_gmail_token(client_id=client_id, client_secret=secret, refresh_token=tokens["refresh_token"])
+            except RuntimeError as exc:
+                reason = str(exc)
+                if "invalid_grant" in reason:
+                    connection["status"] = "REAUTHORIZATION_REQUIRED"
+                    connection["reason"] = "GOOGLE_REFRESH_TOKEN_REJECTED"
+                    registry.save_product_state(gmail_connection_key(environment), connection)
+                    raise HTTPException(status_code=401, detail={"reason": "GMAIL_REAUTHORIZATION_REQUIRED"}) from exc
+                raise HTTPException(status_code=503, detail={"reason": "GOOGLE_TOKEN_REFRESH_TEMPORARILY_UNAVAILABLE"}) from exc
+            tokens["access_token"] = fresh.get("access_token", "")
+            tokens["expires_at"] = time.time() + int(fresh.get("expires_in", 3600))
+            if fresh.get("scope"):
+                tokens["scopes"] = str(fresh["scope"]).split()
+            put_secret(sid, binding, mode, json.dumps(tokens, separators=(",", ":")), secret_vault_path)
+        return tokens, connection
 
     frontend_dir = CONSOLE_ROOT / "frontend"
     if frontend_dir.exists():
@@ -1438,6 +1573,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                     if tool.get("name") in server.get("selected_tools", [item.get("name") for item in server.get("tools", [])])
                 ),
                 *(f"API:{service.get('name')}/{operation.get('method')} {operation.get('path')}" for service in registry.list_api_connections("CLIENT") for operation in service.get("operations", [])),
+                *gmail_capability_ids("CLIENT"),
+                *github_capability_ids("CLIENT"),
             }
             for node in nodes:
                 if not isinstance(node, dict):
@@ -1487,6 +1624,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             available = {
                 *(f"MCP:{server.get('name')}/{tool.get('name')}" for server in registry.list_mcp_connections("CLIENT") for tool in server.get("tools", []) if tool.get("name") in server.get("selected_tools", [item.get("name") for item in server.get("tools", [])])),
                 *(f"API:{service.get('name')}/{operation.get('method')} {operation.get('path')}" for service in registry.list_api_connections("CLIENT") for operation in service.get("operations", [])),
+                *gmail_capability_ids("CLIENT"),
+                *github_capability_ids("CLIENT"),
             }
             if not isinstance(tools, list) or len(tools) > 100 or any(not isinstance(tool, str) or tool not in available for tool in tools):
                 raise HTTPException(status_code=422, detail={"reason": "AGENT_TOOL_MUST_BE_A_DISCOVERED_CLIENT_CAPABILITY"})
@@ -1497,17 +1636,489 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         return res
 
     @app.get("/api/v13/connectors/catalog")
-    def v13_connectors_catalog(q: str = "", family: str = "") -> dict[str, Any]:
+    def v13_connectors_catalog(q: str = "", family: str = "", environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        result = query_universal_catalog(q=q, family=family)
+        gmail = gmail_config(scope)
+        gmail_connection = registry.get_product_state(gmail_connection_key(scope)) or {}
+        github_connection = registry.get_product_state(github_connection_key(scope)) or {}
+        for provider in result.get("apps", []):
+            if provider.get("app_id") == "APP-GITHUB":
+                provider["readiness_state"] = "AUTHENTICATED_READ_ONLY" if github_connection.get("status") == "AUTHENTICATED_READ_ONLY" else "TOKEN_CONFIGURATION_REQUIRED"
+                provider["real_connection_observed"] = github_connection.get("status") == "AUTHENTICATED_READ_ONLY"
+                continue
+            if provider.get("app_id") != "APP-GMAIL":
+                continue
+            if gmail_connection.get("status") == "AUTHENTICATED_READ_ONLY":
+                provider["readiness_state"] = "AUTHENTICATED_READ_ONLY"
+                provider["real_connection_observed"] = True
+            elif gmail_connection.get("status") == "REAUTHORIZATION_REQUIRED":
+                provider["readiness_state"] = "REAUTHORIZATION_REQUIRED"
+            elif gmail.get("client_id") and gmail.get("client_secret_configured"):
+                provider["readiness_state"] = "USER_CONSENT_REQUIRED"
+            else:
+                provider["readiness_state"] = "OAUTH_CONFIGURATION_REQUIRED"
+        return {**result, "custom_connectors": registry.list_client_connector_drafts()}
+
+    @app.get("/api/v16/github/connection")
+    def v16_github_connection(environment: str = "CLIENT") -> dict[str, Any]:
+        return github_public_connection(product_environment(environment))
+
+    @app.post("/api/v16/github/connect")
+    def v16_github_connect(body: dict[str, Any]) -> dict[str, Any]:
+        environment = product_environment(body.get("environment"))
+        token = str(body.get("token") or "").strip()
+        if len(token) < 20 or len(token) > 512 or any(char in token for char in "\r\n\x00"):
+            raise HTTPException(status_code=422, detail={"reason": "GITHUB_FINE_GRAINED_TOKEN_INVALID"})
+        try:
+            account = github_get(token, "/user")
+            login = str(account.get("login") or "") if isinstance(account, dict) else ""
+            if not login:
+                raise RuntimeError("GITHUB_AUTHENTICATED_ACCOUNT_ID_MISSING")
+            repositories, has_more = github_list_repositories(token, 1)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+        sid, destination, auth_mode = github_token_binding(environment)
+        try:
+            put_secret(sid, destination, auth_mode, token, secret_vault_path)
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail={"reason": "WINDOWS_DPAPI_SECRET_STORE_UNAVAILABLE"}) from exc
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        registry.save_product_state(github_connection_key(environment), {
+            "status": "AUTHENTICATED_READ_ONLY", "login": login,
+            "account_id": int(account.get("id") or 0), "account_type": str(account.get("type") or "User"),
+            "connected_at": now, "last_verified_at": now,
+            "repository_count_observed": len(repositories), "repositories_more_available": has_more,
+            "authentication_method": "FINE_GRAINED_PERSONAL_ACCESS_TOKEN",
+            "permissions": "Provider-enforced; token value is never returned",
+        })
+        return {"ok": True, **github_public_connection(environment), "account": {"login": login, "id": int(account.get("id") or 0), "type": str(account.get("type") or "User")},
+                "repositories": repositories, "has_more": has_more, "observed_from_github": True, "read_only": True}
+
+    @app.get("/api/v16/github/repositories")
+    def v16_github_repositories(environment: str = "CLIENT", page: int = 1) -> dict[str, Any]:
+        scope = product_environment(environment)
+        if page < 1 or page > 100:
+            raise HTTPException(status_code=422, detail={"reason": "GITHUB_REPOSITORY_PAGE_INVALID"})
+        token = github_token(scope)
+        try:
+            repositories, has_more = github_list_repositories(token, page)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+        return {"ok": True, "environment": scope, "repositories": repositories, "page": page, "has_more": has_more,
+                "read_only": True, "observed_from_github": True}
+
+    @app.get("/api/v16/github/repositories/{owner}/{repo}/contents")
+    def v16_github_repository_contents(owner: str, repo: str, environment: str = "CLIENT", path: str = "") -> dict[str, Any]:
+        scope = product_environment(environment)
+        if not owner or not repo or len(owner) > 100 or len(repo) > 100 or len(path) > 512 or ".." in path.split("/"):
+            raise HTTPException(status_code=422, detail={"reason": "GITHUB_REPOSITORY_PATH_INVALID"})
+        token = github_token(scope)
+        try:
+            result = github_read_repository_file(token, owner, repo, path)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+        return {"ok": True, "environment": scope, "repository": f"{owner}/{repo}", "file": result,
+                "read_only": True, "observed_from_github": True}
+
+    @app.get("/api/v16/projects")
+    def v16_projects(environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        projects = registry.get_product_state("p1_client_projects") or [] if scope == "CLIENT" else registry.list_projects()
+        return {"environment": scope, "projects": projects}
+
+    @app.post("/api/v16/projects")
+    def v16_client_project_create(body: dict[str, Any]) -> dict[str, Any]:
+        environment = product_environment(body.get("environment"))
+        if environment != "CLIENT":
+            raise HTTPException(status_code=403, detail={"reason": "FOUNDER_PROJECTS_USE_FOUNDER_PROJECT_WORKSPACE"})
+        name = str(body.get("name") or "").strip()
+        objective = str(body.get("objective") or "").strip()
+        if not name or len(name) > 160 or len(objective) > 1000:
+            raise HTTPException(status_code=422, detail={"reason": "CLIENT_PROJECT_NAME_AND_VALID_OBJECTIVE_REQUIRED"})
+        projects = registry.get_product_state("p1_client_projects") or []
+        if not isinstance(projects, list):
+            projects = []
+        project = {"project_id": f"P1C-{uuid.uuid4().hex[:12].upper()}", "name": name,
+                   "objective": objective, "environment": "CLIENT", "status": "CANDIDATE",
+                   "authority": "NONE", "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        projects.insert(0, project)
+        registry.save_product_state("p1_client_projects", projects)
+        return {"ok": True, "project": project}
+
+    @app.post("/api/v16/github/associate")
+    def v16_github_associate(body: dict[str, Any]) -> dict[str, Any]:
+        environment = product_environment(body.get("environment"))
+        project_id = str(body.get("project_id") or "").strip()
+        owner = str(body.get("owner") or "").strip()
+        repo = str(body.get("repo") or "").strip()
+        if not project_id or not owner or not repo:
+            raise HTTPException(status_code=422, detail={"reason": "GITHUB_PROJECT_AND_REPOSITORY_REQUIRED"})
+        if environment == "CLIENT":
+            projects = registry.get_product_state("p1_client_projects") or []
+            workspace = next((item for item in projects if isinstance(item, dict) and item.get("project_id") == project_id), None)
+        else:
+            workspace = registry.get_project_workspace(project_id)
+        if not workspace:
+            raise HTTPException(status_code=404, detail={"reason": "PROJECT_NOT_FOUND_IN_ENVIRONMENT"})
+        token = github_token(environment)
+        from urllib.parse import quote
+        try:
+            remote = github_get(token, f"/repos/{quote(owner, safe='')}/{quote(repo, safe='')}")
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+        relation = {"project_id": project_id, "repository_id": int(remote.get("id") or 0),
+                    "full_name": str(remote.get("full_name") or f"{owner}/{repo}"),
+                    "private": bool(remote.get("private")), "html_url": str(remote.get("html_url") or ""),
+                    "default_branch": str(remote.get("default_branch") or ""),
+                    "relation_state": "OBSERVED_CANDIDATE", "source": "GITHUB_REST_API",
+                    "observed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        key = f"github_project_links_{environment}"
+        links = registry.get_product_state(key) or []
+        if not isinstance(links, list):
+            links = []
+        links = [item for item in links if not (item.get("project_id") == project_id and item.get("repository_id") == relation["repository_id"])]
+        links.append(relation)
+        registry.save_product_state(key, links)
+        return {"ok": True, "relation": relation, "authority": "NONE", "read_only": True}
+
+    @app.get("/api/v16/github/project-links")
+    def v16_github_project_links(environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        return {"environment": scope, "links": registry.get_product_state(f"github_project_links_{scope}") or []}
+
+    @app.delete("/api/v16/github/connection")
+    def v16_github_disconnect(environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        sid, _, _ = github_token_binding(scope)
+        delete_secret(sid, secret_vault_path)
+        registry.save_product_state(github_connection_key(scope), {"status": "DISCONNECTED", "disconnected_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+        return {"ok": True, "status": "DISCONNECTED", "environment": scope,
+                "provider_revocation_required_in_github_settings": True}
+
+    @app.get("/api/v16/gmail/connection")
+    def v16_gmail_connection(request: Request, environment: str = "CLIENT") -> dict[str, Any]:
+        return gmail_public_connection(product_environment(environment), request)
+
+    @app.get("/api/v16/gmail/capabilities")
+    def v16_gmail_capabilities(environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        connection = registry.get_product_state(gmail_connection_key(scope)) or {}
+        ids = gmail_capability_ids(scope)
+        labels = {"PROFILE": "Vérifier le profil Gmail", "LIST_MESSAGES": "Consulter les messages Gmail", "READ_MESSAGE_METADATA": "Lire les en-têtes et aperçus Gmail"}
+        return {"environment": scope, "available": bool(ids), "account": connection.get("email_address") if ids else None,
+                "capabilities": [{"id": capability_id, "label": labels.get(capability_id.rsplit("/", 1)[-1], capability_id), "read_only": True}
+                                  for capability_id in sorted(ids)]}
+
+    @app.post("/api/v16/gmail/config")
+    def v16_gmail_save_config(request: Request, body: dict[str, Any]) -> dict[str, Any]:
+        environment = product_environment(body.get("environment"))
+        redirect_uri = gmail_redirect_uri(request)
+        client_id = str(body.get("client_id") or "").strip()
+        client_secret_value = str(body.get("client_secret") or "").strip()
+        if not client_id or len(client_id) > 256 or not client_id.endswith(".apps.googleusercontent.com"):
+            raise HTTPException(status_code=422, detail={"reason": "GOOGLE_WEB_OAUTH_CLIENT_ID_REQUIRED"})
+        old = gmail_config(environment)
+        connection = registry.get_product_state(gmail_connection_key(environment)) or {}
+        if old.get("client_id") and old["client_id"] != client_id and connection.get("status") == "AUTHENTICATED_READ_ONLY":
+            raise HTTPException(status_code=409, detail={"reason": "REVOKE_EXISTING_GMAIL_CONNECTION_BEFORE_CHANGING_OAUTH_CLIENT"})
+        secret_configured = bool(old.get("client_secret_configured"))
+        if client_secret_value:
+            if len(client_secret_value) < 12 or len(client_secret_value) > 512:
+                raise HTTPException(status_code=422, detail={"reason": "GOOGLE_WEB_OAUTH_CLIENT_SECRET_INVALID_LENGTH"})
+            try:
+                put_secret(f"gmail-oauth-client-{environment}", f"google-oauth:{client_id}", "google_oauth_client_secret", client_secret_value, secret_vault_path)
+            except Exception as exc:
+                raise HTTPException(status_code=503, detail={"reason": "WINDOWS_DPAPI_SECRET_STORE_UNAVAILABLE"}) from exc
+            secret_configured = True
+        elif old.get("client_id") != client_id:
+            secret_configured = False
+        if not secret_configured:
+            raise HTTPException(status_code=422, detail={"reason": "GOOGLE_WEB_OAUTH_CLIENT_SECRET_REQUIRED"})
+        registry.save_product_state(gmail_config_key(environment), {
+            "client_id": client_id,
+            "client_secret_configured": True,
+            "configured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        })
+        return {"ok": True, **gmail_public_connection(environment, request)}
+
+    @app.post("/api/v16/gmail/authorize")
+    def v16_gmail_authorize(request: Request, body: dict[str, Any]) -> dict[str, Any]:
+        environment = product_environment(body.get("environment"))
+        config = gmail_config(environment)
+        client_id = str(config.get("client_id") or "")
+        if not client_id or not config.get("client_secret_configured"):
+            raise HTTPException(status_code=409, detail={"reason": "GOOGLE_OAUTH_CONFIGURATION_REQUIRED"})
+        redirect_uri = gmail_redirect_uri(request)
+        state = new_state()
+        verifier, challenge = new_pkce_pair()
+        state_hash = hashlib.sha256(state.encode("ascii")).hexdigest()
+        pending_key = f"gmail_oauth_pending_{state_hash}"
+        pending_id = f"gmail-oauth-pending-{state_hash}"
+        pending_binding = f"google-oauth-pending:{environment}:{client_id}:{redirect_uri}"
+        try:
+            put_secret(pending_id, pending_binding, "google_oauth_pending", json.dumps({"code_verifier": verifier}), secret_vault_path)
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail={"reason": "WINDOWS_DPAPI_SECRET_STORE_UNAVAILABLE"}) from exc
+        registry.save_product_state(pending_key, {
+            "environment": environment,
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "created_at": time.time(),
+            "state_hash": state_hash,
+            "pending_id": pending_id,
+            "pending_binding": pending_binding,
+        })
         return {
-            **query_universal_catalog(q=q, family=family),
-            "custom_connectors": registry.list_client_connector_drafts(),
+            "ok": True,
+            "authorization_url": build_gmail_authorization_url(client_id, redirect_uri, state, challenge),
+            "redirect_uri": redirect_uri,
+            "expires_in_seconds": 600,
+            "requested_scopes": list(REQUESTED_SCOPES),
         }
+
+    @app.post("/api/v16/gmail/oauth/callback")
+    async def v16_gmail_oauth_callback(request: Request) -> Response:
+        # Google form_post keeps the authorization code out of the callback URL and access logs.
+        callback_uri = gmail_redirect_uri(request)
+        body_bytes = await request.body()
+        if len(body_bytes) > 8192 or request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/x-www-form-urlencoded":
+            raise HTTPException(status_code=415, detail={"reason": "GOOGLE_OAUTH_FORM_POST_REQUIRED"})
+        form = parse_qs(body_bytes.decode("utf-8", errors="strict"), keep_blank_values=False, max_num_fields=16)
+        state_values = form.get("state", [])
+        if len(state_values) != 1 or len(state_values[0]) > 256:
+            raise HTTPException(status_code=400, detail={"reason": "GOOGLE_OAUTH_STATE_INVALID"})
+        state = state_values[0]
+        state_hash = hashlib.sha256(state.encode("utf-8")).hexdigest()
+        pending_key = f"gmail_oauth_pending_{state_hash}"
+        pending = registry.get_product_state(pending_key)
+        if not pending or not hmac.compare_digest(str(pending.get("state_hash", "")), state_hash):
+            raise HTTPException(status_code=400, detail={"reason": "GOOGLE_OAUTH_STATE_EXPIRED_OR_INVALID"})
+        if time.time() - float(pending.get("created_at", 0)) > 600:
+            registry.save_product_state(pending_key, {"expired": True})
+            delete_secret(str(pending["pending_id"]), secret_vault_path)
+            raise HTTPException(status_code=400, detail={"reason": "GOOGLE_OAUTH_STATE_EXPIRED"})
+        issuer = (form.get("iss") or [""])[0]
+        if issuer and issuer != "https://accounts.google.com":
+            raise HTTPException(status_code=400, detail={"reason": "GOOGLE_OAUTH_ISSUER_INVALID"})
+        env = product_environment(pending.get("environment"))
+        cfg = gmail_config(env)
+        if str(pending.get("redirect_uri", "")) != callback_uri:
+            raise HTTPException(status_code=400, detail={"reason": "GOOGLE_OAUTH_REDIRECT_URI_MISMATCH"})
+        if cfg.get("client_id") != pending.get("client_id"):
+            raise HTTPException(status_code=400, detail={"reason": "GOOGLE_OAUTH_CLIENT_CHANGED"})
+        pending_id, pending_binding = str(pending["pending_id"]), str(pending["pending_binding"])
+        try:
+            pending_value = json.loads(get_secret(pending_id, pending_binding, "google_oauth_pending", secret_vault_path))
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail={"reason": "GOOGLE_OAUTH_CALLBACK_STATE_UNAVAILABLE"}) from exc
+        # Consume the one-time state and encrypted PKCE verifier before exchange to prevent replay.
+        registry.save_product_state(pending_key, {"consumed": True, "environment": env})
+        delete_secret(pending_id, secret_vault_path)
+        if form.get("error"):
+            return RedirectResponse(f"/product/connections?tab=apps&provider=APP-GMAIL&gmail_oauth=denied&environment={env}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+        code_values = form.get("code", [])
+        if len(code_values) != 1 or len(code_values[0]) > 4096:
+            raise HTTPException(status_code=400, detail={"reason": "GOOGLE_OAUTH_CODE_INVALID"})
+        client_secret_value = gmail_client_secret(env, str(cfg["client_id"]))
+        access_token = ""
+        try:
+            token_payload = exchange_gmail_code(
+                code=code_values[0], client_id=str(cfg["client_id"]), client_secret=client_secret_value,
+                redirect_uri=str(pending["redirect_uri"]), verifier=str(pending_value["code_verifier"]),
+            )
+            access_token = str(token_payload.get("access_token") or "")
+            if not access_token:
+                raise RuntimeError("GOOGLE_ACCESS_TOKEN_MISSING")
+            scopes = str(token_payload.get("scope") or "").split()
+            if GMAIL_READONLY_SCOPE not in scopes:
+                raise RuntimeError("GMAIL_READONLY_SCOPE_NOT_GRANTED")
+            refresh_token = str(token_payload.get("refresh_token") or "")
+            if not refresh_token:
+                old_state = registry.get_product_state(gmail_connection_key(env)) or {}
+                old_sid, old_binding, old_mode = gmail_tokens_binding(env, str(cfg["client_id"]))
+                try:
+                    old_tokens = json.loads(get_secret(old_sid, old_binding, old_mode, secret_vault_path)) if old_state.get("status") == "AUTHENTICATED_READ_ONLY" else {}
+                except Exception:
+                    old_tokens = {}
+                refresh_token = str(old_tokens.get("refresh_token") or "")
+            if not refresh_token:
+                raise RuntimeError("GOOGLE_REFRESH_TOKEN_NOT_ISSUED_REAUTHORIZE_WITH_CONSENT")
+            profile = gmail_get(access_token, "users/me/profile")
+            email = str(profile.get("emailAddress") or "")
+            if "@" not in email:
+                raise RuntimeError("GMAIL_PROFILE_EMAIL_MISSING")
+        except RuntimeError as exc:
+            if access_token:
+                try:
+                    revoke_google_token(access_token)
+                except Exception:
+                    pass
+            reason = str(exc).split(":", 1)[-1]
+            outcome = "denied" if reason == "access_denied" else "failed"
+            return RedirectResponse(f"/product/connections?tab=apps&provider=APP-GMAIL&gmail_oauth={outcome}&environment={env}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+        except Exception:
+            if access_token:
+                try:
+                    revoke_google_token(access_token)
+                except Exception:
+                    pass
+            return RedirectResponse(f"/product/connections?tab=apps&provider=APP-GMAIL&gmail_oauth=failed&environment={env}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+        tokens = {
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "expires_at": time.time() + int(token_payload.get("expires_in", 3600)),
+            "scopes": scopes,
+        }
+        sid, binding, mode = gmail_tokens_binding(env, str(cfg["client_id"]))
+        try:
+            put_secret(sid, binding, mode, json.dumps(tokens, separators=(",", ":")), secret_vault_path)
+        except Exception:
+            try:
+                revoke_google_token(refresh_token or access_token)
+            except Exception:
+                pass
+            return RedirectResponse(f"/product/connections?tab=apps&provider=APP-GMAIL&gmail_oauth=storage_failed&environment={env}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        registry.save_product_state(gmail_connection_key(env), {
+            "status": "AUTHENTICATED_READ_ONLY",
+            "email_address": email,
+            "messages_total": int(profile.get("messagesTotal", 0)),
+            "threads_total": int(profile.get("threadsTotal", 0)),
+            "scopes": scopes,
+            "connected_at": now,
+            "last_verified_at": now,
+        })
+        return RedirectResponse(f"/product/connections?tab=apps&provider=APP-GMAIL&gmail_oauth=connected&environment={env}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
+    @app.post("/api/v16/gmail/verify")
+    def v16_gmail_verify(body: dict[str, Any]) -> dict[str, Any]:
+        environment = product_environment(body.get("environment"))
+        tokens, connection = gmail_tokens(environment)
+        try:
+            profile = gmail_get(tokens["access_token"], "users/me/profile")
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+        email = str(profile.get("emailAddress") or "")
+        if email.casefold() != str(connection.get("email_address", "")).casefold():
+            connection["status"] = "ACCOUNT_CHANGED_REVIEW_REQUIRED"
+            registry.save_product_state(gmail_connection_key(environment), connection)
+            raise HTTPException(status_code=409, detail={"reason": "GMAIL_ACCOUNT_IDENTITY_CHANGED"})
+        connection.update({
+            "last_verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "messages_total": int(profile.get("messagesTotal", 0)),
+            "threads_total": int(profile.get("threadsTotal", 0)),
+        })
+        registry.save_product_state(gmail_connection_key(environment), connection)
+        return {"ok": True, "connection": connection, "observed_from_google": True, "read_only": True}
+
+    @app.get("/api/v16/gmail/messages")
+    def v16_gmail_messages(environment: str = "CLIENT", q: str = "", page_token: str = "", max_results: int = 10) -> dict[str, Any]:
+        scope = product_environment(environment)
+        if len(q) > 200 or len(page_token) > 4096 or max_results < 1 or max_results > 20:
+            raise HTTPException(status_code=422, detail={"reason": "GMAIL_READ_QUERY_LIMIT_INVALID"})
+        tokens, _ = gmail_tokens(scope)
+        params: dict[str, Any] = {"maxResults": max_results}
+        if q:
+            params["q"] = q
+        if page_token:
+            params["pageToken"] = page_token
+        try:
+            listed = gmail_get(tokens["access_token"], "users/me/messages", params)
+            messages = []
+            for item in (listed.get("messages") or [])[:max_results]:
+                message_id = str(item.get("id") or "")
+                if not message_id or len(message_id) > 256:
+                    continue
+                details = gmail_get(tokens["access_token"], f"users/me/messages/{message_id}", {
+                    "format": "metadata", "metadataHeaders": ["From", "Subject", "Date"],
+                })
+                headers = {str(h.get("name", "")).lower(): str(h.get("value", "")) for h in (details.get("payload") or {}).get("headers", [])}
+                messages.append({
+                    "id": message_id,
+                    "thread_id": str(details.get("threadId") or item.get("threadId") or ""),
+                    "from": headers.get("from", ""),
+                    "subject": headers.get("subject", "(sans objet)"),
+                    "date": headers.get("date", ""),
+                    "snippet": str(details.get("snippet") or ""),
+                })
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+        return {
+            "ok": True,
+            "environment": scope,
+            "messages": messages,
+            "next_page_token": listed.get("nextPageToken"),
+            "result_size_estimate": int(listed.get("resultSizeEstimate", len(messages))),
+            "read_only": True,
+            "real_gmail_api": True,
+        }
+
+    @app.delete("/api/v16/gmail/connection")
+    def v16_gmail_revoke(request: Request, environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        config = gmail_config(scope)
+        connection = registry.get_product_state(gmail_connection_key(scope)) or {}
+        client_id = str(config.get("client_id") or "")
+        sid, binding, mode = gmail_tokens_binding(scope, client_id) if client_id else ("", "", "")
+        try:
+            raw = get_secret(sid, binding, mode, secret_vault_path) if sid else ""
+            tokens = json.loads(raw) if raw else {}
+            token = str(tokens.get("refresh_token") or tokens.get("access_token") or "")
+            if token:
+                revoke_google_token(token)
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail={"reason": "GOOGLE_REVOCATION_FAILED_CONNECTION_RETAINED"}) from exc
+        if sid:
+            delete_secret(sid, secret_vault_path)
+        registry.save_product_state(gmail_connection_key(scope), {"status": "DISCONNECTED", "revoked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+        return {"ok": True, "status": "DISCONNECTED", "revocation_attempted": bool(token), "environment": scope}
 
     @app.post("/api/v13/connectors/test-lab")
     def v13_connectors_test_lab(body: dict[str, Any]) -> dict[str, Any]:
         app_id = str(body.get("app_id", ""))
         if app_id == "APP-OLLAMA":
             return probe_ollama_live()
+        if app_id == "APP-GITHUB":
+            environment = product_environment(body.get("environment", "CLIENT"))
+            state = registry.get_product_state(github_connection_key(environment)) or {}
+            if state.get("status") != "AUTHENTICATED_READ_ONLY":
+                return {"ok": False, "app_id": app_id, "provider_connector_built": True,
+                        "real_connection_observed": False, "readiness_state": "TOKEN_CONFIGURATION_REQUIRED",
+                        "error": "GITHUB_ACCOUNT_NOT_AUTHENTICATED", "environment": environment}
+            token = github_token(environment)
+            try:
+                account = github_get(token, "/user")
+                repositories, has_more = github_list_repositories(token, 1)
+            except RuntimeError as exc:
+                raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+            login = str(account.get("login") or "")
+            if login.casefold() != str(state.get("login", "")).casefold():
+                raise HTTPException(status_code=409, detail={"reason": "GITHUB_ACCOUNT_IDENTITY_CHANGED"})
+            return {"ok": True, "app_id": app_id, "provider_connector_built": True,
+                    "real_connection_observed": True, "readiness_state": "AUTHENTICATED_READ_ONLY",
+                    "environment": environment, "account": login,
+                    "repositories_observed": len(repositories), "has_more": has_more,
+                    "observed_from_github": True, "read_only": True}
+        if app_id == "APP-GMAIL":
+            environment = product_environment(body.get("environment", "CLIENT"))
+            connection = registry.get_product_state(gmail_connection_key(environment)) or {}
+            if connection.get("status") != "AUTHENTICATED_READ_ONLY":
+                return {"ok": False, "app_id": app_id, "provider_connector_built": True,
+                        "real_connection_observed": False, "readiness_state": "USER_CONSENT_REQUIRED" if gmail_config(environment).get("client_secret_configured") else "OAUTH_CONFIGURATION_REQUIRED",
+                        "error": "GMAIL_ACCOUNT_NOT_AUTHENTICATED", "environment": environment}
+            tokens, _ = gmail_tokens(environment)
+            try:
+                profile = gmail_get(tokens["access_token"], "users/me/profile")
+            except RuntimeError as exc:
+                raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+            email = str(profile.get("emailAddress") or "")
+            if email.casefold() != str(connection.get("email_address", "")).casefold():
+                raise HTTPException(status_code=409, detail={"reason": "GMAIL_ACCOUNT_IDENTITY_CHANGED"})
+            return {"ok": True, "app_id": app_id, "provider_connector_built": True,
+                    "real_connection_observed": True, "readiness_state": "AUTHENTICATED_READ_ONLY",
+                    "environment": environment, "account": email, "read_only": True,
+                    "observed_from_google": True}
         spec = get_official_provider_spec(app_id)
         app_info = get_app_by_id(app_id)
         return {
@@ -1574,7 +2185,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         api_services = registry.list_api_connections(scope)
         mcp_servers = registry.list_mcp_connections(scope)
         resources = [item for item in registry.list_founder_ecosystem_items() if item.get("environment") == scope]
-        objects = company_inventory(state, api_services, mcp_servers, resources)
+        objects = company_inventory(state, api_services, mcp_servers, resources, sorted(gmail_capability_ids(scope) | github_capability_ids(scope)))
         saved = state.get("company_model_relations") or []
         relations = [item for item in saved if item.get("environment") == scope]
         model = company_snapshot(organization_id, objects, relations)
@@ -1605,7 +2216,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         api_services = registry.list_api_connections(scope)
         mcp_servers = registry.list_mcp_connections(scope)
         resources = [item for item in registry.list_founder_ecosystem_items() if item.get("environment") == scope]
-        objects = company_inventory(state, api_services, mcp_servers, resources)
+        objects = company_inventory(state, api_services, mcp_servers, resources, sorted(gmail_capability_ids(scope) | github_capability_ids(scope)))
         by_id = {item["record_id"]: item for item in objects}
         source, target = by_id.get(source_id), by_id.get(target_id)
         if not source or not target:

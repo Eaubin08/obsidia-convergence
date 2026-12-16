@@ -20,3 +20,26 @@
 - Review SSRF controls, redirect handling, DNS rebinding/private-network policy, STDIO executable/argument allowlists, imported MCP config validation, request-size/time limits, and logging redaction for every adapter.
 - Review authentication and authorization between the two environments and the backend, including multi-user deployment. Local registry scoping alone is not identity security.
 - Do not enable client real effects. No frontend or connector decision authorizes an operation; native KX108 remains authoritative and release remains HOLD.
+
+
+## Provider connector addendum - 2026-12-16
+
+### Gmail
+
+- OAuth configuration and token values use the existing Windows DPAPI vault, with binding values derived from environment and provider client ID. The JSON vault contains ciphertext, not the client secret, access token or refresh token; targeted Windows tests checked that the supplied synthetic secret was absent from the vault file and response.
+- The callback is restricted to local loopback, accepts only form-urlencoded POST, checks a short-lived one-time state and Google issuer, compares the stored redirect URI, and consumes state before code exchange. PKCE S256 is used. The authorization code is kept out of the callback URL by Google `form_post` mode.
+- Only `gmail.readonly` is requested. Capabilities are withheld until the actual Gmail profile endpoint returns the same mailbox after code exchange. Mail list and metadata reads are bounded. A token refresh failure that is `invalid_grant` moves the record to reauthorization-required; revoked local credentials are removed only after Google revocation succeeds or reports an already-invalid token.
+- Production OAuth approval, restricted-scope verification/security assessment where applicable, external account consent, and long-duration refresh-token behavior were not tested. No external OAuth response or mailbox was simulated.
+
+### GitHub
+
+- Requests use a fixed `https://api.github.com` base, fixed HTTPS endpoints, no redirects and a bounded timeout. Tokens are sent only as bearer authentication and stored with DPAPI binding to the fixed provider destination and environment. The API never returns the token.
+- The UI requests only a user-created fine-grained token. Repository listing requires Metadata read; file reads require Contents read. Read endpoints only are implemented. The API labels connection established only after authenticated user and repository responses from GitHub.
+- Removing a token from the local vault is not represented as GitHub revocation. The user is directed to revoke it in GitHub settings.
+- No actual GitHub token was entered; provider authentication, real repository exposure, organization approval and remote file reads remain unverified.
+
+### Environment and authority
+
+- Client candidate project IDs and Founder project IDs are resolved in separate storage paths before a repository relation can be recorded. Cross-environment project references are rejected.
+- Provider capability IDs enter agent/workflow validation only after a provider connection status is backed by an observed account identity. This is connection/discovery, not KX108 permission or business authorization.
+- `KX108_ONLY`, frontend authority `NONE`, `NO_CLIENT_REAL_EFFECT`, and release/freeze `HOLD` remain unchanged.

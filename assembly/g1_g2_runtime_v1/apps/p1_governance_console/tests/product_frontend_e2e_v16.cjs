@@ -28,11 +28,14 @@ async function main() {
     await page.getByLabel("Rechercher une application").fill("GitHub");
     await page.getByRole("button", { name: "Configurer" }).click();
     const providerDialog = page.getByRole("dialog", { name: /GitHub/ });
-    await providerDialog.getByLabel("Compte, instance ou espace").fill("example/p1-lab");
-    await providerDialog.getByRole("button", { name: /Enregistrer la configuration/ }).click();
-    await providerDialog.locator(".notice-success").waitFor();
+    await providerDialog.getByText(/Fine-grained personal access tokens/).waitFor();
+    await providerDialog.getByLabel(/Jeton finement limit/).waitFor();
+    if (await providerDialog.getByRole("button", { name: /V.rifier le compte et connecter/ }).isEnabled()) throw new Error("GitHub connector offered connection without a user token");
+    const githubConnection = await page.evaluate(async () => (await fetch("/api/v16/github/connection?environment=CLIENT")).json());
+    if (githubConnection.connected) throw new Error("GitHub is marked connected without authentication");
+    await shot("github_setup_assistant.png");
     await providerDialog.getByRole("button", { name: "Fermer" }).last().click();
-    results.push({ task: "save_provider_scope_without_fabricating_authentication", ok: true, observed: "GitHub configuration candidate persisted; no provider login or account connection claimed" });
+    results.push({ task: "present_fine_grained_github_authentication_setup", ok: true, observed: "official fine-grained token setup shown; no token supplied and no connection claimed" });
     await page.getByRole("tab", { name: /API/ }).click();
     await page.getByRole("button", { name: "Ajouter une API" }).click();
     await page.getByLabel("Nom du service").fill("Laboratoire HTTP P1");

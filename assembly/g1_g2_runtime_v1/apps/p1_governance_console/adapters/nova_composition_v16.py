@@ -22,7 +22,7 @@ def _stable_tool_id(value: str) -> str:
     return "TOOL-" + hashlib.sha256(value.encode("utf-8")).hexdigest()[:20].upper()
 
 
-def inventory(state: dict[str, Any], api_services: list[dict[str, Any]], mcp_servers: list[dict[str, Any]], resources: list[dict[str, Any]]) -> list[dict[str, str]]:
+def inventory(state: dict[str, Any], api_services: list[dict[str, Any]], mcp_servers: list[dict[str, Any]], resources: list[dict[str, Any]], provider_capabilities: list[str] | None = None) -> list[dict[str, str]]:
     organization_id = str(state.get("organization_id") or "")
     company = state.get("company") or {}
     nodes: list[dict[str, str]] = [{"record_id": organization_id, "kind": "ORGANIZATION", "label": str(company.get("name") or organization_id)}]
@@ -58,6 +58,10 @@ def inventory(state: dict[str, Any], api_services: list[dict[str, Any]], mcp_ser
             if isinstance(tool, dict) and tool.get("name") in selected:
                 value = f"MCP:{server.get('name')}/{tool.get('name')}"
                 nodes.append({"record_id": _stable_tool_id(value), "kind": "TOOL_INSTANCE", "label": value})
+    for capability in provider_capabilities or []:
+        value = str(capability).strip()
+        if value.startswith(("GMAIL:", "GITHUB:")):
+            nodes.append({"record_id": _stable_tool_id(value), "kind": "TOOL_INSTANCE", "label": value})
     for resource in resources:
         record_id = str(resource.get("resource_id") or resource.get("id") or "")
         if record_id:

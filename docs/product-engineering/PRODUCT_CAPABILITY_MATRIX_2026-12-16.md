@@ -24,3 +24,26 @@ This matrix describes the new independent React application in `frontend_product
 ## Explicit invariants
 
 `KX108_ONLY=TRUE`; `FRONTEND_AUTHORITY=NONE`; `KX108_AUTHORITY=UNCHANGED`; `CONSTITUTION_MUTATION=FALSE`; `NO_CLIENT_REAL_EFFECT=TRUE`; `FREEZE=HOLD`; `RELEASE=HOLD`; `VOIE_B=HOLD`.
+
+
+## Vertical provider connector continuation - 2026-12-16
+
+This addendum records real connector code and fail-closed lab behavior. It does not claim an external account was authenticated. A capability is distributed to agents/workflows only after the backend observes a valid account and the provider read operation succeeds.
+
+| Capability | Built behavior | Validation evidence | Actual usability state |
+|---|---|---|---|
+| Gmail OAuth | Google authorization-code flow, PKCE S256, one-time state, loopback redirect, form_post callback, authorization-code exchange, encrypted client secret and token storage with Windows DPAPI, access-token refresh, provider revocation, actual Gmail profile identity check, read-only message list and metadata | 8 targeted connector tests including OAuth request shape, missing/invalid state, no pre-consent capability, DPAPI ciphertext, restart persistence and CLIENT/FOUNDER separation; browser assistant screenshot and result; backend suite | Code built and local fail-closed paths tested. Not externally authenticated or usable until a Google Cloud OAuth client is configured and the user completes Google consent. `gmail.readonly` is the only requested Google scope. |
+| Gmail capability composition | Account-scoped PROFILE, LIST_MESSAGES and READ_MESSAGE_METADATA identifiers supplied to agent/workflow selectors only after authenticated readonly connection; backend assignment checks discovered IDs | Pre-consent API returns zero capabilities; existing full browser journey validates API and MCP capability assignment | Integration ready behind authenticated state; no Gmail capability assigned in this run because no Google account was connected. |
+| GitHub connector | Fine-grained PAT setup, fixed-host GitHub REST API, authenticated user identification, paginated authorized repository discovery, directory/file reads, local token removal, environment-scoped candidate project association | Browser setup assistant screenshot; backend fail-closed tests for missing token, unconnected reads, project environment separation and unsafe paths | Connector code built; no real token was supplied, so GitHub authentication, repository discovery and remote file reads were not performed. For read journeys the user must grant repository Metadata read and Contents read-only for selected repositories. Local removal does not revoke the token at GitHub. |
+| GitHub capability composition | Account-scoped LIST_REPOSITORIES and READ_REPOSITORY_CONTENTS capabilities exposed only after provider authentication; backend agent/workflow validators require those observed capability IDs | Unauthenticated endpoint returns no capabilities; workflow and agent validators share the existing discovery boundary | Assignment is available after a real token is verified; not exercised against a real GitHub account in this run. |
+| Client GitHub project links | Client project candidates are stored separately from Founder projects; repository association re-checks repository access against GitHub and records an observed candidate link scoped to the selected environment | Backend test creates a Client project and confirms cross-environment project association is refused | Candidate relationship only; it grants no GitHub permission and has no sovereign authority. |
+
+### Updated task evidence
+
+- `evidence/screenshots/gmail_vertical/gmail_setup_assistant.png` shows the live callback URI and Google prerequisites. `gmail_setup_assistant_result.json` confirms no secret or account was configured and no capabilities were exposed.
+- `evidence/screenshots/gmail_vertical/github_setup_assistant.png` shows fine-grained token requirements without claiming an authenticated account.
+- `evidence/screenshots/gmail_vertical/product-e2e-results.json` records the successful isolated Client/Fondateur browser flow. It validates real HTTP and MCP laboratory exchanges, not Gmail or GitHub provider access.
+- `evidence/screenshots/gmail_vertical/product-api-lab.png` and `product-mcp-lab.png` record the real local API and MCP exchanges.
+- Frontend `npm run build`: PASS with existing large-bundle warning. Backend console suite: 109 passed. Browser E2E: 11 tasks, 0 failures. Gmail setup assistant browser check: PASS; external authentication explicitly not performed.
+
+The global 92-page white-paper scope remains incomplete. Google credentials/consent and a user-created limited GitHub token are the immediate external prerequisites; other product rows in the base matrix remain in their stated statuses. No release, freeze, KX108 authority, constitution, or client real-effect invariant changed.

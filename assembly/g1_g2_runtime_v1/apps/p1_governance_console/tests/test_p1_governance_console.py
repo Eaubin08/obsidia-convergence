@@ -1808,15 +1808,23 @@ def test_92_v15_official_provider_scopes_no_mock_pass(console_client):
     assert client.get("/api/v14/apps/APP-GMAIL/governance?environment=CLIENT").json()["config"] is None
     cat = client.get("/api/v13/connectors/catalog").json()
     gmail = next(a for a in cat["apps"] if a["app_id"] == "APP-GMAIL")
-    assert gmail["permissions_required"] == []
-    assert gmail["scope_status"] == "NOT_SELECTED_FOR_AN_OPERATION"
-    assert gmail["connector_built"] is False
+    assert gmail["permissions_required"] == ["https://www.googleapis.com/auth/gmail.readonly"]
+    assert gmail["scope_status"] == "READ_ONLY_SCOPE_SELECTED; USER_CONSENT_REQUIRED"
+    assert gmail["connector_built"] is True
+    assert gmail["readiness_state"] == "OAUTH_CONFIGURATION_REQUIRED"
     assert gmail["generic_http_client_available"] is True
+    github = next(a for a in cat["apps"] if a["app_id"] == "APP-GITHUB")
+    assert github["connector_built"] is True
+    assert github["readiness_state"] == "TOKEN_CONFIGURATION_REQUIRED"
+    github_status = client.get("/api/v16/github/connection?environment=CLIENT").json()
+    assert github_status["connected"] is False
+    assert github_status["capabilities"] == []
     chk = client.post("/api/v13/connectors/test-lab", json={"app_id": "APP-GMAIL"}).json()
     assert chk["ok"] is False
+    assert chk["provider_connector_built"] is True
     assert chk["real_connection_observed"] is False
-    assert chk["error"] == "PROVIDER_SPECIFIC_CONNECTOR_NOT_IMPLEMENTED"
-    assert chk["readiness_state"] == "OAUTH_FLOW_NOT_IMPLEMENTED"
+    assert chk["error"] == "GMAIL_ACCOUNT_NOT_AUTHENTICATED"
+    assert chk["readiness_state"] == "OAUTH_CONFIGURATION_REQUIRED"
 
 
 def test_93_v15_local_svg_logos_all_present(console_client):
