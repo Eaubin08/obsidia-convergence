@@ -1,0 +1,54 @@
+"""Headless Chromium visual & interactive check for V4 14-module French UI."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8417
+SHOTS = Path(__file__).resolve().parents[1] / "docs" / "screenshots"
+SHOTS.mkdir(parents=True, exist_ok=True)
+errors: list[str] = []
+
+with sync_playwright() as p:
+    browser = None
+    for ch in ("msedge", "chrome", None):
+        try:
+            browser = p.chromium.launch(headless=True, channel=ch) if ch else p.chromium.launch(headless=True)
+            break
+        except Exception:
+            continue
+    if browser is None:
+        raise RuntimeError("No local Chromium/Edge/Chrome browser available for Playwright")
+    page = browser.new_page(viewport={"width": 1366, "height": 900})
+    page.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))
+    page.on("console", lambda m: errors.append(f"CONSOLE_{m.type}: {m.text}") if m.type == "error" else None)
+
+    page.goto(f"http://127.0.0.1:{PORT}", wait_until="networkidle")
+    page.wait_for_selector("#main-content h1")
+    page.screenshot(path=str(SHOTS / "01_vue_generale.png"))
+
+    nav_items = page.locator("#nav-list .nav-item")
+    count = nav_items.count()
+    assert count == 14, f"Expected 14 nav items, got {count}"
+
+    for i in range(count):
+        item = nav_items.nth(i)
+        view_name = item.get_attribute("data-view")
+        item.click()
+        page.wait_for_selector("#main-content h1", timeout=5000)
+        if view_name in {"missions", "workflows", "contracts", "conservation", "executions", "brody", "diagnostics"}:
+            page.screenshot(path=str(SHOTS / f"{view_name}.png"))
+
+    # Interactive test on executions return verifier
+    page.locator('#nav-list .nav-item[data-view="executions"]').click()
+    page.wait_for_selector("#btn-verify-return")
+    page.click("#btn-verify-return")
+    page.wait_for_function(
+        "document.getElementById('ret-verify-out').textContent.includes('RETURN_REJECTED_HOLD')",
+        timeout=5000,
+    )
+    browser.close()
+
+assert not errors, f"Browser errors: {errors}"
+print(f"PLAYWRIGHT_14_VIEWS_OK: {count} views verified, 0 errors, screenshots in {SHOTS}")

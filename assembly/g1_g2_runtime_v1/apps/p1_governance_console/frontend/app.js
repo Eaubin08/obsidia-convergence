@@ -819,6 +819,190 @@
     };
   }
 
+  // 07 — Contrats et contraintes (V4)
+  async function renderContracts() {
+    const missions = (await apiGet("/api/missions")).missions || [];
+    const mid = missions[0] ? missions[0].mission_id : "MISSION-P1-CONSOLE-PILOTAGE-V1";
+    const cList = (await apiGet("/api/missions/" + encodeURIComponent(mid) + "/contracts")).contracts || [];
+    const rows = cList
+      .map((c) => `<tr><td><code>${esc(c.task_id)}</code></td><td>v${c.contract_version}</td><td><code>${esc((c.contract_sha256 || "").slice(0, 16))}...</code></td><td>${esc(c.objective)}</td><td>${esc((c.conservation_requirements || []).join(", "))}</td></tr>`)
+      .join("");
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>07 — Contrats et contraintes (Indépendants de l'agent)</h1>
+          <div class="section-sub">Contrats versionnés immuables après soumission — révisions comparables par SHA-256</div>
+        </div>
+        <span class="badge badge-emerald">Interface construite</span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Créer / Réviser un contrat de tâche</h2>
+          <div style="display:grid;gap:8px;">
+            <input id="ct-mission" value="${esc(mid)}" placeholder="Mission ID" />
+            <input id="ct-task" value="T1" placeholder="Task ID" />
+            <input id="ct-obj" value="Inspection lecture seule sous contrat immuable" placeholder="Objectif" />
+            <select id="ct-unilateral">
+              <option value="false">Soumission gouvernée (Opérateur)</option>
+              <option value="true">Modification unilatérale par agent (doit être refusée)</option>
+            </select>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-ct-save" class="btn-emerald">Enregistrer révision</button>
+              <button id="btn-ct-diff">Comparer 2 dernières révisions</button>
+            </div>
+            <pre class="mono-box" id="ct-out">Prêt.</pre>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Contrats enregistrés (${esc(mid)})</h2>
+          <table><thead><tr><th>Tâche</th><th>Version</th><th>SHA-256</th><th>Objectif</th><th>Conservation</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Aucun contrat de tâche enregistré</td></tr>'}</tbody></table>
+        </div>
+      </div>`;
+    document.getElementById("btn-ct-save").onclick = async () => {
+      const res = await apiPost("/api/missions/" + encodeURIComponent(document.getElementById("ct-mission").value) + "/tasks/" + encodeURIComponent(document.getElementById("ct-task").value) + "/contract", {
+        objective: document.getElementById("ct-obj").value,
+        is_agent_unilateral: document.getElementById("ct-unilateral").value === "true",
+      });
+      document.getElementById("ct-out").textContent = JSON.stringify(res.data, null, 2);
+      if (res.data.ok) await renderContracts();
+    };
+    document.getElementById("btn-ct-diff").onclick = async () => {
+      const m = document.getElementById("ct-mission").value;
+      const t = document.getElementById("ct-task").value;
+      const res = await apiGet("/api/missions/" + encodeURIComponent(m) + "/contract-diff?task_id=" + encodeURIComponent(t));
+      document.getElementById("ct-out").textContent = JSON.stringify(res, null, 2);
+    };
+  }
+
+  // 09 — Conservation (V4)
+  async function renderConservation() {
+    const res = await apiPost("/api/reunification/run", {});
+    const d = res.data;
+    const rows = (d.conservation_matrix || [])
+      .map((m) => `<tr><td><code>${esc(m.element_id)}</code></td><td><strong>${esc(m.name)}</strong></td><td>${esc(m.classification)}</td><td><span class="badge ${m.conservation_state === "HOLD_UNRESOLVED" ? "badge-amber" : "badge-emerald"}">${esc(m.conservation_state)}</span></td><td>${m.behavioral_equivalence_proven ? "OUI" : "NON"}</td><td><code>${esc(m.trace_sha256.slice(0, 14))}...</code></td></tr>`)
+      .join("");
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>09 — Matrice de conservation (7 états)</h1>
+          <div class="section-sub">${esc(d.counter_equality_not_sufficient_notice)}</div>
+        </div>
+        <span class="badge badge-emerald">Exécution isolée démontrée</span>
+      </div>
+      <div class="grid-kpi">
+        <div class="kpi-card"><div class="kpi-label">Éléments initiaux</div><div class="kpi-value">${d.initial_count}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Éléments tracés</div><div class="kpi-value">${d.accounted_count}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pertes silencieuses</div><div class="kpi-value" style="color:#10b981;">${d.silent_losses.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">HOLD non résolus</div><div class="kpi-value" style="color:#f59e0b;">${d.state_counts.HOLD_UNRESOLVED}</div></div>
+      </div>
+      <div class="panel">
+        <table><thead><tr><th>ID</th><th>Nom</th><th>Classification</th><th>État de conservation</th><th>Équiv. prouvée</th><th>Trace SHA-256</th></tr></thead><tbody>${rows}</tbody></table>
+      </div>`;
+  }
+
+  // 10 — Exécutions & Vérificateur de retours (V4)
+  async function renderExecutions() {
+    const evData = await apiGet("/api/executions");
+    const rows = (evData.events || [])
+      .map((e) => `<tr><td><code>${esc(e.event_id)}</code></td><td>${esc(e.mission_id)} / ${esc(e.task_id)}</td><td><span class="badge badge-gold">${esc(e.stage)}</span></td><td>${esc(e.agent_id)}</td><td>${esc(e.status)}</td><td><code>${esc((e.proof_sha256 || "NONE").slice(0, 14))}</code></td></tr>`)
+      .join("");
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>10 — Supervision des exécutions & Contrôle des retours</h1>
+          <div class="section-sub">Aucun état SUCCESS sans preuve SHA-256 correspondante — jamais de contournement KX108</div>
+        </div>
+        <span class="badge badge-emerald">Interface construite</span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Vérificateur structuré de retour d'agent</h2>
+          <textarea id="ret-verify-json" rows="6">{"delivered_outputs":["structured_result"],"proof_sha256":"","claimed_success":true}</textarea>
+          <button id="btn-verify-return" style="margin-top:8px;" class="btn-emerald">Contrôler le retour contre le contrat</button>
+          <pre class="mono-box" id="ret-verify-out">Prêt.</pre>
+        </div>
+        <div class="panel">
+          <h2>Événements d'exécution structurés</h2>
+          <table><thead><tr><th>ID</th><th>Mission/Tâche</th><th>Étape</th><th>Agent</th><th>Statut</th><th>Preuve</th></tr></thead><tbody>${rows || '<tr><td colspan="6">Aucun événement enregistré</td></tr>'}</tbody></table>
+        </div>
+      </div>`;
+    document.getElementById("btn-verify-return").onclick = async () => {
+      const ret = JSON.parse(document.getElementById("ret-verify-json").value);
+      const res = await apiPost("/api/executions/verify-return", {
+        contract: { task_id: "T1", expected_outputs: ["structured_result", "proof_sha256"], forbidden_scope: ["sovereign_mutation"] },
+        agent_return: ret,
+      });
+      document.getElementById("ret-verify-out").textContent = JSON.stringify(res.data, null, 2);
+    };
+  }
+
+  // 11 — Checkpoints et reprises & Continuité inter-agents (V4)
+  async function renderCheckpoints() {
+    const missions = (await apiGet("/api/missions")).missions || [];
+    const mid = missions[0] ? missions[0].mission_id : "MISSION-P1-CONSOLE-PILOTAGE-V1";
+    const cps = (await apiGet("/api/missions/" + encodeURIComponent(mid) + "/checkpoints")).checkpoints || [];
+    const rows = cps.map((c) => `<tr><td><code>${esc(c.checkpoint_id)}</code></td><td>${esc(c.note)}</td><td>${esc(c.actor_id)}</td><td><code>${esc(c.fingerprint_sha256.slice(0, 16))}...</code></td><td>${esc(c.created_at)}</td></tr>`).join("");
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>11 — Checkpoints, reprises & Continuité inter-agents</h1>
+          <div class="section-sub">Substitution d'agent sans altération silencieuse du contrat ni perte des preuves précédentes</div>
+        </div>
+        <span class="badge badge-emerald">Exécution isolée démontrée</span>
+      </div>
+      <div class="panel">
+        <h2>Checkpoints persistants (${esc(mid)})</h2>
+        <table><thead><tr><th>Checkpoint</th><th>Note</th><th>Acteur</th><th>Empreinte</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Aucun checkpoint</td></tr>'}</tbody></table>
+      </div>`;
+  }
+
+  // 13 — Ressources PC1/PC2 & Fermeture des dépendances (V4)
+  async function renderPcResources() {
+    const [cfg, dep, brReal] = await Promise.all([
+      apiGet("/api/config"),
+      apiGet("/api/dependencies/closure"),
+      apiGet("/api/brody/real-receipts"),
+    ]);
+    const depRows = (dep.modules || [])
+      .map((m) => `<tr><td><code>${esc(m.module)}</code></td><td>${esc(m.git_state)}</td><td>${esc(m.campaign_ownership)}</td><td>${m.required_for_boot ? "BOOT" : "CAPACITÉ"}</td><td><code>${esc((m.sha256 || "").slice(0, 12))}...</code></td></tr>`)
+      .join("");
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>13 — Ressources PC1/PC2, Reçus Brody & Dépendances</h1>
+          <div class="section-sub">Fermeture des 14 dépendances (dont 9 non committées) & état réel des reçus Brody : ${esc(brReal.source_state)}</div>
+        </div>
+      </div>
+      <div class="notice-box">Reçus réels Brody sur PC1 : <strong>${esc(brReal.status)}</strong> — ${esc(brReal.notice || "")}</div>
+      <div class="panel">
+        <h2>Inventaire des dépendances natives (${dep.uncommitted_in_worktree_count} non committées)</h2>
+        <table><thead><tr><th>Module</th><th>État Git</th><th>Campagne</th><th>Portée</th><th>SHA-256</th></tr></thead><tbody>${depRows}</tbody></table>
+      </div>`;
+  }
+
+  // 14 — Paramètres et diagnostics (V4)
+  async function renderDiagnostics() {
+    const [codex3, cfg] = await Promise.all([apiGet("/api/codex3/registry"), apiGet("/api/config")]);
+    const c3Rows = (codex3.capabilities || [])
+      .map((c) => `<tr><td><code>${esc(c.id)}</code></td><td><code>${esc(c.owner_module)}</code></td><td>${esc(c.availability_level)}</td><td>${esc(c.connection_state)}</td></tr>`)
+      .join("");
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>14 — Paramètres, Convergence Codex 3 & Diagnostics</h1>
+          <div class="section-sub">Registre des capacités Codex 3 (${codex3.available_count} disponibles / ${codex3.missing_count} absentes)</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Registre de convergence Codex 3 (Lecture seule)</h2>
+        <table><thead><tr><th>ID</th><th>Module propriétaire</th><th>Niveau réel</th><th>Connexion</th></tr></thead><tbody>${c3Rows}</tbody></table>
+      </div>
+      <div class="panel">
+        <h2>Configuration portable PC1 / PC2</h2>
+        <pre class="mono-box">${esc(JSON.stringify(cfg, null, 2))}</pre>
+      </div>`;
+  }
+
   const views = {
     dashboard: renderDashboard,
     missions: renderMissions,
@@ -827,9 +1011,15 @@
     constitutional: renderConstitutional,
     translator: renderTranslator,
     capabilities: renderCapabilities,
+    contracts: renderContracts,
+    conservation: renderConservation,
+    executions: renderExecutions,
+    checkpoints: renderCheckpoints,
     audit: renderAudit,
     exceptions: renderExceptions,
     brody: renderBrody,
+    pc_resources: renderPcResources,
+    diagnostics: renderDiagnostics,
     config: renderConfig,
   };
 

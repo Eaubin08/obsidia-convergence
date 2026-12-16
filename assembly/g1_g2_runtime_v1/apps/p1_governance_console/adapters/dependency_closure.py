@@ -97,6 +97,12 @@ def inspect_dependency_closure() -> dict[str, Any]:
             "campaign_ownership": spec["campaign"],
             "necessity_for_console": spec["necessity"],
             "git_state": g_state,
+            "available_on_remote": g_state == "COMMITTED_CLEAN",
+            "exportable_separately": exists and spec["campaign"] not in {"CODEX_IR_TRAD"},
+            "concurrent_campaign_dependent": spec["campaign"] in {"CODEX_IR_TRAD", "BRODY_INSPECT"},
+            "required_for_boot": spec["necessity"] == "REQUIRED_CORE",
+            "required_for_capability_only": spec["necessity"] != "REQUIRED_CORE",
+            "absent_from_clean_env": not exists,
             "auto_commit_allowed": False,
         }
         items.append(entry)

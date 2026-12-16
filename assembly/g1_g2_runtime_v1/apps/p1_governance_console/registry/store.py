@@ -113,6 +113,28 @@ class ConsoleRegistry:
                     fingerprint_sha256 TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS task_contracts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    mission_id TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    contract_version INTEGER NOT NULL,
+                    contract_sha256 TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS execution_events (
+                    event_id TEXT PRIMARY KEY,
+                    mission_id TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    stage TEXT NOT NULL,
+                    agent_id TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    proof_sha256 TEXT NOT NULL,
+                    contract_sha256 TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
@@ -689,9 +711,118 @@ class ConsoleRegistry:
             rows = conn.execute("SELECT * FROM brody_decisions ORDER BY created_at DESC").fetchall()
             return [dict(r) for r in rows]
 
+    def save_task_contract(
+        self,
+        contract: dict[str, Any],
+        *,
+        actor_id: str = "operator:contract-manager",
+        is_agent_unilateral: bool = False,
+    ) -> dict[str, Any]:
+        mission_id = str(contract["mission_id"])
+        task_id = str(contract["task_id"])
+        with self._connect() as conn:
+            latest = conn.execute(
+                "SELECT contract_version, payload_json FROM task_contracts WHERE mission_id = ? AND task_id = ? ORDER BY contract_version DESC LIMIT 1",
+                (mission_id, task_id),
+            ).fetchone()
+            if latest and is_agent_unilateral:
+                return {
+                    "ok": False,
+                    "status": "DENIED",
+                    "reason": "AGENT_CANNOT_MODIFY_TASK_CONTRACT_UNILATERALLY",
+                    "decision_authority": "KX108_ONLY",
+                }
+            next_ver = (int(latest["contract_version"]) + 1) if latest else int(contract.get("contract_version", 1))
+            contract["contract_version"] = next_ver
+            from ..contracts.mission_contract_v4 import compute_contract_sha256
+            contract["contract_sha256"] = compute_contract_sha256(contract)
+            now = _utc_now()
+            conn.execute(
+                "INSERT INTO task_contracts (mission_id, task_id, contract_version, contract_sha256, actor_id, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (mission_id, task_id, next_ver, contract["contract_sha256"], actor_id, json.dumps(contract, ensure_ascii=False), now),
+            )
+            return {"ok": True, "contract": contract}
+
+    def list_task_contracts(self, mission_id: str, task_id: str | None = None) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if task_id:
+                rows = conn.execute(
+                    "SELECT payload_json FROM task_contracts WHERE mission_id = ? AND task_id = ? ORDER BY contract_version DESC",
+                    (mission_id, task_id),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT payload_json FROM task_contracts WHERE mission_id = ? ORDER BY task_id, contract_version DESC",
+                    (mission_id,),
+                ).fetchall()
+            return [json.loads(r["payload_json"]) for r in rows]
+
+    def record_execution_event(
+        self,
+        *,
+        mission_id: str,
+        task_id: str,
+        stage: str,
+        agent_id: str,
+        status: str,
+        proof_sha256: str = "",
+        contract_sha256: str = "",
+        payload: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        from ..contracts.mission_contract_v4 import EXECUTION_EVENT_STAGES
+        if stage not in EXECUTION_EVENT_STAGES:
+            return {"ok": False, "status": "HOLD_INVALID_STAGE", "reason": f"Unknown stage: {stage}"}
+        # Section 7 invariant: No SUCCESS state without a corresponding 64-hex proof
+        if status.upper() == "SUCCESS" and len(proof_sha256.strip()) != 64:
+            return {
+                "ok": False,
+                "status": "HOLD_SUCCESS_WITHOUT_PROOF_FORBIDDEN",
+                "reason": "Aucun état SUCCESS sans preuve SHA-256 correspondante.",
+                "decision_authority": "KX108_ONLY",
+            }
+        ev_id = f"EV-{uuid.uuid4().hex[:8].upper()}"
+        now = _utc_now()
+        pl = payload or {}
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO execution_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (ev_id, mission_id, task_id, stage, agent_id, status, proof_sha256, contract_sha256, json.dumps(pl, ensure_ascii=False), now),
+            )
+        return {
+            "ok": True,
+            "event": {
+                "event_id": ev_id,
+                "mission_id": mission_id,
+                "task_id": task_id,
+                "stage": stage,
+                "agent_id": agent_id,
+                "status": status,
+                "proof_sha256": proof_sha256,
+                "contract_sha256": contract_sha256,
+                "payload": pl,
+                "created_at": now,
+            },
+        }
+
+    def list_execution_events(self, mission_id: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if mission_id:
+                rows = conn.execute(
+                    "SELECT * FROM execution_events WHERE mission_id = ? ORDER BY created_at DESC LIMIT ?",
+                    (mission_id, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM execution_events ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+            out = []
+            for r in rows:
+                d = dict(r)
+                d["payload"] = json.loads(d.pop("payload_json"))
+                out.append(d)
+            return out
+
     def export_full_state(self) -> dict[str, Any]:
         return {
-            "schema": "OBSIDIA_P1_CONSOLE_STATE_EXPORT_V1",
+            "schema": "OBSIDIA_P1_CONSOLE_STATE_EXPORT_V4",
             "exported_at": _utc_now(),
             "authority": "KX108_ONLY",
             "release": "HOLD",
@@ -701,4 +832,5 @@ class ConsoleRegistry:
             "operations": self.list_operations(limit=500),
             "brody_imports": self.list_brody_imports(),
             "brody_decisions": self.list_brody_decisions(),
+            "execution_events": self.list_execution_events(limit=200),
         }

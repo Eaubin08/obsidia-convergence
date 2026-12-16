@@ -417,3 +417,130 @@ def test_19_v3_governed_reunification_and_conservation_matrix(console_client):
     res2 = client.post("/api/reunification/run", json={"resume_checkpoint": cp}).json()
     assert res2["zero_silent_loss"] is True
     assert len(res2["conservation_matrix"]) == 0  # all 6 already accounted for in checkpoint
+
+
+def test_20_v4_task_contract_versioning_diff_and_unilateral_denial(console_client):
+    client, _, _ = console_client
+    r1 = client.post(
+        "/api/missions/M-V4/tasks/T1/contract",
+        json={"objective": "Objectif initial", "expected_outputs": ["out1", "proof_sha256"]},
+    ).json()
+    assert r1["ok"] is True
+    assert r1["contract"]["contract_version"] == 1
+
+    # Unilateral agent modification -> DENIED
+    denied = client.post(
+        "/api/missions/M-V4/tasks/T1/contract",
+        json={"objective": "Bypass", "is_agent_unilateral": True},
+    ).json()
+    assert denied["ok"] is False
+    assert denied["status"] == "DENIED"
+
+    # Authorized revision v2 -> diff detects protected field change
+    r2 = client.post(
+        "/api/missions/M-V4/tasks/T1/contract",
+        json={"objective": "Objectif révisé v2", "expected_outputs": ["out1", "proof_sha256"]},
+    ).json()
+    assert r2["ok"] is True
+    assert r2["contract"]["contract_version"] == 2
+
+    diff = client.get("/api/missions/M-V4/contract-diff?task_id=T1").json()
+    assert diff["ok"] is True
+    assert "objective" in diff["diff"]["protected_fields_changed"]
+
+
+def test_21_v4_execution_events_no_success_without_proof(console_client):
+    client, _, _ = console_client
+    bad = client.post(
+        "/api/executions/event",
+        json={
+            "mission_id": "M-V4",
+            "task_id": "T1",
+            "stage": "CLOTURE",
+            "agent_id": "agent-python-local",
+            "status": "SUCCESS",
+            "proof_sha256": "",
+        },
+    ).json()
+    assert bad["ok"] is False
+    assert bad["status"] == "HOLD_SUCCESS_WITHOUT_PROOF_FORBIDDEN"
+
+    ok = client.post(
+        "/api/executions/event",
+        json={
+            "mission_id": "M-V4",
+            "task_id": "T1",
+            "stage": "CLOTURE",
+            "agent_id": "agent-python-local",
+            "status": "SUCCESS",
+            "proof_sha256": "a" * 64,
+        },
+    ).json()
+    assert ok["ok"] is True
+
+
+def test_22_v4_return_verifier_missing_deliverable_proof_and_drift(console_client):
+    client, _, _ = console_client
+    contract = {
+        "task_id": "T1",
+        "contract_sha256": "b" * 64,
+        "expected_outputs": ["report.json", "proof_sha256"],
+        "forbidden_scope": ["sovereign_mutation"],
+        "method": "READONLY_AST",
+    }
+    bad_ret = {
+        "delivered_outputs": ["report.json"],
+        "proof_sha256": "",
+        "claimed_success": True,
+        "method_used": "UNAPPROVED_WRITE",
+        "contract_sha256": "c" * 64,
+    }
+    res = client.post("/api/executions/verify-return", json={"contract": contract, "agent_return": bad_ret}).json()
+    assert res["technical_status"] == "RETURN_REJECTED_HOLD"
+    assert res["auto_certified"] is False
+    codes = {f["code"] for f in res["findings"]}
+    assert "MISSING_DELIVERABLE" in codes
+    assert "MISSING_PROOF" in codes
+    assert "UNJUSTIFIED_SUCCESS_CLAIM" in codes
+    assert "METHOD_DRIFT" in codes
+    assert "UNAUTHORIZED_CONTRACT_MODIFICATION" in codes
+
+
+def test_23_v4_codex3_registry_and_brody_real_receipts(console_client):
+    client, _, tmp_path = console_client
+    c3 = client.get("/api/codex3/registry").json()
+    assert c3["codex_files_modified"] is False
+    assert c3["available_count"] >= 6
+    assert c3["missing_count"] >= 1  # CAP-RAGNAROK-EXTERNAL
+
+    # Real receipts absent -> SOURCE_ABSENTE (no fabricated counters)
+    br_abs = client.get("/api/brody/real-receipts").json()
+    assert br_abs["status"] == "SOURCE_ABSENTE"
+    assert br_abs["pc2_active_run_interrupted"] is False
+
+    # Invalid receipt rejected (400)
+    bad_file = tmp_path / "bad_receipt.json"
+    bad_file.write_text('{"invalid": true}', encoding="utf-8")
+    r_bad = client.post("/api/brody/real-receipts/import", json={"file_path": str(bad_file)})
+    assert r_bad.status_code == 400
+
+    # Valid receipt imported read-only
+    good_file = tmp_path / "brody_receipt_v1.json"
+    good_file.write_text(
+        json.dumps({"schema": "BRODY_RECEIPT_V1", "version": "1.0", "items": [{"id": 1, "processed": True, "installed": True}]}),
+        encoding="utf-8",
+    )
+    r_good = client.post("/api/brody/real-receipts/import", json={"file_path": str(good_file)})
+    assert r_good.status_code == 200
+    assert r_good.json()["views"]["inventaire_historique"] == 1
+
+
+def test_24_v4_dependency_closure_axes(console_client):
+    client, _, _ = console_client
+    dep = client.get("/api/dependencies/closure").json()
+    assert dep["uncommitted_in_worktree_count"] == 9
+    for m in dep["modules"]:
+        assert "available_on_remote" in m
+        assert "exportable_separately" in m
+        assert "required_for_boot" in m
+        assert "absent_from_clean_env" in m

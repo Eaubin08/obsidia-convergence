@@ -9,13 +9,15 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ..adapters.agent_adapters import get_agent_adapters, prepare_agent_handoff
 from ..adapters.brody_explorer import compare_python_versions_readonly, inspect_python_ast_readonly
 from ..adapters.brody_importer import inspect_and_import_brody_file
+from ..adapters.brody_real_receipts import inspect_brody_real_receipts
+from ..adapters.codex3_convergence import get_codex3_capability_registry
 from ..adapters.constitutional_adapter import get_constitutional_snapshot
 from ..adapters.dependency_closure import inspect_dependency_closure
 from ..adapters.local_orchestrator import execute_isolated_task, probe_executor_interfaces
@@ -27,10 +29,12 @@ from ..adapters.native_runtime_adapter import (
     get_sigma_descriptor,
     run_native_lab_smoke_matrix,
 )
+from ..adapters.return_verifier import verify_agent_return
 from ..adapters.reunification_engine import get_synthetic_isolated_corpus, run_governed_reunification
 from ..adapters.telemetry_adapter import collect_telemetry_snapshot, get_telemetry_history
 from ..adapters.translator_adapter import get_translator_capabilities, inspect_ir_l2
 from ..config.console_config import CONSOLE_ROOT, load_config, save_config
+from ..contracts.mission_contract_v4 import build_task_contract, diff_contract_revisions
 from ..registry.seed_data import BRODY_PROVISIONAL_METRICS, BRODY_REUNIFICATION_RULES
 from ..registry.store import ConsoleRegistry
 
@@ -118,6 +122,38 @@ class ReunificationRunRequest(BaseModel):
     resume_checkpoint: dict[str, Any] | None = None
 
 
+class TaskContractRequest(BaseModel):
+    objective: str
+    authorized_scope: list[str] | None = None
+    forbidden_scope: list[str] | None = None
+    expected_outputs: list[str] | None = None
+    conservation_requirements: list[str] | None = None
+    acceptance_criteria: list[str] | None = None
+    execution_constraints: list[str] | None = None
+    actor_id: str = "operator:contract-manager"
+    is_agent_unilateral: bool = False
+
+
+class ExecutionEventRequest(BaseModel):
+    mission_id: str
+    task_id: str
+    stage: str
+    agent_id: str
+    status: str
+    proof_sha256: str = ""
+    contract_sha256: str = ""
+    payload: dict[str, Any] | None = None
+
+
+class ReturnVerifyRequest(BaseModel):
+    contract: dict[str, Any]
+    agent_return: dict[str, Any]
+
+
+class BrodyRealReceiptImportRequest(BaseModel):
+    file_path: str | None = None
+
+
 def create_app(db_path: str | Path | None = None) -> FastAPI:
     app = FastAPI(
         title="OBSIDIA P1 — Universal Governance Console V1",
@@ -133,6 +169,10 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(str(frontend_dir / "index.html"))
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        return Response(status_code=204)
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
@@ -470,6 +510,79 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             provenance_class="READONLY_CONNECTED",
             provenance_source="adapters/reunification_engine.py",
         )
+        return res
+
+    @app.post("/api/missions/{mission_id}/tasks/{task_id}/contract")
+    def save_task_contract_ep(mission_id: str, task_id: str, req: TaskContractRequest) -> dict[str, Any]:
+        contract = build_task_contract(
+            mission_id=mission_id,
+            task_id=task_id,
+            objective=req.objective,
+            authorized_scope=req.authorized_scope,
+            forbidden_scope=req.forbidden_scope,
+            expected_outputs=req.expected_outputs,
+            conservation_requirements=req.conservation_requirements,
+            acceptance_criteria=req.acceptance_criteria,
+            execution_constraints=req.execution_constraints,
+        )
+        return registry.save_task_contract(contract, actor_id=req.actor_id, is_agent_unilateral=req.is_agent_unilateral)
+
+    @app.get("/api/missions/{mission_id}/contracts")
+    def list_task_contracts_ep(mission_id: str, task_id: str | None = None) -> dict[str, Any]:
+        return {"mission_id": mission_id, "contracts": registry.list_task_contracts(mission_id, task_id=task_id)}
+
+    @app.get("/api/missions/{mission_id}/contract-diff")
+    def diff_task_contracts_ep(mission_id: str, task_id: str) -> dict[str, Any]:
+        versions = registry.list_task_contracts(mission_id, task_id=task_id)
+        if len(versions) < 2:
+            return {"ok": False, "reason": "AT_LEAST_TWO_REVISIONS_REQUIRED", "count": len(versions)}
+        return {"ok": True, "diff": diff_contract_revisions(versions[1], versions[0])}
+
+    @app.get("/api/executions")
+    def list_executions_ep(mission_id: str | None = None) -> dict[str, Any]:
+        return {"events": registry.list_execution_events(mission_id=mission_id)}
+
+    @app.post("/api/executions/event")
+    def record_execution_event_ep(req: ExecutionEventRequest) -> dict[str, Any]:
+        return registry.record_execution_event(
+            mission_id=req.mission_id,
+            task_id=req.task_id,
+            stage=req.stage,
+            agent_id=req.agent_id,
+            status=req.status,
+            proof_sha256=req.proof_sha256,
+            contract_sha256=req.contract_sha256,
+            payload=req.payload,
+        )
+
+    @app.post("/api/executions/verify-return")
+    def verify_return_ep(req: ReturnVerifyRequest) -> dict[str, Any]:
+        res = verify_agent_return(req.contract, req.agent_return)
+        registry.record_operation(
+            kind="AGENT_RETURN_VERIFIED",
+            actor_id="operator:return-verifier",
+            status=res["technical_status"],
+            intent=f"Verify agent return for {req.contract.get('task_id', 'TASK')}",
+            payload={"blocking_count": res["blocking_count"]},
+            result=res,
+            provenance_class="CONSOLE_EVENT",
+            provenance_source="adapters/return_verifier.py",
+        )
+        return res
+
+    @app.get("/api/codex3/registry")
+    def codex3_registry_ep() -> dict[str, Any]:
+        return get_codex3_capability_registry()
+
+    @app.get("/api/brody/real-receipts")
+    def brody_real_receipts_ep() -> dict[str, Any]:
+        return inspect_brody_real_receipts()
+
+    @app.post("/api/brody/real-receipts/import")
+    def brody_real_receipts_import_ep(req: BrodyRealReceiptImportRequest) -> dict[str, Any]:
+        res = inspect_brody_real_receipts(explicit_path=req.file_path)
+        if not res.get("ok"):
+            raise HTTPException(status_code=400, detail=res)
         return res
 
     @app.post("/api/governed/execute-attempt")
