@@ -61,7 +61,13 @@
 
   // A — Dashboard global & Supervision Réelle
   async function renderDashboard() {
-    const [d, tel] = await Promise.all([apiGet("/api/dashboard"), apiGet("/api/telemetry")]);
+    const [d, tel, b07, chain, pLvl] = await Promise.all([
+      apiGet("/api/dashboard"),
+      apiGet("/api/telemetry"),
+      apiGet("/api/build07/status"),
+      apiGet("/api/build07/authority-chain"),
+      apiGet("/api/portability/level"),
+    ]);
     const m = d.metrics;
     const snap = tel.snapshot || {};
     const hist = tel.history || [];
@@ -72,6 +78,10 @@
         return `${x},${y}`;
       })
       .join(" ");
+
+    const chainRows = (chain.components || [])
+      .map((c) => `<tr><td><strong>${esc(c.component)}</strong></td><td>${esc(c.classification)}</td><td>${c.executed ? "OUI" : "NON"}</td><td>${esc((c.preconditions_missing || []).join(", ") || "AUCUNE")}</td><td>${esc(c.result)}</td></tr>`)
+      .join("");
 
     const organsRows = d.organs
       .map(
@@ -97,6 +107,7 @@
         </div>
       </div>
       <div class="grid-kpi">
+        <div class="kpi-card"><div class="kpi-label">Portabilité</div><div class="kpi-value" style="font-size:13px;">${esc(pLvl.active_level)}</div><div class="kpi-note">BUILD07 : ${esc(b07.qualification)}</div></div>
         <div class="kpi-card"><div class="kpi-label">RAM observée</div><div class="kpi-value">${esc(snap.ram ? snap.ram.ram_percent + "%" : "UNKNOWN")}</div><div class="kpi-note">${esc(snap.ram ? snap.ram.source : "UNKNOWN")}</div></div>
         <div class="kpi-card"><div class="kpi-label">CPU observé</div><div class="kpi-value">${esc(snap.cpu ? snap.cpu.percent : "UNKNOWN")}</div><div class="kpi-note">${esc(snap.cpu ? snap.cpu.source : "UNKNOWN")}</div></div>
         <div class="kpi-card"><div class="kpi-label">Processus Console</div><div class="kpi-value">PID ${esc(snap.process ? snap.process.pid : "UNKNOWN")}</div><div class="kpi-note">Uptime ${esc(snap.process ? snap.process.uptime_seconds + "s" : "?")}</div></div>
@@ -117,10 +128,11 @@
           <pre class="mono-box" id="lab-matrix-out">Cliquez sur "Tester parcours Lab" ou "Fermeture des dépendances" pour inspection en direct.</pre>
         </div>
         <div class="panel">
-          <h2>État réel des organes natifs (Section 3)</h2>
+          <h2>Chaîne d'autorité BUILD07 (PRE · KX108 · POST · Binder · S22/C655)</h2>
+          <div class="notice-box">Chaîne bout-en-bout NON exécutable : autorisation humaine EAH absente.</div>
           <table>
-            <thead><tr><th>Organe</th><th>Famille</th><th>Chemin / Contrat</th><th>Qualification</th><th>Disponibilité</th></tr></thead>
-            <tbody>${organsRows}</tbody>
+            <thead><tr><th>Composant</th><th>Classification</th><th>Exécuté</th><th>Préconditions manquantes</th><th>Résultat</th></tr></thead>
+            <tbody>${chainRows}</tbody>
           </table>
         </div>
       </div>`;
@@ -986,27 +998,66 @@
       </div>`;
   }
 
-  // 14 — Paramètres et diagnostics (V4)
+  // 14 — Paramètres et diagnostics (V6)
   async function renderDiagnostics() {
-    const [codex3, cfg] = await Promise.all([apiGet("/api/codex3/registry"), apiGet("/api/config")]);
+    const [codex3, cfg, b08] = await Promise.all([
+      apiGet("/api/codex3/registry"),
+      apiGet("/api/config"),
+      apiGet("/api/build08/slots"),
+    ]);
     const c3Rows = (codex3.capabilities || [])
       .map((c) => `<tr><td><code>${esc(c.id)}</code></td><td><code>${esc(c.owner_module)}</code></td><td>${esc(c.availability_level)}</td><td>${esc(c.connection_state)}</td></tr>`)
+      .join("");
+    const b08Rows = (b08.slots || [])
+      .map((s) => `<tr><td><code>${esc(s.slot_id)}</code></td><td>${esc(s.name)}</td><td><span class="badge badge-muted">${esc(s.status)}</span></td></tr>`)
       .join("");
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
-          <h1>14 — Paramètres, Convergence Codex 3 & Diagnostics</h1>
-          <div class="section-sub">Registre des capacités Codex 3 (${codex3.available_count} disponibles / ${codex3.missing_count} absentes)</div>
+          <h1>14 — Paramètres, BUILD07/08 & Diagnostics</h1>
+          <div class="section-sub">Registre Codex 3 (${codex3.available_count} disponibles) · BUILD08 : ${esc(b08.overall_status)}</div>
         </div>
       </div>
       <div class="panel">
-        <h2>Registre de convergence Codex 3 (Lecture seule)</h2>
-        <table><thead><tr><th>ID</th><th>Module propriétaire</th><th>Niveau réel</th><th>Connexion</th></tr></thead><tbody>${c3Rows}</tbody></table>
+        <h2>Appels natifs réels BUILD07 (obsidia_product_governed_execution_v1)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button id="btn-b07-val" class="btn-emerald">Valider contrat natif</button>
+          <button id="btn-b07-ins">Évaluer INSPECT (ALLOW)</button>
+          <button id="btn-b07-cw">Évaluer CLIENT_WRITE (Refus natif)</button>
+        </div>
+        <pre class="mono-box" id="b07-out">Prêt pour appel natif BUILD07.</pre>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Registre de convergence Codex 3 (Lecture seule)</h2>
+          <table><thead><tr><th>ID</th><th>Module propriétaire</th><th>Niveau réel</th><th>Connexion</th></tr></thead><tbody>${c3Rows}</tbody></table>
+        </div>
+        <div class="panel">
+          <h2>Emplacements extensibles BUILD08 (Non livré)</h2>
+          <table><thead><tr><th>Slot</th><th>Capacité future</th><th>État</th></tr></thead><tbody>${b08Rows}</tbody></table>
+        </div>
       </div>
       <div class="panel">
         <h2>Configuration portable PC1 / PC2</h2>
         <pre class="mono-box">${esc(JSON.stringify(cfg, null, 2))}</pre>
       </div>`;
+    const sampleB07Contract = {
+      mission_id: "M-B07-UI", objective: "Inspect UI", scope: ["readonly"], agent: "agent-python-local",
+      tools: ["ast"], skills: ["inspect"], resources: ["local"], environment: "PC1",
+      source_refs: ["app.js"], effect_policy: "NO_CLIENT_REAL_EFFECT",
+    };
+    document.getElementById("btn-b07-val").onclick = async () => {
+      const r = await apiPost("/api/build07/validate-contract", { contract: sampleB07Contract });
+      document.getElementById("b07-out").textContent = JSON.stringify(r.data, null, 2);
+    };
+    document.getElementById("btn-b07-ins").onclick = async () => {
+      const r = await apiPost("/api/build07/evaluate-operation", { operation: "INSPECT", contract: sampleB07Contract });
+      document.getElementById("b07-out").textContent = JSON.stringify(r.data, null, 2);
+    };
+    document.getElementById("btn-b07-cw").onclick = async () => {
+      const r = await apiPost("/api/build07/evaluate-operation", { operation: "CLIENT_WRITE", contract: sampleB07Contract });
+      document.getElementById("b07-out").textContent = JSON.stringify(r.data, null, 2);
+    };
   }
 
   // 15 — Explorateur de patrimoine & Benchmark 150k (V5)

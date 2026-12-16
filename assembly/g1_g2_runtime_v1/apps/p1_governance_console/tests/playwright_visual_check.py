@@ -70,6 +70,14 @@ with sync_playwright() as p:
         "document.getElementById('ret-verify-out').textContent.includes('RETURN_REJECTED_HOLD')",
         timeout=5000,
     )
+
+    # Interactive V6 test: BUILD07 native contract validation & CLIENT_WRITE native refusal
+    page.locator('#nav-list .nav-item[data-view="diagnostics"]').click()
+    page.wait_for_selector("#btn-b07-val")
+    page.click("#btn-b07-val")
+    page.wait_for_function("document.getElementById('b07-out').textContent.includes('NATIVE_CALL_OBSERVED')", timeout=5000)
+    page.click("#btn-b07-cw")
+    page.wait_for_function("document.getElementById('b07-out').textContent.includes('NATIVE_REFUSAL_OBSERVED')", timeout=5000)
     browser.close()
 
 assert not errors, f"Browser errors: {errors}"

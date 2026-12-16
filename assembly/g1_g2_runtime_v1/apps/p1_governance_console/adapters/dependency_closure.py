@@ -119,3 +119,41 @@ def inspect_dependency_closure() -> dict[str, Any]:
         "codex_campaigns_preserved": True,
         "modules": items,
     }
+
+
+def compute_portability_level() -> dict[str, Any]:
+    """Compute operational portability level A / B / C (V6 Section 12)."""
+    from .build07_adapter import inspect_build07_artifacts
+    from .local_resources_v5 import inspect_local_resources
+
+    b07 = inspect_build07_artifacts()
+    loc = inspect_local_resources()
+    extended_connected = any(
+        r["id"] in {"RES-OLLAMA", "RES-MCP-LOCAL"} and r["connection_state"] == "READONLY_CONNECTED"
+        for r in loc["resources"]
+    )
+    native_local = any(
+        r["id"] == "RES-OBSIDIA-NATIVE" and r["connection_state"] == "READONLY_CONNECTED"
+        for r in loc["resources"]
+    )
+
+    if native_local and extended_connected:
+        level = "NIVEAU_C_RESSOURCES_ETENDUES"
+    elif native_local or b07.get("found"):
+        level = "NIVEAU_B_CAPACITES_NATIVES_LOCALES"
+    else:
+        level = "NIVEAU_A_CONSOLE_AUTONOME_DOCUMENTAIRE"
+
+    return {
+        "schema": "OBSIDIA_PORTABILITY_LEVEL_V6",
+        "active_level": level,
+        "levels": {
+            "A": "Console autonome avec capacités documentaires",
+            "B": "Console avec capacités natives locales disponibles",
+            "C": "Console avec ressources supplémentaires effectivement raccordées",
+        },
+        "build07_found": b07.get("found", False),
+        "native_local_connected": native_local,
+        "extended_resources_connected": extended_connected,
+        "pc2_tested_remotely": False,
+    }

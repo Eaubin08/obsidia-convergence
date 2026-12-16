@@ -701,3 +701,112 @@ def test_32_v5_portable_transfer_between_two_environments_and_conflict_detection
     r2 = client2.post("/api/portable/import", json={"bundle": bundle}).json()
     assert r2["status"] == "IMPORTED_WITH_CONFLICTS"
     assert len(r2["conflicts"]) == 2
+
+
+def test_33_v6_build07_artifact_discovery_and_manifest_verification(console_client):
+    client, _, _ = console_client
+    st = client.get("/api/build07/status").json()
+    assert st["found"] is True
+    assert st["qualification"] == "BUILD07_ARTIFACTS_VERIFIED"
+    assert st["manifest_verified"] is True
+    assert st["manifest_entries_checked"] >= 13
+    assert st["final_receipt"]["status"] == "BUILT_TESTED_WITH_NATIVE_GATES_HOLD"
+
+    chain = client.get("/api/build07/authority-chain").json()
+    assert chain["connected"] is True
+    assert chain["end_to_end_operational"] is False
+    assert chain["eah_human_authorization_available"] is False
+    comps = {c["component"] for c in chain["components"]}
+    assert {"PRE", "KX108", "POST", "Binder", "S22/C655"} <= comps
+
+
+def test_34_v6_build07_native_contract_operations_and_refusals(console_client):
+    client, _, _ = console_client
+    valid_contract = {
+        "mission_id": "M-B07-1", "objective": "Inspect", "scope": ["readonly"],
+        "agent": "agent-python-local", "tools": ["ast"], "skills": ["inspect"],
+        "resources": ["local"], "environment": "PC1", "source_refs": ["api.py"],
+        "effect_policy": "NO_CLIENT_REAL_EFFECT",
+    }
+    v_ok = client.post("/api/build07/validate-contract", json={"contract": valid_contract}).json()
+    assert v_ok["invocation_type"] == "APPEL_NATIF_REEL"
+    assert v_ok["qualification"] == "NATIVE_CALL_OBSERVED"
+    assert v_ok["native_result"]["valid"] is True
+
+    # Invalid contract missing effect_policy -> native refusal
+    v_bad = client.post("/api/build07/validate-contract", json={"contract": {"mission_id": "X"}}).json()
+    assert v_bad["qualification"] == "NATIVE_REFUSAL_OBSERVED"
+    assert v_bad["native_result"]["valid"] is False
+
+    # INSPECT allowed read-only, CLIENT_WRITE rejected natively
+    ins = client.post("/api/build07/evaluate-operation", json={"operation": "INSPECT", "contract": valid_contract}).json()
+    assert ins["qualification"] == "NATIVE_CALL_OBSERVED"
+
+    cw = client.post("/api/build07/evaluate-operation", json={"operation": "CLIENT_WRITE", "contract": valid_contract}).json()
+    assert cw["qualification"] == "NATIVE_REFUSAL_OBSERVED"
+
+    # RESUME without proofs -> HOLD
+    res_hold = client.post("/api/build07/evaluate-operation", json={"operation": "RESUME", "contract": valid_contract}).json()
+    assert res_hold["qualification"] == "NATIVE_REFUSAL_OBSERVED"
+
+
+def test_35_v6_build07_invoke_native_eah_missing_checkpoint_and_substitute(console_client):
+    client, _, _ = console_client
+    inv = client.post("/api/build07/invoke-native", json={"name": "PRE", "preconditions": {"eah_approved": False}}).json()
+    assert inv["qualification"] == "NATIVE_AUTHORITY_REQUIRED"
+
+    cp = client.post(
+        "/api/build07/checkpoint",
+        json={"mission_id": "M-B07-1", "source_sha256": "a" * 64, "state": {"step": 1}},
+    ).json()
+    assert cp["qualification"] == "NATIVE_CALL_OBSERVED"
+    assert cp["verification"]["valid"] is True
+
+    valid_contract = {
+        "mission_id": "M-B07-1", "objective": "Inspect", "scope": ["readonly"],
+        "agent": "agent-python-local", "tools": ["ast"], "skills": ["inspect"],
+        "resources": ["local"], "environment": "PC1", "source_refs": ["api.py"],
+        "effect_policy": "NO_CLIENT_REAL_EFFECT",
+    }
+    sub_unrev = client.post("/api/build07/substitute", json={"contract": valid_contract, "replacement": "agent-powershell-local", "reviewed": False}).json()
+    assert sub_unrev["qualification"] == "NATIVE_REFUSAL_OBSERVED"
+    sub_rev = client.post("/api/build07/substitute", json={"contract": valid_contract, "replacement": "agent-powershell-local", "reviewed": True}).json()
+    assert sub_rev["qualification"] == "NATIVE_CALL_OBSERVED"
+
+
+def test_36_v6_real_campaign_report_preserves_raw_text_and_declaration_state(console_client):
+    client, _, _ = console_client
+    raw = "Rapport Codex 3: 66 PASS 22 SKIP 0 FAIL sur commit 123dba6."
+    r = client.post(
+        "/api/campaigns/import-report",
+        json={"campaign_id": "CMP-C3", "project_id": "PROJ-P1-GOV", "origin": "Codex 3", "raw_text": raw},
+    ).json()
+    assert r["ok"] is True
+    assert r["report"]["raw_text"] == raw
+    assert r["report"]["verification_state"] == "DECLARATION_ONLY"
+    assert r["report"]["extracted_metadata"]["commit"] == "123dba6"
+
+
+def test_37_v6_diagnostic_portability_level_build08_and_150k_detailed(console_client):
+    client, _, _ = console_client
+    diag = client.get("/api/diagnostic/local").json()
+    assert diag["non_destructive"] is True
+    assert diag["credentials_read"] is False
+    imp = client.post("/api/diagnostic/import", json=diag).json()
+    assert imp["ok"] is True
+
+    bad_diag = client.post("/api/diagnostic/import", json={"schema": "WRONG"})
+    assert bad_diag.status_code == 400
+
+    lvl = client.get("/api/portability/level").json()
+    assert lvl["active_level"] in {"NIVEAU_B_CAPACITES_NATIVES_LOCALES", "NIVEAU_C_RESSOURCES_ETENDUES"}
+    assert lvl["pc2_tested_remotely"] is False
+
+    b08 = client.get("/api/build08/slots").json()
+    assert b08["overall_status"] == "NATIVE_BUILD08_NOT_DELIVERED"
+    assert len(b08["slots"]) == 8
+
+    det = client.get("/api/heritage/benchmark-150k-detailed?repetitions=2").json()
+    assert det["total_entries"] == 150_000
+    assert det["represents_real_capabilities"] is False
+    assert det["timings_ms_mean"]["index_ms"] >= 0

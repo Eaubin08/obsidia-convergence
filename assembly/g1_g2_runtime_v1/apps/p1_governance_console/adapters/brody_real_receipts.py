@@ -37,16 +37,18 @@ def inspect_brody_real_receipts(explicit_path: str | None = None) -> dict[str, A
             "status": "SOURCE_ABSENTE",
             "source_state": "SOURCE_ABSENTE",
             "notice": "Aucun reçu réel Brody détecté sur PC1. Aucun compteur fabriqué. Campagne PC2 intacte.",
+            "historical_reference_notice": "Les 117 304 occurrences historiques et 25 578 couples chemin/empreinte ne représentent pas le reliquat actuel ni les 150 000 entrées synthétiques V5.",
             "pc2_active_run_interrupted": False,
             "views": {
-                "inventaire_historique": "SOURCE_ABSENTE",
-                "elements_traites": "SOURCE_ABSENTE",
-                "elements_installes": "SOURCE_ABSENTE",
-                "elements_valides_fonctionnellement": "SOURCE_ABSENTE",
-                "elements_en_reparation": "SOURCE_ABSENTE",
-                "elements_en_attente": "SOURCE_ABSENTE",
-                "elements_non_rapproches": "SOURCE_ABSENTE",
-                "elements_indetermines": "SOURCE_ABSENTE",
+                "historique": "SOURCE_ABSENTE",
+                "occurrence": "SOURCE_ABSENTE",
+                "fonction": "SOURCE_ABSENTE",
+                "variante": "SOURCE_ABSENTE",
+                "element_installe": "SOURCE_ABSENTE",
+                "element_implemente": "SOURCE_ABSENTE",
+                "element_repare": "SOURCE_ABSENTE",
+                "element_valide_fonctionnellement": "SOURCE_ABSENTE",
+                "element_non_rapproche": "SOURCE_ABSENTE",
             },
         }
 
@@ -72,14 +74,16 @@ def inspect_brody_real_receipts(explicit_path: str | None = None) -> dict[str, A
     sha = hashlib.sha256(raw_bytes).hexdigest()
     items = data["items"]
     counts = {
+        "historique": len(items),
+        "occurrence": sum(1 for i in items if i.get("kind") == "OCCURRENCE" or i.get("processed")),
+        "fonction": sum(1 for i in items if i.get("kind") == "FUNCTION"),
+        "variante": sum(1 for i in items if i.get("kind") == "VARIANT"),
+        "element_installe": sum(1 for i in items if i.get("installed")),
+        "element_implemente": sum(1 for i in items if i.get("implemented")),
+        "element_repare": sum(1 for i in items if i.get("in_repair")),
+        "element_valide_fonctionnellement": sum(1 for i in items if i.get("functionally_validated")),
+        "element_non_rapproche": sum(1 for i in items if i.get("unreconciled")),
         "inventaire_historique": len(items),
-        "elements_traites": sum(1 for i in items if i.get("processed")),
-        "elements_installes": sum(1 for i in items if i.get("installed")),
-        "elements_valides_fonctionnellement": sum(1 for i in items if i.get("functionally_validated")),
-        "elements_en_reparation": sum(1 for i in items if i.get("in_repair")),
-        "elements_en_attente": sum(1 for i in items if i.get("pending")),
-        "elements_non_rapproches": sum(1 for i in items if i.get("unreconciled")),
-        "elements_indetermines": sum(1 for i in items if i.get("indeterminate")),
     }
     return {
         "ok": True,

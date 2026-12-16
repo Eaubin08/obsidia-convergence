@@ -17,10 +17,25 @@ from ..adapters.agent_adapters import get_agent_adapters, prepare_agent_handoff
 from ..adapters.brody_explorer import compare_python_versions_readonly, inspect_python_ast_readonly
 from ..adapters.brody_importer import inspect_and_import_brody_file
 from ..adapters.brody_real_receipts import inspect_brody_real_receipts
+from ..adapters.build07_adapter import (
+    call_build07_checkpoint,
+    call_build07_evaluate_operation,
+    call_build07_invoke_native,
+    call_build07_substitute_executor,
+    call_build07_validate_contract,
+    get_authority_chain_visualization,
+    inspect_build07_artifacts,
+)
+from ..adapters.build08_placeholder import get_build08_placeholders
+from ..adapters.campaign_reports import import_real_campaign_report
 from ..adapters.codex3_convergence import get_codex3_capability_registry, inspect_build07_convergence
 from ..adapters.constitutional_adapter import get_constitutional_snapshot
-from ..adapters.dependency_closure import inspect_dependency_closure
-from ..adapters.heritage_explorer import benchmark_150k_synthetic_inventory, inspect_local_heritage_source
+from ..adapters.dependency_closure import compute_portability_level, inspect_dependency_closure
+from ..adapters.heritage_explorer import (
+    benchmark_150k_detailed,
+    benchmark_150k_synthetic_inventory,
+    inspect_local_heritage_source,
+)
 from ..adapters.local_orchestrator import execute_isolated_task, probe_executor_interfaces
 from ..adapters.local_resources_v5 import inspect_local_resources
 from ..adapters.native_organs_probe import probe_native_organs
@@ -31,6 +46,7 @@ from ..adapters.native_runtime_adapter import (
     get_sigma_descriptor,
     run_native_lab_smoke_matrix,
 )
+from ..adapters.pc2_diagnostic import run_bounded_local_diagnostic, validate_imported_diagnostic_receipt
 from ..adapters.return_verifier import verify_agent_return
 from ..adapters.reunification_engine import get_synthetic_isolated_corpus, run_governed_reunification
 from ..adapters.telemetry_adapter import collect_telemetry_snapshot, get_telemetry_history
@@ -762,6 +778,120 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/portable/import")
     def portable_import(req: PortableImportRequest) -> dict[str, Any]:
         return registry.import_portable_bundle(req.bundle)
+
+    @app.get("/api/build07/status")
+    def build07_status() -> dict[str, Any]:
+        return inspect_build07_artifacts()
+
+    @app.get("/api/build07/authority-chain")
+    def build07_authority_chain() -> dict[str, Any]:
+        return get_authority_chain_visualization()
+
+    @app.post("/api/build07/validate-contract")
+    def build07_validate_contract(body: dict[str, Any]) -> dict[str, Any]:
+        res = call_build07_validate_contract(body.get("contract", body))
+        registry.record_operation(
+            kind="BUILD07_VALIDATE_CONTRACT",
+            actor_id="operator:build07",
+            status=res["qualification"],
+            intent="Validate mission contract via native BUILD07",
+            payload={"mission_id": body.get("contract", body).get("mission_id", "")},
+            result=res["native_result"] if "native_result" in res else res,
+            provenance_class="READONLY_CONNECTED",
+            provenance_source="obsidia_product_governed_execution_v1",
+        )
+        return res
+
+    @app.post("/api/build07/evaluate-operation")
+    def build07_evaluate_operation(body: dict[str, Any]) -> dict[str, Any]:
+        op = str(body.get("operation", "INSPECT"))
+        contract = body.get("contract", {})
+        approval = body.get("approval")
+        res = call_build07_evaluate_operation(op, contract, approval)
+        registry.record_operation(
+            kind="BUILD07_EVALUATE_OPERATION",
+            actor_id="operator:build07",
+            status=res["qualification"],
+            intent=f"Evaluate operation {op} via native BUILD07",
+            payload={"operation": op},
+            result=res.get("native_result", res),
+            provenance_class="READONLY_CONNECTED",
+            provenance_source="obsidia_product_governed_execution_v1",
+        )
+        return res
+
+    @app.post("/api/build07/invoke-native")
+    def build07_invoke_native(body: dict[str, Any]) -> dict[str, Any]:
+        return call_build07_invoke_native(
+            str(body.get("name", "PRE")),
+            body.get("preconditions", {}),
+        )
+
+    @app.post("/api/build07/checkpoint")
+    def build07_checkpoint(body: dict[str, Any]) -> dict[str, Any]:
+        return call_build07_checkpoint(
+            mission_id=str(body.get("mission_id", "M1")),
+            source_sha256=str(body.get("source_sha256", "a" * 64)),
+            state=body.get("state", {}),
+            verify_against=body.get("verify_against"),
+        )
+
+    @app.post("/api/build07/substitute")
+    def build07_substitute(body: dict[str, Any]) -> dict[str, Any]:
+        return call_build07_substitute_executor(
+            body.get("contract", {}),
+            str(body.get("replacement", "agent-python-local")),
+            reviewed=bool(body.get("reviewed", False)),
+        )
+
+    @app.post("/api/campaigns/import-report")
+    def campaigns_import_report(body: dict[str, Any]) -> dict[str, Any]:
+        parsed = import_real_campaign_report(
+            campaign_id=str(body.get("campaign_id", "CMP-IMPORT")),
+            project_id=str(body.get("project_id", "PROJ-P1-GOV")),
+            origin=str(body.get("origin", "manual_import")),
+            raw_text=str(body.get("raw_text", "")),
+            declared_date=str(body.get("declared_date", "")),
+            branch=str(body.get("branch", "")),
+            commit=str(body.get("commit", "")),
+            milestone=str(body.get("milestone", "")),
+            associated_contract=str(body.get("associated_contract", "")),
+            verified_proofs=body.get("verified_proofs"),
+        )
+        saved = registry.save_campaign({
+            "campaign_id": parsed["campaign_id"],
+            "project_id": parsed["project_id"],
+            "name": f"{parsed['origin']} ({parsed['campaign_id']})",
+            "executor_declared": parsed["origin"],
+            "branch": parsed["extracted_metadata"]["branch"],
+            "declared_status": parsed["verification_state"],
+            "verified_status": parsed["verification_state"],
+            "report": parsed,
+        })
+        return {"ok": True, "campaign": saved, "report": parsed}
+
+    @app.get("/api/heritage/benchmark-150k-detailed")
+    def heritage_benchmark_150k_detailed(repetitions: int = 3) -> dict[str, Any]:
+        return benchmark_150k_detailed(repetitions=repetitions)
+
+    @app.get("/api/diagnostic/local")
+    def diagnostic_local() -> dict[str, Any]:
+        return run_bounded_local_diagnostic()
+
+    @app.post("/api/diagnostic/import")
+    def diagnostic_import(body: dict[str, Any]) -> dict[str, Any]:
+        res = validate_imported_diagnostic_receipt(body)
+        if not res.get("ok"):
+            raise HTTPException(status_code=400, detail=res)
+        return res
+
+    @app.get("/api/portability/level")
+    def portability_level() -> dict[str, Any]:
+        return compute_portability_level()
+
+    @app.get("/api/build08/slots")
+    def build08_slots() -> dict[str, Any]:
+        return get_build08_placeholders()
 
     return app
 
