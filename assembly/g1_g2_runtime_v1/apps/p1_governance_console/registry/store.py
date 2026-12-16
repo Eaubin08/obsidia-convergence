@@ -71,6 +71,8 @@ class ConsoleRegistry:
                     payload_json TEXT NOT NULL,
                     result_json TEXT NOT NULL,
                     fingerprint_sha256 TEXT NOT NULL,
+                    provenance_class TEXT NOT NULL DEFAULT 'CONSOLE_EVENT',
+                    provenance_source TEXT NOT NULL DEFAULT 'p1_governance_console',
                     created_at TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS brody_imports (
@@ -94,6 +96,11 @@ class ConsoleRegistry:
                 );
                 """
             )
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(operations_ledger)").fetchall()}
+            if "provenance_class" not in cols:
+                conn.execute("ALTER TABLE operations_ledger ADD COLUMN provenance_class TEXT NOT NULL DEFAULT 'CONSOLE_EVENT'")
+            if "provenance_source" not in cols:
+                conn.execute("ALTER TABLE operations_ledger ADD COLUMN provenance_source TEXT NOT NULL DEFAULT 'p1_governance_console'")
 
     def _ensure_seed_data(self) -> None:
         now = _utc_now()
@@ -161,6 +168,8 @@ class ConsoleRegistry:
         intent: str,
         payload: Any,
         result: Any,
+        provenance_class: str = "CONSOLE_EVENT",
+        provenance_source: str = "p1_governance_console",
     ) -> dict[str, Any]:
         now = _utc_now()
         entry = {
@@ -172,11 +181,13 @@ class ConsoleRegistry:
             "intent": intent,
             "payload": payload,
             "result": result,
+            "provenance_class": provenance_class,
+            "provenance_source": provenance_source,
             "created_at": now,
         }
         fp = compute_sha256(entry)
         conn.execute(
-            "INSERT OR REPLACE INTO operations_ledger VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT OR REPLACE INTO operations_ledger (op_id, kind, actor_id, status, authority, intent, payload_json, result_json, fingerprint_sha256, provenance_class, provenance_source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 op_id,
                 kind,
@@ -187,6 +198,8 @@ class ConsoleRegistry:
                 json.dumps(payload, ensure_ascii=False),
                 json.dumps(result, ensure_ascii=False),
                 fp,
+                provenance_class,
+                provenance_source,
                 now,
             ),
         )
@@ -203,6 +216,8 @@ class ConsoleRegistry:
         payload: Any,
         result: Any,
         authority: str = "KX108_ONLY",
+        provenance_class: str = "CONSOLE_EVENT",
+        provenance_source: str = "p1_governance_console",
     ) -> dict[str, Any]:
         op_id = f"OP-{uuid.uuid4().hex[:10].upper()}"
         with self._connect() as conn:
@@ -216,6 +231,8 @@ class ConsoleRegistry:
                 intent=intent,
                 payload=payload,
                 result=result,
+                provenance_class=provenance_class,
+                provenance_source=provenance_source,
             )
 
     def list_missions(self) -> list[dict[str, Any]]:
@@ -359,7 +376,7 @@ class ConsoleRegistry:
     def list_operations(self, limit: int = 100) -> list[dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute(
-                "SELECT op_id, kind, actor_id, status, authority, intent, payload_json, result_json, fingerprint_sha256, created_at FROM operations_ledger ORDER BY created_at DESC LIMIT ?",
+                "SELECT op_id, kind, actor_id, status, authority, intent, payload_json, result_json, fingerprint_sha256, provenance_class, provenance_source, created_at FROM operations_ledger ORDER BY created_at DESC LIMIT ?",
                 (limit,),
             ).fetchall()
             out = []
@@ -373,7 +390,7 @@ class ConsoleRegistry:
     def get_operation(self, op_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
             r = conn.execute(
-                "SELECT op_id, kind, actor_id, status, authority, intent, payload_json, result_json, fingerprint_sha256, created_at FROM operations_ledger WHERE op_id = ?",
+                "SELECT op_id, kind, actor_id, status, authority, intent, payload_json, result_json, fingerprint_sha256, provenance_class, provenance_source, created_at FROM operations_ledger WHERE op_id = ?",
                 (op_id,),
             ).fetchone()
             if not r:
@@ -409,6 +426,8 @@ class ConsoleRegistry:
                 intent=f"Import Brody {source_format} artifact from {source_path}",
                 payload={"import_id": import_id, "record_count": record_count},
                 result={"fingerprint_sha256": fp, "merge_triggered": False},
+                provenance_class="IMPORTED_FILE",
+                provenance_source=source_path,
             )
         return {
             "import_id": import_id,

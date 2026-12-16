@@ -232,11 +232,13 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail={"status": "UNKNOWN_STATE", "reason": "OPERATION_NOT_FOUND"})
         return {
             "op_id": op["op_id"],
+            "provenance_class": op.get("provenance_class", "CONSOLE_EVENT"),
+            "provenance_source": op.get("provenance_source", "p1_governance_console"),
             "causal_chain": [
-                {"stage": "1_INTENTION", "detail": op["intent"], "actor": op["actor_id"]},
-                {"stage": "2_PAYLOAD_CONTRACT", "detail": op["payload"], "authority": op["authority"]},
-                {"stage": "3_DECISION_OUTCOME", "detail": op["result"], "status": op["status"]},
-                {"stage": "4_PROOF_FINGERPRINT", "sha256": op["fingerprint_sha256"], "timestamp": op["created_at"]},
+                {"stage": "1_INTENTION", "detail": op["intent"], "actor": op["actor_id"], "provenance_source": op.get("provenance_source", "p1_governance_console")},
+                {"stage": "2_PAYLOAD_CONTRACT", "detail": op["payload"], "authority": op["authority"], "provenance_class": op.get("provenance_class", "CONSOLE_EVENT")},
+                {"stage": "3_DECISION_OUTCOME", "detail": op["result"], "status": op["status"], "provenance_source": op.get("provenance_source", "p1_governance_console")},
+                {"stage": "4_PROOF_FINGERPRINT", "sha256": op["fingerprint_sha256"], "timestamp": op["created_at"], "provenance_class": op.get("provenance_class", "CONSOLE_EVENT")},
             ],
             "operation": op,
         }
@@ -291,6 +293,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             intent=f"Attempt governed operation {req.operation} via native gate",
             payload={"operation": req.operation},
             result=verdict,
+            provenance_class=res.get("provenance_class", "REAL_NATIVE"),
+            provenance_source="obsidia_governance_cli_v1.py",
         )
         return {"ok": True, "native_verdict": verdict, "op_id": op["op_id"]}
 

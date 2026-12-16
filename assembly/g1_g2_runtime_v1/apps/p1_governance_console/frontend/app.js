@@ -254,7 +254,13 @@
           .join("");
 
         const traceRows = (wf.executed_trace || [])
-          .map((t) => `<tr><td>${t.step}</td><td><code>${esc(t.node_id)}</code></td><td><span class="badge badge-amber">${esc(t.outcome)}</span></td><td>${esc(t.note)}</td></tr>`)
+          .map((t) => `<tr>
+            <td>${t.step}</td>
+            <td><code>${esc(t.node_id)}</code></td>
+            <td><span class="badge badge-amber">${esc(t.outcome)}</span></td>
+            <td>${provBadge(t.provenance_class)}<br><small style="color:#8fa3bf;"><code>${esc(t.provenance_source || "UNKNOWN")}</code> (${esc(t.provenance_mode || "")})</small></td>
+            <td>${esc(t.note)}</td>
+          </tr>`)
           .join("");
 
         return `<div class="panel">
@@ -265,7 +271,7 @@
           <div class="grid-2" style="margin-top:12px;">
             <div>
               <h3>Workflow réellement exécuté (Trace)</h3>
-              <table><thead><tr><th>Étape</th><th>Nœud</th><th>Verdict</th><th>Détail</th></tr></thead><tbody>${traceRows}</tbody></table>
+              <table><thead><tr><th>Étape</th><th>Nœud</th><th>Verdict</th><th>Provenance explicite</th><th>Détail</th></tr></thead><tbody>${traceRows}</tbody></table>
             </div>
             <div>
               <h3>Exceptions & Reprises</h3>
@@ -410,6 +416,7 @@
           <td>${esc(o.kind)}</td>
           <td>${esc(o.actor_id)}</td>
           <td><span class="badge ${o.status.includes("DENIED") || o.status.includes("HOLD") ? "badge-amber" : "badge-emerald"}">${esc(o.status)}</span></td>
+          <td>${provBadge(o.provenance_class)}<br><small style="color:#8fa3bf;"><code>${esc(o.provenance_source || "UNKNOWN")}</code></small></td>
           <td><code>${esc(o.fingerprint_sha256.slice(0, 16))}...</code></td>
           <td><button class="btn-replay" data-op="${esc(o.op_id)}">Rejouer</button></td>
         </tr>`
@@ -437,7 +444,7 @@
       </div>
       <div class="panel">
         <h2>Journal des opérations et preuves</h2>
-        <table><thead><tr><th>Op ID</th><th>Type</th><th>Acteur</th><th>Statut</th><th>Empreinte</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>
+        <table><thead><tr><th>Op ID</th><th>Type</th><th>Acteur</th><th>Statut</th><th>Provenance</th><th>Empreinte</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>
       </div>`;
 
     document.querySelectorAll(".btn-replay").forEach((btn) => {

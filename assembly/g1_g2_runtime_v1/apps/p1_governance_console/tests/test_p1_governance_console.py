@@ -140,6 +140,11 @@ def test_08_workflows_agents_constitutional_exceptions(console_client):
     wf = client.get("/api/workflows").json()
     assert len(wf["workflows"]) >= 2
     assert "executed_trace" in wf["workflows"][0]
+    for workflow in wf["workflows"]:
+        for trace_step in workflow["executed_trace"]:
+            assert trace_step.get("provenance_class")
+            assert trace_step.get("provenance_source")
+            assert trace_step.get("provenance_mode")
 
     ag = client.get("/api/agents").json()
     assert ag["paid_connection_required"] is False
@@ -158,8 +163,13 @@ def test_08_workflows_agents_constitutional_exceptions(console_client):
 def test_09_audit_replay_merkle_and_unknown_states(console_client):
     client, _, _ = console_client
     audit = client.get("/api/audit").json()
-    op_id = audit["operations"][0]["op_id"]
+    op = audit["operations"][0]
+    assert op.get("provenance_class")
+    assert op.get("provenance_source")
+    op_id = op["op_id"]
     replay = client.get(f"/api/audit/replay/{op_id}").json()
+    assert replay.get("provenance_class")
+    assert replay.get("provenance_source")
     assert len(replay["causal_chain"]) == 4
 
     d1 = "a" * 64
