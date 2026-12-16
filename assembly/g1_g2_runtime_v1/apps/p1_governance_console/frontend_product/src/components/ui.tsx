@@ -43,6 +43,11 @@ export function EvidenceButton({ label = "Consulter la preuve", proof }: { label
   return <><button type="button" className="button button-ghost" onClick={() => setOpen(true)}><ShieldCheck size={15} />{label}</button>{open && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}><section className="modal evidence-modal" role="dialog" aria-modal="true" aria-label="Preuve et détails"><header className="modal-header"><div><div className="eyebrow">À la demande</div><h2>Preuve et détails techniques</h2></div><button className="icon-button" onClick={() => setOpen(false)} aria-label="Fermer"><X size={18} /></button></header><pre className="evidence-code">{JSON.stringify(proof, null, 2)}</pre></section></div>}</>;
 }
 
+export function Dialog({ open, onClose, title, description, children }: { open: boolean; onClose: () => void; title: string; description?: string; children: React.ReactNode }) {
+  if (!open) return null;
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-label={title}><header className="modal-header"><div><div className="eyebrow">ASSISTANT DE CONFIGURATION</div><h2>{title}</h2>{description && <p className="muted">{description}</p>}</div><button className="icon-button" type="button" onClick={onClose} aria-label="Fermer"> <X size={18} /></button></header>{children}</section></div>;
+}
+
 export function SelectField({ label, help, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { label: string; help?: string }) {
   return <label className="field"><span className="field-label">{label}{help && <HelpTip>{help}</HelpTip>}</span><span className="select-wrap"><select {...props}>{children}</select><ChevronDown size={16} /></span></label>;
 }

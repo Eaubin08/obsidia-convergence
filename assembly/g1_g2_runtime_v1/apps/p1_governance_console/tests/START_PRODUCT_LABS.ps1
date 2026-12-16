@@ -5,7 +5,8 @@ $Data = Join-Path $ConsoleRoot "data"
 New-Item -ItemType Directory -Path $Data -Force | Out-Null
 $AppPort = 8414; $HttpPort = 8430
 foreach ($Port in @($AppPort,$HttpPort)) { if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) { throw "Lab port $Port is already in use; no process was changed." } }
-$LabDb = Join-Path $Data "p1_product_e2e_verified.sqlite"
+$RunSuffix = Get-Date -Format "yyyyMMdd_HHmmss_fff"
+$LabDb = Join-Path $Data "p1_product_e2e_$RunSuffix.sqlite"
 $Config = Join-Path $Data "product_e2e_config.json"
 $ConfigJson = @{ paths = @{ database_path = $LabDb } } | ConvertTo-Json -Depth 4 -Compress
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
@@ -34,4 +35,5 @@ for ($i=0; $i -lt 50; $i++) { Start-Sleep -Milliseconds 300; try { $h=Invoke-Res
 if (-not $Ready) { throw "Product labs did not become ready; inspect data/product_e2e.stderr.log and data/product_http_lab.stderr.log" }
 Write-Host "Isolated E2E app: http://127.0.0.1:$AppPort/product/" -ForegroundColor Green
 Write-Host "Verified lab database: $LabDb (default registry is separate)" -ForegroundColor Cyan
+Set-Content -LiteralPath (Join-Path $Data "product_e2e_database_path.txt") -Value $LabDb -Encoding UTF8
 Write-Host "HTTP lab: http://127.0.0.1:$HttpPort/health (read-only, API key required)" -ForegroundColor Green

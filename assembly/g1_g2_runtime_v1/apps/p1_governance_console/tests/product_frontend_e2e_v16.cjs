@@ -25,37 +25,48 @@ async function main() {
     results.push({ task: "open_independent_product_frontend", ok: true, url: page.url() });
 
     await page.getByRole("link", { name: "Connexions" }).click();
+    await page.getByLabel("Rechercher une application").fill("GitHub");
+    await page.getByRole("button", { name: "Configurer" }).click();
+    const providerDialog = page.getByRole("dialog", { name: /GitHub/ });
+    await providerDialog.getByLabel("Compte, instance ou espace").fill("example/p1-lab");
+    await providerDialog.getByRole("button", { name: /Enregistrer la configuration/ }).click();
+    await providerDialog.locator(".notice-success").waitFor();
+    await providerDialog.getByRole("button", { name: "Fermer" }).last().click();
+    results.push({ task: "save_provider_scope_without_fabricating_authentication", ok: true, observed: "GitHub configuration candidate persisted; no provider login or account connection claimed" });
     await page.getByRole("tab", { name: /API/ }).click();
+    await page.getByRole("button", { name: "Ajouter une API" }).click();
     await page.getByLabel("Nom du service").fill("Laboratoire HTTP P1");
     await page.getByLabel("URL de base").fill("http://127.0.0.1:8430");
     await page.getByLabel("Authentification").selectOption("api_key_header");
     await page.getByLabel(/Nom du header d.authentification/).fill("X-Lab-Key");
-    await page.getByLabel(/Clé ou jeton/).fill("P1-LAB-ONLY");
+    await page.locator("input[type=\"password\"]").fill("P1-LAB-ONLY");
     await page.getByLabel(/Document JSON ou YAML/).fill(JSON.stringify({
       openapi: "3.0.0",
       info: { title: "P1 HTTP Laboratory", version: "1" },
       paths: { "/health": { get: { operationId: "readLabHealth", summary: "Read laboratory health", responses: { "200": { description: "Synthetic read-only response" } } } } },
     }));
-    await page.getByRole("button", { name: /Importer et découvrir/ }).click();
-    await page.getByText(/opération\(s\) déclarée/).waitFor({ timeout: 10000 });
+    await page.locator(".openapi-import button").click();
+    await page.locator(".operation-list .operation-chip").waitFor({ timeout: 10000 });
     await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: /Enregistrer et tester réellement/ }).click();
+    await page.getByRole("dialog", { name: /API/ }).getByRole("button").filter({ hasText: "Enregistrer et tester" }).click();
     await page.getByText(/HTTP 200/).waitFor({ timeout: 15000 });
-    await page.getByText(/RÉSEAU ÉMIS/).waitFor();
+    await page.locator(".http-result .badge").waitFor();
     await page.getByText("obsidia-p1-http-lab").waitFor();
     await shot("product-api-lab.png");
+    await page.getByRole("dialog", { name: /API/ }).getByRole("button", { name: "Fermer" }).click();
     results.push({ task: "configure_openapi_secure_secret_and_call_http_lab", ok: true, observed: "HTTP 200; response fixture obsidia-p1-http-lab; real_network_called=true; secret not in receipt" });
 
     await page.getByRole("tab", { name: /Outils locaux/ }).click();
     await page.getByLabel("Nom de la ressource").fill("Agent laboratoire candidat");
     await page.getByLabel("Type", { exact: true }).fill("Agent local");
     await page.getByRole("button", { name: /Enregistrer la reference candidate/ }).click();
-    await page.getByText("Agent laboratoire candidat").waitFor();
+    await page.getByText("Agent laboratoire candidat").last().waitFor();
     results.push({ task: "save_local_agent_resource_reference", ok: true, observed: "candidate reference persisted in the selected environment; runtime_connected=false" });
 
     await page.getByRole("tab", { name: /Serveurs MCP/ }).click();
+    await page.getByRole("button", { name: "Ajouter un serveur MCP" }).click();
     await page.getByLabel("Nom du serveur").fill("MCP laboratoire P1");
-    await page.getByRole("button", { name: /Tester, négocier et enregistrer/ }).click();
+    await page.getByRole("dialog", { name: /MCP/ }).getByRole("button").filter({ hasText: "Tester" }).click();
     await page.getByText(/Capacités réellement découvertes/).waitFor({ timeout: 30000 });
     await page.getByText("inspect_order_summary").waitFor();
     await page.getByRole("button", { name: /Examiner \/ tester/ }).first().click();
@@ -69,9 +80,12 @@ async function main() {
     await page.getByRole("button", { name: /Créer une organisation vierge/ }).click();
     await page.getByLabel("Nom de l'organisation").fill("Organisation laboratoire");
     await page.getByRole("button", { name: /Enregistrer le nom/ }).click();
+    await page.getByLabel("Nouveau service").fill("Qualite");
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await page.getByText("Qualite").last().waitFor();
     await page.getByLabel("Nom du collaborateur").fill("Camille Laboratoire");
-    await page.getByLabel("Rôle").first().fill("Responsable des essais");
-    await page.getByLabel("Service du collaborateur").fill("Qualité");
+    await page.getByLabel("Rôle", { exact: true }).fill("Responsable des essais");
+    await page.getByLabel("Service du collaborateur").selectOption({ label: "Qualite" });
     await page.getByRole("button", { name: /Ajouter un collaborateur/ }).click();
     await page.getByText("Camille Laboratoire").waitFor();
     await page.getByLabel(/Casquettes/).fill("owner, reviewer");
@@ -112,18 +126,41 @@ async function main() {
     await page.getByLabel("Agent").selectOption({ label: "Agent E2E laboratoire" });
     await page.getByRole("button", { name: /Enregistrer le processus/ }).click();
     await page.getByText(/Processus et graphe candidats enregistrés/).waitFor();
+    const composition = page.locator(".panel").filter({ hasText: "Relations de ce processus" }).first();
+    await composition.getByLabel("Type de relation natif").selectOption("OPERATES_PROCESS");
+    const relationSource = composition.getByLabel("Depuis");
+    const collaboratorId = await relationSource.locator("option").evaluateAll((options) => options.find((option) => option.textContent.includes("Camille Laboratoire"))?.value);
+    if (!collaboratorId) throw new Error("Collaborator missing from Company Model relation choices");
+    await relationSource.selectOption(collaboratorId);
+    const relationResponse = page.waitForResponse((response) => response.url().includes("/api/v16/composition/relations") && response.request().method() === "POST");
+    await composition.getByRole("button", { name: /Cr.{0,1}er le lien candidat/ }).click();
+    const relationResult = await (await relationResponse).json();
+    if (!relationResult.ok || relationResult.relation.candidate_state !== "CANDIDATE" || relationResult.relation.allowed_to_act !== false) throw new Error("Company Model candidate relation not persisted fail-closed");
+    results.push({ task: "relate_collaborator_to_workflow_through_company_model", ok: true, observed: relationResult.relation.relation_kind + "; unverified claim; allowed_to_act=false" });
     await shot("product-workflow-lab.png");
     results.push({ task: "build_and_persist_workflow_with_discovered_api_capability", ok: true, observed: "editable React Flow node persisted; backend validated discovered API capability and graph" });
 
     await page.getByRole("button", { name: "Fondateur" }).click();
     await page.getByRole("link", { name: /Projets & campagnes/ }).click();
+    await page.getByLabel("Nom de la ressource").fill("Ressource campagne E2E");
+    const resourceResponse = page.waitForResponse((response) => response.url().includes("/api/v16/resources") && response.request().method() === "POST");
+    await page.getByRole("button", { name: /Ajouter la ressource candidate/ }).click();
+    const founderResource = (await (await resourceResponse).json()).resource;
+    await page.getByText("Ressource campagne E2E").first().waitFor();
     await page.getByLabel("Nom", { exact: true }).fill(projectLabel);
     await page.getByRole("button", { name: /Créer le projet/ }).click();
     await page.getByRole("button", { name: new RegExp(projectLabel) }).waitFor();
     await page.getByRole("button", { name: new RegExp(projectLabel) }).click();
     await page.getByLabel("Nom de campagne").fill(campaignName);
-    await page.getByLabel("Objectif", { exact: true }).fill("Documenter résultat et prochaine action");
+    await page.getByLabel("Objectif", { exact: true }).fill("Documenter resultats et prochaines actions");
+    const campaignPanel = page.locator(".panel").filter({ hasText: "Enregistrer la campagne" }).first();
+    await campaignPanel.locator(".selection-item").filter({ hasText: "Ressource campagne E2E" }).locator("input").check();
+    const pythonExecutor = campaignPanel.locator(".selection-item").filter({ hasText: "Python" }).first();
+    await pythonExecutor.locator("input").check();
+    const campaignResponse = page.waitForResponse((response) => response.url().includes("/api/campaigns") && response.request().method() === "POST");
     await page.getByRole("button", { name: /Enregistrer la campagne/ }).click();
+    const savedCampaign = (await (await campaignResponse).json()).campaign;
+    if (!savedCampaign.resources.includes(founderResource.id) || !savedCampaign.assigned_executor_ids.includes("agent-python-local") || savedCampaign.assignment_state !== "CANDIDATE_ONLY") throw new Error("Founder resource/executor links were not stored as candidate assignments");
     await page.getByText(campaignName).waitFor();
     await page.getByLabel("Mission").fill(missionId);
     await page.getByRole("button", { name: /Préparer l.instruction candidate/ }).click();
@@ -136,7 +173,7 @@ async function main() {
     results.push({ task: "founder_project_campaign_manual_instruction_and_return_import", ok: true, observed: "project/campaign saved; manual handoff and returned payload stored by backend" });
 
     if (failures.length) throw new Error(failures.join("\n"));
-    fs.writeFileSync(path.join(evidenceDir, "product-e2e-results.json"), JSON.stringify({ baseURL, generatedAt: new Date().toISOString(), projectLabel, campaignName, missionId, results, failures }, null, 2));
+    fs.writeFileSync(path.join(evidenceDir, "product-e2e-results.json"), JSON.stringify({ baseURL, generatedAt: new Date().toISOString(), projectLabel, campaignName, missionId, founderResourceId: founderResource.id, results, failures }, null, 2));
     process.stdout.write(JSON.stringify({ ok: true, results, failures }, null, 2) + "\n");
   } catch (error) {
     await page.screenshot({ path: path.join(evidenceDir, "product-e2e-failure.png"), fullPage: true }).catch(() => {});

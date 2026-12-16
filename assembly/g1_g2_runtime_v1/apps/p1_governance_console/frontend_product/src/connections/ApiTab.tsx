@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ClipboardCheck, FileJson2, Save, Trash2 } from "lucide-react";
 import { z } from "zod";
 import { useEnvironment } from "../App";
-import { Badge, Button, EmptyState, EvidenceButton, FormError, InlineNotice, Loading, Panel, SelectField, TextAreaField, TextField } from "../components/ui";
+import { Badge, Button, Dialog, EmptyState, EvidenceButton, FormError, InlineNotice, Loading, Panel, SelectField, TextAreaField, TextField } from "../components/ui";
 import type { ApiOperation, ApiService, OperationParameter } from "../lib/api";
 import { environmentQuery, post, remove } from "../lib/api";
 import { useLoad } from "../lib/useLoad";
@@ -64,6 +64,7 @@ export function ApiTab() {
   const [notice, setNotice] = useState("");
   const [parseReceipt, setParseReceipt] = useState<OpenApiResult | null>(null);
   const [httpReceipt, setHttpReceipt] = useState<ApiResult | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
 
   const selectedOperation = useMemo(() => operations.find((operation) => operation.method.toUpperCase() === method && operation.path === path), [operations, method, path]);
   const hasSavedSecret = services.find((service) => service.service_id === serviceId)?.has_secret || false;
@@ -154,6 +155,8 @@ export function ApiTab() {
 
   if (loading) return <Loading label="Chargement des services API…" />;
   return <div className="stack">
+    <div className="connection-toolbar"><span>Ajoutez une API ou reprenez une configuration enregistree.</span><Button onClick={() => { chooseService(undefined); setEditorOpen(true); }}>Ajouter une API</Button></div>
+    <Dialog open={editorOpen} onClose={() => setEditorOpen(false)} title={serviceId ? "Modifier une API" : "Ajouter une API"} description="Configurez progressivement la destination, son authentification, ses operations et un eventuel test autorise.">
     <Panel title="Ajouter ou modifier une API" description="Les secrets sont protégés par DPAPI et liés à l’adresse et au mode d’authentification. Aucun appel n’est émis lors de l’import OpenAPI.">
       <form className="stack" onSubmit={(event) => { event.preventDefault(); void saveConfiguration(); }}>
         <SelectField label="Service enregistré à modifier" value={serviceId} onChange={(event) => chooseService(services.find((service) => service.service_id === event.target.value))}><option value="">Nouvelle API…</option>{services.map((service) => <option key={service.service_id} value={service.service_id}>{service.name} · {service.observed_status}</option>)}</SelectField>
@@ -182,10 +185,10 @@ export function ApiTab() {
         {errorText && <EvidenceButton label="Détails du refus" proof={{ reason: errorText, authority: "KX108_ONLY", release: "HOLD" }} />}
         <div className="form-actions"><Button type="button" variant="ghost" onClick={() => chooseService(undefined)}>Nouvelle configuration</Button><Button type="submit" variant="secondary" busy={busy}><Save size={14} />Enregistrer</Button><Button type="button" busy={busy} disabled={!labAuthorized} onClick={() => void testConnection()}><ClipboardCheck size={14} />Enregistrer et tester réellement</Button></div>
       </form>
-    </Panel>
+    </Panel></Dialog>
     <Panel title={`Services enregistrés · ${environment}`} description="Un service configuré n’est pas un connecteur fournisseur qualifié. Les résultats d’échange sont conservés sans secrets.">
       {error && <InlineNotice tone="error">{error}</InlineNotice>}
-      {services.length === 0 ? <EmptyState title="Aucune API enregistrée" description="Ajoutez un service, déclarez une opération puis autorisez un diagnostic de laboratoire." /> : services.map((service) => <div className="connection-row" key={service.service_id}><div className="connection-primary"><strong>{service.name}</strong><small>{service.base_url} · {service.operations.length} opération(s) · secret {service.has_secret ? "dans le coffre" : "absent"}</small></div><div className="row"><Badge tone={service.observed_status === "CONNECTED" ? "green" : "amber"}>{service.observed_status}</Badge><Button variant="ghost" onClick={() => chooseService(service)}>Modifier</Button><Button variant="danger" onClick={() => void deleteService(service)}><Trash2 size={14} />Supprimer</Button></div></div>)}
+      {services.length === 0 ? <EmptyState title="Aucune API enregistrée" description="Ajoutez un service, déclarez une opération puis autorisez un diagnostic de laboratoire." /> : services.map((service) => <div className="connection-row" key={service.service_id}><div className="connection-primary"><strong>{service.name}</strong><small>{service.base_url} · {service.operations.length} opération(s) · secret {service.has_secret ? "dans le coffre" : "absent"}</small></div><div className="row"><Badge tone={service.observed_status === "CONNECTED" ? "green" : "amber"}>{service.observed_status}</Badge><Button variant="ghost" onClick={() => { chooseService(service); setEditorOpen(true); }}>Modifier</Button><Button variant="danger" onClick={() => void deleteService(service)}><Trash2 size={14} />Supprimer</Button></div></div>)}
     </Panel>
   </div>;
 }

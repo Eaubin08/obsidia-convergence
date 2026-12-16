@@ -17,9 +17,9 @@ async function main() {
     await page.getByText("Laboratoire HTTP P1").first().waitFor();
     await page.getByText("MCP laboratoire P1").first().waitFor();
     await page.getByRole("tab", { name: /Outils locaux/ }).click();
-    await page.getByText("Agent laboratoire candidat").waitFor();
+    await page.getByText("Agent laboratoire candidat").first().waitFor();
     await page.getByRole("button", { name: "Fondateur" }).click();
-    await page.getByText("Agent laboratoire candidat").waitFor({ state: "detached" });
+    await page.getByText("Agent laboratoire candidat").first().waitFor({ state: "detached" });
     await page.getByRole("tab", { name: "Mes connexions" }).click();
     if (await page.getByText("Laboratoire HTTP P1").count()) throw new Error("Client API configuration leaked into Founder scope");
     if (await page.getByText("MCP laboratoire P1").count()) throw new Error("Client MCP configuration leaked into Founder scope");
@@ -34,16 +34,21 @@ async function main() {
     await page.getByLabel("Nom", { exact: true }).inputValue().then((value) => { if (value !== "Processus laboratoire") throw new Error("Workflow name was not restored"); });
     await page.getByText("Lire état HTTP").first().waitFor();
     if (!(await page.getByLabel("Agent").inputValue())) throw new Error("Workflow agent assignment was not restored");
+    const relationPanel = page.locator(".panel").filter({ hasText: "Relations de ce processus" }).first();
+    await relationPanel.getByText(/Camille Laboratoire/).waitFor();
     await page.getByRole("link", { name: "Organisation" }).click();
-    await page.getByText("Camille Laboratoire").waitFor();
+    await page.getByText("Camille Laboratoire").first().waitFor();
     await page.getByRole("button", { name: "Fondateur" }).click();
     await page.getByRole("link", { name: /Projets & campagnes/ }).click();
     await page.getByText(priorRun.projectLabel).first().waitFor();
     await page.getByText(priorRun.campaignName).waitFor();
+    const campaignState = await page.evaluate(async () => (await fetch("/api/campaigns")).json());
+    const resumedCampaign = campaignState.campaigns.find((item) => item.name === priorRun.campaignName);
+    if (!resumedCampaign || !resumedCampaign.resources.includes(priorRun.founderResourceId) || !resumedCampaign.assigned_executor_ids.includes("agent-python-local") || resumedCampaign.assignment_state !== "CANDIDATE_ONLY") throw new Error("Founder campaign relationships did not resume as candidate assignments");
     await page.getByText(priorRun.missionId).first().waitFor();
     await page.screenshot({ path: path.join(evidenceDir, "product-restart-resume.png"), fullPage: true });
     if (errors.length) throw new Error(errors.join("\n"));
-    const result = { ok: true, baseURL, afterBackendRestart: true, checks: ["saved API", "saved MCP", "client resource reference", "Client/Fondateur environment isolation", "agent and capability assignment", "workflow graph and agent assignment", "organization collaborator mandate candidate", "founder project", "campaign", "manual handoff return"], errors };
+    const result = { ok: true, baseURL, afterBackendRestart: true, checks: ["saved API", "saved MCP", "client resource reference", "Client/Fondateur environment isolation", "agent and capability assignment", "workflow graph, agent assignment, and Company Model relation", "organization collaborator mandate candidate", "founder project", "campaign resource and executor candidate assignments", "manual handoff return"], errors };
     fs.writeFileSync(path.join(evidenceDir, "product-e2e-resume-results.json"), JSON.stringify(result, null, 2));
     process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   } catch (error) {

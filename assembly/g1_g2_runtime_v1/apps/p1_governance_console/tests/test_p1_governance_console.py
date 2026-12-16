@@ -68,6 +68,58 @@ def test_01_health_and_kx108_authority(console_client):
     assert data["kx108_authority_unchanged"] is True
 
 
+def test_v16_company_composition_uses_native_claim_graph_and_rejects_forged_links(console_client):
+    client, _, _ = console_client
+    created = client.post("/api/v13/nova/organizations", json={"name": "Organisation composition test"})
+    assert created.status_code == 200
+    org_id = created.json()["active_organization_id"]
+    assert client.post("/api/v13/nova", json={"add_service": "Service opérations"}).status_code == 200
+    service_id = client.get("/api/v13/nova").json()["services"][0]["id"]
+    person = client.post("/api/v13/nova/collaborators", json={"name": "Lina Martin", "role": "Opérations", "service": "Service opérations"})
+    assert person.status_code == 200
+    workflow = client.post("/api/v13/nova/workflows", json={"name": "Suivi commande", "objective": "Lire un état"})
+    assert workflow.status_code == 200
+    workflow_id = workflow.json()["workflow"]["id"]
+    graph_node = {"node_id": "NODE-RESP-1", "label": "Lecture", "capability_id": "", "agent_id": "", "responsible": person.json()["collaborator"]["id"], "condition": "", "inputs": "", "outputs": ""}
+    valid_graph = client.post(f"/api/v13/nova/workflows/{workflow_id}", json={"name": "Suivi commande", "objective": "Lire un état", "graph_nodes": [graph_node], "graph_edges": []})
+    assert valid_graph.status_code == 200
+    forged_responsibility = {**graph_node, "responsible": "COL-FORGED"}
+    invalid_graph = client.post(f"/api/v13/nova/workflows/{workflow_id}", json={"name": "Suivi commande", "objective": "Lire un état", "graph_nodes": [forged_responsibility], "graph_edges": []})
+    assert invalid_graph.status_code == 422
+    relation = client.post("/api/v16/composition/relations", json={
+        "environment": "CLIENT", "relation_kind": "OPERATES_PROCESS",
+        "from_record_id": person.json()["collaborator"]["id"],
+        "to_record_id": workflow_id,
+    })
+    assert relation.status_code == 200
+    result = relation.json()
+    assert result["authorizes_action"] is False
+    assert result["relation"]["candidate_state"] == "CANDIDATE"
+    assert result["company_model"]["organization_id"] == org_id
+    assert result["company_model"]["canonical_truth"] is False
+    assert result["company_model"]["allowed_to_act"] is False
+    assert any(item["record_id"] == service_id and item["kind"] == "DOMAIN_BINDING" for item in result["company_model"]["nodes"])
+
+    forged = client.post("/api/v16/composition/relations", json={
+        "environment": "CLIENT", "relation_kind": "OPERATES_PROCESS",
+        "from_record_id": "COL-FORGED", "to_record_id": workflow_id,
+    })
+    assert forged.status_code == 422
+    wrong_types = client.post("/api/v16/composition/relations", json={
+        "environment": "CLIENT", "relation_kind": "USES_TOOL",
+        "from_record_id": person.json()["collaborator"]["id"], "to_record_id": workflow_id,
+    })
+    assert wrong_types.status_code == 422
+
+    resumed = client.get("/api/v16/composition?environment=CLIENT").json()
+    assert len(resumed["relations"]) == 1
+    assert resumed["relations"][0]["relation_id"] == result["relation"]["relation_id"]
+    assert client.get("/api/v16/composition?environment=FOUNDER").json()["available"] is False
+    deleted = client.delete(f"/api/v16/composition/relations/{result['relation']['relation_id']}?environment=CLIENT")
+    assert deleted.status_code == 200
+    assert client.get("/api/v16/composition?environment=CLIENT").json()["relations"] == []
+
+
 def test_02_frontend_assets_served(console_client):
     client, _, _ = console_client
     assert client.get("/").status_code == 200
@@ -688,12 +740,15 @@ def test_30_v5_local_resources_and_build07_pending(console_client):
 def test_31_v5_four_simultaneous_campaigns_isolation(console_client):
     client, _, _ = console_client
     for idx in range(1, 5):
+        project_id = f"PROJ-SIM-{idx}"
+        project = client.post("/api/projects", json={"project_id": project_id, "name": f"Project {idx}"})
+        assert project.status_code == 200
         client.post(
             "/api/campaigns",
             json={
                 "campaign": {
                     "campaign_id": f"CMP-SIM-{idx}",
-                    "project_id": f"PROJ-SIM-{idx}",
+                    "project_id": project_id,
                     "name": f"Campaign {idx}",
                     "executor_declared": f"Agent-{idx}",
                     "branch": f"branch-{idx}",
@@ -1806,6 +1861,9 @@ def test_95_v16_organization_candidates_persist_and_isolate_from_nova(console_cl
     assert blank["is_synthetic_demo"] is False
     assert blank["collaborators"] == [] and blank["workflows"] == [] and blank["apps"] == []
 
+    client.post("/api/v13/nova", json={"add_service": "Support"})
+    client.post("/api/v13/nova", json={"add_service": "Customer Operations"})
+
     collaborator = client.post("/api/v13/nova/collaborators", json={
         "name": "Alex Martin", "role": "Support", "service": "Support",
     })
@@ -1816,7 +1874,7 @@ def test_95_v16_organization_candidates_persist_and_isolate_from_nova(console_cl
         "transversal_responsibility": "Coordination support", "mandate_candidate": "Read-only candidate",
     })
     assert changed.status_code == 200
-    client.post("/api/v13/nova", json={"activity": "Services", "add_service": "Support", "add_business_rule": "Review before action"})
+    client.post("/api/v13/nova", json={"activity": "Services", "add_business_rule": "Review before action"})
 
     restarted = TestClient(create_app(db_path=db_file))
     restored = restarted.get("/api/v13/nova").json()
@@ -1826,7 +1884,8 @@ def test_95_v16_organization_candidates_persist_and_isolate_from_nova(console_cl
     assert restored["collaborators"][0]["service"] == "Customer Operations"
     assert restored["collaborators"][0]["hats"] == ["Escalation"]
     assert restored["collaborators"][0]["transversal_responsibility"] == "Coordination support"
-    assert restored["company"]["services_count"] == 1
+    assert restored["company"]["services_count"] == 2
+    assert {service["name"] for service in restored["services"]} == {"Support", "Customer Operations"}
     assert restored["business_rules"] == ["Review before action"]
 
     back = restarted.post(f"/api/v13/nova/organizations/{nova_id}/select", json={})

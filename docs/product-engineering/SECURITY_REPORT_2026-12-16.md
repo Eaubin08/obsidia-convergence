@@ -8,6 +8,9 @@
 - Agent capability assignment is checked against capabilities discovered by the backend; a forged MCP capability received HTTP 422 `AGENT_TOOL_MUST_BE_A_DISCOVERED_CLIENT_CAPABILITY`.
 - MCP stdio tools were negotiated and invoked against a synthetic read-only lab. The MCP tool-selection backend rejects calls to tools not selected for that connection.
 - Client and Founder resource/connection scope is separated in the registry and checked after restart.
+- Company Model candidate links are created through native C1 constructors and snapshot verification. Backend endpoints resolve both objects in the active Client organization, enforce the native relation-kind/type subset, reject duplicates and cross-environment writes, and allow deletion only for scoped candidate links. Native Company Model claims remain `UNVERIFIED_ORGANIZATIONAL_CLAIM`, `allowed_to_act=false`, and do not authorize actions.
+- Founder campaign resource IDs must resolve to existing FOUNDER-scoped resources; executor IDs must resolve to currently observed adapters. The backend labels saved assignments `CANDIDATE_ONLY` and records observed adapter state without claiming execution or connection to an external session.
+- Collaborator service assignments and workflow human-responsible references are checked against the active organization before persistence.
 - Test data was created in a verified separate SQLite database after confirming config resolution. The earlier BOM-related run had touched the default local registry; exact test-created entries were removed, NOVA restored, and the pre-cleanup registry was preserved at `assembly/g1_g2_runtime_v1/apps/p1_governance_console/data/p1_console_registry_pre_e2e_cleanup.sqlite` (SHA-256 `252b7fae14550c624b0ae13e8b151c2c93d5f8db854fb4b5b3cc01b4fb034b90`). Cleanup inventory: [test-fixture-cleanup.json](evidence/test-fixture-cleanup.json).
 
 ## Remaining review items

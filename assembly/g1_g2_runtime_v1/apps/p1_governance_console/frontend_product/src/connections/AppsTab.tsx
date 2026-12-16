@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, ChevronRight, ExternalLink, Search } from "lucide-react";
 import { useEnvironment } from "../App";
 import { BrandLogo } from "../components/BrandLogo";
-import { Badge, Button, EmptyState, FormError, InlineNotice, Loading, Panel, TextField, TextAreaField } from "../components/ui";
+import { Badge, Button, Dialog, EmptyState, FormError, InlineNotice, Loading, Panel, TextField, TextAreaField } from "../components/ui";
 import { get, post } from "../lib/api";
 import { useLoad } from "../lib/useLoad";
 
@@ -97,7 +97,7 @@ export function AppsTab() {
     </article>)}</div>
     {providers.length === 0 && <EmptyState title="Aucune application trouvée" description="Essayez un autre nom ou une autre famille." />}
 
-    {selected && <div className="provider-detail-wrap"><Panel title={`${selected.name} · Configuration`} description="Enregistrez un périmètre d’usage candidat. La connexion fournisseur et ses permissions restent à établir séparément.">
+    {selected && <Dialog open={Boolean(selected)} onClose={() => setSelected(null)} title={`Configuration - ${selected.name}`} description="Verifiez les prerequis officiels et enregistrez un perimetre candidat. Les parcours externes indisponibles restent bloques."><Panel title={`${selected.name} · Configuration`} description="Enregistrez un périmètre d’usage candidat. La connexion fournisseur et ses permissions restent à établir séparément.">
       <form className="stack" onSubmit={(event) => void saveProvider(event)}>
         <div className="provider-detail-heading"><BrandLogo src={selected.logo} name={selected.name} size={44} /><div><strong>{selected.name}</strong><small>{selected.auth_mode || "Authentification à qualifier"}</small></div><ProviderReadiness app={selected} /></div>
         {selected.readiness_state === "OAUTH_FLOW_NOT_IMPLEMENTED" && <InlineNotice tone="warning">Le parcours OAuth officiel n’est pas construit. Cette configuration peut être conservée comme candidate ; aucun bouton ne simulera une connexion.</InlineNotice>}
@@ -117,6 +117,6 @@ export function AppsTab() {
         {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
         <div className="form-actions"><Button type="button" variant="ghost" onClick={() => setSelected(null)}>Fermer</Button>{selected.readiness_state === "REAL_LOCAL_READ_ONLY_PROBE_AVAILABLE" && <Button type="button" variant="secondary" busy={busy} onClick={() => void checkProvider()}>Tester la sonde locale</Button>}<Button type="submit" busy={busy}>Enregistrer la configuration</Button></div>
       </form>
-    </Panel></div>}
+    </Panel></Dialog>}
   </div>;
 }

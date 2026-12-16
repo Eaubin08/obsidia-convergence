@@ -51,6 +51,7 @@ from ..adapters.nova_commerce_v13 import (
     update_nova_organization,
     update_nova_workflow,
 )
+from ..adapters.nova_composition_v16 import RELATION_RULES, create_relation as create_company_relation, inventory as company_inventory, snapshot as company_snapshot
 from ..adapters.universal_connector_v13 import get_app_by_id, query_universal_catalog
 from ..adapters.mcp_client_v15 import connect_and_discover_mcp
 from ..adapters.api_client_v15 import SUPPORTED_AUTH_MODES, execute_real_http_request, parse_openapi_spec, validate_api_destination
@@ -859,7 +860,25 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/campaigns")
     def campaigns_save(req: CampaignSaveRequest) -> dict[str, Any]:
-        c = registry.save_campaign(req.campaign)
+        candidate = dict(req.campaign)
+        project_id = str(candidate.get("project_id") or "")
+        if not project_id or not registry.get_project_workspace(project_id):
+            raise HTTPException(status_code=422, detail={"reason": "CAMPAIGN_PROJECT_MUST_EXIST"})
+        resources = candidate.get("resources") or []
+        executors = candidate.get("assigned_executor_ids") or []
+        if not isinstance(resources, list) or len(resources) > 100 or any(not isinstance(item, str) for item in resources) or len(set(resources)) != len(resources):
+            raise HTTPException(status_code=422, detail={"reason": "CAMPAIGN_RESOURCE_IDS_INVALID"})
+        available_resources = {str(item.get("id")) for item in registry.list_founder_ecosystem_items() if item.get("environment") == "FOUNDER"}
+        if any(item not in available_resources for item in resources):
+            raise HTTPException(status_code=422, detail={"reason": "CAMPAIGN_RESOURCE_MUST_BE_AN_EXISTING_FOUNDER_RESOURCE"})
+        observed_executors = {str(item.get("agent_id")): item for item in get_agent_adapters()}
+        if not isinstance(executors, list) or len(executors) > 50 or any(not isinstance(item, str) or item not in observed_executors for item in executors) or len(set(executors)) != len(executors):
+            raise HTTPException(status_code=422, detail={"reason": "CAMPAIGN_EXECUTOR_MUST_BE_AN_OBSERVED_ADAPTER"})
+        candidate["resources"] = resources
+        candidate["assigned_executor_ids"] = executors
+        candidate["assignment_state"] = "CANDIDATE_ONLY"
+        candidate["executor_observations"] = {item: observed_executors[item].get("state", "UNKNOWN") for item in executors}
+        c = registry.save_campaign(candidate)
         return {"ok": True, "campaign": c}
 
     @app.get("/api/resources/local")
@@ -1359,6 +1378,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         if not name or not role or not service or any(len(value) > 160 for value in (name, role, service)):
             raise HTTPException(status_code=422, detail={"reason": "COLLABORATOR_NAME_ROLE_SERVICE_REQUIRED_OR_TOO_LONG"})
         organization_id, state = active_nova()
+        if not any(str(item.get("id")) == service or str(item.get("name", "")).casefold() == service.casefold() for item in state.get("services", []) if isinstance(item, dict)):
+            raise HTTPException(status_code=422, detail={"reason": "COLLABORATOR_SERVICE_NOT_IN_ACTIVE_ORGANIZATION"})
         collaborator = create_nova_collaborator(name, role, service, state)
         registry.save_product_state(f"nova_organization_{organization_id}", state)
         return {"ok": True, "collaborator": collaborator, "organization_id": organization_id}
@@ -1408,6 +1429,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             safe_nodes: list[dict[str, str]] = []
             node_ids: set[str] = set()
             available_agents = {str(agent.get("id")) for agent in state.get("agents", [])}
+            available_collaborators = {str(person.get("id")) for person in state.get("collaborators", [])}
             available_capabilities = {
                 *(
                     f"MCP:{server.get('name')}/{tool.get('name')}"
@@ -1427,6 +1449,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                     raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_NODE_FIELD_TOO_LONG"})
                 if safe["agent_id"] and safe["agent_id"] not in available_agents:
                     raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_AGENT_NOT_IN_ACTIVE_ORGANIZATION"})
+                if safe["responsible"] and safe["responsible"] not in available_collaborators:
+                    raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_RESPONSIBLE_MUST_BE_AN_ORGANIZATION_COLLABORATOR"})
                 if safe["capability_id"] and safe["capability_id"] not in available_capabilities:
                     raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_CAPABILITY_NOT_DISCOVERED_IN_CLIENT_ENVIRONMENT"})
                 node_ids.add(safe["node_id"])
@@ -1532,11 +1556,87 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/v13/nova/collaborators/{col_id}")
     def v13_nova_update_collaborator(col_id: str, body: dict[str, Any]) -> dict[str, Any]:
         organization_id, state = active_nova()
+        service = body.get("service")
+        if service is not None and not any(str(item.get("id")) == str(service) or str(item.get("name", "")).casefold() == str(service).casefold() for item in state.get("services", []) if isinstance(item, dict)):
+            raise HTTPException(status_code=422, detail={"reason": "COLLABORATOR_SERVICE_NOT_IN_ACTIVE_ORGANIZATION"})
         res = update_nova_collaborator(col_id, body, state)
         if not res.get("ok"):
             raise HTTPException(status_code=404, detail=res)
         registry.save_product_state(f"nova_organization_{organization_id}", state)
         return res
+
+    @app.get("/api/v16/composition")
+    def v16_composition(environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        organization_id, state = active_nova()
+        if scope != "CLIENT":
+            return {"environment": scope, "available": False, "reason": "COMPANY_MODEL_SCOPE_IS_CLIENT_ORGANIZATION", "objects": [], "relations": []}
+        api_services = registry.list_api_connections(scope)
+        mcp_servers = registry.list_mcp_connections(scope)
+        resources = [item for item in registry.list_founder_ecosystem_items() if item.get("environment") == scope]
+        objects = company_inventory(state, api_services, mcp_servers, resources)
+        saved = state.get("company_model_relations") or []
+        relations = [item for item in saved if item.get("environment") == scope]
+        model = company_snapshot(organization_id, objects, relations)
+        return {
+            "environment": scope,
+            "organization_id": organization_id,
+            "available": True,
+            "objects": objects,
+            "relations": relations,
+            "relation_rules": {key: {"from": sorted(source), "to": sorted(target)} for key, (source, target) in RELATION_RULES.items()},
+            "company_model": model,
+            "authority": "KX108_ONLY",
+            "relations_are_candidate_claims": True,
+        }
+
+    @app.post("/api/v16/composition/relations")
+    def v16_composition_create_relation(body: dict[str, Any]) -> dict[str, Any]:
+        scope = product_environment(body.get("environment"))
+        if scope != "CLIENT":
+            raise HTTPException(status_code=422, detail={"reason": "COMPANY_MODEL_SCOPE_IS_CLIENT_ORGANIZATION"})
+        organization_id, state = active_nova()
+        relation_kind = str(body.get("relation_kind") or "")
+        source_id = str(body.get("from_record_id") or "")
+        target_id = str(body.get("to_record_id") or "")
+        rule = RELATION_RULES.get(relation_kind)
+        if not rule:
+            raise HTTPException(status_code=422, detail={"reason": "COMPANY_MODEL_RELATION_KIND_NOT_SUPPORTED"})
+        api_services = registry.list_api_connections(scope)
+        mcp_servers = registry.list_mcp_connections(scope)
+        resources = [item for item in registry.list_founder_ecosystem_items() if item.get("environment") == scope]
+        objects = company_inventory(state, api_services, mcp_servers, resources)
+        by_id = {item["record_id"]: item for item in objects}
+        source, target = by_id.get(source_id), by_id.get(target_id)
+        if not source or not target:
+            raise HTTPException(status_code=422, detail={"reason": "RELATION_ENDPOINT_MUST_BE_AN_EXISTING_SCOPED_OBJECT"})
+        if source["kind"] not in rule[0] or target["kind"] not in rule[1]:
+            raise HTTPException(status_code=422, detail={"reason": "RELATION_ENDPOINT_TYPES_NOT_ADMITTED", "relation_kind": relation_kind, "from_kind": source["kind"], "to_kind": target["kind"]})
+        saved = state.setdefault("company_model_relations", [])
+        if any(item.get("environment") == scope and item.get("relation_kind") == relation_kind and item.get("from_record_id") == source_id and item.get("to_record_id") == target_id for item in saved):
+            raise HTTPException(status_code=409, detail={"reason": "RELATION_ALREADY_EXISTS"})
+        native_relation = create_company_relation(organization_id, f"REL-{uuid.uuid4().hex[:16].upper()}", source_id, target_id, relation_kind)
+        candidate = {**native_relation, "environment": scope, "candidate_state": "CANDIDATE", "source_label": source["label"], "target_label": target["label"]}
+        saved.append(candidate)
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
+        model = company_snapshot(organization_id, objects, saved)
+        return {"ok": True, "relation": candidate, "company_model": model, "authorizes_action": False}
+
+    @app.delete("/api/v16/composition/relations/{relation_id}")
+    def v16_composition_delete_relation(relation_id: str, environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        if scope != "CLIENT":
+            raise HTTPException(status_code=422, detail={"reason": "COMPANY_MODEL_SCOPE_IS_CLIENT_ORGANIZATION"})
+        organization_id, state = active_nova()
+        saved = state.get("company_model_relations") or []
+        found = next((item for item in saved if item.get("relation_id") == relation_id), None)
+        if not found:
+            raise HTTPException(status_code=404, detail={"reason": "RELATION_NOT_FOUND"})
+        if found.get("environment") != scope or found.get("candidate_state") != "CANDIDATE":
+            raise HTTPException(status_code=403, detail={"reason": "RELATION_OUTSIDE_SCOPE_OR_NOT_A_CANDIDATE"})
+        state["company_model_relations"] = [item for item in saved if item.get("relation_id") != relation_id]
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
+        return {"ok": True, "deleted_relation_id": relation_id, "candidate_only": True}
 
     @app.get("/api/v14/apps/{app_id}/governance")
     def v14_get_app_governance(app_id: str, environment: str = "CLIENT") -> dict[str, Any]:

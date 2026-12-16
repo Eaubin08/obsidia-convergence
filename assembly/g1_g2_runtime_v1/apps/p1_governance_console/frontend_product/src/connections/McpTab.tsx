@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { FileUp, RefreshCw, Trash2, Wrench } from "lucide-react";
 import { z } from "zod";
 import { useEnvironment } from "../App";
-import { Badge, Button, EmptyState, EvidenceButton, FormError, InlineNotice, Loading, Panel, SelectField, TextField } from "../components/ui";
+import { Badge, Button, Dialog, EmptyState, EvidenceButton, FormError, InlineNotice, Loading, Panel, SelectField, TextField } from "../components/ui";
 import type { McpServer, McpTool } from "../lib/api";
 import { environmentQuery, post, remove } from "../lib/api";
 import { useLoad } from "../lib/useLoad";
@@ -81,6 +81,7 @@ export function McpTab() {
   const [toolValues, setToolValues] = useState<ArgumentState>({});
   const [labConfirmed, setLabConfirmed] = useState(false);
   const [callResult, setCallResult] = useState<McpResult | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
 
   const availableTools = useMemo(() => receipt?.tools || selected?.tools || [], [receipt?.tools, selected?.tools]);
 
@@ -129,6 +130,7 @@ export function McpTab() {
       const selectedNames = result.saved_server.selected_tools || (result.tools || []).map((item) => item.name);
       setSelectedTools(selectedNames);
       setNotice(`Négociation MCP réelle : ${result.server_name || name}, protocole ${result.protocol_version}, ${result.tools_count || 0} outil(s) découvert(s).`);
+      setEditorOpen(false);
       refresh();
     } catch (reason) { setErrorText(reason instanceof Error ? reason.message : "Négociation MCP impossible"); }
     finally { setBusy(false); }
@@ -182,6 +184,8 @@ export function McpTab() {
 
   if (loading) return <Loading label="Chargement des serveurs MCP…" />;
   return <div className="stack">
+    <div className="connection-toolbar"><span>Ajoutez un serveur, importez sa configuration ou reprenez un serveur connecte.</span><Button onClick={() => { applySelected(undefined); setEditorOpen(true); }}>Ajouter un serveur MCP</Button></div>
+    <Dialog open={editorOpen} onClose={() => setEditorOpen(false)} title={selectedId ? "Modifier un serveur MCP" : "Ajouter un serveur MCP"} description="Choisissez le transport. Les champs et controles requis sadaptent ensuite.">
     <Panel title="Ajouter ou modifier un serveur MCP" description="La configuration locale n’accepte que Python et un script situé dans le dépôt. Les transports distants sont testés par le client MCP réel.">
       <form className="stack" onSubmit={(event) => void connect(event)}>
         <div className="connection-edit-bar"><SelectField label="Configuration enregistrée" value={selectedId} onChange={(event) => applySelected(servers.find((server) => server.server_id === event.target.value))}><option value="">Nouvelle configuration…</option>{servers.map((server) => <option key={server.server_id} value={server.server_id}>{server.name} · {server.status}</option>)}</SelectField><label className="file-button"><FileUp size={15} />Importer une configuration<input type="file" accept="application/json,.json" onChange={(event) => void importConfig(event.target.files?.[0])} /></label></div>
@@ -194,7 +198,7 @@ export function McpTab() {
         {notice && <InlineNotice tone={receipt?.ok ? "success" : errorText ? "error" : "info"}>{notice}</InlineNotice>}
         <div className="form-actions">{selectedId && <Button type="button" variant="ghost" onClick={() => applySelected(undefined)}>Nouvelle configuration</Button>}<Button type="submit" busy={busy}><RefreshCw size={14} />Tester, négocier et enregistrer</Button></div>
       </form>
-    </Panel>
+    </Panel></Dialog>
 
     {receipt?.ok && <Panel title="Capacités réellement découvertes" description={`${receipt.server_name || "Serveur MCP"} · protocole ${receipt.protocol_version || "non indiqué"} · ${receipt.resources?.length || 0} ressource(s) · ${receipt.prompts?.length || 0} prompt(s)`} action={<EvidenceButton label="Preuve de négociation" proof={receipt} />}>
       <div className="selection-list">{availableTools.map((item) => <div className="selection-item" key={item.name}><label className="selection-label"><input type="checkbox" checked={selectedTools.includes(item.name)} onChange={(event) => setSelectedTools((current) => event.target.checked ? [...current, item.name] : current.filter((value) => value !== item.name))} /><span><strong>{item.name}</strong><small>{item.description || "Aucune description publiee par le serveur."}</small></span></label><Button type="button" variant="ghost" onClick={() => { setTool(item); setToolValues({}); setCallResult(null); }}><Wrench size={14} />Examiner / tester</Button></div>)}</div>
@@ -207,7 +211,7 @@ export function McpTab() {
 
     <Panel title={`Serveurs enregistrés · ${environment}`} description="Les secrets ne sont jamais renvoyés par cette liste. Chaque environnement conserve son propre inventaire.">
       {error && <InlineNotice tone="error">{error}</InlineNotice>}
-      {servers.length === 0 ? <EmptyState title="Aucun serveur MCP connecté" description="Ajoutez un serveur, puis négociez le protocole pour enregistrer ses outils découverts." /> : servers.map((server) => <div className="connection-row" key={server.server_id}><div className="connection-primary"><strong>{server.name}</strong><small>{server.transport} · {server.tools.length} outils découverts · sélectionnés {server.selected_tools?.length ?? server.tools.length}</small></div><div className="row"><Badge tone={server.status === "CONNECTED_DISCOVERED" ? "green" : "amber"}>{server.status}</Badge><Button variant="ghost" onClick={() => applySelected(server)}>Modifier / reconnecter</Button><Button variant="danger" onClick={() => void disconnect(server)}><Trash2 size={14} />Supprimer</Button></div></div>)}
+      {servers.length === 0 ? <EmptyState title="Aucun serveur MCP connecté" description="Ajoutez un serveur, puis négociez le protocole pour enregistrer ses outils découverts." /> : servers.map((server) => <div className="connection-row" key={server.server_id}><div className="connection-primary"><strong>{server.name}</strong><small>{server.transport} · {server.tools.length} outils découverts · sélectionnés {server.selected_tools?.length ?? server.tools.length}</small></div><div className="row"><Badge tone={server.status === "CONNECTED_DISCOVERED" ? "green" : "amber"}>{server.status}</Badge><Button variant="ghost" onClick={() => { applySelected(server); setEditorOpen(true); }}>Modifier / reconnecter</Button><Button variant="danger" onClick={() => void disconnect(server)}><Trash2 size={14} />Supprimer</Button></div></div>)}
     </Panel>
     {errorText && <InlineNotice tone="error">{errorText}</InlineNotice>}
   </div>;
