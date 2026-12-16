@@ -1035,6 +1035,65 @@ def test_49_v8_constitutional_search_detail_and_mapping(console_client):
     assert mp["architectural_map"]["organizational_charters"]["override_constitutional_invariants_allowed"] is False
     assert "OS0" in mp["architectural_map"]["layers"]
 
+
+def test_50_v9_constitutional_corpus_closure_4_v03_sources_and_counters(console_client):
+    client, _, _ = console_client
+    cl = client.get("/api/v9/constitution/corpus-closure").json()
+    assert cl["constitution_mutation_allowed"] is False
+    assert len(cl["v03_sources"]) == 4
+    assert cl["absent_sources"] == []
+    assert all(s["manifest_match"] is True for s in cl["v03_sources"])
+    cc = cl["category_counters"]
+    assert cc["total_constitution_v03_entries"] == 105
+    assert cc["constituent_decisions_d1_d12"] == 12
+    assert cc["layers_os0_os4"] == 5
+
+
+def test_51_v9_constitutional_applicability_across_universes(console_client):
+    client, _, _ = console_client
+    for kind in ("ORGANIZATION", "ACTOR", "MISSION", "OPERATION", "OPTIMIZATION", "ENGINEERING_CONTRACT", "PROOF"):
+        res = client.get(f"/api/v9/constitution/applicability?kind={kind}&ref=TEST").json()
+        assert res["ok"] is True
+        assert res["is_native_control_invocation"] is False
+        assert len(res["articles"]) >= 1
+
+
+def test_52_v9_build10_probe_real_status(console_client):
+    client, _, _ = console_client
+    b10 = client.get("/api/v9/build10/status").json()
+    assert b10["status"] in {"NATIVE_BUILD10_NOT_DELIVERED", "BUILD10_VERIFIED", "BUILD10_INCOMPLETE"}
+
+
+def test_53_v9_build09_native_engineering_construction_adaptation_repair(console_client):
+    client, _, _ = console_client
+    for mode in ("CONSTRUCTION", "ADAPTATION", "REPAIR"):
+        r = client.post("/api/v9/build09/engineering-run", json={"mode": mode}).json()
+        assert r["ok"] is True
+        assert r["patch_applied"] is False
+        assert r["authorization"] == "NOT_GRANTED"
+        assert r["original_source_mutated"] is False
+        assert r["universal_translator_invoked"] is False
+
+
+def test_54_v9_qualification_center_no_cumulative_summing(console_client):
+    client, _, _ = console_client
+    qc = client.get("/api/v9/qualification/center").json()
+    assert qc["cumulative_summing_disabled"] is True
+    assert qc["production_qualified"] is False
+    assert len(qc["suites"]) >= 4
+    assert len(qc["blockers_7_categories"]) == 7
+
+
+def test_55_v9_full_integrated_product_loop(console_client):
+    client, _, _ = console_client
+    loop = client.post("/api/v9/product-loop/run").json()
+    assert loop["final_status"] == "CANDIDATE_READY_HOLD_NOT_GRANTED"
+    assert loop["patch_applied"] is False
+    assert loop["authorization"] == "NOT_GRANTED"
+    assert loop["decision_authority"] == "KX108_ONLY"
+    assert loop["release"] == "HOLD"
+    assert loop["steps"]["7_checkpoint"] is True
+
     det = client.get("/api/heritage/benchmark-150k-detailed?repetitions=2").json()
     assert det["total_entries"] == 150_000
     assert det["represents_real_capabilities"] is False

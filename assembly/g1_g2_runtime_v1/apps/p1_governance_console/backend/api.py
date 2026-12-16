@@ -35,15 +35,18 @@ from ..adapters.build08_adapter import (
 )
 from ..adapters.blockers_v8 import get_v8_blockers_matrix
 from ..adapters.build08_placeholder import get_build08_placeholders
-from ..adapters.build09_obsidure_adapter import inspect_build09_and_obsidure
+from ..adapters.build09_obsidure_adapter import inspect_build09_and_obsidure, run_build09_engineering_candidate
+from ..adapters.build10_adapter import inspect_build10_convergence
 from ..adapters.campaign_reports import import_real_campaign_report
 from ..adapters.codex3_convergence import get_codex3_capability_registry, inspect_build07_convergence
 from ..adapters.command_center_v7 import compare_validation_milestones, prepare_command_entry, search_workspace_bounded
 from ..adapters.command_center_v8 import classify_governed_command
 from ..adapters.constitutional_adapter import get_constitutional_snapshot
+from ..adapters.constitutional_closure_v9 import get_constitutional_corpus_closure, lookup_constitutional_applicability
 from ..adapters.constitutional_universe_v8 import load_constitutional_universe
 from ..adapters.dependency_closure import compute_portability_level, inspect_dependency_closure
 from ..adapters.executors_v8 import discover_mcp_and_skills, get_v8_executors_registry, suggest_task_routing
+from ..adapters.qualification_center_v9 import get_qualification_center, run_full_product_loop
 from ..adapters.heritage_explorer import (
     benchmark_150k_detailed,
     benchmark_150k_synthetic_inventory,
@@ -1042,6 +1045,30 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             "architectural_map": u.get("architectural_map", {}),
             "constitution_mutation_allowed": False,
         }
+
+    @app.get("/api/v9/constitution/corpus-closure")
+    def v9_constitution_corpus_closure() -> dict[str, Any]:
+        return get_constitutional_corpus_closure()
+
+    @app.get("/api/v9/constitution/applicability")
+    def v9_constitution_applicability(kind: str, ref: str = "") -> dict[str, Any]:
+        return lookup_constitutional_applicability(kind, ref)
+
+    @app.get("/api/v9/build10/status")
+    def v9_build10_status() -> dict[str, Any]:
+        return inspect_build10_convergence()
+
+    @app.post("/api/v9/build09/engineering-run")
+    def v9_build09_engineering_run(body: dict[str, Any]) -> dict[str, Any]:
+        return run_build09_engineering_candidate(str(body.get("mode", "ADAPTATION")))
+
+    @app.get("/api/v9/qualification/center")
+    def v9_qualification_center() -> dict[str, Any]:
+        return get_qualification_center()
+
+    @app.post("/api/v9/product-loop/run")
+    def v9_product_loop_run() -> dict[str, Any]:
+        return run_full_product_loop(registry)
 
     return app
 

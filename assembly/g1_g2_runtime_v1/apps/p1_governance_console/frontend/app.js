@@ -1028,12 +1028,15 @@
       </div>`;
   }
 
-  // 14 — Paramètres et diagnostics (V6)
+  // 14 — Paramètres et diagnostics (V9)
   async function renderDiagnostics() {
-    const [codex3, cfg, b08] = await Promise.all([
+    const [codex3, cfg, b08, b09, b10, qual] = await Promise.all([
       apiGet("/api/codex3/registry"),
       apiGet("/api/config"),
       apiGet("/api/build08/slots"),
+      apiGet("/api/v8/build09/status"),
+      apiGet("/api/v9/build10/status"),
+      apiGet("/api/v9/qualification/center"),
     ]);
     const c3Rows = (codex3.capabilities || [])
       .map((c) => `<tr><td><code>${esc(c.id)}</code></td><td><code>${esc(c.owner_module)}</code></td><td>${esc(c.availability_level)}</td><td>${esc(c.connection_state)}</td></tr>`)
@@ -1041,12 +1044,16 @@
     const b08Rows = (b08.slots || [])
       .map((s) => `<tr><td><code>${esc(s.id || s.slot_id)}</code></td><td>${esc(s.module || s.name)}</td><td><span class="badge ${s.status === "IMPLEMENTED_AND_TESTED" ? "badge-emerald" : "badge-muted"}">${esc(s.status)}</span></td></tr>`)
       .join("");
+    const qRows = (qual.capabilities_matrix || [])
+      .map((q) => `<tr><td><strong>${esc(q.capability)}</strong></td><td>${q.raccordee ? "OUI" : "NON"}</td><td>${q.appel_natif_observe ? "OUI" : "NON"}</td><td>${esc(q.autorisation)}</td><td><span class="badge badge-amber">${esc(q.activation)}</span></td></tr>`)
+      .join("");
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
-          <h1>C5 — Intelligence (BUILD08), BUILD07 & Diagnostics</h1>
-          <div class="section-sub">Registre Codex 3 (${codex3.available_count} disponibles) · BUILD08 : ${esc(b08.overall_status)}</div>
+          <h1>C5 — Intelligence (B08), Ingénierie (B09), BUILD10 & Qualification</h1>
+          <div class="section-sub">BUILD08 : ${esc(b08.overall_status)} · BUILD09 : ${esc(b09.build09_status)} · BUILD10 : ${esc(b10.status)}</div>
         </div>
+        <button id="btn-full-loop" class="btn-emerald">Exécuter Boucle Produit Intégrale (V9)</button>
       </div>
       <div class="grid-2">
         <div class="panel">
@@ -1059,12 +1066,18 @@
           <pre class="mono-box" id="b07-out">Prêt pour appel natif BUILD07.</pre>
         </div>
         <div class="panel">
-          <h2>Intelligence & Analyse Structurelle BUILD08 (obsidia_product_structural_optimization_v1)</h2>
+          <h2>Intelligence BUILD08 & Atelier Ingénierie BUILD09 (NOT_APPLIED)</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <button id="btn-b08-analyze" class="btn-emerald">Analyser structure (BUILD08)</button>
+            <button id="btn-b08-analyze" class="btn-emerald">Analyser structure (B08)</button>
+            <button id="btn-b09-adapt">Adaptation AST (B09)</button>
+            <button id="btn-b09-repair">Réparation AST (B09)</button>
           </div>
-          <pre class="mono-box" id="b08-out">Prêt pour analyse structurelle BUILD08.</pre>
+          <pre class="mono-box" id="b08-out">Prêt pour analyse BUILD08 / ingénierie BUILD09.</pre>
         </div>
+      </div>
+      <div class="panel">
+        <h2>Centre de Qualification Produit (Suites non cumulatives · Production : NON QUALIFIÉE)</h2>
+        <table><thead><tr><th>Capacité</th><th>Raccordée</th><th>Appel natif</th><th>Autorisation</th><th>Activation</th></tr></thead><tbody>${qRows}</tbody></table>
       </div>
       <div class="grid-2">
         <div class="panel">
@@ -1107,6 +1120,18 @@
           facts: [{ id: "F1", epistemic_state: "OBSERVED", sources: ["app.js"] }],
         },
       });
+      document.getElementById("b08-out").textContent = JSON.stringify(r.data, null, 2);
+    };
+    document.getElementById("btn-b09-adapt").onclick = async () => {
+      const r = await apiPost("/api/v9/build09/engineering-run", { mode: "ADAPTATION" });
+      document.getElementById("b08-out").textContent = JSON.stringify(r.data, null, 2);
+    };
+    document.getElementById("btn-b09-repair").onclick = async () => {
+      const r = await apiPost("/api/v9/build09/engineering-run", { mode: "REPAIR" });
+      document.getElementById("b08-out").textContent = JSON.stringify(r.data, null, 2);
+    };
+    document.getElementById("btn-full-loop").onclick = async () => {
+      const r = await apiPost("/api/v9/product-loop/run", {});
       document.getElementById("b08-out").textContent = JSON.stringify(r.data, null, 2);
     };
   }
@@ -1271,14 +1296,16 @@
     };
   }
 
-  // D1 — Univers Constitutionnel Intégral P1 (105 entrées, V8)
+  // D1 — Univers Constitutionnel Intégral P1 (105 entrées + Fermeture V9)
   async function renderConstitutionV8() {
-    const [ov, ent, mp] = await Promise.all([
+    const [ov, ent, mp, cl] = await Promise.all([
       apiGet("/api/v8/constitution/overview"),
       apiGet("/api/v8/constitution/entries"),
       apiGet("/api/v8/constitution/map"),
+      apiGet("/api/v9/constitution/corpus-closure"),
     ]);
     const entries = ent.entries || [];
+    const cc = cl.category_counters || {};
     contentEl.innerHTML = `
       <div class="section-header">
         <div>
@@ -1286,6 +1313,13 @@
           <div class="section-sub">Source : <code>${esc(ov.source_docx)}</code> · Manifeste vérifié : ${ov.manifest_verified ? "OUI" : "NON"} · CONSTITUTION_MUTATION = FALSE</div>
         </div>
         <span class="badge badge-gold">LECTURE SEULE INTÉGRALE</span>
+      </div>
+      <div class="grid-kpi">
+        <div class="kpi-card"><div class="kpi-label">Articles (1–99)</div><div class="kpi-value">${cc.articles_1_to_99}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Articles bis–septies</div><div class="kpi-value">${cc.articles_bis_to_septies}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Décisions D1–D12</div><div class="kpi-value">${cc.constituent_decisions_d1_d12}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Lois / Règles / Invariants</div><div class="kpi-value">${cc.structural_laws} / ${cc.native_rules} / ${cc.invariants}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Couches OS0–OS4 / Organes</div><div class="kpi-value">${cc.layers_os0_os4} / ${cc.organs}</div></div>
       </div>
       <div class="grid-2">
         <div class="panel">

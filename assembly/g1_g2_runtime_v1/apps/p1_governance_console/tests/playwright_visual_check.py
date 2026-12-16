@@ -80,6 +80,10 @@ with sync_playwright() as p:
     page.wait_for_function("document.getElementById('b07-out').textContent.includes('NATIVE_REFUSAL_OBSERVED')", timeout=5000)
     page.click("#btn-b08-analyze")
     page.wait_for_function("document.getElementById('b08-out').textContent.includes('NATIVE_CALL_OBSERVED')", timeout=5000)
+    page.click("#btn-b09-adapt")
+    page.wait_for_function("document.getElementById('b08-out').textContent.includes('NOT_GRANTED')", timeout=5000)
+    page.click("#btn-full-loop")
+    page.wait_for_function("document.getElementById('b08-out').textContent.includes('CANDIDATE_READY_HOLD_NOT_GRANTED')", timeout=5000)
 
     # Interactive V7/V8 test: Universe selector filtering (A, B, C, D) + Constitutional Explorer
     page.select_option("#universe-selector", "D")
