@@ -336,12 +336,16 @@ def main() -> None:
           "status": x["status"], "historical_statuses": x["historical_statuses"], "status_origin": x["status_origin"], "source_refs": x["source_refs"]} for x in dispositions],
         "unresolved_fields_are_null": True, "no_status_promotion": True})
 
-    law_registry = read_json(ROOT / "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/LAWS_RULES_INVARIANTS_REGISTRY.json")
+    law_logical_path = "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/LAWS_RULES_INVARIANTS_REGISTRY.json"
+    law_source_path = native_reference_input(law_logical_path)
+    law_registry = read_json(law_source_path)
     external_law_path = ROOT / "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/IR_STRUCTURAL_LAW_ACTIVE_REGISTRY.json"
     external_laws = read_json(external_law_path)
     write_json("LAWS_RULES_INVARIANTS_REGISTRY.json", {"schema": "P1_BUILD10_LAWS_RULES_INVARIANTS_REGISTRY_V1",
-        "source_path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/LAWS_RULES_INVARIANTS_REGISTRY.json",
-        "source_sha256": sha(ROOT / "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/LAWS_RULES_INVARIANTS_REGISTRY.json"),
+        "source_path": law_logical_path,
+        "resolved_from": law_source_path.relative_to(ROOT).as_posix(),
+        "source_classification": "HISTORICAL_DOCUMENTARY_SNAPSHOT_NOT_CANONICAL",
+        "source_sha256": sha(law_source_path),
         "structural_laws": [{**x, "status": "DOCUMENTED_ONLY", "source_refs": ["CONSTITUTIONAL_STATIC_REGISTRY"], "native_enforcement_demonstrated_by_BUILD10": False} for x in law_registry["structural_laws"]],
         "native_rules": [{**x, "status": "CONTRACT_DEFINED", "source_refs": ["CONSTITUTIONAL_STATIC_REGISTRY"], "native_enforcement_demonstrated_by_BUILD10": False} for x in law_registry["native_rules"]],
         "mathematical_invariants": [{**x, "status": "DOCUMENTED_ONLY", "source_refs": ["CONSTITUTIONAL_STATIC_REGISTRY"], "formal_proof": False} for x in law_registry["mathematical_invariants"]],
@@ -357,7 +361,9 @@ def main() -> None:
         "candidate_c132_measurement_rules": read_json(ROOT / "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD09/C132_MEASUREMENT_REQUIREMENTS.json")["required_rule_measurements"],
         "separation_note": "C132 candidate measurement rules are not promoted into native constitutional rules."})
 
-    architecture = read_json(ROOT / "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/ARCHITECTURAL_JURISDICTION_MAP.json")
+    architecture_logical_path = "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/ARCHITECTURAL_JURISDICTION_MAP.json"
+    architecture_source_path = native_reference_input(architecture_logical_path)
+    architecture = read_json(architecture_source_path)
     layer_rows = [
       {"layer_id": "OS0", "reported_responsibility": "Moteur", "implementation": ["scripts/obsidia_build.py::cmd_plan", "scripts/obsidia_build.py::cmd_execute"],
        "input_output_relation": "objectif/état de build → plan/résultat candidat", "authority": "KX108_ONLY gate is required for governed execution",
@@ -381,7 +387,10 @@ def main() -> None:
        "status": "READONLY_SIGMA_BRIDGE_CANDIDATE", "sources": ["P1_R07B_OS_AUTHORITY_BINDINGS.md", "P1_R07C_OS_INTEGRATION_REPORT.md"]},
     ]
     write_json("ARCHITECTURAL_JURISDICTION_MAP.json", {"schema": "P1_BUILD10_ARCHITECTURAL_JURISDICTION_MAP_V1",
-        "source_sha256": sha(ROOT / "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/ARCHITECTURAL_JURISDICTION_MAP.json"),
+        "source_path": architecture_logical_path,
+        "resolved_from": architecture_source_path.relative_to(ROOT).as_posix(),
+        "source_classification": "HISTORICAL_DOCUMENTARY_SNAPSHOT_NOT_CANONICAL",
+        "source_sha256": sha(architecture_source_path),
         "layers": layer_rows,
         "organs": [{"organ_id": x, "status": "DOCUMENTED_ORGAN_REFERENCE", "source_ref": "existing console docs map",
                     "authority_activated": False, "runtime_invocation": "see constitutional organs registry"} for x in architecture["organs"]],
