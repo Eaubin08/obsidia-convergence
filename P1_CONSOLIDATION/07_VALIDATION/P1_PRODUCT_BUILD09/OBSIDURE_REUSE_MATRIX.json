@@ -1,0 +1,285 @@
+{
+  "schema": "P1_OBSIDURE_REUSE_MATRIX_V1",
+  "components": [
+    {
+      "id": "OBSIDURE_NATIVE_REPAIR_PROPOSAL_V1",
+      "module": "periphery/agents/obsidure_native_repair_proposal.py",
+      "owner": "Obsidure native candidate builder",
+      "contract": "NativePlan + RepairRequest -> RepairProposal candidates in memory",
+      "dependencies": [
+        "NativePlan",
+        "native_program_executor",
+        "RepairProposal"
+      ],
+      "invoked": true,
+      "proof": "CONSTRUCTION_REPORT.json; OPTIMIZATION_ENGINEERING_LOOP_REPORT.json",
+      "limits": "No repository write; candidate only; boundary KX108_ONLY",
+      "worktree_file_sha256": "2a14a0f491c5e1a981674d7387803dd5593abadea466f4898d291889b33123f3"
+    },
+    {
+      "id": "OBSIDURE_NATIVE_PROGRAM_EXECUTOR_V1",
+      "module": "periphery/agents/obsidure_native_program_executor.py",
+      "owner": "Obsidure sequential plan execution",
+      "contract": "decomposed NativePlan, source map -> generated source map in memory",
+      "dependencies": [
+        "native_executor.execute_native_step"
+      ],
+      "invoked": true,
+      "proof": "construction demo",
+      "limits": "No source synthesis; CREATE_FILE gets explicit source; MODIFY_FILE requires decomposition; VERIFY_TESTS not connected",
+      "worktree_file_sha256": "c111e93ce1cf16c137973a156177d66243214fc633e01e86153ed4dc47b1f546"
+    },
+    {
+      "id": "OBSIDURE_NATIVE_EXECUTOR_V1",
+      "module": "periphery/agents/obsidure_native_executor.py",
+      "owner": "Obsidure bounded AST primitive executor",
+      "contract": "NativePlanStep + source text -> syntax-validated source candidate",
+      "dependencies": [
+        "Python ast"
+      ],
+      "invoked": true,
+      "proof": "adaptation and repair demos",
+      "limits": "Supported primitives only; no file write; not behavioral qualification",
+      "worktree_file_sha256": "69ff5ba04df0604b417eaafe075f02aa2d031549de7428eea90fcaaaba50e09c"
+    },
+    {
+      "id": "OBSIDURE_REPAIR_CONTRACT_V1",
+      "module": "periphery/agents/obsidure_repair_contract.py",
+      "owner": "Obsidure repair boundary",
+      "contract": "RepairRequest/Proposal/Verdict and validate_repair_proposal",
+      "dependencies": [],
+      "invoked": true,
+      "proof": "construction demo validation",
+      "limits": "Proposal validation only, not independent review or authority",
+      "worktree_file_sha256": "de5a2e1e1c363f3ea867c48f0249b417df33ad96d766405237f54ad6cbe5caab"
+    },
+    {
+      "id": "CANDIDATE_PATCH_SPEC_V1",
+      "module": "scripts/obsidia_candidate_patch_v1.py",
+      "owner": "P1 candidate patch rail",
+      "contract": "unified diff, exact SHA256, path checks, git apply --check; application throws HOLD_APPLY_CANDIDATE_PATCH_QUARANTINED_NO_PRE_AUTHORITY",
+      "dependencies": [
+        "git apply --check"
+      ],
+      "invoked": true,
+      "proof": "CANDIDATE_PATCH_REPORT.json",
+      "limits": "apply quarantined; module is pre-existing modified WIP; not edited by BUILD09",
+      "worktree_file_sha256": "5d55dd4bdf23a6e987dceaaf953c68e096417ac65e043c19bd752f9e0fce9b42"
+    },
+    {
+      "id": "OBSIDIA_BUILD_V1",
+      "module": "scripts/obsidia_build.py",
+      "owner": "P1 build CLI",
+      "contract": "plan/execute/resume and native KX108 flow",
+      "dependencies": [
+        "isolated worktree",
+        "approval",
+        "PRE/KX108"
+      ],
+      "invoked": false,
+      "proof": "module inspection only",
+      "limits": "pre-existing modified WIP; not invoked or edited",
+      "worktree_file_sha256": "5442847d0eec93fecfbf0c02825edfab8be7cdee7781d54ab710695e3b267875"
+    },
+    {
+      "id": "GOVERNED_BUILD_CONVERGENCE_V1",
+      "module": "scripts/obsidia_governed_build_convergence_v1.py",
+      "owner": "P1 convergence seam",
+      "contract": "CandidatePatchSpec -> ToolingBuildState -> advisory Sigma; can prepare PRE dossier",
+      "dependencies": [
+        "Sigma agents",
+        "execution envelope",
+        "PEC",
+        "human approval for PRE"
+      ],
+      "invoked": false,
+      "proof": "module and signatures inspected",
+      "limits": "untracked pre-existing WIP; no PRE/write invoked",
+      "worktree_file_sha256": "1fe9e532edfec30d8d95621dce5f33c3e6ccdcb5cd1c8226ecfe0d75f1487c0e"
+    },
+    {
+      "id": "C132_RULE_MEASUREMENT_V1",
+      "module": "scripts/obsidia_sigma_rule_measurements_v1.py",
+      "owner": "Sigma measurement and C132 verifier",
+      "contract": "RuleMeasurement -> unsigned challenge bound to EAH/PEC; verifier validates signature, certificate, policy, revocation, independence and replay",
+      "dependencies": [
+        "nine candidate rule contracts",
+        "recognized verifier/issuer trust policy",
+        "fresh revocation",
+        "independence evidence",
+        "durable replay store"
+      ],
+      "invoked": true,
+      "proof": "native challenge prepared and empty bundle rejected; synthetic fixture only",
+      "limits": "no independent real attestation or trust policy supplied",
+      "worktree_file_sha256": "c76896d13f0a0e114001fbd634cee903f033840ec79dde669edc9d86d181851e"
+    },
+    {
+      "id": "SIGMA_TOOLING_BUILD_PIPELINE",
+      "module": "sigma.protocols.run_tooling_build_pipeline",
+      "owner": "Sigma consultative analysis",
+      "contract": "ToolingBuildState -> advisory four-agent aggregate",
+      "dependencies": [
+        "tooling build agents"
+      ],
+      "invoked": true,
+      "proof": "targeted historical test_sigma_rule_measurements_candidate_v1.py; test-only measurements",
+      "limits": "advisory; test fixtures not independent C132 evidence",
+      "worktree_file_sha256": null
+    },
+    {
+      "id": "KX108_PRE_AND_POST",
+      "module": "scripts/obsidia_kx108_decision_store.py",
+      "owner": "KX108 decision authority",
+      "contract": "native PRE requires binding context and eligible evidence; POST requires canonical linked PRE ALLOW and execution envelope",
+      "dependencies": [
+        "C132",
+        "exact EAH approval",
+        "PEC",
+        "envelope",
+        "test evidence"
+      ],
+      "invoked": true,
+      "proof": "focused regression suite exercised native guards; positive PRE-dependent cases remain skipped/HOLD",
+      "limits": "no ALLOW produced in BUILD09",
+      "worktree_file_sha256": "7f8837682648e09a6a99a0b677c68aa21f043695f2198208a463f5f1c122d27d"
+    },
+    {
+      "id": "BINDER_RECEIPT_REPLAY",
+      "module": "scripts/obsidia_canonical_receipt_replay_v1.py",
+      "owner": "receipt reconstruction/binding",
+      "contract": "replay canonical receipt and bound decision records",
+      "dependencies": [
+        "eligible executed operation",
+        "canonical receipt"
+      ],
+      "invoked": false,
+      "proof": "not reached",
+      "limits": "no receipt from eligible execution",
+      "worktree_file_sha256": "04f6167dbd74a8b3447c820ca9433d6ca934bb3e6ec713399a74482fb88cbe20"
+    }
+  ],
+  "historical_campaigns": [
+    {
+      "campaign": "P1_C515001_C525000_OBSIDURE_NATIVE_CONTRACT",
+      "available": true,
+      "evidence_files": [
+        {
+          "path": "IMPLEMENTATION_REPORT.md",
+          "exists": false,
+          "sha256": null
+        },
+        {
+          "path": "SOURCE_SHA256_MANIFEST.json",
+          "exists": true,
+          "sha256": "fb8e8e176ba189952a43c122a9dc31245cae3a3d8e86977f0e189db975ce2f83"
+        }
+      ]
+    },
+    {
+      "campaign": "P1_C525001_C535000_NATIVE_PRE_KX108_BRIDGE",
+      "available": true,
+      "evidence_files": [
+        {
+          "path": "IMPLEMENTATION_REPORT.md",
+          "exists": true,
+          "sha256": "ed51c4f2667cb15903362072a8b24140c468273b083f0b6ae652f6ad209838a5"
+        },
+        {
+          "path": "C525_RUNTIME_PARITY.json",
+          "exists": true,
+          "sha256": "57e9d8a7915f344121c627f57d959a6b21a689ffa10f72490b79fa444b2360f6"
+        },
+        {
+          "path": "SOURCE_SHA256_MANIFEST.json",
+          "exists": true,
+          "sha256": "74fe866e97d6a9ce3b67e0e22cb8a6dc4e77e7ab394d4a7c81e48cf01a40669a"
+        }
+      ]
+    },
+    {
+      "campaign": "P1_C535001_C545000_NATIVE_PRE_CONTEXT_CLOSURE",
+      "available": true,
+      "evidence_files": [
+        {
+          "path": "IMPLEMENTATION_REPORT.md",
+          "exists": true,
+          "sha256": "b7607a013b29bdb0cd891f61eb2b9895982a4926a8875b5973672573e8e6d393"
+        },
+        {
+          "path": "SOURCE_SHA256_MANIFEST.json",
+          "exists": true,
+          "sha256": "4f124e44cdfb5bfe4885b4ad6893d732aef8dcecef5968b3d9418051a599d8ba"
+        }
+      ]
+    },
+    {
+      "campaign": "P1_C565001_C575000_CREATE_PRE_AUTHORITY_READINESS",
+      "available": true,
+      "evidence_files": [
+        {
+          "path": "IMPLEMENTATION_REPORT.md",
+          "exists": false,
+          "sha256": null
+        },
+        {
+          "path": "SOURCE_SHA256_MANIFEST.json",
+          "exists": true,
+          "sha256": "85dd07265a39589425df903c1d5e1c3a97ee49dd5971f042df31193632fec10e"
+        }
+      ]
+    },
+    {
+      "campaign": "P1_C575001_C585000_FOUNDER_PRE_GOVERNANCE_BRIDGE",
+      "available": true,
+      "evidence_files": [
+        {
+          "path": "IMPLEMENTATION_REPORT.md",
+          "exists": false,
+          "sha256": null
+        },
+        {
+          "path": "SOURCE_SHA256_MANIFEST.json",
+          "exists": true,
+          "sha256": "a7aecdb124e5042340539dce5be25ccf323ad76e47870a0cb19b8d63f1dbaa9d"
+        }
+      ]
+    },
+    {
+      "campaign": "P1_C585001_C595000_FOUNDER_TRUST_CLOSURE",
+      "available": true,
+      "evidence_files": [
+        {
+          "path": "IMPLEMENTATION_REPORT.md",
+          "exists": false,
+          "sha256": null
+        },
+        {
+          "path": "SOURCE_SHA256_MANIFEST.json",
+          "exists": true,
+          "sha256": "f894b793c7ec7714a43ad9d09a9735ac4a771077bedc4051d5a22f29fcc2e017"
+        }
+      ]
+    },
+    {
+      "campaign": "OBSIDIA_REORGA_P0_X108_20261125",
+      "available": true,
+      "evidence_files": [
+        {
+          "path": "00_RESUME.txt",
+          "exists": true,
+          "sha256": "47ca42b4c1b51424ca056e9b36fe5a4e64afab40bcbd27140ba585ce1896b3c8"
+        }
+      ]
+    }
+  ],
+  "P08_campaign": "NOT_FOUND under Downloads top-level named P08/P08; targeted listing found P0 and C515-C595 dossiers",
+  "historical_scope_note": "Historical C525/C535 reports are documentation/evidence, not current interface compatibility proof; no historical source copy was imported.",
+  "active_wip_preserved": [
+    "apps/p1_governance_console/**",
+    "scripts/obsidia_build.py",
+    "scripts/obsidia_candidate_patch_v1.py",
+    "scripts/obsidia_governed_build_convergence_v1.py",
+    "periphery/agents/obsidure_native_*.py"
+  ]
+}
