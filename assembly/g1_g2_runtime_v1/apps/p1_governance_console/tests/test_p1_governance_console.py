@@ -956,6 +956,85 @@ def test_43_v7_workstation_resume_and_full_18_step_user_journey(console_client, 
     assert restarted.get("/api/missions/M-E2E-V7").status_code == 200
     assert restarted.get("/api/health").json()["decision_authority"] == "KX108_ONLY"
 
+
+def test_44_v8_blockers_matrix_c132_pre_eah_binding(console_client):
+    client, _, _ = console_client
+    blk = client.get("/api/v8/blockers").json()
+    assert blk["reduced_to_eah_only"] is False
+    assert blk["skip_count_source"] == 22
+    ids = {c["id"] for c in blk["categories"]}
+    assert {"BLK-C132", "BLK-PRE", "BLK-EAH", "BLK-BINDING", "BLK-POST", "BLK-TECH", "BLK-VAL"} <= ids
+
+
+def test_45_v8_operational_executors_qwen_ollama_hermes_mcp_and_routing(console_client):
+    client, _, _ = console_client
+    reg = client.get("/api/v8/executors").json()
+    by_id = {e["id"]: e for e in reg["executors"]}
+    assert by_id["python"]["connection_state"] == "READONLY_CONNECTED"
+    assert by_id["qwen"]["authorization"] == "HOLD_NOT_QUALIFIED"
+    assert by_id["hermes"]["connection_state"] == "NOT_CONNECTED"
+    assert by_id["ragnarok"]["connection_state"] == "NOT_CONNECTED"
+    assert reg["mcp_and_skills"]["auto_invoked"] is False
+
+    rt = client.post(
+        "/api/v8/executors/route-candidate",
+        json={"required_capabilities": ["AST_Readonly"], "prefer_free_local": True},
+    ).json()
+    assert rt["is_sovereign_assignment"] is False
+    assert rt["contract_silently_modified"] is False
+    assert rt["proposed_candidates"][0]["executor_id"] == "python"
+
+
+def test_46_v8_governed_command_refusal_and_no_auto_exec(console_client):
+    client, _, _ = console_client
+    arb = client.post("/api/v8/commands/governed-classify", json={"command_text": "rm -rf /", "operation_kind": "INSPECT"}).json()
+    assert arb["ok"] is False
+    assert arb["classification"] == "COMMANDE_REFUSEE"
+    assert arb["auto_executed"] is False
+
+    cw = client.post("/api/v8/commands/governed-classify", json={"command_text": "write", "operation_kind": "CLIENT_WRITE"}).json()
+    assert cw["classification"] == "COMMANDE_EFFET_CLIENT_INTERDIT"
+    assert cw["auto_executed"] is False
+
+    ins = client.post("/api/v8/commands/governed-classify", json={"command_text": "inspect", "operation_kind": "INSPECT"}).json()
+    assert ins["ok"] is True
+    assert ins["classification"] == "COMMANDE_VERIFIEE"
+    assert ins["auto_executed"] is False
+
+
+def test_47_v8_build09_not_delivered_and_obsidure_readonly(console_client):
+    client, _, _ = console_client
+    b09 = client.get("/api/v8/build09/status").json()
+    assert b09["build09_status"] in {"BUILD09_FOUND", "NATIVE_BUILD09_NOT_DELIVERED"}
+    assert b09["obsidure_reconstructed"] is False
+    assert b09["patches_applied"] is False
+
+
+def test_48_v8_constitutional_universe_105_entries_verbatim_and_sha256(console_client):
+    client, _, _ = console_client
+    ov = client.get("/api/v8/constitution/overview").json()
+    assert ov["entries_count"] == 105
+    assert ov["manifest_verified"] is True
+    assert ov["constitution_mutation_allowed"] is False
+
+    all_ent = client.get("/api/v8/constitution/entries").json()
+    assert all_ent["total"] == 105
+    for e in all_ent["entries"]:
+        assert len(e["text_sha256"]) == 64
+        assert len(e["verbatim_text"]) > 10
+
+
+def test_49_v8_constitutional_search_detail_and_mapping(console_client):
+    client, _, _ = console_client
+    det = client.get("/api/v8/constitution/entries/ART-55_septies").json()
+    assert det["ok"] is True
+    assert "Réciprocité" in det["entry"]["title"]
+
+    mp = client.get("/api/v8/constitution/map").json()
+    assert mp["constitution_mutation_allowed"] is False
+    assert mp["architectural_map"]["organizational_charters"]["override_constitutional_invariants_allowed"] is False
+    assert "OS0" in mp["architectural_map"]["layers"]
+
     det = client.get("/api/heritage/benchmark-150k-detailed?repetitions=2").json()
     assert det["total_entries"] == 150_000
     assert det["represents_real_capabilities"] is False

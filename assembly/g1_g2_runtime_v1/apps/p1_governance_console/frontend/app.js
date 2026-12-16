@@ -115,9 +115,10 @@
           <h1>A — Dashboard global & Supervision Réelle</h1>
           <div class="section-sub">Mesures observées (CPU/RAM/Process/SQLite) & organes natifs G1/G2 — Valeurs inconnues marquées UNKNOWN</div>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="btn-lab-matrix" class="btn-emerald">Tester parcours Lab (Positif / Négatif)</button>
-          <button id="btn-dep-closure">Fermeture des dépendances (V2)</button>
+          <button id="btn-dep-closure">Fermeture des dépendances</button>
+          <button id="btn-v8-blockers">Matrice Blocages (C132/PRE/EAH/Binder)</button>
         </div>
       </div>
       <div class="grid-kpi">
@@ -157,6 +158,10 @@
     };
     document.getElementById("btn-dep-closure").onclick = async () => {
       const res = await apiGet("/api/dependencies/closure");
+      document.getElementById("lab-matrix-out").textContent = JSON.stringify(res, null, 2);
+    };
+    document.getElementById("btn-v8-blockers").onclick = async () => {
+      const res = await apiGet("/api/v8/blockers");
       document.getElementById("lab-matrix-out").textContent = JSON.stringify(res, null, 2);
     };
   }
@@ -1266,12 +1271,64 @@
     };
   }
 
+  // D1 — Univers Constitutionnel Intégral P1 (105 entrées, V8)
+  async function renderConstitutionV8() {
+    const [ov, ent, mp] = await Promise.all([
+      apiGet("/api/v8/constitution/overview"),
+      apiGet("/api/v8/constitution/entries"),
+      apiGet("/api/v8/constitution/map"),
+    ]);
+    const entries = ent.entries || [];
+    contentEl.innerHTML = `
+      <div class="section-header">
+        <div>
+          <h1>D1 — Univers Constitutionnel Intégral P1 (${ov.entries_count} entrées)</h1>
+          <div class="section-sub">Source : <code>${esc(ov.source_docx)}</code> · Manifeste vérifié : ${ov.manifest_verified ? "OUI" : "NON"} · CONSTITUTION_MUTATION = FALSE</div>
+        </div>
+        <span class="badge badge-gold">LECTURE SEULE INTÉGRALE</span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Recherche & Liste des ${ov.entries_count} dispositions</h2>
+          <input id="const-q" placeholder="Filtrer par article, titre ou texte..." style="margin-bottom:8px;" />
+          <div style="max-height:360px;overflow-y:auto;">
+            <table><thead><tr><th>ID</th><th>Titre</th><th>Couche</th><th>Statut</th></tr></thead><tbody id="const-tbody"></tbody></table>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Détail verbatim & Rattachement natif</h2>
+          <pre class="mono-box" id="const-detail" style="max-height:380px;overflow-y:auto;">Cliquez sur un article pour afficher son texte intégral et son empreinte SHA-256.</pre>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Cartographie Lois, Règles, Invariants & Couches OS0–OS4</h2>
+        <pre class="mono-box">${esc(JSON.stringify(mp, null, 2))}</pre>
+      </div>`;
+
+    function drawEntries() {
+      const q = (document.getElementById("const-q").value || "").toLowerCase();
+      const filtered = entries.filter((e) => !q || (e.canonical_id + " " + e.title + " " + e.verbatim_text).toLowerCase().includes(q));
+      document.getElementById("const-tbody").innerHTML = filtered
+        .map((e) => `<tr class="const-row" data-cid="${esc(e.canonical_id)}" style="cursor:pointer;"><td><code>${esc(e.canonical_id)}</code></td><td>${esc(e.title)}</td><td>${esc(e.layer)}</td><td><span class="badge badge-muted">${esc(e.real_status)}</span></td></tr>`)
+        .join("");
+      document.querySelectorAll(".const-row").forEach((tr) => {
+        tr.onclick = async () => {
+          const d = await apiGet("/api/v8/constitution/entries/" + encodeURIComponent(tr.dataset.cid));
+          document.getElementById("const-detail").textContent = JSON.stringify(d.entry, null, 2);
+        };
+      });
+    }
+    document.getElementById("const-q").oninput = drawEntries;
+    drawEntries();
+  }
+
   const views = {
     dashboard: renderDashboard,
     missions: renderMissions,
     agents: renderAgents,
     workflows: renderWorkflows,
     constitutional: renderConstitutional,
+    constitution_v8: renderConstitutionV8,
     translator: renderTranslator,
     capabilities: renderCapabilities,
     contracts: renderContracts,

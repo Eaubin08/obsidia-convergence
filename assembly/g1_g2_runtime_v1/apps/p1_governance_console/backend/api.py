@@ -33,12 +33,17 @@ from ..adapters.build08_adapter import (
     call_build08_to_mission_candidate,
     inspect_build08_status,
 )
+from ..adapters.blockers_v8 import get_v8_blockers_matrix
 from ..adapters.build08_placeholder import get_build08_placeholders
+from ..adapters.build09_obsidure_adapter import inspect_build09_and_obsidure
 from ..adapters.campaign_reports import import_real_campaign_report
 from ..adapters.codex3_convergence import get_codex3_capability_registry, inspect_build07_convergence
 from ..adapters.command_center_v7 import compare_validation_milestones, prepare_command_entry, search_workspace_bounded
+from ..adapters.command_center_v8 import classify_governed_command
 from ..adapters.constitutional_adapter import get_constitutional_snapshot
+from ..adapters.constitutional_universe_v8 import load_constitutional_universe
 from ..adapters.dependency_closure import compute_portability_level, inspect_dependency_closure
+from ..adapters.executors_v8 import discover_mcp_and_skills, get_v8_executors_registry, suggest_task_routing
 from ..adapters.heritage_explorer import (
     benchmark_150k_detailed,
     benchmark_150k_synthetic_inventory,
@@ -973,6 +978,70 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         pid = str(body.get("project_id") or "PROJ-P1-GOV")
         registry.set_workstation_pref("last_project_id", pid)
         return {"ok": True, "last_project_id": pid}
+
+    @app.get("/api/v8/blockers")
+    def v8_blockers() -> dict[str, Any]:
+        return get_v8_blockers_matrix()
+
+    @app.get("/api/v8/executors")
+    def v8_executors() -> dict[str, Any]:
+        return get_v8_executors_registry()
+
+    @app.post("/api/v8/executors/route-candidate")
+    def v8_route_candidate(body: dict[str, Any]) -> dict[str, Any]:
+        return suggest_task_routing(
+            required_capabilities=body.get("required_capabilities", ["AST_Readonly"]),
+            prefer_free_local=bool(body.get("prefer_free_local", True)),
+        )
+
+    @app.get("/api/v8/mcp/discover")
+    def v8_mcp_discover() -> dict[str, Any]:
+        return discover_mcp_and_skills()
+
+    @app.post("/api/v8/commands/governed-classify")
+    def v8_governed_classify(body: dict[str, Any]) -> dict[str, Any]:
+        return classify_governed_command(
+            str(body.get("command_text", "")),
+            str(body.get("operation_kind", "INSPECT")),
+            body.get("contract"),
+        )
+
+    @app.get("/api/v8/build09/status")
+    def v8_build09_status() -> dict[str, Any]:
+        return inspect_build09_and_obsidure()
+
+    @app.get("/api/v8/constitution/overview")
+    def v8_constitution_overview() -> dict[str, Any]:
+        u = load_constitutional_universe()
+        return {k: v for k, v in u.items() if k != "entries"}
+
+    @app.get("/api/v8/constitution/entries")
+    def v8_constitution_entries(q: str = "", status: str = "") -> dict[str, Any]:
+        u = load_constitutional_universe()
+        entries = u.get("entries", [])
+        ql = q.lower().strip()
+        if ql:
+            entries = [e for e in entries if ql in (e["canonical_id"] + " " + e["title"] + " " + e["verbatim_text"]).lower()]
+        if status:
+            entries = [e for e in entries if e["real_status"] == status]
+        return {"total": len(entries), "entries": entries}
+
+    @app.get("/api/v8/constitution/entries/{entry_id}")
+    def v8_constitution_entry_detail(entry_id: str) -> dict[str, Any]:
+        u = load_constitutional_universe()
+        for e in u.get("entries", []):
+            if e["canonical_id"] == entry_id:
+                return {"ok": True, "entry": e}
+        raise HTTPException(status_code=404, detail={"status": "UNKNOWN_STATE", "reason": "CONSTITUTIONAL_ENTRY_NOT_FOUND"})
+
+    @app.get("/api/v8/constitution/map")
+    def v8_constitution_map() -> dict[str, Any]:
+        u = load_constitutional_universe()
+        return {
+            "laws_rules_invariants": u.get("laws_rules_invariants", {}),
+            "architectural_map": u.get("architectural_map", {}),
+            "constitution_mutation_allowed": False,
+        }
 
     return app
 

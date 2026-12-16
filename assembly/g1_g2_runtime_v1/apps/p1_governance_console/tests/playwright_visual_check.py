@@ -30,14 +30,14 @@ with sync_playwright() as p:
 
     nav_items = page.locator("#nav-list .nav-item")
     count = nav_items.count()
-    assert count == 17, f"Expected 17 nav items, got {count}"
+    assert count == 18, f"Expected 18 nav items, got {count}"
 
     for i in range(count):
         item = nav_items.nth(i)
         view_name = item.get_attribute("data-view")
         item.click()
         page.wait_for_selector("#main-content h1", timeout=5000)
-        if view_name in {"missions", "workflows", "contracts", "conservation", "executions", "brody", "diagnostics", "heritage", "gateway", "campaigns"}:
+        if view_name in {"missions", "workflows", "contracts", "conservation", "executions", "brody", "diagnostics", "heritage", "gateway", "campaigns", "constitution_v8"}:
             page.screenshot(path=str(SHOTS / f"{view_name}.png"))
 
     # Interactive V5 test 1: Create project in campaigns view
@@ -81,10 +81,15 @@ with sync_playwright() as p:
     page.click("#btn-b08-analyze")
     page.wait_for_function("document.getElementById('b08-out').textContent.includes('NATIVE_CALL_OBSERVED')", timeout=5000)
 
-    # Interactive V7 test: Universe selector filtering
-    page.select_option("#universe-selector", "A")
-    assert page.locator('#nav-list .nav-item[data-universe="A"]').first.is_visible()
+    # Interactive V7/V8 test: Universe selector filtering (A, B, C, D) + Constitutional Explorer
+    page.select_option("#universe-selector", "D")
+    assert page.locator('#nav-list .nav-item[data-universe="D"]').first.is_visible()
     page.select_option("#universe-selector", "ALL")
+
+    page.locator('#nav-list .nav-item[data-view="constitution_v8"]').click()
+    page.wait_for_selector(".const-row")
+    page.locator(".const-row").first.click()
+    page.wait_for_function("document.getElementById('const-detail').textContent.includes('verbatim_text')", timeout=5000)
     browser.close()
 
 assert not errors, f"Browser errors: {errors}"
