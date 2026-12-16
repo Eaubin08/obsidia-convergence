@@ -13,6 +13,8 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
 RUNTIME = ROOT / "assembly" / "g1_g2_runtime_v1"
+BUILD11_INPUTS = ROOT / "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD11/HISTORICAL_AGY_V8_DOCUMENTARY_INPUTS"
+BUILD11_INPUT_PROVENANCE = ROOT / "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD11/HISTORICAL_INPUTS_PROVENANCE.json"
 sys.path.insert(0, str(RUNTIME))
 
 from obsidia_product_constitutional_convergence_v1 import link_operation, validate_evidence_index
@@ -27,6 +29,24 @@ def sha(path: Path) -> str:
 
 def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def native_reference_input(logical_path: str) -> Path:
+    """Resolve BUILD10's historical documentary inputs without loading the console app."""
+    prefix = "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/"
+    if not logical_path.startswith(prefix):
+        return ROOT / logical_path
+    name = Path(logical_path).name
+    snapshot = BUILD11_INPUTS / name
+    if not snapshot.is_file():
+        raise SystemExit(f"BUILD11 pinned historical input missing: {name}")
+    provenance = read_json(BUILD11_INPUT_PROVENANCE)
+    record = next((x for x in provenance.get("snapshots", []) if x.get("file") == name), None)
+    if not record:
+        raise SystemExit(f"BUILD11 historical input has no provenance record: {name}")
+    if sha(snapshot) != record.get("sha256"):
+        raise SystemExit(f"BUILD11 historical input hash mismatch: {name}")
+    return snapshot
 
 
 def write_json(name: str, data) -> None:
@@ -136,11 +156,15 @@ def collect_sources() -> list[dict]:
             fixed.append(candidate)
     records = []
     for rel in fixed:
-        path = ROOT / rel
-        records.append({"path": rel.replace("\\", "/"), "exists": path.is_file(),
-                        "sha256": sha(path) if path.is_file() else None,
-                        "bytes": path.stat().st_size if path.is_file() else None,
-                        "role": "SOURCE_OR_EVIDENCE" if path.is_file() else "MISSING_REFERENCE"})
+        path = native_reference_input(rel)
+        record = {"path": rel.replace("\\", "/"), "exists": path.is_file(),
+                  "sha256": sha(path) if path.is_file() else None,
+                  "bytes": path.stat().st_size if path.is_file() else None,
+                  "role": "SOURCE_OR_EVIDENCE" if path.is_file() else "MISSING_REFERENCE"}
+        if path.is_file() and path.resolve() != (ROOT / rel).resolve():
+            record.update({"resolved_from": path.relative_to(ROOT).as_posix(),
+                           "source_classification": "HISTORICAL_DOCUMENTARY_SNAPSHOT_NOT_CANONICAL"})
+        records.append(record)
     return records
 
 
@@ -249,8 +273,8 @@ def run_integrated_demo(dispositions: list[dict], capability_registry: list[dict
 def main() -> None:
     docx = ROOT / "P1_CONSOLIDATION/01_CONSTITUTION/SOURCES_REFERENCE_V03/OBSIDIA_01_Constitution_P1_V0.3.docx"
     source_entries = docx_dispositions(docx)
-    old_coverage = read_json(ROOT / "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/CONSTITUTION_COVERAGE_MATRIX.json")
-    old_mapping = read_json(ROOT / "assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/CONSTITUTION_ARTICLE_NATIVE_MAPPING.json")
+    old_coverage = read_json(native_reference_input("assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/CONSTITUTION_COVERAGE_MATRIX.json"))
+    old_mapping = read_json(native_reference_input("assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/CONSTITUTION_ARTICLE_NATIVE_MAPPING.json"))
     coverage = {x["canonical_id"]: x for x in old_coverage["entries"]}
     mappings = {x["canonical_id"]: x for x in old_mapping["mappings"]}
     if len(source_entries) != 105 or len(coverage) != 105 or len(mappings) != 105:
