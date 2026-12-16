@@ -14,12 +14,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not create clean local clone.' }
 git -C $tempRoot checkout --detach HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Could not check out committed native source.' }
 $cleanEvidence = Join-Path $tempRoot 'P1_CONSOLIDATION\07_VALIDATION\P1_PRODUCT_BUILD11'
+$cleanBuild10 = Join-Path $tempRoot 'P1_CONSOLIDATION\07_VALIDATION\P1_PRODUCT_BUILD10'
 $cleanRuntime = Join-Path $tempRoot 'assembly\g1_g2_runtime_v1'
 $log = Join-Path $evidence 'NATIVE_CLEAN_REPLAY_TRANSCRIPT.txt'
 $summary = [System.Collections.Generic.List[string]]::new()
 
 # Regenerate BUILD10 into the extracted copy, leaving historical in-place receipts untouched.
-Push-Location $cleanEvidence
+Push-Location $cleanBuild10
 try {
   python build_build10.py 2>&1 | Tee-Object -FilePath $log
   $genCode = $LASTEXITCODE
@@ -73,7 +74,6 @@ try {
   $regCode = $LASTEXITCODE
   $summary.Add("BUILD07-09 regression exit=$regCode")
 } finally { Pop-Location }
-$cleanBuild10 = Join-Path $tempRoot 'P1_CONSOLIDATION\07_VALIDATION\P1_PRODUCT_BUILD10'
 Push-Location $cleanBuild10
 try {
   python finalize_build10.py 2>&1 | Tee-Object -FilePath $log -Append
