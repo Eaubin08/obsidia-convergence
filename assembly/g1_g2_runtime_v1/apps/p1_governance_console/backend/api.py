@@ -2163,6 +2163,40 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         history = registry.get_product_state(f"workflow_runs_{scope}") or []
         return {"environment": scope, "runs": [r for r in history if isinstance(r, dict) and r.get("workflow_id") == workflow_id]}
 
+    @app.get("/api/v16/convergence")
+    def v16_convergence(environment: str = "FOUNDER") -> dict[str, Any]:
+        """Avancement de la convergence (dépôt OBSIDIA_UNIFIED). Lecture seule : aucun chemin n'est fourni par l'appelant."""
+        import csv as _csv
+        import os as _os
+        scope = product_environment(environment)
+        if scope != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        base = Path(_os.environ.get("OBSIDIA_UNIFIED_PATH") or (Path.home() / "OBSIDIA_UNIFIED"))
+        registry_file = base / "registry" / "CAPABILITIES.csv"
+        if not registry_file.is_file():
+            return {"available": False, "reason": "OBSIDIA_UNIFIED_NOT_FOUND", "read_only": True, "authority": "NONE"}
+        with registry_file.open(encoding="utf-8", newline="") as handle:
+            rows = list(_csv.DictReader(handle))
+        capabilities = []
+        for row in rows:
+            entry = {"id": row["capability_id"], "name": row["capability"], "domain": row["domain"], "status": row["unified_status"],
+                     "owner": row["proposed_owner"], "notes": row["notes"], "sources": [x.strip() for x in row["source_ref"].split(";") if x.strip()]}
+            folder = next(iter((base / "capabilities").glob(f"{row['capability_id']}_*")), None) if (base / "capabilities").is_dir() else None
+            status_file = folder / "STATUS.json" if folder else None
+            if status_file and status_file.is_file():
+                try:
+                    data = json.loads(status_file.read_text(encoding="utf-8"))
+                    entry["tests"] = {"passed": int(data.get("passed", 0)), "failed": int(data.get("failed", 0)),
+                                      "set_aside": [d.get("test", "").split("::")[-1] for d in data.get("deselected", [])], "when": str(data.get("when", ""))[:10]}
+                except (ValueError, OSError):
+                    pass
+            capabilities.append(entry)
+        counts: dict[str, int] = {}
+        for entry in capabilities:
+            counts[entry["status"]] = counts.get(entry["status"], 0) + 1
+        snapshots = len(list((base / "sources").glob("*/MANIFEST.json"))) if (base / "sources").is_dir() else 0
+        return {"available": True, "counts": counts, "capabilities": capabilities, "snapshots": snapshots, "read_only": True, "authority": "NONE"}
+
     @app.get("/api/v16/capability-matrix")
     def v16_capability_matrix() -> dict[str, Any]:
         import csv as _csv

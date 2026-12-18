@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { useLoad } from "../lib/useLoad";
 import { Badge, EmptyState, EvidenceButton, InlineNotice, Loading, PageHeader, Panel } from "../components/ui";
 import { BuildModules } from "../components/BuildModules";
+import { ConvergencePanel } from "../components/ConvergencePanel";
 
 type Capability = { id: string; domain: string; capability: string; status_in_P1: string; client_access: string; evidence_observed: string; limit: string; source_documents: string; operational_authorization: string };
 type Matrix = { source: string; sha256: string; status_date: string; production_authorization: string; counts: Record<string, number>; capabilities: Capability[] };
@@ -55,6 +56,7 @@ export function CapabilityMatrixPage() {
         </div>}
       </li>)}</ul>
     </Panel>
+    <ConvergencePanel />
     <BuildModules />
     <p className="muted small">Source : {data.source} · empreinte SHA-256 {data.sha256.slice(0, 16)}…</p>
   </>;
