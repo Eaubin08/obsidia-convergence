@@ -11,7 +11,7 @@ fs.mkdirSync(evidenceDir, { recursive: true });
     await page.goto(baseURL, { waitUntil: "networkidle" });
     await page.getByRole("link", { name: "Connexions" }).click();
     await page.getByLabel("Rechercher une application").fill("Gmail");
-    await page.getByRole("button", { name: "Configurer" }).click();
+    await page.getByRole("button", { name: /Connecter|Gérer/ }).click();
     const dialog = page.getByRole("dialog", { name: /Gmail/ });
     await dialog.getByText(/Google Cloud/).first().waitFor();
     await dialog.getByLabel("ID client OAuth Google").waitFor();

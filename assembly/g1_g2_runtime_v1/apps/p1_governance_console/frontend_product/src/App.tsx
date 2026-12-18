@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { Bot, Building2, ChevronDown, CircleGauge, Database, FolderKanban, Layers3, Link2, Menu, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { Bot, Building2, ChevronDown, CircleGauge, Database, Layers3, Link2, Menu, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import type { Environment } from "./lib/api";
 import { HomePage } from "./pages/HomePage";
 import { ConnectionsPage } from "./pages/ConnectionsPage";
@@ -20,36 +20,35 @@ export function useEnvironment() {
 }
 
 const clientNavigation = [
-  { to: "/", label: "Espace de travail", icon: CircleGauge, end: true },
+  { to: "/", label: "Accueil", icon: CircleGauge, end: true },
   { to: "/organization", label: "Organisation", icon: Building2 },
   { to: "/connections", label: "Connexions", icon: Link2 },
   { to: "/workflows", label: "Processus", icon: Workflow },
-  { to: "/agents", label: "Agents & ressources", icon: Bot },
-  { to: "/improve", label: "Analyser & construire", icon: Sparkles },
+  { to: "/agents", label: "Assistants", icon: Bot },
+  { to: "/improve", label: "Améliorer", icon: Sparkles },
 ];
 
 const founderNavigation = [
-  { to: "/", label: "Direction", icon: CircleGauge, end: true },
+  { to: "/", label: "Projets & campagnes", icon: CircleGauge, end: true },
   { to: "/connections", label: "Connexions", icon: Link2 },
-  { to: "/agents", label: "Exécutants", icon: Bot },
-  { to: "/projects", label: "Projets & campagnes", icon: FolderKanban },
-  { to: "/heritage", label: "Patrimoine", icon: Layers3 },
+  { to: "/agents", label: "Assistants", icon: Bot },
+  { to: "/heritage", label: "Historique & preuves", icon: Layers3 },
   { to: "/governance", label: "Gouvernance", icon: Scale },
-  { to: "/qualification", label: "Capacités natives", icon: Database },
+  { to: "/qualification", label: "État des fonctions", icon: Database },
 ];
 
 function pageTitle(path: string, env: Environment) {
-  if (path === "/") return env === "CLIENT" ? "Espace de travail" : "Direction Obsidia";
+  if (path === "/") return env === "CLIENT" ? "Accueil" : "Projets & campagnes";
   return ({
     "/organization": "Organisation",
     "/connections": "Centre de connexion",
     "/workflows": "Processus",
-    "/agents": env === "CLIENT" ? "Agents & ressources" : "Exécutants",
-    "/improve": "Analyser & construire",
+    "/agents": "Assistants",
+    "/improve": "Améliorer",
     "/projects": "Projets & campagnes",
-    "/heritage": "Patrimoine",
+    "/heritage": "Historique & preuves",
     "/governance": "Gouvernance",
-    "/qualification": "Capacités natives",
+    "/qualification": "État des fonctions",
   } as Record<string, string>)[path] || "OBSIDIA P1";
 }
 
@@ -80,15 +79,15 @@ function ProductShell() {
     </aside>
     {mobileNav && <button className="mobile-scrim" aria-label="Fermer la navigation" onClick={() => setMobileNav(false)} />}
     <main className="main-area">
-      <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileNav(!mobileNav)} aria-label="Ouvrir la navigation"><Menu size={19} /></button><div className="breadcrumbs"><span>{environment === "CLIENT" ? "Client" : "Fondateur"}</span><span className="crumb-sep">/</span><strong>{pageTitle(location.pathname, environment)}</strong></div><div className="topbar-actions"><div className="security-label"><ShieldCheck size={15} /><span>KX108 · aucun effet réel sans contrôle</span></div><button className="topbar-profile" title="Paramètres"><span className="avatar">{environment === "CLIENT" ? "C" : "F"}</span><ChevronDown size={14} /></button></div></header>
+      <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileNav(!mobileNav)} aria-label="Ouvrir la navigation"><Menu size={19} /></button><div className="breadcrumbs"><span>{environment === "CLIENT" ? "Client" : "Fondateur"}</span><span className="crumb-sep">/</span><strong>{pageTitle(location.pathname, environment)}</strong></div><div className="topbar-actions"><div className="security-label"><ShieldCheck size={15} /><span>Mode sécurisé · aucune action réelle sans validation</span></div><button className="topbar-profile" title="Paramètres"><span className="avatar">{environment === "CLIENT" ? "C" : "F"}</span><ChevronDown size={14} /></button></div></header>
       <div className="page-content"><Routes>
-        <Route path="/" element={environment === "CLIENT" ? <HomePage /> : <FounderDirectionPage />} />
+        <Route path="/" element={environment === "CLIENT" ? <HomePage /> : <FounderDirectionPage showCampaigns />} />
         <Route path="/organization" element={environment === "CLIENT" ? <OrganizationPage /> : <Navigate to="/" replace />} />
         <Route path="/connections" element={<ConnectionsPage />} />
         <Route path="/workflows" element={environment === "CLIENT" ? <WorkflowsPage /> : <Navigate to="/projects" replace />} />
         <Route path="/agents" element={<AgentsPage />} />
         <Route path="/improve" element={environment === "CLIENT" ? <BuildPage mode="improve" /> : <Navigate to="/" replace />} />
-        <Route path="/projects" element={environment === "FOUNDER" ? <FounderDirectionPage showCampaigns /> : <Navigate to="/" replace />} />
+        <Route path="/projects" element={environment === "FOUNDER" ? <Navigate to="/" replace /> : <Navigate to="/" replace />} />
         <Route path="/heritage" element={environment === "FOUNDER" ? <BuildPage mode="heritage" /> : <Navigate to="/" replace />} />
         <Route path="/governance" element={<GovernancePage />} />
         <Route path="/qualification" element={<BuildPage mode="qualification" />} />

@@ -26,11 +26,11 @@ async function main() {
 
     await page.getByRole("link", { name: "Connexions" }).click();
     await page.getByLabel("Rechercher une application").fill("GitHub");
-    await page.getByRole("button", { name: "Configurer" }).click();
+    await page.getByRole("button", { name: /Connecter|Gérer/ }).click();
     const providerDialog = page.getByRole("dialog", { name: /GitHub/ });
-    await providerDialog.getByText(/Fine-grained personal access tokens/).waitFor();
-    await providerDialog.getByLabel(/Jeton finement limit/).waitFor();
-    if (await providerDialog.getByRole("button", { name: /V.rifier le compte et connecter/ }).isEnabled()) throw new Error("GitHub connector offered connection without a user token");
+    await providerDialog.getByText(/Ouvrir GitHub et créer la clé/).waitFor();
+    await providerDialog.getByLabel(/Clé GitHub/).waitFor();
+    if (await providerDialog.getByRole("button", { name: /Connecter GitHub/ }).isEnabled()) throw new Error("GitHub connector offered connection without a user token");
     const githubConnection = await page.evaluate(async () => (await fetch("/api/v16/github/connection?environment=CLIENT")).json());
     if (githubConnection.connected) throw new Error("GitHub is marked connected without authentication");
     await shot("github_setup_assistant.png");
@@ -99,17 +99,17 @@ async function main() {
     await shot("product-organization-lab.png");
     results.push({ task: "create_organization_and_edit_collaborator_responsibilities", ok: true, observed: "organization, collaborator, hats, transversal responsibility and mandate candidate persisted through NOVA routes" });
 
-    await page.getByRole("link", { name: /Agents & ressources/ }).click();
-    const agentForm = page.locator(".panel").filter({ hasText: "Creer un agent candidat" }).first();
-    await agentForm.getByLabel("Nom de l'agent").fill("Agent E2E laboratoire");
-    await agentForm.getByLabel("Role").fill("Inspecteur de laboratoire");
-    await agentForm.getByLabel("Objectif").fill("Lire les diagnostics de laboratoire");
-    await agentForm.getByLabel("Restrictions").fill("Aucun effet client reel");
-    await agentForm.getByRole("button", { name: /Enregistrer l'agent candidat/ }).click();
+    await page.getByRole("link", { name: "Assistants" }).click();
+    const agentForm = page.locator(".panel").filter({ hasText: "Créer un assistant" }).first();
+    await agentForm.getByLabel("Nom de l’assistant").fill("Agent E2E laboratoire");
+    await agentForm.getByLabel("Son rôle").fill("Inspecteur de laboratoire");
+    await agentForm.getByLabel("Ce qu’il doit faire").fill("Lire les diagnostics de laboratoire");
+    await agentForm.getByLabel("Ce qu’il ne doit pas faire").fill("Aucun effet client reel");
+    await agentForm.getByRole("button", { name: /Créer l’assistant/ }).click();
     await page.getByText("Agent E2E laboratoire").waitFor();
     const agentCard = page.locator(".agent-card").filter({ hasText: "Agent E2E laboratoire" });
     await agentCard.getByLabel("API:Laboratoire HTTP P1/GET /health").first().check();
-    await agentCard.getByRole("button", { name: /Enregistrer la configuration/ }).click();
+    await agentCard.getByRole("button", { name: "Enregistrer", exact: true }).click();
     await page.locator(".notice-success").last().waitFor();
     results.push({ task: "create_agent_and_assign_discovered_api_capability", ok: true, observed: "agent configuration stored; backend accepted only the discovered API capability" });
     const agentId = await agentCard.getAttribute("data-agent-id");

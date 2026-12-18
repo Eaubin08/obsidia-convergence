@@ -24,7 +24,7 @@ async function main() {
     if (await page.getByText("Laboratoire HTTP P1").count()) throw new Error("Client API configuration leaked into Founder scope");
     if (await page.getByText("MCP laboratoire P1").count()) throw new Error("Client MCP configuration leaked into Founder scope");
     await page.getByRole("button", { name: "Client" }).click();
-    await page.getByRole("link", { name: /Agents & ressources/ }).click();
+    await page.getByRole("link", { name: "Assistants" }).click();
     await page.getByText("Agent E2E laboratoire").waitFor();
     const assigned = page.getByLabel("API:Laboratoire HTTP P1/GET /health");
     if (!(await assigned.last().isChecked())) throw new Error("Agent API capability assignment was not restored");
