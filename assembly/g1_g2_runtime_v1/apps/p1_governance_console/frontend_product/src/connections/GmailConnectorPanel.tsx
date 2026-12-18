@@ -21,6 +21,18 @@ const oauthResultText: Record<string, { tone: "success" | "warning"; text: strin
   storage_failed: { tone: "warning", text: "Google a répondu, mais l’accès n’a pas pu être gardé en sécurité sur cet ordinateur. Rien n’est connecté." },
 };
 
+const failureReasonText: Record<string, string> = {
+  invalid_client: "Google a refusé l’identifiant ou le secret du client. Téléchargez à nouveau le fichier JSON depuis le bon projet Google Cloud, puis utilisez « Remplacer par un autre fichier » (étape 2).",
+  GOOGLE_TOKEN_EXCHANGE_FAILED: "Google a refusé l’échange final. Le plus souvent le fichier JSON ne correspond pas au client utilisé : téléchargez-le à nouveau et remplacez-le (étape 2), puis recommencez l’étape 3.",
+  invalid_grant: "Le code de Google a expiré ou a déjà servi. Recommencez simplement l’étape 3.",
+  unauthorized_client: "Ce client Google n’est pas autorisé pour cette connexion. Vérifiez que c’est bien un client de type « Application Web ».",
+  GMAIL_READONLY_SCOPE_NOT_GRANTED: "Sur la page Google, la case « Lire vos e-mails » n’était pas cochée. Recommencez et laissez-la cochée.",
+  GMAIL_READ_FAILED: "Google vous a bien identifié, mais Gmail ne répond pas : l’API Gmail n’est sans doute pas activée dans ce projet. Faites le premier lien de l’étape 1 (« Activer l’API Gmail ») sur le bon projet, attendez une minute, puis recommencez l’étape 3.",
+  GOOGLE_REFRESH_TOKEN_NOT_ISSUED_REAUTHORIZE_WITH_CONSENT: "Google n’a pas donné d’accès durable. Retirez Obsidia sur myaccount.google.com/permissions, puis recommencez l’étape 3.",
+  unexpected: "Une erreur inattendue est survenue côté Obsidia. Réessayez ; si cela continue, dites-le moi.",
+  unknown: "Google n’a pas terminé la connexion pour une raison non identifiée. Vérifiez l’adresse de retour et les utilisateurs test (étape 1), puis réessayez.",
+};
+
 export function GmailConnectorPanel({ environment }: { environment: Environment }) {
   const query = useLoad<GmailConnection>(`/api/v16/gmail/connection?environment=${environment}`);
   const [clientId, setClientId] = useState("");
@@ -32,7 +44,11 @@ export function GmailConnectorPanel({ environment }: { environment: Environment 
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
   const [replacing, setReplacing] = useState(false);
-  const oauthResult = oauthResultText[new URLSearchParams(window.location.search).get("gmail_oauth") || ""];
+  const urlParams = new URLSearchParams(window.location.search);
+  const failureReason = urlParams.get("reason") || "";
+  const oauthResult = oauthResultText[urlParams.get("gmail_oauth") || ""] && urlParams.get("gmail_oauth") === "failed" && failureReasonText[failureReason]
+    ? { tone: "warning" as const, text: failureReasonText[failureReason] }
+    : oauthResultText[urlParams.get("gmail_oauth") || ""];
 
   useEffect(() => { if (!clientId && query.data?.client_id) setClientId(query.data.client_id); }, [clientId, query.data?.client_id]);
 

@@ -1942,6 +1942,10 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=503, detail={"reason": "GOOGLE_OAUTH_CONFIGURATION_REGISTRY_WRITE_FAILED"}) from exc
         return {"ok": True, **gmail_public_connection(environment, request)}
 
+    GMAIL_OAUTH_SAFE_REASONS = {"invalid_client", "invalid_grant", "unauthorized_client", "insufficient_scope", "GOOGLE_TOKEN_EXCHANGE_FAILED",
+                                "GMAIL_READ_FAILED", "GMAIL_READONLY_SCOPE_NOT_GRANTED", "GOOGLE_REFRESH_TOKEN_NOT_ISSUED_REAUTHORIZE_WITH_CONSENT",
+                                "GOOGLE_ACCESS_TOKEN_MISSING", "GMAIL_PROFILE_EMAIL_MISSING"}
+
     @app.post("/api/v16/gmail/authorize")
     def v16_gmail_authorize(request: Request, body: dict[str, Any]) -> dict[str, Any]:
         environment = product_environment(body.get("environment"))
@@ -2056,14 +2060,17 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                     pass
             reason = str(exc).split(":", 1)[-1]
             outcome = "denied" if reason == "access_denied" else "failed"
-            return RedirectResponse(f"/product/connections?tab=apps&provider=APP-GMAIL&gmail_oauth={outcome}&environment={env}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+            safe_reason = reason if reason in GMAIL_OAUTH_SAFE_REASONS else "unknown"
+            print(f"[GMAIL_OAUTH] callback failed: {safe_reason}", flush=True)
+            return RedirectResponse(f"/product/connections?tab=apps&provider=APP-GMAIL&gmail_oauth={outcome}&reason={safe_reason}&environment={env}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
         except Exception:
+            print("[GMAIL_OAUTH] callback failed: unexpected", flush=True)
             if access_token:
                 try:
                     revoke_google_token(access_token)
                 except Exception:
                     pass
-            return RedirectResponse(f"/product/connections?tab=apps&provider=APP-GMAIL&gmail_oauth=failed&environment={env}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+            return RedirectResponse(f"/product/connections?tab=apps&provider=APP-GMAIL&gmail_oauth=failed&reason=unexpected&environment={env}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
         tokens = {
             "access_token": access_token,
             "refresh_token": refresh_token,
