@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+import re
 import uuid
 from datetime import datetime, timezone
 from contextvars import ContextVar
@@ -1656,13 +1657,13 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             available_capabilities = {
                 *(
                     f"MCP:{server.get('name')}/{tool.get('name')}"
-                    for server in registry.list_mcp_connections("CLIENT")
+                    for server in registry.list_mcp_connections(_PRODUCT_ENV.get())
                     for tool in server.get("tools", [])
                     if tool.get("name") in server.get("selected_tools", [item.get("name") for item in server.get("tools", [])])
                 ),
-                *(f"API:{service.get('name')}/{operation.get('method')} {operation.get('path')}" for service in registry.list_api_connections("CLIENT") for operation in service.get("operations", [])),
-                *gmail_capability_ids("CLIENT"),
-                *github_capability_ids("CLIENT"),
+                *(f"API:{service.get('name')}/{operation.get('method')} {operation.get('path')}" for service in registry.list_api_connections(_PRODUCT_ENV.get()) for operation in service.get("operations", [])),
+                *gmail_capability_ids(_PRODUCT_ENV.get()),
+                *github_capability_ids(_PRODUCT_ENV.get()),
             }
             for node in nodes:
                 if not isinstance(node, dict):
@@ -1710,10 +1711,10 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         if "usable_tools" in body:
             tools = body["usable_tools"]
             available = {
-                *(f"MCP:{server.get('name')}/{tool.get('name')}" for server in registry.list_mcp_connections("CLIENT") for tool in server.get("tools", []) if tool.get("name") in server.get("selected_tools", [item.get("name") for item in server.get("tools", [])])),
-                *(f"API:{service.get('name')}/{operation.get('method')} {operation.get('path')}" for service in registry.list_api_connections("CLIENT") for operation in service.get("operations", [])),
-                *gmail_capability_ids("CLIENT"),
-                *github_capability_ids("CLIENT"),
+                *(f"MCP:{server.get('name')}/{tool.get('name')}" for server in registry.list_mcp_connections(_PRODUCT_ENV.get()) for tool in server.get("tools", []) if tool.get("name") in server.get("selected_tools", [item.get("name") for item in server.get("tools", [])])),
+                *(f"API:{service.get('name')}/{operation.get('method')} {operation.get('path')}" for service in registry.list_api_connections(_PRODUCT_ENV.get()) for operation in service.get("operations", [])),
+                *gmail_capability_ids(_PRODUCT_ENV.get()),
+                *github_capability_ids(_PRODUCT_ENV.get()),
             }
             if not isinstance(tools, list) or len(tools) > 100 or any(not isinstance(tool, str) or tool not in available for tool in tools):
                 raise HTTPException(status_code=422, detail={"reason": "AGENT_TOOL_MUST_BE_A_DISCOVERED_CLIENT_CAPABILITY"})
@@ -1843,8 +1844,25 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         base = {"node_id": str(node.get("node_id")), "label": str(node.get("label") or ""), "capability_id": capability}
         if not capability:
             return {**base, "status": "SKIPPED", "message": "Étape sans outil : rien à exécuter.", "lines": []}
-        if capability not in allowed or not capability.startswith("GITHUB:"):
+        if capability not in allowed or not capability.startswith(("GITHUB:", "GMAIL:")):
             return {**base, "status": "NOT_AVAILABLE", "message": "Cet outil ne peut pas encore être lancé depuis un processus.", "lines": []}
+        if capability.startswith("GMAIL:"):
+            # Confidentialité : seul un NOMBRE est conservé dans l'historique, jamais d'objet, d'expéditeur ni d'extrait.
+            if capability.endswith("/READ_MESSAGE_METADATA"):
+                return {**base, "status": "NOT_AVAILABLE", "message": "La lecture des objets et expéditeurs n’est pas conservée dans l’historique d’un processus. Utilisez le panneau Gmail pour la consulter.", "lines": []}
+            try:
+                tokens, _ = gmail_tokens(environment)
+                if capability.endswith("/PROFILE"):
+                    profile = gmail_get(tokens["access_token"], "users/me/profile")
+                    return {**base, "status": "OK", "message": f"Gmail a répondu : la boîte contient {int(profile.get('messagesTotal', 0))} message(s). Aucun contenu n’est conservé.", "lines": []}
+                listed = gmail_get(tokens["access_token"], "users/me/messages", {"maxResults": 10})
+                count = len(listed.get("messages") or [])
+                return {**base, "status": "OK", "message": f"Gmail a répondu : {count} message(s) récent(s) trouvé(s) (10 au plus). Aucun objet ni expéditeur n’est conservé dans l’historique.", "lines": []}
+            except HTTPException as exc:
+                reason = exc.detail.get("reason") if isinstance(exc.detail, dict) else str(exc.detail)
+                return {**base, "status": "FAILED", "message": f"Gmail n’est pas utilisable : {reason}", "lines": []}
+            except RuntimeError as exc:
+                return {**base, "status": "FAILED", "message": f"Gmail a refusé ou n’a pas répondu : {exc}", "lines": []}
         try:
             token = github_token(environment)
             if capability.endswith("/LIST_REPOSITORIES"):
@@ -1882,7 +1900,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         nodes = [n for n in workflow.get("graph_nodes", []) if isinstance(n, dict)]
         if not nodes:
             raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_HAS_NO_STEPS"})
-        allowed = github_capability_ids(environment)
+        allowed = github_capability_ids(environment) | gmail_capability_ids(environment)
         started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         steps = [run_readonly_step(n, environment, allowed) for n in workflow_execution_order(nodes, [e for e in workflow.get("graph_edges", []) if isinstance(e, dict)])]
         failed = any(s["status"] == "FAILED" for s in steps)
@@ -2697,6 +2715,52 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                                       intent="BUILD10 explicit constitutional references linked to a trace (applicability not evaluated)", payload={"op_id": op_id, "refs": refs},
                                       result={"status": linkage.get("status"), "linkage_sha256": linkage.get("linkage_sha256")}, provenance_class="REAL_NATIVE", provenance_source="obsidia_product_constitutional_convergence_v1")
         return {"connected": res["connected"], "error": res.get("error"), "linkage": linkage, "authorizing": False, "constitutional_applicability": "NOT_EVALUATED", "decision_authority": "KX108_ONLY"}
+
+    # ---- Sauvegarde et restauration du produit (organisations, processus, déclarations, historiques) ----
+    # Exclut volontairement : secrets, états de connexion (GitHub, Gmail), jetons, états OAuth en cours.
+    BACKUP_SCHEMA = "OBSIDIA_P1_PRODUCT_BACKUP_V16"
+    BACKUP_PREFIXES = ("nova_organization_", "nova_active_organization_id", "p1_client_projects", "github_project_links_", "workflow_runs_")
+
+    def backup_digest(entries: list[dict[str, Any]]) -> str:
+        return hashlib.sha256(json.dumps(entries, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+
+    @app.get("/api/v16/backup/export")
+    def v16_backup_export() -> dict[str, Any]:
+        seen: dict[str, Any] = {}
+        for prefix in BACKUP_PREFIXES:
+            for key, value in registry.list_product_states(prefix):
+                seen[key] = value
+        entries = [{"key": key, "value": seen[key]} for key in sorted(seen)]
+        organizations = [e for e in entries if e["key"].startswith("nova_organization_") and isinstance(e["value"], dict)]
+        return {"schema": BACKUP_SCHEMA, "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "secrets_included": False, "connection_states_included": False,
+                "counts": {"entries": len(entries), "organizations": len(organizations), "workflows": sum(len(o["value"].get("workflows") or []) for o in organizations),
+                           "collaborators": sum(len(o["value"].get("collaborators") or []) for o in organizations)},
+                "entries": entries, "backup_sha256": backup_digest(entries)}
+
+    @app.post("/api/v16/backup/restore")
+    def v16_backup_restore(body: dict[str, Any]) -> dict[str, Any]:
+        if body.get("confirm") is not True:
+            raise HTTPException(status_code=400, detail={"reason": "CONFIRMATION_REQUIRED"})
+        backup = body.get("backup")
+        if not isinstance(backup, dict) or backup.get("schema") != BACKUP_SCHEMA or not isinstance(backup.get("entries"), list):
+            raise HTTPException(status_code=422, detail={"reason": "BACKUP_FORMAT_INVALID"})
+        entries = backup["entries"]
+        if len(entries) > 2000 or len(json.dumps(entries, ensure_ascii=False)) > 16 * 1024 * 1024:
+            raise HTTPException(status_code=422, detail={"reason": "BACKUP_TOO_LARGE"})
+        if backup.get("backup_sha256") != backup_digest(entries):
+            raise HTTPException(status_code=422, detail={"reason": "BACKUP_INTEGRITY_MISMATCH"})
+        for entry in entries:
+            key = entry.get("key") if isinstance(entry, dict) else None
+            if not isinstance(key, str) or not key.startswith(BACKUP_PREFIXES) or "oauth" in key or len(key) > 200:
+                raise HTTPException(status_code=422, detail={"reason": "BACKUP_KEY_NOT_ALLOWED", "key": str(key)[:80]})
+            if key.startswith("nova_active_organization_id") and not (isinstance(entry.get("value"), str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", entry["value"])):
+                raise HTTPException(status_code=422, detail={"reason": "BACKUP_ACTIVE_ORGANIZATION_INVALID"})
+        for entry in entries:
+            registry.save_product_state(entry["key"], entry["value"])
+        op = registry.record_operation(kind="PRODUCT_BACKUP_RESTORED", actor_id="frontend:pilotage", status="RESTORED", intent="Product backup restored (organizations, processes, declarations, histories)",
+                                       payload={"entries": len(entries), "backup_sha256": backup["backup_sha256"]}, result={"restored": len(entries), "secrets_touched": False, "connections_touched": False},
+                                       provenance_class="CONSOLE_EVENT", provenance_source="p1_governance_console")
+        return {"ok": True, "restored": len(entries), "secrets_touched": False, "connections_touched": False, "op_id": op["op_id"]}
 
     @app.post("/api/v16/composition/relations")
     def v16_composition_create_relation(body: dict[str, Any]) -> dict[str, Any]:

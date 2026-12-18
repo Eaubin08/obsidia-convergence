@@ -114,7 +114,9 @@ def test_v16_company_composition_uses_native_claim_graph_and_rejects_forged_link
     resumed = client.get("/api/v16/composition?environment=CLIENT").json()
     assert len(resumed["relations"]) == 1
     assert resumed["relations"][0]["relation_id"] == result["relation"]["relation_id"]
-    assert client.get("/api/v16/composition?environment=FOUNDER").json()["available"] is False
+    # Le Fondateur a désormais sa propre organisation : la composition y est disponible mais strictement séparée de celle du Client.
+    founder = client.get("/api/v16/composition?environment=FOUNDER", headers={"X-Obsidia-Environment": "FOUNDER"}).json()
+    assert founder["available"] is True and founder["organization_id"] == "ORG-FOUNDER" and founder["relations"] == []
     deleted = client.delete(f"/api/v16/composition/relations/{result['relation']['relation_id']}?environment=CLIENT")
     assert deleted.status_code == 200
     assert client.get("/api/v16/composition?environment=CLIENT").json()["relations"] == []

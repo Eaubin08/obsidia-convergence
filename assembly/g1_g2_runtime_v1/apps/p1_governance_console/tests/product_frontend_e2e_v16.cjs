@@ -223,6 +223,20 @@ async function main() {
     await page.getByText("Les 11 modules BUILD de P1").waitFor();
     await page.getByText(/Reçu vérifié/).first().waitFor({ timeout: 15000 });
     results.push({ task: "founder_governed_execution_build07_build11_and_build_modules_receipts", ok: true, observed: "native contract validated; PREPARE allowed read-only; COMMIT refused; resource HOLD/REJECTED; BUILD receipts verified" });
+    // Sauvegarde et restauration : téléchargement réel, puis restauration du fichier obtenu (sans secrets ni connexions).
+    await page.getByRole("link", { name: "Sécurité" }).click();
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Télécharger une sauvegarde" }).click()]);
+    const backupPath = path.join(evidenceDir, "sauvegarde-e2e.json");
+    await download.saveAs(backupPath);
+    const backupText = fs.readFileSync(backupPath, "utf8");
+    if (/client_secret|access_token|refresh_token|github_pat/i.test(backupText)) throw new Error("Backup must not contain secrets");
+    await page.getByLabel("Choisir une sauvegarde à restaurer").setInputFiles(backupPath);
+    await page.getByText(/Restaurer « sauvegarde-e2e\.json » \?/).waitFor();
+    await page.getByRole("button", { name: "Restaurer", exact: true }).isDisabled().then((disabled) => { if (!disabled) throw new Error("Restore must require explicit confirmation"); });
+    await page.getByLabel(/Je comprends que cela remplace/).check();
+    await page.getByRole("button", { name: "Restaurer", exact: true }).click();
+    await page.getByText(/Restauration terminée : \d+ élément/).waitFor();
+    results.push({ task: "product_backup_download_and_confirmed_restore_without_secrets", ok: true, observed: "backup downloaded, no secret material, restore requires explicit confirmation" });
     // Pilotage de l'organisation (BUILD03/04/05/06) : déclarations guidées, revue native, délégation candidate, projection d'un changement.
     await page.evaluate(async () => {
       const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Obsidia-Environment": "FOUNDER" }, body: JSON.stringify(body) });

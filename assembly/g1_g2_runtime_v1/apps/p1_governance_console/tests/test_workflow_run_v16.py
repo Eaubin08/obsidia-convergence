@@ -1,6 +1,7 @@
 """Exécution de processus en lecture seule : ordre, refus, historique. Aucun appel externe."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import sys
 
@@ -319,3 +320,56 @@ def test_build10_links_a_trace_only_to_articles_the_user_declares(tmp_path):
     assert linked["linkage"]["authorizing"] is False and len(linked["linkage"]["linkage_sha256"]) == 64
     assert client.post("/api/v16/build10/link", json={"op_id": "OP-NOPE", "refs": ["ART-1"]}).status_code == 404
     assert client.post("/api/v16/build10/link", json={"op_id": op_id, "refs": []}).status_code == 422
+
+
+def test_product_backup_roundtrip_excludes_secrets_and_connections_and_refuses_tampering(tmp_path):
+    client = _client(tmp_path)
+    people, units = _org_with_two_people(client)
+    _workflow_in(client, [_node("a", "Étape")], [])
+    backup = client.get("/api/v16/backup/export").json()
+    assert backup["secrets_included"] is False and backup["connection_states_included"] is False
+    assert backup["counts"]["organizations"] >= 1 and backup["counts"]["workflows"] == 1 and backup["counts"]["collaborators"] == 2
+    keys = [e["key"] for e in backup["entries"]]
+    assert all(k.startswith(("nova_", "p1_client_projects", "github_project_links_", "workflow_runs_")) for k in keys)
+    assert not any("connection" in k or "gmail" in k or "oauth" in k or "config" in k for k in keys)
+    assert "token" not in json.dumps(backup).lower() and "client_secret" not in json.dumps(backup).lower()
+    # modification puis restauration : l'état sauvegardé revient
+    client.post("/api/v13/nova/collaborators", json={"name": "Zoé", "role": "Testeuse", "service": "Support"}, headers=FOUNDER)
+    assert len(client.get("/api/v13/nova", headers=FOUNDER).json()["collaborators"]) == 3
+    assert client.post("/api/v16/backup/restore", json={"backup": backup}).status_code == 400  # confirmation requise
+    restored = client.post("/api/v16/backup/restore", json={"backup": backup, "confirm": True}).json()
+    assert restored["ok"] is True and restored["secrets_touched"] is False and restored["connections_touched"] is False
+    assert len(client.get("/api/v13/nova", headers=FOUNDER).json()["collaborators"]) == 2
+    tampered = json.loads(json.dumps(backup))
+    tampered["entries"][0]["value"] = {"evil": True}
+    assert client.post("/api/v16/backup/restore", json={"backup": tampered, "confirm": True}).status_code == 422
+    forged_key = json.loads(json.dumps(backup))
+    forged_key["entries"].append({"key": "github_connection_CLIENT", "value": {"status": "AUTHENTICATED_READ_ONLY"}})
+    import hashlib as _h
+    forged_key["backup_sha256"] = _h.sha256(json.dumps(forged_key["entries"], sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+    assert client.post("/api/v16/backup/restore", json={"backup": forged_key, "confirm": True}).status_code == 422  # clé de connexion refusée même avec une empreinte recalculée
+    assert client.post("/api/v16/backup/restore", json={"backup": {"schema": "X"}, "confirm": True}).status_code == 422
+
+
+def test_gmail_steps_in_a_process_keep_only_counts_and_never_run_without_a_connection(tmp_path):
+    client = _client(tmp_path)
+    nodes = [{**_node("a", "Compter"), "capability_id": "GMAIL:test@example.com/LIST_MESSAGES"}]
+    wid = client.post("/api/v13/nova/workflows", json={"name": "Gmail", "objective": "x"}, headers=FOUNDER).json()["workflow"]["id"]
+    saved = client.post(f"/api/v13/nova/workflows/{wid}", headers=FOUNDER, json={"name": "Gmail", "objective": "x", "graph_nodes": nodes, "graph_edges": []})
+    # sans connexion Gmail observée, la capacité n'existe pas : le serveur refuse de l'enregistrer comme outil découvert
+    assert saved.status_code in (200, 422)
+    if saved.status_code == 200:
+        run = client.post(f"/api/v16/workflows/{wid}/run", json={"environment": "FOUNDER"}, headers=FOUNDER).json()["run"]
+        assert run["steps"][0]["status"] in {"NOT_AVAILABLE", "FAILED"} and run["steps"][0]["lines"] == []
+
+
+def test_workflow_and_agent_validators_use_the_requests_own_environment(tmp_path):
+    """Régression : les validations cherchaient les capacités côté Client en dur ; une capacité propre au Fondateur était refusée."""
+    client = _client(tmp_path)
+    wid = client.post("/api/v13/nova/workflows", json={"name": "Fondateur", "objective": "x"}, headers=FOUNDER).json()["workflow"]["id"]
+    node = {**_node("a", "Outil inconnu"), "capability_id": "GMAIL:personne@example.com/LIST_MESSAGES"}
+    refused = client.post(f"/api/v13/nova/workflows/{wid}", headers=FOUNDER, json={"name": "F", "objective": "x", "graph_nodes": [node], "graph_edges": []})
+    assert refused.status_code == 422 and refused.json()["detail"]["reason"] == "WORKFLOW_CAPABILITY_NOT_DISCOVERED_IN_CLIENT_ENVIRONMENT"
+    agent = client.post("/api/v13/nova/agents", json={"name": "Aide", "role": "Support", "objective": "Aider", "restrictions": ""}, headers=FOUNDER).json()["agent"]["id"]
+    bad = client.post(f"/api/v13/nova/agents/{agent}", json={"usable_tools": ["GMAIL:personne@example.com/PROFILE"]}, headers=FOUNDER)
+    assert bad.status_code == 422
