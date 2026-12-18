@@ -67,7 +67,7 @@ export function WorkflowsPage() {
   const tools = useMemo<Tool[]>(() => {
     const list: Tool[] = [
       ...(github.data?.capabilities || []).map((id) => ({ id, label: githubLabel(id) })),
-      ...(environment === "CLIENT" ? (gmail.data?.capabilities || []).map((c) => ({ id: c.id, label: c.label })) : []),
+      ...(gmail.data?.capabilities || []).map((c) => ({ id: c.id, label: c.label })),
       ...(mcp.data?.servers || []).flatMap((s) => (s.selected_tools || s.tools.map((t) => t.name)).map((t) => ({ id: `MCP:${s.name}/${t}`, label: `${s.name} · ${t}` }))),
       ...(apis.data?.services || []).flatMap((s) => s.operations.map((o) => ({ id: `API:${s.name}/${o.method} ${o.path}`, label: `${s.name} · ${o.method} ${o.path}` }))),
     ];
@@ -142,7 +142,7 @@ export function WorkflowsPage() {
   if (!org.data && org.loading) return <Loading label="Chargement de vos processus…" />;
 
   return <>
-    <PageHeader eyebrow="ESPACE CLIENT" title="Processus" description="Un processus est une suite d’étapes exécutées dans l’ordre. Ajoutez des étapes, puis lancez-le : seules les lectures sont exécutées." />
+    <PageHeader eyebrow={environment === "FOUNDER" ? "ESPACE FONDATEUR" : "ESPACE CLIENT"} title="Processus" description="Un processus est une suite d’étapes exécutées dans l’ordre. Ajoutez des étapes, puis lancez-le : seules les lectures sont exécutées." />
     <Panel>
       <div className="process-bar">
         <SelectField label="Mes processus" value={selected === NEW ? "" : selected} onChange={(e) => e.target.value && loadWorkflow(e.target.value)}>

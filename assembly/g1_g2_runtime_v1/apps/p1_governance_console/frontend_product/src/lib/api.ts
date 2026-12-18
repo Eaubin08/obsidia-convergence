@@ -24,12 +24,16 @@ const apiErrorLabels: Record<string, string> = {
   GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_CLIENT: "La requête doit provenir du navigateur local de cette machine.",
 };
 
+function currentEnvironment(): Environment {
+  return localStorage.getItem("obsidia.product.environment") === "FOUNDER" ? "FOUNDER" : "CLIENT";
+}
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {
       ...init,
-      headers: { ...(init?.body ? { "Content-Type": "application/json" } : {}), ...init?.headers },
+      headers: { ...(init?.body ? { "Content-Type": "application/json" } : {}), "X-Obsidia-Environment": currentEnvironment(), ...init?.headers },
     });
   } catch (error) {
     throw new ApiError(error instanceof Error ? error.message : "Serveur indisponible", 0);

@@ -6,11 +6,13 @@ import type { NovaOrganization } from "../lib/api";
 import { friendlyError } from "../lib/friendlyErrors";
 import { Badge, Button, EmptyState, InlineNotice, Loading, PageHeader, Panel, SelectField, TextAreaField, TextField } from "../components/ui";
 import { CompositionPanel } from "../components/CompositionPanel";
+import { useEnvironment } from "../App";
 
 type Org = NovaOrganization & { active_organization_id: string; organizations: Array<{ organization_id: string; name: string; is_synthetic_demo: boolean }> };
 type Person = NovaOrganization["collaborators"][number];
 
 export function OrganizationPage() {
+  const { environment } = useEnvironment();
   const q = useLoad<Org>("/api/v13/nova");
   const [orgName, setOrgName] = useState("");
   const [newOrg, setNewOrg] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function OrganizationPage() {
   const org = q.data;
 
   return <>
-    <PageHeader eyebrow="ESPACE CLIENT" title="Mon organisation" description="Décrivez votre entreprise : son nom, ses services et les personnes qui y travaillent. Vos processus et assistants s’appuient dessus." action={<Badge tone={org.is_synthetic_demo ? "blue" : "green"}>{org.is_synthetic_demo ? "Exemple (NOVA Commerce)" : "Mon organisation"}</Badge>} />
+    <PageHeader eyebrow={environment === "FOUNDER" ? "ESPACE FONDATEUR" : "ESPACE CLIENT"} title="Mon organisation" description="Décrivez votre entreprise : son nom, ses services et les personnes qui y travaillent. Vos processus et assistants s’appuient dessus." action={<Badge tone={org.is_synthetic_demo ? "blue" : "green"}>{org.is_synthetic_demo ? "Exemple (NOVA Commerce)" : "Mon organisation"}</Badge>} />
     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}{error && <InlineNotice tone="error">{error}</InlineNotice>}
 
     <Panel title="Entreprise" description={org.is_synthetic_demo ? "Vous consultez un exemple. Créez votre propre organisation pour saisir vos données." : "Le nom de votre organisation."}>

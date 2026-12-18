@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 import uuid
+from contextvars import ContextVar
 import hashlib
 import hmac
 import ipaddress
@@ -274,6 +275,9 @@ class PortableImportRequest(BaseModel):
     bundle: dict[str, Any]
 
 
+_PRODUCT_ENV: ContextVar[str] = ContextVar("obsidia_product_environment", default="CLIENT")
+
+
 def create_app(db_path: str | Path | None = None) -> FastAPI:
     app = FastAPI(
         title="OBSIDIA P1 — Universal Governance Console V1",
@@ -281,24 +285,60 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         description="Non-sovereign piloting interface under KX108_ONLY.",
     )
     registry = ConsoleRegistry(db_path=db_path)
+
+    # Espace courant (CLIENT ou FOUNDER), fourni par l'en-tête X-Obsidia-Environment de chaque requête.
+    class _EnvironmentHeader:
+        def __init__(self, inner):
+            self.inner = inner
+
+        async def __call__(self, scope, receive, send):
+            if scope["type"] == "http":
+                raw = dict(scope.get("headers") or []).get(b"x-obsidia-environment", b"").decode("latin-1").strip().upper()
+                token = _PRODUCT_ENV.set(raw if raw in {"CLIENT", "FOUNDER"} else "CLIENT")
+                try:
+                    await self.inner(scope, receive, send)
+                finally:
+                    _PRODUCT_ENV.reset(token)
+            else:
+                await self.inner(scope, receive, send)
+
+    app.add_middleware(_EnvironmentHeader)
     secret_vault_path = registry.db_path.parent / "secrets_vault.json"
 
+    def active_org_key(environment: str) -> str:
+        return "nova_active_organization_id" if environment == "CLIENT" else f"nova_active_organization_id_{environment}"
+
+    def org_environment(state: dict[str, Any]) -> str:
+        return "FOUNDER" if state.get("environment") == "FOUNDER" else "CLIENT"
+
     def active_nova() -> tuple[str, dict[str, Any]]:
-        organization_id = registry.get_product_state("nova_active_organization_id")
+        environment = _PRODUCT_ENV.get()
+        key = active_org_key(environment)
+        organization_id = registry.get_product_state(key)
+        if environment == "FOUNDER" and (not isinstance(organization_id, str) or not organization_id):
+            # Organisation propre au Fondateur : vierge, jamais la démonstration NOVA.
+            organization_id = "ORG-FOUNDER"
+            if registry.get_product_state("nova_organization_ORG-FOUNDER") is None:
+                founder_state = create_empty_nova_organization("Obsidia", organization_id)
+                founder_state["environment"] = "FOUNDER"
+                founder_state["is_synthetic_demo"] = False
+                registry.save_product_state("nova_organization_ORG-FOUNDER", founder_state)
+            registry.save_product_state(key, organization_id)
         if not isinstance(organization_id, str) or not organization_id:
             organization_id = "NOVA"
-            registry.save_product_state("nova_active_organization_id", organization_id)
+            registry.save_product_state(key, organization_id)
         state = registry.get_product_state(f"nova_organization_{organization_id}")
         if state is None and organization_id == "NOVA":
             state = get_nova_commerce_state()
             state["organization_id"] = "NOVA"
             state["is_synthetic_demo"] = True
             registry.save_product_state("nova_organization_NOVA", state)
-        if state is None:
+        if state is None or org_environment(state) != environment:
             raise HTTPException(status_code=404, detail={"reason": "ACTIVE_ORGANIZATION_NOT_FOUND"})
         return organization_id, state
 
     def nova_organization_summaries() -> list[dict[str, Any]]:
+        environment = _PRODUCT_ENV.get()
         return [
             {
                 "organization_id": state.get("organization_id", key.removeprefix("nova_organization_")),
@@ -306,6 +346,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 "is_synthetic_demo": bool(state.get("is_synthetic_demo", False)),
             }
             for key, state in registry.list_product_states("nova_organization_")
+            if isinstance(state, dict) and org_environment(state) == environment
         ]
 
     def product_environment(value: Any) -> str:
@@ -1493,16 +1534,17 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=422, detail={"reason": "ORGANIZATION_NAME_REQUIRED_OR_TOO_LONG"})
         organization_id = f"ORG-{uuid.uuid4().hex[:10].upper()}"
         state = create_empty_nova_organization(name, organization_id)
+        state["environment"] = _PRODUCT_ENV.get()
         registry.save_product_state(f"nova_organization_{organization_id}", state)
-        registry.save_product_state("nova_active_organization_id", organization_id)
+        registry.save_product_state(active_org_key(_PRODUCT_ENV.get()), organization_id)
         return {"ok": True, "organization": state, "active_organization_id": organization_id, "organizations": nova_organization_summaries()}
 
     @app.post("/api/v13/nova/organizations/{organization_id}/select")
     def v13_nova_select_organization(organization_id: str) -> dict[str, Any]:
         state = registry.get_product_state(f"nova_organization_{organization_id}")
-        if state is None:
+        if state is None or org_environment(state) != _PRODUCT_ENV.get():
             raise HTTPException(status_code=404, detail={"reason": "ORGANIZATION_NOT_FOUND"})
-        registry.save_product_state("nova_active_organization_id", organization_id)
+        registry.save_product_state(active_org_key(_PRODUCT_ENV.get()), organization_id)
         return {"ok": True, "active_organization_id": organization_id, "organization": state}
 
     @app.post("/api/v13/nova/collaborators")
@@ -1544,6 +1586,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     def v13_nova_reset(body: dict[str, Any]) -> dict[str, Any]:
         if body.get("confirm") is not True:
             raise HTTPException(status_code=400, detail={"reason": "CONFIRMATION_REQUIRED"})
+        if _PRODUCT_ENV.get() != "CLIENT":
+            raise HTTPException(status_code=422, detail={"reason": "NOVA_DEMO_RESET_CLIENT_ONLY"})
         state = get_nova_commerce_state()
         state["organization_id"] = "NOVA"
         state["is_synthetic_demo"] = True
@@ -1783,9 +1827,11 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/v16/workflows/{workflow_id}/run")
     def v16_run_workflow(workflow_id: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         environment = product_environment((body or {}).get("environment", "CLIENT"))
-        if environment != "CLIENT":
-            raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_RUN_CLIENT_ONLY"})
-        organization_id, state = active_nova()
+        env_token = _PRODUCT_ENV.set(environment)  # le corps de la requête fait foi pour cette exécution
+        try:
+            organization_id, state = active_nova()
+        finally:
+            _PRODUCT_ENV.reset(env_token)
         workflow = next((w for w in state.get("workflows", []) if isinstance(w, dict) and str(w.get("id")) == workflow_id), None)
         if workflow is None:
             raise HTTPException(status_code=404, detail={"reason": "WORKFLOW_NOT_FOUND"})

@@ -60,4 +60,44 @@ def test_run_refuses_loops_empty_unknown_and_founder(tmp_path):
     empty = _workflow(client, [], [])
     assert client.post(f"/api/v16/workflows/{empty}/run", json={"environment": "CLIENT"}).status_code == 422
     assert client.post("/api/v16/workflows/WF-UNKNOWN/run", json={"environment": "CLIENT"}).status_code == 404
-    assert client.post(f"/api/v16/workflows/{loop}/run", json={"environment": "FOUNDER"}).status_code == 422
+    # Un processus Client est introuvable depuis l'espace Fondateur (organisations séparées).
+    assert client.post(f"/api/v16/workflows/{loop}/run", json={"environment": "FOUNDER"}).status_code == 404
+
+
+FOUNDER = {"X-Obsidia-Environment": "FOUNDER"}
+
+
+def test_founder_has_its_own_blank_organization_separate_from_client(tmp_path):
+    client = _client(tmp_path)
+    founder = client.get("/api/v13/nova", headers=FOUNDER).json()
+    assert founder["company"]["name"] == "Obsidia" and founder["is_synthetic_demo"] is False
+    assert [o["name"] for o in founder["organizations"]] == ["Obsidia"]
+    assert founder["collaborators"] == [] and founder["workflows"] == []
+    customer = client.get("/api/v13/nova").json()
+    assert customer["is_synthetic_demo"] is True and all(o["name"] != "Obsidia" for o in customer["organizations"])
+
+
+def test_organizations_and_workflows_do_not_cross_environments(tmp_path):
+    client = _client(tmp_path)
+    created = client.post("/api/v13/nova/organizations", json={"name": "Ma boutique"}).json()
+    client_org = created["active_organization_id"]
+    founder_orgs = client.get("/api/v13/nova", headers=FOUNDER).json()["organizations"]
+    assert all(o["organization_id"] != client_org for o in founder_orgs)
+    # sélectionner depuis l'autre espace est refusé
+    assert client.post(f"/api/v13/nova/organizations/{client_org}/select", json={}, headers=FOUNDER).status_code == 404
+    founder_workflow = client.post("/api/v13/nova/workflows", json={"name": "Processus Obsidia", "objective": "x"}, headers=FOUNDER).json()["workflow"]["id"]
+    assert all(w["id"] != founder_workflow for w in client.get("/api/v13/nova").json()["workflows"])
+    assert any(w["id"] == founder_workflow for w in client.get("/api/v13/nova", headers=FOUNDER).json()["workflows"])
+
+
+def test_founder_can_save_and_run_its_own_workflow_read_only(tmp_path):
+    client = _client(tmp_path)
+    wid = client.post("/api/v13/nova/workflows", json={"name": "Essai fondateur", "objective": "Lecture"}, headers=FOUNDER).json()["workflow"]["id"]
+    saved = client.post(f"/api/v13/nova/workflows/{wid}", headers=FOUNDER, json={"name": "Essai fondateur", "objective": "Lecture", "graph_nodes": [_node("a", "Note")], "graph_edges": []})
+    assert saved.status_code == 200, saved.text
+    run = client.post(f"/api/v16/workflows/{wid}/run", json={"environment": "FOUNDER"}, headers=FOUNDER).json()["run"]
+    assert run["environment"] == "FOUNDER" and run["real_client_effect"] is False
+    assert client.get(f"/api/v16/workflows/{wid}/runs?environment=CLIENT").json()["runs"] == []
+    assert len(client.get(f"/api/v16/workflows/{wid}/runs?environment=FOUNDER").json()["runs"]) == 1
+    # la démonstration NOVA ne peut pas être réinitialisée depuis l'espace Fondateur
+    assert client.post("/api/v13/nova/reset", json={"confirm": True}, headers=FOUNDER).status_code == 422

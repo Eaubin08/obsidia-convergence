@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { Bot, Building2, ChevronDown, CircleGauge, Database, Layers3, Link2, Menu, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { Bot, Building2, ChevronDown, CircleGauge, Database, FolderKanban, Layers3, Link2, Menu, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import type { Environment } from "./lib/api";
 import { HomePage } from "./pages/HomePage";
 import { ConnectionsPage } from "./pages/ConnectionsPage";
@@ -29,23 +29,29 @@ const clientNavigation = [
 ];
 
 const founderNavigation = [
-  { to: "/", label: "Projets & campagnes", icon: CircleGauge, end: true },
+  { to: "/", label: "Accueil", icon: CircleGauge, end: true },
+  { to: "/organization", label: "Organisation", icon: Building2 },
   { to: "/connections", label: "Connexions", icon: Link2 },
+  { to: "/workflows", label: "Processus", icon: Workflow },
   { to: "/agents", label: "Assistants", icon: Bot },
+  { to: "/projects", label: "Missions", icon: FolderKanban },
+];
+
+const founderAdvancedNavigation = [
   { to: "/heritage", label: "Historique & preuves", icon: Layers3 },
   { to: "/governance", label: "Sécurité", icon: Scale },
   { to: "/qualification", label: "État des fonctions", icon: Database },
 ];
 
-function pageTitle(path: string, env: Environment) {
-  if (path === "/") return env === "CLIENT" ? "Accueil" : "Projets & campagnes";
+function pageTitle(path: string, _env: Environment) {
+  if (path === "/") return "Accueil";
   return ({
     "/organization": "Organisation",
     "/connections": "Centre de connexion",
     "/workflows": "Processus",
     "/agents": "Assistants",
     "/improve": "Améliorer",
-    "/projects": "Projets & campagnes",
+    "/projects": "Missions",
     "/heritage": "Historique & preuves",
     "/governance": "Sécurité et preuves",
     "/qualification": "État des fonctions",
@@ -74,20 +80,21 @@ function ProductShell() {
       <div className="brand"><div className="brand-mark">O<span>.</span></div><div><strong>OBSIDIA</strong><small>Product 1</small></div></div>
       <div className="environment-switch" aria-label="Environnement"><button className={environment === "CLIENT" ? "selected" : ""} onClick={() => setEnvironment("CLIENT")}>Client</button><button className={environment === "FOUNDER" ? "selected" : ""} onClick={() => setEnvironment("FOUNDER")}>Fondateur</button></div>
       <div className="sidebar-section-label">ESPACE {environment === "CLIENT" ? "CLIENT" : "FONDATEUR"}</div>
-      <nav className="primary-nav" aria-label="Navigation principale">{navigation.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}</nav>
+      <nav className="primary-nav" aria-label="Navigation principale">{navigation.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}
+        {environment === "FOUNDER" && <><div className="sidebar-section-label nav-subsection">AVANCÉ</div>{founderAdvancedNavigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}</>}</nav>
       <div className="sidebar-bottom"><div className="sidebar-status"><span className="status-indicator" /><div><strong>Autorité KX108</strong><small>Exécution réelle : HOLD</small></div></div><div className="sidebar-version">Espace produit indépendant · V1</div></div>
     </aside>
     {mobileNav && <button className="mobile-scrim" aria-label="Fermer la navigation" onClick={() => setMobileNav(false)} />}
     <main className="main-area">
       <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileNav(!mobileNav)} aria-label="Ouvrir la navigation"><Menu size={19} /></button><div className="breadcrumbs"><span>{environment === "CLIENT" ? "Client" : "Fondateur"}</span><span className="crumb-sep">/</span><strong>{pageTitle(location.pathname, environment)}</strong></div><div className="topbar-actions"><div className="security-label"><ShieldCheck size={15} /><span>Mode sécurisé · aucune action réelle sans validation</span></div><button className="topbar-profile" title="Paramètres"><span className="avatar">{environment === "CLIENT" ? "C" : "F"}</span><ChevronDown size={14} /></button></div></header>
-      <div className="page-content"><Routes>
-        <Route path="/" element={environment === "CLIENT" ? <HomePage /> : <FounderDirectionPage showCampaigns />} />
-        <Route path="/organization" element={environment === "CLIENT" ? <OrganizationPage /> : <Navigate to="/" replace />} />
+      <div className="page-content" key={environment}><Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/organization" element={<OrganizationPage />} />
         <Route path="/connections" element={<ConnectionsPage />} />
-        <Route path="/workflows" element={environment === "CLIENT" ? <WorkflowsPage /> : <Navigate to="/projects" replace />} />
+        <Route path="/workflows" element={<WorkflowsPage />} />
         <Route path="/agents" element={<AgentsPage />} />
         <Route path="/improve" element={environment === "CLIENT" ? <BuildPage mode="improve" /> : <Navigate to="/" replace />} />
-        <Route path="/projects" element={environment === "FOUNDER" ? <Navigate to="/" replace /> : <Navigate to="/" replace />} />
+        <Route path="/projects" element={environment === "FOUNDER" ? <FounderDirectionPage showCampaigns /> : <Navigate to="/" replace />} />
         <Route path="/heritage" element={environment === "FOUNDER" ? <BuildPage mode="heritage" /> : <Navigate to="/" replace />} />
         <Route path="/governance" element={<GovernancePage />} />
         <Route path="/qualification" element={<BuildPage mode="qualification" />} />

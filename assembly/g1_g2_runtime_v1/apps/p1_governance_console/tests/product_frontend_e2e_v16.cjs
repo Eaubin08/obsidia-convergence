@@ -152,7 +152,7 @@ async function main() {
     results.push({ task: "build_and_persist_workflow_with_discovered_api_capability", ok: true, observed: "editable React Flow node persisted; backend validated discovered API capability and graph" });
 
     await page.getByRole("button", { name: "Fondateur" }).click();
-    await page.getByRole("link", { name: /Projets & campagnes/ }).click();
+    await page.getByRole("link", { name: "Missions" }).click();
     await page.getByLabel("Nom de la ressource").fill("Ressource campagne E2E");
     const resourceResponse = page.waitForResponse((response) => response.url().includes("/api/v16/resources") && response.request().method() === "POST");
     await page.getByRole("button", { name: /Ajouter la ressource candidate/ }).click();
