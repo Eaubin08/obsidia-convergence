@@ -17,6 +17,7 @@ async function main() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   page.on("pageerror", (error) => failures.push(`pageerror: ${error.message}`));
   page.on("response", (response) => { if (response.status() >= 500) failures.push(`HTTP ${response.status()} ${response.url()}`); });
+  await page.addInitScript(() => localStorage.setItem("obsidia.product.menu", "classic"));
   const shot = async (name) => page.screenshot({ path: path.join(evidenceDir, name), fullPage: true });
   try {
     await page.goto(baseURL, { waitUntil: "networkidle" });

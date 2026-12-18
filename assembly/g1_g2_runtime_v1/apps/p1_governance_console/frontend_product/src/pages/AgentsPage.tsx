@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { SectionTabs } from "../components/SectionTabs";
 import { useLoad } from "../lib/useLoad";
 import { environmentQuery, post } from "../lib/api";
 import type { ApiService, McpServer, NovaOrganization } from "../lib/api";
@@ -48,6 +49,7 @@ export function AgentsPage() {
     catch (e) { setError(e instanceof Error ? e.message : "Enregistrement refuse"); }
   }
   return <>
+    <SectionTabs group="organisation" />
     <PageHeader eyebrow={environment === "CLIENT" ? "ESPACE CLIENT" : "ESPACE FONDATEUR"} title="Assistants" help={{"purpose": "Un assistant est une fiche de poste : un nom, un rôle, ce qu’il doit faire, ce qu’il ne doit pas faire, et la liste exacte des outils qu’il a le droit d’utiliser (GitHub, Gmail…). Il ne fait rien tout seul.", "steps": ["Créez un assistant (ou partez d’un modèle ci-dessous).", "Cochez les outils qu’il peut utiliser : sans coche, il n’a aucun accès.", "Dans un processus, attribuez-lui une étape : c’est là qu’il travaille, dans les limites que vous avez fixées."], "note": "Ne cochez que le nécessaire. Vous pouvez retirer un outil à tout moment."}} description={environment === "CLIENT" ? "Un assistant fait un travail précis pour vous, avec uniquement les outils que vous lui donnez." : "Configurez les assistants et examinez les exécutants effectivement observés par le système."} />
     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}{error && <InlineNotice tone="error">{error}</InlineNotice>}
     {<Panel title="Modèles prêts à l’emploi" description="Un clic remplit le formulaire ci-dessous. Vous pouvez tout modifier avant de créer l’assistant."><div className="row">{TEMPLATES.map(t => <Button key={t.title} variant="secondary" onClick={() => { setName(t.title); setRole(t.role); setObjective(t.objective); setRestrictions(t.restrictions); setNotice("Modèle chargé : vérifiez le formulaire, puis cliquez sur « Créer l’assistant »."); setError(""); }}>{t.title}</Button>)}</div></Panel>}

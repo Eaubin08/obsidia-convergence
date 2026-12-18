@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SectionTabs } from "../components/SectionTabs";
 import { useLoad } from "../lib/useLoad";
 import { post } from "../lib/api";
 import type { NovaOrganization } from "../lib/api";
@@ -46,6 +47,7 @@ export function ApprovalsPage() {
   }, "Demande créée. Confirmez-la maintenant dans le terminal (voir plus bas).");
 
   return <>
+    <SectionTabs group="ia" />
     <PageHeader eyebrow="ESPACE FONDATEUR" title="Mes approbations" description="Quand quelque chose demande votre accord, vous le donnez ici et dans votre terminal, jamais d’un simple clic." help={{
       purpose: "Cette page garde la trace de ce que vous, Fondateur, approuvez ou refusez. L’approbation se confirme dans un terminal, en retapant un code : un clic accidentel ne peut donc rien valider.",
       steps: ["Vérifiez que vous êtes bien déclaré comme Fondateur (carte « Qui approuve »).", "Créez une demande : ce que vous allez approuver, en une phrase.", "Ouvrez le terminal (double-clic sur OBSIDIA_TERMINAL.cmd) puis tapez la commande affichée sous la demande.", "Le terminal affiche la demande et vous demande de retaper un code. La page se met à jour."],

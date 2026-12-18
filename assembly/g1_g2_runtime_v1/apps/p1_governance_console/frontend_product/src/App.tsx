@@ -10,6 +10,7 @@ import { AgentsPage } from "./pages/AgentsPage";
 import { MissionsPage } from "./pages/MissionsPage";
 import { DecisionsPage } from "./pages/DecisionsPage";
 import { ApprovalsPage } from "./pages/ApprovalsPage";
+import { GuideChat } from "./components/GuideChat";
 import { HistoryProofsPage } from "./pages/HistoryProofsPage";
 import { PilotagePage } from "./pages/PilotagePage";
 import { ImprovePage } from "./pages/ImprovePage";
@@ -56,6 +57,46 @@ const founderAdvancedNavigation = [
   { to: "/qualification", label: "État des fonctions", icon: Database },
 ];
 
+type MenuItem = { to: string; label: string; icon: typeof CircleGauge; end?: boolean; also?: string[] };
+type MenuGroup = { label: string; items: MenuItem[]; collapsible?: boolean };
+
+// Nouveau menu : par intention. Les anciennes adresses restent valables.
+const founderGroups: MenuGroup[] = [
+  { label: "TRAVAILLER", items: [
+    { to: "/", label: "Accueil", icon: CircleGauge, end: true },
+    { to: "/organization", label: "Mon organisation", icon: Building2, also: ["/agents"] },
+    { to: "/connections", label: "Mes outils", icon: Link2 },
+    { to: "/workflows", label: "Mes processus", icon: Workflow },
+    { to: "/projects", label: "Travailler avec une IA", icon: FolderKanban, also: ["/approvals"] },
+  ] },
+  { label: "CONTRÔLER", items: [
+    { to: "/decisions", label: "Décisions", icon: Gavel },
+    { to: "/heritage", label: "Historique & preuves", icon: Layers3 },
+    { to: "/governance", label: "Sécurité", icon: Scale },
+  ] },
+  { label: "ATELIER", collapsible: true, items: [
+    { to: "/improve", label: "Améliorer", icon: Sparkles },
+    { to: "/pilotage", label: "Pilotage de l’organisation", icon: Building2 },
+    { to: "/governed", label: "Exécution gouvernée", icon: ShieldCheck },
+    { to: "/build", label: "Construire et réparer", icon: Wrench },
+    { to: "/qualification", label: "État des fonctions", icon: Database },
+  ] },
+];
+const clientGroups: MenuGroup[] = [
+  { label: "TRAVAILLER", items: [
+    { to: "/", label: "Accueil", icon: CircleGauge, end: true },
+    { to: "/organization", label: "Mon organisation", icon: Building2, also: ["/agents"] },
+    { to: "/connections", label: "Mes outils", icon: Link2 },
+    { to: "/workflows", label: "Mes processus", icon: Workflow },
+    { to: "/improve", label: "Améliorer", icon: Sparkles },
+  ] },
+];
+
+export type MenuMode = "new" | "classic";
+const MenuModeContext = createContext<MenuMode>("new");
+export function useMenuMode() { return useContext(MenuModeContext); }
+const itemActive = (item: MenuItem, path: string) => (item.end ? path === item.to : [item.to, ...(item.also || [])].some((t) => path === t || path.startsWith(`${t}/`)));
+
 function pageTitle(path: string, _env: Environment) {
   if (path === "/") return "Accueil";
   return ({
@@ -92,15 +133,23 @@ function ProductShell() {
   const location = useLocation();
   const navigation = environment === "CLIENT" ? clientNavigation : founderNavigation;
   const [mobileNav, setMobileNav] = useState(false);
+  const [menuMode, setMenuModeState] = useState<MenuMode>(() => { try { return localStorage.getItem("obsidia.product.menu") === "classic" ? "classic" : "new"; } catch { return "new"; } });
+  const setMenuMode = (mode: MenuMode) => { setMenuModeState(mode); try { localStorage.setItem("obsidia.product.menu", mode); } catch { /* ignoré */ } };
+  const groups = environment === "CLIENT" ? clientGroups : founderGroups;
+  const renderLink = (item: MenuItem) => <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMobileNav(false)} className={`nav-link ${itemActive(item, location.pathname) ? "active" : ""}`}><item.icon size={17} strokeWidth={1.8} /><span>{item.label}</span></NavLink>;
 
-  return <div className={`product-shell ${mobileNav ? "mobile-nav-open" : ""}`}>
+  return <MenuModeContext.Provider value={menuMode}><div className={`product-shell ${mobileNav ? "mobile-nav-open" : ""}`}>
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">O<span>.</span></div><div><strong>OBSIDIA</strong><small>Product 1</small></div></div>
       <div className="environment-switch" aria-label="Environnement"><button className={environment === "CLIENT" ? "selected" : ""} onClick={() => setEnvironment("CLIENT")}>Client</button><button className={environment === "FOUNDER" ? "selected" : ""} onClick={() => setEnvironment("FOUNDER")}>Fondateur</button></div>
       <div className="sidebar-section-label">ESPACE {environment === "CLIENT" ? "CLIENT" : "FONDATEUR"}</div>
-      <nav className="primary-nav" aria-label="Navigation principale">{navigation.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}
-        {environment === "FOUNDER" && <><div className="sidebar-section-label nav-subsection">AVANCÉ</div>{founderAdvancedNavigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}</>}</nav>
-      <div className="sidebar-bottom"><div className="sidebar-status"><span className="status-indicator" /><div><strong>Autorité KX108</strong><small>Exécution réelle : HOLD</small></div></div><div className="sidebar-version">Espace produit indépendant · V1</div></div>
+      {menuMode === "new"
+        ? <nav className="primary-nav" aria-label="Navigation principale">{groups.map((group) => group.collapsible
+          ? <details key={group.label} className="nav-atelier" open={group.items.some((i) => itemActive(i, location.pathname))}><summary className="sidebar-section-label nav-subsection">{group.label} (outils de contrôle)</summary>{group.items.map(renderLink)}</details>
+          : <div key={group.label} className="nav-group"><div className="sidebar-section-label nav-subsection">{group.label}</div>{group.items.map(renderLink)}</div>)}</nav>
+        : <nav className="primary-nav" aria-label="Navigation principale">{navigation.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}
+        {environment === "FOUNDER" && <><div className="sidebar-section-label nav-subsection">AVANCÉ</div>{founderAdvancedNavigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}</>}</nav>}
+      <div className="sidebar-bottom"><button type="button" className="menu-toggle" onClick={() => setMenuMode(menuMode === "new" ? "classic" : "new")}>{menuMode === "new" ? "Revenir à l’ancien menu" : "Essayer le nouveau menu"}</button><div className="sidebar-status"><span className="status-indicator" /><div><strong>Autorité KX108</strong><small>Exécution réelle : HOLD</small></div></div><div className="sidebar-version">Espace produit indépendant · V1</div></div>
     </aside>
     {mobileNav && <button className="mobile-scrim" aria-label="Fermer la navigation" onClick={() => setMobileNav(false)} />}
     <main className="main-area">
@@ -123,6 +172,7 @@ function ProductShell() {
         <Route path="/qualification" element={<CapabilityMatrixPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes></div>
+      <GuideChat environment={environment} page={pageTitle(location.pathname, environment)} />
     </main>
-  </div>;
+  </div></MenuModeContext.Provider>;
 }

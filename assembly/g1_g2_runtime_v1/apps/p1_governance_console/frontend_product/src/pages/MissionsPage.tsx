@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Check, ClipboardCopy, ChevronRight, Plus } from "lucide-react";
+import { SectionTabs } from "../components/SectionTabs";
 import { useLoad } from "../lib/useLoad";
 import { post } from "../lib/api";
 import { friendlyError } from "../lib/friendlyErrors";
@@ -131,6 +132,7 @@ export function MissionsPage() {
   const ready = (projectId && projectId !== NEW_PROJECT ? true : newProject.trim().length > 0) && title.trim() && objective.trim();
 
   return <>
+    <SectionTabs group="ia" />
     <PageHeader eyebrow="ESPACE FONDATEUR" title="Missions" help={{"purpose": "Une mission, c’est un travail que vous confiez à une IA (Codex, Claude, AGY…). Obsidia prépare la consigne, puis vérifie le compte rendu que l’IA vous rend. Il ne pilote aucune IA à votre place.", "steps": ["Décrivez le travail voulu.", "Copiez la consigne préparée et donnez-la à l’IA, dans son propre outil.", "Collez ici ce que l’IA a répondu.", "Lisez le contrôle : Obsidia signale ce qui manque ou ne tient pas."], "note": "Le contrôle n’est pas une validation : la décision finale appartient au noyau KX108."}} description="Confiez un travail à une IA (Codex, Claude, AGY…), puis importez son retour pour le vérifier. Obsidia prépare et contrôle ; il ne pilote aucune session à votre place." action={step > 1 ? <Button variant="ghost" onClick={restart}><Plus size={14} />Nouvelle mission</Button> : undefined} />
     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}<FormError>{error}</FormError>
 

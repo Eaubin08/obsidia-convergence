@@ -20,7 +20,12 @@ function terminal(args, input) {
   await page.addInitScript(() => localStorage.setItem("obsidia.product.environment", "FOUNDER"));
   try {
     await page.goto(`${base}/product/`, { waitUntil: "networkidle" });
-    await page.getByRole("link", { name: "Approbations" }).click();
+    // Nouveau menu : trois groupes, l'atelier est replié, Approbations est un onglet de « Travailler avec une IA ».
+    for (const label of ["TRAVAILLER", "CONTRÔLER", "ATELIER"]) await page.getByText(label, { exact: false }).first().waitFor();
+    for (const name of ["Mon organisation", "Mes outils", "Mes processus", "Travailler avec une IA", "Décisions"]) await page.getByRole("link", { name }).first().waitFor();
+    if (await page.getByRole("link", { name: "Pilotage de l’organisation" }).isVisible()) throw new Error("l'atelier doit être replié");
+    await page.getByRole("link", { name: "Travailler avec une IA" }).click();
+    await page.getByRole("link", { name: "Approbations", exact: true }).click();
     await page.getByText("À quoi sert cette page ?").first().waitFor();
     await page.getByLabel("Votre nom").fill("Fondateur de test");
     await page.getByRole("button", { name: "Me déclarer Fondateur" }).click();
@@ -46,6 +51,21 @@ function terminal(args, input) {
     await page.reload({ waitUntil: "networkidle" });
     await page.locator(`[data-approval-id="${id}"]`).getByText("Approuvée").waitFor();
     results.push({ task: "terminal_confirmation_reflected_in_page", ok: true });
+
+    await page.getByRole("button", { name: "Revenir à l’ancien menu" }).click();
+    for (const name of ["Organisation", "Connexions", "Processus", "Assistants", "Missions", "Décisions", "Approbations"]) await page.getByRole("link", { name, exact: true }).first().waitFor();
+    await page.getByRole("button", { name: "Essayer le nouveau menu" }).click();
+    await page.getByRole("link", { name: "Mes outils" }).waitFor();
+    results.push({ task: "menu_toggle_classic_and_new", ok: true });
+
+    // Le guide : s'ouvre, propose les parcours, affiche les étapes avec un lien ; sans modèle les parcours restent utilisables.
+    await page.getByRole("button", { name: "Ouvrir le guide" }).click();
+    await page.getByText("Je veux connecter GitHub").click();
+    await page.getByText("Aller à Mes outils").click();
+    await page.getByRole("heading", { name: /Centre de connexion|Connexions|Mes outils/ }).first().waitFor();
+    await page.getByRole("button", { name: "Fermer le guide" }).click();
+    await page.getByRole("button", { name: "Ouvrir le guide" }).waitFor();
+    results.push({ task: "guide_opens_shows_hardcoded_journey_and_closes", ok: true });
   } catch (e) { failures.push(String(e && e.message || e)); }
   await browser.close();
   console.log(JSON.stringify({ results, failures }, null, 2));

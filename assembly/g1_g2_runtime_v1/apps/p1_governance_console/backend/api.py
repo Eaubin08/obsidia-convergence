@@ -24,6 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ..adapters.admin_universe_adapter import get_admin_universe_overview
+from ..adapters.guide_v16 import ask_guide, guide_status
 from ..adapters.agent_adapters import get_agent_adapters, prepare_agent_handoff
 from ..adapters.brody_explorer import compare_python_versions_readonly, inspect_python_ast_readonly
 from ..adapters.brody_importer import inspect_and_import_brody_file
@@ -2048,6 +2049,15 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                                   result={"status": item["status"], "authority": "NONE", "cryptographic_signature": False},
                                   provenance_class="REAL_NATIVE", provenance_source="p1_product_terminal_approval")
         return {"ok": True, "approval": _approval_public(item)}
+
+    @app.get("/api/v16/guide/status")
+    def v16_guide_status() -> dict[str, Any]:
+        return {**guide_status(), "authority": "NONE", "actions": False}
+
+    @app.post("/api/v16/guide/ask")
+    def v16_guide_ask(body: dict[str, Any]) -> dict[str, Any]:
+        history = body.get("history") if isinstance(body.get("history"), list) else []
+        return {**ask_guide(str(body.get("question") or ""), history, str(body.get("page") or "")), "actions": False}
 
     @app.get("/api/v16/workflows/{workflow_id}/runs")
     def v16_workflow_runs(workflow_id: str, environment: str = "CLIENT") -> dict[str, Any]:
