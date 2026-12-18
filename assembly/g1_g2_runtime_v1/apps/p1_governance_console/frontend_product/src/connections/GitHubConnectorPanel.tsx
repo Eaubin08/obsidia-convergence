@@ -154,6 +154,11 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
           {(links.data?.links || []).filter(link => link.full_name === selected.full_name).map(link => <InlineNotice key={link.project_id} tone="info">Associé au projet {projectOptions.find(project => project.project_id === link.project_id)?.name || link.project_id}</InlineNotice>)}
         </div>
       </details>}
+      <details className="step-options replace-token"><summary>Remplacer le jeton (sans se déconnecter)</summary>
+        <p className="muted small">Collez ici le nouveau jeton. Il est vérifié auprès de GitHub avant d’être enregistré : s’il est refusé, l’ancien jeton et le statut « connecté » ne changent pas.</p>
+        <TextField label="Nouveau jeton GitHub" type="password" autoComplete="new-password" value={token} onChange={event => setToken(event.target.value)} placeholder="github_pat_…" name="obsidia-github-new-key" />
+        <div className="form-actions"><Button variant="secondary" busy={busy} disabled={token.trim().length < 20} onClick={() => void connect()}>Vérifier et remplacer</Button></div>
+      </details>
       <div className="disconnect-row"><button type="button" className="link-button" disabled={busy} onClick={() => void disconnect()}><Unplug size={13} /> Déconnecter GitHub</button></div>
     </>}
   </div>;
