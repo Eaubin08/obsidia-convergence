@@ -167,3 +167,21 @@ def test_organization_completeness_uses_native_build_profile_and_grants_nothing(
     # le Fondateur peut désormais relier ses propres objets (organisation séparée)
     composition = client.get("/api/v16/composition?environment=FOUNDER", headers=FOUNDER).json()
     assert composition["available"] is True and composition["organization_id"] == "ORG-FOUNDER"
+
+
+def test_assignments_profile_is_native_honest_and_actionable(tmp_path):
+    client = _client(tmp_path)
+    client.post("/api/v13/nova", json={"add_service": "Support client"}, headers=FOUNDER)
+    client.post("/api/v13/nova/collaborators", json={"name": "Camille Martin", "role": "Responsable du support", "service": "Support client"}, headers=FOUNDER)
+    first = client.get("/api/v16/organization/assignments?environment=FOUNDER", headers=FOUNDER).json()
+    assert first["connected"] is True and first["grants_authority"] is False and first["mandate_activated"] is False and first["identity_authenticated"] is False
+    person = first["people"][0]
+    codes = {d["code"] for d in person["diagnostics"]}
+    assert "ROLE_ORGANIZATION_LINK_MISSING" in codes and "ACTOR_IDENTITY_NOT_AUTHENTICATED" in codes
+    assert "ASSIGNMENT_INTERVAL_INVALID" not in codes  # aucune période n'est inventée
+    org = client.get("/api/v13/nova", headers=FOUNDER).json()
+    link = client.post("/api/v16/composition/relations", headers=FOUNDER, json={"environment": "FOUNDER", "relation_kind": "HAS_ROLE", "from_record_id": "ORG-FOUNDER", "to_record_id": person["id"]})
+    assert link.status_code == 200 and link.json()["authorizes_action"] is False, link.text
+    after = client.get("/api/v16/organization/assignments?environment=FOUNDER", headers=FOUNDER).json()["people"][0]
+    assert "ROLE_ORGANIZATION_LINK_MISSING" not in {d["code"] for d in after["diagnostics"]}
+    assert org["company"]["name"] == "Obsidia"

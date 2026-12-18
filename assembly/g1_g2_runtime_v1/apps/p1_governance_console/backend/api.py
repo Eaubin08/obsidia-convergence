@@ -92,7 +92,7 @@ from ..adapters.heritage_explorer import (
 from ..adapters.local_orchestrator import execute_isolated_task, probe_executor_interfaces
 from ..adapters.local_resources_v5 import inspect_local_resources
 from ..adapters.native_organs_probe import probe_native_organs
-from ..adapters.build_profiles_v16 import organization_completeness
+from ..adapters.build_profiles_v16 import organization_assignments, organization_completeness
 from ..adapters.native_runtime_adapter import (
     compute_merkle_readonly,
     evaluate_governed_execute_attempt,
@@ -2427,6 +2427,24 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         return {"environment": scope, "organization_id": organization_id, "organization_name": (state.get("company") or {}).get("name", ""),
                 "connected": result["connected"], "profile": result["profile"], "error": result.get("error"), "object_count": len(objects), "relation_count": len(saved),
                 "authority": "KX108_ONLY", "read_only": True, "grants_authority": False}
+
+    @app.get("/api/v16/organization/assignments")
+    def v16_organization_assignments(environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        with environment_scope(scope):
+            organization_id, state = active_nova()
+        api_services = registry.list_api_connections(scope)
+        mcp_servers = registry.list_mcp_connections(scope)
+        resources = [item for item in registry.list_founder_ecosystem_items() if item.get("environment") == scope]
+        objects = company_inventory(state, api_services, mcp_servers, resources, sorted(gmail_capability_ids(scope) | github_capability_ids(scope)))
+        saved = [item for item in (state.get("company_model_relations") or []) if item.get("environment") == scope]
+        model = company_snapshot(organization_id, objects, saved)
+        result = organization_assignments(model, organization_id, state, time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()))
+        profile = result.get("profile") or {}
+        return {"environment": scope, "organization_id": organization_id, "connected": result["connected"], "error": result.get("error"), "people": result.get("people", []),
+                "diagnostic_counts": profile.get("diagnostic_counts", {}), "status": profile.get("status"),
+                "authority": "KX108_ONLY", "read_only": True, "grants_authority": False,
+                "mandate_activated": bool(profile.get("mandate_activated", False)), "identity_authenticated": bool(profile.get("identity_authenticated", False))}
 
     @app.post("/api/v16/composition/relations")
     def v16_composition_create_relation(body: dict[str, Any]) -> dict[str, Any]:
