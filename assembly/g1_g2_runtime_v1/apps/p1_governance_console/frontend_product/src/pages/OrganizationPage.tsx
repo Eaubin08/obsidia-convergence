@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Link } from "react-router-dom";
-import { SectionTabs } from "../components/SectionTabs";
 import { useLoad } from "../lib/useLoad";
 import { post } from "../lib/api";
 import type { NovaOrganization } from "../lib/api";
@@ -38,7 +37,6 @@ export function OrganizationPage() {
   const org = q.data;
 
   return <>
-    <SectionTabs group="organisation" />
     <PageHeader eyebrow={environment === "FOUNDER" ? "ESPACE FONDATEUR" : "ESPACE CLIENT"} title="Mon organisation" help={{"purpose": "C’est la fiche de votre entreprise : son nom, ses services et les personnes qui y travaillent. Les autres pages (processus, missions, approbations) s’appuient dessus.", "steps": ["Vérifiez le nom de l’organisation.", "Ajoutez vos services (ex. Direction, Technique).", "Ajoutez les personnes avec leur rôle. En tant que Fondateur, vous devez y figurer."], "note": "Ce sont des déclarations : elles ne donnent aucun droit d’agir."}} description="Décrivez votre entreprise : son nom, ses services et les personnes qui y travaillent. Vos processus et assistants s’appuient dessus." action={<Badge tone={org.is_synthetic_demo ? "blue" : "green"}>{org.is_synthetic_demo ? "Exemple (NOVA Commerce)" : "Mon organisation"}</Badge>} />
     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}{error && <InlineNotice tone="error">{error}</InlineNotice>}
 

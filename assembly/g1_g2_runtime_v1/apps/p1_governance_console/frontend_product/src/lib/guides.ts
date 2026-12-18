@@ -26,8 +26,8 @@ export const GUIDES: Guide[] = [
     { text: "Enregistrez, puis cliquez sur « Lancer ». Le résultat s’affiche étape par étape." },
   ], note: "Le lancement est en lecture seule : rien n’est modifié chez GitHub ou Gmail." },
   { id: "assistant", title: "Je veux créer un assistant", steps: [
-    { text: "Ouvrez Mon organisation, onglet Assistants, et choisissez un modèle prêt à l’emploi (ou remplissez le formulaire).", to: "/agents", linkLabel: "Aller à Assistants" },
-    { text: "Cliquez sur « Créer l’assistant »." },
+    { text: "Ouvrez Mes assistants et cliquez sur « Créer » sous un modèle prêt à l’emploi.", to: "/agents", linkLabel: "Aller à Assistants" },
+    { text: "La fenêtre « Gérer » s’ouvre toute seule." },
     { text: "Cochez les outils qu’il a le droit d’utiliser. Sans coche, il n’a aucun accès. Enregistrez." },
     { text: "Dans Mes processus, attribuez-le à une étape : c’est là qu’il travaille.", to: "/workflows", linkLabel: "Aller à Mes processus" },
   ] },

@@ -20,6 +20,7 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
   const links = useLoad<{ links: Array<{ project_id: string; full_name: string; relation_state: string }> }>(`/api/v16/github/project-links?environment=${environment}`);
   const [token, setToken] = useState("");
   const [repositories, setRepositories] = useState<Repo[]>([]);
+  const [reuseAsk, setReuseAsk] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Repo | null>(null);
@@ -82,6 +83,15 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
   }
 
   const isConnected = connection.data?.connected === true;
+  async function reuseOther() {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await post<{ repositories: Repo[]; has_more: boolean }>("/api/v16/github/reuse", { environment, from_environment: environment === "FOUNDER" ? "CLIENT" : "FOUNDER", confirm: true });
+      setRepositories(result.repositories); setHasMore(result.has_more); setReuseAsk(false); await connection.refresh();
+      setNotice(`Connexion réutilisée : ${result.repositories.length} dépôt(s) visibles.`);
+    } catch (reason) { setError(friendlyError(reason, "La connexion n’a pas pu être réutilisée.")); }
+    finally { setBusy(false); }
+  }
   useEffect(() => { if (isConnected && repositories.length === 0) void reloadRepos(1); }, [isConnected]);
   if (connection.loading || projects.loading || links.loading) return <Loading label="Chargement de la connexion GitHub…" />;
   const connected = connection.data?.connected === true;
@@ -126,7 +136,12 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
       </Panel>
       <Panel title="Vos dépôts" description="Les dépôts que GitHub vous a autorisés. Cliquez sur l’un d’eux pour parcourir ses fichiers." action={<Button variant="ghost" busy={busy} onClick={() => void reloadRepos(1)}><RefreshCw size={14} />Actualiser</Button>}>
         {busy && repositories.length === 0 && <Loading label="Lecture de vos dépôts sur GitHub…" />}
-        {repositories.length > 0 && !hasMore && repositories.every(r => !r.private) && <InlineNotice tone="warning">Ce jeton ne voit que {repositories.length} dépôt(s), tous publics. Si vous avez des dépôts privés, le jeton n’y a pas accès. Sur GitHub : Settings, Developer settings, Fine-grained tokens, votre jeton, « Repository access » : choisissez « All repositories », puis revenez ici et cliquez sur « Actualiser » (pas besoin de recoller le jeton).</InlineNotice>}
+        {repositories.length > 0 && !hasMore && repositories.every(r => !r.private) && <InlineNotice tone="warning">Ce jeton ne voit que {repositories.length} dépôt(s), tous publics. Si vous avez des dépôts privés, le jeton n’y a pas accès. Sur GitHub : Settings, Developer settings, Fine-grained tokens, votre jeton, « Repository access » : choisissez « All repositories », puis revenez ici et cliquez sur « Actualiser » (pas besoin de recoller le jeton).
+          <div className="reuse-box"><strong>Plus rapide :</strong> si l’autre espace ({environment === "FOUNDER" ? "Client" : "Fondateur"}) est déjà connecté avec un jeton qui voit tous vos dépôts, vous pouvez le réutiliser ici.
+            {!reuseAsk ? <div><Button variant="secondary" onClick={() => setReuseAsk(true)}>Utiliser la connexion de l’espace {environment === "FOUNDER" ? "Client" : "Fondateur"}</Button></div>
+              : <div><p className="small">Le jeton est recopié sur ce PC, dans le coffre chiffré, sans jamais s’afficher. Les deux espaces utiliseront alors le même jeton (même compte GitHub, lecture seule).</p>
+                <Button disabled={busy} onClick={() => void reuseOther()}>Oui, réutiliser</Button> <Button variant="ghost" onClick={() => setReuseAsk(false)}>Annuler</Button></div>}</div>
+        </InlineNotice>}
         {repositories.length > 0 && <p className="muted small">{repositories.length} dépôt(s) visibles dont {repositories.filter(r => r.private).length} privé(s){hasMore ? " (liste partielle : « Charger la suite »)" : ""}.</p>}
         <input className="repo-search" value={repoQuery} onChange={e => setRepoQuery(e.target.value)} placeholder="Rechercher un dépôt…" aria-label="Rechercher un dépôt" />
         {(() => {

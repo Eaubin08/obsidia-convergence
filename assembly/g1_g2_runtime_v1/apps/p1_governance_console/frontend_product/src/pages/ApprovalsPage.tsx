@@ -4,7 +4,7 @@ import { useLoad } from "../lib/useLoad";
 import { post } from "../lib/api";
 import type { NovaOrganization } from "../lib/api";
 import { friendlyError } from "../lib/friendlyErrors";
-import { Advanced, Badge, Button, EmptyState, FormError, InlineNotice, Loading, PageHeader, Panel, TextAreaField, TextField } from "../components/ui";
+import { Advanced, Badge, Button, FormError, InlineNotice, Loading, PageHeader, Panel, TextAreaField, TextField } from "../components/ui";
 
 type Approval = { id: string; subject: string; details: string; subject_sha256: string; status: string; created_at: string; expires_at: string; decided_at?: string; decided_by?: string };
 
@@ -25,10 +25,14 @@ export function ApprovalsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [showForm, setShowForm] = useState<boolean | null>(null);
 
   if ((org.loading && !org.data) || (list.loading && !list.data)) return <Loading />;
   const founder = (org.data?.collaborators || []).find((c) => /fondateur/i.test(c.role || ""));
   const approvals = list.data?.approvals || [];
+  const pendingList = approvals.filter((a) => a.status === "PENDING");
+  const doneList = approvals.filter((a) => a.status !== "PENDING");
+  const formOpen = showForm ?? pendingList.length === 0;
 
   async function act(work: () => Promise<unknown>, done: string) {
     setBusy(true); setError(""); setNotice("");
@@ -55,6 +59,22 @@ export function ApprovalsPage() {
     }} />
     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}<FormError>{error}</FormError>
 
+    {pendingList.length > 0 && <Panel title="À confirmer maintenant" description="Ces demandes attendent votre confirmation dans le terminal.">
+      {pendingList.map((a) => <div className="approval-item" key={a.id} data-approval-id={a.id}>
+        <div className="space-between"><strong>{a.subject}</strong><Badge tone="amber">{STATUS.PENDING.label}</Badge></div>
+        {a.details && <p className="muted">{a.details}</p>}
+        <small className="muted">{a.id} · créée le {when(a.created_at)}</small>
+        <p className="muted small">Dans le terminal, tapez :</p><code className="terminal-cmd">obsidia approuver {a.id}</code><p className="muted small">Pour refuser : <code>obsidia refuser {a.id}</code></p>
+      </div>)}
+    </Panel>}
+    <div className="board-actions"><Button onClick={() => setShowForm(!formOpen)}>{formOpen ? "Fermer" : "Nouvelle demande"}</Button></div>
+    {formOpen && <Panel title="Nouvelle demande d’approbation" description="Écrivez ce que vous vous apprêtez à approuver. L’empreinte de ce texte est enregistrée pour qu’il ne puisse pas changer ensuite.">
+      <div className="form-grid">
+        <TextField label="Objet (une phrase)" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Ex. Autoriser la relance du processus « Lire mes dépôts GitHub »" />
+        <TextAreaField label="Détails (facultatif)" rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
+      </div>
+      <div className="form-actions"><Button busy={busy} disabled={!subject.trim()} onClick={() => void createRequest()}>Créer la demande</Button></div>
+    </Panel>}
     <Panel title="Qui approuve" description="La personne déclarée Fondateur dans l’organisation « Obsidia » de cet espace.">
       {founder
         ? <div className="connection-row"><div><strong>{founder.name}</strong><small>{founder.role} · {founder.service}</small></div><Badge tone="green">Déclaré</Badge></div>
@@ -70,22 +90,11 @@ export function ApprovalsPage() {
       </Advanced>
     </Panel>
 
-    <Panel title="Nouvelle demande d’approbation" description="Écrivez ce que vous vous apprêtez à approuver. L’empreinte de ce texte est enregistrée pour qu’il ne puisse pas changer ensuite.">
-      <div className="form-grid">
-        <TextField label="Objet (une phrase)" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Ex. Autoriser la relance du processus « Lire mes dépôts GitHub »" />
-        <TextAreaField label="Détails (facultatif)" rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
-      </div>
-      <div className="form-actions"><Button busy={busy} disabled={!subject.trim()} onClick={() => void createRequest()}>Créer la demande</Button></div>
-    </Panel>
-
-    <Panel title="Mes demandes" description="La plus récente d’abord. Une demande en attente expire au bout de 24 h.">
-      {approvals.length === 0 ? <EmptyState title="Aucune demande" description="Créez-en une ci-dessus." /> :
-        approvals.map((a) => <div className="approval-item" key={a.id} data-approval-id={a.id}>
-          <div className="space-between"><strong>{a.subject}</strong><Badge tone={(STATUS[a.status] || STATUS.EXPIRED).tone}>{(STATUS[a.status] || { label: a.status }).label}</Badge></div>
-          {a.details && <p className="muted">{a.details}</p>}
-          <small className="muted">{a.id} · créée le {when(a.created_at)}{a.decided_at ? ` · décidée le ${when(a.decided_at)} par ${a.decided_by}` : ""}</small>
-          {a.status === "PENDING" && <><p className="muted small">Dans le terminal, tapez :</p><code className="terminal-cmd">obsidia approuver {a.id}</code><p className="muted small">Pour refuser : <code>obsidia refuser {a.id}</code></p></>}
-        </div>)}
-    </Panel>
+    <Advanced title={`Historique des demandes (${doneList.length})`}>
+      {doneList.length === 0 ? <p className="muted">Aucune demande terminée.</p> : doneList.map((a) => <div className="approval-item" key={a.id} data-approval-id={a.id}>
+        <div className="space-between"><strong>{a.subject}</strong><Badge tone={(STATUS[a.status] || STATUS.EXPIRED).tone}>{(STATUS[a.status] || { label: a.status }).label}</Badge></div>
+        <small className="muted">{a.id} · créée le {when(a.created_at)}{a.decided_at ? ` · décidée le ${when(a.decided_at)} par ${a.decided_by}` : ""}</small>
+      </div>)}
+    </Advanced>
   </>;
 }

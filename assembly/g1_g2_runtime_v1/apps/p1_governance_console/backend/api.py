@@ -24,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ..adapters.admin_universe_adapter import get_admin_universe_overview
-from ..adapters.guide_v16 import ask_guide, guide_status
+from ..adapters.guide_v16 import ask_guide, guide_status, run_local_task
 from ..adapters.agent_adapters import get_agent_adapters, prepare_agent_handoff
 from ..adapters.brody_explorer import compare_python_versions_readonly, inspect_python_ast_readonly
 from ..adapters.brody_importer import inspect_and_import_brody_file
@@ -1790,6 +1790,17 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         return {"ok": True, **github_public_connection(environment), "account": {"login": login, "id": int(account.get("id") or 0), "type": str(account.get("type") or "User")},
                 "repositories": repositories, "has_more": has_more, "observed_from_github": True, "read_only": True}
 
+    @app.post("/api/v16/github/reuse")
+    def v16_github_reuse(body: dict[str, Any]) -> dict[str, Any]:
+        """Réutilise le jeton GitHub de l'autre espace (même personne), sans jamais l'afficher."""
+        target = product_environment(body.get("environment"))
+        source = product_environment(body.get("from_environment"))
+        if target == source:
+            raise HTTPException(status_code=422, detail={"reason": "GITHUB_REUSE_SAME_ENVIRONMENT"})
+        if body.get("confirm") is not True:
+            raise HTTPException(status_code=422, detail={"reason": "GITHUB_REUSE_CONFIRMATION_REQUIRED"})
+        return v16_github_connect({"environment": target, "token": github_token(source)})
+
     @app.get("/api/v16/github/repositories")
     def v16_github_repositories(environment: str = "CLIENT", page: int = 1) -> dict[str, Any]:
         scope = product_environment(environment)
@@ -2050,6 +2061,10 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                                   provenance_class="REAL_NATIVE", provenance_source="p1_product_terminal_approval")
         return {"ok": True, "approval": _approval_public(item)}
 
+    @app.post("/api/v16/missions/run-local")
+    def v16_mission_run_local(body: dict[str, Any]) -> dict[str, Any]:
+        return {**run_local_task(str(body.get("instruction") or "")), "actions": False}
+
     @app.get("/api/v16/guide/status")
     def v16_guide_status() -> dict[str, Any]:
         return {**guide_status(), "authority": "NONE", "actions": False}
@@ -2058,6 +2073,65 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     def v16_guide_ask(body: dict[str, Any]) -> dict[str, Any]:
         history = body.get("history") if isinstance(body.get("history"), list) else []
         return {**ask_guide(str(body.get("question") or ""), history, str(body.get("page") or "")), "actions": False}
+
+    # --- Missions du projet (Fondateur) : ce qui est à faire, en cours, à contrôler ------------------
+    # Déclaratif : un statut est posé par l'utilisateur, il n'atteste rien et n'autorise rien.
+    MISSION_STATUSES = ("TODO", "DOING", "REVIEW", "DONE", "ARCHIVED")
+
+    def _missions_key(scope: str) -> str:
+        return f"founder_missions_{scope}"
+
+    def _missions_load(scope: str) -> list[dict[str, Any]]:
+        items = registry.get_product_state(_missions_key(scope)) or []
+        return [i for i in items if isinstance(i, dict)] if isinstance(items, list) else []
+
+    def _mission_founder(environment: str) -> str:
+        scope = product_environment(environment)
+        if scope != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "MISSIONS_FOUNDER_ONLY"})
+        return scope
+
+    @app.get("/api/v16/missions")
+    def v16_missions_list(environment: str = "FOUNDER") -> dict[str, Any]:
+        scope = _mission_founder(environment)
+        return {"environment": scope, "missions": [m for m in _missions_load(scope) if m.get("status") != "ARCHIVED"],
+                "statuses": list(MISSION_STATUSES), "declarative": True, "authority": "NONE"}
+
+    @app.post("/api/v16/missions")
+    def v16_mission_create(body: dict[str, Any]) -> dict[str, Any]:
+        import secrets as _sec
+        scope = _mission_founder(str(body.get("environment", "")))
+        title = str(body.get("title") or "").strip()
+        details = str(body.get("details") or "").strip()
+        owner = str(body.get("owner") or "").strip()
+        if not title or len(title) > 160 or len(details) > 2000 or len(owner) > 120:
+            raise HTTPException(status_code=422, detail={"reason": "MISSION_TITLE_REQUIRED_OR_TOO_LONG"})
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        mission = {"id": f"MIS-{_sec.token_hex(3).upper()}", "title": title, "details": details, "owner": owner,
+                   "status": "TODO", "handoff_id": "", "created_at": now, "updated_at": now, "authority": "NONE"}
+        registry.save_product_state(_missions_key(scope), ([mission] + _missions_load(scope))[:300])
+        return {"ok": True, "mission": mission}
+
+    @app.post("/api/v16/missions/{mission_id}")
+    def v16_mission_update(mission_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        scope = _mission_founder(str(body.get("environment", "")))
+        items = _missions_load(scope)
+        mission = next((m for m in items if m.get("id") == mission_id), None)
+        if mission is None:
+            raise HTTPException(status_code=404, detail={"reason": "MISSION_NOT_FOUND"})
+        if "status" in body:
+            if body["status"] not in MISSION_STATUSES:
+                raise HTTPException(status_code=422, detail={"reason": "MISSION_STATUS_INVALID"})
+            mission["status"] = body["status"]
+        for key, limit in (("title", 160), ("details", 2000), ("owner", 120), ("handoff_id", 80)):
+            if key in body:
+                value = str(body[key] or "").strip()
+                if len(value) > limit or (key == "title" and not value):
+                    raise HTTPException(status_code=422, detail={"reason": "MISSION_FIELD_INVALID"})
+                mission[key] = value
+        mission["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        registry.save_product_state(_missions_key(scope), items)
+        return {"ok": True, "mission": mission}
 
     @app.get("/api/v16/workflows/{workflow_id}/runs")
     def v16_workflow_runs(workflow_id: str, environment: str = "CLIENT") -> dict[str, Any]:

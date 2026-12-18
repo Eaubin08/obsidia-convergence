@@ -115,19 +115,21 @@ async function main() {
     results.push({ task: "create_organization_and_edit_collaborator_responsibilities", ok: true, observed: "organization, collaborator, hats, transversal responsibility and mandate candidate persisted through NOVA routes" });
 
     await page.getByRole("link", { name: "Assistants" }).click();
+    await page.getByText("Créer un assistant sur mesure").click();
     const agentForm = page.locator(".panel").filter({ hasText: "Créer un assistant" }).first();
     await agentForm.getByLabel("Nom de l’assistant").fill("Agent E2E laboratoire");
     await agentForm.getByLabel("Son rôle").fill("Inspecteur de laboratoire");
     await agentForm.getByLabel("Ce qu’il doit faire").fill("Lire les diagnostics de laboratoire");
     await agentForm.getByLabel("Ce qu’il ne doit pas faire").fill("Aucun effet client reel");
     await agentForm.getByRole("button", { name: /Créer l’assistant/ }).click();
-    await page.getByText("Agent E2E laboratoire").waitFor();
+    await page.getByText("Agent E2E laboratoire").first().waitFor();
     const agentCard = page.locator(".agent-card").filter({ hasText: "Agent E2E laboratoire" });
     await agentCard.getByLabel("API:Laboratoire HTTP P1/GET /health").first().check();
     await agentCard.getByRole("button", { name: "Enregistrer", exact: true }).click();
     await page.locator(".notice-success").last().waitFor();
     results.push({ task: "create_agent_and_assign_discovered_api_capability", ok: true, observed: "agent configuration stored; backend accepted only the discovered API capability" });
     const agentId = await agentCard.getAttribute("data-agent-id");
+    await page.getByRole("button", { name: "Fermer", exact: true }).click();
     const deniedCapability = await page.evaluate(async (id) => {
       const response = await fetch(`/api/v13/nova/agents/${encodeURIComponent(id)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usable_tools: ["MCP:forged/unavailable"] }) });
       return { status: response.status, body: await response.json() };
@@ -176,6 +178,7 @@ async function main() {
 
     await page.getByRole("button", { name: "Fondateur" }).click();
     await page.getByRole("link", { name: "Missions" }).click();
+    await page.getByRole("button", { name: "Confier un travail à une IA" }).click();
     // Parcours Missions guidé : objectif, instruction, retour d'IA incomplet puis complet (valeurs synthétiques).
     const wizard = page.locator(".panel").filter({ has: page.getByLabel("Titre de la mission") }).first();
     await wizard.locator("select").first().selectOption({ label: "+ Nouveau projet" });
@@ -200,7 +203,7 @@ async function main() {
     // Décisions : demande au noyau, réponse HOLD tracée, racine de preuve en lecture seule.
     await page.getByRole("link", { name: "Décisions" }).click();
     await page.getByText("Outils avancés : avis Sigma et racine de preuve").click();
-    await page.getByRole("button", { name: "Demander au noyau" }).click();
+    await page.getByRole("button", { name: "Demander au noyau" }).first().click();
     await page.getByText("HOLD · en attente").waitFor();
     await page.getByText("Action autorisée :").waitFor();
     if (!(await page.getByText("Action autorisée :").locator("strong").innerText()).includes("non")) throw new Error("Kernel request must not authorize an action");

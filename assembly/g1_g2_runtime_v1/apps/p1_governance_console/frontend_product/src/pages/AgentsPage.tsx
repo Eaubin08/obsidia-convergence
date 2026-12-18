@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
-import { SectionTabs } from "../components/SectionTabs";
 import { useLoad } from "../lib/useLoad";
 import { environmentQuery, post } from "../lib/api";
 import type { ApiService, McpServer, NovaOrganization } from "../lib/api";
-import { Badge, Button, InlineNotice, Loading, PageHeader, Panel, TextAreaField, TextField } from "../components/ui";
+import { Advanced, Badge, Button, Dialog, EmptyState, InlineNotice, Loading, PageHeader, Panel, TextAreaField, TextField } from "../components/ui";
 import { useEnvironment } from "../App";
 import { Link } from "react-router-dom";
 
@@ -28,6 +27,7 @@ export function AgentsPage() {
   const github = useLoad<{ capabilities: string[] }>(`/api/v16/github/connection?${environmentQuery(environment)}`);
   const [name, setName] = useState(""); const [role, setRole] = useState(""); const [objective, setObjective] = useState(""); const [restrictions, setRestrictions] = useState("");
   const [notice, setNotice] = useState(""); const [error, setError] = useState("");
+  const [managed, setManaged] = useState<string | null>(null);
   const capabilities = useMemo<Capability[]>(() => {
     const list: Capability[] = [
     ...(mcp.data?.servers || []).flatMap(server => (server.selected_tools || server.tools.map(tool => tool.name)).map(tool => ({ id: `MCP:${server.name}/${tool}`, label: `${server.name} · ${tool}` }))),
@@ -38,27 +38,61 @@ export function AgentsPage() {
     return [...new Map(list.map(item => [item.id, item])).values()];
   }, [mcp.data, apiServices.data, gmail.data, github.data, environment]);
   if (org.loading || adapters.loading || mcp.loading || apiServices.loading || gmail.loading || github.loading) return <Loading />;
-  async function create() {
+  async function createWith(values: { name: string; role: string; objective: string; restrictions: string }, openAfter: boolean) {
     setError(""); setNotice("");
-    try { await post("/api/v13/nova/agents", { name, role, objective, restrictions }); setName(""); setRole(""); setObjective(""); setRestrictions(""); setNotice("Assistant créé. Cochez ci-dessous les outils qu’il peut utiliser, puis enregistrez."); await org.refresh(); }
+    try {
+      const res = await post<{ agent: { id: string } }>("/api/v13/nova/agents", values);
+      setName(""); setRole(""); setObjective(""); setRestrictions(""); await org.refresh();
+      if (openAfter) { setManaged(res.agent.id); setNotice("Assistant créé. Cochez les outils qu’il peut utiliser, puis enregistrez."); }
+      else setNotice("Assistant créé. Cliquez sur « Gérer » pour lui donner des outils.");
+    }
     catch (e) { setError(e instanceof Error ? e.message : "Creation refusee"); }
   }
+  const create = () => createWith({ name, role, objective, restrictions }, true);
   async function saveAgent(id: string, values: Record<string, unknown>) {
     setError(""); setNotice("");
     try { await post(`/api/v13/nova/agents/${encodeURIComponent(id)}`, values); setNotice("Enregistré."); await org.refresh(); }
     catch (e) { setError(e instanceof Error ? e.message : "Enregistrement refuse"); }
   }
+  const agents = org.data?.agents || [];
+  const managedAgent = agents.find((a) => a.id === managed) || null;
   return <>
-    <SectionTabs group="organisation" />
-    <PageHeader eyebrow={environment === "CLIENT" ? "ESPACE CLIENT" : "ESPACE FONDATEUR"} title="Assistants" help={{"purpose": "Un assistant est une fiche de poste : un nom, un rôle, ce qu’il doit faire, ce qu’il ne doit pas faire, et la liste exacte des outils qu’il a le droit d’utiliser (GitHub, Gmail…). Il ne fait rien tout seul.", "steps": ["Créez un assistant (ou partez d’un modèle ci-dessous).", "Cochez les outils qu’il peut utiliser : sans coche, il n’a aucun accès.", "Dans un processus, attribuez-lui une étape : c’est là qu’il travaille, dans les limites que vous avez fixées."], "note": "Ne cochez que le nécessaire. Vous pouvez retirer un outil à tout moment."}} description={environment === "CLIENT" ? "Un assistant fait un travail précis pour vous, avec uniquement les outils que vous lui donnez." : "Configurez les assistants et examinez les exécutants effectivement observés par le système."} />
+    <PageHeader eyebrow={environment === "CLIENT" ? "ESPACE CLIENT" : "ESPACE FONDATEUR"} title="Assistants" help={{"purpose":"Un assistant est une fiche de poste : un nom, un rôle, ce qu’il doit faire, ce qu’il ne doit pas faire, et la liste exacte des outils qu’il a le droit d’utiliser (GitHub, Gmail…). Il ne fait rien tout seul.","steps":["Créez un assistant à partir d’un modèle (un clic), ou sur mesure.","Cliquez sur « Gérer » et cochez ses outils : sans coche, il n’a aucun accès.","Dans Mes processus, attribuez-le à une étape : c’est là qu’il travaille, dans les limites que vous avez fixées."],"note":"Ne cochez que le nécessaire. Vous pouvez retirer un outil à tout moment."}} description="Des collaborateurs numériques avec un rôle précis et uniquement les outils que vous leur donnez." />
     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}{error && <InlineNotice tone="error">{error}</InlineNotice>}
-    {<Panel title="Modèles prêts à l’emploi" description="Un clic remplit le formulaire ci-dessous. Vous pouvez tout modifier avant de créer l’assistant."><div className="row">{TEMPLATES.map(t => <Button key={t.title} variant="secondary" onClick={() => { setName(t.title); setRole(t.role); setObjective(t.objective); setRestrictions(t.restrictions); setNotice("Modèle chargé : vérifiez le formulaire, puis cliquez sur « Créer l’assistant »."); setError(""); }}>{t.title}</Button>)}</div></Panel>}
-    {<Panel title="Créer un assistant" description="Donnez-lui un nom et expliquez ce qu’il doit faire. Il ne lance rien tout seul."><div className="form-grid"><TextField label="Nom de l’assistant" value={name} onChange={e => setName(e.target.value)} required /><TextField label="Son rôle (ex. Aide au support)" value={role} onChange={e => setRole(e.target.value)} required /><TextAreaField label="Ce qu’il doit faire" value={objective} onChange={e => setObjective(e.target.value)} required /><TextAreaField label="Ce qu’il ne doit pas faire (facultatif)" value={restrictions} onChange={e => setRestrictions(e.target.value)} /></div><div className="form-actions"><Button onClick={() => void create()} disabled={!name.trim() || !role.trim() || !objective.trim()}>Créer l’assistant</Button></div></Panel>}
-    <div className="grid grid-2">
-      <Panel title="Vos assistants" description="Cochez les outils que chaque assistant a le droit d’utiliser.">{(org.data?.agents || []).map(agent => <AgentCard key={agent.id} agent={agent} capabilities={capabilities} onSave={values => void saveAgent(agent.id, values)} />)}</Panel>
-      {environment === "FOUNDER" && <Panel title="Exécutants observés" description="Statuts provenant des adaptateurs natifs. Aucune session externe n’est fabriquée.">{(adapters.data?.agents || []).map(agent => <div className="connection-row" key={agent.id}><div><strong>{agent.name}</strong><small>{agent.kind || agent.id}</small></div><Badge tone={agent.state.includes("AVAILABLE") || agent.state === "ACTIVE" ? "green" : "amber"}>{agent.state}</Badge></div>)}{!adapters.data?.agents?.length && <p className="muted">Aucun exécutant observé.</p>}</Panel>}
-    </div>
-    {environment === "FOUNDER" && <Panel title="États à distinguer"><div className="row"><Badge tone="neutral">CONFIGURE</Badge><Badge tone="blue">DISPONIBLE</Badge><Badge tone="green">CONNECTE</Badge><Badge tone="amber">QUALIFIE</Badge></div><p className="muted">La configuration ne confere ni disponibilite, ni connexion, ni qualification.</p></Panel>}
+
+    <Panel title="Mes assistants" description={agents.length ? "Cliquez sur « Gérer » pour changer son rôle ou ses outils." : undefined}>
+      {agents.length === 0
+        ? <EmptyState title="Aucun assistant pour l’instant" description="Choisissez un modèle prêt à l’emploi ci-dessous : un clic suffit." />
+        : <div className="grid grid-3">{agents.map((agent) => {
+          const toolCount = (agent.usable_tools || []).length;
+          return <article className="app-card" key={agent.id} data-agent-id={agent.id}>
+            <div className="app-name">{agent.name}</div><div className="app-family">{agent.role || "Sans rôle défini"}</div>
+            <p className="muted small">{toolCount ? `${toolCount} outil(s) autorisé(s)` : "Aucun outil autorisé : il ne peut encore rien utiliser."}</p>
+            <div className="app-state"><Badge tone={toolCount ? "green" : "amber"}>{toolCount ? "Prêt" : "Sans outil"}</Badge><Button variant="secondary" onClick={() => setManaged(agent.id)}>Gérer</Button></div>
+          </article>;
+        })}</div>}
+    </Panel>
+
+    <Panel title="Prêts à l’emploi" description="Un clic crée l’assistant ; vous choisirez ensuite ses outils.">
+      <div className="grid grid-3">{TEMPLATES.map((t) => <article className="app-card" key={t.title}>
+        <div className="app-name">{t.title}</div><div className="app-family">{t.role}</div><p className="muted small">{t.objective}</p>
+        <div className="app-state"><span /><Button onClick={() => void createWith({ name: t.title, role: t.role, objective: t.objective, restrictions: t.restrictions }, true)}>Créer</Button></div>
+      </article>)}</div>
+    </Panel>
+
+    <Advanced title="Créer un assistant sur mesure">
+      <Panel title="Créer un assistant" description="Donnez-lui un nom et expliquez ce qu’il doit faire. Il ne lance rien tout seul."><div className="form-grid"><TextField label="Nom de l’assistant" value={name} onChange={e => setName(e.target.value)} required /><TextField label="Son rôle (ex. Aide au support)" value={role} onChange={e => setRole(e.target.value)} required /><TextAreaField label="Ce qu’il doit faire" value={objective} onChange={e => setObjective(e.target.value)} required /><TextAreaField label="Ce qu’il ne doit pas faire (facultatif)" value={restrictions} onChange={e => setRestrictions(e.target.value)} /></div><div className="form-actions"><Button onClick={() => void create()} disabled={!name.trim() || !role.trim() || !objective.trim()}>Créer l’assistant</Button></div></Panel>
+    </Advanced>
+
+    {environment === "FOUNDER" && <Advanced title="Outils locaux détectés sur ce PC (exécutants observés)">
+      <p className="muted small">Statuts provenant des adaptateurs natifs. Aucune session externe n’est fabriquée. La configuration ne confère ni disponibilité, ni connexion, ni qualification.</p>
+      {(adapters.data?.agents || []).map(agent => <div className="connection-row" key={agent.id}><div><strong>{agent.name}</strong><small>{agent.kind || agent.id}</small></div><Badge tone={agent.state.includes("AVAILABLE") || agent.state === "ACTIVE" ? "green" : "amber"}>{agent.state}</Badge></div>)}
+      {!adapters.data?.agents?.length && <p className="muted">Aucun exécutant observé.</p>}
+    </Advanced>}
+
+    <Dialog open={!!managedAgent} onClose={() => setManaged(null)} title={managedAgent ? `Gérer : ${managedAgent.name}` : ""} description="Cochez les outils que cet assistant a le droit d’utiliser.">
+      {managedAgent && <AgentCard key={managedAgent.id} agent={managedAgent} capabilities={capabilities} onSave={values => void saveAgent(managedAgent.id, values)} />}
+    </Dialog>
   </>;
 }
 

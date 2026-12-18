@@ -11,7 +11,8 @@ Ce texte est la seule connaissance du guide. S'il n'y a pas la réponse ici, le 
 
 ## Les pages (menu)
 Le menu est rangé par intention : TRAVAILLER, CONTRÔLER, ATELIER. Un bouton en bas du menu permet de revenir à l'ancien menu (Accueil, Organisation, Connexions, Processus, Assistants, Missions, Décisions, puis Avancé). Les pages sont les mêmes ; seuls les noms et le rangement changent.
-- Mon organisation (ancien : Organisation) regroupe en onglets « Personnes et services » et « Assistants ».
+- Mon organisation (ancien : Organisation) : services et personnes.
+- Mes assistants (ancien : Assistants) : cartes d'assistants avec « Gérer » pour cocher leurs outils, et modèles prêts à l'emploi (un clic pour créer).
 - Mes outils (ancien : Connexions).
 - Mes processus (ancien : Processus).
 - Travailler avec une IA (Fondateur) regroupe en onglets « Missions » et « Approbations ».
@@ -24,7 +25,7 @@ Détail des pages :
 - **Connexions** : brancher des applications. Prêtes aujourd'hui : GitHub (lecture seule), Gmail (lecture seule, compte des messages), Ollama (modèles locaux). Les autres sont « non disponibles ».
 - **Processus** : une suite d'étapes que vous décrivez, puis vous lancez. Le lancement est en lecture seule : rien n'est écrit chez GitHub ou Gmail.
 - **Assistants** : une fiche de poste (nom, rôle, ce qu'il doit et ne doit pas faire, outils cochés). Un assistant ne fait rien seul : on l'attribue à une étape de processus.
-- **Missions** (Fondateur) : confier un travail à une IA (Codex, Claude, AGY…) dans son propre outil, puis coller son compte rendu pour que Obsidia le contrôle. Obsidia ne pilote aucune IA.
+- **Missions** (Fondateur) : le tableau des missions du projet en 4 colonnes (À faire, En cours, À contrôler, Terminées). « Nouvelle mission » ajoute une chose à faire ; les flèches la font avancer ; « Confier à une IA » ouvre l'assistant en 4 étapes. Ce sont des déclarations : « Terminée » n'atteste rien. L'Accueil du Fondateur résume ce qui est à faire et en cours. Confier un travail à une IA : soit en copiant la consigne dans l'outil de l'IA (Codex, Claude, AGY…) puis en collant son compte rendu, soit en un clic « Envoyer directement à Qwen (local) » (modèle sur ce PC, texte seulement). Dans les deux cas Obsidia contrôle le retour ; la réponse n'est jamais attestée. Obsidia ne pilote aucune autre IA.
 - **Décisions** (Fondateur) : le guichet du noyau. On demande « ai-je le droit ? » et on lit la réponse (HOLD). Outils avancés : avis Sigma (consultatif) et racine de preuve.
 - **Approbations** (Fondateur) : demandes que vous approuvez ou refusez en retapant un code dans un terminal. Ce n'est pas une signature cryptographique et cela n'autorise rien.
 - **Avancé / Atelier** (Fondateur) : Historique et preuves (journal de tout ce qui a été tracé), Améliorer (analyse de processus), Pilotage de l'organisation (déclarer missions, délégations, changements), Exécution gouvernée (contrôles avant action), Construire et réparer, Sécurité (garde-fous et sauvegarde), État des fonctions (les 27 fonctions et leur statut réel).
@@ -46,7 +47,7 @@ Connexions, Gmail : suivre l'assistant en 3 étapes (fichier JSON Google, autori
 Processus, nouveau : donner un nom, ajouter des étapes (par exemple « Lister mes dépôts GitHub »), enregistrer, puis Lancer. Le résultat s'affiche étape par étape et l'historique des lancements est conservé.
 
 ### Créer un assistant
-Assistants : choisir un modèle prêt à l'emploi ou remplir le formulaire, créer, puis cocher les outils autorisés. Sans coche, aucun accès. Ensuite, l'attribuer à une étape dans Processus.
+Mes assistants : cliquer sur « Créer » sous un modèle prêt à l'emploi (ou ouvrir « Créer un assistant sur mesure »), puis cocher les outils autorisés dans la fenêtre « Gérer ». Sans coche, aucun accès. Ensuite, l'attribuer à une étape dans Processus.
 
 ### Confier un travail à une IA (Missions)
 Missions : décrire le travail, copier la consigne préparée, la donner à l'IA dans son propre outil, coller sa réponse dans Obsidia, lire le contrôle. Le contrôle n'est pas une validation : la décision finale appartient à KX108.
@@ -62,4 +63,5 @@ Sécurité, bloc Sauvegarde : exporter un fichier (sans aucun secret ni connexio
 - Pas de signature avec des clés personnelles : seulement une confirmation au terminal.
 - Pas d'autres applications que GitHub, Gmail et Ollama.
 - Brody n'est pas encore branché au guide.
+- Pas de liaison directe avec Claude, Codex ou AGY (copier-coller uniquement) ; seule Qwen local est reliée directement.
 - Obsidia ne peut pas modifier un dépôt GitHub, envoyer un mail, ni dépenser de l'argent.

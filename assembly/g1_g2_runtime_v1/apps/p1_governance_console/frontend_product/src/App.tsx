@@ -64,7 +64,8 @@ type MenuGroup = { label: string; items: MenuItem[]; collapsible?: boolean };
 const founderGroups: MenuGroup[] = [
   { label: "TRAVAILLER", items: [
     { to: "/", label: "Accueil", icon: CircleGauge, end: true },
-    { to: "/organization", label: "Mon organisation", icon: Building2, also: ["/agents"] },
+    { to: "/organization", label: "Mon organisation", icon: Building2 },
+    { to: "/agents", label: "Mes assistants", icon: Bot },
     { to: "/connections", label: "Mes outils", icon: Link2 },
     { to: "/workflows", label: "Mes processus", icon: Workflow },
     { to: "/projects", label: "Travailler avec une IA", icon: FolderKanban, also: ["/approvals"] },
@@ -85,7 +86,8 @@ const founderGroups: MenuGroup[] = [
 const clientGroups: MenuGroup[] = [
   { label: "TRAVAILLER", items: [
     { to: "/", label: "Accueil", icon: CircleGauge, end: true },
-    { to: "/organization", label: "Mon organisation", icon: Building2, also: ["/agents"] },
+    { to: "/organization", label: "Mon organisation", icon: Building2 },
+    { to: "/agents", label: "Mes assistants", icon: Bot },
     { to: "/connections", label: "Mes outils", icon: Link2 },
     { to: "/workflows", label: "Mes processus", icon: Workflow },
     { to: "/improve", label: "Améliorer", icon: Sparkles },

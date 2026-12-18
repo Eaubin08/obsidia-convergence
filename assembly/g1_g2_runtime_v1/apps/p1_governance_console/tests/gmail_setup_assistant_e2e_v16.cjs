@@ -7,6 +7,7 @@ fs.mkdirSync(evidenceDir, { recursive: true });
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
+  await page.addInitScript(() => localStorage.setItem("obsidia.product.menu", "classic"));
   try {
     await page.goto(baseURL, { waitUntil: "networkidle" });
     await page.getByRole("link", { name: "Connexions" }).click();

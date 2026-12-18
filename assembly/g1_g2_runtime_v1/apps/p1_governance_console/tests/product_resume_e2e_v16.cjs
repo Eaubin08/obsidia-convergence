@@ -8,6 +8,7 @@ fs.mkdirSync(evidenceDir, { recursive: true });
 async function main() {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  await page.addInitScript(() => localStorage.setItem("obsidia.product.menu", "classic"));
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   try {
@@ -25,9 +26,11 @@ async function main() {
     if (await page.getByText("MCP laboratoire P1").count()) throw new Error("Client MCP configuration leaked into Founder scope");
     await page.getByRole("button", { name: "Client" }).click();
     await page.getByRole("link", { name: "Assistants" }).click();
-    await page.getByText("Agent E2E laboratoire").waitFor();
+    await page.getByText("Agent E2E laboratoire").first().waitFor();
+    await page.locator("[data-agent-id]").filter({ hasText: "Agent E2E laboratoire" }).getByRole("button", { name: "Gérer" }).click();
     const assigned = page.getByLabel("API:Laboratoire HTTP P1/GET /health");
     if (!(await assigned.last().isChecked())) throw new Error("Agent API capability assignment was not restored");
+    await page.getByRole("button", { name: "Fermer", exact: true }).click();
     await page.getByRole("link", { name: "Processus" }).click();
     await page.getByLabel("Mes processus").selectOption({ label: "Processus laboratoire" });
     await page.getByLabel("Nom", { exact: true }).waitFor();

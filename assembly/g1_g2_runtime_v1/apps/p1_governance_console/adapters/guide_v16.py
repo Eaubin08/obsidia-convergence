@@ -91,3 +91,35 @@ def ask_guide(question: str, history: list[dict[str, str]] | None, page: str) ->
     if not answer:
         return {"ok": False, "reason": "OLLAMA_EMPTY_ANSWER"}
     return {"ok": True, "answer": answer, "model": status["model"], "source": "QWEN_LOCAL", "authority": "NONE"}
+
+
+TASK_RULES = (
+    "Tu exécutes la consigne ci-dessous, en texte uniquement. Tu n'as accès à aucun fichier, dépôt, mail, outil ni internet : "
+    "si la consigne demande d'en lire un, dis que tu ne peux pas et n'invente jamais son contenu. "
+    "N'affirme pas avoir fait ce que tu n'as pas fait. Respecte le format de réponse demandé à la fin de la consigne."
+)
+MAX_TASK = 12000
+
+
+def run_local_task(instruction: str) -> dict[str, Any]:
+    """Envoie une consigne de mission au modèle local et rend sa réponse brute (non attestée)."""
+    instruction = (instruction or "").strip()
+    if not instruction:
+        return {"ok": False, "reason": "INSTRUCTION_REQUIRED"}
+    if len(instruction) > MAX_TASK:
+        return {"ok": False, "reason": "INSTRUCTION_TOO_LONG"}
+    status = guide_status()
+    if not status["reachable"] or not status["model"]:
+        return {"ok": False, "reason": status["reason"]}
+    body = json.dumps({"model": status["model"], "stream": False, "options": {"temperature": 0.2, "num_predict": 900},
+                       "messages": [{"role": "system", "content": TASK_RULES}, {"role": "user", "content": instruction}]}).encode("utf-8")
+    request = urllib.request.Request(_endpoint() + "/api/chat", data=body, method="POST", headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response:  # noqa: S310
+            payload = json.loads(response.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return {"ok": False, "reason": "OLLAMA_NO_ANSWER"}
+    answer = str(((payload.get("message") or {}).get("content")) or "").strip()
+    if not answer:
+        return {"ok": False, "reason": "OLLAMA_EMPTY_ANSWER"}
+    return {"ok": True, "answer": answer, "model": status["model"], "source": "QWEN_LOCAL", "attested": False, "authority": "NONE"}

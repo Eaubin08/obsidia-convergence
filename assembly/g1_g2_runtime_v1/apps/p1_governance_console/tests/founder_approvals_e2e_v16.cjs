@@ -6,6 +6,8 @@ const path = require("node:path");
 const base = process.env.P1_BASE || "http://localhost:8445";
 const cli = path.resolve(__dirname, "../cli/obsidia_p1.py");
 const results = [];
+const tag = String(Date.now()).slice(-5);
+const missionTitle = `Brancher Brody ${tag}`;
 
 function terminal(args, input) {
   return spawnSync("python", ["-B", "-I", cli, "--url", base, "--espace", "fondateur", ...args], { input, encoding: "utf-8", env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
@@ -27,9 +29,12 @@ function terminal(args, input) {
     await page.getByRole("link", { name: "Travailler avec une IA" }).click();
     await page.getByRole("link", { name: "Approbations", exact: true }).click();
     await page.getByText("À quoi sert cette page ?").first().waitFor();
-    await page.getByLabel("Votre nom").fill("Fondateur de test");
-    await page.getByRole("button", { name: "Me déclarer Fondateur" }).click();
-    await page.getByText("Fondateur de test").waitFor();
+    await page.getByRole("heading", { name: "Qui approuve" }).waitFor();
+    if (await page.getByLabel("Votre nom").isVisible()) {
+      await page.getByLabel("Votre nom").fill("Fondateur de test");
+      await page.getByRole("button", { name: "Me déclarer Fondateur" }).click();
+    }
+    await page.getByText("Fondateur de test").first().waitFor();
     results.push({ task: "founder_declared_in_organization", ok: true });
 
     await page.getByLabel("Objet (une phrase)").fill("Autoriser un essai de test");
@@ -49,6 +54,7 @@ function terminal(args, input) {
     const good = terminal(["approuver", id], `APPROUVER ${challenge.nonce}\n`);
     if (good.status !== 0 || !/CONFIRMED/.test(good.stdout)) throw new Error(`confirmation échouée: ${good.stdout} ${good.stderr}`);
     await page.reload({ waitUntil: "networkidle" });
+    await page.getByText(/Historique des demandes/).click();
     await page.locator(`[data-approval-id="${id}"]`).getByText("Approuvée").waitFor();
     results.push({ task: "terminal_confirmation_reflected_in_page", ok: true });
 
@@ -57,6 +63,36 @@ function terminal(args, input) {
     await page.getByRole("button", { name: "Essayer le nouveau menu" }).click();
     await page.getByRole("link", { name: "Mes outils" }).waitFor();
     results.push({ task: "menu_toggle_classic_and_new", ok: true });
+
+    // Missions du projet : créer, avancer d'une colonne, voir le compte sur l'Accueil.
+    await page.getByRole("link", { name: "Travailler avec une IA" }).click();
+    await page.getByRole("link", { name: "Missions", exact: true }).click();
+    await page.getByRole("button", { name: "Nouvelle mission" }).first().click();
+    await page.getByLabel("Titre de la mission").fill(missionTitle);
+    await page.getByLabel("Qui s’en occupe (facultatif)").fill("moi");
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    const todo = page.getByRole("region", { name: "À faire" });
+    await todo.getByText(missionTitle).waitFor();
+    await todo.getByRole("button", { name: "Avancer" }).click();
+    await page.getByRole("region", { name: "En cours" }).getByText(missionTitle).waitFor();
+    await page.getByRole("link", { name: "Accueil" }).click();
+    await page.getByText("Où j’en suis").waitFor();
+    await page.getByText(missionTitle).first().waitFor();
+    results.push({ task: "project_mission_created_moved_and_shown_on_home", ok: true });
+
+    // Mes assistants : entrée propre au menu, modèle en un clic, fenêtre « Gérer ».
+    await page.getByRole("link", { name: "Mes assistants" }).click();
+    await page.getByRole("button", { name: "Créer", exact: true }).first().click();
+    await page.getByRole("dialog").getByText(/Gérer :/).waitFor();
+    await page.getByRole("button", { name: "Fermer", exact: true }).click();
+    await page.locator("[data-agent-id]").first().getByText("Aucun outil autorisé").waitFor();
+    results.push({ task: "assistants_own_menu_template_one_click_manage_dialog", ok: true });
+
+    // Décisions : trois cartes, réponse HOLD, aucune autorisation.
+    await page.getByRole("link", { name: "Décisions" }).click();
+    await page.getByRole("button", { name: "Demander au noyau" }).nth(2).click();
+    await page.getByText("HOLD · en attente").waitFor();
+    results.push({ task: "decisions_cards_world_action_held", ok: true });
 
     // Le guide : s'ouvre, propose les parcours, affiche les étapes avec un lien ; sans modèle les parcours restent utilisables.
     await page.getByRole("button", { name: "Ouvrir le guide" }).click();

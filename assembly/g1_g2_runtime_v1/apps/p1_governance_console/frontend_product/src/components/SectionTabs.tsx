@@ -2,7 +2,6 @@ import { NavLink } from "react-router-dom";
 import { useMenuMode } from "../App";
 
 const GROUPS = {
-  organisation: { title: "Mon organisation", tabs: [{ to: "/organization", label: "Personnes et services" }, { to: "/agents", label: "Assistants" }] },
   ia: { title: "Travailler avec une IA", tabs: [{ to: "/projects", label: "Missions" }, { to: "/approvals", label: "Approbations" }] },
 } as const;
 

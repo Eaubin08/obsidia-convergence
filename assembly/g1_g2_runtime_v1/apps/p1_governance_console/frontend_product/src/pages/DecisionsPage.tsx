@@ -14,6 +14,11 @@ const OPERATIONS: Array<{ value: string; label: string }> = [
   { value: "UPDATE_TARGET_FROM_SOURCE", label: "Modifier une cible à partir d’une source" },
   { value: "WORLD_ACTION", label: "Agir sur le monde réel" },
 ];
+const OP_HELP: Record<string, string> = {
+  CREATE_TARGET_FROM_SOURCE: "Je veux créer quelque chose à partir d’une source (ex. un fichier à partir d’un modèle).",
+  UPDATE_TARGET_FROM_SOURCE: "Je veux modifier quelque chose qui existe déjà, à partir d’une source.",
+  WORLD_ACTION: "Je veux faire une action réelle (envoyer, publier, payer…). La plus sensible.",
+};
 const opLabel = (value?: string) => OPERATIONS.find((o) => o.value === value)?.label || value || "Opération";
 
 const RAILS: Record<string, { name: string; text: Record<string, string> }> = {
@@ -72,9 +77,9 @@ export function DecisionsPage() {
     finally { setBusy(false); }
   }
 
-  async function ask() {
-    setBusy(true); setError(""); setAttempt(null);
-    try { setAttempt(await post<Attempt>("/api/governed/execute-attempt", { operation })); audit.refresh(); }
+  async function ask(op: string) {
+    setOperation(op); setBusy(true); setError(""); setAttempt(null);
+    try { setAttempt(await post<Attempt>("/api/governed/execute-attempt", { operation: op })); audit.refresh(); }
     catch (reason) { setError(friendlyError(reason, "La demande a échoué.")); }
     finally { setBusy(false); }
   }
@@ -99,10 +104,10 @@ export function DecisionsPage() {
     <FormError>{error}</FormError>
 
     <Panel title="Faire une demande au noyau" description="La demande passe par la vraie porte d’entrée du noyau. Aucune opération n’est exécutée.">
-      <div className="process-bar">
-        <SelectField label="Que voulez-vous demander ?" value={operation} onChange={(e) => setOperation(e.target.value)}>{OPERATIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
-        <div className="inline-action"><Button busy={busy} onClick={() => void ask()}>Demander au noyau</Button></div>
-      </div>
+      <div className="grid grid-3">{OPERATIONS.map((o) => <article className="app-card" key={o.value}>
+        <div className="app-name">{o.label}</div><p className="muted small">{OP_HELP[o.value]}</p>
+        <div className="app-state"><span /><Button busy={busy && operation === o.value} disabled={busy} onClick={() => void ask(o.value)}>Demander au noyau</Button></div>
+      </article>)}</div>
       {verdict && <div className="decision-card">
         <div className="space-between"><strong>Réponse du noyau</strong><Badge tone={tone(verdict.status)}>{verdict.status === "HOLD" ? "HOLD · en attente" : verdict.status}</Badge></div>
         <p className="muted">{opLabel(operation)}</p>
