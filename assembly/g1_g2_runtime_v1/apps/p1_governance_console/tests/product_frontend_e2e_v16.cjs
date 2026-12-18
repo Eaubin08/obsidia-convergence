@@ -102,6 +102,9 @@ async function main() {
     await card.getByLabel(/Ce que cette personne peut décider/).fill("Preparer les diagnostics de laboratoire");
     await card.getByRole("button", { name: "Enregistrer", exact: true }).click();
     await page.locator(".notice-success").last().waitFor();
+    await page.getByText("Diagnostic de l’organisation").waitFor();
+    await page.getByText(/mandat activé : non/).waitFor();
+    await page.getByText(/Les mandats \(candidature, activation, révocation\) ne sont pas gérés/).waitFor();
     await shot("product-organization-lab.png");
     results.push({ task: "create_organization_and_edit_collaborator_responsibilities", ok: true, observed: "organization, collaborator, hats, transversal responsibility and mandate candidate persisted through NOVA routes" });
 

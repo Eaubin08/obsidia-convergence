@@ -6,6 +6,7 @@ import type { NovaOrganization } from "../lib/api";
 import { friendlyError } from "../lib/friendlyErrors";
 import { Badge, Button, EmptyState, InlineNotice, Loading, PageHeader, Panel, SelectField, TextAreaField, TextField } from "../components/ui";
 import { CompositionPanel } from "../components/CompositionPanel";
+import { OrganizationDiagnostic } from "../components/OrganizationDiagnostic";
 import { useEnvironment } from "../App";
 
 type Org = NovaOrganization & { active_organization_id: string; organizations: Array<{ organization_id: string; name: string; is_synthetic_demo: boolean }> };
@@ -75,6 +76,8 @@ export function OrganizationPage() {
       <TextAreaField label="Nouvelle règle" value={rule} onChange={(e) => setRule(e.target.value)} />
       <div className="form-actions"><Button disabled={!rule.trim()} onClick={() => void act(async () => { await post("/api/v13/nova", { add_business_rule: rule.trim() }); setRule(""); }, "Règle ajoutée.")}>Ajouter la règle</Button></div>
     </Panel>
+
+    <OrganizationDiagnostic refreshKey={`${org.active_organization_id}-${org.collaborators.length}-${org.services.length}-${org.workflows.length}`} />
 
     <details className="advanced-block"><summary>Options avancées : relations entre les éléments</summary>
       <p className="muted small">Relier des personnes, des rôles et des processus entre eux. Ces liens restent des déclarations : ils ne donnent aucun droit d’agir.</p>

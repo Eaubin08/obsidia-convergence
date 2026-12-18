@@ -150,3 +150,20 @@ def test_sigma_tooling_advisory_refuses_wrong_quorum_duplicates_and_forged_field
     assert client.post("/api/v16/sigma/tooling-advisory", json={"votes": forged}).status_code == 422
     assert client.post("/api/v16/sigma/tooling-advisory", json={"votes": [_vote(i, "OUI", 0.9) for i in range(4)]}).status_code == 422
     assert client.post("/api/v16/sigma/tooling-advisory", json={}).status_code == 422
+
+
+def test_organization_completeness_uses_native_build_profile_and_grants_nothing(tmp_path):
+    client = _client(tmp_path)
+    for environment, headers in (("FOUNDER", FOUNDER), ("CLIENT", {})):
+        data = client.get(f"/api/v16/organization/completeness?environment={environment}", headers=headers).json()
+        profile = data["profile"]
+        assert data["connected"] is True and data["read_only"] is True and data["grants_authority"] is False
+        assert profile["schema"] == "P1_PRODUCT_ORGANIZATION_COMPLETENESS_V1"
+        assert profile["organization_recognized"] is False and profile["authority_granted"] is False
+        assert profile["mandate_activated"] is False and profile["execution_authorized"] is False and profile["registry_mutated"] is False
+        assert "MANDATE_CANDIDACY_ACTIVATION_AND_REVOCATION_NOT_REPRESENTED_BY_C1" in profile["contract_limits"]
+    founder = client.get("/api/v16/organization/completeness?environment=FOUNDER", headers=FOUNDER).json()
+    assert founder["organization_name"] == "Obsidia"
+    # le Fondateur peut désormais relier ses propres objets (organisation séparée)
+    composition = client.get("/api/v16/composition?environment=FOUNDER", headers=FOUNDER).json()
+    assert composition["available"] is True and composition["organization_id"] == "ORG-FOUNDER"
