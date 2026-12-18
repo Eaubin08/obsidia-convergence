@@ -222,3 +222,100 @@ def test_build11_resource_admission_never_authorizes_and_is_traced(tmp_path):
     assert client.post("/api/v16/build11/resource-admission", json={"contract": contract, "resource_id": "depot-a", "restricted_resources": "x"}).status_code == 422
     traced = [o for o in client.get("/api/audit").json()["operations"] if o["kind"] == "BUILD11_RESOURCE_ADMISSION"]
     assert len(traced) == 3
+
+
+def _org_with_two_people(client):
+    client.post("/api/v13/nova", json={"add_service": "Support"}, headers=FOUNDER)
+    client.post("/api/v13/nova", json={"add_service": "Ventes"}, headers=FOUNDER)
+    client.post("/api/v13/nova/collaborators", json={"name": "Ana", "role": "Responsable support", "service": "Support"}, headers=FOUNDER)
+    client.post("/api/v13/nova/collaborators", json={"name": "Bob", "role": "Commercial", "service": "Ventes"}, headers=FOUNDER)
+    data = client.get("/api/v16/build/records?environment=FOUNDER", headers=FOUNDER).json()
+    return {p["name"]: p for p in data["people"]}, {u["name"]: u for u in data["units"]}
+
+
+def test_build03_04_05_guided_declarations_and_native_journey_are_honest(tmp_path):
+    client = _client(tmp_path)
+    people, units = _org_with_two_people(client)
+    ana, bob = people["Ana"], people["Bob"]
+    post = lambda path, body: client.post(path, json={"environment": "FOUNDER", **body}, headers=FOUNDER)
+    mission = post("/api/v16/build/missions", {"title": "Reprise du support", "requester_id": ana["id"], "lead_id": bob["id"], "unit_ref": units["Ventes"]["id"]}).json()["mission"]
+    delegation = post("/api/v16/build/delegations", {"mission_ref": mission["mission_ref"], "assignor_id": ana["id"], "delegatee_id": bob["id"], "scope": ["Lire les tickets"]}).json()
+    assert delegation["delegation_activated"] is False and delegation["grants_authority"] is False
+    transition = post("/api/v16/build/transitions", {"person_id": bob["id"], "transition_kind": "TRANSFER_ASSIGNMENT", "target_unit_ref": units["Support"]["id"],
+                                                      "effective_at": "2099-01-10", "assignment_start": "2026-01-01"}).json()["transition"]
+    journey = lambda op, **extra: client.post("/api/v16/build/journey", json={"environment": "FOUNDER", "operation": op, **extra}, headers=FOUNDER)
+    overview = journey("overview").json()
+    assert overview["grants_authority"] is False and overview["mandate_activated"] is False
+    assert overview["result"]["mandate_activated"] is False and overview["result"]["execution_authorized"] is False
+    delegations = journey("delegations").json()["result"]["result"]
+    assert delegations[0]["candidate_only"] is True and delegations[0]["state"] == "EXTERNAL_REVIEW_REQUIRED"
+    assert any(d["code"] == "EXPLICIT_PARENT_MANDATE_REQUIRED" for d in delegations[0]["diagnostics"])  # aucun mandat parent inventé
+    projection = journey("project-change", transition_refs=[transition["transition_ref"]]).json()["result"]["result"]
+    assert projection["status"] == "PROJECTED_CANDIDATE" and projection["applied_transition_refs"] == [transition["transition_ref"]]
+    assert projection["mandate_activated"] is False and projection["authority_granted"] is False
+    review = journey("review", mission_ref=mission["mission_ref"]).json()["result"]["result"]
+    assert review["authority_granted"] is False and review["execution_authorized"] is False and review["registry_mutated"] is False
+    assert client.delete(f"/api/v16/build/records/missions/{mission['mission_ref']}?environment=FOUNDER", headers=FOUNDER).status_code == 200
+    assert client.get("/api/v16/build/records?environment=FOUNDER", headers=FOUNDER).json()["delegations"] == []  # la délégation suit sa mission
+
+
+def test_build_declarations_refuse_invalid_input_and_hidden_operations(tmp_path):
+    client = _client(tmp_path)
+    people, units = _org_with_two_people(client)
+    ana, bob = people["Ana"], people["Bob"]
+    post = lambda path, body: client.post(path, json={"environment": "FOUNDER", **body}, headers=FOUNDER)
+    assert post("/api/v16/build/missions", {"title": "x", "requester_id": "COL-INCONNU", "lead_id": bob["id"]}).status_code == 422
+    mission = post("/api/v16/build/missions", {"title": "Ok", "requester_id": ana["id"], "lead_id": bob["id"]}).json()["mission"]
+    assert post("/api/v16/build/delegations", {"mission_ref": mission["mission_ref"], "assignor_id": ana["id"], "delegatee_id": ana["id"], "scope": ["x"]}).status_code == 422
+    assert post("/api/v16/build/delegations", {"mission_ref": "MIS-NOPE", "assignor_id": ana["id"], "delegatee_id": bob["id"], "scope": ["x"]}).status_code == 422
+    assert post("/api/v16/build/transitions", {"person_id": bob["id"], "transition_kind": "TRANSFER_ASSIGNMENT", "effective_at": "2099-01-01", "assignment_start": "2026-01-01"}).status_code == 422
+    assert post("/api/v16/build/transitions", {"person_id": bob["id"], "transition_kind": "END_ASSIGNMENT", "effective_at": "2099-01-01"}).status_code == 422  # début d'affectation requis
+    assert post("/api/v16/build/transitions", {"person_id": bob["id"], "transition_kind": "ACTIVATE_MANDATE", "effective_at": "2099-01-01", "assignment_start": "2026-01-01"}).status_code == 422
+    assert client.post("/api/v16/build/journey", json={"environment": "FOUNDER", "operation": "export"}, headers=FOUNDER).status_code == 422
+    assert client.delete("/api/v16/build/records/missions/MIS-NOPE?environment=FOUNDER", headers=FOUNDER).status_code == 404
+    # espaces séparés : le Client ne voit rien de ce que le Fondateur a déclaré
+    assert client.get("/api/v16/build/records?environment=CLIENT").json()["missions"] == []
+
+
+def test_build06_lab_demo_runs_on_the_org_dossier_and_keeps_every_guarantee_false(tmp_path):
+    client = _client(tmp_path)
+    _org_with_two_people(client)
+    data = client.post("/api/v16/build06/lab-demo", json={"environment": "FOUNDER"}, headers=FOUNDER).json()
+    assert data["connected"] is True and data["synthetic"] is True and data["scenario_count"] == len(data["scenarios"]) >= 10
+    guarantees = data["guarantees"]
+    for key in ("organization_recognized", "externally_verified_identity", "authority_granted", "permission_granted", "delegation_activated", "mandate_activated",
+                "registry_mutated", "execution_authorized", "synthetic_keys_persisted", "credential_or_session_token_exported"):
+        assert guarantees[key] is False, key
+
+
+def test_build09_engineering_contract_is_valid_fail_closed_traced_and_revisable(tmp_path):
+    client = _client(tmp_path)
+    pre = client.get("/api/v16/build09/preconditions").json()
+    assert pre["connected"] is True and pre["status"]["authority_mutation"] is False and "REPAIR" in pre["operation_types"]
+    made = client.post("/api/v16/build09/contract", json={"objective": "Réparer le module de relance", "operation_type": "REPAIR", "authorized_sources": ["src/relance.py"],
+                                                          "protected_sources": ["src/noyau.py"], "preserve_features": ["envoi planifié"], "validation_criteria": ["tests verts"]}).json()
+    assert made["connected"] is True and made["validation"]["valid"] is True and made["applied"] is False
+    assert made["contract"]["revision"] == 1 and "AUTO_APPLY" in made["contract"]["forbidden_effects"]
+    assert client.post("/api/v16/build09/contract", json={"objective": ""}).status_code == 422
+    unsupported = client.post("/api/v16/build09/contract", json={"objective": "x", "operation_type": "DESTROY"}).json()
+    assert unsupported["validation"]["valid"] is False
+    revised = client.post("/api/v16/build09/contract/revise", json={"contract": made["contract"], "changes": {"objective": "Réparer et tester la relance"}}).json()
+    assert revised["status"] == "CANDIDATE_REVISION" and revised["contract"]["revision"] == 2 and revised["validation"]["valid"] is True
+    forged = {**made["contract"], "objective": "Autre objectif"}  # empreinte invalide
+    assert client.post("/api/v16/build09/contract/revise", json={"contract": forged, "changes": {}}).json()["status"] == "REJECTED"
+    traced = [o for o in client.get("/api/audit").json()["operations"] if o["kind"] == "BUILD09_ENGINEERING_CONTRACT"]
+    assert len(traced) == 2
+
+
+def test_build10_links_a_trace_only_to_articles_the_user_declares(tmp_path):
+    client = _client(tmp_path)
+    catalogue = client.get("/api/v16/build10/dispositions").json()
+    assert catalogue["found"] is True and catalogue["count"] == 105 and catalogue["constitutional_meaning_evaluated"] is False
+    op_id = client.post("/api/governed/execute-attempt", json={"operation": "WORLD_ACTION"}).json()["op_id"]
+    linked = client.post("/api/v16/build10/link", json={"op_id": op_id, "refs": ["ART-1", "ART-999"]}).json()
+    assert linked["authorizing"] is False and linked["constitutional_applicability"] == "NOT_EVALUATED"
+    statuses = {l["canonical_id"]: l["linkage_status"] for l in linked["linkage"]["links"]}
+    assert statuses == {"ART-1": "EXPLICIT_REFERENCE_FOUND", "ART-999": "REFERENCE_UNRESOLVED"}  # l'inconnu reste inconnu
+    assert linked["linkage"]["authorizing"] is False and len(linked["linkage"]["linkage_sha256"]) == 64
+    assert client.post("/api/v16/build10/link", json={"op_id": "OP-NOPE", "refs": ["ART-1"]}).status_code == 404
+    assert client.post("/api/v16/build10/link", json={"op_id": op_id, "refs": []}).status_code == 422

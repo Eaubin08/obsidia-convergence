@@ -10,14 +10,14 @@ type Module = { n: string; name: string; role: string; where?: { to: string; lab
 const MODULES: Module[] = [
   { n: "01", name: "Modèle d’organisation", role: "Représente l’entreprise (services, rôles, relations) sous forme vérifiable.", where: { to: "/organization", label: "Organisation" } },
   { n: "02", name: "Personnes et affectations", role: "Contrôle qui fait quoi, sans rien authentifier ni autoriser.", where: { to: "/organization", label: "Organisation · Qui fait quoi" } },
-  { n: "03", name: "Cycle de vie de l’organisation", role: "Projette l’impact d’un changement (arrivée, départ, réaffectation)." },
-  { n: "04", name: "Missions et délégations bornées", role: "Revue d’une mission et de ses délégations. Exige des données de mission détaillées." },
-  { n: "05", name: "Parcours administrateur", role: "Parcours local en lecture seule sur les modules 01 à 04." },
-  { n: "06", name: "Identités de laboratoire", role: "Identités synthétiques de qualification uniquement : pas d’identité réelle." },
+  { n: "03", name: "Cycle de vie de l’organisation", role: "Projette l’impact d’un changement (changement de service, départ, suspension).", where: { to: "/pilotage", label: "Pilotage · Changements" } },
+  { n: "04", name: "Missions et délégations bornées", role: "Revue d’une mission et de ses délégations (candidates, jamais activées).", where: { to: "/pilotage", label: "Pilotage · Missions" } },
+  { n: "05", name: "Parcours administrateur", role: "Moteur de requêtes en lecture seule qui compose les modules 01 à 04.", where: { to: "/pilotage", label: "Pilotage · Aperçu" } },
+  { n: "06", name: "Identités de laboratoire", role: "Identités synthétiques de qualification uniquement : pas d’identité réelle.", where: { to: "/pilotage", label: "Pilotage · Démonstration" } },
   { n: "07", name: "Exécution gouvernée", role: "Contrat de mission, opérations permises ou refusées, changement d’exécutant.", where: { to: "/governed", label: "Exécution gouvernée" }, receiptPath: "/api/build07/status" },
   { n: "08", name: "Analyse structurelle", role: "Repère étapes sans responsable, boucles, informations sans origine.", where: { to: "/workflows", label: "Processus · Analyser" }, receiptPath: "/api/build08/status" },
-  { n: "09", name: "Ingénierie (Obsidure)", role: "Contrats de construction et de réparation, qualification de candidats.", where: { to: "/build", label: "Construire et réparer" }, receiptPath: "/api/v8/build09/status" },
-  { n: "10", name: "Preuves constitutionnelles", role: "Relie opérations et dispositions constitutionnelles, en lecture seule.", receiptPath: "/api/v9/build10/status" },
+  { n: "09", name: "Ingénierie (Obsidure)", role: "Contrats de construction et de réparation, qualification de candidats.", where: { to: "/build", label: "Construire et réparer · Contrat" }, receiptPath: "/api/v8/build09/status" },
+  { n: "10", name: "Preuves constitutionnelles", role: "Relie une trace aux articles que vous déclarez, en lecture seule.", where: { to: "/heritage", label: "Historique · Relier" }, receiptPath: "/api/v9/build10/status" },
   { n: "11", name: "Admission de ressources", role: "Contrôle préalable : la ressource est-elle déclarée et non interdite ?", where: { to: "/governed", label: "Exécution gouvernée" }, receiptPath: "/api/v11/build11/status" },
 ];
 

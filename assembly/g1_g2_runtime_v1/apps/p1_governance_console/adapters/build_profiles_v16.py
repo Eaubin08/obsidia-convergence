@@ -40,14 +40,9 @@ def organization_assignments(company_model_snapshot: dict[str, Any], organizatio
     people = [p for p in state.get("collaborators") or [] if isinstance(p, dict) and p.get("id")]
     actors = [{"actor_ref": str(p["id"]), "actor_kind": "NATURAL_PERSON", "provenance_refs": provenance} for p in people]
     units = [{"unit_ref": unit_id, "unit_kind": "SERVICE", "owner_organization_ref": organization_id, "provenance_refs": provenance} for unit_id in sorted(set(units_by_name.values()))]
-    assignments = []
-    for person in people:
-        role = str(person.get("role") or "").strip()
-        if not role:
-            continue
-        assignments.append({"assignment_ref": f"ASG-{person['id']}", "organization_ref": organization_id, "actor_ref": str(person["id"]),
-                            "function_ref": _function_ref(role), "role_record_id": str(person["id"]),
-                            "unit_ref": units_by_name.get(str(person.get("service", "")).casefold()), "provenance_refs": provenance})
+    from .build_journey_v16 import assignment_row
+    starts = ((state.get("build_records") or {}).get("assignment_starts") or {})
+    assignments = [assignment_row(p, organization_id, units_by_name, starts.get(str(p["id"]))) for p in people if str(p.get("role") or "").strip()]
     try:
         from obsidia_product_organization_assignments_v1 import build_organization_actor_assignment_extension, build_organization_actor_assignment_profile
         extension = build_organization_actor_assignment_extension(company_model_snapshot=company_model_snapshot, actors=actors, units=units, assignments=assignments)

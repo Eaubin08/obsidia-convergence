@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 import uuid
+from datetime import datetime, timezone
 from contextvars import ContextVar
 import hashlib
 import hmac
@@ -92,6 +93,8 @@ from ..adapters.heritage_explorer import (
 from ..adapters.local_orchestrator import execute_isolated_task, probe_executor_interfaces
 from ..adapters.local_resources_v5 import inspect_local_resources
 from ..adapters.native_organs_probe import probe_native_organs
+from ..adapters import build_journey_v16 as build_journey
+from ..adapters import build_misc_v16 as build_misc
 from ..adapters.build_profiles_v16 import organization_assignments, organization_completeness, resource_admission, workflow_structure_analysis
 from ..adapters.native_runtime_adapter import (
     compute_merkle_readonly,
@@ -2474,6 +2477,226 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 "diagnostic_counts": profile.get("diagnostic_counts", {}), "status": profile.get("status"),
                 "authority": "KX108_ONLY", "read_only": True, "grants_authority": False,
                 "mandate_activated": bool(profile.get("mandate_activated", False)), "identity_authenticated": bool(profile.get("identity_authenticated", False))}
+
+    # ---- BUILD03/04/05 : déclarations guidées et parcours administratif en lecture seule ----
+    JOURNEY_OPERATIONS = {"overview", "structure", "missions", "delegations", "impacts", "project-change", "review"}
+
+    def build_scope(environment: Any) -> tuple[str, str, dict[str, Any], dict[str, Any]]:
+        scope = product_environment(environment)
+        with environment_scope(scope):
+            organization_id, state = active_nova()
+        records = state.setdefault("build_records", build_journey.empty_records())
+        for key, default in build_journey.empty_records().items():
+            records.setdefault(key, default)
+        return scope, organization_id, state, records
+
+    def save_build_state(organization_id: str, state: dict[str, Any]) -> None:
+        registry.save_product_state(f"nova_organization_{organization_id}", state)
+
+    def iso_date(value: Any, field: str) -> str:
+        text = str(value or "").strip()
+        try:
+            parsed = datetime.fromisoformat(text if "T" in text else text + "T00:00:00+00:00")
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail={"reason": f"{field.upper()}_DATE_INVALID"}) from exc
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+
+    def person_by_id(state: dict[str, Any], person_id: Any) -> dict[str, Any]:
+        person = next((p for p in state.get("collaborators") or [] if isinstance(p, dict) and str(p.get("id")) == str(person_id)), None)
+        if person is None:
+            raise HTTPException(status_code=422, detail={"reason": "PERSON_NOT_IN_ACTIVE_ORGANIZATION"})
+        return person
+
+    @app.get("/api/v16/build/records")
+    def v16_build_records(environment: str = "CLIENT") -> dict[str, Any]:
+        scope, organization_id, state, records = build_scope(environment)
+        units_by_name = {str(s.get("name", "")).casefold(): str(s["id"]) for s in state.get("services") or [] if isinstance(s, dict) and s.get("id")}
+        people = [{"id": str(p["id"]), "name": p.get("name", ""), "role": p.get("role", ""), "service": p.get("service", ""), "unit_ref": units_by_name.get(str(p.get("service", "")).casefold()),
+                   "assignment_start": records["assignment_starts"].get(str(p["id"]))} for p in state.get("collaborators") or [] if isinstance(p, dict) and p.get("id")]
+        units = [{"id": str(s["id"]), "name": s.get("name", "")} for s in state.get("services") or [] if isinstance(s, dict) and s.get("id")]
+        return {"environment": scope, "organization_id": organization_id, "missions": records["missions"], "delegations": records["delegations"], "transitions": records["transitions"],
+                "people": people, "units": units, "transition_kinds": build_journey.TRANSITION_KINDS, "authority": "KX108_ONLY", "grants_authority": False}
+
+    @app.post("/api/v16/build/missions")
+    def v16_build_mission(body: dict[str, Any]) -> dict[str, Any]:
+        scope, organization_id, state, records = build_scope(body.get("environment"))
+        title = str(body.get("title") or "").strip()
+        if not title or len(title) > 160:
+            raise HTTPException(status_code=422, detail={"reason": "MISSION_TITLE_REQUIRED_OR_TOO_LONG"})
+        requester, lead = person_by_id(state, body.get("requester_id")), person_by_id(state, body.get("lead_id"))
+        unit_ref = str(body.get("unit_ref") or "") or None
+        if unit_ref and unit_ref not in {str(s.get("id")) for s in state.get("services") or [] if isinstance(s, dict)}:
+            raise HTTPException(status_code=422, detail={"reason": "UNIT_NOT_IN_ACTIVE_ORGANIZATION"})
+        record = {"mission_ref": f"MIS-{uuid.uuid4().hex[:8].upper()}", "title": title, "requester_id": str(requester["id"]), "lead_id": str(lead["id"]), "unit_ref": unit_ref,
+                  "declared_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        records["missions"].append(record)
+        save_build_state(organization_id, state)
+        return {"ok": True, "mission": record, "grants_authority": False}
+
+    @app.post("/api/v16/build/delegations")
+    def v16_build_delegation(body: dict[str, Any]) -> dict[str, Any]:
+        scope, organization_id, state, records = build_scope(body.get("environment"))
+        mission_ref = str(body.get("mission_ref") or "")
+        if mission_ref not in {m["mission_ref"] for m in records["missions"]}:
+            raise HTTPException(status_code=422, detail={"reason": "MISSION_NOT_DECLARED"})
+        assignor, delegatee = person_by_id(state, body.get("assignor_id")), person_by_id(state, body.get("delegatee_id"))
+        if assignor["id"] == delegatee["id"]:
+            raise HTTPException(status_code=422, detail={"reason": "DELEGATION_REQUIRES_TWO_DIFFERENT_PEOPLE"})
+        scope_lines = [str(s).strip() for s in (body.get("scope") or []) if str(s).strip()][:20]
+        if not scope_lines:
+            raise HTTPException(status_code=422, detail={"reason": "DELEGATION_SCOPE_REQUIRED"})
+        record = {"delegation_ref": f"DEL-{uuid.uuid4().hex[:8].upper()}", "mission_ref": mission_ref, "assignor_id": str(assignor["id"]), "delegatee_id": str(delegatee["id"]), "scope": scope_lines,
+                  "expires_utc": iso_date(body["expires_utc"], "expires") if body.get("expires_utc") else None}
+        records["delegations"].append(record)
+        save_build_state(organization_id, state)
+        return {"ok": True, "delegation": record, "grants_authority": False, "delegation_activated": False}
+
+    @app.post("/api/v16/build/transitions")
+    def v16_build_transition(body: dict[str, Any]) -> dict[str, Any]:
+        scope, organization_id, state, records = build_scope(body.get("environment"))
+        kind = str(body.get("transition_kind") or "")
+        if kind not in build_journey.TRANSITION_KINDS:
+            raise HTTPException(status_code=422, detail={"reason": "TRANSITION_KIND_NOT_SUPPORTED"})
+        person = person_by_id(state, body.get("person_id"))
+        target = str(body.get("target_unit_ref") or "") or None
+        if kind == "TRANSFER_ASSIGNMENT" and target not in {str(s.get("id")) for s in state.get("services") or [] if isinstance(s, dict)}:
+            raise HTTPException(status_code=422, detail={"reason": "TRANSFER_REQUIRES_A_TARGET_SERVICE"})
+        if not body.get("effective_at"):
+            raise HTTPException(status_code=422, detail={"reason": "TRANSITION_EFFECTIVE_DATE_REQUIRED"})
+        if body.get("assignment_start"):
+            records["assignment_starts"][str(person["id"])] = iso_date(body["assignment_start"], "assignment_start")
+        if str(person["id"]) not in records["assignment_starts"]:
+            raise HTTPException(status_code=422, detail={"reason": "ASSIGNMENT_START_DATE_REQUIRED"})
+        record = {"transition_ref": f"TR-{uuid.uuid4().hex[:8].upper()}", "transition_kind": kind, "person_id": str(person["id"]), "target_unit_ref": target if kind == "TRANSFER_ASSIGNMENT" else None,
+                  "effective_at_utc": iso_date(body["effective_at"], "effective")}
+        records["transitions"].append(record)
+        save_build_state(organization_id, state)
+        return {"ok": True, "transition": record, "applied": False, "grants_authority": False}
+
+    @app.delete("/api/v16/build/records/{kind}/{ref}")
+    def v16_build_delete(kind: str, ref: str, environment: str = "CLIENT") -> dict[str, Any]:
+        scope, organization_id, state, records = build_scope(environment)
+        keys = {"missions": "mission_ref", "delegations": "delegation_ref", "transitions": "transition_ref"}
+        if kind not in keys:
+            raise HTTPException(status_code=404, detail={"reason": "RECORD_KIND_UNKNOWN"})
+        before = len(records[kind])
+        records[kind] = [r for r in records[kind] if r.get(keys[kind]) != ref]
+        if kind == "missions":
+            records["delegations"] = [d for d in records["delegations"] if d.get("mission_ref") != ref]
+        if len(records[kind]) == before:
+            raise HTTPException(status_code=404, detail={"reason": "RECORD_NOT_FOUND"})
+        save_build_state(organization_id, state)
+        return {"ok": True, "deleted": ref}
+
+    @app.post("/api/v16/build/journey")
+    def v16_build_journey(body: dict[str, Any]) -> dict[str, Any]:
+        scope, organization_id, state, records = build_scope(body.get("environment"))
+        operation = str(body.get("operation") or "overview")
+        if operation not in JOURNEY_OPERATIONS:
+            raise HTTPException(status_code=422, detail={"reason": "JOURNEY_OPERATION_NOT_EXPOSED"})
+        api_services = registry.list_api_connections(scope)
+        mcp_servers = registry.list_mcp_connections(scope)
+        resources = [item for item in registry.list_founder_ecosystem_items() if item.get("environment") == scope]
+        objects = company_inventory(state, api_services, mcp_servers, resources, sorted(gmail_capability_ids(scope) | github_capability_ids(scope)))
+        saved = [item for item in (state.get("company_model_relations") or []) if item.get("environment") == scope]
+        model = company_snapshot(organization_id, objects, saved)
+        refs = [str(x) for x in (body.get("transition_refs") or [])]
+        selected = [t for t in records["transitions"] if t["transition_ref"] in refs]
+        now = datetime.now(timezone.utc)
+        at = max([now] + [datetime.fromisoformat(t["effective_at_utc"]) for t in selected])
+        try:
+            bundle = build_journey.build_bundle(model, organization_id, state, records)
+        except (ValueError, TypeError, KeyError) as exc:
+            raise HTTPException(status_code=422, detail={"reason": "ADMIN_DATA_INVALID", "message": str(exc)[:200]}) from exc
+        params: dict[str, Any] = {}
+        if operation in {"project-change", "impacts"} and refs:
+            params["transition_refs"] = refs
+            if operation == "impacts":
+                params["changed_actor_refs"] = sorted({t["person_id"] for t in selected})
+        outcome = build_journey.run(bundle, organization_id, operation, at.strftime("%Y-%m-%dT%H:%M:%S+00:00"), mission=body.get("mission_ref") or None, actor=body.get("actor_ref") or None,
+                                    unit=body.get("unit_ref") or None, parameters=params)
+        if not outcome["ok"]:
+            raise HTTPException(status_code=422, detail={"reason": outcome["code"], "message": outcome["detail"]})
+        labels = {str(p["id"]): p.get("name", "") for p in state.get("collaborators") or [] if isinstance(p, dict) and p.get("id")}
+        labels.update({str(s["id"]): s.get("name", "") for s in state.get("services") or [] if isinstance(s, dict) and s.get("id")})
+        labels.update({m["mission_ref"]: m["title"] for m in records["missions"]})
+        return {"environment": scope, "operation": operation, "reference_time_utc": at.strftime("%Y-%m-%dT%H:%M:%S+00:00"), "result": outcome["result"], "labels": labels,
+                "read_only": True, "grants_authority": False, "mandate_activated": False, "decision_authority": "KX108_ONLY"}
+
+    @app.post("/api/v16/build06/lab-demo")
+    def v16_build06_lab_demo(body: dict[str, Any] | None = None) -> dict[str, Any]:
+        scope, organization_id, state, records = build_scope((body or {}).get("environment"))
+        objects = company_inventory(state, registry.list_api_connections(scope), registry.list_mcp_connections(scope),
+                                    [i for i in registry.list_founder_ecosystem_items() if i.get("environment") == scope], sorted(gmail_capability_ids(scope) | github_capability_ids(scope)))
+        model = company_snapshot(organization_id, objects, [i for i in (state.get("company_model_relations") or []) if i.get("environment") == scope])
+        try:
+            bundle = build_journey.build_bundle(model, organization_id, state, records)
+        except (ValueError, TypeError, KeyError) as exc:
+            raise HTTPException(status_code=422, detail={"reason": "ADMIN_DATA_INVALID", "message": str(exc)[:200]}) from exc
+        res = build_misc.lab_demonstration(bundle, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        report = res.get("report") or {}
+        return {"environment": scope, "connected": res["connected"], "error": res.get("error"), "scenario_count": report.get("scenario_count"),
+                "scenarios": [{k: s.get(k) for k in ("scenario", "observed_status", "identity")} for s in report.get("scenarios", [])],
+                "identity_statuses_observed": report.get("identity_statuses_observed", []),
+                "guarantees": {k: report.get(k) for k in ("organization_recognized", "externally_verified_identity", "authority_granted", "permission_granted", "delegation_activated",
+                                                           "mandate_activated", "registry_mutated", "execution_authorized", "synthetic_keys_persisted", "credential_or_session_token_exported")},
+                "synthetic": True, "decision_authority": "KX108_ONLY"}
+
+    @app.get("/api/v16/build09/preconditions")
+    def v16_build09_preconditions() -> dict[str, Any]:
+        res = build_misc.engineering_preconditions()
+        return {"connected": res["connected"], "error": res.get("error"), "status": res["status"], "operation_types": res["operation_types"], "labels": build_misc.OPERATION_LABELS, "authority": "KX108_ONLY"}
+
+    @app.post("/api/v16/build09/contract")
+    def v16_build09_contract(body: dict[str, Any]) -> dict[str, Any]:
+        def lines(value: Any) -> list[str]:
+            return [str(x).strip() for x in (value or []) if str(x).strip()][:50] if isinstance(value, list) else []
+        objective = str(body.get("objective") or "").strip()
+        if not objective:
+            raise HTTPException(status_code=422, detail={"reason": "ENGINEERING_OBJECTIVE_REQUIRED"})
+        fields = {"engineering_id": f"ENG-{uuid.uuid4().hex[:8].upper()}", "mission_id": str(body.get("mission_id") or "").strip(), "objective": objective,
+                  "operation_type": str(body.get("operation_type") or "CONSTRUCT"), "authorized_sources": lines(body.get("authorized_sources")),
+                  "protected_sources": lines(body.get("protected_sources")), "preserve_features": lines(body.get("preserve_features")),
+                  "validation_criteria": lines(body.get("validation_criteria")), "target_environment": str(body.get("target_environment") or "").strip()}
+        res = build_misc.engineering_contract(fields)
+        record = registry.record_operation(kind="BUILD09_ENGINEERING_CONTRACT", actor_id="frontend:pilotage", status="CONTRACT_VALID" if (res.get("validation") or {}).get("valid") else "CONTRACT_INVALID",
+                                           intent="BUILD09 engineering contract prepared (never applied)", payload={"engineering_id": fields["engineering_id"], "operation_type": fields["operation_type"]},
+                                           result=res.get("validation") or {}, provenance_class=res.get("provenance_class", "REAL_NATIVE"), provenance_source="obsidia_product_engineering_governance_v1")
+        return {"connected": res["connected"], "error": res.get("error"), "contract": res["contract"], "validation": res["validation"], "op_id": record["op_id"],
+                "applied": False, "authority": "NON_SOVEREIGN", "decision_authority": "KX108_ONLY"}
+
+    @app.post("/api/v16/build09/contract/revise")
+    def v16_build09_revise(body: dict[str, Any]) -> dict[str, Any]:
+        contract = body.get("contract")
+        changes = body.get("changes")
+        if not isinstance(contract, dict) or not isinstance(changes, dict):
+            raise HTTPException(status_code=422, detail={"reason": "CONTRACT_AND_CHANGES_REQUIRED"})
+        res = build_misc.engineering_revision(contract, changes)
+        return {"connected": res["connected"], "error": res.get("error"), "status": res.get("status"), "reason": res.get("reason"), "contract": res["contract"], "validation": res["validation"], "applied": False, "decision_authority": "KX108_ONLY"}
+
+    @app.get("/api/v16/build10/dispositions")
+    def v16_build10_dispositions() -> dict[str, Any]:
+        entries = build_misc.constitution_entries()
+        return {"found": bool(entries), "count": len(entries), "entries": [{k: e.get(k) for k in ("canonical_id", "article_number", "title", "status")} for e in entries],
+                "constitutional_meaning_evaluated": False, "authority": "NONE"}
+
+    @app.post("/api/v16/build10/link")
+    def v16_build10_link(body: dict[str, Any]) -> dict[str, Any]:
+        op_id = str(body.get("op_id") or "")
+        refs = body.get("refs")
+        if not isinstance(refs, list) or not refs or len(refs) > 20 or not all(isinstance(r, str) for r in refs):
+            raise HTTPException(status_code=422, detail={"reason": "CONSTITUTIONAL_REFS_REQUIRED_MAX_20"})
+        if not registry.get_operation(op_id):
+            raise HTTPException(status_code=404, detail={"reason": "OPERATION_NOT_FOUND"})
+        res = build_misc.link_to_constitution(op_id, refs)
+        linkage = res.get("linkage") or {}
+        if res["connected"]:
+            registry.record_operation(kind="BUILD10_CONSTITUTIONAL_LINKAGE", actor_id="frontend:pilotage", status=str(linkage.get("status", "UNKNOWN")),
+                                      intent="BUILD10 explicit constitutional references linked to a trace (applicability not evaluated)", payload={"op_id": op_id, "refs": refs},
+                                      result={"status": linkage.get("status"), "linkage_sha256": linkage.get("linkage_sha256")}, provenance_class="REAL_NATIVE", provenance_source="obsidia_product_constitutional_convergence_v1")
+        return {"connected": res["connected"], "error": res.get("error"), "linkage": linkage, "authorizing": False, "constitutional_applicability": "NOT_EVALUATED", "decision_authority": "KX108_ONLY"}
 
     @app.post("/api/v16/composition/relations")
     def v16_composition_create_relation(body: dict[str, Any]) -> dict[str, Any]:

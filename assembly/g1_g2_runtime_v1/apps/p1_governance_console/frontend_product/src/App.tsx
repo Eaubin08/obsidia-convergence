@@ -10,6 +10,7 @@ import { AgentsPage } from "./pages/AgentsPage";
 import { MissionsPage } from "./pages/MissionsPage";
 import { DecisionsPage } from "./pages/DecisionsPage";
 import { HistoryProofsPage } from "./pages/HistoryProofsPage";
+import { PilotagePage } from "./pages/PilotagePage";
 import { GovernedExecutionPage } from "./pages/GovernedExecutionPage";
 import { GovernancePage } from "./pages/GovernancePage";
 import { BuildPage } from "./pages/BuildPage";
@@ -44,6 +45,7 @@ const founderNavigation = [
 
 const founderAdvancedNavigation = [
   { to: "/heritage", label: "Historique & preuves", icon: Layers3 },
+  { to: "/pilotage", label: "Pilotage de l’organisation", icon: Building2 },
   { to: "/governed", label: "Exécution gouvernée", icon: ShieldCheck },
   { to: "/build", label: "Construire et réparer", icon: Wrench },
   { to: "/governance", label: "Sécurité", icon: Scale },
@@ -63,6 +65,7 @@ function pageTitle(path: string, _env: Environment) {
     "/heritage": "Historique & preuves",
     "/build": "Construire et réparer",
     "/governed": "Exécution gouvernée",
+    "/pilotage": "Pilotage de l’organisation",
     "/governance": "Sécurité et preuves",
     "/qualification": "État des fonctions",
   } as Record<string, string>)[path] || "OBSIDIA P1";
@@ -106,6 +109,7 @@ function ProductShell() {
         <Route path="/improve" element={environment === "CLIENT" ? <BuildPage mode="improve" /> : <Navigate to="/" replace />} />
         <Route path="/projects" element={environment === "FOUNDER" ? <MissionsPage /> : <Navigate to="/" replace />} />
         <Route path="/heritage" element={environment === "FOUNDER" ? <HistoryProofsPage /> : <Navigate to="/" replace />} />
+        <Route path="/pilotage" element={<PilotagePage />} />
         <Route path="/governed" element={environment === "FOUNDER" ? <GovernedExecutionPage /> : <Navigate to="/" replace />} />
         <Route path="/build" element={environment === "FOUNDER" ? <BuildPage mode="heritage" /> : <Navigate to="/" replace />} />
         <Route path="/decisions" element={environment === "FOUNDER" ? <DecisionsPage /> : <Navigate to="/" replace />} />

@@ -3,12 +3,13 @@ import { useLoad } from "../lib/useLoad";
 import { get, post } from "../lib/api";
 import { friendlyError } from "../lib/friendlyErrors";
 import { Badge, Button, EmptyState, EvidenceButton, FormError, InlineNotice, Loading, PageHeader, Panel } from "../components/ui";
+import { ConstitutionLinkPanel } from "../components/ConstitutionLinkPanel";
 
 type Operation = { op_id: string; kind: string; actor_id: string; status: string; authority: string; intent: string; fingerprint_sha256: string; provenance_class?: string; created_at: string };
 type Stage = { stage: string; detail?: unknown; actor?: string; authority?: string; status?: string; sha256?: string; timestamp?: string };
 type Replay = { op_id: string; provenance_class: string; causal_chain: Stage[]; operation: Operation };
 
-const KINDS: Record<string, string> = { GOVERNED_EXECUTE_ATTEMPT: "Demande au noyau", SIGMA_TOOLING_ADVISORY: "Avis Sigma", BUILD07_VALIDATE_CONTRACT: "Contrat de mission validé", BUILD07_EVALUATE_OPERATION: "Opération de mission évaluée", BUILD11_RESOURCE_ADMISSION: "Admission de ressource", CONSOLE_BOOTSTRAP: "Démarrage de la console" };
+const KINDS: Record<string, string> = { GOVERNED_EXECUTE_ATTEMPT: "Demande au noyau", SIGMA_TOOLING_ADVISORY: "Avis Sigma", BUILD07_VALIDATE_CONTRACT: "Contrat de mission validé", BUILD07_EVALUATE_OPERATION: "Opération de mission évaluée", BUILD11_RESOURCE_ADMISSION: "Admission de ressource", BUILD09_ENGINEERING_CONTRACT: "Contrat d’ingénierie", BUILD10_CONSTITUTIONAL_LINKAGE: "Liaison constitutionnelle", CONSOLE_BOOTSTRAP: "Démarrage de la console" };
 const kindLabel = (kind: string) => KINDS[kind] || kind.replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
 const tone = (status: string): "green" | "amber" | "red" | "blue" | "neutral" => (status === "ALLOW" ? "green" : status === "BLOCK" ? "red" : status === "HOLD" ? "amber" : status === "ADVISORY_ONLY" ? "blue" : "neutral");
 const when = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "medium" }); };
@@ -71,7 +72,7 @@ export function HistoryProofsPage() {
             {!replay ? <p className="muted">Lecture de la trace…</p> : <>
               {replay.causal_chain.map((s) => <div key={s.stage}><div className="field-label">{STAGES[s.stage] || s.stage}</div>
                 {s.sha256 ? <p><code className="hash-code">{s.sha256}</code><br /><small className="muted">enregistrée le {when(s.timestamp || "")}</small></p> : <p>{show(s.detail)}{s.actor ? <><br /><small className="muted">par {s.actor}</small></> : null}</p>}</div>)}
-              <div className="row"><EvidenceButton label="Voir la trace complète" proof={replay} /></div></>}
+              <div className="row"><EvidenceButton label="Voir la trace complète" proof={replay} /></div><ConstitutionLinkPanel opId={o.op_id} /></>}
           </div>}
         </li>)}</ul>}
     </Panel>

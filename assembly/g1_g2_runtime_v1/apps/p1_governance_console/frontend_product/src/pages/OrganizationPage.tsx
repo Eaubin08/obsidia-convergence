@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useLoad } from "../lib/useLoad";
 import { post } from "../lib/api";
 import type { NovaOrganization } from "../lib/api";
@@ -80,6 +81,8 @@ export function OrganizationPage() {
 
     <AssignmentsDiagnostic refreshKey={`${org.active_organization_id}-${org.collaborators.map((c) => c.id + c.role + c.service).join("|")}`} />
     <OrganizationDiagnostic refreshKey={`${org.active_organization_id}-${org.collaborators.length}-${org.services.length}-${org.workflows.length}`} />
+
+    <p className="muted small">Missions, délégations et changements de l’organisation : <Link to="/pilotage">ouvrir le pilotage de l’organisation</Link>.</p>
 
     <details className="advanced-block"><summary>Options avancées : relations entre les éléments</summary>
       <p className="muted small">Relier des personnes, des rôles et des processus entre eux. Ces liens restent des déclarations : ils ne donnent aucun droit d’agir.</p>
