@@ -126,6 +126,8 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
       </Panel>
       <Panel title="Vos dépôts" description="Les dépôts que GitHub vous a autorisés. Cliquez sur l’un d’eux pour parcourir ses fichiers." action={<Button variant="ghost" busy={busy} onClick={() => void reloadRepos(1)}><RefreshCw size={14} />Actualiser</Button>}>
         {busy && repositories.length === 0 && <Loading label="Lecture de vos dépôts sur GitHub…" />}
+        {repositories.length > 0 && !hasMore && repositories.every(r => !r.private) && <InlineNotice tone="warning">Ce jeton ne voit que {repositories.length} dépôt(s), tous publics. Si vous avez des dépôts privés, le jeton n’y a pas accès. Sur GitHub : Settings, Developer settings, Fine-grained tokens, votre jeton, « Repository access » : choisissez « All repositories », puis revenez ici et cliquez sur « Actualiser » (pas besoin de recoller le jeton).</InlineNotice>}
+        {repositories.length > 0 && <p className="muted small">{repositories.length} dépôt(s) visibles dont {repositories.filter(r => r.private).length} privé(s){hasMore ? " (liste partielle : « Charger la suite »)" : ""}.</p>}
         <input className="repo-search" value={repoQuery} onChange={e => setRepoQuery(e.target.value)} placeholder="Rechercher un dépôt…" aria-label="Rechercher un dépôt" />
         {(() => {
           const visible = [...repositories].filter(r => !repoQuery.trim() || `${r.full_name} ${r.description}`.toLowerCase().includes(repoQuery.trim().toLowerCase())).sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));

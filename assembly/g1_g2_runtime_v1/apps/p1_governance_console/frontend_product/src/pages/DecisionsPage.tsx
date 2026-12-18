@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLoad } from "../lib/useLoad";
 import { post } from "../lib/api";
 import { friendlyError } from "../lib/friendlyErrors";
-import { Badge, Button, EmptyState, FormError, InlineNotice, Loading, PageHeader, Panel, SelectField, TextAreaField, TextField } from "../components/ui";
+import { Advanced, Badge, Button, EmptyState, FormError, InlineNotice, Loading, PageHeader, Panel, SelectField, TextAreaField, TextField } from "../components/ui";
 
 type Verdict = { status: string; reason?: string; execution_authorized?: boolean; target_mutated?: boolean; action_ticket_issued?: boolean };
 type Attempt = { ok: boolean; native_verdict: Verdict; op_id: string };
@@ -94,7 +94,7 @@ export function DecisionsPage() {
   const verdict = attempt?.native_verdict;
 
   return <>
-    <PageHeader eyebrow="ESPACE FONDATEUR" title="Décisions" description="Demandez au noyau KX108 s’il autorise une opération. Cette page ne décide rien : elle transmet la demande et affiche sa réponse, telle quelle." />
+    <PageHeader eyebrow="ESPACE FONDATEUR" title="Décisions" help={{"purpose": "C’est le guichet du noyau KX108, la seule autorité. Vous lui demandez « ai-je le droit de faire cela ? » et vous voyez sa réponse telle quelle. Dans cette version, la réponse est toujours HOLD (« pas encore »).", "steps": ["Choisissez l’opération à demander.", "Cliquez sur « Demander au noyau » et lisez la réponse.", "Facultatif : utilisez les outils avancés (avis Sigma, racine de preuve) plus bas."], "note": "HOLD n’est pas une panne : c’est le comportement voulu tant que l’exécution n’est pas libérée."}} description="Demandez au noyau KX108 s’il autorise une opération. Cette page ne décide rien : elle transmet la demande et affiche sa réponse, telle quelle." />
     <InlineNotice tone="info">Règles : pas d’exécution sans ALLOW, le doute donne HOLD, et tout est tracé. Dans cette version, l’exécution n’est pas libérée : toute demande reçoit HOLD.</InlineNotice>
     <FormError>{error}</FormError>
 
@@ -116,6 +116,21 @@ export function DecisionsPage() {
       </div>}
     </Panel>
 
+    <Panel title="Demandes précédentes" description="Chaque demande est tracée avec son empreinte.">
+      {history.length === 0 ? <EmptyState title="Aucune demande" description="Vos demandes au noyau apparaîtront ici." /> :
+        <ul className="cap-list">{history.map((o) => <li key={o.op_id} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{opLabel(o.payload?.operation)}</strong><small>{when(o.created_at)} · {o.op_id}</small></span><Badge tone={tone(o.status)}>{o.status}</Badge></div></li>)}</ul>}
+    </Panel>
+
+    <Panel title="État des rails du noyau" description="Ce que chaque rail sait faire aujourd’hui. Aucun n’ouvre un droit d’écriture.">
+      {!status.data?.connected && <InlineNotice tone="warning">Le noyau n’est pas joignable depuis ce serveur.</InlineNotice>}
+      <ul className="cap-list">{Object.entries(status.data?.capabilities || {}).filter(([key]) => RAILS[key]).map(([key, value]) => {
+        const rail = RAILS[key]; const text = rail.text[String(value)] || String(value);
+        const t: "green" | "amber" | "neutral" = /HOLD|attente|non libérée/i.test(text) ? "amber" : /Non connecté/.test(text) ? "neutral" : "green";
+        return <li key={key} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{rail.name}</strong></span><Badge tone={t}>{text}</Badge></div></li>;
+      })}</ul>
+    </Panel>
+
+    <Advanced title="Outils avancés : avis Sigma et racine de preuve">
     <Panel title="Avis Sigma (outillage et construction)" description="Saisissez 4 avis (les vôtres ou ceux de vos assistants). Sigma les agrège et rend un avis consultatif : il ne peut jamais autoriser une action.">
       <div className="grid grid-2">{votes.map((v, i) => <div className="vote-card" key={i}>
         <TextField label="Nom de l’avis" value={v.agent_id} onChange={(e) => patchVote(i, { agent_id: e.target.value })} />
@@ -143,24 +158,11 @@ export function DecisionsPage() {
         </ul></div>}
     </Panel>
 
-    <Panel title="Demandes précédentes" description="Chaque demande est tracée avec son empreinte.">
-      {history.length === 0 ? <EmptyState title="Aucune demande" description="Vos demandes au noyau apparaîtront ici." /> :
-        <ul className="cap-list">{history.map((o) => <li key={o.op_id} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{opLabel(o.payload?.operation)}</strong><small>{when(o.created_at)} · {o.op_id}</small></span><Badge tone={tone(o.status)}>{o.status}</Badge></div></li>)}</ul>}
-    </Panel>
-
-    <Panel title="État des rails du noyau" description="Ce que chaque rail sait faire aujourd’hui. Aucun n’ouvre un droit d’écriture.">
-      {!status.data?.connected && <InlineNotice tone="warning">Le noyau n’est pas joignable depuis ce serveur.</InlineNotice>}
-      <ul className="cap-list">{Object.entries(status.data?.capabilities || {}).filter(([key]) => RAILS[key]).map(([key, value]) => {
-        const rail = RAILS[key]; const text = rail.text[String(value)] || String(value);
-        const t: "green" | "amber" | "neutral" = /HOLD|attente|non libérée/i.test(text) ? "amber" : /Non connecté/.test(text) ? "neutral" : "green";
-        return <li key={key} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{rail.name}</strong></span><Badge tone={t}>{text}</Badge></div></li>;
-      })}</ul>
-    </Panel>
-
     <Panel title="Calculer une racine de preuve" description="Collez des empreintes SHA-256 (une par ligne). Le noyau calcule leur racine de Merkle, en lecture seule, sans rien écrire.">
       <TextAreaField label="Empreintes SHA-256" rows={5} value={digests} onChange={(e) => setDigests(e.target.value)} placeholder="64 caractères hexadécimaux par ligne" />
       <div className="form-actions"><Button variant="secondary" busy={busy} disabled={!digests.trim()} onClick={() => void computeRoot()}>Calculer la racine</Button></div>
       {root && <InlineNotice tone="success"><div><strong>Racine calculée sur {root.count} empreinte(s)</strong><div><code className="hash-code">{root.root}</code></div></div></InlineNotice>}
     </Panel>
+    </Advanced>
   </>;
 }

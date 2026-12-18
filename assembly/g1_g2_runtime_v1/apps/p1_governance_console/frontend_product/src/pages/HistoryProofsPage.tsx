@@ -57,7 +57,7 @@ export function HistoryProofsPage() {
   if (!audit.data && audit.loading) return <Loading label="Lecture de l’historique…" />;
 
   return <>
-    <PageHeader eyebrow="ESPACE FONDATEUR · AVANCÉ" title="Historique & preuves" description="Tout ce que le système a tracé : qui a demandé quoi, quelle a été la décision, et l’empreinte qui l’atteste. Lecture seule." />
+    <PageHeader eyebrow="ESPACE FONDATEUR · AVANCÉ" title="Historique & preuves" help={{"purpose": "Le journal de tout ce qui s’est passé : chaque demande, la réponse du noyau, et l’empreinte qui prouve que rien n’a été modifié ensuite.", "steps": ["Parcourez la liste, la plus récente d’abord.", "Ouvrez une ligne pour voir ses détails et sa chaîne de preuve."], "note": "Lecture seule : cette page ne change rien."}} description="Tout ce que le système a tracé : qui a demandé quoi, quelle a été la décision, et l’empreinte qui l’atteste. Lecture seule." />
     <InlineNotice tone="info">Une empreinte SHA-256 identifie une trace de façon unique : si la trace changeait, l’empreinte changerait. La racine de Merkle résume toutes les empreintes en une seule valeur.</InlineNotice>
     <FormError>{error}</FormError>
 

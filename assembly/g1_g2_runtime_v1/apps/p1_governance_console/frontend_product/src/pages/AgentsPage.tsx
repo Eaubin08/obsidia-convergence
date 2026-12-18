@@ -11,6 +11,12 @@ type External = { agents: Array<{ id: string; name: string; state: string; kind?
 type Capability = { id: string; label: string };
 type GmailCapabilities = { capabilities: Array<{ id: string; label: string; read_only: boolean }> };
 
+const TEMPLATES = [
+  { title: "Lecteur de dépôts GitHub", role: "Lecture du code", objective: "Lister et lire les dépôts GitHub autorisés pour m’en faire un résumé clair.", restrictions: "Ne jamais modifier un dépôt, ni publier ou supprimer quoi que ce soit." },
+  { title: "Veilleur de boîte mail", role: "Suivi des mails", objective: "Compter les messages récents de ma boîte Gmail et me dire s’il y en a de nouveaux.", restrictions: "Ne jamais conserver ni recopier l’objet, l’expéditeur ou le contenu d’un mail. Ne jamais répondre." },
+  { title: "Relecteur de missions", role: "Contrôle de comptes rendus", objective: "Relire le compte rendu qu’une IA m’a rendu et signaler ce qui manque ou semble incohérent.", restrictions: "Ne jamais valider à ma place. Ne rien modifier." },
+];
+
 export function AgentsPage() {
   const { environment } = useEnvironment();
   const org = useLoad<Org>("/api/v13/nova");
@@ -42,8 +48,9 @@ export function AgentsPage() {
     catch (e) { setError(e instanceof Error ? e.message : "Enregistrement refuse"); }
   }
   return <>
-    <PageHeader eyebrow={environment === "CLIENT" ? "ESPACE CLIENT" : "ESPACE FONDATEUR"} title="Assistants" description={environment === "CLIENT" ? "Un assistant fait un travail précis pour vous, avec uniquement les outils que vous lui donnez." : "Configurez les assistants et examinez les exécutants effectivement observés par le système."} />
+    <PageHeader eyebrow={environment === "CLIENT" ? "ESPACE CLIENT" : "ESPACE FONDATEUR"} title="Assistants" help={{"purpose": "Un assistant est une fiche de poste : un nom, un rôle, ce qu’il doit faire, ce qu’il ne doit pas faire, et la liste exacte des outils qu’il a le droit d’utiliser (GitHub, Gmail…). Il ne fait rien tout seul.", "steps": ["Créez un assistant (ou partez d’un modèle ci-dessous).", "Cochez les outils qu’il peut utiliser : sans coche, il n’a aucun accès.", "Dans un processus, attribuez-lui une étape : c’est là qu’il travaille, dans les limites que vous avez fixées."], "note": "Ne cochez que le nécessaire. Vous pouvez retirer un outil à tout moment."}} description={environment === "CLIENT" ? "Un assistant fait un travail précis pour vous, avec uniquement les outils que vous lui donnez." : "Configurez les assistants et examinez les exécutants effectivement observés par le système."} />
     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}{error && <InlineNotice tone="error">{error}</InlineNotice>}
+    {<Panel title="Modèles prêts à l’emploi" description="Un clic remplit le formulaire ci-dessous. Vous pouvez tout modifier avant de créer l’assistant."><div className="row">{TEMPLATES.map(t => <Button key={t.title} variant="secondary" onClick={() => { setName(t.title); setRole(t.role); setObjective(t.objective); setRestrictions(t.restrictions); setNotice("Modèle chargé : vérifiez le formulaire, puis cliquez sur « Créer l’assistant »."); setError(""); }}>{t.title}</Button>)}</div></Panel>}
     {<Panel title="Créer un assistant" description="Donnez-lui un nom et expliquez ce qu’il doit faire. Il ne lance rien tout seul."><div className="form-grid"><TextField label="Nom de l’assistant" value={name} onChange={e => setName(e.target.value)} required /><TextField label="Son rôle (ex. Aide au support)" value={role} onChange={e => setRole(e.target.value)} required /><TextAreaField label="Ce qu’il doit faire" value={objective} onChange={e => setObjective(e.target.value)} required /><TextAreaField label="Ce qu’il ne doit pas faire (facultatif)" value={restrictions} onChange={e => setRestrictions(e.target.value)} /></div><div className="form-actions"><Button onClick={() => void create()} disabled={!name.trim() || !role.trim() || !objective.trim()}>Créer l’assistant</Button></div></Panel>}
     <div className="grid grid-2">
       <Panel title="Vos assistants" description="Cochez les outils que chaque assistant a le droit d’utiliser.">{(org.data?.agents || []).map(agent => <AgentCard key={agent.id} agent={agent} capabilities={capabilities} onSave={values => void saveAgent(agent.id, values)} />)}</Panel>

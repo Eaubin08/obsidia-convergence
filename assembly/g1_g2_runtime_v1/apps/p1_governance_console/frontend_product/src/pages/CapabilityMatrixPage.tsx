@@ -32,7 +32,7 @@ export function CapabilityMatrixPage() {
   const data = matrix.data;
 
   return <>
-    <PageHeader eyebrow="ESPACE FONDATEUR · AVANCÉ" title="État des fonctions" description="Où en est chaque fonction d’Obsidia P1 : construite, partielle, envisagée ou non établie. Lecture seule, telle que documentée." />
+    <PageHeader eyebrow="ESPACE FONDATEUR · AVANCÉ" title="État des fonctions" help={{"purpose": "La liste honnête des 27 fonctions d’Obsidia : lesquelles marchent, lesquelles sont partielles, lesquelles ne sont que prévues.", "steps": ["Repérez le statut de chaque fonction.", "Ouvrez une fonction pour voir ce qui est observé et ses limites."], "note": "C’est la page à consulter pour savoir ce qui est réellement disponible."}} description="Où en est chaque fonction d’Obsidia P1 : construite, partielle, envisagée ou non établie. Lecture seule, telle que documentée." />
     <InlineNotice tone="info">Situation au 17/12/2026 : <strong>aucune fonction n’a d’autorisation de production</strong> (HOLD). « Construite et qualifiée » veut dire vérifiée en laboratoire, pas mise en service.</InlineNotice>
 
     <div className="metric-strip">
