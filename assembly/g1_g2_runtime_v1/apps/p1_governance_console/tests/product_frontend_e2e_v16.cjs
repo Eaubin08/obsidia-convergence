@@ -184,6 +184,14 @@ async function main() {
     await page.getByRole("button", { name: "Calculer la racine" }).click();
     await page.getByText(/fa0dafbf43f1f551e536353e9d1a942a8e86e41a0b58dfeaf264ef217f6b862a/).waitFor();
     results.push({ task: "founder_kernel_request_held_and_proof_root", ok: true, observed: "native HOLD, execution_authorized=false, traced; read-only Merkle root computed" });
+    // Historique & preuves : la demande au noyau est tracée avec son empreinte ; racine calculée par le noyau.
+    await page.getByRole("link", { name: "Historique & preuves" }).click();
+    await page.getByRole("button", { name: /Demande au noyau/ }).filter({ hasText: "HOLD" }).first().click();
+    await page.getByText("Empreinte de preuve").waitFor();
+    await page.getByText("par frontend:pilotage").waitFor();
+    await page.getByRole("button", { name: /Calculer la racine/ }).click();
+    await page.getByText(/Racine calculée sur \d+ empreinte/).waitFor();
+    results.push({ task: "founder_history_trace_chain_and_merkle_root", ok: true, observed: "kernel request traced as 4-stage chain with SHA-256; native read-only Merkle root over history" });
     await page.getByRole("link", { name: "Missions" }).click();
     await page.getByText("Options avancées : projets, ressources, campagnes").click();
     await page.getByLabel("Nom de la ressource").fill("Ressource campagne E2E");
