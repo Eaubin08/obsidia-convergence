@@ -246,3 +246,32 @@ def test_gmail_body_route_is_founder_only_and_requires_connection(tmp_path):
     assert c.get("/api/v16/gmail/messages/abc123/text", params={"environment": "CLIENT"}).status_code == 403
     assert c.get("/api/v16/gmail/messages/../text", params={"environment": "FOUNDER"}).status_code in (404, 422)
     assert c.get("/api/v16/gmail/messages/abc123/text", params={"environment": "FOUNDER"}).status_code in (401, 409, 423, 503)  # non connecté
+
+
+def test_github_branches_and_tree_read_only_helpers(monkeypatch):
+    from p1_governance_console.adapters import github_connector_v16 as gh
+
+    calls = []
+
+    def fake_get(token, resource, params=None):
+        calls.append((resource, params))
+        if resource.endswith("/branches"):
+            return [{"name": "main"}, {"name": "travail"}]
+        if resource.endswith("/commits"):
+            return [{"commit": {"committer": {"date": "2026-12-01T00:00:00Z" if params["sha"] == "main" else "2026-12-17T00:00:00Z"}}}]
+        if "/compare/" in resource:
+            return {"ahead_by": 12, "behind_by": 3}
+        if "/git/trees/" in resource:
+            return {"tree": [{"type": "blob", "path": "a.py", "size": 10}, {"type": "tree", "path": "d"}, {"type": "blob", "path": "d/b.md", "size": 5}], "truncated": False}
+        return {"default_branch": "main"}
+
+    monkeypatch.setattr(gh, "github_get", fake_get)
+    res = gh.list_branches("x" * 30, "o", "r")
+    assert [b["name"] for b in res["branches"]] == ["travail", "main"]  # la plus récente d'abord
+    work = res["branches"][0]
+    assert work["ahead_of_default"] == 12 and work["behind_default"] == 3 and not work["is_default"] and res["branches"][1]["is_default"]
+    tree = gh.repository_tree("x" * 30, "o", "r", "travail")
+    assert tree["file_count"] == 2 and tree["total_bytes"] == 15 and tree["truncated"] is False
+    for bad in ("../x", "/abs", "a b", "", "x" * 201):
+        assert not gh.valid_ref(bad), bad
+    assert all(c[0].startswith("/repos/") for c in calls)  # uniquement des lectures de dépôt
