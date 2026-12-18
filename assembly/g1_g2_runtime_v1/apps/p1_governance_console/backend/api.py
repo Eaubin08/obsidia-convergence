@@ -1726,6 +1726,94 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         return {"ok": True, "environment": scope, "repository": f"{owner}/{repo}", "file": result,
                 "read_only": True, "observed_from_github": True}
 
+    # ---- Exécution de processus : lecture seule uniquement, côté serveur ----
+    def workflow_execution_order(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        ids = [str(n.get("node_id")) for n in nodes]
+        by_id = {str(n.get("node_id")): n for n in nodes}
+        indegree = {i: 0 for i in ids}
+        outgoing: dict[str, list[str]] = {i: [] for i in ids}
+        for edge in edges:
+            s, d = str(edge.get("source")), str(edge.get("target"))
+            if s in by_id and d in by_id:
+                outgoing[s].append(d)
+                indegree[d] += 1
+        ready = [i for i in ids if indegree[i] == 0]
+        ordered: list[str] = []
+        while ready:
+            current = ready.pop(0)
+            ordered.append(current)
+            for nxt in outgoing[current]:
+                indegree[nxt] -= 1
+                if indegree[nxt] == 0:
+                    ready.append(nxt)
+        if len(ordered) != len(ids):
+            raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_HAS_A_LOOP"})
+        return [by_id[i] for i in ordered]
+
+    def run_readonly_step(node: dict[str, Any], environment: str, allowed: set[str]) -> dict[str, Any]:
+        capability = str(node.get("capability_id") or "")
+        base = {"node_id": str(node.get("node_id")), "label": str(node.get("label") or ""), "capability_id": capability}
+        if not capability:
+            return {**base, "status": "SKIPPED", "message": "Étape sans outil : rien à exécuter.", "lines": []}
+        if capability not in allowed or not capability.startswith("GITHUB:"):
+            return {**base, "status": "NOT_AVAILABLE", "message": "Cet outil ne peut pas encore être lancé depuis un processus.", "lines": []}
+        try:
+            token = github_token(environment)
+            if capability.endswith("/LIST_REPOSITORIES"):
+                repositories, has_more = github_list_repositories(token, 1)
+                lines = [f"{r.get('full_name')} ({'privé' if r.get('private') else 'public'})" for r in repositories[:8]]
+                return {**base, "status": "OK", "message": f"GitHub a répondu : {len(repositories)} dépôt(s){' et d’autres' if has_more else ''}.", "lines": lines}
+            spec = str(node.get("inputs") or "").strip()
+            repo_part, _, path = spec.partition(":")
+            owner, _, repo = repo_part.strip().partition("/")
+            if not owner or not repo or ".." in path.split("/") or len(path) > 512:
+                return {**base, "status": "NEEDS_INPUT", "message": "Indiquez dans « Entrées » le dépôt sous la forme propriétaire/nom ou propriétaire/nom:chemin.", "lines": []}
+            result = github_read_repository_file(token, owner.strip(), repo.strip(), path.strip())
+            if result.get("entries") is not None:
+                lines = [f"{'dossier' if e.get('type') == 'dir' else 'fichier'} · {e.get('name')}" for e in result["entries"][:12]]
+                return {**base, "status": "OK", "message": f"GitHub a répondu : {owner}/{repo} · {path.strip() or 'racine'}.", "lines": lines}
+            content = str(result.get("content") or "")
+            return {**base, "status": "OK", "message": f"GitHub a répondu : {owner}/{repo} · {path.strip()}.", "lines": content[:600].splitlines()[:12]}
+        except HTTPException as exc:
+            reason = exc.detail.get("reason") if isinstance(exc.detail, dict) else str(exc.detail)
+            return {**base, "status": "FAILED", "message": f"GitHub n’est pas utilisable : {reason}", "lines": []}
+        except RuntimeError as exc:
+            return {**base, "status": "FAILED", "message": f"GitHub a refusé ou n’a pas répondu : {exc}", "lines": []}
+
+    @app.post("/api/v16/workflows/{workflow_id}/run")
+    def v16_run_workflow(workflow_id: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        environment = product_environment((body or {}).get("environment", "CLIENT"))
+        if environment != "CLIENT":
+            raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_RUN_CLIENT_ONLY"})
+        organization_id, state = active_nova()
+        workflow = next((w for w in state.get("workflows", []) if isinstance(w, dict) and str(w.get("id")) == workflow_id), None)
+        if workflow is None:
+            raise HTTPException(status_code=404, detail={"reason": "WORKFLOW_NOT_FOUND"})
+        nodes = [n for n in workflow.get("graph_nodes", []) if isinstance(n, dict)]
+        if not nodes:
+            raise HTTPException(status_code=422, detail={"reason": "WORKFLOW_HAS_NO_STEPS"})
+        allowed = github_capability_ids(environment)
+        started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        steps = [run_readonly_step(n, environment, allowed) for n in workflow_execution_order(nodes, [e for e in workflow.get("graph_edges", []) if isinstance(e, dict)])]
+        failed = any(s["status"] == "FAILED" for s in steps)
+        executed = sum(1 for s in steps if s["status"] == "OK")
+        outcome = "FAILED" if failed else ("COMPLETED" if executed and all(s["status"] in {"OK", "SKIPPED"} for s in steps) else "INCOMPLETE")
+        run = {"run_id": f"RUN-{int(time.time() * 1000)}", "workflow_id": workflow_id, "workflow_name": str(workflow.get("name") or ""),
+               "organization_id": organization_id, "environment": environment, "started_at": started, "outcome": outcome,
+               "steps": steps, "mode": "READ_ONLY", "real_client_effect": False, "authority": "NONE"}
+        key = f"workflow_runs_{environment}"
+        history = registry.get_product_state(key) or []
+        if not isinstance(history, list):
+            history = []
+        registry.save_product_state(key, ([run] + history)[:30])
+        return {"ok": True, "run": run}
+
+    @app.get("/api/v16/workflows/{workflow_id}/runs")
+    def v16_workflow_runs(workflow_id: str, environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        history = registry.get_product_state(f"workflow_runs_{scope}") or []
+        return {"environment": scope, "runs": [r for r in history if isinstance(r, dict) and r.get("workflow_id") == workflow_id]}
+
     @app.get("/api/v16/projects")
     def v16_projects(environment: str = "CLIENT") -> dict[str, Any]:
         scope = product_environment(environment)
