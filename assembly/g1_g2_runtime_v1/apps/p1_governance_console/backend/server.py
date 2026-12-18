@@ -22,6 +22,18 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=int(cfg.get("port", 8410)))
     args = parser.parse_args()
 
+    # Prépare l'index du corpus en arrière-plan : la première question du guide ne l'attend pas.
+    import threading
+
+    def _warm_corpus() -> None:
+        try:
+            from p1_governance_console.adapters import corpus_v16
+            corpus_v16.corpus_stats()
+        except Exception:  # noqa: BLE001 (le guide reconstruira l'index à la demande)
+            pass
+
+    threading.Thread(target=_warm_corpus, name="corpus-warmup", daemon=True).start()
+
     uvicorn.run(
         "p1_governance_console.backend.api:app",
         host=args.host,
