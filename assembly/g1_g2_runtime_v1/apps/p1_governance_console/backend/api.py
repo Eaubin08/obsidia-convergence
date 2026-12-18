@@ -1860,6 +1860,21 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         history = registry.get_product_state(f"workflow_runs_{scope}") or []
         return {"environment": scope, "runs": [r for r in history if isinstance(r, dict) and r.get("workflow_id") == workflow_id]}
 
+    @app.get("/api/v16/capability-matrix")
+    def v16_capability_matrix() -> dict[str, Any]:
+        import csv as _csv
+        path = Path(__file__).resolve().parents[1] / "reference" / "CAPABILITY_MATURITY_MATRIX.csv"
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail={"reason": "CAPABILITY_MATRIX_NOT_FOUND"})
+        raw = path.read_bytes()
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            rows = [{k: (v or "").strip() for k, v in row.items()} for row in _csv.DictReader(handle)]
+        counts: dict[str, int] = {}
+        for row in rows:
+            counts[row.get("status_in_P1", "")] = counts.get(row.get("status_in_P1", ""), 0) + 1
+        return {"source": "obsidia-preuves/P1_GOUVERNANCE/data/CAPABILITY_MATURITY_MATRIX.csv", "sha256": hashlib.sha256(raw).hexdigest(),
+                "status_date": "2026-12-17", "production_authorization": "HOLD", "counts": counts, "capabilities": rows, "read_only": True}
+
     @app.get("/api/v16/projects")
     def v16_projects(environment: str = "CLIENT") -> dict[str, Any]:
         scope = product_environment(environment)

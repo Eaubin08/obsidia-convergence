@@ -10,6 +10,7 @@ import { AgentsPage } from "./pages/AgentsPage";
 import { FounderDirectionPage } from "./pages/FounderDirectionPage";
 import { GovernancePage } from "./pages/GovernancePage";
 import { BuildPage } from "./pages/BuildPage";
+import { CapabilityMatrixPage } from "./pages/CapabilityMatrixPage";
 
 type EnvironmentContextValue = { environment: Environment; setEnvironment: (environment: Environment) => void };
 const EnvironmentContext = createContext<EnvironmentContextValue | null>(null);
@@ -97,7 +98,7 @@ function ProductShell() {
         <Route path="/projects" element={environment === "FOUNDER" ? <FounderDirectionPage showCampaigns /> : <Navigate to="/" replace />} />
         <Route path="/heritage" element={environment === "FOUNDER" ? <BuildPage mode="heritage" /> : <Navigate to="/" replace />} />
         <Route path="/governance" element={<GovernancePage />} />
-        <Route path="/qualification" element={<BuildPage mode="qualification" />} />
+        <Route path="/qualification" element={<CapabilityMatrixPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes></div>
     </main>

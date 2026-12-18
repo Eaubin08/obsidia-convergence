@@ -101,3 +101,11 @@ def test_founder_can_save_and_run_its_own_workflow_read_only(tmp_path):
     assert len(client.get(f"/api/v16/workflows/{wid}/runs?environment=FOUNDER").json()["runs"]) == 1
     # la démonstration NOVA ne peut pas être réinitialisée depuis l'espace Fondateur
     assert client.post("/api/v13/nova/reset", json={"confirm": True}, headers=FOUNDER).status_code == 422
+
+
+def test_capability_matrix_is_served_read_only_with_published_counts(tmp_path):
+    data = _client(tmp_path).get("/api/v16/capability-matrix").json()
+    assert len(data["capabilities"]) == 27 and data["read_only"] is True
+    assert data["counts"] == {"Construite et qualifiée (sandbox)": 8, "Construite, qualification partielle": 12, "Envisagée": 3, "Non établie": 4}
+    assert data["production_authorization"] == "HOLD" and all(c["operational_authorization"] == "HOLD" for c in data["capabilities"])
+    assert len(data["sha256"]) == 64
