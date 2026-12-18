@@ -152,5 +152,6 @@ def repository_tree(token: str, owner: str, repo: str, ref: str) -> dict[str, An
     payload = github_get(token, f"/repos/{o}/{r}/git/trees/{quote(ref, safe='')}", {"recursive": "1"})
     tree = payload.get("tree") if isinstance(payload, dict) else None
     files = [{"path": str(t.get("path") or ""), "size": int(t.get("size") or 0)} for t in (tree or []) if isinstance(t, dict) and t.get("type") == "blob"]
-    return {"ref": ref, "tree_sha": str(payload.get("sha") or "") if isinstance(payload, dict) else "", "files": files[:MAX_TREE_ENTRIES], "file_count": len(files), "total_bytes": sum(f["size"] for f in files),
+    # ref_sha : SHA que GitHub renvoie pour la branche (constaté : celui du commit, pas celui de l'arbre)
+    return {"ref": ref, "ref_sha": str(payload.get("sha") or "") if isinstance(payload, dict) else "", "files": files[:MAX_TREE_ENTRIES], "file_count": len(files), "total_bytes": sum(f["size"] for f in files),
             "truncated": bool(isinstance(payload, dict) and payload.get("truncated")) or len(files) > MAX_TREE_ENTRIES}
