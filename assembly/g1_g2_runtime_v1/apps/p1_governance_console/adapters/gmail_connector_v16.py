@@ -98,3 +98,56 @@ def _json_response(response: httpx.Response, fallback: str) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise RuntimeError(fallback)
     return payload
+
+
+# --- Lecture du corps d'un mail envoyé à soi-même (Fondateur, lecture seule, jamais stocké) -----------
+import base64
+import html as _html
+import re as _re
+from email.utils import getaddresses
+
+MAX_BODY_CHARS = 40_000
+
+
+def is_self_sent(headers: dict[str, str], my_address: str) -> bool:
+    """Vrai seulement si l'expéditeur ET tous les destinataires (À, Cc) sont l'adresse du compte."""
+    me = my_address.strip().lower()
+    if not me:
+        return False
+    senders = [a.lower() for _, a in getaddresses([headers.get("from", "")]) if a]
+    recipients = [a.lower() for _, a in getaddresses([headers.get("to", ""), headers.get("cc", "")]) if a]
+    return bool(senders) and bool(recipients) and all(a == me for a in senders + recipients)
+
+
+def _decode(data: str) -> str:
+    try:
+        return base64.urlsafe_b64decode(data + "=" * (-len(data) % 4)).decode("utf-8", errors="replace")
+    except (ValueError, TypeError):
+        return ""
+
+
+def extract_text_body(payload: dict[str, Any]) -> str:
+    """Texte brut du mail : partie text/plain, à défaut text/html nettoyé. Aucune pièce jointe n'est lue."""
+    plain: list[str] = []
+    rich: list[str] = []
+
+    def walk(part: dict[str, Any]) -> None:
+        if str(part.get("filename") or ""):
+            return  # pièce jointe : ignorée
+        mime = str(part.get("mimeType") or "")
+        data = str((part.get("body") or {}).get("data") or "")
+        if data and mime == "text/plain":
+            plain.append(_decode(data))
+        elif data and mime == "text/html":
+            rich.append(_decode(data))
+        for child in part.get("parts") or []:
+            if isinstance(child, dict):
+                walk(child)
+
+    walk(payload)
+    if plain:
+        return "\n".join(plain).strip()
+    text = _re.sub(r"(?is)<(script|style).*?</\1>", " ", "\n".join(rich))
+    text = _re.sub(r"(?i)<br\s*/?>|</p>|</div>|</li>", "\n", text)
+    text = _html.unescape(_re.sub(r"<[^>]+>", " ", text))
+    return _re.sub(r"\n\s*\n+", "\n\n", _re.sub(r"[ \t]+", " ", text)).strip()
