@@ -7,7 +7,7 @@ import { ConnectionsPage } from "./pages/ConnectionsPage";
 import { OrganizationPage } from "./pages/OrganizationPage";
 import { WorkflowsPage } from "./pages/WorkflowsPage";
 import { AgentsPage } from "./pages/AgentsPage";
-import { FounderDirectionPage } from "./pages/FounderDirectionPage";
+import { MissionsPage } from "./pages/MissionsPage";
 import { GovernancePage } from "./pages/GovernancePage";
 import { BuildPage } from "./pages/BuildPage";
 import { CapabilityMatrixPage } from "./pages/CapabilityMatrixPage";
@@ -95,7 +95,7 @@ function ProductShell() {
         <Route path="/workflows" element={<WorkflowsPage />} />
         <Route path="/agents" element={<AgentsPage />} />
         <Route path="/improve" element={environment === "CLIENT" ? <BuildPage mode="improve" /> : <Navigate to="/" replace />} />
-        <Route path="/projects" element={environment === "FOUNDER" ? <FounderDirectionPage showCampaigns /> : <Navigate to="/" replace />} />
+        <Route path="/projects" element={environment === "FOUNDER" ? <MissionsPage /> : <Navigate to="/" replace />} />
         <Route path="/heritage" element={environment === "FOUNDER" ? <BuildPage mode="heritage" /> : <Navigate to="/" replace />} />
         <Route path="/governance" element={<GovernancePage />} />
         <Route path="/qualification" element={<CapabilityMatrixPage />} />

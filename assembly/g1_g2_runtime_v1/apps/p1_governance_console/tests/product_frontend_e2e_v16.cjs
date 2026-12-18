@@ -153,6 +153,28 @@ async function main() {
 
     await page.getByRole("button", { name: "Fondateur" }).click();
     await page.getByRole("link", { name: "Missions" }).click();
+    // Parcours Missions guidé : objectif, instruction, retour d'IA incomplet puis complet (valeurs synthétiques).
+    const wizard = page.locator(".panel").filter({ has: page.getByLabel("Titre de la mission") }).first();
+    await wizard.locator("select").first().selectOption({ label: "+ Nouveau projet" });
+    await page.getByLabel("Nom du nouveau projet").fill(`Projet mission ${runTag}`);
+    await page.getByLabel("Titre de la mission").fill(`Mission guidée ${runTag}`);
+    await page.getByLabel(/^Objectif : que doit-il faire/).fill("Vérifier le parcours Missions de bout en bout");
+    await page.getByRole("button", { name: /Préparer l.instruction/ }).click();
+    await page.getByText(/OBSIDIA P1 INSTRUCTION CANDIDATE/).waitFor();
+    await page.getByText(/FORMAT DE RÉPONSE ATTENDU/).waitFor();
+    await page.getByRole("button", { name: /Je l.ai envoyée à l.IA/ }).click();
+    await page.getByLabel("Réponse de l’IA").fill("J'ai fini le travail demandé, tout est bon.");
+    await page.getByRole("button", { name: /Analyser le retour/ }).click();
+    await page.getByText("Le retour est incomplet").waitFor();
+    await page.getByText(/Preuve SHA-256 absente/).first().waitFor();
+    await page.getByRole("button", { name: /Coller une nouvelle réponse/ }).click();
+    const proof = "a".repeat(64);
+    await page.getByLabel("Réponse de l’IA").fill(`Voici mon compte rendu.\n{"summary":"Parcours vérifié","delivered_outputs":["structured_result","proof_sha256"],"proof_sha256":"${proof}","claimed_success":true,"touched_scope":[]}`);
+    await page.getByRole("button", { name: /Analyser le retour/ }).click();
+    await page.getByText(/Aucun problème bloquant détecté/).waitFor();
+    await page.getByText("Retour conforme · à valider par KX108").first().waitFor();
+    results.push({ task: "founder_guided_mission_incomplete_then_conform_return", ok: true, observed: "instruction prepared with response format; return without proof flagged incomplete; return with agent-supplied proof conform pending KX108" });
+    await page.getByText("Options avancées : projets, ressources, campagnes").click();
     await page.getByLabel("Nom de la ressource").fill("Ressource campagne E2E");
     const resourceResponse = page.waitForResponse((response) => response.url().includes("/api/v16/resources") && response.request().method() === "POST");
     await page.getByRole("button", { name: /Ajouter la ressource candidate/ }).click();
@@ -173,7 +195,7 @@ async function main() {
     const savedCampaign = (await (await campaignResponse).json()).campaign;
     if (!savedCampaign.resources.includes(founderResource.id) || !savedCampaign.assigned_executor_ids.includes("agent-python-local") || savedCampaign.assignment_state !== "CANDIDATE_ONLY") throw new Error("Founder resource/executor links were not stored as candidate assignments");
     await page.getByText(campaignName).waitFor();
-    await page.getByLabel("Mission").fill(missionId);
+    await page.getByLabel("Mission", { exact: true }).fill(missionId);
     await page.getByRole("button", { name: /Préparer l.instruction candidate/ }).click();
     const handoffRow = page.locator(".summary-row").filter({ hasText: missionId }).last();
     await handoffRow.getByRole("button", { name: /Exporter instruction/ }).waitFor();

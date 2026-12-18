@@ -40,6 +40,7 @@ async function main() {
     await page.getByText("Camille Laboratoire").first().waitFor();
     await page.getByRole("button", { name: "Fondateur" }).click();
     await page.getByRole("link", { name: "Missions" }).click();
+    await page.getByText("Options avancées : projets, ressources, campagnes").click();
     await page.getByText(priorRun.projectLabel).first().waitFor();
     await page.getByText(priorRun.campaignName).waitFor();
     const campaignState = await page.evaluate(async () => (await fetch("/api/campaigns")).json());
