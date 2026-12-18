@@ -30,6 +30,15 @@ ROOTS: list[tuple[Path, bool]] = [
     (CONSOLE_ROOT / "docs", True),
 ]
 
+# Sources externes (copies locales d'autres dépôts, import GitHub, livre blanc…), déclarées hors du dépôt Git :
+#   C:\\Users\\<vous>\\ObsidiaCorpus\\sources.json = [{"label": "universal-world-graph", "path": "C:/…", "code": true}]
+EXTERNAL_CONFIG = Path.home() / "ObsidiaCorpus" / "sources.json"
+EXTERNAL_DIR = Path.home() / "ObsidiaCorpus"
+DOC_EXT = {".md", ".txt", ".rst"}
+CODE_EXT = {".py", ".ts", ".tsx", ".js", ".jsx", ".cjs", ".mjs", ".ps1", ".sh", ".html"}
+CODE_EXCLUDED_DIRS = {".venv", "venv", "site-packages", "artifacts", "build", "coverage", ".pytest_cache", ".mypy_cache"}
+_external: list[dict[str, Any]] = []
+
 _cache: dict[str, Any] = {"fingerprint": None, "chunks": [], "df": {}, "avg": 0.0}
 
 
@@ -37,6 +46,51 @@ def _tokens(text: str) -> list[str]:
     plain = unicodedata.normalize("NFD", text.lower())
     plain = "".join(c for c in plain if unicodedata.category(c) != "Mn")
     return [t for t in re.findall(r"[a-z0-9_]{3,}", plain) if t not in STOPWORDS]
+
+
+def _load_external() -> list[dict[str, Any]]:
+    """Sources externes déclarées. Liste vide si le fichier n'existe pas ou est illisible."""
+    import json
+    try:
+        raw = json.loads(EXTERNAL_CONFIG.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    out = []
+    for item in raw if isinstance(raw, list) else []:
+        if isinstance(item, dict) and isinstance(item.get("path"), str) and isinstance(item.get("label"), str):
+            root = Path(item["path"])
+            if root.is_dir():
+                out.append({"label": item["label"][:80], "root": root.resolve(), "code": bool(item.get("code"))})
+    return out
+
+
+_ext_cache: dict[str, Any] = {"at": 0.0, "files": []}
+
+
+def _external_files() -> list[tuple[Path, str]]:
+    """(fichier, libellé de source) pour chaque source externe ; le code n'est lu que si la source le demande.
+    Les dossiers exclus sont élagués dès le parcours ; la liste est gardée 30 s en mémoire."""
+    import os
+    import time
+    if time.monotonic() - _ext_cache["at"] < 30 and _ext_cache["files"] is not None and _ext_cache.get("sig") == id(_external):
+        return _ext_cache["files"]
+    found: list[tuple[Path, str]] = []
+    for src in _external or _load_external():
+        wanted = DOC_EXT | (CODE_EXT if src["code"] else set())
+        for folder, dirnames, filenames in os.walk(src["root"]):
+            dirnames[:] = [d for d in dirnames if d not in EXCLUDED_DIRS and d not in CODE_EXCLUDED_DIRS and not d.startswith(".")]
+            for name in filenames:
+                path = Path(folder) / name
+                if path.suffix.lower() not in wanted:
+                    continue
+                try:
+                    if path.stat().st_size > MAX_FILE_BYTES:
+                        continue
+                except OSError:
+                    continue
+                found.append((path.resolve(), src["label"]))
+    _ext_cache.update(at=time.monotonic(), files=found, sig=id(_external))
+    return found
 
 
 def _files() -> list[Path]:
@@ -75,47 +129,66 @@ def _relative(path: Path) -> str:
     return path.name
 
 
-def _chunks_of(path: Path) -> list[dict[str, Any]]:
+_DEF = re.compile(r"^(?:async\s+def|def|class)\s+(\w+)|^(?:export\s+)?(?:async\s+)?function\s+(\w+)|^function\s+(\w+)")
+
+
+def _push(out: list[dict[str, Any]], rel: str, heading: str, body: str) -> None:
+    body = body.strip()
+    while body:
+        piece, body = body[:CHUNK_CHARS], body[CHUNK_CHARS:]
+        if body:  # coupe sur la fin de phrase ou de ligne la plus proche
+            cut = max(piece.rfind("\n"), piece.rfind(". "))
+            if cut > CHUNK_CHARS // 2:
+                body, piece = piece[cut + 1:] + body, piece[:cut + 1]
+        piece = piece.strip()
+        if len(piece) >= 40 and not SECRET_PATTERN.search(piece):
+            out.append({"path": rel, "heading": heading, "text": piece})
+        body = body.strip()
+
+
+def _chunks_of(path: Path, rel: str | None = None) -> list[dict[str, Any]]:
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return []
-    rel = _relative(path)
-    heading = path.stem
-    buf: list[str] = []
+    rel = rel or _relative(path)
     out: list[dict[str, Any]] = []
-
-    def flush() -> None:
-        body = "\n".join(buf).strip()
-        buf.clear()
-        while body:
-            piece, body = body[:CHUNK_CHARS], body[CHUNK_CHARS:]
-            if body:  # coupe sur la fin de phrase ou de ligne la plus proche
-                cut = max(piece.rfind("\n"), piece.rfind(". "))
-                if cut > CHUNK_CHARS // 2:
-                    body, piece = piece[cut + 1:] + body, piece[:cut + 1]
-            piece = piece.strip()
-            if len(piece) >= 40 and not SECRET_PATTERN.search(piece):
-                out.append({"path": rel, "heading": heading, "text": piece})
-
+    if path.suffix.lower() in CODE_EXT:
+        # code : un passage par fonction ou classe (le nom sert de titre), le reste sous le nom du fichier
+        heading, buf = path.name, []
+        for line in text.splitlines():
+            m = _DEF.match(line)
+            if m:
+                _push(out, rel, heading, "\n".join(buf))
+                heading, buf = f"{path.name} › {next(g for g in m.groups() if g)}", []
+            buf.append(line)
+        _push(out, rel, heading, "\n".join(buf))
+        return out
+    heading = path.stem
+    buf = []
     for line in text.splitlines():
         if line.startswith("#"):
-            flush()
+            _push(out, rel, heading, "\n".join(buf))
+            buf = []
             heading = line.lstrip("#").strip() or heading
         else:
             buf.append(line)
-    flush()
+    _push(out, rel, heading, "\n".join(buf))
     return out
 
 
 def _build() -> None:
     files = _files()
-    fingerprint = _fingerprint(files)
+    external = _external_files()
+    fingerprint = _fingerprint(files + [p for p, _ in external])
     if fingerprint == _cache["fingerprint"]:
         return
     chunks: list[dict[str, Any]] = []
     for f in files:
         chunks.extend(_chunks_of(f))
+    roots = {src["label"]: src["root"] for src in (_external or _load_external())}
+    for f, label in external:
+        chunks.extend(_chunks_of(f, f"{label}/{f.relative_to(roots[label]).as_posix()}"))
     df: dict[str, int] = {}
     for c in chunks:
         # le titre compte double : il décrit le sujet du passage
