@@ -32,8 +32,11 @@ async function main() {
     await page.getByLabel("Mes processus").selectOption({ label: "Processus laboratoire" });
     await page.getByLabel("Nom", { exact: true }).waitFor();
     await page.getByLabel("Nom", { exact: true }).inputValue().then((value) => { if (value !== "Processus laboratoire") throw new Error("Workflow name was not restored"); });
-    await page.getByText("Lire état HTTP").first().waitFor();
-    if (!(await page.getByLabel("Agent").inputValue())) throw new Error("Workflow agent assignment was not restored");
+    await page.getByLabel("Nom de l’étape").first().waitFor();
+    if (!(await page.getByLabel("Nom de l’étape").first().inputValue()).includes("Lire état HTTP")) throw new Error("Workflow step was not restored");
+    await page.getByText("Options de l’étape").first().click();
+    if (!(await page.getByLabel(/^Assistant/).first().inputValue())) throw new Error("Workflow agent assignment was not restored");
+    await page.getByText("Options avancées : schéma et relations").click();
     const relationPanel = page.locator(".panel").filter({ hasText: "Relations de ce processus" }).first();
     await relationPanel.getByText(/Camille Laboratoire/).waitFor();
     await page.getByRole("link", { name: "Organisation" }).click();
@@ -41,7 +44,7 @@ async function main() {
     await page.getByRole("button", { name: "Fondateur" }).click();
     await page.getByRole("link", { name: "Missions" }).click();
     await page.getByText("Options avancées : projets, ressources, campagnes").click();
-    await page.getByText(priorRun.projectLabel).first().waitFor();
+    await page.getByRole("button", { name: new RegExp(priorRun.projectLabel) }).first().waitFor();
     await page.getByText(priorRun.campaignName).waitFor();
     const campaignState = await page.evaluate(async () => (await fetch("/api/campaigns")).json());
     const resumedCampaign = campaignState.campaigns.find((item) => item.name === priorRun.campaignName);
