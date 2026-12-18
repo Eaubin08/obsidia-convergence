@@ -205,3 +205,44 @@ def test_gmail_configuration_returns_safe_dpapi_failure_reason(tmp_path, monkeyp
     assert response.json()["detail"]["reason"] == "OS_SECRET_STORE_OPERATION_FAILED"
     assert "synthetic-secret" not in response.text
     assert client.get("/api/v16/gmail/connection?environment=CLIENT").json()["configured"] is False
+
+
+def test_gmail_body_helpers_self_sent_check_and_text_extraction():
+    import base64
+    from p1_governance_console.adapters import gmail_connector_v16 as g
+
+    me = "moi@example.test"
+    assert g.is_self_sent({"from": "Moi <moi@example.test>", "to": "moi@example.test"}, me)
+    assert not g.is_self_sent({"from": "moi@example.test", "to": "moi@example.test, autre@example.test"}, me)
+    assert not g.is_self_sent({"from": "autre@example.test", "to": "moi@example.test"}, me)
+    assert not g.is_self_sent({"from": "moi@example.test", "to": "moi@example.test", "cc": "x@example.test"}, me)
+    assert not g.is_self_sent({"from": "moi@example.test", "to": ""}, me) and not g.is_self_sent({"from": "a@b.c", "to": "a@b.c"}, "")
+
+    enc = lambda t: base64.urlsafe_b64encode(t.encode()).decode().rstrip("=")
+    multipart = {"mimeType": "multipart/alternative", "parts": [
+        {"mimeType": "text/plain", "body": {"data": enc("Bonjour\naccent é")}},
+        {"mimeType": "text/html", "body": {"data": enc("<p>HTML ignoré</p>")}},
+        {"mimeType": "application/pdf", "filename": "secret.pdf", "body": {"data": enc("PIÈCE JOINTE")}}]}
+    assert g.extract_text_body(multipart) == "Bonjour\naccent é"
+    html_only = {"mimeType": "text/html", "body": {"data": enc("<style>x{}</style><p>Un &amp; deux</p><br>trois")}}
+    out = g.extract_text_body(html_only)
+    assert "Un & deux" in out and "trois" in out and "x{}" not in out
+
+
+def test_gmail_body_route_is_founder_only_and_requires_connection(tmp_path):
+    from fastapi.testclient import TestClient
+    from p1_governance_console.backend.api import create_app
+
+    class _L:
+        def __init__(self, app):
+            self.app = app
+
+        async def __call__(self, scope, receive, send):
+            if scope["type"] == "http":
+                scope["client"] = ("127.0.0.1", 49152)
+            await self.app(scope, receive, send)
+
+    c = TestClient(_L(create_app(db_path=tmp_path / "registry.sqlite")), base_url="http://localhost:8413")
+    assert c.get("/api/v16/gmail/messages/abc123/text", params={"environment": "CLIENT"}).status_code == 403
+    assert c.get("/api/v16/gmail/messages/../text", params={"environment": "FOUNDER"}).status_code in (404, 422)
+    assert c.get("/api/v16/gmail/messages/abc123/text", params={"environment": "FOUNDER"}).status_code in (401, 409, 423, 503)  # non connecté

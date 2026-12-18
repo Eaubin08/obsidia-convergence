@@ -71,6 +71,9 @@ from ..adapters.gmail_connector_v16 import (
     GMAIL_READONLY_SCOPE, REQUESTED_SCOPES, build_authorization_url as build_gmail_authorization_url,
     exchange_code as exchange_gmail_code, gmail_get, new_pkce_pair, new_state,
     refresh_access_token as refresh_gmail_token, revoke_google_token,
+    MAX_BODY_CHARS,
+    extract_text_body,
+    is_self_sent,
 )
 from ..adapters.provider_auth_v15 import get_official_provider_spec, probe_ollama_live
 from ..adapters.campaign_reports import import_real_campaign_report
@@ -2500,6 +2503,29 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             "read_only": True,
             "real_gmail_api": True,
         }
+
+    @app.get("/api/v16/gmail/messages/{message_id}/text")
+    def v16_gmail_message_text(message_id: str, environment: str = "FOUNDER") -> dict[str, Any]:
+        """Corps d'un mail que le Fondateur s'est envoyé à lui-même. Lecture seule ; rien n'est stocké."""
+        scope = product_environment(environment)
+        if scope != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "GMAIL_BODY_FOUNDER_ONLY"})
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", message_id):
+            raise HTTPException(status_code=422, detail={"reason": "GMAIL_MESSAGE_ID_INVALID"})
+        tokens, _ = gmail_tokens(scope)
+        try:
+            profile = gmail_get(tokens["access_token"], "users/me/profile")
+            details = gmail_get(tokens["access_token"], f"users/me/messages/{message_id}", {"format": "full"})
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+        payload = details.get("payload") or {}
+        headers = {str(h.get("name", "")).lower(): str(h.get("value", "")) for h in payload.get("headers", [])}
+        if not is_self_sent(headers, str(profile.get("emailAddress") or "")):
+            raise HTTPException(status_code=403, detail={"reason": "GMAIL_BODY_ONLY_FOR_MAIL_SENT_TO_SELF"})
+        text = extract_text_body(payload)
+        return {"ok": True, "environment": scope, "id": message_id, "date": headers.get("date", ""),
+                "subject": headers.get("subject", ""), "text": text[:MAX_BODY_CHARS], "chars": len(text),
+                "truncated": len(text) > MAX_BODY_CHARS, "stored": False, "read_only": True}
 
     @app.delete("/api/v16/gmail/connection")
     def v16_gmail_revoke(request: Request, environment: str = "CLIENT") -> dict[str, Any]:
