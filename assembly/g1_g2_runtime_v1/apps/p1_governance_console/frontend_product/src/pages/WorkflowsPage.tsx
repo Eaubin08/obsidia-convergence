@@ -143,7 +143,7 @@ export function WorkflowsPage() {
   if (!org.data && org.loading) return <Loading label="Chargement de vos processus…" />;
 
   return <>
-    <PageHeader eyebrow={environment === "FOUNDER" ? "ESPACE FONDATEUR" : "ESPACE CLIENT"} title="Processus" description="Un processus est une suite d’étapes exécutées dans l’ordre. Ajoutez des étapes, puis lancez-le : seules les lectures sont exécutées." />
+    <PageHeader eyebrow={environment === "FOUNDER" ? "ESPACE FONDATEUR" : "ESPACE CLIENT"} title="Processus" help={{"purpose": "Un processus est une suite d’étapes que vous décrivez, par exemple « lire mes dépôts GitHub » puis « compter mes mails ». Vous le lancez et vous voyez le résultat étape par étape.", "steps": ["Donnez un nom au processus.", "Ajoutez des étapes en choisissant ce que chacune fait (lire GitHub, compter les mails…).", "Enregistrez, puis cliquez sur « Lancer »."], "note": "Le lancement est en lecture seule : rien n’est écrit ni modifié chez GitHub ou Gmail."}} description="Un processus est une suite d’étapes exécutées dans l’ordre. Ajoutez des étapes, puis lancez-le : seules les lectures sont exécutées." />
     <Panel>
       <div className="process-bar">
         <SelectField label="Mes processus" value={selected === NEW ? "" : selected} onChange={(e) => e.target.value && loadWorkflow(e.target.value)}>

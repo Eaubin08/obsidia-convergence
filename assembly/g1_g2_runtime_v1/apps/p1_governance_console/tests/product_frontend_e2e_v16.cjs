@@ -198,6 +198,7 @@ async function main() {
     results.push({ task: "founder_guided_mission_incomplete_then_conform_return", ok: true, observed: "instruction prepared with response format; return without proof flagged incomplete; return with agent-supplied proof conform pending KX108" });
     // Décisions : demande au noyau, réponse HOLD tracée, racine de preuve en lecture seule.
     await page.getByRole("link", { name: "Décisions" }).click();
+    await page.getByText("Outils avancés : avis Sigma et racine de preuve").click();
     await page.getByRole("button", { name: "Demander au noyau" }).click();
     await page.getByText("HOLD · en attente").waitFor();
     await page.getByText("Action autorisée :").waitFor();

@@ -21,6 +21,8 @@ Exemples :
   obsidia noyau                      # état des rails KX108
   obsidia demande WORLD_ACTION       # demande au noyau (réponse HOLD attendue)
   obsidia preuves racine <sha256> <sha256>
+  obsidia approbations               # demandes à approuver (Fondateur)
+  obsidia approuver APR-XXXXXXXX     # confirmation humaine, au terminal
   obsidia github depots
   obsidia gmail messages --max 5
   obsidia --espace client connexions
@@ -244,6 +246,54 @@ def cmd_preuves(call: Caller, env: str, args: argparse.Namespace) -> Any:
     return None
 
 
+# ---------------------------------------------------------------- approbations (Fondateur)
+def cmd_approbations(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "GET", f"/api/v16/approvals?environment={env}")
+    items = data["approvals"]
+    if args.json:
+        return items
+    labels = {"PENDING": "en attente", "CONFIRMED": "approuvée", "REFUSED": "refusée", "EXPIRED": "expirée"}
+    if not items:
+        out("Aucune demande d'approbation. Créez-en une dans l'interface : Approbations > Nouvelle demande.")
+        return None
+    for item in items:
+        out(f"{item['id']}  {labels.get(item['status'], item['status']):<11} {cut(item['subject'], 70)}")
+    out("\nPour répondre à une demande en attente : obsidia approuver <ID>   ou   obsidia refuser <ID>")
+    return None
+
+
+def cmd_decider(call: Caller, env: str, args: argparse.Namespace, decision: str) -> Any:
+    ch = call(env, "GET", f"/api/v16/approvals/{urllib.parse.quote(args.id)}/challenge?environment={env}")
+    out(f"Demande {ch['id']} (valable jusqu'au {ch['expires_at'][:16].replace('T', ' ')} UTC)")
+    out(f"  Objet     : {ch['subject']}")
+    if ch.get("details"):
+        out(f"  Détails   : {ch['details']}")
+    out(f"  Empreinte : {ch['subject_sha256']}")
+    out("")
+    out("Ceci est une confirmation humaine au terminal. Ce n'est PAS une signature cryptographique")
+    out("et cela n'autorise rien : le noyau KX108 reste seul décideur.")
+    verb = "APPROUVER" if decision == "APPROVE" else "REFUSER"
+    try:
+        typed = input(f"Pour confirmer, tapez exactement « {verb} {ch['nonce']} » (Entrée seule = annuler) : ")
+    except (EOFError, KeyboardInterrupt):
+        typed = ""
+    if not typed.strip():
+        out("Annulé. Rien n'a été enregistré.")
+        return None
+    res = call(env, "POST", f"/api/v16/approvals/{urllib.parse.quote(args.id)}/confirm",
+               {"environment": env, "decision": decision, "typed": typed})
+    out(f"Enregistré : {res['approval']['status']} par {res['approval'].get('decided_by', '?')}.")
+    return None
+
+
+def cmd_approuver(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    return cmd_decider(call, env, args, "APPROVE")
+
+
+def cmd_refuser(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    return cmd_decider(call, env, args, "REFUSE")
+
+
 # ---------------------------------------------------------------- analyse
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="obsidia", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -279,6 +329,12 @@ def build_parser() -> argparse.ArgumentParser:
     gm.add_argument("--max", type=int, default=5)
     gm.add_argument("--recherche")
     gm.set_defaults(func=cmd_gmail)
+    sub.add_parser("approbations", help="demandes d'approbation du Fondateur").set_defaults(func=cmd_approbations)
+    for name, func, text in (("approuver", cmd_approuver, "approuver une demande (confirmation au terminal)"),
+                             ("refuser", cmd_refuser, "refuser une demande (confirmation au terminal)")):
+        sp = sub.add_parser(name, help=text)
+        sp.add_argument("id", metavar="ID", help="identifiant de la demande, ex. APR-1A2B3C4D")
+        sp.set_defaults(func=func)
     return parser
 
 

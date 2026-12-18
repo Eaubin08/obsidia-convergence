@@ -1866,9 +1866,20 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         try:
             token = github_token(environment)
             if capability.endswith("/LIST_REPOSITORIES"):
-                repositories, has_more = github_list_repositories(token, 1)
-                lines = [f"{r.get('full_name')} ({'privé' if r.get('private') else 'public'})" for r in repositories[:8]]
-                return {**base, "status": "OK", "message": f"GitHub a répondu : {len(repositories)} dépôt(s){' et d’autres' if has_more else ''}.", "lines": lines}
+                repositories: list[dict[str, Any]] = []
+                has_more = False
+                for page_number in range(1, 6):  # 5 pages de 100 au plus
+                    page_items, has_more = github_list_repositories(token, page_number)
+                    repositories.extend(page_items)
+                    if not has_more:
+                        break
+                private_count = sum(1 for r in repositories if r.get("private"))
+                public_count = len(repositories) - private_count
+                lines = [f"{r.get('full_name')} ({'privé' if r.get('private') else 'public'})" for r in repositories[:100]]
+                more = " Il y en a encore d’autres (500 lus au maximum)." if has_more else ""
+                return {**base, "status": "OK",
+                        "message": f"GitHub a répondu : {len(repositories)} dépôt(s), dont {private_count} privé(s) et {public_count} public(s).{more}",
+                        "lines": lines}
             spec = str(node.get("inputs") or "").strip()
             repo_part, _, path = spec.partition(":")
             owner, _, repo = repo_part.strip().partition("/")
@@ -1944,6 +1955,99 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             provenance_class=res.get("provenance_class", "REAL_NATIVE"), provenance_source="obsidia_product_resource_admission_v1",
         )
         return {"ok": True, "result": result, "op_id": op["op_id"], "connected": res["connected"], "decision_authority": "KX108_ONLY"}
+
+    # --- Approbations du Fondateur : confirmation humaine au terminal ---------------------------
+    # Ce n'est PAS une signature cryptographique et cela n'autorise rien : le noyau KX108 reste
+    # seul décideur. Le code à retaper n'est jamais renvoyé par la liste (seulement par /challenge,
+    # utilisé par le terminal). Application locale : ce n'est pas une frontière de sécurité.
+    def _approvals_key(scope: str) -> str:
+        return f"founder_approvals_{scope}"
+
+    def _approvals_load(scope: str) -> list[dict[str, Any]]:
+        import datetime as _dt
+        items = registry.get_product_state(_approvals_key(scope)) or []
+        items = [i for i in items if isinstance(i, dict)] if isinstance(items, list) else []
+        now = _dt.datetime.now(_dt.timezone.utc).isoformat()
+        for item in items:
+            if item.get("status") == "PENDING" and str(item.get("expires_at", "")) < now:
+                item["status"] = "EXPIRED"
+        return items
+
+    def _approval_public(item: dict[str, Any]) -> dict[str, Any]:
+        return {k: v for k, v in item.items() if k != "nonce"}
+
+    def _approval_require_founder(environment: str) -> str:
+        scope = product_environment(environment)
+        if scope != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "APPROVALS_FOUNDER_ONLY"})
+        return scope
+
+    @app.post("/api/v16/approvals")
+    def v16_approval_create(body: dict[str, Any]) -> dict[str, Any]:
+        import datetime as _dt, hashlib as _hl, secrets as _sec
+        scope = _approval_require_founder(str(body.get("environment", "")))
+        subject = str(body.get("subject") or "").strip()
+        details = str(body.get("details") or "").strip()
+        if not subject or len(subject) > 200 or len(details) > 1500:
+            raise HTTPException(status_code=422, detail={"reason": "APPROVAL_SUBJECT_REQUIRED_OR_TOO_LONG"})
+        now = _dt.datetime.now(_dt.timezone.utc)
+        item = {"id": f"APR-{_sec.token_hex(4).upper()}", "subject": subject, "details": details,
+                "subject_sha256": _hl.sha256(f"{subject}\n{details}".encode("utf-8")).hexdigest(),
+                "nonce": _sec.token_hex(3).upper(), "status": "PENDING",
+                "created_at": now.isoformat(), "expires_at": (now + _dt.timedelta(hours=24)).isoformat(),
+                "method": "TERMINAL_CONFIRMATION", "cryptographic_signature": False, "authority": "NONE",
+                "real_client_effect": False}
+        items = _approvals_load(scope)
+        registry.save_product_state(_approvals_key(scope), ([item] + items)[:100])
+        return {"ok": True, "approval": _approval_public(item)}
+
+    @app.get("/api/v16/approvals")
+    def v16_approval_list(environment: str = "FOUNDER") -> dict[str, Any]:
+        scope = _approval_require_founder(environment)
+        return {"environment": scope, "approvals": [_approval_public(i) for i in _approvals_load(scope)],
+                "cryptographic_signature": False, "authority": "NONE"}
+
+    @app.get("/api/v16/approvals/{approval_id}/challenge")
+    def v16_approval_challenge(approval_id: str, environment: str = "FOUNDER") -> dict[str, Any]:
+        scope = _approval_require_founder(environment)
+        item = next((i for i in _approvals_load(scope) if i.get("id") == approval_id), None)
+        if item is None:
+            raise HTTPException(status_code=404, detail={"reason": "APPROVAL_NOT_FOUND"})
+        if item.get("status") != "PENDING":
+            raise HTTPException(status_code=409, detail={"reason": f"APPROVAL_NOT_PENDING_{item.get('status')}"})
+        return {"id": item["id"], "subject": item["subject"], "details": item["details"],
+                "subject_sha256": item["subject_sha256"], "nonce": item["nonce"], "expires_at": item["expires_at"]}
+
+    @app.post("/api/v16/approvals/{approval_id}/confirm")
+    def v16_approval_confirm(approval_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        import datetime as _dt, hmac as _hmac
+        scope = _approval_require_founder(str(body.get("environment", "")))
+        decision = str(body.get("decision") or "").upper()
+        if decision not in {"APPROVE", "REFUSE"}:
+            raise HTTPException(status_code=422, detail={"reason": "APPROVAL_DECISION_INVALID"})
+        items = _approvals_load(scope)
+        item = next((i for i in items if i.get("id") == approval_id), None)
+        if item is None:
+            raise HTTPException(status_code=404, detail={"reason": "APPROVAL_NOT_FOUND"})
+        if item.get("status") != "PENDING":
+            raise HTTPException(status_code=409, detail={"reason": f"APPROVAL_NOT_PENDING_{item.get('status')}"})
+        verb = "APPROUVER" if decision == "APPROVE" else "REFUSER"
+        expected = f"{verb} {item['nonce']}"
+        if not _hmac.compare_digest(str(body.get("typed") or "").strip().encode("utf-8"), expected.encode("utf-8")):
+            raise HTTPException(status_code=403, detail={"reason": "APPROVAL_CONFIRMATION_TEXT_MISMATCH"})
+        with environment_scope(scope):
+            _, org_state = active_nova()
+        founder = next((c for c in org_state.get("collaborators", []) if isinstance(c, dict) and "fondateur" in str(c.get("role", "")).lower()), None)
+        item["status"] = "CONFIRMED" if decision == "APPROVE" else "REFUSED"
+        item["decided_at"] = _dt.datetime.now(_dt.timezone.utc).isoformat()
+        item["decided_by"] = str(founder.get("name")) if founder else "Fondateur (non déclaré dans l’organisation)"
+        registry.save_product_state(_approvals_key(scope), items[:100])
+        registry.record_operation(kind="FOUNDER_TERMINAL_APPROVAL", actor_id="terminal:founder", status=item["status"],
+                                  intent="Confirmation humaine au terminal (non cryptographique, n'autorise rien)",
+                                  payload={"approval_id": item["id"], "subject_sha256": item["subject_sha256"]},
+                                  result={"status": item["status"], "authority": "NONE", "cryptographic_signature": False},
+                                  provenance_class="REAL_NATIVE", provenance_source="p1_product_terminal_approval")
+        return {"ok": True, "approval": _approval_public(item)}
 
     @app.get("/api/v16/workflows/{workflow_id}/runs")
     def v16_workflow_runs(workflow_id: str, environment: str = "CLIENT") -> dict[str, Any]:

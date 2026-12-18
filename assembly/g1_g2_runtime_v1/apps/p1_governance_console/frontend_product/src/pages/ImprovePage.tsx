@@ -42,7 +42,7 @@ export function ImprovePage() {
   const workflows = org.data.workflows;
 
   return <>
-    <PageHeader eyebrow={environment === "FOUNDER" ? "ESPACE FONDATEUR" : "ESPACE CLIENT"} title="Améliorer" description="Décrivez un objectif, comparez les façons d’y arriver, et repérez ce qui cloche dans vos processus. Les modules natifs répondent ; ils n’estiment aucun gain et n’appliquent rien." />
+    <PageHeader eyebrow={environment === "FOUNDER" ? "ESPACE FONDATEUR" : "ESPACE CLIENT"} title="Améliorer" help={{"purpose": "Pour réfléchir à une amélioration : transformer un objectif en contrat vérifiable, comparer des stratégies, et repérer les faiblesses de vos processus.", "steps": ["Décrivez votre objectif en une phrase.", "Comparez les stratégies proposées.", "Lancez l’analyse de vos processus pour voir ce qui cloche."], "note": "Aucun gain n’est inventé et rien n’est appliqué automatiquement."}} description="Décrivez un objectif, comparez les façons d’y arriver, et repérez ce qui cloche dans vos processus. Les modules natifs répondent ; ils n’estiment aucun gain et n’appliquent rien." />
     <FormError>{error}</FormError>
 
     <Panel title="1 · Décrire un objectif" description="Votre objectif est transformé en contrat de mission candidat, puis vérifié par le module d’exécution gouvernée.">

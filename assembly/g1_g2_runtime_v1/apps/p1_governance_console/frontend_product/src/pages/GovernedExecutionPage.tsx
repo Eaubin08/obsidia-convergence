@@ -55,7 +55,7 @@ export function GovernedExecutionPage() {
   }
 
   return <>
-    <PageHeader eyebrow="ESPACE FONDATEUR · AVANCÉ" title="Exécution gouvernée" description="Contrôlez une mission avant tout effet : validation du contrat, opération autorisée ou refusée, admission d’une ressource. Ces contrôles ne font rien et n’autorisent rien : seul KX108 décide." />
+    <PageHeader eyebrow="ESPACE FONDATEUR · AVANCÉ" title="Exécution gouvernée" help={{"purpose": "Un contrôle avant toute action : le contrat de la mission est-il valide, l’opération est-elle permise, la ressource est-elle admise ? Ces contrôles ne font rien eux-mêmes.", "steps": ["Choisissez le contrôle à faire.", "Remplissez les champs demandés.", "Lisez le verdict et ses raisons."]}} description="Contrôlez une mission avant tout effet : validation du contrat, opération autorisée ou refusée, admission d’une ressource. Ces contrôles ne font rien et n’autorisent rien : seul KX108 décide." />
     <InlineNotice tone="info">Politique d’effet fixée : <strong>aucun effet réel chez un client</strong>. Les opérations d’écriture, d’autorisation ou d’activation de mandat sont refusées par le module natif.</InlineNotice>
     <FormError>{error}</FormError>
 

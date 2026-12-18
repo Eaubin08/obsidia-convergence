@@ -1,8 +1,22 @@
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, ChevronDown, CircleHelp, Info, LoaderCircle, ShieldCheck, X } from "lucide-react";
 
-export function PageHeader({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: React.ReactNode }) {
-  return <header className="page-header"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{action && <div className="page-header-actions">{action}</div>}</header>;
+export type PageHelp = { purpose: string; steps: string[]; note?: string };
+
+export function PageHeader({ eyebrow, title, description, action, help }: { eyebrow?: string; title: string; description?: string; action?: React.ReactNode; help?: PageHelp }) {
+  const storageKey = `obsidia.howto.closed.${title}`;
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem(storageKey) !== "1"; } catch { return true; } });
+  const toggle = (value: boolean) => { setOpen(value); try { localStorage.setItem(storageKey, value ? "0" : "1"); } catch { /* ignoré */ } };
+  return <>
+    <header className="page-header"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{action && <div className="page-header-actions">{action}</div>}</header>
+    {help && (open
+      ? <aside className="howto" aria-label="À quoi sert cette page"><div className="howto-head"><strong>À quoi sert cette page ?</strong><button type="button" className="button button-ghost" onClick={() => toggle(false)}>Masquer</button></div><p>{help.purpose}</p><ol>{help.steps.map((step) => <li key={step}>{step}</li>)}</ol>{help.note && <p className="howto-note">{help.note}</p>}</aside>
+      : <button type="button" className="howto-reopen" onClick={() => toggle(true)}><CircleHelp size={14} /> À quoi sert cette page ?</button>)}
+  </>;
+}
+
+export function Advanced({ title, children }: { title: string; children: React.ReactNode }) {
+  return <details className="advanced-block"><summary>{title}</summary><div className="advanced-body">{children}</div></details>;
 }
 
 export function Panel({ title, description, action, children, className = "" }: { title?: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
