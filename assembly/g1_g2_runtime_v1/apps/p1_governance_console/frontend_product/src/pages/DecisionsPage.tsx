@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLoad } from "../lib/useLoad";
 import { post } from "../lib/api";
 import { friendlyError } from "../lib/friendlyErrors";
-import { Badge, Button, EmptyState, FormError, InlineNotice, Loading, PageHeader, Panel, SelectField, TextAreaField } from "../components/ui";
+import { Badge, Button, EmptyState, FormError, InlineNotice, Loading, PageHeader, Panel, SelectField, TextAreaField, TextField } from "../components/ui";
 
 type Verdict = { status: string; reason?: string; execution_authorized?: boolean; target_mutated?: boolean; action_ticket_issued?: boolean };
 type Attempt = { ok: boolean; native_verdict: Verdict; op_id: string };
@@ -38,6 +38,17 @@ function explain(verdict: Verdict) {
 const tone = (status: string): "green" | "amber" | "red" => (status === "ALLOW" ? "green" : status === "BLOCK" ? "red" : "amber");
 const when = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "medium" }); };
 
+type VoteForm = { agent_id: string; claim: string; verdict: string; confidence: string; unknowns: string; contradictions: string; risks: string };
+type Advisory = { ok: boolean; op_id: string; advisory: { market_verdict: string; guard_gate_observed: string; reason_code: string; vote_count: number; unknowns: string[]; contradictions: string[]; risk_flags: string[] } };
+const blankVote = (i: number): VoteForm => ({ agent_id: `Avis ${i}`, claim: "", verdict: "ACT", confidence: "80", unknowns: "", contradictions: "", risks: "" });
+const MARKET: Record<string, string> = { READY_FOR_COMMIT_REVIEW: "Prêt pour une revue avant validation", BUILD_HOLD: "Construction à suspendre (HOLD)" };
+function sigmaReason(code: string): string {
+  if (code === "RULELESS_VOTE_CANNOT_AUTHORIZE") return "Un avis sans règle contractuelle ne peut jamais autoriser une action : la garde reste en HOLD.";
+  if (code.startsWith("ADVISORY_ALERT_HOLD_")) return `L’avis « ${code.replace("ADVISORY_ALERT_HOLD_", "")} » signale une alerte : la garde reste en HOLD.`;
+  return code;
+}
+const splitSignals = (text: string) => text.split(/[;\n]/).map((s) => s.trim()).filter(Boolean);
+
 export function DecisionsPage() {
   const status = useLoad<Status>("/api/v16/kx108/status");
   const audit = useLoad<{ operations: Operation[] }>("/api/audit");
@@ -47,6 +58,19 @@ export function DecisionsPage() {
   const [root, setRoot] = useState<{ root: string; count: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [votes, setVotes] = useState<VoteForm[]>([1, 2, 3, 4].map(blankVote));
+  const [advice, setAdvice] = useState<Advisory | null>(null);
+  const patchVote = (index: number, values: Partial<VoteForm>) => setVotes((list) => list.map((v, i) => (i === index ? { ...v, ...values } : v)));
+
+  async function askSigma() {
+    setBusy(true); setError(""); setAdvice(null);
+    try {
+      const payload = votes.map((v) => ({ agent_id: v.agent_id.trim(), domain: "tooling_build", claim: v.claim.trim(), proposed_verdict: v.verdict, confidence: Number(v.confidence) / 100,
+        unknowns: splitSignals(v.unknowns), contradictions: splitSignals(v.contradictions), risk_flags: splitSignals(v.risks) }));
+      setAdvice(await post<Advisory>("/api/v16/sigma/tooling-advisory", { votes: payload })); audit.refresh();
+    } catch (reason) { setError(friendlyError(reason, "L’avis Sigma n’a pas pu être obtenu.")); }
+    finally { setBusy(false); }
+  }
 
   async function ask() {
     setBusy(true); setError(""); setAttempt(null);
@@ -90,6 +114,33 @@ export function DecisionsPage() {
           <li>Autorité : <strong>KX108 seul</strong> · trace : <code>{attempt?.op_id}</code></li>
         </ul>
       </div>}
+    </Panel>
+
+    <Panel title="Avis Sigma (outillage et construction)" description="Saisissez 4 avis (les vôtres ou ceux de vos assistants). Sigma les agrège et rend un avis consultatif : il ne peut jamais autoriser une action.">
+      <div className="grid grid-2">{votes.map((v, i) => <div className="vote-card" key={i}>
+        <TextField label="Nom de l’avis" value={v.agent_id} onChange={(e) => patchVote(i, { agent_id: e.target.value })} />
+        <TextAreaField label="Ce que cet avis constate" rows={2} value={v.claim} onChange={(e) => patchVote(i, { claim: e.target.value })} placeholder="Ex. Les tests passent et le périmètre est borné." />
+        <div className="form-grid">
+          <SelectField label="Verdict proposé" value={v.verdict} onChange={(e) => patchVote(i, { verdict: e.target.value })}><option value="ACT">Aller de l’avant</option><option value="HOLD">Attendre</option><option value="BLOCK">Bloquer</option></SelectField>
+          <TextField label="Confiance (%)" type="number" min={0} max={100} value={v.confidence} onChange={(e) => patchVote(i, { confidence: e.target.value })} />
+        </div>
+        <details className="step-options"><summary>Inconnues, contradictions, risques</summary>
+          <TextField label="Inconnues (séparées par « ; »)" value={v.unknowns} onChange={(e) => patchVote(i, { unknowns: e.target.value })} />
+          <TextField label="Contradictions" value={v.contradictions} onChange={(e) => patchVote(i, { contradictions: e.target.value })} />
+          <TextField label="Risques" value={v.risks} onChange={(e) => patchVote(i, { risks: e.target.value })} />
+        </details></div>)}</div>
+      <div className="form-actions"><Button busy={busy} disabled={votes.some((v) => !v.claim.trim() || !v.agent_id.trim())} onClick={() => void askSigma()}>Obtenir l’avis Sigma</Button></div>
+      {advice && <div className="decision-card">
+        <div className="space-between"><strong>Avis consultatif de Sigma</strong><Badge tone="amber">Garde KX108 : {advice.advisory.guard_gate_observed}</Badge></div>
+        <p><strong>{MARKET[advice.advisory.market_verdict] || advice.advisory.market_verdict}</strong></p>
+        <p>{sigmaReason(advice.advisory.reason_code)}</p>
+        <ul className="result-list">
+          <li>Action autorisée : <strong>non</strong> · ticket émis : <strong>non</strong> · cible modifiée : <strong>non</strong></li>
+          <li>Origine des avis : saisis par vous, non attestés · trace : <code>{advice.op_id}</code></li>
+          {advice.advisory.unknowns.length > 0 && <li>Inconnues : {advice.advisory.unknowns.join(" ; ")}</li>}
+          {advice.advisory.contradictions.length > 0 && <li>Contradictions : {advice.advisory.contradictions.join(" ; ")}</li>}
+          {advice.advisory.risk_flags.length > 0 && <li>Risques : {advice.advisory.risk_flags.join(" ; ")}</li>}
+        </ul></div>}
     </Panel>
 
     <Panel title="Demandes précédentes" description="Chaque demande est tracée avec son empreinte.">

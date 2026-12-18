@@ -10,6 +10,12 @@ const MESSAGES: Record<string, string> = {
   GITHUB_FILE_EXCEEDS_READ_LIMIT: "Ce fichier est trop volumineux pour être affiché.",
   GITHUB_FILE_NOT_UTF: "Ce fichier n’est pas un fichier texte.",
   GITHUB_PROJECT_AND_REPOSITORY_REQUIRED: "Choisissez un projet et un dépôt.",
+  SIGMA_TOOLING_QUORUM_INVALID: "Il faut exactement 4 avis.",
+  SIGMA_AGENT_ID_INVALID_OR_DUPLICATE: "Chaque avis doit avoir un nom différent et non vide.",
+  SIGMA_VOTE_SCOPE_OR_CONTENT_INVALID: "Chaque avis doit avoir un constat écrit et un verdict valide (aller de l’avant, attendre ou bloquer).",
+  SIGMA_VOTE_CONFIDENCE_INVALID: "La confiance doit être un nombre entre 0 et 100 %.",
+  SIGMA_VOTE_SIGNALS_INVALID: "Les inconnues, contradictions et risques doivent être de courts textes (20 au maximum par avis).",
+  SIGMA_VOTE_FIELDS_INVALID: "Un avis contient un champ non autorisé : un avis ne peut pas s’attribuer une autorité.",
   GITHUB_ACCOUNT_IDENTITY_CHANGED: "La clé appartient à un autre compte GitHub que celui déjà connecté. Déconnectez-vous d’abord.",
 };
 

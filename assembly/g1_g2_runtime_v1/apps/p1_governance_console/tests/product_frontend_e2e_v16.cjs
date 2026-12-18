@@ -184,6 +184,14 @@ async function main() {
     await page.getByRole("button", { name: "Calculer la racine" }).click();
     await page.getByText(/fa0dafbf43f1f551e536353e9d1a942a8e86e41a0b58dfeaf264ef217f6b862a/).waitFor();
     results.push({ task: "founder_kernel_request_held_and_proof_root", ok: true, observed: "native HOLD, execution_authorized=false, traced; read-only Merkle root computed" });
+    // Avis Sigma : quatre avis saisis, résultat consultatif, garde en HOLD, aucune autorisation.
+    const claims = page.getByLabel("Ce que cet avis constate");
+    for (let i = 0; i < 4; i++) await claims.nth(i).fill(`Constat ${i + 1} : périmètre borné et tests verts`);
+    await page.getByRole("button", { name: "Obtenir l’avis Sigma" }).click();
+    await page.getByText("Avis consultatif de Sigma").waitFor();
+    await page.getByText("Garde KX108 : HOLD").waitFor();
+    if (!(await page.getByText("Action autorisée : non").first().isVisible())) throw new Error("Sigma advisory must not authorize an action");
+    results.push({ task: "founder_sigma_advisory_consultative_only", ok: true, observed: "four unattested votes aggregated natively; guard HOLD; no ticket; no authorization; traced" });
     // Historique & preuves : la demande au noyau est tracée avec son empreinte ; racine calculée par le noyau.
     await page.getByRole("link", { name: "Historique & preuves" }).click();
     await page.getByRole("button", { name: /Demande au noyau/ }).filter({ hasText: "HOLD" }).first().click();

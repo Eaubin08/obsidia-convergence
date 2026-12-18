@@ -8,9 +8,9 @@ type Operation = { op_id: string; kind: string; actor_id: string; status: string
 type Stage = { stage: string; detail?: unknown; actor?: string; authority?: string; status?: string; sha256?: string; timestamp?: string };
 type Replay = { op_id: string; provenance_class: string; causal_chain: Stage[]; operation: Operation };
 
-const KINDS: Record<string, string> = { GOVERNED_EXECUTE_ATTEMPT: "Demande au noyau", CONSOLE_BOOTSTRAP: "Démarrage de la console" };
+const KINDS: Record<string, string> = { GOVERNED_EXECUTE_ATTEMPT: "Demande au noyau", SIGMA_TOOLING_ADVISORY: "Avis Sigma", CONSOLE_BOOTSTRAP: "Démarrage de la console" };
 const kindLabel = (kind: string) => KINDS[kind] || kind.replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
-const tone = (status: string): "green" | "amber" | "red" | "neutral" => (status === "ALLOW" ? "green" : status === "BLOCK" ? "red" : status === "HOLD" ? "amber" : "neutral");
+const tone = (status: string): "green" | "amber" | "red" | "blue" | "neutral" => (status === "ALLOW" ? "green" : status === "BLOCK" ? "red" : status === "HOLD" ? "amber" : status === "ADVISORY_ONLY" ? "blue" : "neutral");
 const when = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "medium" }); };
 const STAGES: Record<string, string> = { "1_INTENTION": "Intention", "2_PAYLOAD_CONTRACT": "Demande transmise", "3_DECISION_OUTCOME": "Décision", "4_PROOF_FINGERPRINT": "Empreinte de preuve" };
 

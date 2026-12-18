@@ -84,6 +84,22 @@ def evaluate_governed_execute_attempt(operation: str) -> dict[str, Any]:
         }
 
 
+def evaluate_sigma_tooling_advisory(votes: list[dict[str, Any]]) -> dict[str, Any]:
+    """Quatre avis tooling_build vers la façade native. Consultatif : aucune autorisation, aucun ticket."""
+    _ensure_assembly_path()
+    try:
+        import contextlib
+        import io
+        from obsidia_governance_cli_v1 import dispatch_command
+        payload = {"schema": "OBSIDIA_SIGMA_TOOLING_ADVISORY_INPUT_V1", "votes": votes}
+        with contextlib.redirect_stdout(io.StringIO()):  # GuardX108 écrit des traces sur la sortie standard
+            res = dispatch_command("sigma-tooling", payload=payload)
+        return {"connected": True, "provenance_class": "REAL_NATIVE", "result": res}
+    except Exception as exc:
+        return {"connected": False, "provenance_class": "NOT_CONNECTED", "error": str(exc),
+                "result": {"status": "HOLD", "reason": "NATIVE_RUNTIME_UNAVAILABLE", "decision_authority": "KX108_ONLY", "execution_authorized": False, "target_mutated": False}}
+
+
 def run_native_lab_smoke_matrix() -> dict[str, Any]:
     """Run positive and negative lab paths through native G1/G2 rails without lifting HOLD."""
     _ensure_assembly_path()

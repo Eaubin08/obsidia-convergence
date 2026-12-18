@@ -95,6 +95,7 @@ from ..adapters.native_organs_probe import probe_native_organs
 from ..adapters.native_runtime_adapter import (
     compute_merkle_readonly,
     evaluate_governed_execute_attempt,
+    evaluate_sigma_tooling_advisory,
     get_runtime_status,
     get_sigma_descriptor,
     run_native_lab_smoke_matrix,
@@ -683,6 +684,29 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         status = get_runtime_status()
         return {"connected": status.get("connected", False), "provenance_class": status.get("provenance_class"),
                 "capabilities": status.get("capabilities", {}), "decision_authority": "KX108_ONLY", "frontend_authority": "NONE", "read_only": True}
+
+    @app.post("/api/v16/sigma/tooling-advisory")
+    def v16_sigma_tooling_advisory(body: dict[str, Any]) -> dict[str, Any]:
+        votes = body.get("votes")
+        if not isinstance(votes, list):
+            raise HTTPException(status_code=422, detail={"reason": "SIGMA_TOOLING_QUORUM_INVALID"})
+        res = evaluate_sigma_tooling_advisory(votes)
+        result = res.get("result", {})
+        if result.get("status") != "SIGMA_ADVISORY_ONLY":
+            raise HTTPException(status_code=422, detail={"reason": str(result.get("reason") or "SIGMA_ADVISORY_HOLD")})
+        advisory = result.get("advisory", {})
+        op = registry.record_operation(
+            kind="SIGMA_TOOLING_ADVISORY",
+            actor_id="frontend:pilotage",
+            status="ADVISORY_ONLY",
+            intent="Sigma tooling_build advisory over four caller-supplied, unattested votes",
+            payload={"vote_count": len(votes), "agents": [str(v.get("agent_id", ""))[:100] for v in votes if isinstance(v, dict)]},
+            result=result,
+            provenance_class=res.get("provenance_class", "REAL_NATIVE"),
+            provenance_source="obsidia_governance_cli_v1.py:sigma-tooling",
+        )
+        return {"ok": True, "advisory": advisory, "execution_authorized": False, "action_ticket_issued": False, "target_mutated": False,
+                "input_provenance": result.get("input_provenance", "CALLER_SUPPLIED_UNATTESTED"), "op_id": op["op_id"], "decision_authority": "KX108_ONLY"}
 
     @app.post("/api/audit/merkle")
     def audit_merkle(req: MerkleRequest) -> dict[str, Any]:

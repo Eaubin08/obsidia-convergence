@@ -123,3 +123,30 @@ def test_kx108_decisions_are_held_traced_and_never_authorize(tmp_path):
     root = client.post("/api/audit/merkle", json={"digests": ["a" * 64, "b" * 64]}).json()["result"]
     assert root["status"] == "MERKLE_ROOT_COMPUTED_READ_ONLY" and root["root"].startswith("fa0dafbf")
     assert client.post("/api/audit/merkle", json={"digests": ["xyz"]}).json()["result"]["status"] == "HOLD"
+
+
+def _vote(index, verdict, confidence, **extra):
+    return {"agent_id": f"avis-{index}", "domain": "tooling_build", "claim": f"constat {index}", "proposed_verdict": verdict, "confidence": confidence, **extra}
+
+
+def test_sigma_tooling_advisory_is_consultative_traced_and_never_authorizes(tmp_path):
+    client = _client(tmp_path)
+    ok = client.post("/api/v16/sigma/tooling-advisory", json={"votes": [_vote(i, "ACT", 0.9) for i in range(4)]}).json()
+    assert ok["ok"] is True and ok["execution_authorized"] is False and ok["action_ticket_issued"] is False and ok["target_mutated"] is False
+    assert ok["advisory"]["guard_gate_observed"] == "HOLD" and ok["input_provenance"] == "CALLER_SUPPLIED_UNATTESTED"
+    mixed = client.post("/api/v16/sigma/tooling-advisory", json={"votes": [_vote(0, "ACT", 0.9), _vote(1, "HOLD", 0.6, unknowns=["inconnu"]), _vote(2, "ACT", 0.8), _vote(3, "BLOCK", 0.7, risk_flags=["risque"])]}).json()
+    assert mixed["advisory"]["market_verdict"] == "BUILD_HOLD" and mixed["advisory"]["risk_flags"] == ["risque"]
+    traced = [o for o in client.get("/api/audit").json()["operations"] if o["kind"] == "SIGMA_TOOLING_ADVISORY"]
+    assert len(traced) == 2 and all(o["status"] == "ADVISORY_ONLY" for o in traced)
+
+
+def test_sigma_tooling_advisory_refuses_wrong_quorum_duplicates_and_forged_fields(tmp_path):
+    client = _client(tmp_path)
+    assert client.post("/api/v16/sigma/tooling-advisory", json={"votes": [_vote(i, "ACT", 0.9) for i in range(3)]}).status_code == 422
+    duplicate = [_vote(0, "ACT", 0.9)] * 4
+    assert client.post("/api/v16/sigma/tooling-advisory", json={"votes": duplicate}).status_code == 422
+    forged = [_vote(i, "ACT", 0.9) for i in range(4)]
+    forged[0]["authority_level"] = "mandatory"
+    assert client.post("/api/v16/sigma/tooling-advisory", json={"votes": forged}).status_code == 422
+    assert client.post("/api/v16/sigma/tooling-advisory", json={"votes": [_vote(i, "OUI", 0.9) for i in range(4)]}).status_code == 422
+    assert client.post("/api/v16/sigma/tooling-advisory", json={}).status_code == 422
