@@ -1,23 +1,24 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, Mail, RefreshCw, ShieldCheck, Unplug } from "lucide-react";
+import { Copy, ExternalLink, FileUp, Mail, RefreshCw, Unplug } from "lucide-react";
 import { Badge, Button, FormError, InlineNotice, Loading, Panel, TextField } from "../components/ui";
 import { get, post, remove } from "../lib/api";
 import { useLoad } from "../lib/useLoad";
+import { friendlyError } from "../lib/friendlyErrors";
 import type { Environment } from "../lib/api";
 
 type GmailConnection = {
   environment: Environment; configured: boolean; client_id: string; client_secret_configured: boolean;
   redirect_uri: string; connected: boolean; requested_scopes: string[];
-  connection: { status?: string; email_address?: string; messages_total?: number; threads_total?: number; connected_at?: string; last_verified_at?: string; scopes?: string[] };
+  connection: { status?: string; email_address?: string; messages_total?: number; connected_at?: string; last_verified_at?: string };
 };
 type GmailMessage = { id: string; from: string; subject: string; date: string; snippet: string };
-type GmailMessages = { messages: GmailMessage[]; next_page_token?: string; result_size_estimate: number; read_only: boolean; real_gmail_api: boolean };
+type GmailMessages = { messages: GmailMessage[]; read_only: boolean; real_gmail_api: boolean };
 
-const oauthResultText: Record<string, string> = {
-  connected: "Google a autorisé l'accès. Le profil Gmail a été lu depuis l'API et le jeton est conservé dans le coffre Windows.",
-  denied: "Le consentement Google a été refusé. Aucun compte Gmail n'est connecté.",
-  failed: "Google n'a pas terminé l'authentification. Vérifiez le client OAuth, le callback et l'écran de consentement, puis réessayez.",
-  storage_failed: "Google a répondu, mais le jeton n'a pas pu être conservé dans le coffre Windows. Rien n'est déclaré connecté.",
+const oauthResultText: Record<string, { tone: "success" | "warning"; text: string }> = {
+  connected: { tone: "success", text: "Gmail est connecté. Vous pouvez maintenant lire vos derniers e-mails ci-dessous." },
+  denied: { tone: "warning", text: "Vous avez refusé l’autorisation sur la page Google. Rien n’est connecté. Vous pouvez recommencer quand vous voulez." },
+  failed: { tone: "warning", text: "Google n’a pas terminé la connexion. Vérifiez que l’adresse de retour est bien ajoutée dans Google Cloud (étape 1) et que votre adresse e-mail est dans les utilisateurs de test, puis réessayez." },
+  storage_failed: { tone: "warning", text: "Google a répondu, mais l’accès n’a pas pu être gardé en sécurité sur cet ordinateur. Rien n’est connecté." },
 };
 
 export function GmailConnectorPanel({ environment }: { environment: Environment }) {
@@ -29,42 +30,36 @@ export function GmailConnectorPanel({ environment }: { environment: Environment 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [oauthNotice, setOauthNotice] = useState("");
-  const [savedConfig, setSavedConfig] = useState<GmailConnection | null>(null);
+  const [copied, setCopied] = useState(false);
+  const oauthResult = oauthResultText[new URLSearchParams(window.location.search).get("gmail_oauth") || ""];
 
-  useEffect(() => {
-    if (!clientId && query.data?.client_id) setClientId(query.data.client_id);
-  }, [clientId, query.data?.client_id]);
-  useEffect(() => {
-    const result = new URLSearchParams(window.location.search).get("gmail_oauth");
-    if (result && oauthResultText[result]) setOauthNotice(oauthResultText[result]);
-  }, []);
+  useEffect(() => { if (!clientId && query.data?.client_id) setClientId(query.data.client_id); }, [clientId, query.data?.client_id]);
 
-  async function saveConfiguration() {
+  async function saveConfiguration(id = clientId.trim(), secret = clientSecret) {
     setBusy(true); setError(""); setNotice("");
     try {
-      const saved = await post<GmailConnection & { ok: boolean }>("/api/v16/gmail/config", { environment, client_id: clientId.trim(), client_secret: clientSecret });
-      setClientSecret(""); setSavedConfig(saved); await query.refresh();
-      setNotice(saved.client_secret_configured ? "Client OAuth enregistré; le secret reste chiffré dans le coffre Windows." : "Configuration enregistrée.");
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Configuration OAuth impossible"); }
+      const saved = await post<GmailConnection>("/api/v16/gmail/config", { environment, client_id: id, client_secret: secret });
+      setClientSecret(""); query.refresh();
+      setNotice(saved.client_secret_configured ? "Fichier Google enregistré. Passez à l’étape 3." : "Configuration enregistrée.");
+    } catch (reason) { setError(friendlyError(reason, "Enregistrement impossible.")); }
     finally { setBusy(false); }
   }
 
   async function importOAuthJson(file?: File) {
     if (!file) return;
-    setError(""); setNotice(""); setSavedConfig(null);
+    setError(""); setNotice("");
     try {
-      if (file.size > 256 * 1024) throw new Error("Le fichier OAuth dépasse la taille maximale de 256 Ko.");
+      if (file.size > 256 * 1024) throw new Error("Ce fichier est trop gros pour être un fichier Google.");
       const parsed: unknown = JSON.parse(await file.text());
       const web = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>).web : undefined;
-      if (!web || typeof web !== "object") throw new Error("Choisissez le JSON d’un client OAuth Google de type Application Web (objet web). Les clients Desktop ne conviennent pas à ce callback serveur.");
+      if (!web || typeof web !== "object") throw new Error("Ce fichier ne convient pas. Dans Google Cloud, créez un client de type « Application Web » (pas « Ordinateur »), puis téléchargez son fichier JSON.");
       const client = web as Record<string, unknown>;
-      const importedId = typeof client.client_id === "string" ? client.client_id.trim() : "";
-      const importedSecret = typeof client.client_secret === "string" ? client.client_secret : "";
-      if (!importedId.endsWith(".apps.googleusercontent.com") || !importedSecret) throw new Error("Le fichier Web doit contenir client_id et client_secret Google valides.");
-      setClientId(importedId); setClientSecret(importedSecret);
-      setNotice("Fichier lu localement et champs remplis. Il n’a pas été téléversé. Vérifiez que l’URI affichée ci-dessous est autorisée dans Google Cloud, puis enregistrez.");
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Fichier OAuth invalide"); }
+      const id = typeof client.client_id === "string" ? client.client_id.trim() : "";
+      const secret = typeof client.client_secret === "string" ? client.client_secret : "";
+      if (!id.endsWith(".apps.googleusercontent.com") || !secret) throw new Error("Ce fichier ne contient pas d’identifiant Google valide. Téléchargez-le à nouveau depuis Google Cloud.");
+      setClientId(id);
+      await saveConfiguration(id, secret); // le fichier est lu sur votre ordinateur, il n’est pas envoyé ailleurs
+    } catch (reason) { setError(friendlyError(reason, "Fichier invalide.")); }
   }
 
   async function beginAuthorization() {
@@ -72,15 +67,15 @@ export function GmailConnectorPanel({ environment }: { environment: Environment 
     try {
       const result = await post<{ authorization_url: string }>("/api/v16/gmail/authorize", { environment });
       window.location.assign(result.authorization_url);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Démarrage OAuth impossible"); setBusy(false); }
+    } catch (reason) { setError(friendlyError(reason, "Impossible de démarrer la connexion Google.")); setBusy(false); }
   }
 
   async function verify() {
     setBusy(true); setError(""); setNotice("");
     try {
       const result = await post<{ connection: GmailConnection["connection"]; observed_from_google: boolean }>("/api/v16/gmail/verify", { environment });
-      await query.refresh(); setNotice(result.observed_from_google ? `Connexion vérifiée auprès de Gmail pour ${result.connection.email_address}.` : "Vérification indisponible.");
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Vérification Gmail impossible"); }
+      query.refresh(); setNotice(result.observed_from_google ? `Connexion vérifiée : ${result.connection.email_address}.` : "Vérification indisponible.");
+    } catch (reason) { setError(friendlyError(reason, "Vérification impossible.")); }
     finally { setBusy(false); }
   }
 
@@ -90,58 +85,90 @@ export function GmailConnectorPanel({ environment }: { environment: Environment 
       const params = new URLSearchParams({ environment, max_results: "10" });
       if (search.trim()) params.set("q", search.trim());
       const result = await get<GmailMessages>(`/api/v16/gmail/messages?${params}`);
-      if (!result.real_gmail_api || !result.read_only) throw new Error("Résultat Gmail non qualifié");
-      setMessages(result); setNotice(`${result.messages.length} message(s) réellement reçus de Gmail, en lecture seule.`);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Lecture Gmail impossible"); }
+      if (!result.real_gmail_api || !result.read_only) throw new Error("Réponse Gmail non reconnue.");
+      setMessages(result); setNotice(`${result.messages.length} message(s) lus sur Gmail (lecture seule).`);
+    } catch (reason) { setError(friendlyError(reason, "Lecture de Gmail impossible.")); }
     finally { setBusy(false); }
   }
 
   async function disconnect() {
-    if (!window.confirm("Révoquer l'accès Gmail de cette configuration et supprimer ses jetons du coffre ?")) return;
+    if (!window.confirm("Déconnecter Gmail ? L’accès sera retiré chez Google et sur cet ordinateur.")) return;
     setBusy(true); setError("");
-    try { await remove(`/api/v16/gmail/connection?environment=${environment}`); setMessages(null); await query.refresh(); setNotice("Jetons Google révoqués et supprimés du coffre local."); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "Révocation non confirmée"); }
+    try { await remove(`/api/v16/gmail/connection?environment=${environment}`); setMessages(null); query.refresh(); setNotice("Gmail est déconnecté."); }
+    catch (reason) { setError(friendlyError(reason, "La déconnexion n’a pas pu être confirmée.")); }
     finally { setBusy(false); }
   }
 
-  if (query.loading) return <Loading label="Chargement de la connexion Gmail…" />;
-  const state = query.data?.connection?.status || "NOT_CONNECTED";
-  const redirectUri = query.data?.redirect_uri || "http://localhost:8413/api/v16/gmail/oauth/callback";
-  const configuredId = savedConfig?.client_id || query.data?.client_id || "";
-  const hasSavedSecret = savedConfig?.client_secret_configured ?? query.data?.client_secret_configured ?? false;
-  const canRetainSecret = hasSavedSecret && clientId.trim() === configuredId;
-  const canContinue = Boolean((savedConfig?.configured || query.data?.configured) && hasSavedSecret && clientId.trim() === configuredId);
+  if (query.loading && !query.data) return <Loading label="Chargement de Gmail…" />;
+  const data = query.data;
+  const redirectUri = data?.redirect_uri || "http://localhost:8413/api/v16/gmail/oauth/callback";
+  const fileSaved = Boolean(data?.configured && data?.client_secret_configured);
+  const needsReauth = data?.connection?.status === "REAUTHORIZATION_REQUIRED";
 
-  return <div className="stack">
-    <Panel title="Connecter Gmail" description="Accordez une autorisation Google explicite; Obsidia demande uniquement la lecture Gmail et ne peut ni envoyer ni classer des messages avec cette connexion.">
-      {oauthNotice && <InlineNotice tone={oauthNotice.includes("autorisé") ? "success" : "warning"}>{oauthNotice}</InlineNotice>}
-      {notice && <InlineNotice tone="success">{notice}</InlineNotice>}{error && <FormError>{error}</FormError>}{query.error && <FormError>{query.error}</FormError>}
-      {query.data?.connected ? <div className="stack">
-        <div className="connection-row"><div className="connection-primary"><strong>{query.data.connection.email_address}</strong><small>Compte authentifié · Gmail en lecture seule · {query.data.connection.messages_total ?? 0} messages dans le profil</small></div><Badge tone="green">AUTHENTIFIÉ</Badge></div>
-        <div className="form-actions"><Button variant="secondary" busy={busy} onClick={() => void verify()}><RefreshCw size={14} />Vérifier la connexion</Button><Button variant="danger" busy={busy} onClick={() => void disconnect()}><Unplug size={14} />Révoquer Gmail</Button></div>
-        <Panel title="Consulter Gmail" description="Cette action lit les 10 messages les plus récents ou les résultats de la recherche. Aucun message n'est modifié.">
-          <div className="form-grid"><TextField label="Recherche Gmail facultative" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Ex. from:contact@example.com is:unread" /><div className="form-actions"><Button busy={busy} onClick={() => void readMessages()}><Mail size={14} />Lire les messages</Button></div></div>
-          {messages && <div className="stack" style={{ marginTop: 16 }}>{messages.messages.map((message) => <article className="connection-row" key={message.id}><div className="connection-primary"><strong>{message.subject}</strong><small>{message.from} · {message.date}</small><span>{message.snippet}</span></div></article>)}{messages.messages.length === 0 && <p className="muted">Aucun résultat pour cette recherche Gmail.</p>}</div>}
-        </Panel>
-      </div> : <div className="stack">
-        <ol className="gmail-setup-steps">
-          <li>Dans Google Cloud, créez un projet ou choisissez celui qui appartient à votre organisation, puis activez <strong>Gmail API</strong>.</li>
-          <li>Dans Google Auth Platform, configurez l'écran de consentement. En mode test, ajoutez votre compte comme utilisateur test.</li>
-          <li>Créez un client OAuth de type <strong>Application Web</strong> et enregistrez exactement l'URI de redirection ci-dessous.</li>
-        </ol>
-        <div className="notice notice-info"><span>Callback à autoriser dans Google Cloud</span><code>{redirectUri}</code><Button variant="ghost" onClick={() => void navigator.clipboard.writeText(redirectUri)}>Copier</Button></div>
-        <div className="notice notice-warning"><span>Google classe Gmail readonly parmi ses scopes restreints. Un compte test peut être limité par le mode de publication; la mise en production peut nécessiter la vérification Google et les contrôles exigés par leurs règles.</span></div>
-        <a className="external-doc-link" href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noreferrer"><ExternalLink size={14} />Activer Gmail API dans Google Cloud</a>
-        <a className="external-doc-link" href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noreferrer"><ExternalLink size={14} />Créer le client OAuth Google</a>
-        <label className="field"><span className="field-label">Importer le fichier OAuth Google (.json)</span><input type="file" accept=".json,application/json" aria-label="Importer le fichier OAuth Google JSON" onChange={(event) => { void importOAuthJson(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /><small>Le fichier reste dans le navigateur : seuls l’ID client et le secret sont repris dans les champs ci-dessous.</small></label>
-        <div className="form-grid">
-          <TextField label="ID client OAuth Google" value={clientId} onChange={(event) => { setClientId(event.target.value); setSavedConfig(null); }} placeholder="…apps.googleusercontent.com" autoComplete="off" />
-          <TextField label={canRetainSecret ? "Secret client OAuth (laisser vide pour conserver)" : "Secret client OAuth"} type="password" value={clientSecret} onChange={(event) => { setClientSecret(event.target.value); setSavedConfig(null); }} autoComplete="new-password" help="Chiffré avec DPAPI dans le coffre local. Jamais retourné par l'API." />
-        </div>
-        <InlineNotice tone="info">La saisie reste dans ce formulaire. Choisissez Enregistrer pour la conserver dans l’environnement {environment === "CLIENT" ? "Client" : "Fondateur"}; le bouton de reprise Google apparaîtra après confirmation du coffre.</InlineNotice>
-        <div className="form-actions"><Button variant="secondary" busy={busy} disabled={!clientId.trim() || (!clientSecret && !canRetainSecret)} onClick={() => void saveConfiguration()}><ShieldCheck size={14} />Enregistrer la configuration sécurisée</Button>{canContinue && <Button busy={busy} onClick={() => void beginAuthorization()}>Continuer vers Google et consentir</Button>}</div>
-        {state === "REAUTHORIZATION_REQUIRED" && <InlineNotice tone="warning">Google a refusé le renouvellement. Recommencez le consentement pour restaurer la connexion.</InlineNotice>}
-      </div>}
+  const banners = <>
+    {oauthResult && <InlineNotice tone={oauthResult.tone}>{oauthResult.text}</InlineNotice>}
+    {notice && <InlineNotice tone="success">{notice}</InlineNotice>}
+    {error && <FormError>{error}</FormError>}
+  </>;
+
+  if (data?.connected) return <div className="stack">
+    {banners}
+    <Panel title="Gmail est connecté" description="Obsidia peut lire vos e-mails. Il ne peut rien envoyer, supprimer ni modifier.">
+      <div className="connection-row"><div className="connection-primary"><strong><Mail size={15} /> {data.connection.email_address}</strong><small>lecture seule · {data.connection.messages_total ?? 0} messages dans la boîte</small></div><Badge tone="green">Connecté</Badge></div>
     </Panel>
+    <Panel title="Lire mes derniers e-mails" description="Affiche les 10 derniers messages, ou ceux qui correspondent à votre recherche.">
+      <div className="form-grid"><TextField label="Recherche (facultatif)" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Ex. is:unread ou from:alice@exemple.fr" /><div className="form-actions"><Button busy={busy} onClick={() => void readMessages()}>Lire mes e-mails</Button></div></div>
+      {messages && <div className="stack">{messages.messages.length === 0 && <p className="muted small">Aucun message ne correspond.</p>}{messages.messages.map((m) => <article className="connection-row" key={m.id}><div className="connection-primary"><strong>{m.subject || "(sans objet)"}</strong><small>{m.from} · {m.date}</small><small>{m.snippet}</small></div></article>)}</div>}
+    </Panel>
+    <div className="disconnect-row">
+      <button type="button" className="link-button" disabled={busy} onClick={() => void verify()}><RefreshCw size={13} /> Vérifier la connexion</button>
+      <button type="button" className="link-button" disabled={busy} onClick={() => void disconnect()}><Unplug size={13} /> Déconnecter Gmail</button>
+    </div>
+  </div>;
+
+  return <div className="stack wizard">
+    {banners}
+    {needsReauth && <InlineNotice tone="warning">Google demande de confirmer à nouveau votre accord. Faites simplement l’étape 3.</InlineNotice>}
+    <ol className="wizard-steps">
+      <li className={`wizard-step ${fileSaved ? "wizard-step-future" : ""}`}>
+        <span className="wizard-num">1</span>
+        <div className="wizard-body">
+          <strong>Préparez Google (une seule fois, environ 5 minutes)</strong>
+          <p>Gmail demande une autorisation que vous créez vous-même chez Google. Suivez ces 3 liens dans l’ordre :</p>
+          <ol className="mini-steps">
+            <li><a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noreferrer">Activer l’API Gmail <ExternalLink size={12} /></a> — choisissez ou créez un projet, puis cliquez sur « Activer ».</li>
+            <li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noreferrer">Configurer l’écran de consentement <ExternalLink size={12} /></a> — type « Externe », et dans « Utilisateurs test » ajoutez votre adresse Gmail.</li>
+            <li><a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noreferrer">Créer un client <ExternalLink size={12} /></a> — type « Application Web ». Dans « URI de redirection autorisés », collez l’adresse ci-dessous, puis téléchargez le fichier JSON.</li>
+          </ol>
+          <div className="copy-box"><code>{redirectUri}</code><Button variant="ghost" onClick={() => { void navigator.clipboard.writeText(redirectUri); setCopied(true); setTimeout(() => setCopied(false), 2000); }}><Copy size={13} />{copied ? "Copié" : "Copier"}</Button></div>
+        </div>
+      </li>
+      <li className={`wizard-step ${fileSaved ? "wizard-step-future" : ""}`}>
+        <span className="wizard-num">2</span>
+        <div className="wizard-body">
+          <strong>Donnez le fichier à Obsidia</strong>
+          <p>Choisissez le fichier JSON téléchargé. Il est lu sur votre ordinateur, jamais envoyé ailleurs, et le secret est gardé chiffré.</p>
+          {fileSaved
+            ? <Badge tone="green">Fichier Google enregistré</Badge>
+            : <label className="button button-secondary wizard-link file-pick"><FileUp size={14} />Choisir le fichier JSON<input type="file" accept=".json,application/json" aria-label="Importer le fichier OAuth Google JSON" hidden onChange={(e) => { void importOAuthJson(e.target.files?.[0]); e.target.value = ""; }} /></label>}
+          <details className="step-options"><summary>Je préfère saisir les deux valeurs à la main</summary>
+            <div className="form-grid">
+              <TextField label="ID client" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="…apps.googleusercontent.com" autoComplete="off" />
+              <TextField label="Secret client" type="password" value={clientSecret} onChange={(e) => setClientSecret(e.target.value)} autoComplete="new-password" />
+            </div>
+            <div className="form-actions"><Button variant="secondary" busy={busy} disabled={!clientId.trim() || !clientSecret} onClick={() => void saveConfiguration()}>Enregistrer</Button></div>
+          </details>
+        </div>
+      </li>
+      <li className={`wizard-step ${fileSaved ? "" : "wizard-step-future"}`}>
+        <span className="wizard-num">3</span>
+        <div className="wizard-body">
+          <strong>Autorisez la lecture sur Google</strong>
+          <p>Vous allez sur une page Google, vous choisissez votre compte et vous acceptez « Lire vos e-mails ». Vous revenez ici automatiquement.</p>
+          <div className="form-actions"><Button busy={busy} disabled={!fileSaved} onClick={() => void beginAuthorization()}><Mail size={14} />Continuer avec Google</Button></div>
+          <p className="muted small">Pendant la phase de test chez Google, l’autorisation peut être redemandée environ tous les 7 jours.</p>
+        </div>
+      </li>
+    </ol>
   </div>;
 }
