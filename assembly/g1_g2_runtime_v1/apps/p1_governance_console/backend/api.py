@@ -92,7 +92,7 @@ from ..adapters.heritage_explorer import (
 from ..adapters.local_orchestrator import execute_isolated_task, probe_executor_interfaces
 from ..adapters.local_resources_v5 import inspect_local_resources
 from ..adapters.native_organs_probe import probe_native_organs
-from ..adapters.build_profiles_v16 import organization_assignments, organization_completeness
+from ..adapters.build_profiles_v16 import organization_assignments, organization_completeness, resource_admission, workflow_structure_analysis
 from ..adapters.native_runtime_adapter import (
     compute_merkle_readonly,
     evaluate_governed_execute_attempt,
@@ -1894,6 +1894,35 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             history = []
         registry.save_product_state(key, ([run] + history)[:30])
         return {"ok": True, "run": run}
+
+    @app.post("/api/v16/workflows/{workflow_id}/analysis")
+    def v16_workflow_analysis(workflow_id: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        environment = product_environment((body or {}).get("environment", "CLIENT"))
+        with environment_scope(environment):
+            _, state = active_nova()
+        workflow = next((w for w in state.get("workflows", []) if isinstance(w, dict) and str(w.get("id")) == workflow_id), None)
+        if workflow is None:
+            raise HTTPException(status_code=404, detail={"reason": "WORKFLOW_NOT_FOUND"})
+        result = workflow_structure_analysis(workflow)
+        analysis = result.get("analysis") or {}
+        return {"environment": environment, "workflow_id": workflow_id, "connected": result["connected"], "error": result.get("error"),
+                "status": analysis.get("status"), "findings": analysis.get("findings", []), "unknowns": analysis.get("unknowns", []),
+                "labels": result.get("labels", {}), "authorizing": False, "read_only": True, "decision_authority": "KX108_ONLY"}
+
+    @app.post("/api/v16/build11/resource-admission")
+    def v16_build11_resource_admission(body: dict[str, Any]) -> dict[str, Any]:
+        restricted = body.get("restricted_resources") or []
+        if not isinstance(restricted, list) or not all(isinstance(x, str) for x in restricted):
+            raise HTTPException(status_code=422, detail={"reason": "RESTRICTED_RESOURCES_MUST_BE_A_LIST_OF_TEXT"})
+        res = resource_admission(body.get("contract"), body.get("resource_id"), restricted)
+        result = res["result"]
+        op = registry.record_operation(
+            kind="BUILD11_RESOURCE_ADMISSION", actor_id="frontend:pilotage", status=str(result.get("status", "HOLD")),
+            intent="BUILD11 application preflight for a mission resource request",
+            payload={"resource_id": str(body.get("resource_id", ""))[:200], "restricted_count": len(restricted)}, result=result,
+            provenance_class=res.get("provenance_class", "REAL_NATIVE"), provenance_source="obsidia_product_resource_admission_v1",
+        )
+        return {"ok": True, "result": result, "op_id": op["op_id"], "connected": res["connected"], "decision_authority": "KX108_ONLY"}
 
     @app.get("/api/v16/workflows/{workflow_id}/runs")
     def v16_workflow_runs(workflow_id: str, environment: str = "CLIENT") -> dict[str, Any]:

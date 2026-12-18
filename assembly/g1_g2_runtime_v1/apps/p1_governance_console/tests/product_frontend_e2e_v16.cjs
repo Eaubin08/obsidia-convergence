@@ -157,6 +157,8 @@ async function main() {
     if (!relationResult.ok || relationResult.relation.candidate_state !== "CANDIDATE" || relationResult.relation.allowed_to_act !== false) throw new Error("Company Model candidate relation not persisted fail-closed");
     results.push({ task: "relate_collaborator_to_workflow_through_company_model", ok: true, observed: relationResult.relation.relation_kind + "; unverified claim; allowed_to_act=false" });
     await shot("product-workflow-lab.png");
+    await page.getByRole("button", { name: "Analyser le processus" }).click();
+    await page.getByText(/aucun responsable désigné/).first().waitFor({ timeout: 15000 });
     results.push({ task: "build_and_persist_workflow_with_discovered_api_capability", ok: true, observed: "editable React Flow node persisted; backend validated discovered API capability and graph" });
 
     await page.getByRole("button", { name: "Fondateur" }).click();
@@ -200,6 +202,27 @@ async function main() {
     await page.getByText("Garde KX108 : HOLD").waitFor();
     if (!(await page.getByText("Action autorisée : non").first().isVisible())) throw new Error("Sigma advisory must not authorize an action");
     results.push({ task: "founder_sigma_advisory_consultative_only", ok: true, observed: "four unattested votes aggregated natively; guard HOLD; no ticket; no authorization; traced" });
+    // Exécution gouvernée (BUILD07) et admission de ressource (BUILD11) : refus natifs observés.
+    await page.getByRole("link", { name: "Exécution gouvernée" }).click();
+    await page.getByLabel("Objectif", { exact: true }).fill("Vérifier l’état du dépôt sans rien modifier");
+    await page.getByLabel("Ressources déclarées").fill("depot-a");
+    await page.getByRole("button", { name: "Valider le contrat" }).click();
+    await page.getByText("Contrat valide.").waitFor();
+    await page.getByRole("button", { name: "Évaluer", exact: true }).click();
+    await page.getByText(/Opération préparée : aucune action n’a été exécutée/).waitFor();
+    await page.locator("select").filter({ has: page.locator('option[value="COMMIT"]') }).selectOption("COMMIT");
+    await page.getByRole("button", { name: "Évaluer", exact: true }).click();
+    await page.getByText(/n’est pas autorisée par le module d’exécution gouvernée/).waitFor();
+    await page.getByLabel("Ressource demandée").fill("depot-a");
+    await page.getByRole("button", { name: "Contrôler l’admission" }).click();
+    await page.getByText(/Aucun mandat natif vérifié pour cette ressource/).waitFor();
+    await page.getByLabel("Ressource demandée").fill("autre-depot");
+    await page.getByRole("button", { name: "Contrôler l’admission" }).click();
+    await page.getByText(/ne fait pas partie de celles déclarées/).waitFor();
+    await page.getByRole("link", { name: "État des fonctions" }).click();
+    await page.getByText("Les 11 modules BUILD de P1").waitFor();
+    await page.getByText(/Reçu vérifié/).first().waitFor({ timeout: 15000 });
+    results.push({ task: "founder_governed_execution_build07_build11_and_build_modules_receipts", ok: true, observed: "native contract validated; PREPARE allowed read-only; COMMIT refused; resource HOLD/REJECTED; BUILD receipts verified" });
     // Historique & preuves : la demande au noyau est tracée avec son empreinte ; racine calculée par le noyau.
     await page.getByRole("link", { name: "Historique & preuves" }).click();
     await page.getByRole("button", { name: /Demande au noyau/ }).filter({ hasText: "HOLD" }).first().click();

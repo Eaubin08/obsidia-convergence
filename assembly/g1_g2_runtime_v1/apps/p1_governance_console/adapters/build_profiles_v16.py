@@ -60,3 +60,41 @@ def organization_assignments(company_model_snapshot: dict[str, Any], organizatio
     rows = [{"id": str(p["id"]), "name": p.get("name", ""), "role": p.get("role", ""), "service": p.get("service", ""),
              "diagnostics": by_ref.get(str(p["id"]), []) + by_ref.get(f"ASG-{p['id']}", [])} for p in people]
     return {"connected": True, "provenance_class": "REAL_NATIVE", "profile": profile, "people": rows}
+
+
+def workflow_structure_analysis(workflow: dict[str, Any]) -> dict[str, Any]:
+    """BUILD08 : analyse structurelle native d'un processus, bâtie uniquement sur ses étapes et liens déclarés."""
+    _ensure_path()
+    workflow_id = str(workflow.get("id") or "")
+    source = [f"p1:workflow:{workflow_id}"]
+    nodes = [n for n in workflow.get("graph_nodes") or [] if isinstance(n, dict) and n.get("node_id")]
+    entities: list[dict[str, Any]] = []
+    labels: dict[str, str] = {}
+    for node in nodes:
+        node_id = str(node["node_id"])
+        label = str(node.get("label") or node_id)
+        labels[node_id] = label
+        labels[f"RESP-{node_id}"] = label
+        entities.append({"id": node_id, "kind": "task", "label": label, "source_refs": source})
+        entities.append({"id": f"RESP-{node_id}", "kind": "responsibility", "label": f"Responsabilité de « {label} »",
+                         "assignee": str(node.get("responsible") or "") or None, "source_refs": source})
+    known = {e["id"] for e in entities}
+    relations = [{"source": str(e["target"]), "target": str(e["source"]), "kind": "DEPENDS_ON", "source_ref": source[0]}
+                 for e in workflow.get("graph_edges") or [] if isinstance(e, dict) and str(e.get("source")) in known and str(e.get("target")) in known]
+    try:
+        from obsidia_product_structural_optimization_v1 import analyze_structure
+        result = analyze_structure({"entities": entities, "relations": relations})
+    except Exception as exc:  # noqa: BLE001
+        return {"connected": False, "provenance_class": "NOT_CONNECTED", "error": str(exc)[:300], "analysis": None, "labels": labels}
+    return {"connected": True, "provenance_class": "REAL_NATIVE", "analysis": result, "labels": labels}
+
+
+def resource_admission(contract: Any, resource_id: Any, restricted: list[str]) -> dict[str, Any]:
+    """BUILD11 : contrôle préalable d'une ressource pour une mission. Jamais autorisant, jamais d'effet."""
+    _ensure_path()
+    try:
+        from obsidia_product_resource_admission_v1 import evaluate_resource_request
+        return {"connected": True, "provenance_class": "REAL_NATIVE", "result": evaluate_resource_request(contract, resource_id, restricted_resources=restricted)}
+    except Exception as exc:  # noqa: BLE001
+        return {"connected": False, "provenance_class": "NOT_CONNECTED", "error": str(exc)[:300],
+                "result": {"status": "HOLD", "reason": "NATIVE_BUILD11_UNAVAILABLE", "effect": False, "authorizing": False}}

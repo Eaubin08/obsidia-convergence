@@ -8,7 +8,7 @@ type Operation = { op_id: string; kind: string; actor_id: string; status: string
 type Stage = { stage: string; detail?: unknown; actor?: string; authority?: string; status?: string; sha256?: string; timestamp?: string };
 type Replay = { op_id: string; provenance_class: string; causal_chain: Stage[]; operation: Operation };
 
-const KINDS: Record<string, string> = { GOVERNED_EXECUTE_ATTEMPT: "Demande au noyau", SIGMA_TOOLING_ADVISORY: "Avis Sigma", CONSOLE_BOOTSTRAP: "Démarrage de la console" };
+const KINDS: Record<string, string> = { GOVERNED_EXECUTE_ATTEMPT: "Demande au noyau", SIGMA_TOOLING_ADVISORY: "Avis Sigma", BUILD07_VALIDATE_CONTRACT: "Contrat de mission validé", BUILD07_EVALUATE_OPERATION: "Opération de mission évaluée", BUILD11_RESOURCE_ADMISSION: "Admission de ressource", CONSOLE_BOOTSTRAP: "Démarrage de la console" };
 const kindLabel = (kind: string) => KINDS[kind] || kind.replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
 const tone = (status: string): "green" | "amber" | "red" | "blue" | "neutral" => (status === "ALLOW" ? "green" : status === "BLOCK" ? "red" : status === "HOLD" ? "amber" : status === "ADVISORY_ONLY" ? "blue" : "neutral");
 const when = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "medium" }); };

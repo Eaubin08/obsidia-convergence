@@ -185,3 +185,40 @@ def test_assignments_profile_is_native_honest_and_actionable(tmp_path):
     after = client.get("/api/v16/organization/assignments?environment=FOUNDER", headers=FOUNDER).json()["people"][0]
     assert "ROLE_ORGANIZATION_LINK_MISSING" not in {d["code"] for d in after["diagnostics"]}
     assert org["company"]["name"] == "Obsidia"
+
+
+def test_workflow_structure_analysis_uses_native_build08_and_flags_unassigned_steps(tmp_path):
+    client = _client(tmp_path)
+    people = client.post("/api/v13/nova/collaborators", json={"name": "Ana", "role": "Analyste", "service": "X"}, headers=FOUNDER)
+    nodes = [_node("a", "Premier"), {**_node("b", "Second"), "responsible": ""}]
+    wid = _workflow_in(client, nodes, [{"edge_id": "e1", "source": "a", "target": "b", "condition": ""}])
+    data = client.post(f"/api/v16/workflows/{wid}/analysis", json={"environment": "FOUNDER"}, headers=FOUNDER).json()
+    assert data["connected"] is True and data["authorizing"] is False and data["status"] == "ANALYZED"
+    kinds = [(f["kind"], f["entity"]) for f in data["findings"]]
+    assert ("RESPONSIBILITY_UNASSIGNED", "RESP-a") in kinds and ("RESPONSIBILITY_UNASSIGNED", "RESP-b") in kinds
+    assert data["labels"]["RESP-a"] == "Premier"
+    assert client.post("/api/v16/workflows/WF-NOPE/analysis", json={"environment": "FOUNDER"}, headers=FOUNDER).status_code == 404
+    assert people.status_code in (200, 422)
+
+
+def _workflow_in(client, nodes, edges):
+    wid = client.post("/api/v13/nova/workflows", json={"name": "Analyse", "objective": "x"}, headers=FOUNDER).json()["workflow"]["id"]
+    saved = client.post(f"/api/v13/nova/workflows/{wid}", headers=FOUNDER, json={"name": "Analyse", "objective": "x", "graph_nodes": nodes, "graph_edges": edges})
+    assert saved.status_code == 200, saved.text
+    return wid
+
+
+def test_build11_resource_admission_never_authorizes_and_is_traced(tmp_path):
+    client = _client(tmp_path)
+    contract = {"mission_id": "M-1", "objective": "Lire", "scope": ["lecture"], "agent": "Claude", "tools": [], "skills": [], "resources": ["depot-a"],
+                "environment": "LAB", "source_refs": ["p1:ui"], "effect_policy": "NO_CLIENT_REAL_EFFECT"}
+    declared = client.post("/api/v16/build11/resource-admission", json={"contract": contract, "resource_id": "depot-a"}).json()
+    assert declared["result"]["status"] == "HOLD" and declared["result"]["authorizing"] is False and declared["result"]["effect"] is False
+    assert declared["result"]["reason"] == "NATIVE_RESOURCE_MANDATE_NOT_VERIFIED"
+    outside = client.post("/api/v16/build11/resource-admission", json={"contract": contract, "resource_id": "autre"}).json()["result"]
+    assert outside["status"] == "REJECTED" and outside["reason"] == "RESOURCE_OUTSIDE_MISSION_RESOURCE_SET"
+    restricted = client.post("/api/v16/build11/resource-admission", json={"contract": contract, "resource_id": "depot-a", "restricted_resources": ["depot-a"]}).json()["result"]
+    assert restricted["reason"] == "RESOURCE_EXPLICITLY_RESTRICTED"
+    assert client.post("/api/v16/build11/resource-admission", json={"contract": contract, "resource_id": "depot-a", "restricted_resources": "x"}).status_code == 422
+    traced = [o for o in client.get("/api/audit").json()["operations"] if o["kind"] == "BUILD11_RESOURCE_ADMISSION"]
+    assert len(traced) == 3

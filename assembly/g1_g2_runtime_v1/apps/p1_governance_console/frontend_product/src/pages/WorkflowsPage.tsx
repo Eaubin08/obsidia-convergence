@@ -11,6 +11,7 @@ import { useEnvironment } from "../App";
 import { CompositionPanel } from "../components/CompositionPanel";
 import { GithubStepTest } from "../components/GithubStepTest";
 import { WorkflowRunPanel } from "../components/WorkflowRunPanel";
+import { WorkflowAnalysisPanel } from "../components/WorkflowAnalysisPanel";
 
 type Org = NovaOrganization & { active_organization_id: string };
 type GmailCapabilities = { capabilities: Array<{ id: string; label: string; read_only: boolean }> };
@@ -201,6 +202,8 @@ export function WorkflowsPage() {
     </Panel>
 
     <WorkflowRunPanel workflowId={current?.id} environment={environment} hasSteps={steps.length > 0} beforeRun={() => save(true)} afterRun={() => org.refresh()} />
+
+    <WorkflowAnalysisPanel workflowId={current?.id} environment={environment} hasSteps={steps.length > 0} beforeAnalyze={() => save()} />
 
     <details className="advanced-block"><summary>Options avancées : schéma et relations</summary>
       <p className="muted small">Réservé aux utilisateurs avancés. Le schéma est généré à partir de l’ordre des étapes.</p>
