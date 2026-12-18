@@ -66,6 +66,7 @@ from ..adapters.mcp_client_v15 import connect_and_discover_mcp
 from ..adapters.api_client_v15 import SUPPORTED_AUTH_MODES, execute_real_http_request, parse_openapi_spec, validate_api_destination
 from ..adapters.secret_store_v16 import delete_secret, get_secret, put_secret
 from ..adapters.github_connector_v16 import github_get, list_repositories as github_list_repositories, read_repository_file as github_read_repository_file
+from ..adapters.github_connector_v16 import list_branches as github_list_branches, repository_tree as github_repository_tree, valid_ref as github_valid_ref
 from ..adapters.gmail_connector_v16 import (
     GMAIL_READONLY_SCOPE, REQUESTED_SCOPES, build_authorization_url as build_gmail_authorization_url,
     exchange_code as exchange_gmail_code, gmail_get, new_pkce_pair, new_state,
@@ -1805,14 +1806,34 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         return {"ok": True, "environment": scope, "repositories": repositories, "page": page, "has_more": has_more,
                 "read_only": True, "observed_from_github": True}
 
-    @app.get("/api/v16/github/repositories/{owner}/{repo}/contents")
-    def v16_github_repository_contents(owner: str, repo: str, environment: str = "CLIENT", path: str = "") -> dict[str, Any]:
+    @app.get("/api/v16/github/repositories/{owner}/{repo}/branches")
+    def v16_github_branches(owner: str, repo: str, environment: str = "CLIENT") -> dict[str, Any]:
         scope = product_environment(environment)
-        if not owner or not repo or len(owner) > 100 or len(repo) > 100 or len(path) > 512 or ".." in path.split("/"):
+        token = github_token(scope)
+        try:
+            return {"ok": True, "environment": scope, "repository": f"{owner}/{repo}", **github_list_branches(token, owner, repo), "read_only": True}
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+
+    @app.get("/api/v16/github/repositories/{owner}/{repo}/tree")
+    def v16_github_tree(owner: str, repo: str, ref: str, environment: str = "CLIENT") -> dict[str, Any]:
+        scope = product_environment(environment)
+        if not github_valid_ref(ref):
+            raise HTTPException(status_code=422, detail={"reason": "GITHUB_REF_INVALID"})
+        token = github_token(scope)
+        try:
+            return {"ok": True, "environment": scope, "repository": f"{owner}/{repo}", **github_repository_tree(token, owner, repo, ref), "read_only": True}
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
+
+    @app.get("/api/v16/github/repositories/{owner}/{repo}/contents")
+    def v16_github_repository_contents(owner: str, repo: str, environment: str = "CLIENT", path: str = "", ref: str = "") -> dict[str, Any]:
+        scope = product_environment(environment)
+        if not owner or not repo or len(owner) > 100 or len(repo) > 100 or len(path) > 512 or ".." in path.split("/") or (ref and not github_valid_ref(ref)):
             raise HTTPException(status_code=422, detail={"reason": "GITHUB_REPOSITORY_PATH_INVALID"})
         token = github_token(scope)
         try:
-            result = github_read_repository_file(token, owner, repo, path)
+            result = github_read_repository_file(token, owner, repo, path, ref)
         except RuntimeError as exc:
             raise HTTPException(status_code=502, detail={"reason": str(exc)}) from exc
         return {"ok": True, "environment": scope, "repository": f"{owner}/{repo}", "file": result,

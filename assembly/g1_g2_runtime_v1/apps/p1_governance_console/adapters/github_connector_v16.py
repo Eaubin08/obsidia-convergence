@@ -68,12 +68,12 @@ def list_repositories(token: str, page: int = 1) -> tuple[list[dict[str, Any]], 
     return repos, len(payload) == 100
 
 
-def read_repository_file(token: str, owner: str, repo: str, file_path: str) -> dict[str, Any]:
+def read_repository_file(token: str, owner: str, repo: str, file_path: str, ref: str = "") -> dict[str, Any]:
     safe_owner = quote(owner, safe="")
     safe_repo = quote(repo, safe="")
     resource_path = quote(file_path.strip("/"), safe="/") if file_path else ""
     suffix = f"/{resource_path}" if resource_path else ""
-    payload = github_get(token, f"/repos/{safe_owner}/{safe_repo}/contents{suffix}")
+    payload = github_get(token, f"/repos/{safe_owner}/{safe_repo}/contents{suffix}", {"ref": ref} if ref else None)
     if isinstance(payload, list):
         return {
             "path": file_path,
@@ -104,3 +104,53 @@ def read_repository_file(token: str, owner: str, repo: str, file_path: str) -> d
         "read_only": True,
         "source": "GITHUB_REST_API",
     }
+
+
+import re as _re
+
+_REF = _re.compile(r"^[A-Za-z0-9._/-]{1,200}$")
+MAX_BRANCHES = 40
+MAX_TREE_ENTRIES = 20_000
+
+
+def valid_ref(ref: str) -> bool:
+    return bool(_REF.match(ref)) and ".." not in ref and not ref.startswith("/")
+
+
+def list_branches(token: str, owner: str, repo: str) -> dict[str, Any]:
+    """Branches d'un dépôt, avec date du dernier commit et avance sur la branche par défaut. Lecture seule."""
+    o, r = quote(owner, safe=""), quote(repo, safe="")
+    meta = github_get(token, f"/repos/{o}/{r}")
+    default = str(meta.get("default_branch") or "") if isinstance(meta, dict) else ""
+    raw = github_get(token, f"/repos/{o}/{r}/branches", {"per_page": 100})
+    out: list[dict[str, Any]] = []
+    for item in (raw if isinstance(raw, list) else [])[:MAX_BRANCHES]:
+        name = str(item.get("name") or "")
+        if not name:
+            continue
+        entry: dict[str, Any] = {"name": name, "is_default": name == default, "last_commit": "", "ahead_of_default": None, "behind_default": None}
+        try:
+            commits = github_get(token, f"/repos/{o}/{r}/commits", {"sha": name, "per_page": 1})
+            if isinstance(commits, list) and commits:
+                entry["last_commit"] = str(((commits[0].get("commit") or {}).get("committer") or {}).get("date") or "")
+            if default and name != default:
+                cmp_ = github_get(token, f"/repos/{o}/{r}/compare/{quote(default, safe='')}...{quote(name, safe='')}")
+                entry["ahead_of_default"] = int(cmp_.get("ahead_by") or 0)
+                entry["behind_default"] = int(cmp_.get("behind_by") or 0)
+        except RuntimeError:
+            pass
+        out.append(entry)
+    out.sort(key=lambda e: e["last_commit"], reverse=True)
+    return {"default_branch": default, "branches": out, "truncated": isinstance(raw, list) and len(raw) > MAX_BRANCHES}
+
+
+def repository_tree(token: str, owner: str, repo: str, ref: str) -> dict[str, Any]:
+    """Liste de tous les fichiers (chemin, taille) d'une branche. Aucun contenu n'est lu."""
+    if not valid_ref(ref):
+        raise ValueError("GITHUB_REF_INVALID")
+    o, r = quote(owner, safe=""), quote(repo, safe="")
+    payload = github_get(token, f"/repos/{o}/{r}/git/trees/{quote(ref, safe='')}", {"recursive": "1"})
+    tree = payload.get("tree") if isinstance(payload, dict) else None
+    files = [{"path": str(t.get("path") or ""), "size": int(t.get("size") or 0)} for t in (tree or []) if isinstance(t, dict) and t.get("type") == "blob"]
+    return {"ref": ref, "files": files[:MAX_TREE_ENTRIES], "file_count": len(files), "total_bytes": sum(f["size"] for f in files),
+            "truncated": bool(isinstance(payload, dict) and payload.get("truncated")) or len(files) > MAX_TREE_ENTRIES}
