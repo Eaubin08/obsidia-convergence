@@ -62,7 +62,7 @@ async function main() {
     await page.getByRole("tab", { name: /Outils locaux/ }).click();
     await page.getByLabel("Nom de la ressource").fill("Agent laboratoire candidat");
     await page.getByLabel("Type", { exact: true }).fill("Agent local");
-    await page.getByRole("button", { name: /Enregistrer la reference candidate/ }).click();
+    await page.getByRole("button", { name: /Enregistrer la référence/ }).click();
     await page.getByText("Agent laboratoire candidat").last().waitFor();
     results.push({ task: "save_local_agent_resource_reference", ok: true, observed: "candidate reference persisted in the selected environment; runtime_connected=false" });
 

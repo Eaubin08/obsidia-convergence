@@ -38,9 +38,9 @@ export function HelpTip({ children }: { children: React.ReactNode }) {
   return <span className="help-tip" title={String(children)}><CircleHelp size={14} /></span>;
 }
 
-export function EvidenceButton({ label = "Consulter la preuve", proof }: { label?: string; proof: unknown }) {
+export function EvidenceButton({ label = "Voir les détails techniques", proof }: { label?: string; proof: unknown }) {
   const [open, setOpen] = useState(false);
-  return <><button type="button" className="button button-ghost" onClick={() => setOpen(true)}><ShieldCheck size={15} />{label}</button>{open && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}><section className="modal evidence-modal" role="dialog" aria-modal="true" aria-label="Preuve et détails"><header className="modal-header"><div><div className="eyebrow">À la demande</div><h2>Preuve et détails techniques</h2></div><button className="icon-button" onClick={() => setOpen(false)} aria-label="Fermer"><X size={18} /></button></header><pre className="evidence-code">{JSON.stringify(proof, null, 2)}</pre></section></div>}</>;
+  return <><button type="button" className="button button-ghost" onClick={() => setOpen(true)}><ShieldCheck size={15} />{label}</button>{open && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}><section className="modal evidence-modal" role="dialog" aria-modal="true" aria-label="Preuve et détails"><header className="modal-header"><div><div className="eyebrow">À la demande</div><h2>Détails techniques</h2></div><button className="icon-button" onClick={() => setOpen(false)} aria-label="Fermer"><X size={18} /></button></header><pre className="evidence-code">{JSON.stringify(proof, null, 2)}</pre></section></div>}</>;
 }
 
 export function Dialog({ open, onClose, title, description, children }: { open: boolean; onClose: () => void; title: string; description?: string; children: React.ReactNode }) {

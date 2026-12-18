@@ -33,7 +33,7 @@ const founderNavigation = [
   { to: "/connections", label: "Connexions", icon: Link2 },
   { to: "/agents", label: "Assistants", icon: Bot },
   { to: "/heritage", label: "Historique & preuves", icon: Layers3 },
-  { to: "/governance", label: "Gouvernance", icon: Scale },
+  { to: "/governance", label: "Sécurité", icon: Scale },
   { to: "/qualification", label: "État des fonctions", icon: Database },
 ];
 
@@ -47,7 +47,7 @@ function pageTitle(path: string, env: Environment) {
     "/improve": "Améliorer",
     "/projects": "Projets & campagnes",
     "/heritage": "Historique & preuves",
-    "/governance": "Gouvernance",
+    "/governance": "Sécurité et preuves",
     "/qualification": "État des fonctions",
   } as Record<string, string>)[path] || "OBSIDIA P1";
 }
