@@ -373,3 +373,15 @@ def test_workflow_and_agent_validators_use_the_requests_own_environment(tmp_path
     agent = client.post("/api/v13/nova/agents", json={"name": "Aide", "role": "Support", "objective": "Aider", "restrictions": ""}, headers=FOUNDER).json()["agent"]["id"]
     bad = client.post(f"/api/v13/nova/agents/{agent}", json={"usable_tools": ["GMAIL:personne@example.com/PROFILE"]}, headers=FOUNDER)
     assert bad.status_code == 422
+
+
+def test_goal_intake_and_strategy_comparison_never_authorize_or_invent_gains(tmp_path):
+    client = _client(tmp_path)
+    goal = client.post("/api/v11/client/goal-intake", json={"goal_text": "Réduire le temps de réponse au support"}).json()
+    assert goal["authorization"] == "NOT_GRANTED" and goal["release"] == "HOLD"
+    assert goal["build07_validation"]["native_result"]["valid"] is True
+    assert goal["contract_candidate"]["effect_policy"] == "NO_CLIENT_REAL_EFFECT"
+    assert {"what_can_i_do", "how", "what_system_did", "next_action"} <= set(goal["ux_4_questions"])
+    strategies = client.post("/api/v12/compare-strategies", json={"need": "Suivre les commandes"}).json()
+    assert strategies["gains_fabricated"] is False and [o["strategy"] for o in strategies["options"]] == ["REUTILISER", "INTEGRER", "ADAPTER", "CONSTRUIRE"]
+    assert all("GRANTED" in o["authorization"] or "HOLD" in o["authorization"] or "NOT_CONNECTED" in o["authorization"] for o in strategies["options"])

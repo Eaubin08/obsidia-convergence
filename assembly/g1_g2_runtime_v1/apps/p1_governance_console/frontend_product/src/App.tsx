@@ -11,6 +11,7 @@ import { MissionsPage } from "./pages/MissionsPage";
 import { DecisionsPage } from "./pages/DecisionsPage";
 import { HistoryProofsPage } from "./pages/HistoryProofsPage";
 import { PilotagePage } from "./pages/PilotagePage";
+import { ImprovePage } from "./pages/ImprovePage";
 import { GovernedExecutionPage } from "./pages/GovernedExecutionPage";
 import { GovernancePage } from "./pages/GovernancePage";
 import { BuildPage } from "./pages/BuildPage";
@@ -45,6 +46,7 @@ const founderNavigation = [
 
 const founderAdvancedNavigation = [
   { to: "/heritage", label: "Historique & preuves", icon: Layers3 },
+  { to: "/improve", label: "Améliorer", icon: Sparkles },
   { to: "/pilotage", label: "Pilotage de l’organisation", icon: Building2 },
   { to: "/governed", label: "Exécution gouvernée", icon: ShieldCheck },
   { to: "/build", label: "Construire et réparer", icon: Wrench },
@@ -106,7 +108,7 @@ function ProductShell() {
         <Route path="/connections" element={<ConnectionsPage />} />
         <Route path="/workflows" element={<WorkflowsPage />} />
         <Route path="/agents" element={<AgentsPage />} />
-        <Route path="/improve" element={environment === "CLIENT" ? <BuildPage mode="improve" /> : <Navigate to="/" replace />} />
+        <Route path="/improve" element={<ImprovePage />} />
         <Route path="/projects" element={environment === "FOUNDER" ? <MissionsPage /> : <Navigate to="/" replace />} />
         <Route path="/heritage" element={environment === "FOUNDER" ? <HistoryProofsPage /> : <Navigate to="/" replace />} />
         <Route path="/pilotage" element={<PilotagePage />} />

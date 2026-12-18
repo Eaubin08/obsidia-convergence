@@ -160,6 +160,18 @@ async function main() {
     await page.getByRole("button", { name: "Analyser le processus" }).click();
     await page.getByText(/aucun responsable désigné/).first().waitFor({ timeout: 15000 });
     results.push({ task: "build_and_persist_workflow_with_discovered_api_capability", ok: true, observed: "editable React Flow node persisted; backend validated discovered API capability and graph" });
+    // Améliorer : objectif vers contrat candidat (BUILD07), comparaison de stratégies, analyse de tous les processus (BUILD08).
+    await page.getByRole("link", { name: "Améliorer" }).click();
+    await page.getByLabel("Que voulez-vous obtenir ?").fill("Réduire le temps de réponse au support");
+    await page.getByRole("button", { name: "Préparer le contrat" }).click();
+    await page.getByText("Contrat valide").waitFor();
+    await page.getByText(/non accordée/).waitFor();
+    await page.getByLabel("Quel besoin ?").fill("Suivre les commandes clients");
+    await page.getByRole("button", { name: "Comparer", exact: true }).click();
+    await page.getByText(/Aucun gain n’est estimé ni inventé/).waitFor();
+    await page.getByRole("button", { name: "Analyser tous mes processus" }).click();
+    await page.getByText(/point\(s\)|Rien à signaler/).first().waitFor({ timeout: 20000 });
+    results.push({ task: "improve_goal_contract_strategies_and_all_process_analysis", ok: true, observed: "objective turned into a valid candidate contract (not authorized); four strategies, no gains fabricated; native analysis of every process" });
 
     await page.getByRole("button", { name: "Fondateur" }).click();
     await page.getByRole("link", { name: "Missions" }).click();
