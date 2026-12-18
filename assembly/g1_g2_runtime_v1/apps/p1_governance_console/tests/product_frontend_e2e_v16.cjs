@@ -174,6 +174,17 @@ async function main() {
     await page.getByText(/Aucun problème bloquant détecté/).waitFor();
     await page.getByText("Retour conforme · à valider par KX108").first().waitFor();
     results.push({ task: "founder_guided_mission_incomplete_then_conform_return", ok: true, observed: "instruction prepared with response format; return without proof flagged incomplete; return with agent-supplied proof conform pending KX108" });
+    // Décisions : demande au noyau, réponse HOLD tracée, racine de preuve en lecture seule.
+    await page.getByRole("link", { name: "Décisions" }).click();
+    await page.getByRole("button", { name: "Demander au noyau" }).click();
+    await page.getByText("HOLD · en attente").waitFor();
+    await page.getByText("Action autorisée :").waitFor();
+    if (!(await page.getByText("Action autorisée :").locator("strong").innerText()).includes("non")) throw new Error("Kernel request must not authorize an action");
+    await page.getByLabel("Empreintes SHA-256").fill(`${"a".repeat(64)}\n${"b".repeat(64)}`);
+    await page.getByRole("button", { name: "Calculer la racine" }).click();
+    await page.getByText(/fa0dafbf43f1f551e536353e9d1a942a8e86e41a0b58dfeaf264ef217f6b862a/).waitFor();
+    results.push({ task: "founder_kernel_request_held_and_proof_root", ok: true, observed: "native HOLD, execution_authorized=false, traced; read-only Merkle root computed" });
+    await page.getByRole("link", { name: "Missions" }).click();
     await page.getByText("Options avancées : projets, ressources, campagnes").click();
     await page.getByLabel("Nom de la ressource").fill("Ressource campagne E2E");
     const resourceResponse = page.waitForResponse((response) => response.url().includes("/api/v16/resources") && response.request().method() === "POST");

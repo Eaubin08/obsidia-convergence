@@ -678,6 +678,12 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             "operation": op,
         }
 
+    @app.get("/api/v16/kx108/status")
+    def v16_kx108_status() -> dict[str, Any]:
+        status = get_runtime_status()
+        return {"connected": status.get("connected", False), "provenance_class": status.get("provenance_class"),
+                "capabilities": status.get("capabilities", {}), "decision_authority": "KX108_ONLY", "frontend_authority": "NONE", "read_only": True}
+
     @app.post("/api/audit/merkle")
     def audit_merkle(req: MerkleRequest) -> dict[str, Any]:
         return compute_merkle_readonly(req.digests)

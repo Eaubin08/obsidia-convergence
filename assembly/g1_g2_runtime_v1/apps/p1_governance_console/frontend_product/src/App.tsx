@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { Bot, Building2, ChevronDown, CircleGauge, Database, FolderKanban, Layers3, Link2, Menu, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { Bot, Building2, ChevronDown, CircleGauge, Database, FolderKanban, Gavel, Layers3, Link2, Menu, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import type { Environment } from "./lib/api";
 import { HomePage } from "./pages/HomePage";
 import { ConnectionsPage } from "./pages/ConnectionsPage";
@@ -8,6 +8,7 @@ import { OrganizationPage } from "./pages/OrganizationPage";
 import { WorkflowsPage } from "./pages/WorkflowsPage";
 import { AgentsPage } from "./pages/AgentsPage";
 import { MissionsPage } from "./pages/MissionsPage";
+import { DecisionsPage } from "./pages/DecisionsPage";
 import { GovernancePage } from "./pages/GovernancePage";
 import { BuildPage } from "./pages/BuildPage";
 import { CapabilityMatrixPage } from "./pages/CapabilityMatrixPage";
@@ -36,6 +37,7 @@ const founderNavigation = [
   { to: "/workflows", label: "Processus", icon: Workflow },
   { to: "/agents", label: "Assistants", icon: Bot },
   { to: "/projects", label: "Missions", icon: FolderKanban },
+  { to: "/decisions", label: "Décisions", icon: Gavel },
 ];
 
 const founderAdvancedNavigation = [
@@ -53,6 +55,7 @@ function pageTitle(path: string, _env: Environment) {
     "/agents": "Assistants",
     "/improve": "Améliorer",
     "/projects": "Missions",
+    "/decisions": "Décisions",
     "/heritage": "Historique & preuves",
     "/governance": "Sécurité et preuves",
     "/qualification": "État des fonctions",
@@ -97,6 +100,7 @@ function ProductShell() {
         <Route path="/improve" element={environment === "CLIENT" ? <BuildPage mode="improve" /> : <Navigate to="/" replace />} />
         <Route path="/projects" element={environment === "FOUNDER" ? <MissionsPage /> : <Navigate to="/" replace />} />
         <Route path="/heritage" element={environment === "FOUNDER" ? <BuildPage mode="heritage" /> : <Navigate to="/" replace />} />
+        <Route path="/decisions" element={environment === "FOUNDER" ? <DecisionsPage /> : <Navigate to="/" replace />} />
         <Route path="/governance" element={<GovernancePage />} />
         <Route path="/qualification" element={<CapabilityMatrixPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -109,3 +109,17 @@ def test_capability_matrix_is_served_read_only_with_published_counts(tmp_path):
     assert data["counts"] == {"Construite et qualifiée (sandbox)": 8, "Construite, qualification partielle": 12, "Envisagée": 3, "Non établie": 4}
     assert data["production_authorization"] == "HOLD" and all(c["operational_authorization"] == "HOLD" for c in data["capabilities"])
     assert len(data["sha256"]) == 64
+
+
+def test_kx108_decisions_are_held_traced_and_never_authorize(tmp_path):
+    client = _client(tmp_path)
+    status = client.get("/api/v16/kx108/status").json()
+    assert status["decision_authority"] == "KX108_ONLY" and status["frontend_authority"] == "NONE" and status["read_only"] is True
+    for operation in ("CREATE_TARGET_FROM_SOURCE", "UPDATE_TARGET_FROM_SOURCE", "WORLD_ACTION"):
+        verdict = client.post("/api/governed/execute-attempt", json={"operation": operation}).json()["native_verdict"]
+        assert verdict["status"] == "HOLD" and verdict["execution_authorized"] is False and verdict["target_mutated"] is False
+    traced = [o for o in client.get("/api/audit").json()["operations"] if o["kind"] == "GOVERNED_EXECUTE_ATTEMPT"]
+    assert len(traced) == 3 and all(o["status"] == "HOLD" for o in traced)
+    root = client.post("/api/audit/merkle", json={"digests": ["a" * 64, "b" * 64]}).json()["result"]
+    assert root["status"] == "MERKLE_ROOT_COMPUTED_READ_ONLY" and root["root"].startswith("fa0dafbf")
+    assert client.post("/api/audit/merkle", json={"digests": ["xyz"]}).json()["result"]["status"] == "HOLD"

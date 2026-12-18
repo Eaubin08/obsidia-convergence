@@ -18,6 +18,9 @@ Exemples :
   obsidia organisation
   obsidia processus liste
   obsidia processus lancer "Lire mes dépôts GitHub"
+  obsidia noyau                      # état des rails KX108
+  obsidia demande WORLD_ACTION       # demande au noyau (réponse HOLD attendue)
+  obsidia preuves racine <sha256> <sha256>
   obsidia github depots
   obsidia gmail messages --max 5
   obsidia --espace client connexions
@@ -203,6 +206,44 @@ def cmd_gmail(call: Caller, env: str, args: argparse.Namespace) -> Any:
     return None
 
 
+OPERATIONS = ("CREATE_TARGET_FROM_SOURCE", "UPDATE_TARGET_FROM_SOURCE", "WORLD_ACTION")
+
+
+def cmd_noyau(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "GET", "/api/v16/kx108/status")
+    if args.json:
+        return data
+    out(f"Noyau : {'joignable' if data['connected'] else 'NON joignable'}  ·  autorité : {data['decision_authority']}  ·  interface : {data['frontend_authority']}")
+    for key, value in data["capabilities"].items():
+        if key in {"runtime", "decision_authority", "engine", "target_mutated"}:
+            continue
+        out(f"  {key:<24} {value}")
+    return None
+
+
+def cmd_demande(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "POST", "/api/governed/execute-attempt", {"operation": args.operation})
+    verdict = data["native_verdict"]
+    if args.json:
+        return data
+    out(f"Demande « {args.operation} » — réponse du noyau : {verdict['status']}")
+    out(f"  raison : {verdict.get('reason')}")
+    out(f"  action autorisée : {'oui' if verdict.get('execution_authorized') else 'non'}  ·  cible modifiée : {'oui' if verdict.get('target_mutated') else 'non'}  ·  ticket émis : {'oui' if verdict.get('action_ticket_issued') else 'non'}")
+    out(f"  trace : {data['op_id']}  ·  autorité : KX108 seul")
+    return None
+
+
+def cmd_preuves(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "POST", "/api/audit/merkle", {"digests": args.digests})
+    result = data["result"]
+    if args.json:
+        return data
+    if result.get("status") != "MERKLE_ROOT_COMPUTED_READ_ONLY":
+        raise CliError(f"Racine non calculée : {result.get('reason') or result.get('status')} (64 caractères hexadécimaux par empreinte)")
+    out(f"Racine de Merkle ({result['count']} empreinte(s), lecture seule) :\n{result['root']}")
+    return None
+
+
 # ---------------------------------------------------------------- analyse
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="obsidia", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -221,6 +262,14 @@ def build_parser() -> argparse.ArgumentParser:
     proc.add_argument("action", choices=["liste", "lancer"])
     proc.add_argument("ref", nargs="?", help="nom ou identifiant du processus")
     proc.set_defaults(func=cmd_processus)
+    sub.add_parser("noyau", help="état des rails du noyau KX108").set_defaults(func=cmd_noyau)
+    dem = sub.add_parser("demande", help="demander une opération au noyau (aucune exécution)")
+    dem.add_argument("operation", choices=OPERATIONS)
+    dem.set_defaults(func=cmd_demande)
+    pre = sub.add_parser("preuves", help="racine de preuve (lecture seule)")
+    pre.add_argument("action", choices=["racine"])
+    pre.add_argument("digests", nargs="+", metavar="SHA256")
+    pre.set_defaults(func=cmd_preuves)
     gh = sub.add_parser("github", help="GitHub (lecture seule)")
     gh.add_argument("action", choices=["depots"])
     gh.add_argument("--max", type=int, default=20)

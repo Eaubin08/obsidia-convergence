@@ -74,3 +74,14 @@ def test_terminal_refuses_non_local_servers_and_has_no_dangerous_options():
     assert "subprocess" not in imported and "os" in imported
     options = {a for action in cli.build_parser()._actions for a in action.option_strings}
     assert not options & {"--apply", "--commit", "--deploy", "--act"}
+
+
+def test_noyau_demande_and_racine_through_the_terminal(caller, capsys):
+    assert cli.main(["noyau"], caller=caller) == 0
+    assert "KX108_ONLY" in capsys.readouterr().out
+    assert cli.main(["demande", "WORLD_ACTION"], caller=caller) == 0
+    text = capsys.readouterr().out
+    assert "HOLD" in text and "action autorisée : non" in text and "cible modifiée : non" in text
+    assert cli.main(["preuves", "racine", "a" * 64, "b" * 64], caller=caller) == 0
+    assert "fa0dafbf43f1f551e536353e9d1a942a8e86e41a0b58dfeaf264ef217f6b862a" in capsys.readouterr().out
+    assert cli.main(["preuves", "racine", "pas-une-empreinte"], caller=caller) == 1
