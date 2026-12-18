@@ -29,7 +29,7 @@ async function main() {
     const assigned = page.getByLabel("API:Laboratoire HTTP P1/GET /health");
     if (!(await assigned.last().isChecked())) throw new Error("Agent API capability assignment was not restored");
     await page.getByRole("link", { name: "Processus" }).click();
-    await page.getByLabel("Processus enregistré").selectOption({ label: "Processus laboratoire" });
+    await page.getByLabel("Mes processus").selectOption({ label: "Processus laboratoire" });
     await page.getByLabel("Nom", { exact: true }).waitFor();
     await page.getByLabel("Nom", { exact: true }).inputValue().then((value) => { if (value !== "Processus laboratoire") throw new Error("Workflow name was not restored"); });
     await page.getByText("Lire état HTTP").first().waitFor();

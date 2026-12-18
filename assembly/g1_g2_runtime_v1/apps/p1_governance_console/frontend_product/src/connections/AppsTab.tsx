@@ -92,7 +92,8 @@ export function AppsTab() {
     </article>;
   };
 
-  const dialogText = selected?.app_id === "APP-GMAIL" ? "Connectez votre compte Google pour que vos assistants puissent lire vos e-mails. Rien n’est envoyé ni modifié."
+  const dialogText = selected && statusOf(selected).connected ? "Votre compte est connecté. Choisissez ce que vous voulez en faire."
+    : selected?.app_id === "APP-GMAIL" ? "Connectez votre compte Google pour que vos assistants puissent lire vos e-mails. Rien n’est envoyé ni modifié."
     : selected?.app_id === "APP-GITHUB" ? "Connectez votre compte GitHub en 3 étapes pour que vos assistants puissent lire vos dépôts. Rien n’est modifié."
     : "Vérifiez que l’application est disponible sur votre ordinateur.";
 

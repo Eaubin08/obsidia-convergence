@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, GitBranch, KeyRound, RefreshCw, Unplug } from "lucide-react";
 import { Badge, Button, FormError, InlineNotice, Loading, Panel, SelectField, TextAreaField, TextField } from "../components/ui";
@@ -24,6 +24,7 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Repo | null>(null);
   const [repoQuery, setRepoQuery] = useState("");
+  const [showAllRepos, setShowAllRepos] = useState(false);
   const [projectId, setProjectId] = useState("");
   const [projectName, setProjectName] = useState("");
   const [projectObjective, setProjectObjective] = useState("");
@@ -80,6 +81,8 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
     finally { setBusy(false); }
   }
 
+  const isConnected = connection.data?.connected === true;
+  useEffect(() => { if (isConnected && repositories.length === 0) void reloadRepos(1); }, [isConnected]);
   if (connection.loading || projects.loading || links.loading) return <Loading label="Chargement de la connexion GitHub…" />;
   const connected = connection.data?.connected === true;
   return <div className="stack">
@@ -112,31 +115,44 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
       <p className="muted small">Si votre organisation GitHub demande une approbation, l’accès restera refusé tant qu’un administrateur ne l’a pas donnée.</p>
     </div> : <>
       <Panel title="GitHub est connecté" description="Obsidia peut lire les dépôts que vous avez partagés. Rien ne peut être modifié.">
-        <div className="connection-row"><div className="connection-primary"><strong><GitBranch size={16} /> {connection.data?.connection.login}</strong><small>{connection.data?.connection.account_type} · lecture seule · {connection.data?.connection.repository_count_observed ?? 0} dépôt(s) partagé(s)</small></div><Badge tone="green">Connecté</Badge></div>
-        <div className="form-actions"><Button variant="secondary" busy={busy} onClick={() => void reloadRepos(1)}><RefreshCw size={14} />Actualiser</Button><Button variant="danger" busy={busy} onClick={() => void disconnect()}><Unplug size={14} />Déconnecter GitHub</Button></div>
+        <div className="connection-row"><div className="connection-primary"><strong><GitBranch size={16} /> {connection.data?.connection.login}</strong><small>lecture seule · {connection.data?.connection.repository_count_observed ?? 0} dépôt(s) partagé(s)</small></div><Badge tone="green">Connecté</Badge></div>
       </Panel>
-      <Panel title="Et maintenant ?" description="Utilisez GitHub dans votre travail."><div className="next-steps"><Link className="button button-secondary" to="/agents">Donner GitHub à un assistant</Link><Link className="button button-secondary" to="/workflows">L’utiliser dans un processus</Link></div></Panel>
-      <Panel title="Vos dépôts" description="Cliquez sur un dépôt pour parcourir ses fichiers ou l’associer à un projet.">
-        {repositories.length === 0 && <Button busy={busy} onClick={() => void reloadRepos(1)}>Afficher mes dépôts</Button>}
+      <Panel title="Que voulez-vous faire ?" description="Choisissez la suite.">
+        <div className="next-steps">
+          <Link className="button button-primary" to="/workflows?new=github">Créer un processus qui lit mes dépôts</Link>
+          <Link className="button button-secondary" to="/agents">Donner GitHub à un assistant</Link>
+        </div>
+        <p className="muted small">Le premier bouton crée un processus prêt à lancer : il suffira de cliquer sur « Lancer le processus ».</p>
+      </Panel>
+      <Panel title="Vos dépôts" description="Les dépôts que GitHub vous a autorisés. Cliquez sur l’un d’eux pour parcourir ses fichiers." action={<Button variant="ghost" busy={busy} onClick={() => void reloadRepos(1)}><RefreshCw size={14} />Actualiser</Button>}>
+        {busy && repositories.length === 0 && <Loading label="Lecture de vos dépôts sur GitHub…" />}
         <input className="repo-search" value={repoQuery} onChange={e => setRepoQuery(e.target.value)} placeholder="Rechercher un dépôt…" aria-label="Rechercher un dépôt" />
-        <div className="stack">{[...repositories].filter(r => !repoQuery.trim() || `${r.full_name} ${r.description}`.toLowerCase().includes(repoQuery.trim().toLowerCase())).sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || "")).map(repo => <button type="button" className={`github-repo-row ${selected?.id === repo.id ? "selected" : ""}`} key={repo.id} onClick={() => { setSelected(repo); setFileView(null); setFilePath(""); }}><span className="connection-primary"><strong>{repo.full_name}</strong><small>{repo.description || "Aucune description"} · branche {repo.default_branch || "non définie"}</small></span><Badge tone={repo.private ? "amber" : "neutral"}>{repo.private ? "PRIVÉ" : "PUBLIC"}</Badge></button>)}{hasMore && <Button variant="secondary" busy={busy} onClick={() => void reloadRepos(page + 1)}>Charger la page suivante</Button>}</div>
+        {(() => {
+          const visible = [...repositories].filter(r => !repoQuery.trim() || `${r.full_name} ${r.description}`.toLowerCase().includes(repoQuery.trim().toLowerCase())).sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
+          const shown = showAllRepos || repoQuery.trim() ? visible : visible.slice(0, 6);
+          return <div className="stack">
+            {shown.map(repo => <button type="button" className={`github-repo-row ${selected?.id === repo.id ? "selected" : ""}`} key={repo.id} onClick={() => { setSelected(repo); setFileView(null); setFilePath(""); }}><span className="connection-primary"><strong>{repo.full_name}</strong><small>{repo.description || "Aucune description"}</small></span><Badge tone={repo.private ? "amber" : "neutral"}>{repo.private ? "Privé" : "Public"}</Badge></button>)}
+            {visible.length > shown.length && <Button variant="ghost" onClick={() => setShowAllRepos(true)}>Afficher les {visible.length - shown.length} autres dépôts</Button>}
+            {showAllRepos && hasMore && <Button variant="secondary" busy={busy} onClick={() => void reloadRepos(page + 1)}>Charger la page suivante</Button>}
+            {!visible.length && repositories.length > 0 && <p className="muted small">Aucun dépôt ne correspond à « {repoQuery} ».</p>}
+          </div>;
+        })()}
       </Panel>
-      {selected && <div className="grid grid-2">
-        <Panel title={`Explorer ${selected.full_name}`} description="Lecture en direct sur GitHub. Les écritures sont absentes de ce connecteur.">
-          <div className="form-grid"><TextField label="Chemin de fichier ou dossier" value={filePath} onChange={event => setFilePath(event.target.value)} placeholder="Laisser vide pour la racine" /><div className="form-actions"><Button busy={busy} onClick={() => void browse()}>Lire depuis GitHub</Button></div></div>
-          {fileView?.file.entries && <div className="stack">{fileView.file.entries.map(item => <button type="button" className="selection-item github-file-entry" key={item.path} onClick={() => setFilePath(item.path)}><span><strong>{item.name}</strong><small>{item.type} · {item.size} octets</small></span></button>)}</div>}
-          {fileView?.file.content !== undefined && <TextAreaField label={`Contenu de ${fileView.file.path}`} value={fileView.file.content} readOnly rows={12} />}
-        </Panel>
-        <Panel title="Creer un projet Client" description="Les projets Client sont stockes separement des projets Fondateur. Leur creation reste candidate et ne declenche aucun effet externe.">
-          <div className="form-grid"><TextField label="Nom du projet Client" value={projectName} onChange={event => setProjectName(event.target.value)} /><TextField label="Objectif" value={projectObjective} onChange={event => setProjectObjective(event.target.value)} /></div>
-          <div className="form-actions"><Button busy={busy} disabled={!projectName.trim()} onClick={() => void createProject()}>Creer le projet Client</Button></div>
-        </Panel>
-        <Panel title="Relier à un projet" description="Cette association enregistre une relation candidate après une vérification d’accès réelle du dépôt. Elle ne modifie aucun droit GitHub.">
-          <SelectField label="Projet Obsidia" value={projectId} onChange={event => setProjectId(event.target.value)}><option value="">Sélectionner un projet…</option>{projectOptions.map(project => <option key={project.project_id} value={project.project_id}>{project.name}</option>)}</SelectField>
-          <div className="form-actions"><Button busy={busy} disabled={!projectId} onClick={() => void associate()}>Associer le dépôt</Button></div>
-          {(links.data?.links || []).filter(link => link.full_name === selected.full_name).map(link => <InlineNotice key={link.project_id} tone="info">Projet {projectOptions.find(project => project.project_id === link.project_id)?.name || link.project_id} · {link.relation_state}</InlineNotice>)}
-        </Panel>
-      </div>}
+      {selected && <Panel title={`Parcourir ${selected.full_name}`} description="Lecture en direct sur GitHub. Rien n’est modifié.">
+        <div className="form-grid"><TextField label="Fichier ou dossier (vide = racine)" value={filePath} onChange={event => setFilePath(event.target.value)} placeholder="README.md" /><div className="form-actions"><Button busy={busy} onClick={() => void browse()}>Lire depuis GitHub</Button></div></div>
+        {fileView?.file.entries && <div className="stack">{fileView.file.entries.map(item => <button type="button" className="selection-item github-file-entry" key={item.path} onClick={() => setFilePath(item.path)}><span><strong>{item.name}</strong><small>{item.type === "dir" ? "dossier" : `fichier · ${item.size} octets`}</small></span></button>)}</div>}
+        {fileView?.file.content !== undefined && <TextAreaField label={`Contenu de ${fileView.file.path}`} value={fileView.file.content} readOnly rows={12} />}
+      </Panel>}
+      {selected && <details className="advanced-block"><summary>Options avancées : relier ce dépôt à un projet</summary>
+        <div className="stack">
+          <div className="form-grid"><TextField label="Nom d’un nouveau projet" value={projectName} onChange={event => setProjectName(event.target.value)} /><TextField label="Objectif" value={projectObjective} onChange={event => setProjectObjective(event.target.value)} /></div>
+          <div className="form-actions"><Button variant="secondary" busy={busy} disabled={!projectName.trim()} onClick={() => void createProject()}>Créer le projet</Button></div>
+          <SelectField label="Associer à un projet existant" value={projectId} onChange={event => setProjectId(event.target.value)}><option value="">Choisir un projet…</option>{projectOptions.map(project => <option key={project.project_id} value={project.project_id}>{project.name}</option>)}</SelectField>
+          <div className="form-actions"><Button variant="secondary" busy={busy} disabled={!projectId} onClick={() => void associate()}>Associer le dépôt</Button></div>
+          {(links.data?.links || []).filter(link => link.full_name === selected.full_name).map(link => <InlineNotice key={link.project_id} tone="info">Associé au projet {projectOptions.find(project => project.project_id === link.project_id)?.name || link.project_id}</InlineNotice>)}
+        </div>
+      </details>}
+      <div className="disconnect-row"><button type="button" className="link-button" disabled={busy} onClick={() => void disconnect()}><Unplug size={13} /> Déconnecter GitHub</button></div>
     </>}
   </div>;
 }

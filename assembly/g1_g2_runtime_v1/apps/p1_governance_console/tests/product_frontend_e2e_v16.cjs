@@ -122,13 +122,15 @@ async function main() {
 
     await page.getByRole("link", { name: "Processus" }).click();
     await page.getByLabel("Nom", { exact: true }).fill("Processus laboratoire");
-    await page.getByLabel("Objectif").fill("Lire les capacités découvertes sans effet client");
+    await page.getByLabel("À quoi il sert").fill("Lire les capacités découvertes sans effet client");
     await page.getByRole("button", { name: /Ajouter une étape/ }).click();
+    await page.getByRole("button", { name: "Laboratoire HTTP P1 · GET /health" }).click();
     await page.getByLabel("Nom de l’étape").fill("Lire état HTTP");
-    await page.getByLabel("Capacité découverte").selectOption({ label: "Laboratoire HTTP P1 · GET /health" });
-    await page.getByLabel("Agent").selectOption({ label: "Agent E2E laboratoire" });
-    await page.getByRole("button", { name: /Enregistrer le processus/ }).click();
-    await page.getByText(/Processus et graphe candidats enregistrés/).waitFor();
+    await page.getByText("Options de l’étape").click();
+    await page.getByLabel("Assistant", { exact: true }).selectOption({ label: "Agent E2E laboratoire" });
+    await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await page.getByText(/Processus enregistré/).first().waitFor();
+    await page.getByText(/Options avancées/).click();
     const composition = page.locator(".panel").filter({ hasText: "Relations de ce processus" }).first();
     await composition.getByLabel("Type de relation natif").selectOption("OPERATES_PROCESS");
     const relationSource = composition.getByLabel("Depuis");
