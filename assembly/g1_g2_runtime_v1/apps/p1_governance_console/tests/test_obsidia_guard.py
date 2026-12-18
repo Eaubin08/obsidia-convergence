@@ -1,0 +1,46 @@
+"""Garde-fou Claude Code : bloque push/fusion/visibilité/secrets, laisse passer le travail normal."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hooks"))
+import obsidia_guard as guard  # noqa: E402
+
+FAKE_TOKEN = "github_pat_" + "A1b2C3d4E5f6G7h8I9j0K1l2"
+
+
+def bash(command):
+    return {"tool_name": "Bash", "tool_input": {"command": command}}
+
+
+def test_blocks_push_merge_visibility_and_backup_deletion():
+    for command in ["git push", "git push origin p1-product-engineering", "cd /x && git push -u origin b", "git -C /x push",
+                    "git merge main", "gh pr merge 12", "gh repo edit Eaubin08/obsidia-convergence --visibility private",
+                    "gh repo delete Eaubin08/x", "rm -rf C:/Users/User/ObsidiaP1Backups"]:
+        assert guard.check(bash(command)), command
+
+
+def test_lets_normal_work_through():
+    for command in ["git status", "git commit -m 'fix: push du bouton'", "git log --oneline | head -3", "python -m pytest -q",
+                    "git merge feature/x", "grep -n 'git push' README.md", "gh repo view Eaubin08/x", "npm run build"]:
+        assert guard.check(bash(command)) is None, command
+
+
+def test_blocks_secrets_in_commands_and_writes_but_not_synthetic_text():
+    assert guard.check(bash(f"echo {FAKE_TOKEN}"))
+    assert guard.check({"tool_name": "Write", "tool_input": {"file_path": "a.txt", "content": f"token={FAKE_TOKEN}"}})
+    assert guard.check({"tool_name": "Edit", "tool_input": {"new_string": "-----BEGIN PRIVATE KEY-----"}})
+    assert guard.check({"tool_name": "MultiEdit", "tool_input": {"edits": [{"new_string": "ok"}, {"new_string": FAKE_TOKEN}]}})
+    assert guard.check({"tool_name": "Write", "tool_input": {"file_path": "a.txt", "content": "valeur synthétique de test"}}) is None
+    assert guard.check({"tool_name": "Read", "tool_input": {"file_path": "x"}}) is None
+
+
+def test_script_exit_codes():
+    run = lambda payload: subprocess.run([sys.executable, "-I", str(Path(guard.__file__))], input=payload, capture_output=True, text=True)
+    blocked = run(json.dumps(bash("git push")))
+    assert blocked.returncode == 2 and "Bloqué" in blocked.stderr
+    assert run(json.dumps(bash("git status"))).returncode == 0
+    assert run("pas du json").returncode == 0

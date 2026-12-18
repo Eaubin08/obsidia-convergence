@@ -64,7 +64,7 @@ def test_guide_sends_only_guide_and_question_and_returns_answer(tmp_path, monkey
     assert res["ok"] and res["answer"].startswith("1.") and res["authority"] == "NONE" and res["actions"] is False
     roles = [m["role"] for m in sent["body"]["messages"]]
     assert roles == ["system", "user", "user"]  # le rôle « system » venant du client est écarté
-    assert "GUIDE" in sent["body"]["messages"][0]["content"] and sent["body"]["stream"] is False
+    assert "RÈGLES DE BASE" in sent["body"]["messages"][0]["content"] and sent["body"]["stream"] is False
 
 
 def test_guide_falls_back_cleanly_when_ollama_is_down(tmp_path, monkeypatch):
@@ -83,3 +83,40 @@ def test_guide_validates_question_and_refuses_non_loopback(tmp_path, monkeypatch
     assert client.post("/api/v16/guide/ask", json={"question": "x" * 801}).json()["reason"] == "QUESTION_TOO_LONG"
     monkeypatch.setattr(guide_v16, "load_config", lambda: {"executors": {"ollama_endpoint": "http://example.com:11434"}})
     assert guide_v16.guide_status()["reachable"] is False
+
+
+def test_guide_cites_only_extracts_actually_used_and_excludes_private_dirs(tmp_path, monkeypatch):
+    from p1_governance_console.adapters import corpus_v16
+    docs = tmp_path / "docs"
+    (docs / "imports").mkdir(parents=True)
+    (docs / "imports" / "prive.md").write_text("# Noyau\nLe noyau KX108 zebra secret interne " * 3, encoding="utf-8")
+    (docs / "note.md").write_text("# Sigma\nSigma est consultatif : il ne peut jamais autoriser une action sur le monde réel. " * 3, encoding="utf-8")
+    (docs / "cle.md").write_text("# Clé\nSigma token github_pat_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 à ne jamais lire. " * 3, encoding="utf-8")
+    monkeypatch.setattr(corpus_v16, "ROOTS", [(docs, True)])
+    corpus_v16._cache["fingerprint"] = None
+    found = corpus_v16.search("Sigma peut-il autoriser une action ?")
+    assert found and all(r["path"] == "note.md" or r["path"].endswith("note.md") for r in found)
+    assert not any("imports" in r["path"] or "cle.md" in r["path"] for r in found)
+
+    sent = {}
+
+    def fake_open(req, timeout=0):
+        url = req if isinstance(req, str) else req.full_url
+        if url.endswith("/api/tags"):
+            return _Resp({"models": [{"name": "qwen2.5:7b-instruct"}]})
+        sent["body"] = json.loads(req.data.decode())
+        return _Resp({"message": {"content": "Sigma est consultatif [1]. Voir aussi [9]."}})
+
+    monkeypatch.setattr(guide_v16.urllib.request, "urlopen", fake_open)
+    res = guide_v16.ask_guide("Sigma peut-il autoriser une action ?", [], "Décisions")
+    assert res["ok"] and [s["n"] for s in res["sources"]] == [1] and res["sources"][0]["path"].endswith("note.md")
+    assert "EXTRAITS" in sent["body"]["messages"][0]["content"] and sent["body"]["options"]["num_ctx"] == 4096 and sent["body"]["keep_alive"] == "30m"
+    assert "zebra" not in sent["body"]["messages"][0]["content"] and "github_pat_" not in sent["body"]["messages"][0]["content"]
+    corpus_v16._cache["fingerprint"] = None
+
+
+def test_unsupported_details_flags_invented_numbers_and_files_only():
+    support = "La constitution compte 52 dispositions prioritaires. Fichier P1_R08_MATRIX.md"
+    answer = "1. Il y a 52 dispositions [2].\n2. Voir l'article 47, lignes 35-55 dans OBSIDIA_01_Constitution.docx et P1_R08_MATRIX.md."
+    assert guide_v16.unsupported_details(answer, support) == ["47", "35-55", "OBSIDIA_01_Constitution.docx"]
+    assert guide_v16.unsupported_details("1. Ouvrez Mes outils.\n2. Cliquez.", "x") == []

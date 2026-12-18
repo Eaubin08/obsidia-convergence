@@ -6,6 +6,7 @@ Ce texte est la seule connaissance du guide. S'il n'y a pas la réponse ici, le 
 - Obsidia P1 prépare, contrôle et trace. Il n'exécute rien d'important à votre place.
 - Le noyau KX108 est la seule autorité. Dans cette version, il répond toujours HOLD (« pas encore ») : l'exécution réelle n'est pas libérée.
 - HOLD n'est pas une panne : c'est le comportement voulu.
+- Sigma ne donne que des avis consultatifs : il ne peut jamais autoriser une action. Seul KX108 décide.
 - Deux espaces : Client (utilisateur final) et Fondateur (pilotage d'Obsidia). Ils ont chacun leur organisation, leurs connexions et leurs processus.
 - Tout ce qui n'est pas encore fonctionnel est affiché « non disponible ».
 

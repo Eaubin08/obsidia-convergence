@@ -6,9 +6,10 @@ import { GUIDES } from "../lib/guides";
 import type { Guide } from "../lib/guides";
 import type { Environment } from "../lib/api";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Source = { n: number; path: string; heading: string; excerpt: string };
+type Msg = { role: "user" | "assistant"; content: string; sources?: Source[]; unsupported?: string[] };
 type Status = { reachable: boolean; model: string | null; reason: string | null };
-type Answer = { ok: boolean; answer?: string; reason?: string };
+type Answer = { ok: boolean; answer?: string; reason?: string; sources?: Source[]; unsupported_details?: string[] };
 
 const REASONS: Record<string, string> = {
   OLLAMA_UNREACHABLE: "Le modèle local (Ollama) n’est pas lancé. Les parcours ci-dessus fonctionnent quand même.",
@@ -34,11 +35,11 @@ export function GuideChat({ environment, page }: { environment: Environment; pag
   async function send() {
     const question = text.trim();
     if (!question || busy) return;
-    const history = messages;
+    const history = messages.map(({ role, content }) => ({ role, content }));
     setMessages([...history, { role: "user", content: question }]); setText(""); setBusy(true); setGuide(null);
     try {
       const res = await post<Answer>("/api/v16/guide/ask", { question, page, history });
-      setMessages((m) => [...m, { role: "assistant", content: res.ok && res.answer ? res.answer : (REASONS[res.reason || ""] || "Je n’ai pas pu répondre. Essayez un parcours.") }]);
+      setMessages((m) => [...m, { role: "assistant", content: res.ok && res.answer ? res.answer : (REASONS[res.reason || ""] || "Je n’ai pas pu répondre. Essayez un parcours."), sources: res.ok ? res.sources : undefined, unsupported: res.ok ? res.unsupported_details : undefined }]);
     } catch { setMessages((m) => [...m, { role: "assistant", content: "Je n’ai pas pu joindre le serveur. Essayez un parcours." }]); }
     finally { setBusy(false); }
   }
@@ -56,7 +57,7 @@ export function GuideChat({ environment, page }: { environment: Environment; pag
       </div> : <>
         {messages.length === 0 && <p className="guide-hello">Bonjour. Que voulez-vous faire ? Choisissez un parcours, ou posez votre question en bas.</p>}
         <div className="guide-list">{guides.map((g) => <button type="button" key={g.id} className="guide-item" onClick={() => setGuide(g)}>{g.title}</button>)}</div>
-        {messages.map((m, i) => <div key={i} className={`guide-msg guide-msg-${m.role}`}>{m.content}</div>)}
+        {messages.map((m, i) => <div key={i} className={`guide-msg guide-msg-${m.role}`}>{m.content}{m.unsupported && m.unsupported.length > 0 && <div className="guide-warning">⚠ À vérifier : {m.unsupported.join(", ")} ne figure pas dans les sources retrouvées.</div>}{m.sources && m.sources.length > 0 && <details className="guide-sources"><summary>Sources ({m.sources.length})</summary><ul>{m.sources.map((src) => <li key={src.n}><strong>[{src.n}]</strong> {src.path} › {src.heading}<small>{src.excerpt}</small></li>)}</ul></details>}</div>)}
         {busy && <div className="guide-msg guide-msg-assistant">Je réfléchis… (quelques secondes)</div>}
       </>}
       <div ref={bottom} />
