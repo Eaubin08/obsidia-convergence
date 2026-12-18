@@ -33,6 +33,14 @@ fs.mkdirSync(evidenceDir, { recursive: true });
     if (JSON.stringify(after).includes("SYNTHETIC-SECRET-E2E")) throw new Error("Secret leaked to the browser");
     await page.screenshot({ path: path.join(evidenceDir, "gmail_import_result.png"), fullPage: true });
     result.synthetic_import_saved_without_connecting = true;
+    // Remplacement par un autre client Google (nouveau projet) tant que rien n'est connecté.
+    await dialog.getByRole("button", { name: "Remplacer par un autre fichier" }).click();
+    const second = { web: { client_id: "synthetic-e2e-111.apps.googleusercontent.com", client_secret: "SYNTHETIC-SECRET-E2E-1111111111", redirect_uris: [] } };
+    await dialog.locator('input[type="file"]').setInputFiles({ name: "client_secret_synthetic_2.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(second)) });
+    await dialog.getByText("Fichier Google enregistré").first().waitFor({ timeout: 15000 });
+    const replaced = await page.evaluate(async () => (await fetch("/api/v16/gmail/connection?environment=CLIENT")).json());
+    if (replaced.client_id !== "synthetic-e2e-111.apps.googleusercontent.com" || replaced.connected) throw new Error("Google client was not replaced");
+    result.synthetic_client_replaced = true;
     process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   } finally { await browser.close(); }
 })().catch(error => { console.error(error.stack || error); process.exitCode = 1; });

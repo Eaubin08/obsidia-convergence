@@ -31,6 +31,7 @@ export function GmailConnectorPanel({ environment }: { environment: Environment 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const [replacing, setReplacing] = useState(false);
   const oauthResult = oauthResultText[new URLSearchParams(window.location.search).get("gmail_oauth") || ""];
 
   useEffect(() => { if (!clientId && query.data?.client_id) setClientId(query.data.client_id); }, [clientId, query.data?.client_id]);
@@ -39,7 +40,7 @@ export function GmailConnectorPanel({ environment }: { environment: Environment 
     setBusy(true); setError(""); setNotice("");
     try {
       const saved = await post<GmailConnection>("/api/v16/gmail/config", { environment, client_id: id, client_secret: secret });
-      setClientSecret(""); query.refresh();
+      setClientSecret(""); setReplacing(false); query.refresh();
       setNotice(saved.client_secret_configured ? "Fichier Google enregistré. Passez à l’étape 3." : "Configuration enregistrée.");
     } catch (reason) { setError(friendlyError(reason, "Enregistrement impossible.")); }
     finally { setBusy(false); }
@@ -148,9 +149,9 @@ export function GmailConnectorPanel({ environment }: { environment: Environment 
         <div className="wizard-body">
           <strong>Donnez le fichier à Obsidia</strong>
           <p>Choisissez le fichier JSON téléchargé. Il est lu sur votre ordinateur, jamais envoyé ailleurs, et le secret est gardé chiffré.</p>
-          {fileSaved
-            ? <Badge tone="green">Fichier Google enregistré</Badge>
-            : <label className="button button-secondary wizard-link file-pick"><FileUp size={14} />Choisir le fichier JSON<input type="file" accept=".json,application/json" aria-label="Importer le fichier OAuth Google JSON" hidden onChange={(e) => { void importOAuthJson(e.target.files?.[0]); e.target.value = ""; }} /></label>}
+          {fileSaved && !replacing
+            ? <div className="row"><Badge tone="green">Fichier Google enregistré</Badge><small className="muted">client {data?.client_id.slice(0, 14)}…</small><button type="button" className="link-button" onClick={() => setReplacing(true)}>Remplacer par un autre fichier</button></div>
+            : <div className="row"><label className="button button-secondary wizard-link file-pick"><FileUp size={14} />{replacing ? "Choisir le nouveau fichier JSON" : "Choisir le fichier JSON"}<input type="file" accept=".json,application/json" aria-label="Importer le fichier OAuth Google JSON" hidden onChange={(e) => { void importOAuthJson(e.target.files?.[0]); e.target.value = ""; }} /></label>{replacing && <button type="button" className="link-button" onClick={() => setReplacing(false)}>Annuler</button>}</div>}
           <details className="step-options"><summary>Je préfère saisir les deux valeurs à la main</summary>
             <div className="form-grid">
               <TextField label="ID client" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="…apps.googleusercontent.com" autoComplete="off" />
