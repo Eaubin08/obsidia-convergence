@@ -204,7 +204,7 @@ export function WorkflowsPage() {
 
     <details className="advanced-block"><summary>Options avancées : schéma et relations</summary>
       <p className="muted small">Réservé aux utilisateurs avancés. Le schéma est généré à partir de l’ordre des étapes.</p>
-      <CompositionPanel title="Relations de ce processus" focusId={current?.id} />
+      <CompositionPanel key={current?.id ?? "none"} title="Relations de ce processus" focusId={current?.id} />
       <div className="flow-preview"><ReactFlow nodes={rfNodes} edges={rfEdges} fitView nodesDraggable={false} nodesConnectable={false} elementsSelectable={false} proOptions={{ hideAttribution: true }}><Background /></ReactFlow></div>
     </details>
   </>;
