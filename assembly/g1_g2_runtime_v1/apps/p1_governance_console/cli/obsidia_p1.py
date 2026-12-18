@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""OBSIDIA P1 — terminal produit (NON SOUVERAIN).
+
+Même API locale que l'interface, mêmes règles, aucun pouvoir en plus.
+
+Garanties (par construction) :
+  - bibliothèque standard uniquement, aucun sous-processus ;
+  - n'appelle que le serveur local (127.0.0.1 / localhost) ;
+  - lectures, plus un seul envoi : lancer un processus EN LECTURE SEULE ;
+  - aucun --apply / --deploy / --act : ces options n'existent pas ;
+  - le terminal ne décide rien : l'autorité reste KX108.
+
+Exemples :
+  obsidia sante
+  obsidia etat                       # les 27 fonctions et leur statut
+  obsidia etat --detail C04
+  obsidia connexions
+  obsidia organisation
+  obsidia processus liste
+  obsidia processus lancer "Lire mes dépôts GitHub"
+  obsidia github depots
+  obsidia gmail messages --max 5
+  obsidia --espace client connexions
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any, Callable
+
+DEFAULT_URL = "http://127.0.0.1:8413"
+LOOPBACK = {"127.0.0.1", "localhost", "::1", "[::1]"}
+SPACES = {"client": "CLIENT", "fondateur": "FOUNDER"}
+READY_APPS = {"APP-GITHUB": "GitHub", "APP-GMAIL": "Gmail", "APP-OLLAMA": "Ollama"}
+STEP_LABEL = {"OK": "réussie", "FAILED": "échec", "SKIPPED": "ignorée", "NEEDS_INPUT": "à compléter", "NOT_AVAILABLE": "non disponible"}
+OUTCOME_LABEL = {"COMPLETED": "terminé", "FAILED": "échec", "INCOMPLETE": "incomplet"}
+
+
+class CliError(Exception):
+    pass
+
+
+Caller = Callable[[str, str, str, "dict[str, Any] | None"], Any]
+
+
+def make_caller(base: str, environment: str) -> Caller:
+    host = urllib.parse.urlparse(base).hostname or ""
+    if host not in LOOPBACK:
+        raise CliError("Ce terminal ne parle qu'au serveur local (127.0.0.1 ou localhost).")
+
+    def call(_env: str, method: str, path: str, body: "dict[str, Any] | None" = None) -> Any:
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        request = urllib.request.Request(base.rstrip("/") + path, data=data, method=method,
+                                         headers={"X-Obsidia-Environment": environment, "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 (boucle locale vérifiée ci-dessus)
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail: Any = ""
+            try:
+                detail = json.loads(exc.read().decode("utf-8")).get("detail", "")
+            except Exception:
+                pass
+            reason = detail.get("reason") if isinstance(detail, dict) else detail
+            raise CliError(f"Le serveur a refusé (HTTP {exc.code}) : {reason or 'sans détail'}") from exc
+        except urllib.error.URLError as exc:
+            raise CliError("Serveur injoignable. Lancez-le avec START_P1_PRODUCT.ps1, puis réessayez.") from exc
+
+    return call
+
+
+def out(text: str = "") -> None:
+    sys.stdout.write(text + "\n")
+
+
+def cut(text: str, width: int) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= width else text[: width - 1] + "…"
+
+
+# ---------------------------------------------------------------- commandes
+def cmd_sante(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "GET", "/api/health")
+    if args.json:
+        return data
+    out(f"Serveur : {data.get('status')}  ·  produit : {data.get('product')}")
+    out(f"Autorité de décision : {data.get('decision_authority')}  ·  autorité de l'interface : {data.get('frontend_authority')}")
+    out(f"Mise en production : {data.get('release')}  ·  noyau inchangé : {data.get('kx108_authority_unchanged')}")
+    return None
+
+
+def cmd_etat(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "GET", "/api/v16/capability-matrix")
+    rows = data["capabilities"]
+    if args.json:
+        return data
+    if args.detail:
+        row = next((r for r in rows if r["id"].lower() == args.detail.lower()), None)
+        if not row:
+            raise CliError(f"Fonction inconnue : {args.detail}")
+        out(f"{row['id']} — {row['capability']}")
+        out(f"Domaine : {row['domain']}  ·  statut : {row['status_in_P1']}  ·  accès : {row['client_access']}")
+        out(f"\nObservé  : {row['evidence_observed']}")
+        out(f"\nLimite   : {row['limit']}")
+        out(f"\nSources  : {row['source_documents']}  ·  production : {row['operational_authorization']}")
+        return None
+    out(f"État des fonctions au {data['status_date']} — production : {data['production_authorization']} (aucune fonction n'est autorisée)")
+    for status, count in data["counts"].items():
+        out(f"  {count:>2}  {status}")
+    out("")
+    for row in rows:
+        if args.statut and args.statut.lower() not in row["status_in_P1"].lower():
+            continue
+        out(f"{row['id']:<4} {cut(row['status_in_P1'], 36):<36} {cut(row['capability'], 70)}")
+    return None
+
+
+def cmd_connexions(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "GET", f"/api/v13/connectors/catalog?environment={env}")
+    apps = [a for a in data["apps"] if a["app_id"] in READY_APPS]
+    if args.json:
+        return apps
+    labels = {"AUTHENTICATED_READ_ONLY": "connecté", "LOCAL_SERVICE_REACHABLE_READ_ONLY": "détecté", "LOCAL_SERVICE_NOT_REACHABLE": "non lancé",
+              "USER_CONSENT_REQUIRED": "autorisation Google à donner", "REAUTHORIZATION_REQUIRED": "reconnexion nécessaire"}
+    for app in apps:
+        out(f"{READY_APPS[app['app_id']]:<8} {labels.get(app.get('readiness_state', ''), 'pas encore connecté')}")
+    out(f"\n{len(data['apps']) - len(apps)} autres applications : non disponibles pour l'instant.")
+    return None
+
+
+def cmd_organisation(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "GET", "/api/v13/nova")
+    if args.json:
+        return data
+    company = data["company"]
+    out(f"{company['name']}  ({'exemple' if data.get('is_synthetic_demo') else 'organisation réelle'})")
+    out(f"Services : {', '.join(s['name'] for s in data['services']) or 'aucun'}")
+    out(f"Personnes : {len(data['collaborators'])}  ·  assistants : {len(data['agents'])}  ·  processus : {len(data['workflows'])}")
+    return None
+
+
+def find_workflow(call: Caller, env: str, ref: str) -> dict[str, Any]:
+    workflows = call(env, "GET", "/api/v13/nova")["workflows"]
+    exact = [w for w in workflows if w["id"].lower() == ref.lower() or w["name"].lower() == ref.lower()]
+    found = exact or [w for w in workflows if w["name"].lower().startswith(ref.lower())]
+    if len(found) != 1:
+        names = ", ".join(w["name"] for w in workflows) or "aucun"
+        raise CliError(f"Processus introuvable ou ambigu : « {ref} ». Disponibles : {names}")
+    return found[0]
+
+
+def cmd_processus(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    if args.action == "liste":
+        workflows = call(env, "GET", "/api/v13/nova")["workflows"]
+        if args.json:
+            return workflows
+        for w in workflows:
+            out(f"{w['id']:<16} {cut(w['name'], 40):<40} {len(w.get('graph_nodes') or [])} étape(s)")
+        if not workflows:
+            out("Aucun processus.")
+        return None
+    if not args.ref:
+        raise CliError("Indiquez le processus à lancer : obsidia processus lancer <nom ou identifiant>")
+    workflow = find_workflow(call, env, args.ref)
+    run = call(env, "POST", f"/api/v16/workflows/{workflow['id']}/run", {"environment": env})["run"]
+    if args.json:
+        return run
+    out(f"Processus « {run['workflow_name']} » — {OUTCOME_LABEL.get(run['outcome'], run['outcome'])}  (lecture seule, aucun effet réel)")
+    for index, step in enumerate(run["steps"], 1):
+        out(f"\n{index}. {step['label'] or 'Étape'} — {STEP_LABEL.get(step['status'], step['status'])}")
+        out(f"   {step['message']}")
+        for line in step["lines"]:
+            out(f"   · {cut(line, 90)}")
+    return None
+
+
+def cmd_github(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "GET", f"/api/v16/github/repositories?environment={env}&page=1")
+    repos = data["repositories"][: args.max]
+    if args.json:
+        return repos
+    for repo in repos:
+        out(f"{repo['full_name']:<50} {'privé' if repo['private'] else 'public'}")
+    out(f"\n{len(repos)} affiché(s){' (il y en a d’autres)' if data.get('has_more') or len(data['repositories']) > len(repos) else ''}.")
+    return None
+
+
+def cmd_gmail(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    query = {"environment": env, "max_results": str(args.max)}
+    if args.recherche:
+        query["q"] = args.recherche
+    data = call(env, "GET", f"/api/v16/gmail/messages?{urllib.parse.urlencode(query)}")
+    if args.json:
+        return data
+    for message in data["messages"]:
+        out(f"{cut(message.get('date', ''), 25):<26} {cut(message.get('from', ''), 32):<33} {cut(message.get('subject') or '(sans objet)', 60)}")
+    out(f"\n{len(data['messages'])} message(s), lecture seule.")
+    return None
+
+
+# ---------------------------------------------------------------- analyse
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="obsidia", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--espace", choices=sorted(SPACES), default=os.environ.get("OBSIDIA_ESPACE", "fondateur"), help="espace utilisé (défaut : fondateur)")
+    parser.add_argument("--url", default=os.environ.get("OBSIDIA_URL", DEFAULT_URL), help=f"serveur local (défaut : {DEFAULT_URL})")
+    parser.add_argument("--json", action="store_true", help="sortie JSON brute")
+    sub = parser.add_subparsers(dest="commande", required=True)
+    sub.add_parser("sante", help="état du serveur et autorités").set_defaults(func=cmd_sante)
+    etat = sub.add_parser("etat", help="les 27 fonctions et leur statut")
+    etat.add_argument("--statut", help="filtre sur le statut (ex. partielle, qualifiée, envisagée)")
+    etat.add_argument("--detail", metavar="ID", help="détail d'une fonction (ex. C04)")
+    etat.set_defaults(func=cmd_etat)
+    sub.add_parser("connexions", help="applications connectées").set_defaults(func=cmd_connexions)
+    sub.add_parser("organisation", help="organisation de l'espace").set_defaults(func=cmd_organisation)
+    proc = sub.add_parser("processus", help="liste ou lance un processus (lecture seule)")
+    proc.add_argument("action", choices=["liste", "lancer"])
+    proc.add_argument("ref", nargs="?", help="nom ou identifiant du processus")
+    proc.set_defaults(func=cmd_processus)
+    gh = sub.add_parser("github", help="GitHub (lecture seule)")
+    gh.add_argument("action", choices=["depots"])
+    gh.add_argument("--max", type=int, default=20)
+    gh.set_defaults(func=cmd_github)
+    gm = sub.add_parser("gmail", help="Gmail (lecture seule)")
+    gm.add_argument("action", choices=["messages"])
+    gm.add_argument("--max", type=int, default=5)
+    gm.add_argument("--recherche")
+    gm.set_defaults(func=cmd_gmail)
+    return parser
+
+
+def main(argv: "list[str] | None" = None, caller: "Caller | None" = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+        except Exception:
+            pass
+    args = build_parser().parse_args(argv)
+    environment = SPACES[args.espace]
+    try:
+        call = caller or make_caller(args.url, environment)
+        result = args.func(call, environment, args)
+        if result is not None:
+            out(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+    except CliError as exc:
+        sys.stderr.write(f"Erreur : {exc}\n")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
