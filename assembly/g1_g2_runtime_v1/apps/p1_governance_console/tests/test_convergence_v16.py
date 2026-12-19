@@ -60,3 +60,20 @@ def test_convergence_is_founder_only_and_degrades_cleanly(tmp_path, monkeypatch)
     monkeypatch.setenv("OBSIDIA_UNIFIED_PATH", str(tmp_path / "absent"))
     d = c.get("/api/v16/convergence", params={"environment": "FOUNDER"}).json()
     assert d == {"available": False, "reason": "OBSIDIA_UNIFIED_NOT_FOUND", "read_only": True, "authority": "NONE"}
+
+
+def test_try_intent_runs_capability_in_isolation_and_is_founder_only(tmp_path, monkeypatch):
+    import shutil
+    base = tmp_path / "OBSIDIA_UNIFIED"
+    src = Path.home() / "OBSIDIA_UNIFIED" / "capabilities"
+    cap = next(src.glob("CAP-ORCH-01_*"), None)
+    if cap is None:
+        import pytest
+        pytest.skip("OBSIDIA_UNIFIED absent")
+    shutil.copytree(cap, base / "capabilities" / cap.name, ignore=shutil.ignore_patterns("__pycache__", "tests"))
+    monkeypatch.setenv("OBSIDIA_UNIFIED_PATH", str(base))
+    client = _client(tmp_path)
+    ok = client.post("/api/v16/convergence/try-intent?environment=FOUNDER", json={"message": "Supprime le dépôt maintenant"}).json()
+    assert ok["available"] and ok["result"]["needs_human_confirmation"] is True and ok["authority"] == "NONE"
+    assert client.post("/api/v16/convergence/try-intent?environment=FOUNDER", json={"message": "Quel est l'état du runtime ?"}).json()["result"]["needs_human_confirmation"] is False
+    assert client.post("/api/v16/convergence/try-intent?environment=CLIENT", json={"message": "x"}).status_code == 403
