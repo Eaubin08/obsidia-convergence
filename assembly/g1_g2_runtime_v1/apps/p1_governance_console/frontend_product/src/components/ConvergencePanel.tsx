@@ -48,6 +48,41 @@ function IntentTryout() {
   </div>;
 }
 
+type ChainAnswer = { available: boolean; steps: { memory: { ran: boolean; ok: boolean; reason?: string | null }; context: { ran: boolean; ok: boolean; states: number }; voice: { ran: boolean } };
+  results: { title: string; source_ref: string; excerpt: string; score?: number }[]; sources_lines: string[]; qualification_lines: string[] };
+const plain = (line: string) => line.replace(/\*\*|`|\*/g, "");
+
+// Interroger la mémoire d’Obsidia : chaîne mémoire -> contexte -> voix (3 capacités reprises). Lecture seule, n’autorise rien.
+function MemoryAsk() {
+  const [question, setQuestion] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState<ChainAnswer | null>(null);
+  const [error, setError] = useState("");
+  async function run() {
+    setBusy(true); setError("");
+    try { setAnswer(await api<ChainAnswer>("/api/v16/convergence/ask?environment=FOUNDER", { method: "POST", body: JSON.stringify({ message: question }) })); }
+    catch (e) { setError(e instanceof Error ? e.message : "Interrogation impossible"); setAnswer(null); }
+    finally { setBusy(false); }
+  }
+  const step = (label: string, ok: boolean | undefined) => <Badge tone={ok ? "green" : "amber"}>{label} {ok ? "✓" : "—"}</Badge>;
+  return <div className="intent-try">
+    <strong>Interroger la mémoire d’Obsidia</strong>
+    <small>Votre question traverse trois capacités reprises : mémoire (3 267 fiches), contexte borné, voix qui cite ses sources. Lecture seule : rien n’est décidé ni exécuté.</small>
+    <div className="row"><input value={question} maxLength={2000} placeholder="Ex. : KX108 autorité de décision" onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && question.trim() && !busy) void run(); }} aria-label="Question pour la mémoire" />
+      <Button busy={busy} disabled={!question.trim() || busy} onClick={() => void run()}>Interroger</Button></div>
+    {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
+    {answer && !answer.available ? <InlineNotice tone="info">La mémoire n’est pas disponible sur cet ordinateur (instantané absent d’OBSIDIA_UNIFIED).</InlineNotice> : null}
+    {answer?.available ? <>
+      <div className="row">{step("Mémoire", answer.steps.memory.ok)}{step("Contexte", answer.steps.context.ok)}{step("Voix", answer.steps.voice.ran)}<small>{answer.results.length} fiche(s) trouvée(s)</small></div>
+      {answer.results.length === 0 ? <small>Aucune fiche ne correspond : essayez d’autres mots.</small> : null}
+      <ul className="cap-list">{answer.results.map((r, i) => <li key={i} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{r.title || r.source_ref}</strong>
+        <small>{r.source_ref}</small><small>{r.excerpt}</small></span></div></li>)}</ul>
+      {answer.qualification_lines.length ? <details><summary>Qualification (faits, hypothèses, inconnues)</summary><pre className="chain-text">{answer.qualification_lines.map(plain).join("\n")}</pre></details> : null}
+      <small className="cap-limits">Limite connue : la qualification dit « vérifié dans la mémoire native » même quand c’est seulement trouvé ; relisez les sources avant de vous y fier.</small>
+    </> : null}
+  </div>;
+}
+
 // Avancement de la convergence : lecture seule du dépôt OBSIDIA_UNIFIED. N'autorise rien et n'exécute rien.
 export function ConvergencePanel() {
   const data = useLoad<Convergence>("/api/v16/convergence?environment=FOUNDER");
@@ -58,6 +93,7 @@ export function ConvergencePanel() {
   const advanced = caps.filter((c) => c.status === "FUNCTIONAL_FOR_P1" || c.status === "MERGED_IN_LAB" || c.status === "SOURCES_IMPORTED");
   return <Panel title="Convergence d’Obsidia" description={`Où en est le rapatriement des ${caps.length} capacités dans un seul dépôt (${data.data.snapshots} sources conservées). Lecture seule : cela n’autorise rien.`}>
     <div className="row">{ORDER.filter((k) => counts[k]).map((k) => <Badge key={k} tone={LABEL[k]?.tone || "neutral"}>{counts[k]} · {LABEL[k]?.text || k}</Badge>)}</div>
+    <MemoryAsk />
     <IntentTryout />
     <ul className="cap-list">{advanced.map((c) => <li key={c.id} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{c.id} · {c.name}</strong>
       <small>{c.tests ? `Tests : ${c.tests.passed} réussis, ${c.tests.failed} échec(s)${c.tests.set_aside.length ? `, ${c.tests.set_aside.length} mis à part avec sa raison` : ""} · ${c.tests.when}` : `Sources : ${c.sources.slice(0, 2).join(" ; ")}`}</small>

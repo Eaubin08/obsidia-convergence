@@ -62,18 +62,42 @@ def test_convergence_is_founder_only_and_degrades_cleanly(tmp_path, monkeypatch)
     assert d == {"available": False, "reason": "OBSIDIA_UNIFIED_NOT_FOUND", "read_only": True, "authority": "NONE"}
 
 
-def test_try_intent_runs_capability_in_isolation_and_is_founder_only(tmp_path, monkeypatch):
-    import shutil
-    base = tmp_path / "OBSIDIA_UNIFIED"
-    src = Path.home() / "OBSIDIA_UNIFIED" / "capabilities"
-    cap = next(src.glob("CAP-ORCH-01_*"), None)
-    if cap is None:
-        import pytest
+def _need_unified():
+    import pytest
+    if not (Path.home() / "OBSIDIA_UNIFIED" / "capabilities").is_dir():
         pytest.skip("OBSIDIA_UNIFIED absent")
-    shutil.copytree(cap, base / "capabilities" / cap.name, ignore=shutil.ignore_patterns("__pycache__", "tests"))
-    monkeypatch.setenv("OBSIDIA_UNIFIED_PATH", str(base))
+
+
+def test_try_intent_runs_capability_in_isolation_and_is_founder_only(tmp_path, monkeypatch):
+    _need_unified()
+    monkeypatch.setenv("OBSIDIA_CAPABILITY_LABS", str(tmp_path / "labs"))
     client = _client(tmp_path)
     ok = client.post("/api/v16/convergence/try-intent?environment=FOUNDER", json={"message": "Supprime le dépôt maintenant"}).json()
     assert ok["available"] and ok["result"]["needs_human_confirmation"] is True and ok["authority"] == "NONE"
     assert client.post("/api/v16/convergence/try-intent?environment=FOUNDER", json={"message": "Quel est l'état du runtime ?"}).json()["result"]["needs_human_confirmation"] is False
     assert client.post("/api/v16/convergence/try-intent?environment=CLIENT", json={"message": "x"}).status_code == 403
+
+
+def test_memory_context_voice_chain_runs_end_to_end_read_only(tmp_path, monkeypatch):
+    """Chaîne réelle CAP-MEM-01 -> CAP-CTX-01 -> CAP-COMP-01, avec les vraies données de mémoire (copiées dans un labo jetable)."""
+    _need_unified()
+    if not (Path.home() / "OBSIDIA_UNIFIED" / "sources" / "x138-fixe-native-memory-index-data-20261208").is_dir():
+        import pytest
+        pytest.skip("instantané de la mémoire absent")
+    monkeypatch.setenv("OBSIDIA_CAPABILITY_LABS", str(tmp_path / "labs"))
+    client = _client(tmp_path)
+    r = client.post("/api/v16/convergence/ask?environment=FOUNDER", json={"message": "KX108 autorité de décision"}).json()
+    assert r["available"] is True and r["read_only"] is True and r["authority"] == "NONE" and r["kernel_authority"] == "KX108_ONLY"
+    assert r["steps"]["memory"]["ok"] and r["steps"]["context"]["ok"] and r["steps"]["voice"]["ran"]
+    assert len(r["results"]) >= 1 and r["steps"]["context"]["states"] == len(r["results"])
+    assert any("Sources récupérées" in line for line in r["sources_lines"]) and r["qualification_lines"]
+    assert r["creator_authority_granted"] is False
+    assert client.post("/api/v16/convergence/ask?environment=CLIENT", json={"message": "x"}).status_code == 403
+    empty = client.post("/api/v16/convergence/ask?environment=FOUNDER", json={"message": "   "}).status_code
+    assert empty in (200, 422)
+
+
+def test_only_whitelisted_functions_can_be_run():
+    from p1_governance_console.adapters.convergence_runner_v16 import ALLOWED, run_capability
+    assert set(ALLOWED) == {"CAP-MEM-01", "CAP-CTX-01", "CAP-ORCH-01", "CAP-COMP-01"}
+    assert run_capability("CAP-API-01", query="x") is None and run_capability("../../etc", query="x") is None

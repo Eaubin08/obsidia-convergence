@@ -2169,25 +2169,23 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/v16/convergence/try-intent")
     def convergence_try_intent(request: IntentTryRequest, environment: str = "FOUNDER") -> dict[str, Any]:
-        """Essai en lecture seule de CAP-ORCH-01 (garde d'intention) : classe un message, n'exécute rien. Fondateur seulement.
-        Le code de la capacité tourne dans un processus séparé et isolé (python -I), avec délai maximal."""
-        import os as _os, subprocess as _sp, sys as _sys
+        """Essai en lecture seule de CAP-ORCH-01 (garde d'intention) : classe un message, n'exécute rien. Fondateur seulement."""
+        from ..adapters.convergence_runner_v16 import run_capability
         if product_environment(environment) != "FOUNDER":
             raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
-        base = Path(_os.environ.get("OBSIDIA_UNIFIED_PATH") or (Path.home() / "OBSIDIA_UNIFIED"))
-        cap = next(iter((base / "capabilities").glob("CAP-ORCH-01_*")), None) if (base / "capabilities").is_dir() else None
-        if not cap or not (cap / "adapter_p1.py").is_file():
-            return {"available": False, "reason": "CAP_ORCH_01_NOT_FOUND", "read_only": True, "authority": "NONE"}
-        code = ("import sys,json;sys.path.insert(0,sys.argv[1]);import adapter_p1 as a;"
-                "print(json.dumps(a.classify_message(sys.stdin.read()),ensure_ascii=False))")
-        try:
-            done = _sp.run([_sys.executable, "-I", "-c", code, str(cap)], input=request.message, capture_output=True, text=True,
-                           timeout=15, encoding="utf-8", env={"PYTHONDONTWRITEBYTECODE": "1", "SYSTEMROOT": _os.environ.get("SYSTEMROOT", "")})
-            result = json.loads(done.stdout)
-        except (_sp.TimeoutExpired, ValueError, OSError):
-            return {"available": False, "reason": "CAP_ORCH_01_FAILED", "read_only": True, "authority": "NONE"}
+        result = run_capability("CAP-ORCH-01", message=request.message)
+        if result is None:
+            return {"available": False, "reason": "CAP_ORCH_01_UNAVAILABLE", "read_only": True, "authority": "NONE"}
         return {"available": True, "result": result, "limit": "Ne détecte pas tous les contournements : n'est pas une barrière de sécurité.",
                 "read_only": True, "authority": "NONE"}
+
+    @app.post("/api/v16/convergence/ask")
+    def convergence_ask(request: IntentTryRequest, environment: str = "FOUNDER") -> dict[str, Any]:
+        """Interroge la mémoire d'Obsidia par la chaîne mémoire -> contexte -> voix (3 capacités reprises). Lecture seule, Fondateur seulement."""
+        from ..adapters.convergence_runner_v16 import ask_chain
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        return ask_chain(request.message)
 
     @app.get("/api/v16/convergence")
     def v16_convergence(environment: str = "FOUNDER") -> dict[str, Any]:
