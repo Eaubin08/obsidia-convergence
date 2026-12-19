@@ -44,3 +44,53 @@ def test_script_exit_codes():
     assert blocked.returncode == 2 and "Bloqué" in blocked.stderr
     assert run(json.dumps(bash("git status"))).returncode == 0
     assert run("pas du json").returncode == 0
+
+
+# --- autorisation temporaire de push (accordée par l'utilisateur seul) ---
+import time  # noqa: E402
+
+
+def _grant(tmp_path, monkeypatch, seconds):
+    f = tmp_path / "allow"
+    f.write_text(str(time.time() + seconds), encoding="utf-8")
+    monkeypatch.setenv("OBSIDIA_ALLOW_FILE", str(f))
+    return f
+
+
+def test_push_is_blocked_without_authorization(tmp_path, monkeypatch):
+    monkeypatch.setenv("OBSIDIA_ALLOW_FILE", str(tmp_path / "absent"))
+    assert guard.check(bash("git push origin x"))
+
+
+def test_valid_authorization_lifts_push_merge_and_visibility_but_never_backup_deletion(tmp_path, monkeypatch):
+    _grant(tmp_path, monkeypatch, 600)
+    for command in ["git push origin x", "gh pr merge 3", "gh repo edit a/b --visibility private"]:
+        assert guard.check(bash(command)) is None, command
+    assert guard.check(bash("rm -rf C:/Users/User/ObsidiaP1Backups"))
+
+
+def test_authorization_does_not_lift_secret_detection(tmp_path, monkeypatch):
+    _grant(tmp_path, monkeypatch, 600)
+    assert guard.check(bash("git push https://x:" + FAKE_TOKEN + "@github.com/a/b"))
+
+
+def test_expired_or_too_long_or_garbage_authorization_is_ignored(tmp_path, monkeypatch):
+    f = _grant(tmp_path, monkeypatch, -5)
+    assert guard.check(bash("git push"))
+    f.write_text(str(time.time() + 10 * 3600), encoding="utf-8")   # plus d'une heure : refusée
+    assert guard.check(bash("git push"))
+    f.write_text("n'importe quoi", encoding="utf-8")
+    assert guard.check(bash("git push"))
+
+
+def test_the_ai_cannot_grant_itself_the_authorization(tmp_path, monkeypatch):
+    monkeypatch.setenv("OBSIDIA_ALLOW_FILE", str(tmp_path / "absent"))
+    for command in ["python hooks/autoriser_push.py", "echo 1 > ~/.obsidia_allow_push", "OBSIDIA_ALLOW_FILE=/tmp/x git push"]:
+        assert guard.check(bash(command)), command
+    assert guard.check({"tool_name": "PowerShell", "tool_input": {"command": "Set-Content $HOME\\.obsidia_allow_push 9999999999"}})
+    assert guard.check({"tool_name": "Write", "tool_input": {"file_path": "C:/Users/User/.obsidia_allow_push", "content": "9999999999"}})
+
+
+def test_powershell_push_is_also_blocked(tmp_path, monkeypatch):
+    monkeypatch.setenv("OBSIDIA_ALLOW_FILE", str(tmp_path / "absent"))
+    assert guard.check({"tool_name": "PowerShell", "tool_input": {"command": "git push origin main"}})
