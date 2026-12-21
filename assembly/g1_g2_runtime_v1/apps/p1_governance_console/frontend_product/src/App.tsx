@@ -19,6 +19,7 @@ import { GovernancePage } from "./pages/GovernancePage";
 import { BuildPage } from "./pages/BuildPage";
 import { CapabilityMatrixPage } from "./pages/CapabilityMatrixPage";
 import { PilotPage } from "./pages/PilotPage";
+import { AssistantPage } from "./pages/AssistantPage";
 import { BrodyPage } from "./pages/BrodyPage";
 import { ObsidurePage } from "./pages/ObsidurePage";
 import { CockpitPage } from "./pages/CockpitPage";
@@ -68,6 +69,9 @@ type MenuGroup = { label: string; items: MenuItem[]; collapsible?: boolean };
 
 // Nouveau menu : par intention. Les anciennes adresses restent valables.
 const founderGroups: MenuGroup[] = [
+  { label: "MON ASSISTANT", items: [
+    { to: "/assistant", label: "Assistant (conversation)", icon: Sparkles },
+  ] },
   { label: "LES TROIS ESPACES", items: [
     { to: "/brody", label: "Brody", icon: MessageSquare },
     { to: "/obsidure", label: "Obsidure", icon: Wrench },
@@ -127,6 +131,7 @@ function pageTitle(path: string, _env: Environment) {
     "/governance": "Sécurité et preuves",
     "/qualification": "État des fonctions",
     "/pilot": "Chantiers",
+    "/assistant": "Assistant",
     "/brody": "Brody",
     "/obsidure": "Obsidure",
     "/gouvernance": "Gouvernance",
@@ -171,7 +176,7 @@ function ProductShell() {
     <main className="main-area">
       <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileNav(!mobileNav)} aria-label="Ouvrir la navigation"><Menu size={19} /></button><div className="breadcrumbs"><span>{environment === "CLIENT" ? "Client" : "Fondateur"}</span><span className="crumb-sep">/</span><strong>{pageTitle(location.pathname, environment)}</strong></div><div className="topbar-actions"><div className="security-label"><ShieldCheck size={15} /><span>Mode sécurisé · aucune action réelle sans validation</span></div><button className="topbar-profile" title="Paramètres"><span className="avatar">{environment === "CLIENT" ? "C" : "F"}</span><ChevronDown size={14} /></button></div></header>
       <div className="page-content" key={environment}><Routes>
-        <Route path="/" element={environment === "FOUNDER" ? <Navigate to="/brody" replace /> : <HomePage />} />
+        <Route path="/" element={environment === "FOUNDER" ? <Navigate to="/assistant" replace /> : <HomePage />} />
         <Route path="/organization" element={<OrganizationPage />} />
         <Route path="/connections" element={<ConnectionsPage />} />
         <Route path="/workflows" element={<WorkflowsPage />} />
@@ -187,6 +192,7 @@ function ProductShell() {
         <Route path="/governance" element={<GovernancePage />} />
         <Route path="/qualification" element={<CapabilityMatrixPage />} />
         <Route path="/pilot" element={<PilotPage />} />
+        <Route path="/assistant" element={environment === "FOUNDER" ? <AssistantPage /> : <Navigate to="/" replace />} />
         <Route path="/brody" element={environment === "FOUNDER" ? <BrodyPage /> : <Navigate to="/" replace />} />
         <Route path="/obsidure" element={environment === "FOUNDER" ? <ObsidurePage /> : <Navigate to="/" replace />} />
         <Route path="/gouvernance" element={environment === "FOUNDER" ? <CockpitPage /> : <Navigate to="/" replace />} />

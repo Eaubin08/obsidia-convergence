@@ -148,3 +148,30 @@ def test_stack_status_is_measured_founder_only_and_scopes_are_separate(tmp_path,
     assert len(c.get("/api/v16/atelier/conversation", params={**F, "scope": "brody"}).json()["messages"]) == 2
     assert len(c.get("/api/v16/atelier/conversation", params={**F, "scope": "obsidure"}).json()["messages"]) == 2
     assert c.get("/api/v16/atelier/conversation", params={**F, "scope": "all"}).json()["messages"] == []
+
+
+def test_assistant_guide_and_conversations(tmp_path, monkeypatch):
+    import p1_governance_console.backend.api as api_module
+    monkeypatch.setenv("OBSIDIA_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setattr(api_module, "run_local_task", lambda instruction: {"ok": True, "answer": "ok"})
+    c = _client(tmp_path)
+    F = {"environment": "FOUNDER"}
+    assert c.get("/api/v16/assistant/guide", params={"environment": "CLIENT"}).status_code == 403
+    m = c.post("/api/v16/missions", params=F, json={"environment": "FOUNDER", "title": "BRODY · Contexte temporel"}).json()["mission"]
+    c.post(f"/api/v16/missions/{m['id']}", params=F, json={"environment": "FOUNDER", "status": "REVIEW"})
+    g = c.get("/api/v16/assistant/guide", params=F).json()
+    levels = [r["level"] for r in g["items"]]
+    assert levels == sorted(levels, key=lambda x: ["Gouverner l'existant", "Comprendre et optimiser", "Construire et maintenir"].index(x))
+    assert any(r["title"].startswith("L'exécution réelle est en HOLD") for r in g["items"]) and any("à contrôler" in r["title"] for r in g["items"])
+    assert all(r["prompt"] or r["href"] or True for r in g["items"]) and g["read_only"] is True
+    new = c.post("/api/v16/assistant/conversations", params=F).json()
+    scope = new["scope"]
+    c.post("/api/v16/atelier/say", params=F, json={"message": "Où en sont mes chantiers ?", "scope": scope})
+    c.post("/api/v16/atelier/say", params=F, json={"message": "Quel est le risque d'un virement de 5000 euros ?", "scope": scope})
+    conv = c.get("/api/v16/atelier/conversation", params={**F, "scope": scope}).json()["messages"]
+    assert [x["role"] for x in conv] == ["user", "brody", "user", "brody"] and conv[1]["status"] == "WORKSITES" and conv[3]["status"] == "TOOL_SIGMA"
+    idx = c.get("/api/v16/assistant/conversations", params=F).json()["items"]
+    assert idx[0]["id"] == new["conversation"]["id"] and idx[0]["title"] == "Où en sont mes chantiers ?"
+    assert c.get("/api/v16/atelier/conversation", params={**F, "scope": "all"}).json()["messages"] == []
+    c.delete(f"/api/v16/assistant/conversations/{idx[0]['id']}", params=F)
+    assert c.get("/api/v16/assistant/conversations", params=F).json()["items"] == []

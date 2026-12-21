@@ -2375,6 +2375,9 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     ATELIER_KEY = "atelier_conversation"
 
     def _atelier_key(scope: str) -> str:
+        import re as _r
+        if _r.fullmatch(r"c-[a-f0-9]{6,16}", scope or ""):
+            return f"assistant_conv_{scope[2:]}"
         return ATELIER_KEY if scope in ("", "all") else f"{ATELIER_KEY}_{scope if scope in ('brody', 'obsidure') else 'all'}"
     WS_PENDING: dict[str, Any] = {}
 
@@ -2458,7 +2461,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                                    "text": "Voici ce que je ferais (rien n'est lancé tant que vous n'avez pas confirmé) :\n- " + "\n- ".join(planned["lines"])}
                 except HTTPException as exc:
                     extra_reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Je ne peux pas préparer ce geste : " + str((exc.detail or {}).get("reason") if isinstance(exc.detail, dict) else exc.detail)}
-            elif scope != "all":
+            elif scope in ("brody", "obsidure"):
                 extra_reply = None
             elif site is not None and wants_worksites(text):
                 adv = _advise(site)
@@ -2501,7 +2504,53 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                     reply = {"role": "brody", "ok": True, "status": r.get("status"), "engines": r.get("engines", []), "at": now, "text": r["answer"] + "\n\n[Qwen indisponible pour le secours.]"}
         messages = (messages + [{"role": "user", "text": text, "at": now}, reply])[-60:]
         registry.save_product_state(akey, {"messages": messages})
+        if akey.startswith("assistant_conv_"):
+            idx = (registry.get_product_state("assistant_index") or {}).get("items", [])
+            cid = akey[len("assistant_conv_"):]
+            for entry in idx:
+                if entry.get("id") == cid and entry.get("title") == "Nouvelle conversation":
+                    entry["title"] = text[:60]
+            registry.save_product_state("assistant_index", {"items": idx})
         return {"reply": reply, "authority": "NONE", "read_only": True, "real_effect": False}
+
+    @app.get("/api/v16/assistant/guide")
+    def assistant_guide(environment: str = "FOUNDER") -> dict[str, Any]:
+        """Conseils du jour du Fondateur (P1 appliqué à lui-même) : calculés sur l'état réel, conseil seulement."""
+        _founder_only(environment)
+        from ..adapters import stack_v16
+        from ..adapters import workspace_v16 as ws
+        from ..adapters.guide_today_v16 import recommendations
+        from ..adapters.worksites_v16 import board as _board
+        try:
+            wstate = ws.state()
+        except Exception:  # noqa: BLE001
+            wstate = None
+        comps = stack_v16.components(wstate, guide_status(), evaluate_governed_execute_attempt("WORLD_ACTION"))
+        pending = sum(1 for a in _approvals_load("FOUNDER") if a.get("status") == "PENDING")
+        recs = recommendations(_board(_missions_load("FOUNDER"))["items"], comps, stack_v16.capabilities(), pending, wstate)
+        return {"items": recs, "authority": "NONE", "read_only": True}
+
+    @app.get("/api/v16/assistant/conversations")
+    def assistant_conversations(environment: str = "FOUNDER") -> dict[str, Any]:
+        _founder_only(environment)
+        return {"items": (registry.get_product_state("assistant_index") or {}).get("items", []), "authority": "NONE"}
+
+    @app.post("/api/v16/assistant/conversations")
+    def assistant_new(environment: str = "FOUNDER") -> dict[str, Any]:
+        _founder_only(environment)
+        cid = uuid.uuid4().hex[:10]
+        items = (registry.get_product_state("assistant_index") or {}).get("items", [])
+        entry = {"id": cid, "title": "Nouvelle conversation", "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        registry.save_product_state("assistant_index", {"items": ([entry] + items)[:50]})
+        return {"conversation": entry, "scope": f"c-{cid}"}
+
+    @app.delete("/api/v16/assistant/conversations/{cid}")
+    def assistant_delete(cid: str, environment: str = "FOUNDER") -> dict[str, Any]:
+        _founder_only(environment)
+        items = [i for i in (registry.get_product_state("assistant_index") or {}).get("items", []) if i.get("id") != cid]
+        registry.save_product_state("assistant_index", {"items": items})
+        registry.save_product_state(f"assistant_conv_{cid}", {"messages": []})
+        return {"removed": cid}
 
     @app.get("/api/v16/stack/status")
     def stack_status(environment: str = "FOUNDER") -> dict[str, Any]:

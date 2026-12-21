@@ -10,14 +10,16 @@ type Checks = { compiles: boolean; problems: string[]; tests: { ok: boolean; tai
 type LabResult = { ok: boolean; exit_code: number; output_tail: string[]; seal?: string | null };
 
 export type Abilities = { group: string; items: string[] }[];
-export function ChatSpace({ scope, title, lead, abilities, placeholder }: { scope: "brody" | "obsidure" | "all"; title: string; lead: string; abilities: Abilities; placeholder?: string }) {
+export function ChatSpace({ scope, title, lead, abilities, placeholder, inject, bare }: { scope: string; title: string; lead: string; abilities: Abilities; placeholder?: string; inject?: { text: string; n: number }; bare?: boolean }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState(""); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const [ws, setWs] = useState<WsState | null>(null); const [checks, setChecks] = useState<Checks | null>(null);
   const [labRes, setLabRes] = useState<LabResult | null>(null); const [done, setDone] = useState<Record<number, string>>({});
   const end = useRef<HTMLDivElement>(null);
   const loadWs = () => api<WsState>("/api/v16/workspace?environment=FOUNDER").then(setWs).catch(() => undefined);
-  useEffect(() => { void api<{ messages: Msg[] }>(`/api/v16/atelier/conversation?environment=FOUNDER&scope=${scope}`).then((r) => setMsgs(r.messages)).catch(() => undefined); void loadWs(); }, []);
+  useEffect(() => { setMsgs([]); setDone({}); setChecks(null); setLabRes(null); setError(""); void api<{ messages: Msg[] }>(`/api/v16/atelier/conversation?environment=FOUNDER&scope=${scope}`).then((r) => setMsgs(r.messages)).catch(() => undefined); void loadWs(); }, [scope]);
+  const lastInject = useRef(0);
+  useEffect(() => { if (inject && inject.n !== lastInject.current) { lastInject.current = inject.n; void send(inject.text); } }, [inject?.n]);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, busy, checks, labRes]);
 
   async function send(raw?: string) {
@@ -37,8 +39,8 @@ export function ChatSpace({ scope, title, lead, abilities, placeholder }: { scop
   const last = msgs.length - 1;
 
   return <div className="atelier-simple">
-    <h1>{title}</h1>
-    <p className="atelier-lead">{lead}</p>
+    {bare ? null : <><h1>{title}</h1>
+    <p className="atelier-lead">{lead}</p></>}
     <div className="chat-box chat-wide">
       {msgs.length === 0 ? <div className="abilities"><strong>Essayez (un clic envoie la phrase) :</strong>
         {abilities.map((g) => <div key={g.group}><small>{g.group}</small><div className="row">{g.items.map((it) => <Button key={it} variant="secondary" disabled={busy} onClick={() => void send(it)}>{it}</Button>)}</div></div>)}</div> : null}
