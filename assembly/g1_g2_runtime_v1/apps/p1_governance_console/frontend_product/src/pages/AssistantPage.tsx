@@ -24,7 +24,6 @@ export function AssistantPage() {
       <button type="button" className={`conv-item${cur === "all" ? " on" : ""}`} onClick={() => setCur("all")}>Conversation générale</button>
       {convs.map((c) => <div key={c.id} className={`conv-item${cur === `c-${c.id}` ? " on" : ""}`}><button type="button" onClick={() => setCur(`c-${c.id}`)}>{c.title}</button>
         <button type="button" className="conv-del" aria-label="Supprimer" onClick={() => void drop(c.id)}>×</button></div>)}
-      <div className="assistant-links"><small>Espaces dédiés</small><Link className="nav-link" to="/brody">Brody</Link><Link className="nav-link" to="/obsidure">Obsidure</Link><Link className="nav-link" to="/gouvernance">Gouvernance</Link></div>
     </aside>
     <section className="assistant-main">
       <div className="guide-box"><div className="row"><strong>Conseils du jour</strong><Button variant="ghost" onClick={() => setShowGuide(!showGuide)}>{showGuide ? "Replier" : "Déplier"}</Button>{showGuide && recs && recs.length > 3 ? <Button variant="ghost" onClick={() => setAllRecs(!allRecs)}>{allRecs ? "Voir moins" : `Voir les ${recs.length} conseils`}</Button> : null}</div>

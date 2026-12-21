@@ -35,7 +35,7 @@ export function CockpitPage() {
     {tab === "decider" ? <Panel title="Décider et signer" description="Le noyau KX108 est la seule autorité. Cette page le montre tel qu’il est.">
       <div className="comp-card"><strong>Exécution réelle : {(stack?.components.find((c) => c.name === "Noyau KX108")?.detail || "…")}</strong>
         <small>Lever le HOLD se fait par votre signature avec votre code. L’interface ne la remplace pas et n’y touche pas : je n’ai ni votre clé ni le droit de la manipuler.</small></div>
-      <div className="row"><Link className="nav-link" to="/decisions">Demander au noyau</Link><Link className="nav-link" to="/heritage">Historique & preuves</Link><Link className="nav-link" to="/governance">Sécurité</Link><Link className="nav-link" to="/projects">Confier à une IA externe</Link></div>
+      <div className="row"><Link className="nav-link" to="/hub?t=decisions">Demander au noyau</Link><Link className="nav-link" to="/hub?t=preuves">Historique & preuves</Link><Link className="nav-link" to="/hub?t=securite">Sécurité</Link><Link className="nav-link" to="/hub?t=skills">Confier à une IA externe</Link></div>
       <small>Les actions que vous proposez sur un chantier passent par la porte du noyau et sont tracées avec une preuve (voir « Mes chantiers » → Proposer une action gouvernée).</small></Panel> : null}
   </div>;
 }
