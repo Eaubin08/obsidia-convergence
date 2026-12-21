@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { Bot, Building2, KeyRound, ChevronDown, CircleGauge, Database, FolderKanban, Gavel, Wrench, Layers3, Link2, Menu, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { Bot, Compass, Building2, KeyRound, ChevronDown, CircleGauge, Database, FolderKanban, Gavel, Wrench, Layers3, Link2, Menu, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import type { Environment } from "./lib/api";
 import { HomePage } from "./pages/HomePage";
 import { ConnectionsPage } from "./pages/ConnectionsPage";
@@ -18,6 +18,7 @@ import { GovernedExecutionPage } from "./pages/GovernedExecutionPage";
 import { GovernancePage } from "./pages/GovernancePage";
 import { BuildPage } from "./pages/BuildPage";
 import { CapabilityMatrixPage } from "./pages/CapabilityMatrixPage";
+import { PilotPage } from "./pages/PilotPage";
 
 type EnvironmentContextValue = { environment: Environment; setEnvironment: (environment: Environment) => void };
 const EnvironmentContext = createContext<EnvironmentContextValue | null>(null);
@@ -38,6 +39,7 @@ const clientNavigation = [
 
 const founderNavigation = [
   { to: "/", label: "Accueil", icon: CircleGauge, end: true },
+  { to: "/pilot", label: "Piloter", icon: Compass },
   { to: "/organization", label: "Organisation", icon: Building2 },
   { to: "/connections", label: "Connexions", icon: Link2 },
   { to: "/workflows", label: "Processus", icon: Workflow },
@@ -64,6 +66,7 @@ type MenuGroup = { label: string; items: MenuItem[]; collapsible?: boolean };
 const founderGroups: MenuGroup[] = [
   { label: "TRAVAILLER", items: [
     { to: "/", label: "Accueil", icon: CircleGauge, end: true },
+    { to: "/pilot", label: "Piloter", icon: Compass },
     { to: "/organization", label: "Mon organisation", icon: Building2 },
     { to: "/agents", label: "Mes assistants", icon: Bot },
     { to: "/connections", label: "Mes outils", icon: Link2 },
@@ -116,6 +119,7 @@ function pageTitle(path: string, _env: Environment) {
     "/pilotage": "Pilotage de l’organisation",
     "/governance": "Sécurité et preuves",
     "/qualification": "État des fonctions",
+    "/pilot": "Piloter",
   } as Record<string, string>)[path] || "OBSIDIA P1";
 }
 
@@ -172,6 +176,7 @@ function ProductShell() {
         <Route path="/decisions" element={environment === "FOUNDER" ? <DecisionsPage /> : <Navigate to="/" replace />} />
         <Route path="/governance" element={<GovernancePage />} />
         <Route path="/qualification" element={<CapabilityMatrixPage />} />
+        <Route path="/pilot" element={<PilotPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes></div>
       <GuideChat environment={environment} page={pageTitle(location.pathname, environment)} />

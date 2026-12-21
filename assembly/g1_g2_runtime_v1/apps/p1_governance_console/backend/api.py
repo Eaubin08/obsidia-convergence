@@ -2261,6 +2261,14 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         registry.save_product_state(SAVED_RESULTS_KEY, {"items": kept})
         return {"removed": len(items) - len(kept)}
 
+    @app.post("/api/v16/convergence/pilot")
+    def convergence_pilot(request: IntentTryRequest, environment: str = "FOUNDER") -> dict[str, Any]:
+        """Piloter : une phrase en français -> le bon outil reconnu (lecture seule, rien d'exécuté). Fondateur seulement."""
+        from ..adapters.pilot_router_v16 import pilot
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        return pilot(request.message)
+
     @app.get("/api/v16/convergence")
     def v16_convergence(environment: str = "FOUNDER") -> dict[str, Any]:
         """Avancement de la convergence (dépôt OBSIDIA_UNIFIED). Lecture seule : aucun chemin n'est fourni par l'appelant."""

@@ -20,7 +20,7 @@ type Saved = { id: string; saved_at: string; kind: string; title: string; summar
 const SAVED_EVENT = "obsidia-saved-results";
 
 // Garde un résultat dans l’historique du produit (texte seulement). N’agit sur rien d’extérieur.
-function SaveRow({ kind, title, summary, details }: { kind: string; title: string; summary: string; details: Record<string, unknown> }) {
+export function SaveRow({ kind, title, summary, details }: { kind: string; title: string; summary: string; details: Record<string, unknown> }) {
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   useEffect(() => { setState("idle"); }, [summary]);
   async function save() {

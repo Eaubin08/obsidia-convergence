@@ -147,3 +147,32 @@ def test_saved_results_roundtrip_founder_only(tmp_path):
     assert c.get("/api/v16/convergence/saved", params={"environment": "CLIENT"}).status_code == 403
     assert c.delete(f"/api/v16/convergence/saved/{items[0]['id']}", params={"environment": "FOUNDER"}).json()["removed"] == 1
     assert c.get("/api/v16/convergence/saved", params={"environment": "FOUNDER"}).json()["items"] == []
+
+
+def test_pilot_picks_the_right_tool_without_running_actions():
+    from p1_governance_console.adapters.pilot_router_v16 import pick_tool, _domain, _amount, _items
+    assert pick_tool("Les preuves du noyau sont-elles complètes ?") == "proofs"
+    assert pick_tool("Crée un code : décision A ; décision B") == "seal"
+    assert pick_tool("Quel est le risque d'un virement de 5 000 € ?") == "sigma"
+    assert pick_tool("Que dit la mémoire sur KX108 ?") == "memory"
+    assert _domain("avis sur une vente en ligne") == "ecom" and _domain("risque trading") == "trading" and _domain("virement") == "bank"
+    assert _amount("virement de 5 000 €") == 5000.0 and _amount("sans chiffre") is None
+    assert _items("Crée un code : décision A ; décision B") == ["décision A", "décision B"]
+
+
+def test_pilot_end_to_end_and_blocks_actions(tmp_path):
+    import pytest
+    if not _have_unified():
+        pytest.skip("OBSIDIA_UNIFIED absent")
+    c = _client(tmp_path)
+    ask = lambda m, env="FOUNDER": c.post("/api/v16/convergence/pilot", params={"environment": env}, json={"message": m})
+    assert ask("x", "CLIENT").status_code == 403
+    blocked = ask("Supprime le dépôt maintenant").json()
+    assert blocked["tool"] == "action_blocked" and blocked["real_effect"] is False and "exécute pas" in blocked["answer"]
+    proofs = ask("Les preuves du noyau sont-elles complètes ?").json()
+    assert proofs["tool"] == "proofs" and proofs["available"] and "théorèmes" in proofs["answer"]
+    seal = ask("Crée un code : décision A ; décision B").json()
+    assert seal["tool"] == "seal" and seal["available"] and len(seal["details"]) == 2
+    sigma = ask("Quel est le risque d'un virement de 5000 euros ?").json()
+    assert sigma["tool"] == "sigma" and "autorise rien" in sigma["answer"]
+    assert ask("Crée un code sans liste").json()["tool"] in ("need_input", "memory", "seal")
