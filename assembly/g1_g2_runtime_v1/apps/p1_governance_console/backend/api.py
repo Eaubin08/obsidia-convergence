@@ -136,6 +136,13 @@ class IntentTryRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
 
 
+class SaveResultRequest(BaseModel):
+    kind: str = Field(min_length=1, max_length=40)
+    title: str = Field(min_length=1, max_length=200)
+    summary: str = Field(min_length=1, max_length=2000)
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
 class SealRequest(BaseModel):
     items: list[str] = Field(min_length=1, max_length=200)
     expected_root: str | None = Field(default=None, max_length=64)
@@ -2221,6 +2228,38 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     def convergence_proofs(environment: str = "FOUNDER") -> dict[str, Any]:
         """CAP-LEAN-01 : contrôle textuel des preuves Lean du noyau (pas une compilation)."""
         return _founder_capability("CAP-LEAN-01", environment)
+
+    SAVED_RESULTS_KEY = "convergence_saved_results"
+    SAVED_RESULTS_MAX = 200
+
+    @app.post("/api/v16/convergence/saved")
+    def convergence_save_result(request: SaveResultRequest, environment: str = "FOUNDER") -> dict[str, Any]:
+        """Garde un résultat d'outil dans l'historique du produit (texte seulement, 200 maximum). N'agit sur rien d'extérieur."""
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        details = json.loads(json.dumps(request.details, ensure_ascii=False, default=str))
+        if len(json.dumps(details, ensure_ascii=False)) > 20000:
+            raise HTTPException(status_code=422, detail={"reason": "DETAILS_TOO_LARGE"})
+        items = (registry.get_product_state(SAVED_RESULTS_KEY) or {}).get("items", [])
+        entry = {"id": f"res-{uuid.uuid4().hex[:10]}", "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "kind": request.kind,
+                 "title": request.title, "summary": request.summary, "details": details, "authority": "NONE"}
+        registry.save_product_state(SAVED_RESULTS_KEY, {"items": ([entry] + items)[:SAVED_RESULTS_MAX]})
+        return {"saved": True, "entry": entry, "read_only": False, "authority": "NONE", "real_effect": False}
+
+    @app.get("/api/v16/convergence/saved")
+    def convergence_saved(environment: str = "FOUNDER") -> dict[str, Any]:
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        return {"items": (registry.get_product_state(SAVED_RESULTS_KEY) or {}).get("items", []), "authority": "NONE"}
+
+    @app.delete("/api/v16/convergence/saved/{entry_id}")
+    def convergence_unsave(entry_id: str, environment: str = "FOUNDER") -> dict[str, Any]:
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        items = (registry.get_product_state(SAVED_RESULTS_KEY) or {}).get("items", [])
+        kept = [i for i in items if i.get("id") != entry_id]
+        registry.save_product_state(SAVED_RESULTS_KEY, {"items": kept})
+        return {"removed": len(items) - len(kept)}
 
     @app.get("/api/v16/convergence")
     def v16_convergence(environment: str = "FOUNDER") -> dict[str, Any]:

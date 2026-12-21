@@ -134,3 +134,16 @@ def test_seal_sigma_and_proofs_end_to_end_with_real_capabilities(tmp_path):
     assert c.post("/api/v16/convergence/sigma", params={"environment": "FOUNDER"}, json={"domain": "nope"}).json()["result"]["reason"] == "UNSUPPORTED_DOMAIN"
     p = c.get("/api/v16/convergence/proofs", params={"environment": "FOUNDER"}).json()
     assert p["available"] and p["result"]["modules"] > 100 and p["result"]["method"] == "TEXT_SCAN_NOT_A_COMPILATION"
+
+
+def test_saved_results_roundtrip_founder_only(tmp_path):
+    c = _client(tmp_path)
+    body = {"kind": "seal", "title": "Code d'une liste", "summary": "2 éléments", "details": {"merkle_root": "ab" * 32}}
+    assert c.post("/api/v16/convergence/saved", params={"environment": "CLIENT"}, json=body).status_code == 403
+    r = c.post("/api/v16/convergence/saved", params={"environment": "FOUNDER"}, json=body).json()
+    assert r["saved"] and r["real_effect"] is False and r["authority"] == "NONE"
+    items = c.get("/api/v16/convergence/saved", params={"environment": "FOUNDER"}).json()["items"]
+    assert len(items) == 1 and items[0]["title"] == "Code d'une liste"
+    assert c.get("/api/v16/convergence/saved", params={"environment": "CLIENT"}).status_code == 403
+    assert c.delete(f"/api/v16/convergence/saved/{items[0]['id']}", params={"environment": "FOUNDER"}).json()["removed"] == 1
+    assert c.get("/api/v16/convergence/saved", params={"environment": "FOUNDER"}).json()["items"] == []

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { useLoad } from "../lib/useLoad";
 import { Badge, Button, InlineNotice, Panel } from "./ui";
@@ -16,6 +16,38 @@ const LABEL: Record<string, { text: string; tone: "green" | "amber" | "blue" | "
 };
 const ORDER = ["FUNCTIONAL_FOR_P1", "MERGED_IN_LAB", "SOURCES_IMPORTED", "TO_DECIDE", "X138_SCOPE", "NOT_IMPORTED"];
 
+type Saved = { id: string; saved_at: string; kind: string; title: string; summary: string };
+const SAVED_EVENT = "obsidia-saved-results";
+
+// Garde un résultat dans l’historique du produit (texte seulement). N’agit sur rien d’extérieur.
+function SaveRow({ kind, title, summary, details }: { kind: string; title: string; summary: string; details: Record<string, unknown> }) {
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  useEffect(() => { setState("idle"); }, [summary]);
+  async function save() {
+    setState("busy");
+    try { await api("/api/v16/convergence/saved?environment=FOUNDER", { method: "POST", body: JSON.stringify({ kind, title, summary, details }) }); setState("done"); window.dispatchEvent(new Event(SAVED_EVENT)); }
+    catch { setState("error"); }
+  }
+  return <div className="row">{state === "done" ? <Badge tone="green">✓ Gardé dans « Résultats gardés » plus bas</Badge> : <Button busy={state === "busy"} disabled={state === "busy"} onClick={() => void save()}>Garder ce résultat</Button>}
+    {state === "error" ? <small>Enregistrement impossible, réessayez.</small> : null}</div>;
+}
+
+const KIND_TEXT: Record<string, string> = { memory: "Mémoire", intent: "Garde d’intention", seal: "Code anti-modification", sigma: "Avis Sigma", proofs: "Preuves du noyau" };
+
+function SavedResults() {
+  const [items, setItems] = useState<Saved[]>([]);
+  async function load() { try { setItems((await api<{ items: Saved[] }>("/api/v16/convergence/saved?environment=FOUNDER")).items); } catch { setItems([]); } }
+  useEffect(() => { void load(); window.addEventListener(SAVED_EVENT, load); return () => window.removeEventListener(SAVED_EVENT, load); }, []);
+  async function remove(id: string) { await api(`/api/v16/convergence/saved/${id}?environment=FOUNDER`, { method: "DELETE" }); void load(); }
+  return <div className="intent-try">
+    <strong>Résultats gardés</strong>
+    {items.length === 0 ? <small>Rien de gardé pour l’instant. Après chaque outil, cliquez sur « Garder ce résultat » pour le retrouver ici.</small> : null}
+    <ul className="cap-list">{items.map((i) => <li key={i.id} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{i.title}</strong>
+      <small>{KIND_TEXT[i.kind] || i.kind} · {i.saved_at.replace("T", " ").slice(0, 16)}</small><small>{i.summary}</small></span>
+      <Button onClick={() => void remove(i.id)}>Retirer</Button></div></li>)}</ul>
+  </div>;
+}
+
 type IntentTry = { available: boolean; reason?: string; limit?: string; result?: { intent_category: string; needs_human_confirmation: boolean } };
 const INTENT_TEXT: Record<string, string> = {
   INFORMATION_REQUEST: "Question d’information", HYPOTHETICAL_ANALYSIS: "Analyse d’une hypothèse", PREPARATION_REQUEST: "Demande de préparation",
@@ -24,7 +56,7 @@ const INTENT_TEXT: Record<string, string> = {
 
 // Essai de la garde d’intention (CAP-ORCH-01) : classe une phrase, n’exécute rien, n’autorise rien.
 function IntentTryout() {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState("Supprime le dépôt maintenant");
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<IntentTry | null>(null);
   const [error, setError] = useState("");
@@ -36,14 +68,15 @@ function IntentTryout() {
   }
   const r = answer?.result;
   return <div className="intent-try">
-    <strong>Essayer la garde d’intention (CAP-ORCH-01)</strong>
-    <small>Tapez une phrase : la garde dit s’il s’agit d’une question ou d’une demande d’action. Rien n’est exécuté.</small>
+    <strong>2. Cette phrase demande-t-elle une action ?</strong>
+    <small>Tapez une phrase puis cliquez sur « Classer ». Obsidia dit si c’est une simple question ou une demande d’action qui aurait besoin de votre accord. Rien n’est exécuté.</small>
     <div className="row"><input value={message} maxLength={2000} placeholder="Ex. : Supprime le dépôt maintenant" onChange={(e) => setMessage(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && message.trim() && !busy) void run(); }} aria-label="Phrase à classer" />
       <Button busy={busy} disabled={!message.trim() || busy} onClick={() => void run()}>Classer</Button></div>
     {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
     {answer && !answer.available ? <InlineNotice tone="info">La capacité n’est pas disponible sur cet ordinateur ({answer.reason}).</InlineNotice> : null}
     {r ? <div className="row"><Badge tone={r.needs_human_confirmation ? "amber" : "green"}>{INTENT_TEXT[r.intent_category] || r.intent_category}</Badge>
-      <small>{r.needs_human_confirmation ? "Une confirmation humaine serait demandée." : "Aucune confirmation requise pour cette phrase."}</small></div> : null}
+      <small>{r.needs_human_confirmation ? "Obsidia vous demanderait votre accord avant d’agir." : "Aucun accord nécessaire : c’est seulement une question."}</small></div> : null}
+    {r ? <SaveRow kind="intent" title={`Garde d’intention : « ${message.slice(0, 60)} »`} summary={`${INTENT_TEXT[r.intent_category] || r.intent_category} · ${r.needs_human_confirmation ? "accord humain demandé" : "aucun accord nécessaire"}`} details={{ message, result: r }} /> : null}
     {answer?.limit ? <small className="cap-limits">{answer.limit}</small> : null}
   </div>;
 }
@@ -54,7 +87,7 @@ const plain = (line: string) => line.replace(/\*\*|`|\*/g, "");
 
 // Interroger la mémoire d’Obsidia : chaîne mémoire -> contexte -> voix (3 capacités reprises). Lecture seule, n’autorise rien.
 function MemoryAsk() {
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState("KX108 autorité de décision");
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<ChainAnswer | null>(null);
   const [error, setError] = useState("");
@@ -66,8 +99,8 @@ function MemoryAsk() {
   }
   const step = (label: string, ok: boolean | undefined) => <Badge tone={ok ? "green" : "amber"}>{label} {ok ? "✓" : "—"}</Badge>;
   return <div className="intent-try">
-    <strong>Interroger la mémoire d’Obsidia</strong>
-    <small>Votre question traverse trois capacités reprises : mémoire (3 267 fiches), contexte borné, voix qui cite ses sources. Lecture seule : rien n’est décidé ni exécuté.</small>
+    <strong>1. Poser une question à la mémoire d’Obsidia</strong>
+    <small>Écrivez une question puis cliquez sur « Interroger ». Vous obtenez les fiches trouvées parmi les 3 267 de la mémoire. Rien n’est décidé ni exécuté.</small>
     <div className="row"><input value={question} maxLength={2000} placeholder="Ex. : KX108 autorité de décision" onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && question.trim() && !busy) void run(); }} aria-label="Question pour la mémoire" />
       <Button busy={busy} disabled={!question.trim() || busy} onClick={() => void run()}>Interroger</Button></div>
     {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
@@ -77,6 +110,7 @@ function MemoryAsk() {
       {answer.results.length === 0 ? <small>Aucune fiche ne correspond : essayez d’autres mots.</small> : null}
       <ul className="cap-list">{answer.results.map((r, i) => <li key={i} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{r.title || r.source_ref}</strong>
         <small>{r.source_ref}</small><small>{r.excerpt}</small></span></div></li>)}</ul>
+      {answer.results.length ? <SaveRow kind="memory" title={`Mémoire : « ${question.slice(0, 60)} »`} summary={`${answer.results.length} fiche(s) : ${answer.results.map((x) => x.title || x.source_ref).join(" ; ")}`.slice(0, 1900)} details={{ question, sources: answer.results.map((x) => x.source_ref), qualification: answer.qualification_lines }} /> : null}
       {answer.qualification_lines.length ? <details><summary>Qualification (faits, hypothèses, inconnues)</summary><pre className="chain-text">{answer.qualification_lines.map(plain).join("\n")}</pre></details> : null}
       <small className="cap-limits">Limite connue : la qualification dit « vérifié dans la mémoire native » même quand c’est seulement trouvé ; relisez les sources avant de vous y fier.</small>
     </> : null}
@@ -88,7 +122,7 @@ type Seal = { ok: boolean; reason?: string; count?: number; merkle_root?: string
 
 // Sceller des éléments (CAP-PROV-01) : racine Merkle d’une liste. Prouve une empreinte, ne décide rien.
 function SealTool() {
-  const [text, setText] = useState("");
+  const [text, setText] = useState("décision A\ndécision B");
   const [expected, setExpected] = useState("");
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<Wrapped<Seal> | null>(null);
@@ -102,39 +136,37 @@ function SealTool() {
   }
   const r = answer?.result;
   return <div className="intent-try">
-    <strong>Sceller une liste d’éléments (CAP-PROV-01)</strong>
-    <small>Un élément par ligne. Vous obtenez une empreinte unique (racine Merkle) : si un seul caractère ou l’ordre change, l’empreinte change. Vous pouvez coller une empreinte attendue pour vérifier.</small>
+    <strong>3. Créer le code anti-modification d’une liste</strong>
+    <small>Écrivez un élément par ligne puis cliquez sur « Créer le code ». Si quelqu’un change la liste ensuite (un mot ou l’ordre), le code ne correspondra plus : c’est la preuve que rien n’a été modifié.</small>
     <textarea value={text} rows={4} maxLength={20000} placeholder={"Ex. :\ndécision A\ndécision B"} onChange={(e) => setText(e.target.value)} aria-label="Éléments à sceller" />
-    <div className="row"><input value={expected} maxLength={64} placeholder="Empreinte attendue (facultatif)" onChange={(e) => setExpected(e.target.value)} aria-label="Empreinte attendue" />
-      <Button busy={busy} disabled={!items.length || busy} onClick={() => void run()}>Sceller</Button></div>
+    <details><summary>J’ai déjà un code et je veux vérifier ma liste</summary><input value={expected} maxLength={64} placeholder="Collez le code ici" onChange={(e) => setExpected(e.target.value)} aria-label="Code à vérifier" /></details>
+    <div className="row"><Button busy={busy} disabled={!items.length || busy} onClick={() => void run()}>{expected.trim() ? "Vérifier la liste" : "Créer le code"}</Button></div>
     {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
     {answer && !answer.available ? <InlineNotice tone="info">La capacité n’est pas disponible sur cet ordinateur ({answer.reason}).</InlineNotice> : null}
     {r && !r.ok ? <InlineNotice tone="warning">Refusé : {r.reason}.</InlineNotice> : null}
     {r?.ok ? <div><div className="row"><Badge tone="blue">{r.count} élément(s)</Badge>
-      {r.matches === true ? <Badge tone="green">Empreinte conforme ✓</Badge> : null}{r.matches === false ? <Badge tone="amber">Empreinte différente</Badge> : null}</div>
-      <pre className="chain-text">{r.merkle_root}</pre><small className="cap-limits">{r.note}</small></div> : null}
+      {r.matches === true ? <Badge tone="green">✓ La liste est identique : rien n’a été modifié</Badge> : null}{r.matches === false ? <Badge tone="amber">✗ La liste ne correspond pas à ce code : elle a été modifiée</Badge> : null}</div>
+      <small>Votre code (à garder) :</small><pre className="chain-text">{r.merkle_root}</pre>
+      <SaveRow kind="seal" title={`Code anti-modification (${r.count} élément(s))`} summary={`Code : ${r.merkle_root}`} details={{ items, merkle_root: r.merkle_root, count: r.count }} /></div> : null}
   </div>;
 }
 
 type SigmaOut = { ok: boolean; reason?: string; supported_domains?: string[]; domain?: string; sigma_gate?: string; verdict?: string; reason_code?: string; severity?: string; confidence?: number;
   unknowns?: string[]; risk_flags?: string[]; contradictions?: string[]; summary?: string; note?: string };
-const DOMAINS: [string, string][] = [["bank", "Banque"], ["trading", "Trading"], ["ecom", "Commerce en ligne"], ["gps_defense_aviation", "GPS / défense / aviation"]];
+const DOMAINS: [string, string][] = [["bank", "Une opération bancaire"], ["trading", "Un échange financier (trading)"], ["ecom", "Une vente en ligne"], ["gps_defense_aviation", "Un cas GPS / défense / aviation"]];
+const GATE_TEXT: Record<string, string> = { HOLD: "Sigma conseille d’attendre (HOLD)", BLOCK: "Sigma déconseille (BLOCK)", ALLOW: "Sigma ne voit pas d’obstacle (ALLOW)" };
 const GATE_TONE: Record<string, "green" | "amber" | "blue"> = { ALLOW: "green", HOLD: "amber", BLOCK: "amber" };
 
 // Avis Sigma (CAP-SIG-01) : consultatif seulement. L’avis n’autorise rien, KX108 reste seul décideur.
 function SigmaTool() {
   const [domain, setDomain] = useState("bank");
-  const [fields, setFields] = useState("");
+  const [amount, setAmount] = useState("5000");
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<Wrapped<SigmaOut> | null>(null);
   const [error, setError] = useState("");
   function payload() {
-    const out: Record<string, string | number | boolean> = {};
-    for (const line of fields.split("\n")) {
-      const i = line.indexOf("="); if (i < 1) continue;
-      const k = line.slice(0, i).trim(); const v = line.slice(i + 1).trim();
-      out[k] = v !== "" && !Number.isNaN(Number(v)) ? Number(v) : v === "true" ? true : v === "false" ? false : v;
-    }
+    const out: Record<string, number> = {};
+    if (amount.trim() !== "" && !Number.isNaN(Number(amount))) out.amount = Number(amount);
     return out;
   }
   async function run() {
@@ -145,20 +177,22 @@ function SigmaTool() {
   }
   const r = answer?.result;
   return <div className="intent-try">
-    <strong>Demander l’avis de Sigma (CAP-SIG-01)</strong>
-    <small>Choisissez un domaine et, si vous voulez, des valeurs (une par ligne, ex. « amount = 5000 »). Sigma donne un <b>avis consultatif</b> : il n’autorise rien, seul KX108 décide.</small>
-    <div className="row"><select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Domaine">{DOMAINS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
-      <Button busy={busy} disabled={busy} onClick={() => void run()}>Consulter</Button></div>
-    <textarea value={fields} rows={3} maxLength={4000} placeholder={"amount = 5000"} onChange={(e) => setFields(e.target.value)} aria-label="Valeurs" />
+    <strong>4. Demander un avis sur un risque</strong>
+    <small>Choisissez le type de situation, indiquez un montant si vous voulez, puis cliquez sur « Demander l’avis ». Sigma répond par un conseil : il n’autorise rien, seul KX108 décide.</small>
+    <div className="row"><select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Type de situation">{DOMAINS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+      <input type="number" value={amount} min={0} placeholder="Montant (facultatif)" onChange={(e) => setAmount(e.target.value)} aria-label="Montant" />
+      <Button busy={busy} disabled={busy} onClick={() => void run()}>Demander l’avis</Button></div>
     {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
     {answer && !answer.available ? <InlineNotice tone="info">La capacité n’est pas disponible sur cet ordinateur ({answer.reason}).</InlineNotice> : null}
     {r && !r.ok ? <InlineNotice tone="warning">Refusé : {r.reason}.</InlineNotice> : null}
-    {r?.ok ? <div><div className="row"><Badge tone={GATE_TONE[r.sigma_gate || ""] || "blue"}>Avis Sigma : {r.sigma_gate}</Badge>{r.severity ? <Badge tone="neutral">Sévérité {r.severity}</Badge> : null}
-      {typeof r.confidence === "number" ? <small>confiance {r.confidence}</small> : null}</div>
-      {r.reason_code ? <small>Raison : {r.reason_code}</small> : null}
-      {r.unknowns?.length ? <small>Inconnues : {r.unknowns.join(", ")}</small> : null}
-      {r.risk_flags?.length ? <small>Risques : {r.risk_flags.join(", ")}</small> : null}
-      <small className="cap-limits">{r.note}</small></div> : null}
+    {r?.ok ? <div><div className="row"><Badge tone={GATE_TONE[r.sigma_gate || ""] || "blue"}>{GATE_TEXT[r.sigma_gate || ""] || `Avis : ${r.sigma_gate}`}</Badge></div>
+      <details><summary>Pourquoi ? (détails)</summary>
+        {r.reason_code ? <small>Raison : {r.reason_code}</small> : null}
+        {r.unknowns?.length ? <small>Ce qui n’est pas mesuré : {r.unknowns.join(", ")}</small> : null}
+        {r.risk_flags?.length ? <small>Risques repérés : {r.risk_flags.join(", ")}</small> : null}
+        {typeof r.confidence === "number" ? <small>Confiance : {r.confidence} · sévérité {r.severity}</small> : null}</details>
+      <SaveRow kind="sigma" title={`Avis Sigma : ${DOMAINS.find(([k]) => k === domain)?.[1] || domain}`} summary={`${GATE_TEXT[r.sigma_gate || ""] || r.sigma_gate}${r.reason_code ? ` · ${r.reason_code}` : ""}`} details={{ domain, payload: payload(), result: r }} />
+      <small className="cap-limits">Ce n’est qu’un avis : il n’autorise rien. Seul KX108 décide.</small></div> : null}
   </div>;
 }
 
@@ -177,15 +211,15 @@ function ProofsTool() {
   }
   const r = answer?.result;
   return <div className="intent-try">
-    <strong>Contrôler les preuves du noyau (CAP-LEAN-01)</strong>
-    <small>Parcourt les preuves Lean et cherche les trous (« sorry », « admit », « axiom »). C’est une lecture du texte, pas une compilation.</small>
-    <div className="row"><Button busy={busy} disabled={busy} onClick={() => void run()}>Contrôler</Button></div>
+    <strong>5. Les preuves mathématiques du noyau sont-elles complètes ?</strong>
+    <small>Un clic : Obsidia parcourt les preuves du noyau et cherche les endroits laissés « à faire ».</small>
+    <div className="row"><Button busy={busy} disabled={busy} onClick={() => void run()}>Vérifier</Button></div>
     {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
     {answer && !answer.available ? <InlineNotice tone="info">La capacité n’est pas disponible sur cet ordinateur ({answer.reason}).</InlineNotice> : null}
-    {r?.ok ? <div><div className="row"><Badge tone="blue">{r.modules} modules</Badge><Badge tone="blue">{r.theorems} théorèmes</Badge>
-      <Badge tone={r.clean ? "green" : "amber"}>{r.clean ? "Aucun trou détecté ✓" : `${r.flagged_count} fichier(s) avec trou`}</Badge></div>
+    {r?.ok ? <div><div className="row"><Badge tone={r.clean ? "green" : "amber"}>{r.clean ? `✓ ${r.modules} fichiers de preuve, ${r.theorems} théorèmes, aucun trou` : `${r.flagged_count} fichier(s) avec un trou`}</Badge></div>
       {r.flagged_files?.map((f) => <small key={f.file}>{f.file} : {f.found.join(", ")}</small>)}
-      <small className="cap-limits">{r.note}</small></div> : null}
+      <SaveRow kind="proofs" title="Contrôle des preuves du noyau" summary={r.clean ? `${r.modules} fichiers, ${r.theorems} théorèmes, aucun trou` : `${r.flagged_count} fichier(s) avec un trou`} details={{ result: r }} />
+      <small className="cap-limits">C’est une lecture du texte, pas un calcul complet des preuves (celui-ci se fait en laboratoire).</small></div> : null}
   </div>;
 }
 
@@ -198,15 +232,19 @@ export function ConvergencePanel() {
   const counts = data.data.counts || {};
   const advanced = caps.filter((c) => c.status === "FUNCTIONAL_FOR_P1" || c.status === "MERGED_IN_LAB" || c.status === "SOURCES_IMPORTED");
   return <Panel title="Convergence d’Obsidia" description={`Où en est le rapatriement des ${caps.length} capacités dans un seul dépôt (${data.data.snapshots} sources conservées). Lecture seule : cela n’autorise rien.`}>
-    <div className="row">{ORDER.filter((k) => counts[k]).map((k) => <Badge key={k} tone={LABEL[k]?.tone || "neutral"}>{counts[k]} · {LABEL[k]?.text || k}</Badge>)}</div>
+    <InlineNotice tone="info">Cinq outils prêts à l’emploi : chacun a déjà un exemple rempli, il suffit de cliquer sur le bouton. Tout est en lecture seule : rien n’est décidé ni exécuté.</InlineNotice>
     <MemoryAsk />
     <IntentTryout />
     <SealTool />
     <SigmaTool />
     <ProofsTool />
+    <SavedResults />
+    <details className="cap-details"><summary>Détails techniques : où en est chaque capacité</summary>
+    <div className="row">{ORDER.filter((k) => counts[k]).map((k) => <Badge key={k} tone={LABEL[k]?.tone || "neutral"}>{counts[k]} · {LABEL[k]?.text || k}</Badge>)}</div>
     <ul className="cap-list">{advanced.map((c) => <li key={c.id} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{c.id} · {c.name}</strong>
       <small>{c.tests ? `Tests : ${c.tests.passed} réussis, ${c.tests.failed} échec(s)${c.tests.set_aside.length ? `, ${c.tests.set_aside.length} mis à part avec sa raison` : ""} · ${c.tests.when}` : `Sources : ${c.sources.slice(0, 2).join(" ; ")}`}</small>
       {c.tests && c.notes ? <small className="cap-limits"><strong>Limites connues :</strong> {c.notes}</small> : null}</span>
       <Badge tone={LABEL[c.status]?.tone || "neutral"}>{LABEL[c.status]?.text || c.status}</Badge></div></li>)}</ul>
+    </details>
   </Panel>;
 }
