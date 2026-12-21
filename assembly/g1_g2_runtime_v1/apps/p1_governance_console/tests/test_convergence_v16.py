@@ -197,3 +197,15 @@ def test_worksites_link_missions_to_registry_and_pilot_answers(tmp_path, monkeyp
     assert any(i["id"] == mission["id"] and i["status"] == "DOING" for i in w["items"])
     p = c.post("/api/v16/convergence/pilot", params={"environment": "FOUNDER"}, json={"message": "Où en sont mes chantiers ?"}).json()
     assert p["tool"] == "worksites" and "chantiers actifs" in p["answer"]
+
+
+def test_work_on_site_obsidia_first_qwen_secondary():
+    from p1_governance_console.adapters.worksite_work_v16 import work_on
+    site = {"id": "MIS-T", "title": "SOCLE · Preuves formelles et reçus", "capabilities": [
+        {"id": "CAP-LEAN-01", "name": "Preuves", "status": "MERGED_IN_LAB"}, {"id": "CAP-BRD-06", "name": "Orchestration", "status": "SOURCES_IMPORTED"}]}
+    calls = []
+    r = work_on(site)
+    assert r["by"] == "OBSIDIA" and r["qwen"] is None and r["attested"] is False and r["authority"] == "NONE" and r["real_effect"] is False
+    assert any("CAP-BRD-06" in line for line in r["lines"]) and any("Utilisable maintenant" in line for line in r["lines"])
+    r2 = work_on(site, qwen=lambda text: calls.append(text) or {"ok": True, "answer": "résumé"})
+    assert r2["qwen"]["ok"] and len(calls) == 1 and "CAP-BRD-06" in calls[0]

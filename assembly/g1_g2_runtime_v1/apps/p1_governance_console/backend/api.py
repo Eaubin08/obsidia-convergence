@@ -2270,6 +2270,18 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
         return pilot(request.message, worksites=lambda: board(_missions_load("FOUNDER")))
 
+    @app.post("/api/v16/convergence/work")
+    def convergence_work(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """Obsidia travaille d'abord sur un chantier (capacités reprises) ; Qwen local seulement si demandé. Lecture seule, non attesté."""
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        from ..adapters.worksite_work_v16 import work_on
+        from ..adapters.worksites_v16 import board as _board
+        site = next((i for i in _board(_missions_load("FOUNDER"))["items"] if i.get("id") == str(body.get("site_id") or "")), None)
+        if site is None:
+            raise HTTPException(status_code=404, detail={"reason": "WORKSITE_NOT_FOUND"})
+        return work_on(site, qwen=run_local_task if body.get("with_qwen") else None)
+
     @app.get("/api/v16/convergence/worksites")
     def convergence_worksites(environment: str = "FOUNDER") -> dict[str, Any]:
         """Mes chantiers : missions actives du Fondateur reliées aux capacités du dépôt de réunification (lecture seule)."""

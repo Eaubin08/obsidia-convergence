@@ -16,6 +16,7 @@ const EXAMPLES = [
 const TOOL_TONE: Record<string, "green" | "amber" | "blue"> = { memory: "blue", sigma: "blue", seal: "blue", proofs: "green", worksites: "green", action_blocked: "amber", need_input: "amber" };
 
 type Cap = { id: string; name: string; status: string };
+type Worked = { summary: string; lines: string[]; seal?: string | null; qwen: { ok: boolean; answer?: string | null } | null };
 type Site = { id: string; title: string; status: "TODO" | "DOING" | "REVIEW"; status_label: string; owner: string; details: string; capabilities: Cap[];
   progress: { total: number; reprises: number; sources: number; restantes: number } };
 type Board = { counts: Record<string, number>; items: Site[]; matching: string };
@@ -32,6 +33,8 @@ function WorksitesBoard() {
   const [open, setOpen] = useState<string>("");
   const [busyId, setBusyId] = useState("");
   const [asked, setAsked] = useState<Record<string, Piloted>>({});
+  const [worked, setWorked] = useState<Record<string, Worked>>({});
+  const [kept, setKept] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   async function load() { try { setData(await api<Board>("/api/v16/convergence/worksites?environment=FOUNDER")); setError(""); } catch (e) { setError(e instanceof Error ? e.message : "Chargement impossible"); } }
   useEffect(() => { void load(); }, []);
@@ -40,6 +43,16 @@ function WorksitesBoard() {
     try { await api(`/api/v16/missions/${site.id}`, { method: "POST", body: JSON.stringify({ environment: "FOUNDER", status }) }); await load(); }
     catch (e) { setError(e instanceof Error ? e.message : "Changement impossible"); }
     finally { setBusyId(""); }
+  }
+  async function work(site: Site, withQwen: boolean) {
+    setBusyId(site.id);
+    try { const r = await api<Worked>("/api/v16/convergence/work?environment=FOUNDER", { method: "POST", body: JSON.stringify({ site_id: site.id, with_qwen: withQwen }) }); setWorked((w) => ({ ...w, [site.id]: r })); }
+    catch (e) { setError(e instanceof Error ? e.message : "Travail impossible"); }
+    finally { setBusyId(""); }
+  }
+  async function keep(site: Site, r: Worked) {
+    try { await api("/api/v16/convergence/saved?environment=FOUNDER", { method: "POST", body: JSON.stringify({ kind: "chantier", title: `Chantier : ${site.title}`.slice(0, 120), summary: r.summary.slice(0, 1900), details: { lines: r.lines, seal: r.seal, qwen: r.qwen?.answer ?? null } }) }); setKept((k) => ({ ...k, [site.id]: true })); }
+    catch (e) { setError(e instanceof Error ? e.message : "Impossible de garder le résultat"); }
   }
   async function ask(site: Site) {
     setBusyId(site.id);
@@ -62,9 +75,16 @@ function WorksitesBoard() {
         <div className="row">
           {next ? <Button busy={busyId === site.id} disabled={busyId === site.id} onClick={() => void move(site, next.to)}>{next.label}</Button> : null}
           {back ? <Button variant="secondary" disabled={busyId === site.id} onClick={() => void move(site, back)}>Reculer</Button> : null}
+          <Button busy={busyId === site.id} disabled={busyId === site.id} onClick={() => void work(site, false)}>Faire travailler Obsidia</Button>
           <Button variant="secondary" disabled={busyId === site.id} onClick={() => void ask(site)}>Demander à Obsidia</Button>
           {site.progress.total ? <Button variant="secondary" onClick={() => setOpen(open === site.id ? "" : site.id)}>{open === site.id ? "Masquer les capacités" : "Voir les capacités"}</Button> : null}
-          <Link className="nav-link" to={`/projects?delegate=${encodeURIComponent(site.id)}`}>Lancer ce chantier avec une IA</Link></div>
+          <Link className="nav-link" to={`/projects?delegate=${encodeURIComponent(site.id)}`}>Confier à une IA externe (en dernier recours)</Link></div>
+        {worked[site.id] ? <div className="intent-try"><strong>{worked[site.id].summary}</strong>
+          {worked[site.id].lines.map((l, i) => <small key={i}>{l}</small>)}
+          <small>Fait par Obsidia (capacités reprises, sans IA). Non attesté : rien n’est modifié ni décidé.{worked[site.id].seal ? ` Code anti-modification : ${worked[site.id].seal}` : ""}</small>
+          {worked[site.id].qwen ? <small>{worked[site.id].qwen?.ok ? `Mise en forme par Qwen (secondaire) : ${worked[site.id].qwen?.answer}` : "Qwen n’a pas répondu."}</small> : null}
+          <div className="row">{!worked[site.id].qwen ? <Button variant="secondary" disabled={busyId === site.id} onClick={() => void work(site, true)}>Rédiger avec Qwen (secondaire)</Button> : null}
+            <Button variant="secondary" disabled={!!kept[site.id]} onClick={() => void keep(site, worked[site.id])}>{kept[site.id] ? "Gardé" : "Garder ce résultat"}</Button></div></div> : null}
         {answer ? <div><small>{answer.answer}</small>{answer.details?.map((d, i) => <small key={i}>{d}</small>)}</div> : null}
         {open === site.id ? <ul className="cap-list">{site.capabilities.map((c) => <li key={c.id}><small>{c.id} · {c.name} — </small><Badge tone={CAP_TONE[c.status] || "neutral"}>{CAP_TEXT[c.status] || c.status}</Badge></li>)}</ul> : null}
       </li>; })}</ul>
