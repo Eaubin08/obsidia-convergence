@@ -1,0 +1,66 @@
+"""Atelier : conversation avec Brody (lecture seule) et espace de travail réel d'Obsidure (confirmation, contrôle, garder, annuler)."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+_APPS_DIR = Path(__file__).resolve().parents[2]
+if str(_APPS_DIR) not in sys.path:
+    sys.path.insert(0, str(_APPS_DIR))
+
+from p1_governance_console.backend.api import create_app  # noqa: E402
+
+
+class _Loopback:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            scope["client"] = ("127.0.0.1", 49152)
+        await self.app(scope, receive, send)
+
+
+def _client(tmp_path):
+    return TestClient(_Loopback(create_app(db_path=tmp_path / "registry.sqlite")), base_url="http://localhost:8413")
+
+
+def test_workspace_real_flow_plan_apply_check_keep_undo(tmp_path, monkeypatch):
+    ws_root = tmp_path / "ws"
+    monkeypatch.setenv("OBSIDIA_WORKSPACE", str(ws_root))
+    c = _client(tmp_path)
+    F = {"environment": "FOUNDER"}
+    body = {"path": "src/client.py", "class_name": "Client", "docstring": "Un client.", "fields": [{"name": "nom", "annotation": "str"}, {"name": "age", "annotation": "int"}]}
+    assert c.post("/api/v16/workspace/plan", params={"environment": "CLIENT"}, json=body).status_code == 403
+    for bad in ({**body, "path": "../x.py"}, {**body, "path": "/abs.py"}, {**body, "class_name": "1x"}, {**body, "fields": [{"name": "a", "annotation": "exec"}]}):
+        assert c.post("/api/v16/workspace/plan", params=F, json=bad).status_code == 422
+    plan = c.post("/api/v16/workspace/plan", params=F, json=body).json()
+    assert plan["written"] is False and "class Client" in plan["files"]["src/client.py"] and not (ws_root / "src" / "client.py").exists()
+    assert c.post("/api/v16/workspace/apply", params=F, json={"confirm_token": "inventé"}).status_code == 422
+    done = c.post("/api/v16/workspace/apply", params=F, json={"confirm_token": plan["confirm_token"]}).json()
+    assert done["written"] == ["src/client.py"] and done["checks"]["compiles"] is True and done["pushed"] is False
+    assert (ws_root / "src" / "client.py").is_file() and "src/client.py" in " ".join(done["state"]["pending"]) and "class Client" in done["state"]["diff"]
+    assert c.post("/api/v16/workspace/apply", params=F, json={"confirm_token": plan["confirm_token"]}).status_code == 422  # jeton à usage unique
+    kept = c.post("/api/v16/workspace/keep", params=F, json={"message": "Client"}).json()
+    assert kept["ok"] and kept["pushed"] is False and kept["state"]["has_changes"] is False
+    assert c.post("/api/v16/workspace/plan", params=F, json=body).status_code == 422  # le fichier existe déjà
+    p2 = c.post("/api/v16/workspace/plan", params=F, json={**body, "path": "src/autre.py"}).json()
+    c.post("/api/v16/workspace/apply", params=F, json={"confirm_token": p2["confirm_token"]})
+    assert (ws_root / "src" / "autre.py").is_file()
+    undone = c.post("/api/v16/workspace/undo", params=F).json()
+    assert undone["ok"] and not (ws_root / "src" / "autre.py").exists() and (ws_root / "src" / "client.py").is_file()
+
+
+def test_atelier_conversation_with_brody_is_kept_read_only_and_founder_only(tmp_path):
+    c = _client(tmp_path)
+    assert c.post("/api/v16/atelier/say", params={"environment": "CLIENT"}, json={"message": "x"}).status_code == 403
+    assert c.post("/api/v16/atelier/say", params={"environment": "FOUNDER"}, json={"message": "  "}).status_code == 422
+    r = c.post("/api/v16/atelier/say", params={"environment": "FOUNDER"}, json={"message": "Que sais-tu de KX108 et de son autorité de décision ?"}).json()
+    assert r["read_only"] is True and r["real_effect"] is False and r["reply"]["role"] == "brody"
+    assert r["reply"]["ok"] is True and "KX108" in r["reply"]["text"]
+    c.post("/api/v16/atelier/say", params={"environment": "FOUNDER"}, json={"message": "Et le rôle de Sigma ?"})
+    conv = c.get("/api/v16/atelier/conversation", params={"environment": "FOUNDER"}).json()["messages"]
+    assert [m["role"] for m in conv] == ["user", "brody", "user", "brody"]
+    assert c.delete("/api/v16/atelier/conversation", params={"environment": "FOUNDER"}).json()["cleared"] is True

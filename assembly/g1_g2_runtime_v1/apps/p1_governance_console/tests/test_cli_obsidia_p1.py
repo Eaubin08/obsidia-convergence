@@ -107,15 +107,27 @@ def test_chantiers_suite_travailler_gouverner_journal_same_answers_as_the_page(c
     assert cli.main(["--espace", "client", "chantiers"], caller=caller) == 1
 
 
-def test_parler_and_obsidure_commands(caller, capsys):
-    assert cli.main(["parler", "Que", "dit", "la", "mémoire", "sur", "KX108", "?"], caller=caller) == 0
-    assert "[" in capsys.readouterr().out
-    assert cli.main(["parler", "Supprime", "le", "dépôt", "maintenant"], caller=caller) == 0
+def test_parler_brody_outils_obsidure_and_atelier_commands(caller, capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("OBSIDIA_WORKSPACE", str(tmp_path / "ws"))
+    assert cli.main(["parler", "Que", "sais-tu", "de", "KX108", "?"], caller=caller) == 0
+    assert "Brody :" in capsys.readouterr().out
+    assert cli.main(["outils", "Supprime", "le", "dépôt", "maintenant"], caller=caller) == 0
     assert "demande une action" in capsys.readouterr().out
     assert cli.main(["obsidure", "periphery/exemple.py", "Client", "nom:str", "age:int"], caller=caller) == 0
     out_text = capsys.readouterr().out
     assert "class Client" in out_text and "rien n'est écrit" in out_text
     assert cli.main(["obsidure", "../evil.py", "Client"], caller=caller) == 1
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda *_: "OUI")
+    assert cli.main(["obsidure", "src/client.py", "Client", "nom:str", "--appliquer"], caller=caller) == 0
+    assert "le code compile" in capsys.readouterr().out and (tmp_path / "ws" / "src" / "client.py").is_file()
+    assert cli.main(["atelier", "etat"], caller=caller) == 0
+    assert "src/client.py" in capsys.readouterr().out
+    assert cli.main(["atelier", "garder"], caller=caller) == 0
+    assert "Gardé" in capsys.readouterr().out
+    monkeypatch.setattr("builtins.input", lambda *_: "non")
+    assert cli.main(["obsidure", "src/autre.py", "Autre", "--appliquer"], caller=caller) == 0
+    assert "Annulé" in capsys.readouterr().out and not (tmp_path / "ws" / "src" / "autre.py").exists()
 
 
 def test_labo_refuses_without_a_terminal(caller, capsys, monkeypatch):

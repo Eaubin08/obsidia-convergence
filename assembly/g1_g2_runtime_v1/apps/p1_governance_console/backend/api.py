@@ -2370,6 +2370,105 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=422, detail={"reason": result.get("reason")})
         return result
 
+    # --- Atelier : conversation avec Brody (lecture seule) et espace de travail réel d'Obsidure -------------------------
+    ATELIER_KEY = "atelier_conversation"
+    WS_PENDING: dict[str, Any] = {}
+
+    def _founder_only(environment: str) -> None:
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+
+    @app.get("/api/v16/atelier/conversation")
+    def atelier_conversation(environment: str = "FOUNDER") -> dict[str, Any]:
+        _founder_only(environment)
+        return {"messages": (registry.get_product_state(ATELIER_KEY) or {}).get("messages", []), "authority": "NONE"}
+
+    @app.delete("/api/v16/atelier/conversation")
+    def atelier_clear(environment: str = "FOUNDER") -> dict[str, Any]:
+        _founder_only(environment)
+        registry.save_product_state(ATELIER_KEY, {"messages": []})
+        return {"cleared": True}
+
+    @app.post("/api/v16/atelier/say")
+    def atelier_say(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """Un tour de conversation avec Brody (pipeline natif, lecture seule, Qwen jamais appelé). La conversation est gardée."""
+        _founder_only(environment)
+        from ..adapters.convergence_runner_v16 import run_capability
+        text = str(body.get("message") or "").strip()[:2000]
+        if not text:
+            raise HTTPException(status_code=422, detail={"reason": "MESSAGE_REQUIRED"})
+        messages = (registry.get_product_state(ATELIER_KEY) or {}).get("messages", [])
+        history = [m["text"] for m in messages if m.get("role") == "user"][-8:]
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        r = run_capability("CAP-BRD-06:converse", message=text, history=history)
+        if not r or not r.get("ok"):
+            reply = {"role": "brody", "text": "Brody n'a pas pu répondre (" + str((r or {}).get("reason") or "capacité indisponible") + ").", "ok": False, "engines": [], "at": now}
+        else:
+            reply = {"role": "brody", "text": r["answer"], "ok": True, "status": r.get("status"), "engines": r.get("engines", []), "at": now}
+        messages = (messages + [{"role": "user", "text": text, "at": now}, reply])[-60:]
+        registry.save_product_state(ATELIER_KEY, {"messages": messages})
+        return {"reply": reply, "authority": "NONE", "read_only": True, "real_effect": False}
+
+    @app.get("/api/v16/workspace")
+    def workspace_state(environment: str = "FOUNDER") -> dict[str, Any]:
+        _founder_only(environment)
+        from ..adapters import workspace_v16 as ws
+        return {**ws.state(), "authority": "NONE", "pushed": False}
+
+    @app.post("/api/v16/workspace/plan")
+    def workspace_plan(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """Temps 1 : Obsidure prépare le fichier en mémoire et le montre. Rien n'est écrit."""
+        _founder_only(environment)
+        from ..adapters import workspace_v16 as ws
+        from ..adapters.convergence_runner_v16 import run_capability
+        try:
+            path, ops = ws.build_class_ops(body)
+            ws.ensure()
+            if ws.exists(path):
+                raise ValueError(f"{path} existe déjà dans l'espace de travail : choisissez un autre nom.")
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail={"reason": str(exc)})
+        r = run_capability("CAP-OBS-03:apply", operations=ops, sources={})
+        if not r or not r.get("ok"):
+            raise HTTPException(status_code=422, detail={"reason": f"Obsidure refuse : {(r or {}).get('reason') or 'indisponible'}"})
+        token = uuid.uuid4().hex[:20]
+        for k in list(WS_PENDING)[:-9]:
+            WS_PENDING.pop(k, None)
+        WS_PENDING[token] = {"files": r["files"], "at": time.time()}
+        return {"files": r["files"], "confirm_token": token, "written": False, "root": str(ws.root()), "authority": "NONE"}
+
+    @app.post("/api/v16/workspace/apply")
+    def workspace_apply(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """Temps 2 : après votre confirmation, écrit dans l'espace de travail (et seulement là), contrôle, montre les différences."""
+        _founder_only(environment)
+        from ..adapters import workspace_v16 as ws
+        entry = WS_PENDING.pop(str(body.get("confirm_token") or ""), None)
+        if not entry or time.time() - entry["at"] > 900:
+            raise HTTPException(status_code=422, detail={"reason": "Confirmation absente ou expirée : refaites « Voir le code »."})
+        try:
+            written = ws.write_files(entry["files"])
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail={"reason": str(exc)})
+        checks = ws.check()
+        op = registry.record_operation(kind="WORKSPACE_APPLY", actor_id="founder:atelier", status="DONE" if checks["compiles"] else "CHECK_FAILED",
+                                       intent="Obsidure écrit dans l'espace de travail après confirmation du Fondateur (Voie A, laboratoire)",
+                                       payload={"files": written}, result={"compiles": checks["compiles"], "pushed": False},
+                                       provenance_class="REAL_NATIVE", provenance_source="p1_product_workspace")
+        return {"written": written, "checks": checks, "state": ws.state(), "op_id": op["op_id"], "authority": "NONE", "pushed": False}
+
+    @app.post("/api/v16/workspace/keep")
+    def workspace_keep(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        _founder_only(environment)
+        from ..adapters import workspace_v16 as ws
+        return {**ws.keep(str(body.get("message") or "")), "state": ws.state()}
+
+    @app.post("/api/v16/workspace/undo")
+    def workspace_undo(environment: str = "FOUNDER") -> dict[str, Any]:
+        _founder_only(environment)
+        from ..adapters import workspace_v16 as ws
+        ws.undo()
+        return {"ok": True, "state": ws.state()}
+
     @app.post("/api/v16/convergence/work")
     def convergence_work(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
         """Obsidia travaille d'abord sur un chantier (capacités reprises) ; Qwen local seulement si demandé. Lecture seule, non attesté."""

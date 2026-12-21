@@ -21,8 +21,10 @@ Exemples :
   obsidia noyau                      # état des rails KX108
   obsidia demande WORLD_ACTION       # demande au noyau (réponse HOLD attendue)
   obsidia preuves racine <sha256> <sha256>
-  obsidia parler ["phrase"]          # parler à Brody et Obsidia (sans phrase : conversation)
-  obsidia obsidure f.py Classe nom:str   # aperçu du code produit par Obsidure
+  obsidia parler ["phrase"]          # parler à Brody (sans phrase : conversation), comme dans l'Atelier
+  obsidia obsidure f.py Classe nom:str [--appliquer]   # aperçu, ou écriture réelle dans l'espace de travail
+  obsidia atelier etat|garder|annuler   # espace de travail d'Obsidure
+  obsidia outils "phrase"            # mémoire, avis Sigma, preuves, chantiers
   obsidia labo retester CAP-DOSSIER  # geste réel de labo, confirmation OUI
   obsidia chantiers                  # vos chantiers actifs
   obsidia suite [ID]                 # que faire ensuite, avec quel outil, où
@@ -370,8 +372,20 @@ def cmd_journal(call: Caller, env: str, args: argparse.Namespace) -> Any:
 
 # ---------------------------------------------------------------- parler, obsidure, labo
 def _say(call: Caller, env: str, text: str, as_json: bool) -> Any:
-    data = call(env, "POST", f"/api/v16/convergence/pilot?environment={env}", {"message": text})
+    data = call(env, "POST", f"/api/v16/atelier/say?environment={env}", {"message": text})
     if as_json:
+        return data
+    reply = data["reply"]
+    out(f"Brody : {reply['text']}")
+    if reply.get("engines"):
+        out(f"  (utilisé : {', '.join(reply['engines'][:6])})")
+    return None
+
+
+def cmd_outils(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    """Une phrase au routeur d'outils d'Obsidia (mémoire, avis Sigma, preuves, code anti-modification, chantiers), lecture seule."""
+    data = call(env, "POST", f"/api/v16/convergence/pilot?environment={env}", {"message": " ".join(args.texte)})
+    if args.json:
         return data
     out(f"[{data['label']}] {data['answer']}")
     for line in data.get("details") or []:
@@ -380,10 +394,10 @@ def _say(call: Caller, env: str, text: str, as_json: bool) -> Any:
 
 
 def cmd_parler(call: Caller, env: str, args: argparse.Namespace) -> Any:
-    """Une phrase (ou une conversation) avec Brody et Obsidia : l'outil est choisi pour vous, lecture seule."""
+    """Une phrase (ou une conversation) avec Brody : la conversation est gardée et partagée avec l'Atelier. Lecture seule."""
     if args.texte:
         return _say(call, env, " ".join(args.texte), args.json)
-    out("Conversation avec Brody et Obsidia (lecture seule). Ligne vide ou « fin » pour quitter.")
+    out("Conversation avec Brody (la même que dans l'Atelier, lecture seule). Ligne vide ou « fin » pour quitter.")
     while True:
         try:
             line = input("vous > ").strip()
@@ -394,12 +408,67 @@ def cmd_parler(call: Caller, env: str, args: argparse.Namespace) -> Any:
         _say(call, env, line, False)
 
 
+def _workspace_show(state: "dict[str, Any]") -> None:
+    out(f"Espace de travail : {state['root']}")
+    for line in state["pending"]:
+        out(f"  non gardé : {line}")
+    if state["has_changes"]:
+        out(state["diff"] or state["diff_stat"])
+
+
+def cmd_atelier(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    """Espace de travail réel d'Obsidure : état, garder (commit local), annuler."""
+    if args.geste == "etat":
+        state = call(env, "GET", f"/api/v16/workspace?environment={env}")
+        if args.json:
+            return state
+        _workspace_show(state)
+        out(f"{len(state['files'])} fichier(s) ; gardé : {state['history'][0] if state['history'] else 'rien'}")
+        return None
+    if args.geste == "garder":
+        res = call(env, "POST", f"/api/v16/workspace/keep?environment={env}", {"message": args.message})
+        out("Gardé dans l'espace de travail (commit local, rien n'est envoyé)." if res["ok"] else "Rien à garder.")
+        return None
+    if not sys.stdin.isatty():
+        raise CliError("Annulation impossible hors d'un terminal : lancez la commande vous-même pour confirmer.")
+    try:
+        answer = input("Annuler les changements non gardés ? Tapez OUI : ").strip()
+    except EOFError:
+        answer = ""
+    if answer != "OUI":
+        out("Rien n'a été fait.")
+        return None
+    call(env, "POST", f"/api/v16/workspace/undo?environment={env}")
+    out("Annulé : l'espace de travail est revenu à son dernier état gardé.")
+    return None
+
+
 def cmd_obsidure(call: Caller, env: str, args: argparse.Namespace) -> Any:
     """Aperçu du code qu'Obsidure produirait pour une classe simple (rien n'est écrit)."""
     fields = []
     for spec in args.champs:
         name, _, ann = spec.partition(":")
         fields.append({"name": name, "annotation": ann or "str"})
+    if args.appliquer:
+        plan = call(env, "POST", f"/api/v16/workspace/plan?environment={env}", {"path": args.fichier, "class_name": args.classe, "docstring": args.description, "fields": fields})
+        for name, code in plan["files"].items():
+            out(f"--- {name} (pas encore écrit) ---\n{code}")
+        out(f"Obsidure va écrire dans : {plan['root']}")
+        if not sys.stdin.isatty():
+            raise CliError("Confirmation impossible hors d'un terminal : lancez la commande vous-même.")
+        try:
+            answer = input("Tapez OUI pour écrire ces fichiers : ").strip()
+        except EOFError:
+            answer = ""
+        if answer != "OUI":
+            out("Annulé : rien n'a été écrit.")
+            return None
+        done = call(env, "POST", f"/api/v16/workspace/apply?environment={env}", {"confirm_token": plan["confirm_token"]})
+        out(f"Écrit : {', '.join(done['written'])}  ·  contrôle : {'le code compile' if done['checks']['compiles'] else 'PROBLÈME'}  ·  trace : {done['op_id']}")
+        for problem in done["checks"]["problems"]:
+            out(f"  {problem}")
+        out("Pour garder : obsidia atelier garder   ·   pour annuler : obsidia atelier annuler   ·   pour voir : obsidia atelier etat")
+        return None
     data = call(env, "POST", f"/api/v16/convergence/compile-preview?environment={env}", {"path": args.fichier, "class_name": args.classe, "docstring": args.description, "fields": fields})
     if args.json:
         return data
@@ -478,7 +547,7 @@ def build_parser() -> argparse.ArgumentParser:
     gm.add_argument("--max", type=int, default=5)
     gm.add_argument("--recherche")
     gm.set_defaults(func=cmd_gmail)
-    pa = sub.add_parser("parler", help="parler à Brody et Obsidia (une phrase, ou une conversation sans argument)")
+    pa = sub.add_parser("parler", help="parler à Brody (une phrase, ou une conversation sans argument) ; même conversation que l'Atelier")
     pa.add_argument("texte", nargs="*", help="votre phrase (vide : conversation)")
     pa.set_defaults(func=cmd_parler)
     ob = sub.add_parser("obsidure", help="aperçu du code qu'Obsidure produirait pour une classe (rien n'est écrit)")
@@ -486,7 +555,15 @@ def build_parser() -> argparse.ArgumentParser:
     ob.add_argument("classe")
     ob.add_argument("champs", nargs="*", help="champ:type (str, int, float, bool), ex. nom:str age:int")
     ob.add_argument("--description", default="Module d'exemple.")
+    ob.add_argument("--appliquer", action="store_true", help="écrire réellement dans l'espace de travail (après confirmation OUI)")
     ob.set_defaults(func=cmd_obsidure)
+    at = sub.add_parser("atelier", help="espace de travail réel d'Obsidure : etat, garder, annuler")
+    at.add_argument("geste", choices=["etat", "garder", "annuler"])
+    at.add_argument("--message", default="Travail Obsidure confirmé", help="texte du « garder »")
+    at.set_defaults(func=cmd_atelier)
+    ou = sub.add_parser("outils", help="une phrase au routeur d'outils (mémoire, Sigma, preuves, chantiers), lecture seule")
+    ou.add_argument("texte", nargs="+")
+    ou.set_defaults(func=cmd_outils)
     lb = sub.add_parser("labo", help="geste RÉEL de laboratoire (OBSIDIA_UNIFIED seulement), après confirmation OUI")
     lb.add_argument("geste", choices=["retester", "importer-dossier", "importer-github"])
     lb.add_argument("cible", help="retester : dossier de la capacité ; importer-dossier : chemin ; importer-github : Eaubin08/depot")

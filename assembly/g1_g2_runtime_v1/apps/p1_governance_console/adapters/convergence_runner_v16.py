@@ -23,9 +23,12 @@ ALLOWED = {
     "CAP-SIG-01": "sigma_consult",
     "CAP-LEAN-01": "proof_status",
     "CAP-BRD-06": "route_message",
+    "CAP-BRD-06:converse": "converse",
     "CAP-OBS-03": "compile_preview",
+    "CAP-OBS-03:apply": "apply_in_memory",
 }
 TIMEOUT_SECONDS = 25
+TIMEOUT_OVERRIDES = {"CAP-BRD-06:converse": 120}
 _RUNNER = ("import sys,json;sys.path.insert(0,sys.argv[1]);import adapter_p1 as a;"
            "fn=getattr(a,sys.argv[2]);args=json.loads(sys.stdin.read());"
            "print(json.dumps(fn(**args),ensure_ascii=False,default=str))")
@@ -73,16 +76,23 @@ def prepare_lab(cap_id: str) -> Path | None:
     return lab
 
 
+def _empty_home() -> Path:
+    """Dossier personnel VIDE donné aux capacités : elles ne voient ni Bureau, ni clés, ni jetons de la machine."""
+    home = labs_root() / "_home"
+    home.mkdir(parents=True, exist_ok=True)
+    return home
+
+
 def run_capability(cap_id: str, **kwargs: Any) -> dict[str, Any] | None:
     """Résultat de la fonction autorisée, ou None si la capacité est absente ou échoue (jamais d'exception)."""
     function = ALLOWED.get(cap_id)
-    folder = prepare_lab(cap_id) if function else None
+    folder = prepare_lab(cap_id.split(":")[0]) if function else None
     if folder is None:
         return None
     try:
         done = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", _RUNNER, str(folder), function], input=json.dumps(kwargs, ensure_ascii=False),
-                              capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT_SECONDS, cwd=str(folder),
-                              env={"PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")})
+                              capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT_OVERRIDES.get(cap_id, TIMEOUT_SECONDS), cwd=str(folder),
+                              env={"PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""), "USERPROFILE": str(_empty_home()), "HOME": str(_empty_home())})
         return json.loads(done.stdout)
     except (subprocess.TimeoutExpired, ValueError, TypeError, OSError):
         return None
