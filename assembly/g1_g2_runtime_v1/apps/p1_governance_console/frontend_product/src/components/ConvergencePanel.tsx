@@ -83,6 +83,112 @@ function MemoryAsk() {
   </div>;
 }
 
+type Wrapped<T> = { available: boolean; reason?: string; result?: T };
+type Seal = { ok: boolean; reason?: string; count?: number; merkle_root?: string; matches?: boolean | null; note?: string };
+
+// Sceller des éléments (CAP-PROV-01) : racine Merkle d’une liste. Prouve une empreinte, ne décide rien.
+function SealTool() {
+  const [text, setText] = useState("");
+  const [expected, setExpected] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState<Wrapped<Seal> | null>(null);
+  const [error, setError] = useState("");
+  const items = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  async function run() {
+    setBusy(true); setError("");
+    try { setAnswer(await api<Wrapped<Seal>>("/api/v16/convergence/seal?environment=FOUNDER", { method: "POST", body: JSON.stringify({ items, expected_root: expected.trim() || null }) })); }
+    catch (e) { setError(e instanceof Error ? e.message : "Scellement impossible"); setAnswer(null); }
+    finally { setBusy(false); }
+  }
+  const r = answer?.result;
+  return <div className="intent-try">
+    <strong>Sceller une liste d’éléments (CAP-PROV-01)</strong>
+    <small>Un élément par ligne. Vous obtenez une empreinte unique (racine Merkle) : si un seul caractère ou l’ordre change, l’empreinte change. Vous pouvez coller une empreinte attendue pour vérifier.</small>
+    <textarea value={text} rows={4} maxLength={20000} placeholder={"Ex. :\ndécision A\ndécision B"} onChange={(e) => setText(e.target.value)} aria-label="Éléments à sceller" />
+    <div className="row"><input value={expected} maxLength={64} placeholder="Empreinte attendue (facultatif)" onChange={(e) => setExpected(e.target.value)} aria-label="Empreinte attendue" />
+      <Button busy={busy} disabled={!items.length || busy} onClick={() => void run()}>Sceller</Button></div>
+    {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
+    {answer && !answer.available ? <InlineNotice tone="info">La capacité n’est pas disponible sur cet ordinateur ({answer.reason}).</InlineNotice> : null}
+    {r && !r.ok ? <InlineNotice tone="warning">Refusé : {r.reason}.</InlineNotice> : null}
+    {r?.ok ? <div><div className="row"><Badge tone="blue">{r.count} élément(s)</Badge>
+      {r.matches === true ? <Badge tone="green">Empreinte conforme ✓</Badge> : null}{r.matches === false ? <Badge tone="amber">Empreinte différente</Badge> : null}</div>
+      <pre className="chain-text">{r.merkle_root}</pre><small className="cap-limits">{r.note}</small></div> : null}
+  </div>;
+}
+
+type SigmaOut = { ok: boolean; reason?: string; supported_domains?: string[]; domain?: string; sigma_gate?: string; verdict?: string; reason_code?: string; severity?: string; confidence?: number;
+  unknowns?: string[]; risk_flags?: string[]; contradictions?: string[]; summary?: string; note?: string };
+const DOMAINS: [string, string][] = [["bank", "Banque"], ["trading", "Trading"], ["ecom", "Commerce en ligne"], ["gps_defense_aviation", "GPS / défense / aviation"]];
+const GATE_TONE: Record<string, "green" | "amber" | "blue"> = { ALLOW: "green", HOLD: "amber", BLOCK: "amber" };
+
+// Avis Sigma (CAP-SIG-01) : consultatif seulement. L’avis n’autorise rien, KX108 reste seul décideur.
+function SigmaTool() {
+  const [domain, setDomain] = useState("bank");
+  const [fields, setFields] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState<Wrapped<SigmaOut> | null>(null);
+  const [error, setError] = useState("");
+  function payload() {
+    const out: Record<string, string | number | boolean> = {};
+    for (const line of fields.split("\n")) {
+      const i = line.indexOf("="); if (i < 1) continue;
+      const k = line.slice(0, i).trim(); const v = line.slice(i + 1).trim();
+      out[k] = v !== "" && !Number.isNaN(Number(v)) ? Number(v) : v === "true" ? true : v === "false" ? false : v;
+    }
+    return out;
+  }
+  async function run() {
+    setBusy(true); setError("");
+    try { setAnswer(await api<Wrapped<SigmaOut>>("/api/v16/convergence/sigma?environment=FOUNDER", { method: "POST", body: JSON.stringify({ domain, payload: payload() }) })); }
+    catch (e) { setError(e instanceof Error ? e.message : "Consultation impossible"); setAnswer(null); }
+    finally { setBusy(false); }
+  }
+  const r = answer?.result;
+  return <div className="intent-try">
+    <strong>Demander l’avis de Sigma (CAP-SIG-01)</strong>
+    <small>Choisissez un domaine et, si vous voulez, des valeurs (une par ligne, ex. « amount = 5000 »). Sigma donne un <b>avis consultatif</b> : il n’autorise rien, seul KX108 décide.</small>
+    <div className="row"><select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Domaine">{DOMAINS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+      <Button busy={busy} disabled={busy} onClick={() => void run()}>Consulter</Button></div>
+    <textarea value={fields} rows={3} maxLength={4000} placeholder={"amount = 5000"} onChange={(e) => setFields(e.target.value)} aria-label="Valeurs" />
+    {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
+    {answer && !answer.available ? <InlineNotice tone="info">La capacité n’est pas disponible sur cet ordinateur ({answer.reason}).</InlineNotice> : null}
+    {r && !r.ok ? <InlineNotice tone="warning">Refusé : {r.reason}.</InlineNotice> : null}
+    {r?.ok ? <div><div className="row"><Badge tone={GATE_TONE[r.sigma_gate || ""] || "blue"}>Avis Sigma : {r.sigma_gate}</Badge>{r.severity ? <Badge tone="neutral">Sévérité {r.severity}</Badge> : null}
+      {typeof r.confidence === "number" ? <small>confiance {r.confidence}</small> : null}</div>
+      {r.reason_code ? <small>Raison : {r.reason_code}</small> : null}
+      {r.unknowns?.length ? <small>Inconnues : {r.unknowns.join(", ")}</small> : null}
+      {r.risk_flags?.length ? <small>Risques : {r.risk_flags.join(", ")}</small> : null}
+      <small className="cap-limits">{r.note}</small></div> : null}
+  </div>;
+}
+
+type Proofs = { ok: boolean; reason?: string; modules?: number; theorems?: number; flagged_count?: number; flagged_files?: { file: string; found: string[] }[]; clean?: boolean; note?: string };
+
+// Preuves du noyau (CAP-LEAN-01) : contrôle textuel, pas une compilation.
+function ProofsTool() {
+  const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState<Wrapped<Proofs> | null>(null);
+  const [error, setError] = useState("");
+  async function run() {
+    setBusy(true); setError("");
+    try { setAnswer(await api<Wrapped<Proofs>>("/api/v16/convergence/proofs?environment=FOUNDER")); }
+    catch (e) { setError(e instanceof Error ? e.message : "Contrôle impossible"); setAnswer(null); }
+    finally { setBusy(false); }
+  }
+  const r = answer?.result;
+  return <div className="intent-try">
+    <strong>Contrôler les preuves du noyau (CAP-LEAN-01)</strong>
+    <small>Parcourt les preuves Lean et cherche les trous (« sorry », « admit », « axiom »). C’est une lecture du texte, pas une compilation.</small>
+    <div className="row"><Button busy={busy} disabled={busy} onClick={() => void run()}>Contrôler</Button></div>
+    {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
+    {answer && !answer.available ? <InlineNotice tone="info">La capacité n’est pas disponible sur cet ordinateur ({answer.reason}).</InlineNotice> : null}
+    {r?.ok ? <div><div className="row"><Badge tone="blue">{r.modules} modules</Badge><Badge tone="blue">{r.theorems} théorèmes</Badge>
+      <Badge tone={r.clean ? "green" : "amber"}>{r.clean ? "Aucun trou détecté ✓" : `${r.flagged_count} fichier(s) avec trou`}</Badge></div>
+      {r.flagged_files?.map((f) => <small key={f.file}>{f.file} : {f.found.join(", ")}</small>)}
+      <small className="cap-limits">{r.note}</small></div> : null}
+  </div>;
+}
+
 // Avancement de la convergence : lecture seule du dépôt OBSIDIA_UNIFIED. N'autorise rien et n'exécute rien.
 export function ConvergencePanel() {
   const data = useLoad<Convergence>("/api/v16/convergence?environment=FOUNDER");
@@ -95,6 +201,9 @@ export function ConvergencePanel() {
     <div className="row">{ORDER.filter((k) => counts[k]).map((k) => <Badge key={k} tone={LABEL[k]?.tone || "neutral"}>{counts[k]} · {LABEL[k]?.text || k}</Badge>)}</div>
     <MemoryAsk />
     <IntentTryout />
+    <SealTool />
+    <SigmaTool />
+    <ProofsTool />
     <ul className="cap-list">{advanced.map((c) => <li key={c.id} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{c.id} · {c.name}</strong>
       <small>{c.tests ? `Tests : ${c.tests.passed} réussis, ${c.tests.failed} échec(s)${c.tests.set_aside.length ? `, ${c.tests.set_aside.length} mis à part avec sa raison` : ""} · ${c.tests.when}` : `Sources : ${c.sources.slice(0, 2).join(" ; ")}`}</small>
       {c.tests && c.notes ? <small className="cap-limits"><strong>Limites connues :</strong> {c.notes}</small> : null}</span>

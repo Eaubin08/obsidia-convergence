@@ -99,5 +99,38 @@ def test_memory_context_voice_chain_runs_end_to_end_read_only(tmp_path, monkeypa
 
 def test_only_whitelisted_functions_can_be_run():
     from p1_governance_console.adapters.convergence_runner_v16 import ALLOWED, run_capability
-    assert set(ALLOWED) == {"CAP-MEM-01", "CAP-CTX-01", "CAP-ORCH-01", "CAP-COMP-01"}
+    assert set(ALLOWED) == {"CAP-MEM-01", "CAP-CTX-01", "CAP-ORCH-01", "CAP-COMP-01", "CAP-PROV-01", "CAP-SIG-01", "CAP-LEAN-01"}
+    assert "CAP-KX108-CORE" not in ALLOWED and "CAP-P1-GOVERNANCE" not in ALLOWED  # le noyau et la chaîne d'écriture ne sont jamais appelables depuis l'interface
     assert run_capability("CAP-API-01", query="x") is None and run_capability("../../etc", query="x") is None
+
+
+def _have_unified():
+    import os
+    return (Path(os.environ.get("OBSIDIA_UNIFIED_PATH") or (Path.home() / "OBSIDIA_UNIFIED")) / "capabilities").is_dir()
+
+
+def test_new_capabilities_are_founder_only_and_whitelisted(tmp_path):
+    from p1_governance_console.adapters.convergence_runner_v16 import ALLOWED
+    assert {"CAP-PROV-01", "CAP-SIG-01", "CAP-LEAN-01"} <= set(ALLOWED)
+    c = _client(tmp_path)
+    assert c.post("/api/v16/convergence/seal", params={"environment": "CLIENT"}, json={"items": ["a"]}).status_code == 403
+    assert c.post("/api/v16/convergence/sigma", params={"environment": "CLIENT"}, json={"domain": "bank"}).status_code == 403
+    assert c.get("/api/v16/convergence/proofs", params={"environment": "CLIENT"}).status_code == 403
+    assert c.post("/api/v16/convergence/seal", params={"environment": "FOUNDER"}, json={"items": []}).status_code == 422
+
+
+def test_seal_sigma_and_proofs_end_to_end_with_real_capabilities(tmp_path):
+    import pytest
+    if not _have_unified():
+        pytest.skip("OBSIDIA_UNIFIED absent")
+    c = _client(tmp_path)
+    s = c.post("/api/v16/convergence/seal", params={"environment": "FOUNDER"}, json={"items": ["a", "b", "c"]}).json()
+    assert s["available"] and len(s["result"]["merkle_root"]) == 64 and s["authority"] == "NONE"
+    again = c.post("/api/v16/convergence/seal", params={"environment": "FOUNDER"}, json={"items": ["a", "b", "c"], "expected_root": s["result"]["merkle_root"]}).json()
+    swapped = c.post("/api/v16/convergence/seal", params={"environment": "FOUNDER"}, json={"items": ["a", "c", "b"], "expected_root": s["result"]["merkle_root"]}).json()
+    assert again["result"]["matches"] is True and swapped["result"]["matches"] is False
+    g = c.post("/api/v16/convergence/sigma", params={"environment": "FOUNDER"}, json={"domain": "bank", "payload": {"amount": 5000}}).json()
+    assert g["available"] and g["result"]["allowed_to_decide"] is False and g["result"]["emits_act"] is False and g["result"]["sigma_authority"] == "CONSULTATIVE_ONLY"
+    assert c.post("/api/v16/convergence/sigma", params={"environment": "FOUNDER"}, json={"domain": "nope"}).json()["result"]["reason"] == "UNSUPPORTED_DOMAIN"
+    p = c.get("/api/v16/convergence/proofs", params={"environment": "FOUNDER"}).json()
+    assert p["available"] and p["result"]["modules"] > 100 and p["result"]["method"] == "TEXT_SCAN_NOT_A_COMPILATION"

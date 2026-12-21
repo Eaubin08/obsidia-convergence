@@ -19,6 +19,9 @@ ALLOWED = {
     "CAP-CTX-01": "build_context_packet",
     "CAP-ORCH-01": "classify_message",
     "CAP-COMP-01": "compose_answer_sections",
+    "CAP-PROV-01": "merkle_seal",
+    "CAP-SIG-01": "sigma_consult",
+    "CAP-LEAN-01": "proof_status",
 }
 TIMEOUT_SECONDS = 25
 _RUNNER = ("import sys,json;sys.path.insert(0,sys.argv[1]);import adapter_p1 as a;"

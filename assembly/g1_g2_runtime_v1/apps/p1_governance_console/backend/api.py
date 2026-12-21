@@ -136,6 +136,16 @@ class IntentTryRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
 
 
+class SealRequest(BaseModel):
+    items: list[str] = Field(min_length=1, max_length=200)
+    expected_root: str | None = Field(default=None, max_length=64)
+
+
+class SigmaConsultRequest(BaseModel):
+    domain: str = Field(min_length=1, max_length=40)
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
 class MethodProposalRequest(BaseModel):
     actor_id: str = Field(..., min_length=1)
     is_agent_self_modification: bool = False
@@ -2186,6 +2196,31 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         if product_environment(environment) != "FOUNDER":
             raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
         return ask_chain(request.message)
+
+    def _founder_capability(cap_id: str, environment: str, **kwargs: Any) -> dict[str, Any]:
+        """Lance une capacité reprise (liste blanche, processus isolé, lecture seule). Fondateur seulement."""
+        from ..adapters.convergence_runner_v16 import run_capability
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        result = run_capability(cap_id, **kwargs)
+        if result is None:
+            return {"available": False, "reason": f"{cap_id.replace('-', '_')}_UNAVAILABLE", "read_only": True, "authority": "NONE"}
+        return {"available": True, "result": result, "read_only": True, "authority": "NONE", "kernel_authority": "KX108_ONLY"}
+
+    @app.post("/api/v16/convergence/seal")
+    def convergence_seal(request: SealRequest, environment: str = "FOUNDER") -> dict[str, Any]:
+        """CAP-PROV-01 : scelle une liste d'éléments dans une racine Merkle (et la compare à une racine attendue). Ne décide rien."""
+        return _founder_capability("CAP-PROV-01", environment, items=request.items, expected_root=request.expected_root)
+
+    @app.post("/api/v16/convergence/sigma")
+    def convergence_sigma(request: SigmaConsultRequest, environment: str = "FOUNDER") -> dict[str, Any]:
+        """CAP-SIG-01 : avis Sigma CONSULTATIF sur un domaine. N'autorise rien : seul KX108 décide."""
+        return _founder_capability("CAP-SIG-01", environment, domain=request.domain, payload=request.payload)
+
+    @app.get("/api/v16/convergence/proofs")
+    def convergence_proofs(environment: str = "FOUNDER") -> dict[str, Any]:
+        """CAP-LEAN-01 : contrôle textuel des preuves Lean du noyau (pas une compilation)."""
+        return _founder_capability("CAP-LEAN-01", environment)
 
     @app.get("/api/v16/convergence")
     def v16_convergence(environment: str = "FOUNDER") -> dict[str, Any]:
