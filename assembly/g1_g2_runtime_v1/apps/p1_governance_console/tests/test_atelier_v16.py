@@ -64,3 +64,14 @@ def test_atelier_conversation_with_brody_is_kept_read_only_and_founder_only(tmp_
     conv = c.get("/api/v16/atelier/conversation", params={"environment": "FOUNDER"}).json()["messages"]
     assert [m["role"] for m in conv] == ["user", "brody", "user", "brody"]
     assert c.delete("/api/v16/atelier/conversation", params={"environment": "FOUNDER"}).json()["cleared"] is True
+
+
+def test_atelier_qwen_secours_founder_only_and_not_attested(tmp_path, monkeypatch):
+    import p1_governance_console.backend.api as api_module
+    monkeypatch.setattr(api_module, "run_local_task", lambda instruction: {"ok": True, "answer": "Bonjour (secours)."})
+    c = _client(tmp_path)
+    assert c.post("/api/v16/atelier/qwen", params={"environment": "CLIENT"}, json={"message": "x"}).status_code == 403
+    assert c.post("/api/v16/atelier/qwen", params={"environment": "FOUNDER"}, json={"message": ""}).status_code == 422
+    r = c.post("/api/v16/atelier/qwen", params={"environment": "FOUNDER"}, json={"message": "comment vas-tu ?"}).json()
+    assert r["attested"] is False and r["reply"]["role"] == "qwen" and r["reply"]["text"] == "Bonjour (secours)."
+    assert c.get("/api/v16/atelier/conversation", params={"environment": "FOUNDER"}).json()["messages"][-1]["role"] == "qwen"

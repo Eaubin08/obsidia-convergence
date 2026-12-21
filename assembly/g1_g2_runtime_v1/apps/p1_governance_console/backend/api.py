@@ -2409,6 +2409,22 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         registry.save_product_state(ATELIER_KEY, {"messages": messages})
         return {"reply": reply, "authority": "NONE", "read_only": True, "real_effect": False}
 
+    @app.post("/api/v16/atelier/qwen")
+    def atelier_qwen(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """Secours : Qwen local répond quand Brody n'a pas assez de preuves (conversation libre). Non attesté, texte seulement."""
+        _founder_only(environment)
+        text = str(body.get("message") or "").strip()[:2000]
+        if not text:
+            raise HTTPException(status_code=422, detail={"reason": "MESSAGE_REQUIRED"})
+        r = run_local_task("Réponds en français, simplement, à ce message de l'utilisateur. Tu es un assistant de secours : Brody n'a pas trouvé de preuve dans la mémoire d'Obsidia. "
+                           "Dis clairement que ta réponse n'est pas tirée de la mémoire d'Obsidia.\n\nMessage : " + text)
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        reply = ({"role": "qwen", "text": str(r.get("answer")), "ok": True, "at": now} if r.get("ok")
+                 else {"role": "qwen", "text": "Qwen n'a pas répondu (" + str(r.get("reason")) + ").", "ok": False, "at": now})
+        messages = ((registry.get_product_state(ATELIER_KEY) or {}).get("messages", []) + [reply])[-60:]
+        registry.save_product_state(ATELIER_KEY, {"messages": messages})
+        return {"reply": reply, "authority": "NONE", "attested": False}
+
     @app.get("/api/v16/workspace")
     def workspace_state(environment: str = "FOUNDER") -> dict[str, Any]:
         _founder_only(environment)

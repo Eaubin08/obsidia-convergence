@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { Badge, Button, InlineNotice, PageHeader, Panel } from "../components/ui";
 
-type Msg = { role: "user" | "brody"; text: string; ok?: boolean; status?: string; engines?: string[]; at: string };
+type Msg = { role: "user" | "brody" | "qwen"; text: string; ok?: boolean; status?: string; engines?: string[]; at: string };
 type WsState = { root: string; files: string[]; pending: string[]; has_changes: boolean; diff_stat: string; diff: string; history: string[] };
 type Checks = { compiles: boolean; problems: string[]; files_checked: number; tests: { ok: boolean; tail: string[] } | null };
 type Plan = { files: Record<string, string>; confirm_token: string; root: string };
@@ -20,6 +20,12 @@ export function AtelierPage() {
     setMsgs((m) => [...m, { role: "user", text: t, at: new Date().toISOString() }]);
     try { const r = await api<{ reply: Msg }>("/api/v16/atelier/say?environment=FOUNDER", { method: "POST", body: JSON.stringify({ message: t }) }); setMsgs((m) => [...m, r.reply]); }
     catch (e) { setError(e instanceof Error ? e.message : "Envoi impossible"); }
+    finally { setBusy(false); }
+  }
+  async function askQwen(question: string) {
+    setBusy(true); setError("");
+    try { const r = await api<{ reply: Msg }>("/api/v16/atelier/qwen?environment=FOUNDER", { method: "POST", body: JSON.stringify({ message: question }) }); setMsgs((m) => [...m, r.reply]); }
+    catch (e) { setError(e instanceof Error ? e.message : "Qwen indisponible"); }
     finally { setBusy(false); }
   }
   async function clear() { await api("/api/v16/atelier/conversation?environment=FOUNDER", { method: "DELETE" }); setMsgs([]); }
@@ -42,7 +48,8 @@ export function AtelierPage() {
       <Panel title="Brody" description="Conversation continue, mémoire et sources d’Obsidia. Lecture seule : il répond, il n’agit pas.">
         <div className="chat-box">
           {msgs.length === 0 ? <small>Posez une question : « Que sais-tu de KX108 ? », « Comment fonctionne Sigma ? »…</small> : null}
-          {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}><strong>{m.role === "user" ? "Vous" : "Brody"}</strong><p>{m.text}</p>
+          {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}><strong>{m.role === "user" ? "Vous" : m.role === "qwen" ? "Qwen (secours, non attesté)" : "Brody"}</strong><p>{m.text}</p>
+            {m.role === "brody" && m.status !== "SUCCESS" && i > 0 && msgs[i - 1].role === "user" ? <div className="row"><Button variant="secondary" disabled={busy} onClick={() => void askQwen(msgs[i - 1].text)}>Demander à Qwen (secours)</Button></div> : null}
             {m.engines?.length ? <details><summary>Ce que Brody a utilisé</summary><small>{m.engines.join(" · ")}</small></details> : null}</div>)}
           {busy ? <div className="bubble brody"><strong>Brody</strong><p>…</p></div> : null}
           <div ref={end} />
