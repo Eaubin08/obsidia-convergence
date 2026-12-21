@@ -419,7 +419,11 @@ def _confirm_lab(call: Caller, env: str, kind: str, params: "dict[str, str]", as
     out("  - Dépôt de laboratoire seulement. Aucun commit, aucun envoi ailleurs.")
     if not sys.stdin.isatty():
         raise CliError("Confirmation impossible : lancez cette commande dans un terminal pour répondre à la question.")
-    if input("Tapez OUI pour confirmer : ").strip() != "OUI":
+    try:
+        answer = input("Tapez OUI pour confirmer : ").strip()
+    except EOFError:
+        answer = ""
+    if answer != "OUI":
         out("Annulé : rien n'a été fait.")
         return None
     res = call(env, "POST", f"/api/v16/lab/run?environment={env}", {"confirm_token": plan["confirm_token"]})
