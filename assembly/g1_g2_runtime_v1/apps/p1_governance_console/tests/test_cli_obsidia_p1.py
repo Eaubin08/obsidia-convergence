@@ -105,3 +105,19 @@ def test_chantiers_suite_travailler_gouverner_journal_same_answers_as_the_page(c
     assert cli.main(["journal", m["id"]], caller=caller) == 0
     assert "suspendue" in capsys.readouterr().out
     assert cli.main(["--espace", "client", "chantiers"], caller=caller) == 1
+
+
+def test_parler_and_obsidure_commands(caller, capsys):
+    assert cli.main(["parler", "Que", "dit", "la", "mémoire", "sur", "KX108", "?"], caller=caller) == 0
+    assert "[" in capsys.readouterr().out
+    assert cli.main(["parler", "Supprime", "le", "dépôt", "maintenant"], caller=caller) == 0
+    assert "demande une action" in capsys.readouterr().out
+    assert cli.main(["obsidure", "periphery/exemple.py", "Client", "nom:str", "age:int"], caller=caller) == 0
+    out_text = capsys.readouterr().out
+    assert "class Client" in out_text and "rien n'est écrit" in out_text
+    assert cli.main(["obsidure", "../evil.py", "Client"], caller=caller) == 1
+
+
+def test_labo_refuses_without_a_terminal(caller, capsys, monkeypatch):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    assert cli.main(["labo", "retester", "CAP-INCONNU_xxx"], caller=caller) == 1

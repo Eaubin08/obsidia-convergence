@@ -21,6 +21,9 @@ Exemples :
   obsidia noyau                      # état des rails KX108
   obsidia demande WORLD_ACTION       # demande au noyau (réponse HOLD attendue)
   obsidia preuves racine <sha256> <sha256>
+  obsidia parler ["phrase"]          # parler à Brody et Obsidia (sans phrase : conversation)
+  obsidia obsidure f.py Classe nom:str   # aperçu du code produit par Obsidure
+  obsidia labo retester CAP-DOSSIER  # geste réel de labo, confirmation OUI
   obsidia chantiers                  # vos chantiers actifs
   obsidia suite [ID]                 # que faire ensuite, avec quel outil, où
   obsidia travailler ID              # Obsidia prépare le dossier (Qwen seulement avec --qwen)
@@ -365,6 +368,77 @@ def cmd_journal(call: Caller, env: str, args: argparse.Namespace) -> Any:
     return None
 
 
+# ---------------------------------------------------------------- parler, obsidure, labo
+def _say(call: Caller, env: str, text: str, as_json: bool) -> Any:
+    data = call(env, "POST", f"/api/v16/convergence/pilot?environment={env}", {"message": text})
+    if as_json:
+        return data
+    out(f"[{data['label']}] {data['answer']}")
+    for line in data.get("details") or []:
+        out(f"  - {line}")
+    return None
+
+
+def cmd_parler(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    """Une phrase (ou une conversation) avec Brody et Obsidia : l'outil est choisi pour vous, lecture seule."""
+    if args.texte:
+        return _say(call, env, " ".join(args.texte), args.json)
+    out("Conversation avec Brody et Obsidia (lecture seule). Ligne vide ou « fin » pour quitter.")
+    while True:
+        try:
+            line = input("vous > ").strip()
+        except EOFError:
+            return None
+        if not line or line.lower() in {"fin", "quitter", "exit"}:
+            return None
+        _say(call, env, line, False)
+
+
+def cmd_obsidure(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    """Aperçu du code qu'Obsidure produirait pour une classe simple (rien n'est écrit)."""
+    fields = []
+    for spec in args.champs:
+        name, _, ann = spec.partition(":")
+        fields.append({"name": name, "annotation": ann or "str"})
+    data = call(env, "POST", f"/api/v16/convergence/compile-preview?environment={env}", {"path": args.fichier, "class_name": args.classe, "docstring": args.description, "fields": fields})
+    if args.json:
+        return data
+    res = data.get("result") or {}
+    if not res.get("ok"):
+        raise CliError(f"Refusé par le compilateur : {res.get('reason')}")
+    out("Code qu'Obsidure produirait (aperçu, rien n'est écrit) :\n")
+    out("\n".join(d["preview"] for d in res["deltas"]))
+    return None
+
+
+def _confirm_lab(call: Caller, env: str, kind: str, params: "dict[str, str]", as_json: bool) -> Any:
+    plan = call(env, "POST", f"/api/v16/lab/plan?environment={env}", {"kind": kind, "params": params})
+    out("Ce qui va se passer :")
+    for line in plan["lines"]:
+        out(f"  - {line}")
+    out("  - Dépôt de laboratoire seulement. Aucun commit, aucun envoi ailleurs.")
+    if not sys.stdin.isatty():
+        raise CliError("Confirmation impossible : lancez cette commande dans un terminal pour répondre à la question.")
+    if input("Tapez OUI pour confirmer : ").strip() != "OUI":
+        out("Annulé : rien n'a été fait.")
+        return None
+    res = call(env, "POST", f"/api/v16/lab/run?environment={env}", {"confirm_token": plan["confirm_token"]})
+    if as_json:
+        return res
+    out(("Fait." if res["ok"] else f"Échec (code {res['exit_code']}).") + f"  Preuve : {res.get('seal')}  ·  trace : {res.get('op_id')}")
+    for line in res["output_tail"]:
+        out(f"  {line}")
+    return None
+
+
+def cmd_labo(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    if args.geste == "retester":
+        return _confirm_lab(call, env, "retest", {"capability_dir": args.cible}, args.json)
+    if args.geste == "importer-dossier":
+        return _confirm_lab(call, env, "import_local", {"path": args.cible, "label": args.nom}, args.json)
+    return _confirm_lab(call, env, "import_github", {"repo": args.cible, "label": args.nom}, args.json)
+
+
 # ---------------------------------------------------------------- analyse
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="obsidia", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -400,6 +474,20 @@ def build_parser() -> argparse.ArgumentParser:
     gm.add_argument("--max", type=int, default=5)
     gm.add_argument("--recherche")
     gm.set_defaults(func=cmd_gmail)
+    pa = sub.add_parser("parler", help="parler à Brody et Obsidia (une phrase, ou une conversation sans argument)")
+    pa.add_argument("texte", nargs="*", help="votre phrase (vide : conversation)")
+    pa.set_defaults(func=cmd_parler)
+    ob = sub.add_parser("obsidure", help="aperçu du code qu'Obsidure produirait pour une classe (rien n'est écrit)")
+    ob.add_argument("fichier", help="ex. periphery/exemple.py")
+    ob.add_argument("classe")
+    ob.add_argument("champs", nargs="*", help="champ:type (str, int, float, bool), ex. nom:str age:int")
+    ob.add_argument("--description", default="Module d'exemple.")
+    ob.set_defaults(func=cmd_obsidure)
+    lb = sub.add_parser("labo", help="geste RÉEL de laboratoire (OBSIDIA_UNIFIED seulement), après confirmation OUI")
+    lb.add_argument("geste", choices=["retester", "importer-dossier", "importer-github"])
+    lb.add_argument("cible", help="retester : dossier de la capacité ; importer-dossier : chemin ; importer-github : Eaubin08/depot")
+    lb.add_argument("--nom", default="", help="nom de l'instantané (importations)")
+    lb.set_defaults(func=cmd_labo)
     sub.add_parser("chantiers", help="vos chantiers actifs").set_defaults(func=cmd_chantiers)
     su = sub.add_parser("suite", help="que faire ensuite, avec quel outil, où (comme la page Piloter)")
     su.add_argument("id", nargs="?", default="", metavar="ID", help="chantier (sinon : tous)")

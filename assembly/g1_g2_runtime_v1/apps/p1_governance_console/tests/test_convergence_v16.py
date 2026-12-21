@@ -247,3 +247,12 @@ def test_compile_preview_route_founder_only_and_validated(tmp_path):
     r = c.post("/api/v16/convergence/compile-preview", params={"environment": "FOUNDER"}, json=body).json()
     assert r["available"] and r["result"]["ok"] and r["result"]["applied"] is False
     assert any("class Client" in d["preview"] for d in r["result"]["deltas"]) and not (tmp_path / "periphery").exists()
+
+
+def test_lab_routes_founder_only_and_two_steps(tmp_path):
+    c = _client(tmp_path)
+    plan = {"kind": "retest", "params": {"capability_dir": "CAP-Z-9_absent"}}
+    assert c.post("/api/v16/lab/plan", params={"environment": "CLIENT"}, json=plan).status_code == 403
+    assert c.post("/api/v16/lab/run", params={"environment": "CLIENT"}, json={"confirm_token": "x"}).status_code == 403
+    assert c.post("/api/v16/lab/plan", params={"environment": "FOUNDER"}, json=plan).status_code == 422
+    assert c.post("/api/v16/lab/run", params={"environment": "FOUNDER"}, json={"confirm_token": "inventé"}).status_code == 422

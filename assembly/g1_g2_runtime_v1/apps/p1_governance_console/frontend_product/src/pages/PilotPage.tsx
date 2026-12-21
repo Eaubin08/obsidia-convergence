@@ -15,7 +15,7 @@ const EXAMPLES = [
 ];
 const TOOL_TONE: Record<string, "green" | "amber" | "blue"> = { memory: "blue", sigma: "blue", seal: "blue", proofs: "green", worksites: "green", action_blocked: "amber", need_input: "amber" };
 
-type Cap = { id: string; name: string; status: string };
+type Cap = { id: string; name: string; status: string; target_path?: string };
 type Advice = { headline: string; why: string; tool: string; where: string[]; cli: string | null };
 type Step = { n: number; name: string; result: string; by: string };
 type Governed = { action: string; effect_label: string; steps: Step[]; status: string; suspended: boolean; seal?: string | null; at: string };
@@ -30,6 +30,51 @@ const BACK: Record<string, string | undefined> = { DOING: "TODO", REVIEW: "DOING
 const COLS: Record<string, string> = { TODO: "À faire", DOING: "En cours", REVIEW: "À contrôler" };
 
 // Mes chantiers : vos missions actives, reliées aux capacités du dépôt de réunification. Le statut est déclaratif : il n’atteste rien.
+type LabPlan = { lines: string[]; confirm_token: string };
+type LabResult = { ok: boolean; exit_code: number; output_tail: string[]; seal?: string | null; reason?: string };
+// Geste réel de laboratoire en deux temps : on montre ce qui va se passer, puis la personne confirme.
+function LabRunner({ kind, params, label }: { kind: string; params: Record<string, string>; label: string }) {
+  const [plan, setPlan] = useState<LabPlan | null>(null);
+  const [res, setRes] = useState<LabResult | null>(null);
+  const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  async function prepare() {
+    setBusy(true); setErr(""); setRes(null);
+    try { setPlan(await api<LabPlan>("/api/v16/lab/plan?environment=FOUNDER", { method: "POST", body: JSON.stringify({ kind, params }) })); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Préparation impossible"); setPlan(null); }
+    finally { setBusy(false); }
+  }
+  async function confirm() {
+    if (!plan) return; setBusy(true); setErr("");
+    try { setRes(await api<LabResult>("/api/v16/lab/run?environment=FOUNDER", { method: "POST", body: JSON.stringify({ confirm_token: plan.confirm_token }) })); setPlan(null); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Lancement impossible"); }
+    finally { setBusy(false); }
+  }
+  return <div className="lab-runner">
+    {!plan ? <Button variant="secondary" busy={busy} disabled={busy} onClick={() => void prepare()}>{label}</Button> : null}
+    {plan ? <div className="next-step"><strong>Ce qui va se passer</strong>{plan.lines.map((l, i) => <small key={i}>{l}</small>)}
+      <small>Dans le dépôt de laboratoire seulement. Aucun commit, aucun envoi ailleurs.</small>
+      <div className="row"><Button busy={busy} disabled={busy} onClick={() => void confirm()}>Confirmer et lancer</Button><Button variant="ghost" onClick={() => setPlan(null)}>Annuler</Button></div></div> : null}
+    {err ? <InlineNotice tone="warning">{err}</InlineNotice> : null}
+    {res ? <div className="next-step"><strong>{res.ok ? "Fait." : `Échec (code ${res.exit_code}).`}</strong>{res.output_tail.map((l, i) => <small key={i}>{l}</small>)}{res.seal ? <small>Preuve (code) : {res.seal}</small> : null}</div> : null}
+  </div>;
+}
+
+function LabCard() {
+  const [kind, setKind] = useState("import_local");
+  const [path, setPath] = useState(""); const [repo, setRepo] = useState("Eaubin08/"); const [capDir, setCapDir] = useState(""); const [name, setName] = useState("");
+  const params: Record<string, string> = kind === "import_local" ? { path, label: name } : kind === "import_github" ? { repo, label: name } : { capability_dir: capDir };
+  return <Panel title="Travail de laboratoire (réel)" description="Importer une source ou rejouer des tests dans OBSIDIA_UNIFIED. Vous voyez ce qui va se passer, puis vous confirmez.">
+    <div className="intent-try">
+      <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Geste">
+        <option value="import_local">Importer un dossier de ce PC</option><option value="import_github">Importer un dépôt GitHub (Eaubin08)</option><option value="retest">Rejouer les tests d’une capacité</option></select>
+      {kind === "import_local" ? <label>Dossier<input value={path} placeholder="C:\\Users\\User\\…" onChange={(e) => setPath(e.target.value)} /></label> : null}
+      {kind === "import_github" ? <label>Dépôt<input value={repo} onChange={(e) => setRepo(e.target.value)} /></label> : null}
+      {kind === "retest" ? <label>Dossier de la capacité<input value={capDir} placeholder="CAP-OBS-03_semantic-compiler" onChange={(e) => setCapDir(e.target.value)} /></label> : null}
+      {kind !== "retest" ? <label>Nom de l’instantané<input value={name} placeholder="x138-exemple-20261221" onChange={(e) => setName(e.target.value)} /></label> : null}
+      <LabRunner key={kind + JSON.stringify(params)} kind={kind} params={params} label="Préparer (rien n’est fait)" />
+    </div></Panel>;
+}
+
 function CompilerCard() {
   const [path, setPath] = useState("periphery/exemple.py");
   const [cls, setCls] = useState("Client");
@@ -134,6 +179,8 @@ function WorksitesBoard() {
           {back ? <Button variant="secondary" disabled={busyId === site.id} onClick={() => void move(site, back)}>Reculer</Button> : null}
           <Button busy={busyId === site.id} disabled={busyId === site.id} onClick={() => void work(site, false)}>Faire travailler Obsidia</Button>
         </div>
+        {site.capabilities.filter((c) => c.target_path && (c.status === "MERGED_IN_LAB" || c.status === "FUNCTIONAL_FOR_P1")).length ? <div className="next-step"><strong>Vérifier maintenant (réel)</strong>
+          {site.capabilities.filter((c) => c.target_path && (c.status === "MERGED_IN_LAB" || c.status === "FUNCTIONAL_FOR_P1")).slice(0, 6).map((c) => <div key={c.id}><small>{c.id} — {c.name}</small><LabRunner kind="retest" params={{ capability_dir: c.target_path!.split("/").pop() || "" }} label="Rejouer ses tests" /></div>)}</div> : null}
         <details className="cap-details"><summary>Plus d’options</summary><div className="row">
           <Button variant="secondary" disabled={busyId === site.id} onClick={() => void ask(site)}>Demander à Obsidia</Button>
           {site.progress.total ? <Button variant="secondary" onClick={() => setOpen(open === site.id ? "" : site.id)}>{open === site.id ? "Masquer les capacités" : "Voir les capacités"}</Button> : null}
@@ -199,6 +246,6 @@ export function PilotPage() {
         </div> : null}
       </div>
     </Panel> : null}
-    {tab === "chantiers" ? <WorksitesBoard /> : <><CompilerCard /><ConvergencePanel /></>}
+    {tab === "chantiers" ? <WorksitesBoard /> : <><LabCard /><CompilerCard /><ConvergencePanel /></>}
   </>;
 }

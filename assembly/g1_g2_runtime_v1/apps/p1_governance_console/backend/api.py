@@ -2340,6 +2340,36 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 raise HTTPException(status_code=404, detail={"reason": "WORKSITE_NOT_FOUND"})
         return {"items": [advise(i) for i in items], "authority": "NONE", "read_only": True}
 
+    LAB_PENDING: dict[str, Any] = {}
+
+    @app.post("/api/v16/lab/plan")
+    def lab_plan(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """Geste de laboratoire, temps 1 : montre ce qui va se passer, ne fait rien. Fondateur seulement."""
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        from ..adapters.lab_actions_v16 import plan
+        result = plan(str(body.get("kind") or ""), dict(body.get("params") or {}), LAB_PENDING)
+        if not result.get("ok"):
+            raise HTTPException(status_code=422, detail={"reason": result.get("reason")})
+        return result
+
+    @app.post("/api/v16/lab/run")
+    def lab_run(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """Geste de laboratoire, temps 2 : exécute APRÈS confirmation (jeton à usage unique). Dépôt de laboratoire seulement ; ni commit ni push."""
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        from ..adapters.lab_actions_v16 import run
+        result = run(str(body.get("confirm_token") or ""), LAB_PENDING)
+        if result.get("executed"):
+            op = registry.record_operation(kind="LAB_ACTION", actor_id="founder:pilot", status="DONE" if result["ok"] else "FAILED",
+                                           intent="Geste de laboratoire confirmé par le Fondateur (OBSIDIA_UNIFIED seulement)",
+                                           payload={"kind": result["kind"], "seal": result.get("seal")}, result={"exit_code": result["exit_code"], "committed": False, "pushed": False},
+                                           provenance_class="REAL_NATIVE", provenance_source="p1_product_lab_action")
+            result["op_id"] = op["op_id"]
+        if not result.get("ok") and not result.get("executed"):
+            raise HTTPException(status_code=422, detail={"reason": result.get("reason")})
+        return result
+
     @app.post("/api/v16/convergence/work")
     def convergence_work(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
         """Obsidia travaille d'abord sur un chantier (capacités reprises) ; Qwen local seulement si demandé. Lecture seule, non attesté."""
