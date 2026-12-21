@@ -2391,7 +2391,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/v16/atelier/say")
     def atelier_say(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
-        """Un tour de conversation avec Brody (pipeline natif, lecture seule, Qwen jamais appelé). La conversation est gardée."""
+        """Un tour de conversation : Brody natif d'abord ; sans preuves, secours Qwen appuyé sur la mémoire (non attesté) ; une demande de classe est confiée à Obsidure (aperçu, rien n'est écrit). Gardée."""
         _founder_only(environment)
         from ..adapters.convergence_runner_v16 import run_capability
         text = str(body.get("message") or "").strip()[:2000]
@@ -2400,11 +2400,49 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         messages = (registry.get_product_state(ATELIER_KEY) or {}).get("messages", [])
         history = [m["text"] for m in messages if m.get("role") == "user"][-8:]
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        r = run_capability("CAP-BRD-06:converse", message=text, history=history)
-        if not r or not r.get("ok"):
-            reply = {"role": "brody", "text": "Brody n'a pas pu répondre (" + str((r or {}).get("reason") or "capacité indisponible") + ").", "ok": False, "engines": [], "at": now}
+        import re as _re
+        from ..adapters.convergence_runner_v16 import ask_chain
+        plan_out: dict[str, Any] | None = None
+        form = None
+        m_cls = _re.search(r"\bclasse\s+([A-Za-z_][A-Za-z0-9_]*)", text, _re.IGNORECASE)
+        if m_cls and _re.search(r"\b(cr[ée]e|crée|ajoute|fais|fabrique|construis|g[ée]n[èe]re|[ée]cris)\b", text, _re.IGNORECASE):
+            cls = m_cls.group(1)
+            m_path = _re.search(r"([A-Za-z0-9_][A-Za-z0-9_/\\]*\.py)", text)
+            path = (m_path.group(1).replace("\\", "/") if m_path else f"src/{cls.lower()}.py")
+            fields: list[dict[str, str]] = []
+            m_f = _re.search(r"\b(?:avec|champs?|attributs?)\s*:?\s*(.+?)(?:\s+dans\s+\S+\.py|$)", text, _re.IGNORECASE)
+            if m_f:
+                for part in _re.split(r"\s*(?:,|;|\bet\b)\s*", m_f.group(1).strip(" ."))[:10]:
+                    name, _, ann = part.strip().partition(":")
+                    name = _re.sub(r"[^A-Za-z0-9_]", "", name.strip().lower())
+                    if name and name not in {"un", "une", "des", "les", "le", "la", "champ", "champs"}:
+                        fields.append({"name": name, "annotation": ann.strip() if ann.strip() in ("str", "int", "float", "bool") else "str"})
+            form = {"path": path, "class_name": cls, "docstring": f"Classe {cls}.", "fields": fields}
+        if form:
+            try:
+                plan_out = workspace_plan(form, environment)
+                reply = {"role": "brody", "ok": True, "status": "OBSIDURE_PLAN", "engines": ["Obsidure (CAP-OBS-03)"], "at": now, "form": form, "plan": plan_out,
+                         "text": f"J'ai demandé à Obsidure de préparer la classe {form['class_name']} ({form['path']}). Le code est prêt dans l'Atelier (colonne de droite) : rien n'est écrit tant que vous n'avez pas cliqué sur « Appliquer »."}
+            except HTTPException as exc:
+                reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Obsidure ne peut pas préparer ceci : " + str((exc.detail or {}).get("reason") if isinstance(exc.detail, dict) else exc.detail)}
         else:
-            reply = {"role": "brody", "text": r["answer"], "ok": True, "status": r.get("status"), "engines": r.get("engines", []), "at": now}
+            r = run_capability("CAP-BRD-06:converse", message=text, history=history)
+            if not r or not r.get("ok"):
+                reply = {"role": "brody", "text": "Brody n'a pas pu répondre (" + str((r or {}).get("reason") or "capacité indisponible") + ").", "ok": False, "engines": [], "at": now}
+            elif r.get("status") == "SUCCESS":
+                reply = {"role": "brody", "text": r["answer"], "ok": True, "status": r.get("status"), "engines": r.get("engines", []), "at": now}
+            else:
+                # Brody natif manque de preuves : secours Qwen, appuyé sur les fiches de la mémoire, clairement marqué non attesté.
+                chain = ask_chain(text, limit=3)
+                excerpts = "\n".join(f"- {x.get('title')}: {str(x.get('excerpt') or '')[:300]}" for x in (chain.get("results") or []))
+                q = run_local_task("Tu es l'assistant de l'Atelier Obsidia. Réponds en français simple et court. Si la question porte sur Obsidia, appuie-toi UNIQUEMENT sur les extraits de mémoire ci-dessous ; "
+                                   "s'ils ne suffisent pas, dis-le et propose une piste. Si c'est une conversation ordinaire, réponds naturellement.\n\nExtraits :\n" + (excerpts or "(aucun)") + "\n\nMessage : " + text)
+                if q.get("ok"):
+                    reply = {"role": "brody", "ok": True, "status": "FALLBACK_QWEN", "engines": r.get("engines", []), "at": now, "fallback": "qwen",
+                             "sources": [x.get("source_ref") for x in (chain.get("results") or [])],
+                             "text": str(q.get("answer")) + "\n\n[Brody natif : preuves insuffisantes. Réponse de secours rédigée par Qwen, non attestée.]"}
+                else:
+                    reply = {"role": "brody", "ok": True, "status": r.get("status"), "engines": r.get("engines", []), "at": now, "text": r["answer"] + "\n\n[Qwen indisponible pour le secours.]"}
         messages = (messages + [{"role": "user", "text": text, "at": now}, reply])[-60:]
         registry.save_product_state(ATELIER_KEY, {"messages": messages})
         return {"reply": reply, "authority": "NONE", "read_only": True, "real_effect": False}

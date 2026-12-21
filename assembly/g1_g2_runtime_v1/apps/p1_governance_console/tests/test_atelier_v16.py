@@ -75,3 +75,18 @@ def test_atelier_qwen_secours_founder_only_and_not_attested(tmp_path, monkeypatc
     r = c.post("/api/v16/atelier/qwen", params={"environment": "FOUNDER"}, json={"message": "comment vas-tu ?"}).json()
     assert r["attested"] is False and r["reply"]["role"] == "qwen" and r["reply"]["text"] == "Bonjour (secours)."
     assert c.get("/api/v16/atelier/conversation", params={"environment": "FOUNDER"}).json()["messages"][-1]["role"] == "qwen"
+
+
+def test_atelier_say_hands_a_class_request_to_obsidure_and_falls_back_to_qwen(tmp_path, monkeypatch):
+    import p1_governance_console.backend.api as api_module
+    monkeypatch.setenv("OBSIDIA_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setattr(api_module, "run_local_task", lambda instruction: {"ok": True, "answer": "Je vais bien, merci."})
+    c = _client(tmp_path)
+    F = {"environment": "FOUNDER"}
+    r = c.post("/api/v16/atelier/say", params=F, json={"message": "Crée une classe Client avec nom, age:int dans src/client.py"}).json()["reply"]
+    assert r["status"] == "OBSIDURE_PLAN" and r["form"]["path"] == "src/client.py" and [f["name"] for f in r["form"]["fields"]] == ["nom", "age"]
+    assert r["form"]["fields"][1]["annotation"] == "int" and "class Client" in r["plan"]["files"]["src/client.py"] and not (tmp_path / "ws" / "src" / "client.py").exists()
+    ok = c.post("/api/v16/workspace/apply", params=F, json={"confirm_token": r["plan"]["confirm_token"]}).json()
+    assert ok["checks"]["compiles"] is True
+    f = c.post("/api/v16/atelier/say", params=F, json={"message": "comment vas-tu ?"}).json()["reply"]
+    assert f["fallback"] == "qwen" and "Je vais bien" in f["text"] and "non attestée" in f["text"]

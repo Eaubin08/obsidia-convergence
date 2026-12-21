@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { Badge, Button, InlineNotice, PageHeader, Panel } from "../components/ui";
 
-type Msg = { role: "user" | "brody" | "qwen"; text: string; ok?: boolean; status?: string; engines?: string[]; at: string };
+type Msg = { role: "user" | "brody" | "qwen"; text: string; ok?: boolean; status?: string; engines?: string[]; at: string; fallback?: string; sources?: string[]; plan?: Plan; form?: { path: string; class_name: string; docstring: string; fields: { name: string; annotation: string }[] } };
 type WsState = { root: string; files: string[]; pending: string[]; has_changes: boolean; diff_stat: string; diff: string; history: string[] };
 type Checks = { compiles: boolean; problems: string[]; files_checked: number; tests: { ok: boolean; tail: string[] } | null };
 type Plan = { files: Record<string, string>; confirm_token: string; root: string };
@@ -18,7 +18,8 @@ export function AtelierPage() {
     const t = text.trim(); if (!t || busy) return;
     setBusy(true); setError(""); setText("");
     setMsgs((m) => [...m, { role: "user", text: t, at: new Date().toISOString() }]);
-    try { const r = await api<{ reply: Msg }>("/api/v16/atelier/say?environment=FOUNDER", { method: "POST", body: JSON.stringify({ message: t }) }); setMsgs((m) => [...m, r.reply]); }
+    try { const r = await api<{ reply: Msg }>("/api/v16/atelier/say?environment=FOUNDER", { method: "POST", body: JSON.stringify({ message: t }) }); setMsgs((m) => [...m, r.reply]);
+      if (r.reply.plan && r.reply.form) { setPath(r.reply.form.path); setCls(r.reply.form.class_name); setDoc(r.reply.form.docstring); setFields(r.reply.form.fields.length ? r.reply.form.fields : [{ name: "", annotation: "str" }]); setChecks(null); setPlan(r.reply.plan); } }
     catch (e) { setError(e instanceof Error ? e.message : "Envoi impossible"); }
     finally { setBusy(false); }
   }
@@ -49,13 +50,14 @@ export function AtelierPage() {
         <div className="chat-box">
           {msgs.length === 0 ? <small>Posez une question : « Que sais-tu de KX108 ? », « Comment fonctionne Sigma ? »…</small> : null}
           {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}><strong>{m.role === "user" ? "Vous" : m.role === "qwen" ? "Qwen (secours, non attesté)" : "Brody"}</strong><p>{m.text}</p>
-            {m.role === "brody" && m.status !== "SUCCESS" && i > 0 && msgs[i - 1].role === "user" ? <div className="row"><Button variant="secondary" disabled={busy} onClick={() => void askQwen(msgs[i - 1].text)}>Demander à Qwen (secours)</Button></div> : null}
+            {m.role === "brody" && m.status !== "SUCCESS" && !m.fallback && m.status !== "OBSIDURE_PLAN" && i > 0 && msgs[i - 1].role === "user" ? <div className="row"><Button variant="secondary" disabled={busy} onClick={() => void askQwen(msgs[i - 1].text)}>Demander à Qwen (secours)</Button></div> : null}
+            {m.sources?.length ? <details><summary>Fiches de mémoire proposées au modèle</summary>{m.sources.map((x, k) => <small key={k}>{x}</small>)}</details> : null}
             {m.engines?.length ? <details><summary>Ce que Brody a utilisé</summary><small>{m.engines.join(" · ")}</small></details> : null}</div>)}
           {busy ? <div className="bubble brody"><strong>Brody</strong><p>…</p></div> : null}
           <div ref={end} />
         </div>
         {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
-        <div className="row"><textarea rows={2} value={text} placeholder="Écrivez à Brody (Entrée pour envoyer)" aria-label="Message à Brody" onChange={(e) => setText(e.target.value)}
+        <div className="row"><textarea rows={2} value={text} placeholder="Écrivez à Brody. Ex. : Crée une classe Client avec nom, age:int dans src/client.py" aria-label="Message à Brody" onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} />
           <Button busy={busy} disabled={busy || !text.trim()} onClick={() => void send()}>Envoyer</Button>
           <Button variant="ghost" disabled={busy || msgs.length === 0} onClick={() => void clear()}>Effacer</Button></div>
