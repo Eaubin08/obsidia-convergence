@@ -38,11 +38,17 @@ def _git(*args: str, check_root: bool = True) -> subprocess.CompletedProcess:
 def ensure() -> Path:
     r = root()
     r.mkdir(parents=True, exist_ok=True)
+    ignore = r / ".gitignore"
+    if not ignore.exists():
+        ignore.write_text("__pycache__/\n*.pyc\n.pytest_cache/\n", encoding="utf-8")
     if not (r / ".git").is_dir():
         _git("init", "-q", check_root=False)
         (r / "README.md").write_text("# Espace de travail Obsidia\n\nCe dossier reçoit ce qu'Obsidure produit après votre confirmation. Il a son propre dépôt Git local.\n", encoding="utf-8")
         _git("add", "-A")
         _git("commit", "-q", "-m", "Espace de travail créé")
+    elif ignore.exists() and _git("ls-files", ".gitignore").stdout.strip() == "":
+        _git("add", ".gitignore")
+        _git("commit", "-q", "-m", "Ignorer les fichiers générés")
     return r
 
 
@@ -152,7 +158,7 @@ def check() -> dict[str, Any]:
     problems: list[str] = []
     pys = [p for p in r.rglob("*.py") if ".git" not in p.parts]
     for p in pys:
-        done = subprocess.run([sys.executable, "-I", "-X", "utf8", "-m", "py_compile", str(p)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+        done = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", "import sys;compile(open(sys.argv[1],encoding='utf-8').read(),sys.argv[1],'exec')", str(p)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
                               env={"PYTHONDONTWRITEBYTECODE": "1", "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")})
         if done.returncode != 0:
             problems.append(f"{p.relative_to(r).as_posix()} : {(done.stderr or done.stdout).strip().splitlines()[-1] if (done.stderr or done.stdout).strip() else 'erreur'}")

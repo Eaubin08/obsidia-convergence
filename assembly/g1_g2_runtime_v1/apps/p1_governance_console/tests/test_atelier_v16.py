@@ -41,6 +41,7 @@ def test_workspace_real_flow_plan_apply_check_keep_undo(tmp_path, monkeypatch):
     assert c.post("/api/v16/workspace/apply", params=F, json={"confirm_token": "inventé"}).status_code == 422
     done = c.post("/api/v16/workspace/apply", params=F, json={"confirm_token": plan["confirm_token"]}).json()
     assert done["written"] == ["src/client.py"] and done["checks"]["compiles"] is True and done["pushed"] is False
+    assert not list(ws_root.rglob("__pycache__")) and all("pyc" not in line for line in done["state"]["pending"])  # le contrôle ne laisse aucun fichier généré
     assert (ws_root / "src" / "client.py").is_file() and "src/client.py" in " ".join(done["state"]["pending"]) and "class Client" in done["state"]["diff"]
     assert c.post("/api/v16/workspace/apply", params=F, json={"confirm_token": plan["confirm_token"]}).status_code == 422  # jeton à usage unique
     kept = c.post("/api/v16/workspace/keep", params=F, json={"message": "Client"}).json()
