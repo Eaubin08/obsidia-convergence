@@ -85,3 +85,23 @@ def test_noyau_demande_and_racine_through_the_terminal(caller, capsys):
     assert cli.main(["preuves", "racine", "a" * 64, "b" * 64], caller=caller) == 0
     assert "fa0dafbf43f1f551e536353e9d1a942a8e86e41a0b58dfeaf264ef217f6b862a" in capsys.readouterr().out
     assert cli.main(["preuves", "racine", "pas-une-empreinte"], caller=caller) == 1
+
+
+def test_chantiers_suite_travailler_gouverner_journal_same_answers_as_the_page(caller, capsys):
+    m = caller("FOUNDER", "POST", "/api/v16/missions", {"environment": "FOUNDER", "title": "BRODY · Terminal essai"})["mission"]
+    caller("FOUNDER", "POST", f"/api/v16/missions/{m['id']}", {"environment": "FOUNDER", "status": "DOING"})
+    assert cli.main(["chantiers"], caller=caller) == 0
+    assert m["id"] in capsys.readouterr().out
+    assert cli.main(["suite", m["id"]], caller=caller) == 0
+    text = capsys.readouterr().out
+    assert "À faire" in text and "Avec quoi" in text and f"obsidia travailler {m['id']}" in text
+    page = caller("FOUNDER", "GET", f"/api/v16/convergence/next?environment=FOUNDER&site_id={m['id']}")["items"][0]
+    assert page["headline"] in text  # même réponse que l'interface
+    assert cli.main(["travailler", m["id"]], caller=caller) == 0
+    assert "non attesté" in capsys.readouterr().out
+    assert cli.main(["gouverner", m["id"], "Reprendre un module", "--effet", "creer"], caller=caller) == 0
+    text = capsys.readouterr().out
+    assert "HOLD" in text and "KX108 seul" in text
+    assert cli.main(["journal", m["id"]], caller=caller) == 0
+    assert "suspendue" in capsys.readouterr().out
+    assert cli.main(["--espace", "client", "chantiers"], caller=caller) == 1

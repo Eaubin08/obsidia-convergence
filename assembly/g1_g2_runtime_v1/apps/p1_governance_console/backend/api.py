@@ -2304,6 +2304,42 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             items = [i for i in items if i.get("site_id") == site_id]
         return {"items": items, "authority": "NONE"}
 
+    @app.post("/api/v16/convergence/compile-preview")
+    def convergence_compile_preview(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """CAP-OBS-03 : aperçu du code qu'Obsidure produirait pour une classe simple. Rien n'est écrit ni appliqué."""
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        import re as _re
+        path = str(body.get("path") or "").strip().replace("\\", "/")
+        cls = str(body.get("class_name") or "").strip()
+        if not _re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_/]{0,80}\.py", path) or ".." in path or path.startswith("/"):
+            raise HTTPException(status_code=422, detail={"reason": "PATH_INVALID", "hint": "Chemin relatif se terminant par .py, par exemple periphery/exemple.py"})
+        if not _re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,60}", cls):
+            raise HTTPException(status_code=422, detail={"reason": "CLASS_NAME_INVALID"})
+        defaults = {"str": "", "int": 0, "float": 0.0, "bool": False}
+        ops: list[dict[str, Any]] = [{"kind": "CREATE_MODULE", "target_path": path, "payload": {"docstring": str(body.get("docstring") or "")[:300]}},
+                                     {"kind": "ADD_CLASS", "target_path": path, "payload": {"name": cls}}]
+        for f in (body.get("fields") or [])[:10]:
+            name, ann = str(f.get("name") or "").strip(), str(f.get("annotation") or "str")
+            if not _re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,60}", name) or ann not in defaults:
+                raise HTTPException(status_code=422, detail={"reason": "FIELD_INVALID"})
+            ops.append({"kind": "ADD_FIELD", "target_path": path, "payload": {"class_name": cls, "name": name, "annotation": ann, "default_expr": {"kind": "CONSTANT", "value": defaults[ann]}}})
+        return _founder_capability("CAP-OBS-03", environment, operations=ops)
+
+    @app.get("/api/v16/convergence/next")
+    def convergence_next(site_id: str = "", environment: str = "FOUNDER") -> dict[str, Any]:
+        """Que faire ensuite : une réponse par chantier (quoi, avec quel outil, où). Même texte dans l'interface et dans le terminal. Conseil seulement."""
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        from ..adapters.next_step_v16 import advise
+        from ..adapters.worksites_v16 import board as _board
+        items = _board(_missions_load("FOUNDER"))["items"]
+        if site_id:
+            items = [i for i in items if i.get("id") == site_id]
+            if not items:
+                raise HTTPException(status_code=404, detail={"reason": "WORKSITE_NOT_FOUND"})
+        return {"items": [advise(i) for i in items], "authority": "NONE", "read_only": True}
+
     @app.post("/api/v16/convergence/work")
     def convergence_work(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
         """Obsidia travaille d'abord sur un chantier (capacités reprises) ; Qwen local seulement si demandé. Lecture seule, non attesté."""

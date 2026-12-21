@@ -21,6 +21,11 @@ Exemples :
   obsidia noyau                      # état des rails KX108
   obsidia demande WORLD_ACTION       # demande au noyau (réponse HOLD attendue)
   obsidia preuves racine <sha256> <sha256>
+  obsidia chantiers                  # vos chantiers actifs
+  obsidia suite [ID]                 # que faire ensuite, avec quel outil, où
+  obsidia travailler ID              # Obsidia prépare le dossier (Qwen seulement avec --qwen)
+  obsidia gouverner ID "action"      # parcours gouverné ; le noyau décide (HOLD = suspendue)
+  obsidia journal [ID]               # actions déjà proposées
   obsidia approbations               # demandes à approuver (Fondateur)
   obsidia approuver APR-XXXXXXXX     # confirmation humaine, au terminal
   obsidia github depots
@@ -294,6 +299,72 @@ def cmd_refuser(call: Caller, env: str, args: argparse.Namespace) -> Any:
     return cmd_decider(call, env, args, "REFUSE")
 
 
+# ---------------------------------------------------------------- chantiers (mêmes réponses que la page « Piloter »)
+EFFETS = {"creer": "CREATE_TARGET_FROM_SOURCE", "modifier": "UPDATE_TARGET_FROM_SOURCE", "monde": "WORLD_ACTION"}
+
+
+def cmd_chantiers(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "GET", f"/api/v16/convergence/worksites?environment={env}")
+    if args.json:
+        return data
+    c = data["counts"]
+    out(f"{sum(c.values())} chantiers actifs : {c['DOING']} en cours, {c['REVIEW']} à contrôler, {c['TODO']} à faire.")
+    for i in data["items"]:
+        p = i["progress"]
+        out(f"  {i['id']}  [{i['status_label']:<12}] {cut(i['title'], 58):<58} {p['reprises']}/{p['total']} capacités reprises")
+    out("\nPour savoir quoi faire : obsidia suite <ID>   (ou obsidia suite pour tous)")
+    return None
+
+
+def cmd_suite(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    query = f"&site_id={urllib.parse.quote(args.id)}" if args.id else ""
+    data = call(env, "GET", f"/api/v16/convergence/next?environment={env}{query}")
+    if args.json:
+        return data
+    for item in data["items"][: (1 if args.id else args.max)]:
+        out("\n".join(item["text"]))
+        out("")
+    return None
+
+
+def cmd_travailler(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "POST", f"/api/v16/convergence/work?environment={env}", {"site_id": args.id, "with_qwen": bool(args.qwen)})
+    if args.json:
+        return data
+    out(data["summary"])
+    for line in data["lines"]:
+        out(f"  - {line}")
+    out(f"Fait par Obsidia (capacités reprises), non attesté. Code anti-modification : {data.get('seal')}")
+    if data.get("qwen"):
+        out("Qwen (secondaire) : " + str(data["qwen"].get("answer") or "n'a pas répondu"))
+    if data.get("suggested_action"):
+        out(f"Action conseillée : {data['suggested_action']['text']}\n  -> obsidia gouverner {args.id} \"{data['suggested_action']['text']}\" --effet creer")
+    return None
+
+
+def cmd_gouverner(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    data = call(env, "POST", f"/api/v16/convergence/govern?environment={env}", {"site_id": args.id, "action": args.action, "effect": EFFETS[args.effet]})
+    if args.json:
+        return data
+    out(f"Action : {data['action']}  ({data['effect_label']})")
+    for st in data["steps"]:
+        out(f"  {st['n']}. {st['name']} : {st['result']}")
+    out(f"Preuve (code) : {data.get('seal')}  ·  trace : {data.get('op_id')}  ·  autorité : KX108 seul")
+    return None
+
+
+def cmd_journal(call: Caller, env: str, args: argparse.Namespace) -> Any:
+    query = f"&site_id={urllib.parse.quote(args.id)}" if args.id else ""
+    data = call(env, "GET", f"/api/v16/convergence/governed?environment={env}{query}")
+    if args.json:
+        return data
+    if not data["items"]:
+        out("Aucune action gouvernée pour l'instant.")
+    for g in data["items"][: args.max]:
+        out(f"{g['at']}  {g['site_id']}  {g['status']}{' (suspendue)' if g['suspended'] else ''}  {cut(g['action'], 70)}  preuve {str(g.get('seal'))[:12]}")
+    return None
+
+
 # ---------------------------------------------------------------- analyse
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="obsidia", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -329,6 +400,24 @@ def build_parser() -> argparse.ArgumentParser:
     gm.add_argument("--max", type=int, default=5)
     gm.add_argument("--recherche")
     gm.set_defaults(func=cmd_gmail)
+    sub.add_parser("chantiers", help="vos chantiers actifs").set_defaults(func=cmd_chantiers)
+    su = sub.add_parser("suite", help="que faire ensuite, avec quel outil, où (comme la page Piloter)")
+    su.add_argument("id", nargs="?", default="", metavar="ID", help="chantier (sinon : tous)")
+    su.add_argument("--max", type=int, default=8, help="nombre de chantiers affichés")
+    su.set_defaults(func=cmd_suite)
+    tr = sub.add_parser("travailler", help="Obsidia prépare le dossier du chantier (capacités reprises, lecture seule)")
+    tr.add_argument("id", metavar="ID")
+    tr.add_argument("--qwen", action="store_true", help="faire mettre en forme par Qwen (secondaire)")
+    tr.set_defaults(func=cmd_travailler)
+    go = sub.add_parser("gouverner", help="faire passer une action par la gouvernance (le noyau décide ; HOLD = suspendue)")
+    go.add_argument("id", metavar="ID")
+    go.add_argument("action", help="l'action proposée, entre guillemets")
+    go.add_argument("--effet", choices=sorted(EFFETS), default="creer", help="creer, modifier ou monde (défaut : creer)")
+    go.set_defaults(func=cmd_gouverner)
+    jo = sub.add_parser("journal", help="actions gouvernées déjà proposées")
+    jo.add_argument("id", nargs="?", default="", metavar="ID")
+    jo.add_argument("--max", type=int, default=10)
+    jo.set_defaults(func=cmd_journal)
     sub.add_parser("approbations", help="demandes d'approbation du Fondateur").set_defaults(func=cmd_approbations)
     for name, func, text in (("approuver", cmd_approuver, "approuver une demande (confirmation au terminal)"),
                              ("refuser", cmd_refuser, "refuser une demande (confirmation au terminal)")):

@@ -31,7 +31,7 @@ def registry_rows() -> list[dict[str, str]]:
     if not path.is_file():
         return []
     with path.open(encoding="utf-8", newline="") as handle:
-        return [{"id": r["capability_id"], "name": r["capability"], "domain": r["domain"], "status": r["unified_status"]} for r in csv.DictReader(handle)]
+        return [{"id": r["capability_id"], "name": r["capability"], "domain": r["domain"], "status": r["unified_status"], "source_ref": r.get("source_ref", ""), "target_path": r.get("target_path", "")} for r in csv.DictReader(handle)]
 
 
 def match_capabilities(title: str, rows: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -60,7 +60,7 @@ def board(missions: list[dict[str, Any]], rows: list[dict[str, str]] | None = No
         sources = sum(1 for c in caps if c["status"] == "SOURCES_IMPORTED")
         items.append({"id": m.get("id"), "title": m.get("title"), "status": m.get("status"), "status_label": STATUS_LABEL.get(str(m.get("status")), str(m.get("status"))),
                       "owner": m.get("owner") or "", "details": m.get("details") or "",
-                      "capabilities": [{"id": c["id"], "name": c["name"], "status": c["status"]} for c in caps],
+                      "capabilities": [{"id": c["id"], "name": c["name"], "status": c["status"], "source_ref": c.get("source_ref", ""), "target_path": c.get("target_path", "")} for c in caps],
                       "progress": {"total": len(caps), "reprises": done, "sources": sources, "restantes": len(caps) - done - sources}})
     items.sort(key=lambda i: ACTIVE.index(i["status"]))
     counts = {s: sum(1 for i in items if i["status"] == s) for s in ACTIVE}

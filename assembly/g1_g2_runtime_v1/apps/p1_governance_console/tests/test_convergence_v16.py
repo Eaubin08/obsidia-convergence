@@ -236,3 +236,14 @@ def test_govern_route_end_to_end_isolated_registry(tmp_path):
     assert len(j["items"]) == 1 and j["items"][0]["seal"] == r["seal"]
     w = c.post("/api/v16/convergence/work", params={"environment": "FOUNDER"}, json={"site_id": mission["id"]}).json()
     assert w["by"] == "OBSIDIA" and w["attested"] is False
+
+
+def test_compile_preview_route_founder_only_and_validated(tmp_path):
+    c = _client(tmp_path)
+    body = {"path": "periphery/exemple.py", "class_name": "Client", "docstring": "Essai.", "fields": [{"name": "nom", "annotation": "str"}]}
+    assert c.post("/api/v16/convergence/compile-preview", params={"environment": "CLIENT"}, json=body).status_code == 403
+    for bad in ({**body, "path": "../evil.py"}, {**body, "path": "/etc/x.py"}, {**body, "class_name": "1 bad"}, {**body, "fields": [{"name": "x", "annotation": "exec"}]}):
+        assert c.post("/api/v16/convergence/compile-preview", params={"environment": "FOUNDER"}, json=bad).status_code == 422
+    r = c.post("/api/v16/convergence/compile-preview", params={"environment": "FOUNDER"}, json=body).json()
+    assert r["available"] and r["result"]["ok"] and r["result"]["applied"] is False
+    assert any("class Client" in d["preview"] for d in r["result"]["deltas"]) and not (tmp_path / "periphery").exists()

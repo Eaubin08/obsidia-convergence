@@ -16,6 +16,7 @@ const EXAMPLES = [
 const TOOL_TONE: Record<string, "green" | "amber" | "blue"> = { memory: "blue", sigma: "blue", seal: "blue", proofs: "green", worksites: "green", action_blocked: "amber", need_input: "amber" };
 
 type Cap = { id: string; name: string; status: string };
+type Advice = { headline: string; why: string; tool: string; where: string[]; cli: string | null };
 type Step = { n: number; name: string; result: string; by: string };
 type Governed = { action: string; effect_label: string; steps: Step[]; status: string; suspended: boolean; seal?: string | null; at: string };
 type Worked = { suggested_action?: { text: string; effect: string } | null; summary: string; lines: string[]; seal?: string | null; qwen: { ok: boolean; answer?: string | null } | null };
@@ -29,6 +30,34 @@ const BACK: Record<string, string | undefined> = { DOING: "TODO", REVIEW: "DOING
 const FILTERS: [string, string][] = [["ALL", "Tous"], ["DOING", "En cours"], ["REVIEW", "À contrôler"], ["TODO", "À faire"]];
 
 // Mes chantiers : vos missions actives, reliées aux capacités du dépôt de réunification. Le statut est déclaratif : il n’atteste rien.
+function CompilerCard() {
+  const [path, setPath] = useState("periphery/exemple.py");
+  const [cls, setCls] = useState("Client");
+  const [doc, setDoc] = useState("Module d’exemple.");
+  const [fields, setFields] = useState([{ name: "nom", annotation: "str" }]);
+  const [out, setOut] = useState<{ ok: boolean; reason?: string; deltas?: { primitive: string; preview: string }[] } | null>(null);
+  const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  async function preview() {
+    setBusy(true); setErr(""); setOut(null);
+    try { const r = await api<{ available: boolean; result?: { ok: boolean; reason?: string; deltas?: { primitive: string; preview: string }[] } }>("/api/v16/convergence/compile-preview?environment=FOUNDER", { method: "POST", body: JSON.stringify({ path, class_name: cls, docstring: doc, fields: fields.filter((f) => f.name.trim()) }) }); setOut(r.result ?? { ok: false, reason: "Compilateur indisponible" }); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Aperçu impossible"); }
+    finally { setBusy(false); }
+  }
+  return <Panel title="Compilateur Obsidure (aperçu)" description="Décrivez une classe simple : Obsidure montre le code qu’il produirait. Rien n’est écrit ni appliqué.">
+    <div className="intent-try">
+      <label>Fichier visé<input value={path} onChange={(e) => setPath(e.target.value)} /></label>
+      <label>Description<input value={doc} onChange={(e) => setDoc(e.target.value)} /></label>
+      <label>Nom de la classe<input value={cls} onChange={(e) => setCls(e.target.value)} /></label>
+      {fields.map((f, i) => <div className="row" key={i}><input aria-label="Nom du champ" value={f.name} onChange={(e) => setFields(fields.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
+        <select aria-label="Type" value={f.annotation} onChange={(e) => setFields(fields.map((x, j) => j === i ? { ...x, annotation: e.target.value } : x))}><option value="str">texte</option><option value="int">entier</option><option value="float">décimal</option><option value="bool">oui/non</option></select></div>)}
+      <div className="row"><Button variant="secondary" onClick={() => setFields([...fields, { name: "", annotation: "str" }])}>Ajouter un champ</Button><Button busy={busy} disabled={busy} onClick={() => void preview()}>Voir le code produit</Button></div>
+      {err ? <InlineNotice tone="warning">{err}</InlineNotice> : null}
+      {out && !out.ok ? <InlineNotice tone="warning">Refusé par le compilateur : {out.reason}</InlineNotice> : null}
+      {out?.ok ? <pre className="code-preview">{(out.deltas ?? []).map((d) => d.preview).join("\n")}</pre> : null}
+      <small>Aperçu en lecture seule (CAP-OBS-03). Pour appliquer un code, il faudra passer par une action gouvernée : le noyau est en HOLD.</small>
+    </div></Panel>;
+}
+
 function WorksitesBoard() {
   const [data, setData] = useState<Board | null>(null);
   const [filter, setFilter] = useState("ALL");
@@ -50,7 +79,8 @@ function WorksitesBoard() {
     finally { setBusyId(""); }
   }
   const [error, setError] = useState("");
-  async function load() { try { setData(await api<Board>("/api/v16/convergence/worksites?environment=FOUNDER")); setError(""); } catch (e) { setError(e instanceof Error ? e.message : "Chargement impossible"); } }
+  const [advice, setAdvice] = useState<Record<string, Advice>>({});
+  async function load() { try { setData(await api<Board>("/api/v16/convergence/worksites?environment=FOUNDER")); setError(""); try { const n = await api<{ items: (Advice & { site_id: string })[] }>("/api/v16/convergence/next?environment=FOUNDER"); setAdvice(Object.fromEntries(n.items.map((i) => [i.site_id, i]))); } catch { /* conseil facultatif */ } } catch (e) { setError(e instanceof Error ? e.message : "Chargement impossible"); } }
   useEffect(() => { void load(); }, []);
   async function move(site: Site, status: string) {
     setBusyId(site.id);
@@ -85,21 +115,27 @@ function WorksitesBoard() {
       return <li key={site.id} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{site.title}</strong>
         <small>{site.status_label} · {site.id}{site.owner && site.owner !== "À attribuer" ? ` · ${site.owner}` : ""}</small>
         <small>{site.progress.total ? `Capacités liées : ${site.progress.reprises} reprises sur ${site.progress.total} (${site.progress.sources} avec sources, ${site.progress.restantes} pas encore rapatriées)` : "Aucune capacité reconnue pour ce chantier."}</small></span>
+        {advice[site.id] ? <div className="next-step"><strong>À faire : {advice[site.id].headline}</strong>
+          <small>{advice[site.id].why}</small><small>Avec quoi : {advice[site.id].tool}</small>
+          {advice[site.id].where.map((w, i) => <small key={i}>Où : {w}</small>)}
+          {advice[site.id].cli ? <small>Dans le terminal : <code>{advice[site.id].cli}</code></small> : null}</div> : null}
         <Badge tone={site.status === "DOING" ? "green" : site.status === "REVIEW" ? "amber" : "neutral"}>{site.status_label}</Badge></div>
         <div className="row">
           {next ? <Button busy={busyId === site.id} disabled={busyId === site.id} onClick={() => void move(site, next.to)}>{next.label}</Button> : null}
           {back ? <Button variant="secondary" disabled={busyId === site.id} onClick={() => void move(site, back)}>Reculer</Button> : null}
           <Button busy={busyId === site.id} disabled={busyId === site.id} onClick={() => void work(site, false)}>Faire travailler Obsidia</Button>
+        </div>
+        <details className="cap-details"><summary>Plus d’options</summary><div className="row">
           <Button variant="secondary" disabled={busyId === site.id} onClick={() => void ask(site)}>Demander à Obsidia</Button>
           {site.progress.total ? <Button variant="secondary" onClick={() => setOpen(open === site.id ? "" : site.id)}>{open === site.id ? "Masquer les capacités" : "Voir les capacités"}</Button> : null}
-          <Link className="nav-link" to={`/projects?delegate=${encodeURIComponent(site.id)}`}>Confier à une IA externe (en dernier recours)</Link></div>
+          <Link className="nav-link" to={`/projects?delegate=${encodeURIComponent(site.id)}`}>Confier à une IA externe (en dernier recours)</Link></div></details>
         {worked[site.id] ? <div className="intent-try"><strong>{worked[site.id].summary}</strong>
           {worked[site.id].lines.map((l, i) => <small key={i}>{l}</small>)}
           <small>Fait par Obsidia (capacités reprises, sans IA). Non attesté : rien n’est modifié ni décidé.{worked[site.id].seal ? ` Code anti-modification : ${worked[site.id].seal}` : ""}</small>
           {worked[site.id].qwen ? <small>{worked[site.id].qwen?.ok ? `Mise en forme par Qwen (secondaire) : ${worked[site.id].qwen?.answer}` : "Qwen n’a pas répondu."}</small> : null}
           <div className="row">{!worked[site.id].qwen ? <Button variant="secondary" disabled={busyId === site.id} onClick={() => void work(site, true)}>Rédiger avec Qwen (secondaire)</Button> : null}
             <Button variant="secondary" disabled={!!kept[site.id]} onClick={() => void keep(site, worked[site.id])}>{kept[site.id] ? "Gardé" : "Garder ce résultat"}</Button></div></div> : null}
-        <div className="intent-try"><strong>Action gouvernée</strong>
+        <details className="cap-details"><summary>Proposer une action gouvernée</summary><div className="intent-try">
           <small>Proposez une action sur ce chantier : elle passe par l’évaluation, puis par la décision du noyau KX108. Tant que le noyau est en HOLD, elle reste suspendue : rien n’est exécuté.</small>
           {worked[site.id]?.suggested_action ? <Button variant="secondary" onClick={() => setGovern((x) => ({ ...x, [site.id]: { text: worked[site.id].suggested_action!.text, effect: worked[site.id].suggested_action!.effect } }))}>Reprendre l’action conseillée par Obsidia</Button> : null}
           <textarea rows={2} placeholder="Ex. Reprendre la capacité X dans le dépôt unique" value={govern[site.id]?.text ?? ""} onChange={(e) => setGovern((x) => ({ ...x, [site.id]: { text: e.target.value, effect: x[site.id]?.effect ?? "CREATE_TARGET_FROM_SOURCE" } }))} />
@@ -112,7 +148,7 @@ function WorksitesBoard() {
             <Button variant="secondary" onClick={() => void loadJournal(site.id)}>Voir le journal</Button></div>
           {(journal[site.id] ?? []).slice(0, 3).map((g, i) => <div key={i}><small><strong>{g.action}</strong> — {g.status}{g.suspended ? " · suspendue" : ""} · {g.at}</small>
             {g.steps.map((st) => <small key={st.n}>{st.n}. {st.name} : {st.result}</small>)}{g.seal ? <small>Preuve (code) : {g.seal}</small> : null}</div>)}
-        </div>
+        </div></details>
         {answer ? <div><small>{answer.answer}</small>{answer.details?.map((d, i) => <small key={i}>{d}</small>)}</div> : null}
         {open === site.id ? <ul className="cap-list">{site.capabilities.map((c) => <li key={c.id}><small>{c.id} · {c.name} — </small><Badge tone={CAP_TONE[c.status] || "neutral"}>{CAP_TEXT[c.status] || c.status}</Badge></li>)}</ul> : null}
       </li>; })}</ul>
@@ -154,6 +190,7 @@ export function PilotPage() {
       </div>
     </Panel>
     <WorksitesBoard />
+    <CompilerCard />
     <ConvergencePanel />
   </>;
 }
