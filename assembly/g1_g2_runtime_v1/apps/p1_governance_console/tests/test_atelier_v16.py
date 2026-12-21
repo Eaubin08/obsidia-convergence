@@ -108,3 +108,24 @@ def test_obsidure_adds_field_and_function_to_existing_code_from_chat(tmp_path, m
     f = say("Ajoute une fonction total(a:int, b:int) -> int dans src/calcul.py")
     assert f["status"] == "OBSIDURE_PLAN" and "def total(a: int, b: int) -> int" in f["plan"]["files"]["src/calcul.py"]
     assert apply(f)["checks"]["compiles"] is True and (tmp_path / "ws" / "src" / "calcul.py").is_file()
+
+
+def test_atelier_routes_tools_worksites_and_lab_from_one_sentence(tmp_path, monkeypatch):
+    import p1_governance_console.backend.api as api_module
+    monkeypatch.setenv("OBSIDIA_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setattr(api_module, "run_local_task", lambda instruction: {"ok": True, "answer": "ok"})
+    c = _client(tmp_path)
+    F = {"environment": "FOUNDER"}
+    m = c.post("/api/v16/missions", params=F, json={"environment": "FOUNDER", "title": "BRODY · Contexte temporel"}).json()["mission"]
+    c.post(f"/api/v16/missions/{m['id']}", params=F, json={"environment": "FOUNDER", "status": "DOING"})
+    say = lambda t: c.post("/api/v16/atelier/say", params=F, json={"message": t}).json()["reply"]
+    assert say("Les preuves du noyau sont-elles complètes ?")["status"] == "TOOL_PROOFS"
+    assert say("Quel est le risque d'un virement de 5000 euros ?")["status"] == "TOOL_SIGMA"
+    assert say("Où en sont mes chantiers ?")["status"] == "WORKSITES"
+    adv = say("Que dois-je faire sur le chantier BRODY Contexte temporel ?")
+    assert adv["status"] == "WORKSITE_ADVICE" and "À faire" in adv["text"]
+    lab = say("Rejoue les tests de CAP-OBS-03")
+    assert lab["status"] == "LAB_PLAN" and lab["lab"]["confirm_token"] and lab["lab"]["executed"] is False
+    assert say("Rejoue les tests de CAP-INCONNU-99")["status"] != "LAB_PLAN"
+    imp = say("Importe le dossier C:\\Users\\Nope\\inexistant")
+    assert imp["ok"] is False and "Je ne peux pas préparer" in imp["text"]

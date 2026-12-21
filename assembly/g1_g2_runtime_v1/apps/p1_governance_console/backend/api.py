@@ -2371,6 +2371,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         return result
 
     # --- Atelier : conversation avec Brody (lecture seule) et espace de travail réel d'Obsidure -------------------------
+    from ..adapters.convergence_runner_v16 import unified_root as unified_root_path
     ATELIER_KEY = "atelier_conversation"
     WS_PENDING: dict[str, Any] = {}
 
@@ -2434,7 +2435,37 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 ret = (m_fn.group(3) or "str").lower()
                 form = {"kind": "fonction", "path": (m_p.group(1).replace("\\", "/") if m_p else "src/outils.py"), "name": m_fn.group(1), "args": args_spec,
                         "returns": ret if ret in ("str", "int", "float", "bool") else "str", "returns_arg": (args_spec[0]["name"] if args_spec else "")}
-        if form:
+        extra_reply = None
+        if not form:
+            from ..adapters.atelier_router_v16 import detect_lab, match_worksite, wants_worksites
+            from ..adapters.worksites_v16 import board as _board_, summary_text as _summary
+            from ..adapters.next_step_v16 import advise as _advise
+            from ..adapters.pilot_router_v16 import pilot as _pilot, pick_tool as _pick
+            caps_dir = unified_root_path() / "capabilities"
+            cap_dirs = [d.name for d in caps_dir.iterdir() if d.is_dir()] if caps_dir.is_dir() else []
+            lab = detect_lab(text, cap_dirs)
+            items = _board_(_missions_load("FOUNDER"))["items"]
+            site = match_worksite(text, items)
+            if lab:
+                try:
+                    planned = lab_plan({"kind": lab[0], "params": lab[1]}, environment)
+                    extra_reply = {"role": "brody", "ok": True, "status": "LAB_PLAN", "engines": ["Geste de laboratoire"], "at": now, "lab": planned,
+                                   "text": "Voici ce que je ferais (rien n'est lancé tant que vous n'avez pas confirmé) :\n- " + "\n- ".join(planned["lines"])}
+                except HTTPException as exc:
+                    extra_reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Je ne peux pas préparer ce geste : " + str((exc.detail or {}).get("reason") if isinstance(exc.detail, dict) else exc.detail)}
+            elif site is not None and wants_worksites(text):
+                adv = _advise(site)
+                extra_reply = {"role": "brody", "ok": True, "status": "WORKSITE_ADVICE", "engines": ["Chantiers"], "at": now, "text": "\n".join(adv["text"])}
+            elif wants_worksites(text):
+                summary, lines = _summary(_board_(_missions_load("FOUNDER")))
+                extra_reply = {"role": "brody", "ok": True, "status": "WORKSITES", "engines": ["Chantiers"], "at": now, "text": summary + "\n" + "\n".join(lines[:8]) + "\n(Dites le nom d'un chantier pour savoir quoi faire dessus.)"}
+            elif _pick(text) in ("proofs", "seal", "sigma"):
+                piloted = _pilot(text)
+                extra_reply = {"role": "brody", "ok": True, "status": "TOOL_" + piloted["tool"].upper(), "engines": [piloted["label"]], "at": now,
+                               "text": piloted["answer"] + ("\n" + "\n".join(piloted.get("details") or []) if piloted.get("details") else "")}
+        if extra_reply is not None:
+            reply = extra_reply
+        elif form:
             try:
                 plan_out = workspace_plan(form, environment)
                 reply = {"role": "brody", "ok": True, "status": "OBSIDURE_PLAN", "engines": ["Obsidure (CAP-OBS-03)"], "at": now, "form": form, "plan": plan_out,

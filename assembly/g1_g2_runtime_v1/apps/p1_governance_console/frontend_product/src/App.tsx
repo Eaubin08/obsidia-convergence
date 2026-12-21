@@ -67,21 +67,20 @@ type MenuGroup = { label: string; items: MenuItem[]; collapsible?: boolean };
 // Nouveau menu : par intention. Les anciennes adresses restent valables.
 const founderGroups: MenuGroup[] = [
   { label: "TRAVAILLER", items: [
-    { to: "/", label: "Accueil", icon: CircleGauge, end: true },
     { to: "/atelier", label: "Atelier", icon: MessageSquare },
-    { to: "/pilot", label: "Piloter", icon: Compass },
-    { to: "/organization", label: "Mon organisation", icon: Building2 },
-    { to: "/agents", label: "Mes assistants", icon: Bot },
-    { to: "/connections", label: "Mes outils", icon: Link2 },
-    { to: "/workflows", label: "Mes processus", icon: Workflow },
-    { to: "/projects", label: "Travailler avec une IA", icon: FolderKanban, also: ["/approvals"] },
+    { to: "/pilot", label: "Chantiers", icon: Compass },
   ] },
   { label: "CONTRÔLER", items: [
     { to: "/decisions", label: "Décisions", icon: Gavel },
     { to: "/heritage", label: "Historique & preuves", icon: Layers3 },
     { to: "/governance", label: "Sécurité", icon: Scale },
   ] },
-  { label: "ATELIER", collapsible: true, items: [
+  { label: "AVANCÉ", collapsible: true, items: [
+    { to: "/organization", label: "Mon organisation", icon: Building2 },
+    { to: "/agents", label: "Mes assistants", icon: Bot },
+    { to: "/connections", label: "Mes outils", icon: Link2 },
+    { to: "/workflows", label: "Mes processus", icon: Workflow },
+    { to: "/projects", label: "Travailler avec une IA", icon: FolderKanban, also: ["/approvals"] },
     { to: "/improve", label: "Améliorer", icon: Sparkles },
     { to: "/pilotage", label: "Pilotage de l’organisation", icon: Building2 },
     { to: "/governed", label: "Exécution gouvernée", icon: ShieldCheck },
@@ -122,7 +121,7 @@ function pageTitle(path: string, _env: Environment) {
     "/pilotage": "Pilotage de l’organisation",
     "/governance": "Sécurité et preuves",
     "/qualification": "État des fonctions",
-    "/pilot": "Piloter",
+    "/pilot": "Chantiers",
     "/atelier": "Atelier",
   } as Record<string, string>)[path] || "OBSIDIA P1";
 }
@@ -155,7 +154,7 @@ function ProductShell() {
       <div className="sidebar-section-label">ESPACE {environment === "CLIENT" ? "CLIENT" : "FONDATEUR"}</div>
       {menuMode === "new"
         ? <nav className="primary-nav" aria-label="Navigation principale">{groups.map((group) => group.collapsible
-          ? <details key={group.label} className="nav-atelier" open={group.items.some((i) => itemActive(i, location.pathname))}><summary className="sidebar-section-label nav-subsection">{group.label} (outils de contrôle)</summary>{group.items.map(renderLink)}</details>
+          ? <details key={group.label} className="nav-atelier" open={group.items.some((i) => itemActive(i, location.pathname))}><summary className="sidebar-section-label nav-subsection">{group.label}</summary>{group.items.map(renderLink)}</details>
           : <div key={group.label} className="nav-group"><div className="sidebar-section-label nav-subsection">{group.label}</div>{group.items.map(renderLink)}</div>)}</nav>
         : <nav className="primary-nav" aria-label="Navigation principale">{navigation.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}
         {environment === "FOUNDER" && <><div className="sidebar-section-label nav-subsection">AVANCÉ</div>{founderAdvancedNavigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}</>}</nav>}
@@ -165,7 +164,7 @@ function ProductShell() {
     <main className="main-area">
       <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileNav(!mobileNav)} aria-label="Ouvrir la navigation"><Menu size={19} /></button><div className="breadcrumbs"><span>{environment === "CLIENT" ? "Client" : "Fondateur"}</span><span className="crumb-sep">/</span><strong>{pageTitle(location.pathname, environment)}</strong></div><div className="topbar-actions"><div className="security-label"><ShieldCheck size={15} /><span>Mode sécurisé · aucune action réelle sans validation</span></div><button className="topbar-profile" title="Paramètres"><span className="avatar">{environment === "CLIENT" ? "C" : "F"}</span><ChevronDown size={14} /></button></div></header>
       <div className="page-content" key={environment}><Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={environment === "FOUNDER" ? <Navigate to="/atelier" replace /> : <HomePage />} />
         <Route path="/organization" element={<OrganizationPage />} />
         <Route path="/connections" element={<ConnectionsPage />} />
         <Route path="/workflows" element={<WorkflowsPage />} />
