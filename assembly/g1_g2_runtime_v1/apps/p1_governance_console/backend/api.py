@@ -2444,7 +2444,64 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 form = {"kind": "fonction", "path": (m_p.group(1).replace("\\", "/") if m_p else "src/outils.py"), "name": m_fn.group(1), "args": args_spec,
                         "returns": ret if ret in ("str", "int", "float", "bool") else "str", "returns_arg": (args_spec[0]["name"] if args_spec else "")}
         extra_reply = None
-        if scope != "brody" and not form:
+        if scope not in ("brody", "obsidure") and not form:
+            from ..adapters import skills_chat_v16 as sk
+            hit = sk.detect(text)
+            if hit and hit[0] == "invariants":
+                lines = [f"- {a} ({b})" for a, b in sk.INVARIANTS]
+                extra_reply = {"role": "brody", "ok": True, "status": "SKILL_INVARIANTS", "engines": ["Skill obsidia-invariants"], "at": now, "text": "Règles qui valent pour tout Obsidia :\n" + "\n".join(lines)}
+            elif hit and hit[0] == "noyau":
+                res = evaluate_governed_execute_attempt(hit[1]["operation"])
+                v = res.get("verdict", {})
+                op = registry.record_operation(kind="GOVERNED_EXECUTE_ATTEMPT", actor_id="founder:chat", status=str(v.get("status", "HOLD")), intent=f"Demande au noyau depuis le chat : {hit[1]['operation']}",
+                                               payload={"operation": hit[1]["operation"]}, result=v, provenance_class=res.get("provenance_class", "REAL_NATIVE"), provenance_source="obsidia_governance_cli_v1.py")
+                extra_reply = {"role": "brody", "ok": True, "status": "KERNEL_" + str(v.get("status", "HOLD")), "engines": ["Noyau KX108 (porte réelle)"], "at": now,
+                               "text": f"Demande « {hit[1]['operation']} » transmise au noyau.\nRéponse : {v.get('status')} — {v.get('reason')}\nAction autorisée : {'oui' if v.get('execution_authorized') else 'non'} · cible modifiée : {'oui' if v.get('target_mutated') else 'non'}\nTrace : {op['op_id']} (seul KX108 décide ; HOLD n'est pas une panne)."}
+            elif hit and hit[0] == "traces":
+                ops = registry.list_operations(limit=8)
+                extra_reply = {"role": "brody", "ok": True, "status": "TRACES", "engines": ["Journal des opérations"], "at": now,
+                               "text": "Dernières traces :\n" + "\n".join(f"- {o.get('created_at', '')[:19]} · {o.get('kind')} · {o.get('status')} · {o.get('op_id')}" for o in ops)}
+            elif hit and hit[0] == "capacites":
+                from ..adapters import stack_v16 as _st
+                cl = _st.capabilities()
+                ok = [c for c in cl if (c.get("failed") or 0) == 0]
+                extra_reply = {"role": "brody", "ok": True, "status": "CAPABILITIES", "engines": ["Capacités"], "at": now,
+                               "text": f"{len(cl)} capacités construites, {len(ok)} sans échec de test, {sum(1 for c in cl if c['usable_in_p1'])} utilisables dans l'interface.\n" + "\n".join(f"- {c['id']} : {c['passed']} tests réussis, {c['failed']} en échec, {c['aside']} mis à part" for c in cl[:30]) + "\n(Dites « Rejoue les tests de CAP-XXX » pour en relancer une.)"}
+            elif hit and hit[0] == "mission":
+                tgt = {"qwen": "Qwen", "codex": "Codex", "claude": "Claude", "agy": "AGY"}.get(hit[1]["target"], "Codex")
+                projects = registry.list_projects()
+                proj = next((p_ for p_ in projects if p_.get("name") == "Atelier Fondateur"), None) or registry.create_project({"name": "Atelier Fondateur", "description": "Missions confiées depuis le chat"})
+                pid = proj.get("project_id")
+                import re as _r2
+                mid = "M-CHAT-" + uuid.uuid4().hex[:4].upper()
+                prepared = gateway_prepare(GatewayPrepareRequest(project_id=pid, mission_id=mid, agent_target=tgt, objective=hit[1]["objective"]))["handoff"]
+                if tgt == "Qwen":
+                    q = run_local_task((prepared.get("instruction_txt") or "") + sk.RESPONSE_FORMAT)
+                    if q.get("ok"):
+                        gateway_declare_transmission(prepared["handoff_id"])
+                        imp = gateway_import_return(prepared["handoff_id"], GatewayReturnImportRequest(returned_payload=sk.extract_return_payload(str(q.get("answer")))))
+                        ver = imp["comparison"]["verification"]
+                        finds = "\n".join(f"  ! {f['detail']}" for f in ver.get("findings", [])) or "  (aucun problème bloquant détecté)"
+                        extra_reply = {"role": "brody", "ok": True, "status": "SKILL_MISSION_QWEN", "engines": ["Skill obsidia-mission", "Qwen local", "Skill obsidia-controle-retour"], "at": now,
+                                       "text": f"Mission {mid} confiée à Qwen (local). Réponse de Qwen :\n{str(q.get('answer'))[:1500]}\n\nContrôle d'Obsidia ({imp['handoff']['tracking_state']}) :\n{finds}\nCe n'est pas une validation : la décision finale appartient au noyau KX108."}
+                    else:
+                        extra_reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Qwen n'a pas répondu (" + str(q.get("reason")) + "). La consigne est préparée (mission " + mid + ")."}
+                else:
+                    extra_reply = {"role": "brody", "ok": True, "status": "SKILL_MISSION", "engines": ["Skill obsidia-mission"], "at": now,
+                                   "text": f"Mission {mid} préparée pour {tgt}. Copiez la consigne ci-dessous dans l'outil de {tgt}, puis revenez ici avec : « Voici le retour de l'IA : … » (collez sa réponse).\n\n" + str(prepared.get("instruction_txt") or "")}
+            elif hit and hit[0] == "retour":
+                pending = [h for h in registry.list_terminal_handoffs() if h.get("tracking_state") in ("INSTRUCTION_PREPARED", "INSTRUCTION_EXPORTED", "EXTERNAL_TRANSMISSION_DECLARED")]
+                if not pending:
+                    extra_reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Aucune mission en attente de retour. Confiez d'abord un travail : « Confie à Codex : <objectif> »."}
+                else:
+                    h = sorted(pending, key=lambda x: str(x.get("created_at", "")))[-1]
+                    gateway_declare_transmission(h["handoff_id"])
+                    imp = gateway_import_return(h["handoff_id"], GatewayReturnImportRequest(returned_payload=sk.extract_return_payload(hit[1]["text"])))
+                    ver = imp["comparison"]["verification"]
+                    finds = "\n".join(f"  ! {f['detail']}" for f in ver.get("findings", [])) or "  (aucun problème bloquant détecté)"
+                    extra_reply = {"role": "brody", "ok": True, "status": "SKILL_RETURN_CHECK", "engines": ["Skill obsidia-controle-retour"], "at": now,
+                                   "text": f"Retour lu pour la mission {h.get('mission_id')} ({imp['handoff']['tracking_state']}). Contrôle :\n{finds}\nCe n'est pas une validation : la décision finale appartient au noyau KX108."}
+        if extra_reply is None and scope != "brody" and not form:
             from ..adapters.atelier_router_v16 import detect_lab, match_worksite, wants_worksites
             from ..adapters.worksites_v16 import board as _board_, summary_text as _summary
             from ..adapters.next_step_v16 import advise as _advise

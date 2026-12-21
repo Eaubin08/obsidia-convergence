@@ -175,3 +175,27 @@ def test_assistant_guide_and_conversations(tmp_path, monkeypatch):
     assert c.get("/api/v16/atelier/conversation", params={**F, "scope": "all"}).json()["messages"] == []
     c.delete(f"/api/v16/assistant/conversations/{idx[0]['id']}", params=F)
     assert c.get("/api/v16/assistant/conversations", params=F).json()["items"] == []
+
+
+def test_chat_drives_skills_kernel_history_capabilities(tmp_path, monkeypatch):
+    import p1_governance_console.backend.api as api_module
+    monkeypatch.setenv("OBSIDIA_WORKSPACE", str(tmp_path / "ws"))
+    answer = 'Fait. {"summary":"ok","delivered_outputs":[],"claimed_success":false,"touched_scope":[]}'
+    monkeypatch.setattr(api_module, "run_local_task", lambda instruction: {"ok": True, "answer": answer})
+    c = _client(tmp_path)
+    F = {"environment": "FOUNDER"}
+    say = lambda t: c.post("/api/v16/atelier/say", params=F, json={"message": t}).json()["reply"]
+    inv = say("Quels sont les invariants ?")
+    assert inv["status"] == "SKILL_INVARIANTS" and "KX108" in inv["text"]
+    k = say("Demande au noyau si je peux créer un nouveau fichier")
+    assert k["status"] == "KERNEL_HOLD" and "Action autorisée : non" in k["text"]
+    assert say("Quelles sont les dernières traces ?")["status"] == "TRACES"
+    cap = say("Quel est l'état des capacités ?")
+    assert cap["status"] == "CAPABILITIES" and "CAP-" in cap["text"]
+    m = say("Confie à Codex : corriger la page Processus")
+    assert m["status"] == "SKILL_MISSION" and "Mission M-CHAT-" in m["text"]
+    r = say('Voici le retour de l\'IA : J\'ai fini. {"summary":"fait","delivered_outputs":[],"claimed_success":true,"touched_scope":[]}')
+    assert r["status"] == "SKILL_RETURN_CHECK" and "Contrôle" in r["text"] and "validation" in r["text"]
+    assert say("Voici le retour de l'IA : rien")["ok"] is False  # plus aucune mission en attente
+    q = say("Confie à Qwen : résumer le rôle de Sigma")
+    assert q["status"] == "SKILL_MISSION_QWEN" and "Contrôle d'Obsidia" in q["text"]

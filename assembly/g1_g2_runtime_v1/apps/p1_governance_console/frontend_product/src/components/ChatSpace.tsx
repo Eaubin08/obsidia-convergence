@@ -17,7 +17,7 @@ export function ChatSpace({ scope, title, lead, abilities, placeholder, inject, 
   const [labRes, setLabRes] = useState<LabResult | null>(null); const [done, setDone] = useState<Record<number, string>>({});
   const end = useRef<HTMLDivElement>(null);
   const loadWs = () => api<WsState>("/api/v16/workspace?environment=FOUNDER").then(setWs).catch(() => undefined);
-  useEffect(() => { setMsgs([]); setDone({}); setChecks(null); setLabRes(null); setError(""); void api<{ messages: Msg[] }>(`/api/v16/atelier/conversation?environment=FOUNDER&scope=${scope}`).then((r) => setMsgs(r.messages)).catch(() => undefined); void loadWs(); }, [scope]);
+  useEffect(() => { setMsgs([]); setDone({}); setChecks(null); setLabRes(null); setError(""); void api<{ messages: Msg[] }>(`/api/v16/atelier/conversation?environment=FOUNDER&scope=${scope}`).then((r) => setMsgs((cur) => (cur.length ? cur : r.messages))).catch(() => undefined); void loadWs(); }, [scope]);
   const lastInject = useRef(0);
   useEffect(() => { if (inject && inject.n !== lastInject.current) { lastInject.current = inject.n; void send(inject.text); } }, [inject?.n]);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, busy, checks, labRes]);

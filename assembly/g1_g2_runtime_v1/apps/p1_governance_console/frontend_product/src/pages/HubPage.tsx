@@ -16,9 +16,10 @@ import { BuildPage } from "./BuildPage";
 import { CapabilityMatrixPage } from "./CapabilityMatrixPage";
 import { GovernedExecutionPage } from "./GovernedExecutionPage";
 import { PilotagePage } from "./PilotagePage";
+import { MapPage } from "./MapPage";
 
 // Une seule page pour tout Obsidia : un bandeau d'onglets, le même partout. Les adresses historiques restent valables.
-const MAIN: [string, string][] = [["discuter", "Discuter"], ["construire", "Construire"], ["piloter", "Piloter"], ["skills", "Skills"], ["outils", "Outils"]];
+const MAIN: [string, string][] = [["discuter", "Discuter (piloter)"], ["savoir", "Savoir"], ["construire", "Construire"], ["piloter", "Piloter"], ["skills", "Skills"], ["outils", "Outils"]];
 const MORE: [string, string][] = [["decisions", "Décisions"], ["preuves", "Historique & preuves"], ["securite", "Sécurité"], ["processus", "Processus"], ["assistants", "Assistants"], ["organisation", "Organisation"],
   ["ameliorer", "Améliorer"], ["pilotage", "Pilotage de l’organisation"], ["gouvernee", "Exécution gouvernée"], ["batir", "Construire et réparer (avancé)"], ["fonctions", "État des fonctions"]];
 
@@ -38,9 +39,10 @@ function Skills() {
 export function HubPage() {
   const [params, setParams] = useSearchParams();
   const tab = params.get("t") || "discuter";
-  const go = (t: string) => setParams({ t }, { replace: false });
+  const go = (t: string, q?: string) => setParams(q ? { t, q } : { t }, { replace: false });
   const view = (() => {
     switch (tab) {
+      case "savoir": return <MapPage go={go} />;
       case "construire": return <ObsidurePage />;
       case "piloter": return <CockpitPage />;
       case "skills": return <Skills />;
