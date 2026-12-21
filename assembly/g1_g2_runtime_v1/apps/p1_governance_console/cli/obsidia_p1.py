@@ -379,6 +379,23 @@ def _say(call: Caller, env: str, text: str, as_json: bool) -> Any:
     out(f"Brody : {reply['text']}")
     if reply.get("engines"):
         out(f"  (utilisé : {', '.join(reply['engines'][:6])})")
+    plan = reply.get("plan")
+    if plan:
+        for name, code in plan["files"].items():
+            out(f"--- {name} (pas encore écrit) ---\n{code}")
+        out(f"Obsidure écrirait dans : {plan['root']}")
+        if not sys.stdin.isatty():
+            out("Pour écrire : relancez cette phrase dans un terminal, ou utilisez l'Atelier.")
+            return None
+        try:
+            answer = input("Tapez OUI pour écrire ces fichiers : ").strip()
+        except EOFError:
+            answer = ""
+        if answer != "OUI":
+            out("Rien n'a été écrit.")
+            return None
+        done = call(env, "POST", f"/api/v16/workspace/apply?environment={env}", {"confirm_token": plan["confirm_token"]})
+        out(f"Écrit : {', '.join(done['written'])}  ·  contrôle : {'le code compile' if done['checks']['compiles'] else 'PROBLÈME'}.  Pour garder : obsidia atelier garder  ·  annuler : obsidia atelier annuler")
     return None
 
 

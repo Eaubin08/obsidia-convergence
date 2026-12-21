@@ -90,3 +90,20 @@ def test_atelier_say_hands_a_class_request_to_obsidure_and_falls_back_to_qwen(tm
     assert ok["checks"]["compiles"] is True
     f = c.post("/api/v16/atelier/say", params=F, json={"message": "comment vas-tu ?"}).json()["reply"]
     assert f["fallback"] == "qwen" and "Je vais bien" in f["text"] and "non attestée" in f["text"]
+
+
+def test_obsidure_adds_field_and_function_to_existing_code_from_chat(tmp_path, monkeypatch):
+    monkeypatch.setenv("OBSIDIA_WORKSPACE", str(tmp_path / "ws"))
+    c = _client(tmp_path)
+    F = {"environment": "FOUNDER"}
+    say = lambda m: c.post("/api/v16/atelier/say", params=F, json={"message": m}).json()["reply"]
+    apply = lambda r: c.post("/api/v16/workspace/apply", params=F, json={"confirm_token": r["plan"]["confirm_token"]}).json()
+    assert say("Ajoute un champ email à Client dans src/client.py")["ok"] is False  # le fichier n'existe pas encore
+    apply(say("Crée une classe Client avec nom dans src/client.py"))
+    r = say("Ajoute un champ email:str à Client dans src/client.py")
+    assert r["status"] == "OBSIDURE_PLAN" and "email: str" in r["plan"]["files"]["src/client.py"] and "nom: str" in r["plan"]["files"]["src/client.py"]
+    done = apply(r)
+    assert done["checks"]["compiles"] and "email: str" in (tmp_path / "ws" / "src" / "client.py").read_text(encoding="utf-8")
+    f = say("Ajoute une fonction total(a:int, b:int) -> int dans src/calcul.py")
+    assert f["status"] == "OBSIDURE_PLAN" and "def total(a: int, b: int) -> int" in f["plan"]["files"]["src/calcul.py"]
+    assert apply(f)["checks"]["compiles"] is True and (tmp_path / "ws" / "src" / "calcul.py").is_file()

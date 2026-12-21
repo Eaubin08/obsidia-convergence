@@ -2418,11 +2418,27 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                     if name and name not in {"un", "une", "des", "les", "le", "la", "champ", "champs"}:
                         fields.append({"name": name, "annotation": ann.strip() if ann.strip() in ("str", "int", "float", "bool") else "str"})
             form = {"path": path, "class_name": cls, "docstring": f"Classe {cls}.", "fields": fields}
+        if not form:
+            m_ch = _re.search(r"\bchamp\s+([A-Za-z_][A-Za-z0-9_]*)(?::(str|int|float|bool))?\s+(?:[àa]|au|[àa] la|de|dans)\s+(?:la\s+classe\s+)?([A-Za-z_][A-Za-z0-9_]*)", text, _re.IGNORECASE)
+            m_fn = _re.search(r"\bfonction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)(?:\s*(?:->|retourne)\s*([A-Za-z_][A-Za-z0-9_]*))?", text, _re.IGNORECASE)
+            m_p = _re.search(r"([A-Za-z0-9_][A-Za-z0-9_/\\]*\.py)", text)
+            verb = _re.search(r"\b(cr[ée]e|ajoute|fais|fabrique|construis|g[ée]n[èe]re|[ée]cris)\b", text, _re.IGNORECASE)
+            if verb and m_ch:
+                form = {"kind": "champ", "path": (m_p.group(1).replace("\\", "/") if m_p else f"src/{m_ch.group(3).lower()}.py"), "class_name": m_ch.group(3),
+                        "fields": [{"name": m_ch.group(1), "annotation": (m_ch.group(2) or "str").lower()}]}
+            elif verb and m_fn:
+                args_spec = []
+                for part in [x for x in _re.split(r"\s*,\s*", m_fn.group(2).strip()) if x]:
+                    n, _, ann = part.partition(":")
+                    args_spec.append({"name": n.strip(), "annotation": ann.strip() if ann.strip() in ("str", "int", "float", "bool") else "str"})
+                ret = (m_fn.group(3) or "str").lower()
+                form = {"kind": "fonction", "path": (m_p.group(1).replace("\\", "/") if m_p else "src/outils.py"), "name": m_fn.group(1), "args": args_spec,
+                        "returns": ret if ret in ("str", "int", "float", "bool") else "str", "returns_arg": (args_spec[0]["name"] if args_spec else "")}
         if form:
             try:
                 plan_out = workspace_plan(form, environment)
                 reply = {"role": "brody", "ok": True, "status": "OBSIDURE_PLAN", "engines": ["Obsidure (CAP-OBS-03)"], "at": now, "form": form, "plan": plan_out,
-                         "text": f"J'ai demandé à Obsidure de préparer la classe {form['class_name']} ({form['path']}). Le code est prêt dans l'Atelier (colonne de droite) : rien n'est écrit tant que vous n'avez pas cliqué sur « Appliquer »."}
+                         "text": f"J'ai demandé à Obsidure de préparer « {form.get('kind', 'classe')} » ({form['path']}). Le code est prêt dans l'Atelier (colonne de droite) : rien n'est écrit tant que vous n'avez pas cliqué sur « Appliquer »."}
             except HTTPException as exc:
                 reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Obsidure ne peut pas préparer ceci : " + str((exc.detail or {}).get("reason") if isinstance(exc.detail, dict) else exc.detail)}
         else:
@@ -2476,15 +2492,20 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         from ..adapters import workspace_v16 as ws
         from ..adapters.convergence_runner_v16 import run_capability
         try:
-            path, ops = ws.build_class_ops(body)
+            path, ops, mode = ws.build_ops(body)
             ws.ensure()
-            if ws.exists(path):
+            current = ws.read_source(path)
+            if mode == "new" and current is not None:
                 raise ValueError(f"{path} existe déjà dans l'espace de travail : choisissez un autre nom.")
+            if mode == "edit" and current is None:
+                raise ValueError(f"{path} n'existe pas encore dans l'espace de travail : créez d'abord la classe.")
+            if mode == "any" and current is None:
+                ops = [{"kind": "CREATE_MODULE", "target_path": path, "payload": {"docstring": "Module créé avec Obsidure."}}] + ops
         except ValueError as exc:
             raise HTTPException(status_code=422, detail={"reason": str(exc)})
-        r = run_capability("CAP-OBS-03:apply", operations=ops, sources={})
+        r = run_capability("CAP-OBS-03:apply", operations=ops, sources={path: current} if current is not None else {})
         if not r or not r.get("ok"):
-            raise HTTPException(status_code=422, detail={"reason": f"Obsidure refuse : {(r or {}).get('reason') or 'indisponible'}"})
+            raise HTTPException(status_code=422, detail={"reason": f"Obsidure refuse : {(r or {}).get('reason') or (r or {}).get('errors') or 'indisponible'}"})
         token = uuid.uuid4().hex[:20]
         for k in list(WS_PENDING)[:-9]:
             WS_PENDING.pop(k, None)

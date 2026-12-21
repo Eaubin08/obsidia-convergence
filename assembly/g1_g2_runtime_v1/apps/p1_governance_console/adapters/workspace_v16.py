@@ -63,6 +63,59 @@ def build_class_ops(body: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
     return path, ops
 
 
+def _path_arg(body: dict[str, Any]) -> str:
+    path = str(body.get("path") or "").strip().replace("\\", "/")
+    if not PATH_OK.fullmatch(path) or ".." in path or path.startswith("/"):
+        raise ValueError("Chemin invalide : relatif, se terminant par .py (ex. src/client.py).")
+    return path
+
+
+def _fields_arg(raw: Any, limit: int = 10) -> list[dict[str, str]]:
+    out = []
+    for f in (raw or [])[:limit]:
+        name, ann = str(f.get("name") or "").strip(), str(f.get("annotation") or "str")
+        if not IDENT.fullmatch(name) or ann not in DEFAULTS:
+            raise ValueError("Paramètre invalide (nom simple, type texte/entier/décimal/oui-non).")
+        out.append({"name": name, "annotation": ann})
+    return out
+
+
+def build_ops(body: dict[str, Any]) -> tuple[str, list[dict[str, Any]], str]:
+    """(chemin, opérations Obsidure, mode) — mode « new » : le fichier ne doit pas exister ; « edit » : il doit exister ; « any » : l'un ou l'autre."""
+    kind = str(body.get("kind") or "classe")
+    if kind == "classe":
+        path, ops = build_class_ops(body)
+        return path, ops, "new"
+    path = _path_arg(body)
+    if kind == "champ":
+        cls = str(body.get("class_name") or "").strip()
+        fields = _fields_arg(body.get("fields") or [{"name": body.get("name"), "annotation": body.get("annotation") or "str"}], 1)
+        if not IDENT.fullmatch(cls) or not fields:
+            raise ValueError("Il faut le nom de la classe et un champ valide.")
+        f = fields[0]
+        return path, [{"kind": "ADD_FIELD", "target_path": path, "payload": {"class_name": cls, "name": f["name"], "annotation": f["annotation"], "default_expr": {"kind": "CONSTANT", "value": DEFAULTS[f["annotation"]]}}}], "edit"
+    if kind == "fonction":
+        name = str(body.get("name") or "").strip()
+        if not IDENT.fullmatch(name):
+            raise ValueError("Nom de fonction invalide.")
+        args = _fields_arg(body.get("args"), 6)
+        returns = str(body.get("returns") or "str")
+        if returns not in DEFAULTS:
+            raise ValueError("Type de retour invalide (texte, entier, décimal, oui/non).")
+        ret_arg = str(body.get("returns_arg") or "").strip()
+        if ret_arg and ret_arg not in {a["name"] for a in args}:
+            raise ValueError("« retourne » doit nommer un des paramètres.")
+        expr = {"kind": "NAME", "id": ret_arg} if ret_arg else {"kind": "CONSTANT", "value": DEFAULTS[returns]}
+        ops = [{"kind": "ADD_FUNCTION", "target_path": path, "payload": {"name": name, "args": args, "returns": returns, "return_expr": expr}}]
+        return path, ops, "any"
+    raise ValueError("Geste Obsidure inconnu (classe, champ, fonction).")
+
+
+def read_source(rel: str) -> str | None:
+    t = _safe_target(rel)
+    return t.read_text(encoding="utf-8") if t.is_file() else None
+
+
 def _safe_target(rel: str) -> Path:
     p = Path(rel)
     if p.is_absolute() or ".." in p.parts or p.suffix not in ALLOWED_EXT or any(part.startswith(".") for part in p.parts):
