@@ -27,7 +27,7 @@ const CAP_TEXT: Record<string, string> = { MERGED_IN_LAB: "reprise et testée", 
 const CAP_TONE: Record<string, "green" | "blue" | "neutral" | "amber"> = { MERGED_IN_LAB: "green", FUNCTIONAL_FOR_P1: "green", SOURCES_IMPORTED: "blue", NOT_IMPORTED: "neutral", X138_SCOPE: "amber", TO_DECIDE: "amber" };
 const NEXT: Record<string, { to: string; label: string } | undefined> = { TODO: { to: "DOING", label: "Démarrer" }, DOING: { to: "REVIEW", label: "Passer à contrôler" }, REVIEW: { to: "DONE", label: "Marquer terminé" } };
 const BACK: Record<string, string | undefined> = { DOING: "TODO", REVIEW: "DOING" };
-const FILTERS: [string, string][] = [["ALL", "Tous"], ["DOING", "En cours"], ["REVIEW", "À contrôler"], ["TODO", "À faire"]];
+const COLS: Record<string, string> = { TODO: "À faire", DOING: "En cours", REVIEW: "À contrôler" };
 
 // Mes chantiers : vos missions actives, reliées aux capacités du dépôt de réunification. Le statut est déclaratif : il n’atteste rien.
 function CompilerCard() {
@@ -60,8 +60,8 @@ function CompilerCard() {
 
 function WorksitesBoard() {
   const [data, setData] = useState<Board | null>(null);
-  const [filter, setFilter] = useState("ALL");
   const [open, setOpen] = useState<string>("");
+  const [selId, setSelId] = useState("");
   const [busyId, setBusyId] = useState("");
   const [asked, setAsked] = useState<Record<string, Piloted>>({});
   const [worked, setWorked] = useState<Record<string, Worked>>({});
@@ -106,11 +106,20 @@ function WorksitesBoard() {
   }
   if (error && !data) return <Panel title="Mes chantiers"><InlineNotice tone="warning">{error}</InlineNotice></Panel>;
   if (!data) return null;
-  const shown = data.items.filter((i) => filter === "ALL" || i.status === filter);
+  const sel = data.items.find((i) => i.id === selId);
   return <Panel title="Mes chantiers" description="Vos missions actives, avec les capacités d’Obsidia qui s’y rattachent. Cliquez sur un chantier pour le faire avancer.">
-    <div className="row">{FILTERS.map(([k, t]) => <Button key={k} variant={filter === k ? "primary" : "secondary"} onClick={() => setFilter(k)}>{t}{k !== "ALL" ? ` (${data.counts[k] ?? 0})` : ` (${data.items.length})`}</Button>)}</div>
     {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
-    <ul className="cap-list">{shown.map((site) => {
+    <div className="kanban">{(["TODO", "DOING", "REVIEW"] as const).map((col) => {
+      const cards = data.items.filter((i) => i.status === col);
+      return <div className="kanban-col" key={col}><div className="kanban-head"><span>{COLS[col]}</span><Badge tone={col === "DOING" ? "green" : col === "REVIEW" ? "amber" : "neutral"}>{cards.length}</Badge></div>
+        {cards.map((i) => <button type="button" key={i.id} className={`kanban-card${selId === i.id ? " on" : ""}`} onClick={() => { setSelId(i.id); setTimeout(() => document.getElementById("site-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }}>
+          <strong>{i.title}</strong>
+          <span className="bar"><span style={{ width: `${i.progress.total ? Math.round((100 * i.progress.reprises) / i.progress.total) : 0}%` }} /></span>
+          <small>{i.progress.total ? `${i.progress.reprises}/${i.progress.total} capacités reprises` : "aucune capacité reliée"}</small>
+          {advice[i.id] ? <small className="kanban-next">→ {advice[i.id].headline}</small> : null}</button>)}
+        {cards.length === 0 ? <small>Rien ici.</small> : null}</div>; })}</div>
+    {sel ? null : <small>Cliquez sur un chantier pour voir quoi faire et le faire avancer.</small>}
+    <ul className="cap-list" id="site-detail">{(sel ? [sel] : []).map((site) => {
       const next = NEXT[site.status]; const back = BACK[site.status]; const answer = asked[site.id];
       return <li key={site.id} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{site.title}</strong>
         <small>{site.status_label} · {site.id}{site.owner && site.owner !== "À attribuer" ? ` · ${site.owner}` : ""}</small>
@@ -152,7 +161,6 @@ function WorksitesBoard() {
         {answer ? <div><small>{answer.answer}</small>{answer.details?.map((d, i) => <small key={i}>{d}</small>)}</div> : null}
         {open === site.id ? <ul className="cap-list">{site.capabilities.map((c) => <li key={c.id}><small>{c.id} · {c.name} — </small><Badge tone={CAP_TONE[c.status] || "neutral"}>{CAP_TEXT[c.status] || c.status}</Badge></li>)}</ul> : null}
       </li>; })}</ul>
-    {shown.length === 0 ? <small>Aucun chantier dans cette catégorie.</small> : null}
     <small className="cap-limits">Le statut que vous posez est déclaratif : il n’atteste rien et n’autorise rien. {data.matching}</small>
   </Panel>;
 }
@@ -164,6 +172,7 @@ export function PilotPage() {
   const [answer, setAnswer] = useState<Piloted | null>(null);
   const [asked, setAsked] = useState("");
   const [error, setError] = useState("");
+  const [tab, setTab] = useState<"chantiers" | "outils">("chantiers");
   async function run(text: string) {
     const clean = text.trim(); if (!clean) return;
     setMessage(clean); setBusy(true); setError("");
@@ -172,8 +181,9 @@ export function PilotPage() {
     finally { setBusy(false); }
   }
   return <>
-    <PageHeader eyebrow="Piloter" title="Dites ce que vous voulez" description="Écrivez une phrase en français. Obsidia choisit le bon outil, vous répond et vous laisse garder le résultat. Il lit et conseille : il n’exécute rien." />
-    <Panel title="Ma demande">
+    <PageHeader eyebrow="Piloter" title="Piloter" description="Vos chantiers d’un côté, les outils d’Obsidia de l’autre. Obsidia lit et conseille : le noyau KX108 décide." />
+    <div className="row pilot-tabs"><Button variant={tab === "chantiers" ? "primary" : "secondary"} onClick={() => setTab("chantiers")}>Mes chantiers</Button><Button variant={tab === "outils" ? "primary" : "secondary"} onClick={() => setTab("outils")}>Mes outils</Button></div>
+    {tab === "outils" ? <Panel title="Ma demande">
       <div className="intent-try">
         <div className="row"><input value={message} maxLength={2000} placeholder="Ex. : Quel est le risque d’un virement de 5000 euros ?" onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !busy) void run(message); }} aria-label="Ma demande" />
@@ -188,9 +198,7 @@ export function PilotPage() {
           {answer.available && answer.save_summary ? <SaveRow kind={answer.tool} title={`${answer.label} : « ${asked.slice(0, 60)} »`} summary={answer.save_summary} details={{ question: asked, details: answer.details }} /> : null}
         </div> : null}
       </div>
-    </Panel>
-    <WorksitesBoard />
-    <CompilerCard />
-    <ConvergencePanel />
+    </Panel> : null}
+    {tab === "chantiers" ? <WorksitesBoard /> : <><CompilerCard /><ConvergencePanel /></>}
   </>;
 }
