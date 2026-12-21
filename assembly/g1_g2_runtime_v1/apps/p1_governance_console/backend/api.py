@@ -2373,6 +2373,9 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     # --- Atelier : conversation avec Brody (lecture seule) et espace de travail réel d'Obsidure -------------------------
     from ..adapters.convergence_runner_v16 import unified_root as unified_root_path
     ATELIER_KEY = "atelier_conversation"
+
+    def _atelier_key(scope: str) -> str:
+        return ATELIER_KEY if scope in ("", "all") else f"{ATELIER_KEY}_{scope if scope in ('brody', 'obsidure') else 'all'}"
     WS_PENDING: dict[str, Any] = {}
 
     def _founder_only(environment: str) -> None:
@@ -2380,14 +2383,14 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
 
     @app.get("/api/v16/atelier/conversation")
-    def atelier_conversation(environment: str = "FOUNDER") -> dict[str, Any]:
+    def atelier_conversation(environment: str = "FOUNDER", scope: str = "all") -> dict[str, Any]:
         _founder_only(environment)
-        return {"messages": (registry.get_product_state(ATELIER_KEY) or {}).get("messages", []), "authority": "NONE"}
+        return {"messages": (registry.get_product_state(_atelier_key(scope)) or {}).get("messages", []), "authority": "NONE"}
 
     @app.delete("/api/v16/atelier/conversation")
-    def atelier_clear(environment: str = "FOUNDER") -> dict[str, Any]:
+    def atelier_clear(environment: str = "FOUNDER", scope: str = "all") -> dict[str, Any]:
         _founder_only(environment)
-        registry.save_product_state(ATELIER_KEY, {"messages": []})
+        registry.save_product_state(_atelier_key(scope), {"messages": []})
         return {"cleared": True}
 
     @app.post("/api/v16/atelier/say")
@@ -2398,7 +2401,9 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         text = str(body.get("message") or "").strip()[:2000]
         if not text:
             raise HTTPException(status_code=422, detail={"reason": "MESSAGE_REQUIRED"})
-        messages = (registry.get_product_state(ATELIER_KEY) or {}).get("messages", [])
+        scope = str(body.get("scope") or "all")
+        akey = _atelier_key(scope)
+        messages = (registry.get_product_state(akey) or {}).get("messages", [])
         history = [m["text"] for m in messages if m.get("role") == "user"][-8:]
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         import re as _re
@@ -2406,7 +2411,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         plan_out: dict[str, Any] | None = None
         form = None
         m_cls = _re.search(r"\bclasse\s+([A-Za-z_][A-Za-z0-9_]*)", text, _re.IGNORECASE)
-        if m_cls and _re.search(r"\b(cr[ée]e|crée|ajoute|fais|fabrique|construis|g[ée]n[èe]re|[ée]cris)\b", text, _re.IGNORECASE):
+        if scope != "brody" and m_cls and _re.search(r"\b(cr[ée]e|crée|ajoute|fais|fabrique|construis|g[ée]n[èe]re|[ée]cris)\b", text, _re.IGNORECASE):
             cls = m_cls.group(1)
             m_path = _re.search(r"([A-Za-z0-9_][A-Za-z0-9_/\\]*\.py)", text)
             path = (m_path.group(1).replace("\\", "/") if m_path else f"src/{cls.lower()}.py")
@@ -2419,7 +2424,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                     if name and name not in {"un", "une", "des", "les", "le", "la", "champ", "champs"}:
                         fields.append({"name": name, "annotation": ann.strip() if ann.strip() in ("str", "int", "float", "bool") else "str"})
             form = {"path": path, "class_name": cls, "docstring": f"Classe {cls}.", "fields": fields}
-        if not form:
+        if scope != "brody" and not form:
             m_ch = _re.search(r"\bchamp\s+([A-Za-z_][A-Za-z0-9_]*)(?::(str|int|float|bool))?\s+(?:[àa]|au|[àa] la|de|dans)\s+(?:la\s+classe\s+)?([A-Za-z_][A-Za-z0-9_]*)", text, _re.IGNORECASE)
             m_fn = _re.search(r"\bfonction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)(?:\s*(?:->|retourne)\s*([A-Za-z_][A-Za-z0-9_]*))?", text, _re.IGNORECASE)
             m_p = _re.search(r"([A-Za-z0-9_][A-Za-z0-9_/\\]*\.py)", text)
@@ -2436,7 +2441,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 form = {"kind": "fonction", "path": (m_p.group(1).replace("\\", "/") if m_p else "src/outils.py"), "name": m_fn.group(1), "args": args_spec,
                         "returns": ret if ret in ("str", "int", "float", "bool") else "str", "returns_arg": (args_spec[0]["name"] if args_spec else "")}
         extra_reply = None
-        if not form:
+        if scope != "brody" and not form:
             from ..adapters.atelier_router_v16 import detect_lab, match_worksite, wants_worksites
             from ..adapters.worksites_v16 import board as _board_, summary_text as _summary
             from ..adapters.next_step_v16 import advise as _advise
@@ -2453,6 +2458,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                                    "text": "Voici ce que je ferais (rien n'est lancé tant que vous n'avez pas confirmé) :\n- " + "\n- ".join(planned["lines"])}
                 except HTTPException as exc:
                     extra_reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Je ne peux pas préparer ce geste : " + str((exc.detail or {}).get("reason") if isinstance(exc.detail, dict) else exc.detail)}
+            elif scope != "all":
+                extra_reply = None
             elif site is not None and wants_worksites(text):
                 adv = _advise(site)
                 extra_reply = {"role": "brody", "ok": True, "status": "WORKSITE_ADVICE", "engines": ["Chantiers"], "at": now, "text": "\n".join(adv["text"])}
@@ -2472,6 +2479,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                          "text": f"J'ai demandé à Obsidure de préparer « {form.get('kind', 'classe')} » ({form['path']}). Le code est ci-dessous : rien n'est écrit tant que vous n'avez pas cliqué sur « Appliquer »."}
             except HTTPException as exc:
                 reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Obsidure ne peut pas préparer ceci : " + str((exc.detail or {}).get("reason") if isinstance(exc.detail, dict) else exc.detail)}
+        elif scope == "obsidure":
+            reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Ici, on construit avec Obsidure. Dites par exemple : « Crée une classe Client avec nom, age:int dans src/client.py », « Ajoute un champ email à Client dans src/client.py », « Ajoute une fonction total(a:int, b:int) -> int », ou « Rejoue les tests de CAP-OBS-03 ». Pour discuter, allez dans l'espace Brody."}
         else:
             r = run_capability("CAP-BRD-06:converse", message=text, history=history)
             if not r or not r.get("ok"):
@@ -2491,8 +2500,21 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 else:
                     reply = {"role": "brody", "ok": True, "status": r.get("status"), "engines": r.get("engines", []), "at": now, "text": r["answer"] + "\n\n[Qwen indisponible pour le secours.]"}
         messages = (messages + [{"role": "user", "text": text, "at": now}, reply])[-60:]
-        registry.save_product_state(ATELIER_KEY, {"messages": messages})
+        registry.save_product_state(akey, {"messages": messages})
         return {"reply": reply, "authority": "NONE", "read_only": True, "real_effect": False}
+
+    @app.get("/api/v16/stack/status")
+    def stack_status(environment: str = "FOUNDER") -> dict[str, Any]:
+        """État réel de toute la pile Obsidia (mesuré à chaque appel) et de chaque capacité. Lecture seule, Fondateur."""
+        _founder_only(environment)
+        from ..adapters import stack_v16
+        from ..adapters import workspace_v16 as ws
+        try:
+            wstate = ws.state()
+        except Exception:  # noqa: BLE001 - l'état de l'espace de travail ne doit pas bloquer le tableau
+            wstate = None
+        kernel = evaluate_governed_execute_attempt("WORLD_ACTION")
+        return {"components": stack_v16.components(wstate, guide_status(), kernel), "capabilities": stack_v16.capabilities(), "authority": "NONE", "read_only": True}
 
     @app.post("/api/v16/atelier/qwen")
     def atelier_qwen(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
@@ -2506,8 +2528,9 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         reply = ({"role": "qwen", "text": str(r.get("answer")), "ok": True, "at": now} if r.get("ok")
                  else {"role": "qwen", "text": "Qwen n'a pas répondu (" + str(r.get("reason")) + ").", "ok": False, "at": now})
-        messages = ((registry.get_product_state(ATELIER_KEY) or {}).get("messages", []) + [reply])[-60:]
-        registry.save_product_state(ATELIER_KEY, {"messages": messages})
+        akey = _atelier_key(str(body.get("scope") or "all"))
+        messages = ((registry.get_product_state(akey) or {}).get("messages", []) + [reply])[-60:]
+        registry.save_product_state(akey, {"messages": messages})
         return {"reply": reply, "authority": "NONE", "attested": False}
 
     @app.get("/api/v16/workspace")
@@ -2515,6 +2538,18 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         _founder_only(environment)
         from ..adapters import workspace_v16 as ws
         return {**ws.state(), "authority": "NONE", "pushed": False}
+
+    @app.get("/api/v16/workspace/file")
+    def workspace_file(path: str, environment: str = "FOUNDER") -> dict[str, Any]:
+        _founder_only(environment)
+        from ..adapters import workspace_v16 as ws
+        try:
+            text = ws.read_source(path)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail={"reason": str(exc)})
+        if text is None:
+            raise HTTPException(status_code=404, detail={"reason": "FILE_NOT_FOUND"})
+        return {"path": path, "text": text[:40000]}
 
     @app.post("/api/v16/workspace/plan")
     def workspace_plan(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:

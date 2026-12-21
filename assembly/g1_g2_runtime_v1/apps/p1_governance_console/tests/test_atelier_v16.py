@@ -129,3 +129,22 @@ def test_atelier_routes_tools_worksites_and_lab_from_one_sentence(tmp_path, monk
     assert say("Rejoue les tests de CAP-INCONNU-99")["status"] != "LAB_PLAN"
     imp = say("Importe le dossier C:\\Users\\Nope\\inexistant")
     assert imp["ok"] is False and "Je ne peux pas préparer" in imp["text"]
+
+
+def test_stack_status_is_measured_founder_only_and_scopes_are_separate(tmp_path, monkeypatch):
+    import p1_governance_console.backend.api as api_module
+    monkeypatch.setenv("OBSIDIA_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setattr(api_module, "run_local_task", lambda instruction: {"ok": True, "answer": "ok"})
+    c = _client(tmp_path)
+    F = {"environment": "FOUNDER"}
+    assert c.get("/api/v16/stack/status", params={"environment": "CLIENT"}).status_code == 403
+    s = c.get("/api/v16/stack/status", params=F).json()
+    names = {x["name"]: x for x in s["components"]}
+    assert names["Noyau KX108"]["real"] is True and "HOLD" in names["Noyau KX108"]["detail"] and s["read_only"] is True
+    assert any(x["id"] == "CAP-OBS-03" and x["usable_in_p1"] for x in s["capabilities"])
+    c.post("/api/v16/atelier/say", params=F, json={"message": "Que sais-tu de KX108 ?", "scope": "brody"})
+    ob = c.post("/api/v16/atelier/say", params=F, json={"message": "Où en sont mes chantiers ?", "scope": "obsidure"}).json()["reply"]
+    assert "on construit avec Obsidure" in ob["text"]
+    assert len(c.get("/api/v16/atelier/conversation", params={**F, "scope": "brody"}).json()["messages"]) == 2
+    assert len(c.get("/api/v16/atelier/conversation", params={**F, "scope": "obsidure"}).json()["messages"]) == 2
+    assert c.get("/api/v16/atelier/conversation", params={**F, "scope": "all"}).json()["messages"] == []

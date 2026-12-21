@@ -21,7 +21,7 @@ from .convergence_runner_v16 import run_capability, unified_root
 CAP_DIR = re.compile(r"^CAP-[A-Z0-9]+(-[A-Z0-9]+)*_[a-z0-9][a-z0-9-]*$")
 LABEL = re.compile(r"^[a-z0-9][a-z0-9-]{2,70}$")
 REPO = re.compile(r"^Eaubin08/[A-Za-z0-9._-]{1,100}$")
-TIMEOUT = {"retest": 900, "import_local": 900, "import_github": 900}
+TIMEOUT = {"retest": 900, "import_local": 900, "import_github": 900, "verify_sources": 900}
 TTL = 600
 MAX_WALK = 60000
 
@@ -52,6 +52,8 @@ def _command(kind: str, params: dict[str, Any]) -> tuple[list[str], list[str]]:
         if not CAP_DIR.match(name) or not (root / "capabilities" / name).is_dir():
             raise ValueError("Capacité inconnue (dossier introuvable dans capabilities/).")
         return base + [str(tools / "run_capability_tests.py"), name], [f"Rejouer les tests d'origine de {name} dans un laboratoire isolé.", "Écrit seulement capabilities/<capacité>/STATUS.json (résultat daté)."]
+    if kind == "verify_sources":
+        return base + [str(tools / "verify_sources.py")], ["Recalculer les empreintes de toutes les sources figées et signaler toute dérive.", "Lecture seule : ne modifie rien (peut durer plusieurs minutes)."]
     label = str(params.get("label") or "")
     if not LABEL.match(label) or (root / "sources" / label).exists():
         raise ValueError("Nom d'instantané invalide ou déjà pris (lettres minuscules, chiffres, tirets ; 3 à 71 caractères).")

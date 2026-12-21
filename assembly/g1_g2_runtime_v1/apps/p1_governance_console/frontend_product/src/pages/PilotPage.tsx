@@ -33,7 +33,7 @@ const COLS: Record<string, string> = { TODO: "À faire", DOING: "En cours", REVI
 type LabPlan = { lines: string[]; confirm_token: string };
 type LabResult = { ok: boolean; exit_code: number; output_tail: string[]; seal?: string | null; reason?: string };
 // Geste réel de laboratoire en deux temps : on montre ce qui va se passer, puis la personne confirme.
-function LabRunner({ kind, params, label }: { kind: string; params: Record<string, string>; label: string }) {
+export function LabRunner({ kind, params, label }: { kind: string; params: Record<string, string>; label: string }) {
   const [plan, setPlan] = useState<LabPlan | null>(null);
   const [res, setRes] = useState<LabResult | null>(null);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
@@ -59,7 +59,7 @@ function LabRunner({ kind, params, label }: { kind: string; params: Record<strin
   </div>;
 }
 
-function LabCard() {
+export function LabCard() {
   const [kind, setKind] = useState("import_local");
   const [path, setPath] = useState(""); const [repo, setRepo] = useState("Eaubin08/"); const [capDir, setCapDir] = useState(""); const [name, setName] = useState("");
   const params: Record<string, string> = kind === "import_local" ? { path, label: name } : kind === "import_github" ? { repo, label: name } : { capability_dir: capDir };
@@ -103,7 +103,7 @@ function CompilerCard() {
     </div></Panel>;
 }
 
-function WorksitesBoard() {
+export function WorksitesBoard() {
   const [data, setData] = useState<Board | null>(null);
   const [open, setOpen] = useState<string>("");
   const [selId, setSelId] = useState("");
