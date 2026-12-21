@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, ClipboardCopy, ChevronRight, Plus } from "lucide-react";
 import { SectionTabs } from "../components/SectionTabs";
 import { useLoad } from "../lib/useLoad";
@@ -158,6 +159,15 @@ export function MissionsPage() {
   const moveMission = (m: Mission, status: string) => run(async () => { await post(`/api/v16/missions/${encodeURIComponent(m.id)}`, { environment: "FOUNDER", status }); missions.refresh(); }, "Changement impossible.");
   function delegate(m: Mission) { setLinkId(m.id); setCurrent(null); setStep(1); setTitle(m.title); setObjective(m.details || m.title); setError(""); setNotice(""); setView("wizard"); }
   function startNew() { setView("wizard"); restart(); }
+  const [params, setParams] = useSearchParams();
+  const wanted = params.get("delegate");
+  useEffect(() => {
+    if (!wanted || !missions.data) return;
+    const m = missions.data.missions.find((x) => x.id === wanted);
+    if (m) delegate(m);
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, missions.data]);
   function restart() { setCurrent(null); setStep(1); setTitle(""); setObjective(""); setReply(""); setError(""); setNotice(""); }
 
   if ((projects.loading && !projects.data) || (handoffs.loading && !handoffs.data) || (missions.loading && !missions.data)) return <Loading label="Chargement des missions…" />;

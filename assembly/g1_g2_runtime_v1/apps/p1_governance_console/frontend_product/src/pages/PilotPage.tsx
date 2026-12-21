@@ -64,7 +64,7 @@ function WorksitesBoard() {
           {back ? <Button variant="secondary" disabled={busyId === site.id} onClick={() => void move(site, back)}>Reculer</Button> : null}
           <Button variant="secondary" disabled={busyId === site.id} onClick={() => void ask(site)}>Demander à Obsidia</Button>
           {site.progress.total ? <Button variant="secondary" onClick={() => setOpen(open === site.id ? "" : site.id)}>{open === site.id ? "Masquer les capacités" : "Voir les capacités"}</Button> : null}
-          <Link className="nav-link" to="/projects">Ouvrir dans Missions</Link></div>
+          <Link className="nav-link" to={`/projects?delegate=${encodeURIComponent(site.id)}`}>Lancer ce chantier avec une IA</Link></div>
         {answer ? <div><small>{answer.answer}</small>{answer.details?.map((d, i) => <small key={i}>{d}</small>)}</div> : null}
         {open === site.id ? <ul className="cap-list">{site.capabilities.map((c) => <li key={c.id}><small>{c.id} · {c.name} — </small><Badge tone={CAP_TONE[c.status] || "neutral"}>{CAP_TEXT[c.status] || c.status}</Badge></li>)}</ul> : null}
       </li>; })}</ul>
