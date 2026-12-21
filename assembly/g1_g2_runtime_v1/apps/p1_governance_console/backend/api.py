@@ -2265,9 +2265,18 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     def convergence_pilot(request: IntentTryRequest, environment: str = "FOUNDER") -> dict[str, Any]:
         """Piloter : une phrase en français -> le bon outil reconnu (lecture seule, rien d'exécuté). Fondateur seulement."""
         from ..adapters.pilot_router_v16 import pilot
+        from ..adapters.worksites_v16 import board
         if product_environment(environment) != "FOUNDER":
             raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
-        return pilot(request.message)
+        return pilot(request.message, worksites=lambda: board(_missions_load("FOUNDER")))
+
+    @app.get("/api/v16/convergence/worksites")
+    def convergence_worksites(environment: str = "FOUNDER") -> dict[str, Any]:
+        """Mes chantiers : missions actives du Fondateur reliées aux capacités du dépôt de réunification (lecture seule)."""
+        from ..adapters.worksites_v16 import board
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        return board(_missions_load("FOUNDER"))
 
     @app.get("/api/v16/convergence")
     def v16_convergence(environment: str = "FOUNDER") -> dict[str, Any]:

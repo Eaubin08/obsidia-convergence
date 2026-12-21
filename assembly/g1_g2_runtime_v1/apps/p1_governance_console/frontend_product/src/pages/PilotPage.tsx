@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { Badge, Button, InlineNotice, PageHeader, Panel } from "../components/ui";
 import { ConvergencePanel, SaveRow } from "../components/ConvergencePanel";
@@ -10,8 +11,67 @@ const EXAMPLES = [
   "Quel est le risque d’un virement de 5000 euros ?",
   "Crée un code : décision A ; décision B",
   "Les preuves du noyau sont-elles complètes ?",
+  "Où en sont mes chantiers ?",
 ];
-const TOOL_TONE: Record<string, "green" | "amber" | "blue"> = { memory: "blue", sigma: "blue", seal: "blue", proofs: "green", action_blocked: "amber", need_input: "amber" };
+const TOOL_TONE: Record<string, "green" | "amber" | "blue"> = { memory: "blue", sigma: "blue", seal: "blue", proofs: "green", worksites: "green", action_blocked: "amber", need_input: "amber" };
+
+type Cap = { id: string; name: string; status: string };
+type Site = { id: string; title: string; status: "TODO" | "DOING" | "REVIEW"; status_label: string; owner: string; details: string; capabilities: Cap[];
+  progress: { total: number; reprises: number; sources: number; restantes: number } };
+type Board = { counts: Record<string, number>; items: Site[]; matching: string };
+const CAP_TEXT: Record<string, string> = { MERGED_IN_LAB: "reprise et testée", FUNCTIONAL_FOR_P1: "fonctionnelle", SOURCES_IMPORTED: "sources rapatriées", NOT_IMPORTED: "pas encore rapatriée", X138_SCOPE: "chantier X138", TO_DECIDE: "à trancher" };
+const CAP_TONE: Record<string, "green" | "blue" | "neutral" | "amber"> = { MERGED_IN_LAB: "green", FUNCTIONAL_FOR_P1: "green", SOURCES_IMPORTED: "blue", NOT_IMPORTED: "neutral", X138_SCOPE: "amber", TO_DECIDE: "amber" };
+const NEXT: Record<string, { to: string; label: string } | undefined> = { TODO: { to: "DOING", label: "Démarrer" }, DOING: { to: "REVIEW", label: "Passer à contrôler" }, REVIEW: { to: "DONE", label: "Marquer terminé" } };
+const BACK: Record<string, string | undefined> = { DOING: "TODO", REVIEW: "DOING" };
+const FILTERS: [string, string][] = [["ALL", "Tous"], ["DOING", "En cours"], ["REVIEW", "À contrôler"], ["TODO", "À faire"]];
+
+// Mes chantiers : vos missions actives, reliées aux capacités du dépôt de réunification. Le statut est déclaratif : il n’atteste rien.
+function WorksitesBoard() {
+  const [data, setData] = useState<Board | null>(null);
+  const [filter, setFilter] = useState("ALL");
+  const [open, setOpen] = useState<string>("");
+  const [busyId, setBusyId] = useState("");
+  const [asked, setAsked] = useState<Record<string, Piloted>>({});
+  const [error, setError] = useState("");
+  async function load() { try { setData(await api<Board>("/api/v16/convergence/worksites?environment=FOUNDER")); setError(""); } catch (e) { setError(e instanceof Error ? e.message : "Chargement impossible"); } }
+  useEffect(() => { void load(); }, []);
+  async function move(site: Site, status: string) {
+    setBusyId(site.id);
+    try { await api(`/api/v16/missions/${site.id}`, { method: "POST", body: JSON.stringify({ environment: "FOUNDER", status }) }); await load(); }
+    catch (e) { setError(e instanceof Error ? e.message : "Changement impossible"); }
+    finally { setBusyId(""); }
+  }
+  async function ask(site: Site) {
+    setBusyId(site.id);
+    try { const r = await api<Piloted>("/api/v16/convergence/pilot?environment=FOUNDER", { method: "POST", body: JSON.stringify({ message: `Que dit la mémoire sur ${site.title} ?` }) }); setAsked((a) => ({ ...a, [site.id]: r })); }
+    catch (e) { setError(e instanceof Error ? e.message : "Question impossible"); }
+    finally { setBusyId(""); }
+  }
+  if (error && !data) return <Panel title="Mes chantiers"><InlineNotice tone="warning">{error}</InlineNotice></Panel>;
+  if (!data) return null;
+  const shown = data.items.filter((i) => filter === "ALL" || i.status === filter);
+  return <Panel title="Mes chantiers" description="Vos missions actives, avec les capacités d’Obsidia qui s’y rattachent. Cliquez sur un chantier pour le faire avancer.">
+    <div className="row">{FILTERS.map(([k, t]) => <Button key={k} variant={filter === k ? "primary" : "secondary"} onClick={() => setFilter(k)}>{t}{k !== "ALL" ? ` (${data.counts[k] ?? 0})` : ` (${data.items.length})`}</Button>)}</div>
+    {error ? <InlineNotice tone="warning">{error}</InlineNotice> : null}
+    <ul className="cap-list">{shown.map((site) => {
+      const next = NEXT[site.status]; const back = BACK[site.status]; const answer = asked[site.id];
+      return <li key={site.id} className="cap-item"><div className="cap-head"><span className="cap-main"><strong>{site.title}</strong>
+        <small>{site.status_label} · {site.id}{site.owner && site.owner !== "À attribuer" ? ` · ${site.owner}` : ""}</small>
+        <small>{site.progress.total ? `Capacités liées : ${site.progress.reprises} reprises sur ${site.progress.total} (${site.progress.sources} avec sources, ${site.progress.restantes} pas encore rapatriées)` : "Aucune capacité reconnue pour ce chantier."}</small></span>
+        <Badge tone={site.status === "DOING" ? "green" : site.status === "REVIEW" ? "amber" : "neutral"}>{site.status_label}</Badge></div>
+        <div className="row">
+          {next ? <Button busy={busyId === site.id} disabled={busyId === site.id} onClick={() => void move(site, next.to)}>{next.label}</Button> : null}
+          {back ? <Button variant="secondary" disabled={busyId === site.id} onClick={() => void move(site, back)}>Reculer</Button> : null}
+          <Button variant="secondary" disabled={busyId === site.id} onClick={() => void ask(site)}>Demander à Obsidia</Button>
+          {site.progress.total ? <Button variant="secondary" onClick={() => setOpen(open === site.id ? "" : site.id)}>{open === site.id ? "Masquer les capacités" : "Voir les capacités"}</Button> : null}
+          <Link className="nav-link" to="/projects">Ouvrir dans Missions</Link></div>
+        {answer ? <div><small>{answer.answer}</small>{answer.details?.map((d, i) => <small key={i}>{d}</small>)}</div> : null}
+        {open === site.id ? <ul className="cap-list">{site.capabilities.map((c) => <li key={c.id}><small>{c.id} · {c.name} — </small><Badge tone={CAP_TONE[c.status] || "neutral"}>{CAP_TEXT[c.status] || c.status}</Badge></li>)}</ul> : null}
+      </li>; })}</ul>
+    {shown.length === 0 ? <small>Aucun chantier dans cette catégorie.</small> : null}
+    <small className="cap-limits">Le statut que vous posez est déclaratif : il n’atteste rien et n’autorise rien. {data.matching}</small>
+  </Panel>;
+}
 
 // Piloter : une phrase en français, Obsidia choisit l’outil. Lecture seule : rien n’est exécuté ni décidé.
 export function PilotPage() {
@@ -45,6 +105,7 @@ export function PilotPage() {
         </div> : null}
       </div>
     </Panel>
+    <WorksitesBoard />
     <ConvergencePanel />
   </>;
 }

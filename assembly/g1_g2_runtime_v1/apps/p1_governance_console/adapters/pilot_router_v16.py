@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from typing import Any
+from typing import Any, Callable
 
 from .convergence_runner_v16 import ask_chain, run_capability
 
@@ -21,6 +21,8 @@ def _plain(text: str) -> str:
 
 def pick_tool(message: str) -> str:
     t = _plain(message)
+    if re.search(r"chantier|\bmissions?\b|ou en (est|sont)|avancement|a faire|en cours", t) and not re.search(r"\bpreuves?\b|\blean\b", t):
+        return "worksites"
     if re.search(r"\bpreuves?\b|\blean\b|theoreme|\bsorry\b|noyau.*(complet|trou)", t):
         return "proofs"
     if re.search(r"\bcode\b|empreinte|scell|anti.?modif|inalter|n.?a pas ete modifie", t) and re.search(r"[:;\n]", message):
@@ -56,7 +58,7 @@ def _items(message: str) -> list[str]:
     return [p.strip() for p in re.split(r"[;\n]", body) if p.strip()][:200]
 
 
-def pilot(message: str) -> dict[str, Any]:
+def pilot(message: str, worksites: Callable[[], dict[str, Any]] | None = None) -> dict[str, Any]:
     base = {"message": message, "read_only": True, "authority": "NONE", "kernel_authority": "KX108_ONLY", "real_effect": False}
     guard = run_capability("CAP-ORCH-01", message=message)
     intent = (guard or {}).get("intent_category")
@@ -65,6 +67,10 @@ def pilot(message: str) -> dict[str, Any]:
         return {**base, "tool": "action_blocked", "label": "Demande d'action", "intent": intent,
                 "answer": "Cette phrase demande une action. Obsidia ne l'exécute pas : l'interface ne fait que lire et conseiller, et le noyau est en HOLD. "
                           "Reformulez en question (« Que dit la mémoire sur… ? », « Quel est le risque de… ? ») pour obtenir une réponse.", "details": []}
+    if tool == "worksites" and worksites is not None:
+        from .worksites_v16 import summary_text
+        text, lines = summary_text(worksites())
+        return {**base, "tool": "worksites", "label": "Mes chantiers", "intent": intent, "available": True, "answer": text, "details": lines, "save_summary": text}
     if tool == "proofs":
         r = run_capability("CAP-LEAN-01")
         if not r or not r.get("ok"):

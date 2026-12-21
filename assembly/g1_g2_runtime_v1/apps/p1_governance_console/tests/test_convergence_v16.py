@@ -176,3 +176,24 @@ def test_pilot_end_to_end_and_blocks_actions(tmp_path):
     sigma = ask("Quel est le risque d'un virement de 5000 euros ?").json()
     assert sigma["tool"] == "sigma" and "autorise rien" in sigma["answer"]
     assert ask("Crée un code sans liste").json()["tool"] in ("need_input", "memory", "seal")
+
+
+def test_worksites_link_missions_to_registry_and_pilot_answers(tmp_path, monkeypatch):
+    from p1_governance_console.adapters.worksites_v16 import board, match_capabilities
+    rows = [{"id": "CAP-1", "name": "Mémoire Brody", "domain": "Brody", "status": "MERGED_IN_LAB"},
+            {"id": "CAP-2", "name": "Monde", "domain": "Brody World", "status": "NOT_IMPORTED"},
+            {"id": "CAP-3", "name": "Sources", "domain": "Obsidure", "status": "SOURCES_IMPORTED"}]
+    assert [c["id"] for c in match_capabilities("BRODY · Contexte", rows)] == ["CAP-1", "CAP-2"]  # Brody World fait partie de Brody
+    assert [c["id"] for c in match_capabilities("OBSIDURE · Fusion", rows)] == ["CAP-3"]
+    data = board([{"id": "M1", "title": "BRODY · Contexte", "status": "DOING"}, {"id": "M2", "title": "OBSIDURE · Fusion", "status": "TODO"},
+                  {"id": "M3", "title": "X", "status": "DONE"}], rows)
+    assert data["counts"] == {"DOING": 1, "REVIEW": 0, "TODO": 1} and [i["id"] for i in data["items"]] == ["M1", "M2"]
+    assert data["items"][0]["progress"] == {"total": 2, "reprises": 1, "sources": 0, "restantes": 1} and data["authority"] == "NONE"
+    c = _client(tmp_path)
+    assert c.get("/api/v16/convergence/worksites", params={"environment": "CLIENT"}).status_code == 403
+    mission = c.post("/api/v16/missions", json={"environment": "FOUNDER", "title": "BRODY · Test chantier"}).json()["mission"]
+    c.post(f"/api/v16/missions/{mission['id']}", json={"environment": "FOUNDER", "status": "DOING"})
+    w = c.get("/api/v16/convergence/worksites", params={"environment": "FOUNDER"}).json()
+    assert any(i["id"] == mission["id"] and i["status"] == "DOING" for i in w["items"])
+    p = c.post("/api/v16/convergence/pilot", params={"environment": "FOUNDER"}, json={"message": "Où en sont mes chantiers ?"}).json()
+    assert p["tool"] == "worksites" and "chantiers actifs" in p["answer"]
