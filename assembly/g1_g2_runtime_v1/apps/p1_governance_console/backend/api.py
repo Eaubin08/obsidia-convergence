@@ -2469,7 +2469,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             try:
                 plan_out = workspace_plan(form, environment)
                 reply = {"role": "brody", "ok": True, "status": "OBSIDURE_PLAN", "engines": ["Obsidure (CAP-OBS-03)"], "at": now, "form": form, "plan": plan_out,
-                         "text": f"J'ai demandé à Obsidure de préparer « {form.get('kind', 'classe')} » ({form['path']}). Le code est prêt dans l'Atelier (colonne de droite) : rien n'est écrit tant que vous n'avez pas cliqué sur « Appliquer »."}
+                         "text": f"J'ai demandé à Obsidure de préparer « {form.get('kind', 'classe')} » ({form['path']}). Le code est ci-dessous : rien n'est écrit tant que vous n'avez pas cliqué sur « Appliquer »."}
             except HTTPException as exc:
                 reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Obsidure ne peut pas préparer ceci : " + str((exc.detail or {}).get("reason") if isinstance(exc.detail, dict) else exc.detail)}
         else:
