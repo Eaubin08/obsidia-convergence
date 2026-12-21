@@ -199,3 +199,23 @@ def test_chat_drives_skills_kernel_history_capabilities(tmp_path, monkeypatch):
     assert say("Voici le retour de l'IA : rien")["ok"] is False  # plus aucune mission en attente
     q = say("Confie à Qwen : résumer le rôle de Sigma")
     assert q["status"] == "SKILL_MISSION_QWEN" and "Contrôle d'Obsidia" in q["text"]
+
+
+def test_return_check_never_touches_missions_from_other_pages(tmp_path, monkeypatch):
+    import p1_governance_console.backend.api as api_module
+    monkeypatch.setattr(api_module, "run_local_task", lambda instruction: {"ok": True, "answer": "ok"})
+    c = _client(tmp_path)
+    F = {"environment": "FOUNDER"}
+    proj = c.post("/api/projects", json={"name": "Autre page", "description": "x"}).json()["project"]["project_id"]
+    other = c.post("/api/gateway/prepare", json={"project_id": proj, "mission_id": "M-AUTRE", "agent_target": "AGY", "objective": "Travail d'une autre page"}).json()["handoff"]
+    scope = c.post("/api/v16/assistant/conversations", params=F).json()["scope"]
+    r = c.post("/api/v16/atelier/say", params=F, json={"message": 'Voici le retour de l\'IA : fini. {"summary":"x","delivered_outputs":[]}', "scope": scope}).json()["reply"]
+    assert r["ok"] is False and "je ne touche jamais aux missions des autres pages" in r["text"]
+    after = [h for h in c.get("/api/gateway/handoffs").json()["handoffs"] if h["handoff_id"] == other["handoff_id"]][0]
+    assert after["tracking_state"] == "INSTRUCTION_PREPARED" and not after.get("returned_payload")
+    m = c.post("/api/v16/atelier/say", params=F, json={"message": "Confie à Codex : un travail d'essai", "scope": scope}).json()["reply"]
+    assert m["status"] == "SKILL_MISSION" and m["handoff_id"] != other["handoff_id"]
+    ok = c.post("/api/v16/atelier/say", params=F, json={"message": 'Voici le retour de l\'IA : fini. {"summary":"x","delivered_outputs":[]}', "scope": scope}).json()["reply"]
+    assert ok["status"] == "SKILL_RETURN_CHECK"
+    after = [h for h in c.get("/api/gateway/handoffs").json()["handoffs"] if h["handoff_id"] == other["handoff_id"]][0]
+    assert after["tracking_state"] == "INSTRUCTION_PREPARED"

@@ -2476,25 +2476,27 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 mid = "M-CHAT-" + uuid.uuid4().hex[:4].upper()
                 prepared = gateway_prepare(GatewayPrepareRequest(project_id=pid, mission_id=mid, agent_target=tgt, objective=hit[1]["objective"]))["handoff"]
                 if tgt == "Qwen":
-                    q = run_local_task((prepared.get("instruction_txt") or "") + sk.RESPONSE_FORMAT)
+                    _chain = ask_chain(hit[1]["objective"], limit=3)
+                    _ex = "\n".join(f"- {x.get('title')}: {str(x.get('excerpt') or '')[:300]}" for x in (_chain.get("results") or [])) or "(aucun extrait trouvé)"
+                    q = run_local_task((prepared.get("instruction_txt") or "") + "\n\nEXTRAITS DE LA MÉMOIRE D'OBSIDIA (seule source permise ; si elle ne suffit pas, dis-le au lieu d'inventer) :\n" + _ex + sk.RESPONSE_FORMAT)
                     if q.get("ok"):
                         gateway_declare_transmission(prepared["handoff_id"])
                         imp = gateway_import_return(prepared["handoff_id"], GatewayReturnImportRequest(returned_payload=sk.extract_return_payload(str(q.get("answer")))))
                         ver = imp["comparison"]["verification"]
                         finds = "\n".join(f"  ! {f['detail']}" for f in ver.get("findings", [])) or "  (aucun problème bloquant détecté)"
-                        extra_reply = {"role": "brody", "ok": True, "status": "SKILL_MISSION_QWEN", "engines": ["Skill obsidia-mission", "Qwen local", "Skill obsidia-controle-retour"], "at": now,
+                        extra_reply = {"role": "brody", "ok": True, "status": "SKILL_MISSION_QWEN", "engines": ["Skill obsidia-mission", "Qwen local", "Skill obsidia-controle-retour"], "at": now, "handoff_id": prepared["handoff_id"],
                                        "text": f"Mission {mid} confiée à Qwen (local). Réponse de Qwen :\n{str(q.get('answer'))[:1500]}\n\nContrôle d'Obsidia ({imp['handoff']['tracking_state']}) :\n{finds}\nCe n'est pas une validation : la décision finale appartient au noyau KX108."}
                     else:
                         extra_reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Qwen n'a pas répondu (" + str(q.get("reason")) + "). La consigne est préparée (mission " + mid + ")."}
                 else:
-                    extra_reply = {"role": "brody", "ok": True, "status": "SKILL_MISSION", "engines": ["Skill obsidia-mission"], "at": now,
+                    extra_reply = {"role": "brody", "ok": True, "status": "SKILL_MISSION", "engines": ["Skill obsidia-mission"], "at": now, "handoff_id": prepared["handoff_id"],
                                    "text": f"Mission {mid} préparée pour {tgt}. Copiez la consigne ci-dessous dans l'outil de {tgt}, puis revenez ici avec : « Voici le retour de l'IA : … » (collez sa réponse).\n\n" + str(prepared.get("instruction_txt") or "")}
             elif hit and hit[0] == "retour":
-                pending = [h for h in registry.list_terminal_handoffs() if h.get("tracking_state") in ("INSTRUCTION_PREPARED", "INSTRUCTION_EXPORTED", "EXTERNAL_TRANSMISSION_DECLARED")]
-                if not pending:
-                    extra_reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Aucune mission en attente de retour. Confiez d'abord un travail : « Confie à Codex : <objectif> »."}
+                mine = [m_["handoff_id"] for m_ in messages if m_.get("handoff_id")]
+                h = next((x for hid in reversed(mine) if (x := registry.get_terminal_handoff(hid)) and x.get("tracking_state") in ("INSTRUCTION_PREPARED", "INSTRUCTION_EXPORTED", "EXTERNAL_TRANSMISSION_DECLARED")), None)
+                if h is None:
+                    extra_reply = {"role": "brody", "ok": False, "engines": [], "at": now, "text": "Aucune mission confiée depuis cette conversation n'attend de retour (je ne touche jamais aux missions des autres pages). Confiez d'abord un travail ici : « Confie à Codex : <objectif> »."}
                 else:
-                    h = sorted(pending, key=lambda x: str(x.get("created_at", "")))[-1]
                     gateway_declare_transmission(h["handoff_id"])
                     imp = gateway_import_return(h["handoff_id"], GatewayReturnImportRequest(returned_payload=sk.extract_return_payload(hit[1]["text"])))
                     ver = imp["comparison"]["verification"]
