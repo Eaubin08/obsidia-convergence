@@ -2270,6 +2270,40 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
         return pilot(request.message, worksites=lambda: board(_missions_load("FOUNDER")))
 
+    GOVERNED_KEY = "convergence_governed_actions"
+
+    @app.post("/api/v16/convergence/govern")
+    def convergence_govern(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """Parcours gouverné d'une action proposée sur un chantier : la porte KX108 décide (HOLD aujourd'hui), l'action reste suspendue. Journal gardé."""
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        from ..adapters.governed_path_v16 import govern
+        from ..adapters.worksites_v16 import board as _board
+        site = next((i for i in _board(_missions_load("FOUNDER"))["items"] if i.get("id") == str(body.get("site_id") or "")), None)
+        if site is None:
+            raise HTTPException(status_code=404, detail={"reason": "WORKSITE_NOT_FOUND"})
+        result = govern(site, str(body.get("action") or ""), str(body.get("effect") or ""), evaluate_governed_execute_attempt)
+        if not result.get("ok"):
+            raise HTTPException(status_code=422, detail={"reason": result.get("reason")})
+        op = registry.record_operation(kind="GOVERNED_ACTION_PROPOSAL", actor_id="founder:pilot", status=result["status"],
+                                       intent=f"Action proposée sur le chantier {site['id']} (passée par la porte KX108)",
+                                       payload={"site_id": site["id"], "effect": result["effect"], "action_sha256": result["seal"]},
+                                       result={"status": result["status"], "suspended": result["suspended"], "target_mutated": False},
+                                       provenance_class="REAL_NATIVE", provenance_source="p1_product_governed_path")
+        result["op_id"] = op["op_id"]
+        items = (registry.get_product_state(GOVERNED_KEY) or {}).get("items", [])
+        registry.save_product_state(GOVERNED_KEY, {"items": ([result] + items)[:200]})
+        return result
+
+    @app.get("/api/v16/convergence/governed")
+    def convergence_governed(site_id: str = "", environment: str = "FOUNDER") -> dict[str, Any]:
+        if product_environment(environment) != "FOUNDER":
+            raise HTTPException(status_code=403, detail={"reason": "CONVERGENCE_FOUNDER_ONLY"})
+        items = (registry.get_product_state(GOVERNED_KEY) or {}).get("items", [])
+        if site_id:
+            items = [i for i in items if i.get("site_id") == site_id]
+        return {"items": items, "authority": "NONE"}
+
     @app.post("/api/v16/convergence/work")
     def convergence_work(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
         """Obsidia travaille d'abord sur un chantier (capacités reprises) ; Qwen local seulement si demandé. Lecture seule, non attesté."""

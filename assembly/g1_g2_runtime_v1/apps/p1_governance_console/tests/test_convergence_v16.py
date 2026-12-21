@@ -99,7 +99,7 @@ def test_memory_context_voice_chain_runs_end_to_end_read_only(tmp_path, monkeypa
 
 def test_only_whitelisted_functions_can_be_run():
     from p1_governance_console.adapters.convergence_runner_v16 import ALLOWED, run_capability
-    assert set(ALLOWED) == {"CAP-MEM-01", "CAP-CTX-01", "CAP-ORCH-01", "CAP-COMP-01", "CAP-PROV-01", "CAP-SIG-01", "CAP-LEAN-01"}
+    assert set(ALLOWED) == {"CAP-MEM-01", "CAP-CTX-01", "CAP-ORCH-01", "CAP-COMP-01", "CAP-PROV-01", "CAP-SIG-01", "CAP-LEAN-01", "CAP-BRD-06", "CAP-OBS-03"}
     assert "CAP-KX108-CORE" not in ALLOWED and "CAP-P1-GOVERNANCE" not in ALLOWED  # le noyau et la chaîne d'écriture ne sont jamais appelables depuis l'interface
     assert run_capability("CAP-API-01", query="x") is None and run_capability("../../etc", query="x") is None
 
@@ -202,10 +202,37 @@ def test_worksites_link_missions_to_registry_and_pilot_answers(tmp_path, monkeyp
 def test_work_on_site_obsidia_first_qwen_secondary():
     from p1_governance_console.adapters.worksite_work_v16 import work_on
     site = {"id": "MIS-T", "title": "SOCLE · Preuves formelles et reçus", "capabilities": [
-        {"id": "CAP-LEAN-01", "name": "Preuves", "status": "MERGED_IN_LAB"}, {"id": "CAP-BRD-06", "name": "Orchestration", "status": "SOURCES_IMPORTED"}]}
+        {"id": "CAP-LEAN-01", "name": "Preuves", "status": "MERGED_IN_LAB"}, {"id": "CAP-BRD-09", "name": "Orchestration", "status": "SOURCES_IMPORTED"}]}
     calls = []
     r = work_on(site)
     assert r["by"] == "OBSIDIA" and r["qwen"] is None and r["attested"] is False and r["authority"] == "NONE" and r["real_effect"] is False
-    assert any("CAP-BRD-06" in line for line in r["lines"]) and any("Utilisable maintenant" in line for line in r["lines"])
+    assert any("CAP-BRD-09" in line for line in r["lines"]) and any("Utilisable maintenant" in line for line in r["lines"])
     r2 = work_on(site, qwen=lambda text: calls.append(text) or {"ok": True, "answer": "résumé"})
-    assert r2["qwen"]["ok"] and len(calls) == 1 and "CAP-BRD-06" in calls[0]
+    assert r2["qwen"]["ok"] and len(calls) == 1 and "CAP-BRD-09" in calls[0]
+
+
+def test_governed_path_suspends_and_never_applies():
+    from p1_governance_console.adapters.governed_path_v16 import govern
+    site = {"id": "MIS-T", "title": "BRODY · Orchestration", "capabilities": [{"id": "CAP-BRD-06", "name": "Orchestration", "status": "MERGED_IN_LAB"}, {"id": "CAP-BRD-09", "name": "Modules", "status": "NOT_IMPORTED"}]}
+    seen = []
+    hold = lambda effect: seen.append(effect) or {"verdict": {"status": "HOLD", "reason": "G1_G2_EXECUTION_NOT_RELEASED", "execution_authorized": False}}
+    r = govern(site, "Virement de 500 € vers un fournisseur", "WORLD_ACTION", hold)
+    assert r["ok"] and r["suspended"] and r["target_mutated"] is False and r["real_effect"] is False and seen == ["WORLD_ACTION"]
+    assert [s["n"] for s in r["steps"]] == [1, 2, 3, 4, 5, 6] and r["seal"]
+    assert "Sigma" in r["steps"][3]["name"] and "HOLD" in r["steps"][4]["result"] or "BLOCK" in r["steps"][3]["result"] or "ALLOW" in r["steps"][3]["result"]
+    assert govern(site, "", "WORLD_ACTION", hold)["ok"] is False and govern(site, "x", "INCONNU", hold)["ok"] is False
+
+
+def test_govern_route_end_to_end_isolated_registry(tmp_path):
+    c = _client(tmp_path)
+    mission = c.post("/api/v16/missions", json={"environment": "FOUNDER", "title": "BRODY · Test gouverné"}).json()["mission"]
+    body = {"site_id": mission["id"], "action": "Reprendre un module dans le dépôt unique", "effect": "CREATE_TARGET_FROM_SOURCE"}
+    assert c.post("/api/v16/convergence/govern", params={"environment": "CLIENT"}, json=body).status_code == 403
+    assert c.post("/api/v16/convergence/govern", params={"environment": "FOUNDER"}, json={**body, "site_id": "inconnu"}).status_code == 404
+    assert c.post("/api/v16/convergence/govern", params={"environment": "FOUNDER"}, json={**body, "effect": "FAIRE_N_IMPORTE_QUOI"}).status_code == 422
+    r = c.post("/api/v16/convergence/govern", params={"environment": "FOUNDER"}, json=body).json()
+    assert r["status"] == "HOLD" and r["suspended"] is True and r["execution_authorized"] is False and r["target_mutated"] is False and r["op_id"]
+    j = c.get("/api/v16/convergence/governed", params={"environment": "FOUNDER", "site_id": mission["id"]}).json()
+    assert len(j["items"]) == 1 and j["items"][0]["seal"] == r["seal"]
+    w = c.post("/api/v16/convergence/work", params={"environment": "FOUNDER"}, json={"site_id": mission["id"]}).json()
+    assert w["by"] == "OBSIDIA" and w["attested"] is False

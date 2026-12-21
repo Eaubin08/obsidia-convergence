@@ -16,7 +16,9 @@ const EXAMPLES = [
 const TOOL_TONE: Record<string, "green" | "amber" | "blue"> = { memory: "blue", sigma: "blue", seal: "blue", proofs: "green", worksites: "green", action_blocked: "amber", need_input: "amber" };
 
 type Cap = { id: string; name: string; status: string };
-type Worked = { summary: string; lines: string[]; seal?: string | null; qwen: { ok: boolean; answer?: string | null } | null };
+type Step = { n: number; name: string; result: string; by: string };
+type Governed = { action: string; effect_label: string; steps: Step[]; status: string; suspended: boolean; seal?: string | null; at: string };
+type Worked = { suggested_action?: { text: string; effect: string } | null; summary: string; lines: string[]; seal?: string | null; qwen: { ok: boolean; answer?: string | null } | null };
 type Site = { id: string; title: string; status: "TODO" | "DOING" | "REVIEW"; status_label: string; owner: string; details: string; capabilities: Cap[];
   progress: { total: number; reprises: number; sources: number; restantes: number } };
 type Board = { counts: Record<string, number>; items: Site[]; matching: string };
@@ -35,6 +37,18 @@ function WorksitesBoard() {
   const [asked, setAsked] = useState<Record<string, Piloted>>({});
   const [worked, setWorked] = useState<Record<string, Worked>>({});
   const [kept, setKept] = useState<Record<string, boolean>>({});
+  const [govern, setGovern] = useState<Record<string, { text: string; effect: string }>>({});
+  const [journal, setJournal] = useState<Record<string, Governed[]>>({});
+  async function loadJournal(id: string) {
+    try { const r = await api<{ items: Governed[] }>(`/api/v16/convergence/governed?site_id=${encodeURIComponent(id)}&environment=FOUNDER`); setJournal((j) => ({ ...j, [id]: r.items })); } catch { /* journal facultatif */ }
+  }
+  async function submitAction(site: Site) {
+    const g = govern[site.id]; if (!g || !g.text.trim()) return;
+    setBusyId(site.id);
+    try { await api("/api/v16/convergence/govern?environment=FOUNDER", { method: "POST", body: JSON.stringify({ site_id: site.id, action: g.text, effect: g.effect }) }); await loadJournal(site.id); setGovern((x) => ({ ...x, [site.id]: { ...g, text: "" } })); }
+    catch (e) { setError(e instanceof Error ? e.message : "Action impossible"); }
+    finally { setBusyId(""); }
+  }
   const [error, setError] = useState("");
   async function load() { try { setData(await api<Board>("/api/v16/convergence/worksites?environment=FOUNDER")); setError(""); } catch (e) { setError(e instanceof Error ? e.message : "Chargement impossible"); } }
   useEffect(() => { void load(); }, []);
@@ -85,6 +99,20 @@ function WorksitesBoard() {
           {worked[site.id].qwen ? <small>{worked[site.id].qwen?.ok ? `Mise en forme par Qwen (secondaire) : ${worked[site.id].qwen?.answer}` : "Qwen n’a pas répondu."}</small> : null}
           <div className="row">{!worked[site.id].qwen ? <Button variant="secondary" disabled={busyId === site.id} onClick={() => void work(site, true)}>Rédiger avec Qwen (secondaire)</Button> : null}
             <Button variant="secondary" disabled={!!kept[site.id]} onClick={() => void keep(site, worked[site.id])}>{kept[site.id] ? "Gardé" : "Garder ce résultat"}</Button></div></div> : null}
+        <div className="intent-try"><strong>Action gouvernée</strong>
+          <small>Proposez une action sur ce chantier : elle passe par l’évaluation, puis par la décision du noyau KX108. Tant que le noyau est en HOLD, elle reste suspendue : rien n’est exécuté.</small>
+          {worked[site.id]?.suggested_action ? <Button variant="secondary" onClick={() => setGovern((x) => ({ ...x, [site.id]: { text: worked[site.id].suggested_action!.text, effect: worked[site.id].suggested_action!.effect } }))}>Reprendre l’action conseillée par Obsidia</Button> : null}
+          <textarea rows={2} placeholder="Ex. Reprendre la capacité X dans le dépôt unique" value={govern[site.id]?.text ?? ""} onChange={(e) => setGovern((x) => ({ ...x, [site.id]: { text: e.target.value, effect: x[site.id]?.effect ?? "CREATE_TARGET_FROM_SOURCE" } }))} />
+          <select value={govern[site.id]?.effect ?? "CREATE_TARGET_FROM_SOURCE"} onChange={(e) => setGovern((x) => ({ ...x, [site.id]: { text: x[site.id]?.text ?? "", effect: e.target.value } }))}>
+            <option value="CREATE_TARGET_FROM_SOURCE">Créer quelque chose à partir d’une source</option>
+            <option value="UPDATE_TARGET_FROM_SOURCE">Modifier quelque chose qui existe déjà</option>
+            <option value="WORLD_ACTION">Agir sur le monde extérieur</option>
+          </select>
+          <div className="row"><Button busy={busyId === site.id} disabled={busyId === site.id || !(govern[site.id]?.text ?? "").trim()} onClick={() => void submitAction(site)}>Faire passer par la gouvernance</Button>
+            <Button variant="secondary" onClick={() => void loadJournal(site.id)}>Voir le journal</Button></div>
+          {(journal[site.id] ?? []).slice(0, 3).map((g, i) => <div key={i}><small><strong>{g.action}</strong> — {g.status}{g.suspended ? " · suspendue" : ""} · {g.at}</small>
+            {g.steps.map((st) => <small key={st.n}>{st.n}. {st.name} : {st.result}</small>)}{g.seal ? <small>Preuve (code) : {g.seal}</small> : null}</div>)}
+        </div>
         {answer ? <div><small>{answer.answer}</small>{answer.details?.map((d, i) => <small key={i}>{d}</small>)}</div> : null}
         {open === site.id ? <ul className="cap-list">{site.capabilities.map((c) => <li key={c.id}><small>{c.id} · {c.name} — </small><Badge tone={CAP_TONE[c.status] || "neutral"}>{CAP_TEXT[c.status] || c.status}</Badge></li>)}</ul> : null}
       </li>; })}</ul>

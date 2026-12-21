@@ -22,6 +22,8 @@ ALLOWED = {
     "CAP-PROV-01": "merkle_seal",
     "CAP-SIG-01": "sigma_consult",
     "CAP-LEAN-01": "proof_status",
+    "CAP-BRD-06": "route_message",
+    "CAP-OBS-03": "compile_preview",
 }
 TIMEOUT_SECONDS = 25
 _RUNNER = ("import sys,json;sys.path.insert(0,sys.argv[1]);import adapter_p1 as a;"

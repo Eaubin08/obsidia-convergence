@@ -22,6 +22,13 @@ def work_on(site: dict[str, Any], qwen: Callable[[str], dict[str, Any]] | None =
     intent = (guard or {}).get("intent_category")
     steps.append({"step": "Garde d'intention", "capability": "CAP-ORCH-01", "ran": guard is not None, "result": intent or "indisponible"})
 
+    route = run_capability("CAP-BRD-06", message=title)
+    if route and route.get("ok"):
+        steps.append({"step": "Routage sémantique Brody", "capability": "CAP-BRD-06", "ran": True, "result": f"sujet {route.get('topic')}, requête « {route.get('semantic_query')} »"})
+        lines.append(f"Brody comprend ce chantier comme : {route.get('topic')} (requête de mémoire : {route.get('semantic_query')}).")
+    else:
+        steps.append({"step": "Routage sémantique Brody", "capability": "CAP-BRD-06", "ran": False, "result": "indisponible"})
+
     chain = ask_chain(title)
     results = chain.get("results") or []
     steps.append({"step": "Mémoire, contexte, sources", "capability": "CAP-MEM-01 + CAP-CTX-01 + CAP-COMP-01", "ran": bool(chain.get("available")),
@@ -57,7 +64,8 @@ def work_on(site: dict[str, Any], qwen: Callable[[str], dict[str, Any]] | None =
     seal = run_capability("CAP-PROV-01", items=lines[:200]) if lines else None
     summary = (f"Dossier du chantier « {title} » : {len(usable)} capacité(s) utilisable(s), {len(todo)} à reprendre, {len(results)} fiche(s) de mémoire.")
     out: dict[str, Any] = {"site_id": site.get("id"), "title": title, "by": "OBSIDIA", "summary": summary, "lines": lines, "steps": steps,
-                           "seal": (seal or {}).get("merkle_root"), "qwen": None, "read_only": True, "attested": False, "authority": "NONE", "real_effect": False}
+                           "seal": (seal or {}).get("merkle_root"), "qwen": None,
+                           "suggested_action": ({"text": f"Reprendre {todo[0]['id']} ({todo[0]['name']}) dans OBSIDIA_UNIFIED pour le chantier « {title} »", "effect": "CREATE_TARGET_FROM_SOURCE"} if todo else None), "read_only": True, "attested": False, "authority": "NONE", "real_effect": False}
     if qwen is not None:
         instruction = ("Voici le dossier préparé par Obsidia sur un chantier. Rédige en français simple un court résumé (6 lignes maximum) et la prochaine étape. "
                        "N'ajoute aucun fait absent du dossier.\n\n" + summary + "\n" + "\n".join(lines))
