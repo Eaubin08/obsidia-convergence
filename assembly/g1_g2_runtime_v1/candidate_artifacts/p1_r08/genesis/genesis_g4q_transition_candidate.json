@@ -1,0 +1,258 @@
+{
+  "authorizing": false,
+  "blockers": [
+    "CIVIL_IDENTITY_CERTIFICATION_MISSING",
+    "POLICY_RECOGNIZED_IDENTITY_ISSUER_MISSING",
+    "SIGNED_FOUNDER_KEY_BINDING_MISSING",
+    "CURRENT_SIGNED_REVOCATION_SNAPSHOT_MISSING",
+    "C655_NATIVE_SCHEMA_HAS_NO_INTERNAL_AUTHORITY_MANDATE_RECORD",
+    "C675_ANCHOR_COVERS_CURRENT_C655_SCHEMA_ONLY",
+    "C875_CONSUMER_IS_PEER_TRUST_ONLY_AND_HAS_NO_MANDATE_RESOLVER",
+    "G4P_RECEIPT_SOURCE_MACHINE_NOT_AUTHENTICATED"
+  ],
+  "c675": {
+    "authority_extension_in_snapshot": false,
+    "covers_current_c655_hash_only": true,
+    "native_api": "G4QExternalStateAnchorCandidate.registry_snapshot/verify_registry_against_anchor",
+    "signing_or_publication_performed": false,
+    "state": "NOT_ANCHORED"
+  },
+  "c875": {
+    "consumer_adapter_required": true,
+    "consumes_machine_peer_trust_only": true,
+    "mandate_permission_granted": false,
+    "native_api": "PersistentG4QTrustAdapter.resolve/resolve_peer",
+    "scope": "G4Q_REMOTE_STATE_WITNESS_ONLY",
+    "state": "NO_AUTHORITY_MANDATE_CONSUMER"
+  },
+  "consumers": {
+    "kx108_authority": "EXCLUSIVE_UNCHANGED",
+    "operation_approval_is_separate": true,
+    "state": "NO_MANDATE_CONSUMER_LINKED",
+    "writer_or_execution_invoked": false
+  },
+  "decision_authority": "KX108_ONLY",
+  "declaration_ref": {
+    "g4p_key_reference_matches_existing_certificate": true,
+    "payload_sha256": "91be3ccf1293ecc92196f49a1c3abd6392c9fbb851db797a14b3708cc84e579d",
+    "schema": "OBSIDIA_FOUNDER_CONSTITUENT_DECLARATION_CANDIDATE_V1",
+    "signature": null,
+    "status": "PREPARED_UNSIGNED_CANDIDATE"
+  },
+  "evidence_missing": [
+    "civil identity certificate/attestation",
+    "policy-recognized issuer key and scope",
+    "FounderKeyBinding signed by that issuer",
+    "fresh signed RevocationSnapshot",
+    "native C655 mandate extension and registrar receipt",
+    "C675 anchor covering the mandate extension",
+    "C875 authority-mandate consumer contract",
+    "authenticated PC2 verifier/machine provenance for imported receipt"
+  ],
+  "founder_approval_synthesized": false,
+  "fresh_g4p_possession": {
+    "authorizing": false,
+    "civil_identity_verified": false,
+    "cryptographic_result_independently_reverified": false,
+    "decision_authority": "KX108_ONLY",
+    "expected_sha256": "6261864f7b0480ec129f634fdd72073d2646f3433f9eab9aa5a5c4e9bbdd26fe",
+    "identity_key_binding_verified": false,
+    "integrity": "EXACT_BYTES_MATCHED_EXPECTED_HASH",
+    "issuer_trusted": false,
+    "machine_identity_authenticated": false,
+    "nonce_reconsumed": false,
+    "reported_result": {
+      "certificate_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+      "challenge_sha256": "b86c56c371d74ca496080fb88636390030a7c81ecafcbc50c932646211179746",
+      "fresh_possession": true,
+      "nonce_consumed_once": true,
+      "replay_store": "NATIVE_G4Q_SQLITE_CANDIDATE_LOCAL_ONLY",
+      "response_sha256": "6cd843fddb8d06db05915b3f64e030f2987d1898a6b5f389f97bf059d6a6c6e8",
+      "signer_machine_id": "DESKTOP-Q5MD7J7"
+    },
+    "rollback_resistance": false,
+    "schema": "OBSIDIA_G4P_POSSESSION_RECEIPT_IMPORT_V1",
+    "source_path": "C:\\Users\\User\\obsidia-convergence-p1-build-repair\\assembly\\g1_g2_runtime_v1\\candidate_artifacts\\p1_r06b\\g4p\\native_possession_result_pc2.json",
+    "source_sha256": "6261864f7b0480ec129f634fdd72073d2646f3433f9eab9aa5a5c4e9bbdd26fe",
+    "status": "IMPORTED_HASH_MATCHED_VERIFIER_REPORT_UNAUTHENTICATED",
+    "time_authority": "LOCAL_CLOCK_ONLY"
+  },
+  "g4p": {
+    "authorizing": false,
+    "certificate": {
+      "certificate_der_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+      "certificate_time_valid_now": true,
+      "spki_sha256": "574af12da7e5f5c4e2fd68f4ba0554ce9c5be456053226cc5f00a02c115f7312"
+    },
+    "certificate_time_valid_now": true,
+    "challenge_fresh_at_recorded_consumption": true,
+    "civil_identity": "UNVERIFIED",
+    "cryptographic_chain_verified": true,
+    "cryptographic_validity": "VALID",
+    "decision_authority": "KX108_ONLY",
+    "founder_approval_synthesized": false,
+    "fresh_possession": "HISTORICAL_ONLY",
+    "historical_proof_present": true,
+    "identity_key_binding": "MISSING_INDEPENDENT_G4Q_BINDING",
+    "native_g4qm_result": {
+      "admin_permissions_active": false,
+      "challenge_fresh_at_recorded_consumption": true,
+      "cryptographic_chain_verified": true,
+      "decision_authority": "KX108_ONLY",
+      "founder_human_identity_authenticated": false,
+      "founder_independently_approved": false,
+      "machine_enrollment_approved": false,
+      "nonce_marker_consistent": true,
+      "persistent_replay_protection_verified": false,
+      "readonly": true,
+      "reason": "G4QM_CRYPTO_CHAIN_VALID_BUT_NO_TRUST_BOOTSTRAP",
+      "release_authorized": false,
+      "status": "HOLD",
+      "target_mutated": false,
+      "team_mode_activated": false,
+      "trust_anchor_registered": false
+    },
+    "persistent_replay_protection": "NOT_VERIFIED_FROM_EXPORTED_MARKER",
+    "reason": "G4QM_CRYPTO_CHAIN_VALID_BUT_NO_TRUST_BOOTSTRAP",
+    "references": {
+      "OBSIDIA_G4QM_FIXED_PUBLIC_EVIDENCE.zip": {
+        "path": "C:\\Users\\User\\Downloads\\G4Q_Q_P1_FOUNDER_TRUST_RECONCILIATION\\evidence\\public\\OBSIDIA_G4QM_FIXED_PUBLIC_EVIDENCE.zip",
+        "sha256": "7a861535dd2950fd0e3b10f47271e2b67b0ff3f27f3f3c9270b0785dfa20e773"
+      },
+      "OBSIDURE_G4P_FIXED_CHALLENGE.json": {
+        "path": "C:\\Users\\User\\Downloads\\G4Q_Q3_RECOVERED_G4P_PUBLIC\\OBSIDURE_G4P_FIXED_CHALLENGE.json",
+        "sha256": "b9a553ea7a84e117b5e455b15a9335a0db342ecebfa44c73267b3725f24b29ca"
+      },
+      "OBSIDURE_G4P_FOUNDER_CHALLENGE_RESPONSE.json": {
+        "path": "C:\\Users\\User\\Downloads\\G4Q_Q3_RECOVERED_G4P_PUBLIC\\OBSIDURE_G4P_FOUNDER_CHALLENGE_RESPONSE.json",
+        "sha256": "38c12f635f99cb316932c608ced0563305a86efa8d7cc3dcaec77d054530f77f"
+      },
+      "OBSIDURE_G4P_FOUNDER_POSSESSION_RECEIPT.json": {
+        "path": "C:\\Users\\User\\Downloads\\G4Q_Q3_RECOVERED_G4P_PUBLIC\\OBSIDURE_G4P_FOUNDER_POSSESSION_RECEIPT.json",
+        "sha256": "bb9ed5629eccc2cd9e494329f6d91238e88bc3adef42b2b806df000099d026e0"
+      }
+    },
+    "revocation_state": "MISSING_CURRENT_SIGNED_REVOCATION_SNAPSHOT",
+    "status": "HOLD",
+    "trust_anchor_registered": false
+  },
+  "g4q": {
+    "authority_constitution_by_issuer": false,
+    "binding_input": {
+      "audience": "OBSIDIA:G4Q:FOUNDER_KEY_BINDING",
+      "challenge_nonce": null,
+      "expires_utc": null,
+      "founder_id": "FOUNDER-ETIENNE",
+      "issued_utc": null,
+      "issuer_id": null,
+      "native_binding_candidate": {
+        "attestation_expires_utc": null,
+        "attestation_issued_utc": null,
+        "attestation_issuer_id": null,
+        "attestation_scope": "HUMAN_IDENTITY_TO_KEY",
+        "declared_identity_id": "FOUNDER-ETIENNE",
+        "external_attestation_ref": null,
+        "founder_admin_id": "FOUNDER-ETIENNE",
+        "g4p_certificate_der_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+        "g4p_public_key_spki_sha256": "574af12da7e5f5c4e2fd68f4ba0554ce9c5be456053226cc5f00a02c115f7312",
+        "independent_attestation_verified": false,
+        "public_key_algorithm": "RSA",
+        "public_key_size_bits": 3072,
+        "schema": "OBSIDIA_FOUNDER_IDENTITY_KEY_BINDING_CANDIDATE_V1",
+        "source_provenance_ref": "C585000:G4P_PUBLIC_CERTIFICATE_AND_G4QM_FIXED_EVIDENCE",
+        "verification_method": "G4Q-Q FounderKeyBinding + RevocationSnapshot"
+      },
+      "native_type": "FounderKeyBinding",
+      "public_certificate_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+      "public_key_spki_sha256": "574af12da7e5f5c4e2fd68f4ba0554ce9c5be456053226cc5f00a02c115f7312",
+      "required_fields": [
+        "schema",
+        "issuer_id",
+        "founder_id",
+        "public_certificate_sha256",
+        "challenge_nonce",
+        "audience",
+        "issued_utc",
+        "expires_utc",
+        "signature_base64"
+      ],
+      "signature_base64": null,
+      "state": "MISSING_UNSIGNED_EXTERNAL_ASSERTION"
+    },
+    "identity_issuer_policy_status": "MISSING",
+    "issuer_scope": "CIVIL_IDENTITY_TO_KEY_ONLY",
+    "policy_recognized_issuer_lookup": "NOT_AVAILABLE_IN_RECOVERED_NATIVE_REGISTRY",
+    "policy_ref": "C:\\Users\\User\\Downloads\\P1_C665001_C675000_G4Q_EXTERNAL_STATE_ANCHOR\\G4Q_BOOTSTRAP_POLICY_CANDIDATE.json",
+    "policy_status": "LAB_CONTRACT_ONLY_NOT_APPROVED",
+    "revocation_input": {
+      "expires_utc": null,
+      "issued_utc": null,
+      "issuer_id": null,
+      "native_type": "RevocationSnapshot",
+      "required_fields": [
+        "schema",
+        "issuer_id",
+        "issued_utc",
+        "expires_utc",
+        "revoked_certificate_sha256",
+        "signature_base64"
+      ],
+      "revoked_certificate_sha256": null,
+      "signature_base64": null,
+      "state": "MISSING_SIGNED_CURRENT_SNAPSHOT"
+    }
+  },
+  "internal_mandate": {
+    "authorizing": false,
+    "status": "NOT_PROVIDED"
+  },
+  "registration_request": {
+    "approval": null,
+    "candidate_fields_to_register": [
+      "origin_authority_ref",
+      "holder",
+      "function",
+      "jurisdiction",
+      "rights",
+      "duties",
+      "limits",
+      "parent_mandate_ref",
+      "delegation_conditions",
+      "valid_from_utc",
+      "expires_utc",
+      "status",
+      "suspension",
+      "revocation",
+      "provenance"
+    ],
+    "candidate_only": true,
+    "existing_c655_anchor_schema_does_not_support": [
+      "internal_function",
+      "jurisdiction",
+      "duties",
+      "limits",
+      "parent_mandate",
+      "delegable_rights",
+      "suspension_evidence",
+      "authority_provenance"
+    ],
+    "existing_c655_anchor_schema_supports": [
+      "founder_admin_id",
+      "certificate_der_sha256",
+      "spki_sha256",
+      "machine_scopes",
+      "expiry",
+      "status"
+    ],
+    "parallel_registry_created": false,
+    "registered": false,
+    "registrar_receipt": null,
+    "request_hash": null,
+    "schema": "OBSIDIA_C655_AUTHORITY_MANDATE_REGISTRATION_REQUEST_CANDIDATE_V1",
+    "status": "HOLD_NATIVE_REGISTRAR_CONTRACT_MISSING",
+    "target_database": "EXISTING_C655_DATABASE_IF_A_NATIVE_EXTENSION_IS_APPROVED"
+  },
+  "schema": "OBSIDIA_P1_GENESIS_G4Q_TRANSITION_CANDIDATE_V1",
+  "sovereign_activation": false,
+  "status": "PREPARED_WITH_BLOCKERS"
+}
