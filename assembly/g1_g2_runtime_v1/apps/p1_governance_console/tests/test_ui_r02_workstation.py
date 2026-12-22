@@ -190,3 +190,16 @@ def test_log_is_read_incrementally_and_partial_line_waits(tmp_path):
     assert len(agents.read_log(p, "claude")) == 1
     p.write_text(line + line, encoding="utf-8")
     assert [e["i"] for e in agents.read_log(p, "claude")] == [0, 1]
+
+
+@pytest.mark.skipif(not terminals.available(), reason="pywinpty absent")
+def test_project_card_and_sheet_count_the_same_sessions(web, tmp_path):
+    d = tmp_path / "chantier"
+    d.mkdir()
+    with web:
+        pid = web.post("/api/ws/projects", headers=F, json={"name": "Compte", "folders": [str(d)]}).json()["id"]
+        sid = web.post("/api/ws/sessions", headers=F, json={"kind": "powershell", "cwd": str(d)}).json()["id"]
+        card = next(p for p in web.get("/api/ws/projects", headers=F).json()["items"] if p["id"] == pid)
+        sheet = web.get(f"/api/ws/projects/{pid}", headers=F).json()
+        web.post(f"/api/ws/sessions/here/{sid}/stop", headers=F, json={})
+    assert card["sessions"] == card["active"] == len(sheet["terminals"]) == 1

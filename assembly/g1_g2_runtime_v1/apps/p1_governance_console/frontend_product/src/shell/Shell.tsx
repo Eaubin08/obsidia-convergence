@@ -85,6 +85,7 @@ function Frame({ tree, titleOf }: { tree: Node[]; titleOf: (p: string) => string
     const key = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if (e.ctrlKey && !e.shiftKey && !e.altKey && k === "k") { e.preventDefault(); setPanel("search"); }
+      else if (e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); window.history.go(e.key === "ArrowLeft" ? -1 : 1); }
       else if (e.altKey && !e.ctrlKey && k === "w") { e.preventDefault(); tabs.close(tabs.active); }
       else if (e.altKey && !e.ctrlKey && e.shiftKey && k === "t") { e.preventDefault(); tabs.reopen(); }
       else if (e.altKey && !e.ctrlKey && ["1", "2", "3"].includes(e.key)) { e.preventDefault(); setMode((["complet", "travail", "immersif"] as const)[Number(e.key) - 1]); }

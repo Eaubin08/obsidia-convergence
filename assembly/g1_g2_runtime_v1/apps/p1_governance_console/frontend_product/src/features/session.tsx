@@ -17,6 +17,9 @@ const CATS: Array<[string, string, (e: Any) => boolean]> = [
   ["mcp", "MCP", (e) => e.kind === "tool_call" && /mcp/i.test(e.tool)], ["agents", "Sous-agents", (e) => e.kind === "tool_call" && /^(agent|task|spawn_agent|invoke_subagent|send_message)/i.test(e.tool)], ["skills", "Skills", (e) => !!e.skill], ["tests", "Tests", (e) => !!e.is_test], ["erreurs", "Erreurs", (e) => e.kind === "error" || !!e.is_error],
 ];
 
+/** Texte long abrégé à l’écran ; le contenu complet reste à un clic. */
+function Body({ text }: { text: string }) { const [all, setAll] = useState(false); const cut = !all && text.length > 6000; return <><pre>{cut ? text.slice(0, 6000) : text}</pre>{cut && <button type="button" className="ob-btn quiet" onClick={() => setAll(true)}>Afficher les {num(text.length)} caractères</button>}</>; }
+
 export function EventLog({ tool, id, subagent = "", live }: { tool: string; id: string; subagent?: string; live?: boolean }) {
   const [cat, setCat] = useViewState(`log.cat.${subagent}`, "tout"); const [text, setText] = useState("");
   const [items, setItems] = useState<Any[]>([]); const [total, setTotal] = useState(0); const [error, setError] = useState(""); const base = `/api/ws/sessions/native/${tool}/${id}/log?subagent=${q(subagent)}`;
@@ -24,7 +27,7 @@ export function EventLog({ tool, id, subagent = "", live }: { tool: string; id: 
   useEffect(() => {
     let on = true, timer = 0; last.current = -1; setItems([]);
     const run = async () => {
-      try { const r = await get<{ total: number; items: Any[] }>(last.current < 0 ? `${base}&limit=400` : `${base}&after=${last.current}&limit=2000`); if (!on) return; setTotal(r.total); setError(""); if (r.items.length) { const first = last.current < 0; last.current = r.items[r.items.length - 1].i; setItems((old) => (first ? r.items : [...old, ...r.items])); } }
+      try { const r = await get<{ total: number; items: Any[] }>(last.current < 0 ? `${base}&limit=150` : `${base}&after=${last.current}&limit=2000`); if (!on) return; setTotal(r.total); setError(""); if (r.items.length) { const first = last.current < 0; last.current = r.items[r.items.length - 1].i; setItems((old) => (first ? r.items : [...old, ...r.items])); } }
       catch (e) { if (on) setError(why(e)); }
       if (on && live) timer = window.setTimeout(run, 3000);
     };
@@ -40,7 +43,7 @@ export function EventLog({ tool, id, subagent = "", live }: { tool: string; id: 
     <div className="ob-log-body" onScroll={(e) => { const x = e.currentTarget; stick.current = x.scrollHeight - x.scrollTop - x.clientHeight < 60; }}>{items.length > 0 && items[0].i > 0 && <Btn onClick={() => void older()}>Charger ce qui précède</Btn>}
       {shown.map((e) => { const res = e.kind === "tool_call" && e.call_id ? results.get(e.call_id) : null; const long = e.text?.length > 1200 || ["thinking", "tool_result", "system"].includes(e.kind);
         return <article key={e.i} className={`ob-ev ${e.kind} ${e.is_error ? "error" : ""}`}><header><strong>{KIND[e.kind] || e.kind}{e.tool ? ` · ${e.tool}` : ""}</strong>{e.is_test && <Pill tone="info">test</Pill>}{e.skill && <Pill>{e.skill}</Pill>}{res && e.at && res.at && <small>{Math.max(0, res.at - e.at).toFixed(1).replace(".", ",")} s</small>}{res?.is_error && <Pill tone="bad">erreur</Pill>}<time>{when(e.at)}</time></header>
-          {e.command ? <code>{e.command}</code> : e.path ? <Link to={`/fichier?chemin=${q(e.path)}`}>{e.path}</Link> : null}{e.kind === "tool_call" ? <details><summary>Paramètres</summary><pre>{e.text}</pre></details> : long ? <details open={e.kind === "assistant" || e.is_error}><summary>{e.text.slice(0, 160)}</summary><pre>{e.text}</pre></details> : <pre>{e.text}</pre>}</article>; })}<div ref={end} /></div></div>;
+          {e.command ? <code>{e.command}</code> : e.path ? <Link to={`/fichier?chemin=${q(e.path)}`}>{e.path}</Link> : null}{e.kind === "tool_call" ? <details><summary>Paramètres</summary><Body text={e.text || ""} /></details> : long ? <details open={e.kind === "assistant" || e.is_error}><summary>{e.text.slice(0, 160)}</summary><Body text={e.text || ""} /></details> : <Body text={e.text || ""} />}</article>; })}<div ref={end} /></div></div>;
 }
 
 function Usage({ u }: { u?: Any }) {
