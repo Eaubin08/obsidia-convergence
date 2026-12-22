@@ -352,12 +352,30 @@
    "limite": "Empreintes de démonstration."
   },
   {
-   "titre": "Fautes et sanctions : leur état réel",
+   "titre": "Fautes et sanctions : état réel inscrit dans la matrice",
    "role": "Droits, devoirs, fautes, sanctions (articles 91 à 99).",
    "native": "lecture de la matrice d'implémentation constitutionnelle",
    "code": "import re;t=open('P1_CONSOLIDATION/01_CONSTITUTION/CONSTITUTION_IMPLEMENTATION_MATRIX.md',encoding='utf-8',errors='replace').read();ls=[l for l in t.splitlines() if '91-99' in l and 'sanction' in l.lower()];print(ls[0][:420] if ls else 'ligne introuvable')",
    "sens": "La constitution distingue erreur, faute et violation (articles 91 à 99). Côté natif, les producteurs conservent les faits et la causalité séparés mais n'attribuent ni faute juridique, ni responsabilité, ni sanction.",
    "limite": "Pas de mécanisme de sanction implémenté : état réel annoncé tel quel."
+  },
+  {
+   "titre": "Articles 91 et 92 : distinguer erreur, faute et violation",
+   "role": "Droits, devoirs, fautes : une allégation n'est pas une faute établie.",
+   "native": "scripts.obsidia_constitutional_jurisdiction_v1.classify_incident_candidate",
+   "code": "import sys;sys.path[:0]=['assembly/g1_g2_runtime_v1','assembly/g1_g2_runtime_v1/scripts'];from scripts.obsidia_constitutional_jurisdiction_v1 import classify_incident_candidate as C;r1=C(incident_ref='incident:demo',reported_class='TECHNICAL_ERROR',evidence_state='VERIFIED',competent_review_state='REVIEWED');r2=C(incident_ref='incident:demo2',reported_class='CORRUPTION',evidence_state='PARTIAL',competent_review_state='REVIEWED');[print(k,':',{a:r[a] for a in ('status','reported_class_is_finding','fault_assigned','reason') if a in r}) for k,r in (('Erreur technique, preuves vérifiées',r1),('Allégation grave, preuves partielles',r2))]",
+   "lignes": 6,
+   "sens": "Le classifieur natif accepte les huit catégories d'incidents mais ne les transforme jamais en constat : « reported_class_is_finding = False » et « fault_assigned = False ». Avec des preuves partielles, une allégation grave reste « inconnue, en attente de preuves ». C'est le droit à l'erreur (art. 92) et la prudence de l'art. 91.",
+   "limite": "Candidat de classification : aucune faute juridique n'est attribuée."
+  },
+  {
+   "titre": "Articles 97 et 99 : revue contextuelle sans sanction",
+   "role": "Primauté du contexte, juridiction, autorité compétente, politique applicable.",
+   "native": "scripts.obsidia_constitutional_jurisdiction_v1.prepare_contextual_review",
+   "code": "import sys;sys.path[:0]=['assembly/g1_g2_runtime_v1','assembly/g1_g2_runtime_v1/scripts'];from scripts.obsidia_constitutional_jurisdiction_v1 import build_context_envelope as B,prepare_contextual_review as P;ctx=B(context_ref='context:demo',referents={'time':['time:demo'],'jurisdiction':['jurisdiction:demo']},required_axes=['time','jurisdiction']);h=P(context_envelope=ctx,applicable_jurisdiction_ref='jurisdiction:demo',competent_authority_ref=None,policy_version_ref='policy:candidate');r=P(context_envelope=ctx,applicable_jurisdiction_ref='jurisdiction:demo',competent_authority_ref='authority:candidate',policy_version_ref='policy:candidate');print('Sans autorité compétente :',h['status'],h.get('reason'));print('Avec autorité (candidate) :',r['status'],'; sanction choisie :',r['sanction_selected'],'; exécution autorisée :',r['execution_authorized'])",
+   "lignes": 6,
+   "sens": "Sans autorité compétente ni politique, la revue reste en HOLD. Avec elles, elle devient une revue candidate liée au contexte : aucune sanction n'est choisie et aucune exécution n'est autorisée.",
+   "limite": "Aucune sanction n'est implémentée côté natif (états des articles 91 à 99 : voir le rapport P1_CONSTITUTION_ARTICLES_91_99_REPORT.md)."
   },
   {
    "zone": "organisation",
@@ -461,6 +479,40 @@
    "lignes": 8,
    "sens": "Les tests de la fonction C01 (constitution) sont rejoués dans une copie isolée, clé du Fondateur isolée : succès = comportement démontré en bac à sable.",
    "limite": "Les fonctions K1 (C04/C05) ont des échecs documentés : voir la matrice de clôture des régressions."
+  },
+  {
+   "titre": "Les 15 fonctionnalités commerciales : commande, préconditions, limites",
+   "role": "Produit : ce que le client doit pouvoir faire (matrice P1 du 14/12).",
+   "native": "reference/P1_CLI_ENTRYPOINTS.json (rapprochement des 15 fonctionnalités et des CLI existantes)",
+   "zone": "admin",
+   "script": "assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py",
+   "argv": [
+    "commandes"
+   ],
+   "lignes": 170,
+   "sens": "Pour chacune des 15 fonctionnalités : la fonction native, la commande qui l'appelle, ses paramètres, ses préconditions, son résultat, ses limites et ses preuves. « rejouée = oui » indique les commandes réellement exécutées dans cette démonstration.",
+   "limite": "Compteurs officiels de la matrice : définitions 15/15, accès client 1/15, parcours client de bout en bout 0/15."
+  },
+  {
+   "titre": "Les 27 fonctions techniques et leurs tests reliés",
+   "role": "Matrice de maturité : ce qui est construit, qualifié, partiel, non établi ou envisagé.",
+   "native": "p1_capacites liste (matrice CAPABILITY_MATURITY_MATRIX.csv + P1_CLI_ACTIVATION.json)",
+   "zone": "qualification",
+   "argv": [
+    "liste"
+   ],
+   "lignes": 40,
+   "sens": "Les 27 fonctions avec leur statut et le nombre de fichiers de tests reliés. Les fonctions sans test relié sont celles que la matrice déclare « non établies » ou « envisagées » : on ne les présente pas comme validées.",
+   "limite": "Production : HOLD ; aucune fonction n'est autorisée en réel."
+  },
+  {
+   "titre": "Correspondances constitutionnelles : articles → fonctions natives",
+   "role": "Lien entre la constitution (105 dispositions) et le code natif qui les porte.",
+   "native": "docs/CONSTITUTION_ARTICLE_NATIVE_MAPPING.json",
+   "code": "import json,collections;m=json.load(open('assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/CONSTITUTION_ARTICLE_NATIVE_MAPPING.json',encoding='utf-8'))['mappings'];print(len(m),'dispositions rattachées à une fonction native');c=collections.Counter(x['native_function'] for x in m);[print(f'  {n:>3}  {f}') for f,n in c.most_common(5)];print('Articles 91 à 99 :');[print('  ',x['canonical_id'],'|',x['layer'],'|',x['native_function'],'| obstacles :',', '.join(x['blockers'])[:90]) for x in m if x['canonical_id'] in {f'ART-{i}' for i in range(91,100)}]",
+   "lignes": 22,
+   "sens": "Chaque disposition est rattachée à une fonction native, une couche et des obstacles restants (ratification constitutionnelle, preuves externes). Les articles 91 à 99 (fautes, droit à l'erreur, contexte, sanctions) y figurent avec leurs obstacles.",
+   "limite": "Un rattachement n'est pas une ratification : « Ratification constitutionnelle V0.3 » reste un obstacle."
   }
  ]
 }
