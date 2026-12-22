@@ -1,0 +1,10 @@
+//! Hôte local du poste de travail Obsidia. Aucune autorité : KX108 reste seul décideur, dans le service P1.
+pub mod access;
+pub mod api;
+pub mod files;
+pub mod launch;
+pub mod logs;
+pub mod p1;
+pub mod sys;
+pub mod term;
+pub mod util;

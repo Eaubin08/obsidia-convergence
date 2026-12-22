@@ -135,7 +135,7 @@ function FounderGate({ children }: { children: React.ReactNode }) {
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!state) return <div className="ob-gate"><p>Ouverture…</p></div>;
-  if (environment === "FOUNDER" && state.enforced && !state.founder) return <div className="ob-gate"><form onSubmit={(e) => { e.preventDefault(); void open(key); }}><div className="ob-brand" aria-hidden>O<i>.</i></div><h1>Espace Fondateur</h1><p>Entrez la clé locale. Le lanceur START_UI_R02 l’ouvre directement.</p><input type="password" autoFocus autoComplete="off" aria-label="Clé locale" value={key} onChange={(e) => setKey(e.target.value)} />{error && <p role="alert">{error}</p>}<button className="ob-btn primary">Ouvrir</button><button type="button" className="ob-btn quiet" onClick={() => setEnvironment("CLIENT")}>Aller à l’espace P1 Client</button></form></div>;
+  if (environment === "FOUNDER" && state.enforced && !state.founder) return <div className="ob-gate"><form onSubmit={(e) => { e.preventDefault(); void open(key); }}><div className="ob-brand" aria-hidden>O<i>.</i></div><h1>Espace Fondateur</h1><p>Entrez la clé locale. Le raccourci Obsidia l’ouvre directement.</p><input type="password" autoFocus autoComplete="off" aria-label="Clé locale" value={key} onChange={(e) => setKey(e.target.value)} />{error && <p role="alert">{error}</p>}<button className="ob-btn primary">Ouvrir</button><button type="button" className="ob-btn quiet" onClick={() => setEnvironment("CLIENT")}>Aller à l’espace P1 Client</button></form></div>;
   // Serveur lancé sans clé locale : les services du poste de travail n'existent pas, l'enveloppe historique reste servie.
   return state.enforced ? <>{children}</> : <ProductShell />;
 }

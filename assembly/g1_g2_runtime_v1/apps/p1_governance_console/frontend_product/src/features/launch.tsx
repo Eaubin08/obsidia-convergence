@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { type Any, baseName, get, post, usePoll, why } from "../shared/api";
 import { Btn, Field, Modal, Note } from "../shared/ui";
 import { type LaunchPreset, useLive } from "../shell/live";
-import { useTabs } from "../shell/tabs";
+import { useDock } from "../shell/dock";
 
 const MODE: Record<string, string> = { default: "Réglage habituel de l’outil", plan: "Plan : propose sans modifier", acceptEdits: "Accepte les modifications de fichiers", "read-only": "Lecture seule", "workspace-write": "Écriture dans le dossier de travail", "accept-edits": "Accepte les modifications de fichiers" };
 
 /** Lance un vrai processus dans un terminal tenu par le serveur local. */
 export function LaunchDialog({ preset, onClose }: { preset: LaunchPreset; onClose: () => void }) {
-  const tabs = useTabs(); const live = useLive();
+  const dock = useDock(); const live = useLive();
   const s = usePoll("/api/ws/sessions"); const p = usePoll("/api/ws/projects"); const [models, setModels] = useState<string[]>([]);
   const [f, setF] = useState<Any>({ kind: "claude", cwd: "", title: "", prompt: "", model: "", mode: "", project_id: "", ...preset });
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
@@ -18,7 +18,7 @@ export function LaunchDialog({ preset, onClose }: { preset: LaunchPreset; onClos
   const dirs = [...new Set<string>([...(p.data?.items || []).flatMap((x: Any) => [...x.repos.map((r: Any) => r.path), ...x.folders]), ...(p.data?.unattached_repos || []).map((r: Any) => r.path)])];
   async function start(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
-    try { const r = await post<Any>("/api/ws/sessions", { ...f, title: f.title || (f.cwd ? `${kind?.label || f.kind} · ${baseName(f.cwd)}` : "") }); live.refresh(); onClose(); tabs.open(`/session/obsidia/${r.id}`); }
+    try { const r = await post<Any>("/api/ws/sessions", { ...f, title: f.title || (f.cwd ? `${kind?.label || f.kind} · ${baseName(f.cwd)}` : "") }); live.refresh(); onClose(); dock.add(r.id); }
     catch (x) { setError(why(x)); setBusy(false); }
   }
   return <Modal title={f.attach ? "Rejoindre la session" : f.resume ? "Reprendre la session" : "Lancer une session"} onClose={onClose}><form className="ob-form" onSubmit={(e) => void start(e)}>

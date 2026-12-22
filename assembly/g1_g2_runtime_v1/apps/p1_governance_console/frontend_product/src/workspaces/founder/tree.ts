@@ -62,3 +62,19 @@ export const founderTree: Node[] = [
     n("s-maint", "Maintenance et sauvegardes", "/systeme/sauvegardes"), n("s-sec", "Sécurité", "/vue/securite"), n("s-pref", "Préférences", "/preferences"),
   ]),
 ];
+
+/** Navigation principale : onze entrées. Les rubriques ci-dessus restent toutes accessibles par la recherche, par leur contexte et par les pages Obsidia, P1 Gouvernance, Machines et Paramètres. */
+export const founderNav: Array<{ id: string; label: string; to: string; own: RegExp; tops?: string[] }> = [
+  { id: "accueil", label: "Accueil", to: "/accueil", own: /^\/accueil/ },
+  { id: "ordinateur", label: "Ordinateur", to: "/fichiers", own: /^\/(fichiers?|corbeille|emplacements|transformations|favoris|tags)$/ },
+  { id: "projets", label: "Projets", to: "/projets", own: /^\/(projets|projet|git|tests|missions-registre|projects|pilot)(\/|$)/ },
+  { id: "terminaux", label: "Terminaux", to: "/terminaux", own: /^\/(terminaux|session\/obsidia)/ },
+  { id: "agents", label: "Agents", to: "/travail", own: /^\/(travail|session|activite)(\/|$)/ },
+  { id: "demander", label: "Demander", to: "/interventions", own: /^\/(interventions|approvals|discussion|chat)$/ },
+  { id: "ressources", label: "Ressources", to: "/ressources", own: /^\/(ressources?|coffre|connections)(\/|$)/ },
+  { id: "machines", label: "Machines", to: "/machines", own: /^\/(machines|infra|systeme)(\/|$)/, tops: ["infra", "systeme"] },
+  { id: "obsidia", label: "Obsidia", to: "/obsidia", own: /^\/obsidia/, tops: ["direction", "intelligence", "architecture", "patrimoine", "dev"] },
+  { id: "p1", label: "P1 Gouvernance", to: "/p1", own: /^\/(p1|governance|gouvernance|governed|decisions|heritage|organization|organigramme|fiches|workflows|agents|pilotage|improve|build|qualification|vue|obsidure)(\/|$)/, tops: ["gouvernance", "qualif"] },
+  { id: "parametres", label: "Paramètres", to: "/preferences", own: /^\/preferences/ },
+];
+export const navOf = (path: string) => founderNav.find((n) => n.own.test(path.split("?")[0]))?.id || "obsidia";

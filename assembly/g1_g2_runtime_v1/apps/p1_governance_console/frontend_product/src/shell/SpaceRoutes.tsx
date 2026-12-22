@@ -6,7 +6,9 @@ import { ActivityPage, FavoritesPage, MissionsRegistryPage, PreferencesPage, Reg
 import { BuildNeedPage, ClientDiscussion, ClientHistory, ClientInterventions, CoherencePage, ConstitutionPage, DocumentsPage, FichePage, OperationPage, OrgChartPage } from "../features/client";
 import { CalcPage, MemoryPage, PatrimonyPage, ProofsPage, SurfacesPage, UwgPage } from "../features/patrimony";
 import { ChatPage, DashboardPage, DiscussionPage, WorkPage } from "../features/work";
-import { DerivedPage, FilePage, FilesPage, LocationsPage, TrashPage } from "../features/files";
+import { DerivedPage, FilePage, LocationsPage, TrashPage } from "../features/files";
+import { FilesPage } from "../features/explorer";
+import { HomePage as FounderHome, IndexPage, TerminalsPage } from "../features/home";
 import { EnginePage, LayersPage, RegistriesPage, ResourcePage, ResourcesPage, VaultPage } from "../features/resources";
 import { GitPage } from "../features/git";
 import { InfraPage, SystemPage } from "../features/system";
@@ -19,7 +21,7 @@ function At({ render }: { render: (x: P) => React.ReactNode }) { const { search 
 const at = (render: (x: P) => React.ReactNode) => <At render={render} />;
 
 const founder = <>
-  <Route path="/" element={<Navigate to="/bureau" replace />} /><Route path="/bureau" element={<DashboardPage />} /><Route path="/discussion" element={<DiscussionPage />} /><Route path="/interventions" element={<InterventionsPage />} />
+  <Route path="/" element={<Navigate to="/accueil" replace />} /><Route path="/accueil" element={<FounderHome />} /><Route path="/terminaux" element={<TerminalsPage />} /><Route path="/obsidia" element={<IndexPage name="obsidia" />} /><Route path="/p1" element={<IndexPage name="p1" />} /><Route path="/machines" element={<IndexPage name="machines" />} /><Route path="/bureau" element={<DashboardPage />} /><Route path="/discussion" element={<DiscussionPage />} /><Route path="/interventions" element={<InterventionsPage />} />
   <Route path="/travail" element={at(({ params }) => <WorkPage params={params} />)} /><Route path="/activite" element={at(({ params }) => <ActivityPage params={params} />)} /><Route path="/chat" element={at(({ params }) => <ChatPage params={params} />)} />
   <Route path="/session/:tool/:id" element={at(({ p }) => <SessionPage key={`${p.tool}${p.id}`} tool={p.tool} id={p.id} />)} /><Route path="/projets" element={<ProjectsPage />} /><Route path="/projet/:id" element={at(({ p }) => <ProjectPage key={p.id} id={p.id} />)} /><Route path="/missions-registre" element={<MissionsRegistryPage />} />
   <Route path="/fichiers" element={at(({ params }) => <FilesPage params={params} />)} /><Route path="/fichier" element={at(({ params }) => <FilePage key={params.get("chemin")} params={params} />)} /><Route path="/corbeille" element={<TrashPage />} /><Route path="/emplacements" element={at(({ params }) => <LocationsPage params={params} />)} /><Route path="/transformations" element={<DerivedPage />} />
@@ -35,7 +37,7 @@ const client = <>
 const both = <>
   <Route path="/organigramme" element={at(({ params }) => <OrgChartPage params={params} />)} /><Route path="/fiches/:section" element={at(({ p }) => <FichePage key={p.section} section={p.section} />)} /><Route path="/favoris" element={at(({ params }) => <FavoritesPage params={params} />)} /><Route path="/tags" element={at(({ params }) => <FavoritesPage key={params.get("t")} tags params={params} />)} /><Route path="/preferences" element={<PreferencesPage />} />
 </>;
-const OWN = /^\/(bureau|discussion|interventions|travail|activite|chat|session|projets|projet|missions-registre|fichiers|fichier|corbeille|emplacements|transformations|git|tests|ressources|ressource|coffre|moteurs|couches|registres-capacites|patrimoine|calcul|preuves|memoire|surfaces|uwg|infra|systeme|vue|client|organigramme|fiches|favoris|tags|preferences)(\/|$|\?)/;
+const OWN = /^\/(accueil|terminaux|obsidia|p1|machines|bureau|discussion|interventions|travail|activite|chat|session|projets|projet|missions-registre|fichiers|fichier|corbeille|emplacements|transformations|git|tests|ressources|ressource|coffre|moteurs|couches|registres-capacites|patrimoine|calcul|preuves|memoire|surfaces|uwg|infra|systeme|vue|client|organigramme|fiches|favoris|tags|preferences)(\/|$|\?)/;
 
 /** Chaque onglet rend sa propre adresse : le changement d'onglet ne démonte rien. */
 export const SpaceRoutes = memo(function SpaceRoutes({ path, environment }: { path: string; environment: Environment }) {

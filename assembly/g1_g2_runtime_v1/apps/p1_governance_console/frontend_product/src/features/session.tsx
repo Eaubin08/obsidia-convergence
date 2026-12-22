@@ -8,6 +8,7 @@ import { Explorer, Inspector } from "../shell/slots";
 import { useTabTitle } from "../shell/tabs";
 import { ACTIVITY } from "../shell/Shell";
 import { LiveTerminal } from "./terminal";
+import { useDock } from "../shell/dock";
 
 export const TOOL: Record<string, string> = { claude: "Claude Code", codex: "Codex", agy: "AGY", obsidia: "Obsidia" };
 const KIND: Record<string, string> = { user: "Vous", assistant: "Réponse", thinking: "Réflexion", tool_call: "Appel d’outil", tool_result: "Résultat", system: "Système", error: "Erreur", usage: "Mesure" };
@@ -60,7 +61,7 @@ function GitPane({ cwd }: { cwd: string }) {
 }
 
 export function SessionPage({ tool, id }: { tool: string; id: string }) {
-  const here = tool === "obsidia"; const live = useLive(); const { launch, ask } = useActions(); const act = useAction();
+  const here = tool === "obsidia"; const live = useLive(); const dock = useDock(); const { launch, ask } = useActions(); const act = useAction();
   const local = usePoll<Any>(here ? `/api/ws/sessions/here/${id}` : null, 5000);
   const s: any = here ? live.sessions.find((x) => x.id === id) || local.data : undefined;
   const nTool = here ? s?.kind : tool; const nId = here ? s?.native_id : id; const readable = ["claude", "codex", "agy"].includes(nTool) && !!nId;
@@ -89,7 +90,7 @@ export function SessionPage({ tool, id }: { tool: string; id: string }) {
         {!here && (n!.live_kind === "background" && n!.live_id ? <Btn kind="primary" onClick={() => launch({ kind: "claude", attach: n!.live_id, native_id: id, cwd, title })}>Rejoindre</Btn> : n!.live ? <Pill tone="info">Ouverte dans un autre terminal : lecture seule ici</Pill> : <Btn kind="primary" onClick={() => launch({ kind: tool, resume: id, cwd, title })}>Reprendre ici</Btn>)}
         <Marks refId={`session:${tool}:${id}`} label={title} path={`/session/${tool}/${id}`} /></div></div>{act.feedback}
     <Tabs items={items} value={tab} onChange={setTab} />
-    {here && <div className="ob-termwrap" hidden={tab !== "session"}><LiveTerminal sid={id} alive={!!s.alive} onEnd={() => { live.refresh(); local.refresh(); }} /></div>}
+    {here && <div className="ob-termwrap" hidden={tab !== "session"}>{dock.visible(id) ? <div className="ob-welcome"><p>Ce terminal est affiché dans la zone de terminaux, en bas de la fenêtre.</p><Btn onClick={() => dock.hide(id)}>L’afficher plutôt ici</Btn></div> : <LiveTerminal sid={id} alive={!!s.alive} onEnd={() => { live.refresh(); local.refresh(); }} />}</div>}
     {tab === "ou" && (d ? <div className="ob-where"><Props rows={[["État", facts[1][1]], ["Dernière activité", ago(n?.updated_at)], ["Dernier outil", d.last_tool ? `${d.last_tool.tool} · ${when(d.last_tool.at)}` : "aucun"], ["Erreurs au journal", num(d.errors)], ["Sous-agents", num(subs.data?.items.length)]]} /><h3>Dernière demande</h3><pre>{d.last_user?.text || "aucune"}</pre><h3>Dernière réponse</h3><pre>{d.last_assistant?.text || "aucune"}</pre><p className="ob-dim">Relevé du journal, sans interprétation. Pour un résumé, interrogez la session elle-même.</p></div> : <State s={digest} what="Journal" />)}
     {tab === "journal" && readable && (native.data ? <EventLog tool={nTool} id={nId} live={alive} /> : <State s={native} what="Journal de l’outil" />)}
     {tab === "sous" && <div className="ob-split"><ul className="ob-list">{(subs.data?.items || []).map((x) => <li key={x.id}>{x.session ? <Link to={`/session/${nTool}/${x.id}`}><strong>{x.title}</strong><small>{x.type} · {ago(x.updated_at)}</small></Link> : <button type="button" className={sub === x.id ? "on" : ""} onClick={() => setSub(x.id)}><strong>{x.title}</strong><small>{x.type || "type non déclaré"} · {when(x.started_at)}</small></button>}</li>)}{subs.data && !subs.data.items.length && <Empty>Aucun sous-agent déclaré par l’outil.</Empty>}</ul>{sub && nTool === "claude" && <EventLog tool={nTool} id={nId} subagent={sub} live={alive} />}</div>}

@@ -342,6 +342,13 @@ class TerminalManager:
         return out
 
     def list(self) -> list[dict[str, Any]]:
+        host = os.environ.get("OBSIDIA_HOST_SESSIONS")
+        if host:  # terminaux tenus par l'hôte local : ses fiches sont lues, rien n'est dupliqué ici
+            try:
+                rows = json.loads(Path(host).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                rows = []
+            return [dict(r, alive=r.get("state") == "RUNNING", waiting=None) for r in rows if isinstance(r, dict)]
         return [self.describe(s) for s in sorted(list(self.records), key=lambda s: self.records[s]["created_at"], reverse=True)]
 
     def resources(self, sid: str) -> dict[str, Any]:
