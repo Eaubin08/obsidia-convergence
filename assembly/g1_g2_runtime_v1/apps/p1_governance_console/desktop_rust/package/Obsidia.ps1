@@ -1,0 +1,46 @@
+﻿param([ValidateSet("Installer", "MettreAJour", "Restaurer", "Diagnostiquer", "Arreter", "Desinstaller")][string]$Action = "Installer", [string]$Cible = (Join-Path $env:LOCALAPPDATA "Programs\ObsidiaUiR03"), [switch]$SansRaccourci, [switch]$Forcer)
+# Installation locale d'Obsidia, sans droits d'administrateur. Aucun fichier n'est envoyé hors de cette machine.
+$ErrorActionPreference = "Stop"
+$Paquet = $PSScriptRoot; $HoteCible = Join-Path $Cible "obsidia-host.exe"; $Sauve = "$Cible.precedent"
+$Pieces = "obsidia.exe", "obsidia-host.exe", "obsidia.json", "Obsidia.ps1", "interface"
+function Stop-Obsidia { if (Test-Path $HoteCible) { $o = @("stop"); if ($Forcer) { $o += "--force" }; & $HoteCible @o; if ($LASTEXITCODE -ne 0) { throw "Des terminaux sont ouverts dans Obsidia. Fermez-les, ou relancez avec -Forcer pour les arrêter." } } }
+function Copy-Pieces($De, $Vers) { New-Item -ItemType Directory -Force $Vers | Out-Null; foreach ($p in $Pieces) { $s = Join-Path $De $p; if (-not (Test-Path $s)) { throw "Pièce absente du paquet : $p" } }; foreach ($p in $Pieces) { $d = Join-Path $Vers $p; if ((Test-Path $d) -and (Get-Item $d).PSIsContainer) { Remove-Item $d -Recurse -Force }; Copy-Item (Join-Path $De $p) $d -Recurse -Force } }
+function New-Raccourcis { $sh = New-Object -ComObject WScript.Shell; foreach ($d in [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs")) { $l = $sh.CreateShortcut((Join-Path $d "Obsidia.lnk")); $l.TargetPath = Join-Path $Cible "obsidia.exe"; $l.WorkingDirectory = $Cible; $l.Description = "Obsidia"; $l.Save() } }
+switch ($Action) {
+    "Installer" {
+        if (Test-Path $HoteCible) { throw "Obsidia est déjà installé dans $Cible. Utilisez MettreAJour." }
+        Copy-Pieces $Paquet $Cible
+        # Première ouverture : copie du registre UI-R02. L'original reste intact.
+        $r02 = Join-Path $env:LOCALAPPDATA "ObsidiaUiR02\ui_r02_registry.db"; $avant = $env:OBSIDIA_HOST_IMPORT
+        try { if (Test-Path $r02) { $env:OBSIDIA_HOST_IMPORT = $r02 }; & $HoteCible start; if ($LASTEXITCODE -ne 0) { throw "Le gestionnaire local n'a pas démarré. Lancez l'action Diagnostiquer." } } finally { $env:OBSIDIA_HOST_IMPORT = $avant }
+        if (-not $SansRaccourci) { New-Raccourcis }
+        Write-Host "Obsidia est installé dans $Cible" -ForegroundColor Green
+    }
+    "MettreAJour" {
+        if (-not (Test-Path $HoteCible)) { throw "Aucune installation dans $Cible." }
+        if ((Resolve-Path $Paquet).Path -eq (Resolve-Path $Cible).Path) { throw "Lancez ce script depuis le nouveau paquet." }
+        Stop-Obsidia; Copy-Pieces $Cible $Sauve; Copy-Pieces $Paquet $Cible; & $HoteCible start
+        Write-Host "Mise à jour faite. Version précédente gardée dans $Sauve" -ForegroundColor Green
+    }
+    "Restaurer" {
+        if (-not (Test-Path (Join-Path $Sauve "obsidia-host.exe"))) { throw "Aucune version précédente dans $Sauve." }
+        Stop-Obsidia; Copy-Pieces $Sauve $Cible; & $HoteCible start
+        Write-Host "Version précédente rétablie. Les données n'ont pas été touchées." -ForegroundColor Green
+    }
+    "Arreter" { Stop-Obsidia }
+    "Desinstaller" {
+        Stop-Obsidia
+        foreach ($p in $Pieces) { $d = Join-Path $Cible $p; if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+        foreach ($d in [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs")) { $l = Join-Path $d "Obsidia.lnk"; if ((Test-Path $l) -and (New-Object -ComObject WScript.Shell).CreateShortcut($l).TargetPath -eq (Join-Path $Cible "obsidia.exe")) { Remove-Item $l } }
+        Write-Host "Programme retiré. Données conservées dans le dossier indiqué par obsidia.json." -ForegroundColor Green
+    }
+    "Diagnostiquer" {
+        $base = if (Test-Path $HoteCible) { $Cible } else { $Paquet }; $c = Get-Content (Join-Path $base "obsidia.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+        $donnees = if ($c.donnees) { $c.donnees } else { Join-Path $env:LOCALAPPDATA "ObsidiaUiR03" }; $port = if ($c.port) { $c.port } else { 8440 }
+        $wv = Get-ItemProperty "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue
+        $ecoute = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+        [pscustomobject]@{ Programme = $base; WebView2 = if ($wv) { $wv.pv } else { "introuvable" }; ServiceP1 = if (Test-Path (Join-Path $c.racine "backend\server.py")) { "présent" } else { "ABSENT : $($c.racine)" }; Python = if (Test-Path $c.python) { "présent" } else { "ABSENT : $($c.python)" }; Port = $port; EcoutePar = if ($ecoute) { (Get-Process -Id $ecoute.OwningProcess).ProcessName } else { "personne" }; Donnees = $donnees; EspaceLibreGo = [math]::Round((Get-PSDrive C).Free / 1GB, 1) } | Format-List
+        & (Join-Path $base "obsidia-host.exe") status
+        foreach ($j in "host.log", "p1_service.log") { $f = Join-Path $donnees $j; if (Test-Path $f) { Write-Host "--- $j (20 dernières lignes)"; Get-Content $f -Tail 20 -Encoding UTF8 } }
+    }
+}

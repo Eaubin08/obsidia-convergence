@@ -20,4 +20,4 @@ export function InterventionList({ compact, onGo }: { compact?: boolean; onGo?: 
       {!compact && i.authority && <small>Portée : {i.authority}</small>}
       <div className="ob-actions"><Link className="ob-btn primary" to={i.target} onClick={onGo}>Ouvrir</Link>{founder && <Btn kind="quiet" title="Ne modifie pas l’objet d’origine" onClick={() => void post("/api/ws/interventions/seen", { id: i.id, seen: !i.seen }).then(() => { s.refresh(); live.refresh(); })}>{i.seen ? "Remettre à traiter" : "Marquer comme lue"}</Btn>}</div></li>)}</ul></>;
 }
-export function InterventionsPage() { return <><Head title="Interventions attendues" sub="Chaque entrée vient d’un objet réel. On y répond dans l’objet ouvert, jamais depuis cette liste." /><InterventionList /></>; }
+export function InterventionsPage() { return <><Head title="Demander" sub="Tout ce qui attend votre réponse. On répond dans l’objet ouvert, jamais automatiquement ni depuis cette liste." actions={<Link className="ob-btn" to="/discussion">Poser une question à Obsidia</Link>} /><InterventionList /></>; }
