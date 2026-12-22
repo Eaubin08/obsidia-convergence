@@ -1,0 +1,466 @@
+{
+ "schema": "P1_DEMO_SCENARIO_V1",
+ "titre": "OBSIDIA P1 — démonstration complète depuis le terminal",
+ "entree_synthetique": "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD05/BUILD05_DEMO_INPUT.json",
+ "intro": "Cette démonstration appelle les VRAIES fonctions natives de P1 sur des données de démonstration clairement synthétiques (organisation « org:synthetic »). Elle travaille dans une copie jetable du dépôt : aucune donnée réelle n'est modifiée. Elle ne décide rien : KX108 seul décide, et HOLD n'est pas ouvert. Les étapes dont la précondition manque sont annoncées comme NON DÉMONTRÉES.",
+ "bilan": "Ce que vous avez vu : une constitution vérifiée et non modifiable, une organisation et ses acteurs, rôles, affectations, responsabilités, délégations et ressources en lecture seule ; une habilitation qui répond « informations manquantes » plutôt que d'inventer un oui ; une revue gouvernée ; un avis Sigma consultatif ; une décision du noyau qui reste en HOLD ; des preuves ; des projections de reprise ; l'analyse, l'optimisation et l'ingénierie candidates ; et le rejeu des tests. P1 est un produit où l'intelligence propose et où un seul noyau décide, avec des preuves à chaque pas. États réels : l'approbation humaine n'est pas rejouée ici ; fautes et sanctions ne sont pas implémentées ; l'identité du Fondateur n'est pas attestée par un fournisseur d'identité.",
+ "etapes": [
+  {
+   "titre": "Présenter le produit P1 et l'état de son noyau",
+   "role": "Montre que P1 est un produit de gouvernance : un noyau (KX108), des évaluateurs consultatifs, des preuves.",
+   "native": "obsidia_governance_cli_v1.dispatch_command('status') → ObsidiaGovernanceRuntime.capabilities()",
+   "zone": "gouvernance",
+   "argv": [
+    "status"
+   ],
+   "lignes": 14,
+   "sens": "Le runtime natif de gouvernance répond : qui décide (KX108 seul), ce qui est disponible en lecture seule et ce qui reste suspendu. C'est la porte d'entrée de P1.",
+   "limite": "Le noyau est joignable mais l'exécution reste suspendue (HOLD)."
+  },
+  {
+   "titre": "La constitution : 105 dispositions vérifiées",
+   "role": "Fondements et limites de toutes les opérations (pilier « Constitution »).",
+   "native": "adapters.constitutional_universe_v8.load_constitutional_universe",
+   "code": "import sys;sys.path[:0]=['assembly/g1_g2_runtime_v1','assembly/g1_g2_runtime_v1/apps'];from p1_governance_console.adapters.constitutional_universe_v8 import load_constitutional_universe as L;u=L();[print(k,':',u[k]) for k in ('schema','source_status','manifest_verified','constitution_mutation_allowed','entries_count','source_docx_sha256')];print('exemples :',[e.get('title') or e.get('id') or list(e)[:2] for e in u['entries'][:3]])",
+   "sens": "La constitution est chargée depuis sa source officielle dont l'empreinte est vérifiée ; 105 dispositions sont inventoriées. La mutation de la constitution est interdite (constitution_mutation_allowed = False).",
+   "limite": "Texte non ratifié ; 0 preuve formelle de l'ensemble (matrice de maturité C01)."
+  },
+  {
+   "titre": "Lois, règles, invariants et carte des organes",
+   "role": "Séparation des pouvoirs, organes, juridictions : ce qui structure toute décision.",
+   "native": "adapters.constitutional_universe_v8 (laws_rules_invariants, architectural_map)",
+   "code": "import sys;sys.path[:0]=['assembly/g1_g2_runtime_v1','assembly/g1_g2_runtime_v1/apps'];from p1_governance_console.adapters.constitutional_universe_v8 import load_constitutional_universe as L;u=L();[print(k,':',{a:(len(b) if isinstance(b,(list,dict)) else b) for a,b in u[k].items()}) for k in ('laws_rules_invariants','architectural_map')]",
+   "sens": "Le produit regroupe les lois structurelles, règles et invariants, et la carte architecturale (organes et couches OS0–OS4) : c'est ce qui rend les décisions contrôlables.",
+   "limite": "Classification de la séparation des pouvoirs : qualifiée en bac à sable seulement (C02)."
+  },
+  {
+   "titre": "Identité fondatrice et autorités (état réel)",
+   "role": "Distinction entre confirmation humaine et signature cryptographique réelle.",
+   "native": "obsidia_p1_admin_cli_v1 founder review",
+   "zone": "admin",
+   "argv": [
+    "founder",
+    "review"
+   ],
+   "lignes": 24,
+   "sens": "La CLI montre l'état réel des preuves d'identité du Fondateur : un certificat historique existe, mais l'attestation de l'identité humaine par un fournisseur d'identité manque. Aucune signature n'est fabriquée.",
+   "limite": "human_identity_authenticated = false ; attestation IdP absente : c'est la précondition qui garde l'autorité fermée."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "overview",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Organisation d'exemple : vue d'ensemble",
+   "role": "Company Model : entités, services, acteurs, ressources, missions déclarés.",
+   "lignes": 12,
+   "sens": "P1 consolide une organisation de démonstration (org:synthetic) : 3 acteurs, 3 unités, 2 missions, 2 ressources… C'est un état DÉCLARÉ, non reconnu : l'identité de l'organisation reste « DECLARED_NOT_RECOGNIZED ».",
+   "limite": "Données de démonstration synthétiques."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "completeness",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Complétude de l'organisation",
+   "role": "Détection des informations manquantes (BUILD01–03).",
+   "lignes": 14,
+   "sens": "P1 dit ce qui manque pour que l'organisation soit gouvernable : preuves externes requises, informations inconnues.",
+   "limite": "« EXTERNAL_PROOF_REQUIRED » = preuve externe attendue, non simulée."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "structure",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Structure : services et relations hiérarchiques",
+   "role": "Représentation de la hiérarchie.",
+   "lignes": 14,
+   "sens": "Les unités et leurs relations sont projetées en lecture seule.",
+   "limite": "Lecture seule ; aucun changement n'est appliqué."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "actors",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--unit",
+    "unit:admin"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Acteurs d'un service",
+   "role": "Acteurs : personnes, agents, exécutants.",
+   "lignes": 8,
+   "sens": "Les acteurs du service sont listés avec leur état de déclaration. « Autorité accordée : false » : être listé ne donne aucun droit.",
+   "limite": "Identités déclarées, non authentifiées."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "roles",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Fonctions et rôles",
+   "role": "Fonctions et responsabilités multiples.",
+   "lignes": 10,
+   "sens": "Les fonctions déclarées de l'organisation.",
+   "limite": "Déclaratif."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "assignments",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--actor",
+    "actor:ada"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Affectations d'un acteur",
+   "role": "Qui fait quoi, dans quel service, depuis quand.",
+   "lignes": 10,
+   "sens": "Les affectations de l'acteur « ada », avec leurs périodes.",
+   "limite": "Déclaratif."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "responsibilities",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--actor",
+    "actor:ada"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Responsabilités",
+   "role": "Responsabilités, droits et devoirs rattachés aux affectations.",
+   "lignes": 10,
+   "sens": "Les responsabilités déclarées d'un acteur : base des droits et devoirs.",
+   "limite": "Les droits et devoirs constitutionnels (articles 91–99) ne sont pas encore exercés par un mécanisme natif de sanction."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "delegations",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Délégations bornées",
+   "role": "Mandats, délégations, révocations.",
+   "lignes": 10,
+   "sens": "Les délégations déclarées. Aucune délégation n'est déduite d'un rôle : elle doit être explicite.",
+   "limite": "Délégation = déclaration à vérifier, pas une autorisation."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "eligibility",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--actor",
+    "actor:ada",
+    "--mission",
+    "mission:admin-review"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Habilitation : l'acteur peut-il agir sur cette mission ?",
+   "role": "Habilitations et autorisations contextuelles.",
+   "lignes": 14,
+   "sens": "P1 répond honnêtement : MISSING_INFORMATION — il manque des références de preuve. Il ne dit pas « oui » faute de preuves : c'est la prudence voulue.",
+   "limite": "Réponse « informations manquantes » : refus légitime, pas une panne."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "resources",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Ressources déclarées",
+   "role": "Outils, API, ressources de l'organisation.",
+   "lignes": 8,
+   "sens": "Les ressources déclarées (outil de bureau, etc.). Déclarer n'est pas connecter : la connexion réelle suppose configuration, authentification et test.",
+   "limite": "Un catalogue n'est pas une connexion."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "mission",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--mission",
+    "mission:admin-review"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Une mission : dossier complet",
+   "role": "Contrat de mission : objectif, tâches, acteurs, ressources.",
+   "lignes": 14,
+   "sens": "Le dossier de la mission « revue administrative » : ce que l'on veut faire, avec qui, avec quoi.",
+   "limite": "Dossier de démonstration."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "tasks",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--mission",
+    "mission:admin-review"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Processus : tâches et dépendances",
+   "role": "Workflows gouvernés : ordre et dépendances.",
+   "lignes": 10,
+   "sens": "Les tâches de la mission et leurs dépendances : le processus à gouverner.",
+   "limite": "Aucun exécuteur n'est lancé par cette commande."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "review",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--actor",
+    "actor:ada",
+    "--mission",
+    "mission:admin-review",
+    "--assignment",
+    "assignment:ada"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Revue gouvernée : délégation et refus natif",
+   "role": "Vérification contextuelle avant toute soumission.",
+   "lignes": 16,
+   "sens": "La revue combine acteur, mission et affectation et rapporte les conditions remplies ou manquantes : c'est le « contrat de mission » vérifié avant d'aller plus loin.",
+   "limite": "Revue seulement ; elle ne soumet rien."
+  },
+  {
+   "titre": "Avis Sigma (consultatif)",
+   "role": "Évaluation des propositions et des risques ; jamais d'autorisation.",
+   "native": "obsidia_p1_admin_cli_v1 sigma review → sigma_rule_measurements",
+   "zone": "admin",
+   "argv": [
+    "sigma",
+    "review"
+   ],
+   "lignes": 22,
+   "sens": "Sigma expose son dossier candidat : règles atomiques, exigences d'approbation (identité du propriétaire de politique, signature, attestataire indépendant). Sigma éclaire, il n'autorise pas.",
+   "limite": "Vérification C132 : mesures indépendantes absentes ; état « CONTRACT_UNRESOLVED » pour certaines règles."
+  },
+  {
+   "titre": "Décision du noyau KX108 : agir dans le monde ?",
+   "role": "Autorité finale d'exécution (seul décideur).",
+   "native": "obsidia_governance_cli_v1.dispatch_command('execute')",
+   "zone": "gouvernance",
+   "argv": [
+    "execute",
+    "--operation",
+    "WORLD_ACTION"
+   ],
+   "lignes": 16,
+   "sens": "Le noyau répond HOLD : exécution non libérée. Aucun ticket émis, aucune cible modifiée. C'est le comportement attendu aujourd'hui, pas un échec.",
+   "limite": "La levée de HOLD exige la signature du Fondateur et l'attestation indépendante (C07 non établie)."
+  },
+  {
+   "titre": "Approbation humaine d'une demande PRE",
+   "role": "Confirmation humaine tracée, distincte de la signature cryptographique.",
+   "native": "obsidia_build_pre_approval_cli_v1 (HumanApproval, magasin append-only)",
+   "indisponible": "Cette étape exige une demande PRE persistée et une saisie interactive du Fondateur. Elle n'est pas rejouée dans une démonstration automatique.",
+   "sens": "Le Fondateur confirme au terminal une demande précise ; la CLI enregistre cette confirmation et dit explicitement qu'elle n'est PAS une signature cryptographique ni une autorisation souveraine.",
+   "limite": "Aucune signature n'est fabriquée."
+  },
+  {
+   "titre": "Preuves : empreinte Merkle",
+   "role": "Preuves cryptographiques, chaînes de preuve.",
+   "native": "obsidia_governance_cli_v1 merkle",
+   "zone": "gouvernance",
+   "argv": [
+    "merkle",
+    "--sha256",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "--sha256",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "lignes": 12,
+   "sens": "Deux empreintes sont réunies dans une racine : modifier une pièce changerait la racine. C'est la brique de toute chaîne de preuves.",
+   "limite": "Empreintes de démonstration."
+  },
+  {
+   "titre": "Fautes et sanctions : leur état réel",
+   "role": "Droits, devoirs, fautes, sanctions (articles 91 à 99).",
+   "native": "lecture de la matrice d'implémentation constitutionnelle",
+   "code": "import re;t=open('P1_CONSOLIDATION/01_CONSTITUTION/CONSTITUTION_IMPLEMENTATION_MATRIX.md',encoding='utf-8',errors='replace').read();ls=[l for l in t.splitlines() if '91-99' in l and 'sanction' in l.lower()];print(ls[0][:420] if ls else 'ligne introuvable')",
+   "sens": "La constitution distingue erreur, faute et violation (articles 91 à 99). Côté natif, les producteurs conservent les faits et la causalité séparés mais n'attribuent ni faute juridique, ni responsabilité, ni sanction.",
+   "limite": "Pas de mécanisme de sanction implémenté : état réel annoncé tel quel."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "project-change",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--transition",
+    "transition:replace-ada"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Reprise : projeter un remplacement d'acteur",
+   "role": "Gestion des changements organisationnels et de la continuité.",
+   "lignes": 12,
+   "sens": "P1 projette l'effet du remplacement temporaire d'un acteur sans rien modifier.",
+   "limite": "Projection ; aucun changement n'est appliqué."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "impacts",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--transition",
+    "transition:replace-ada",
+    "--changed-actor",
+    "actor:ada"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Impacts d'un départ",
+   "role": "Analyse d'impact.",
+   "lignes": 12,
+   "sens": "Les missions, tâches et délégations touchées par le départ de l'acteur.",
+   "limite": "Projection documentaire."
+  },
+  {
+   "zone": "organisation",
+   "argv": [
+    "replay",
+    "--input",
+    "{INPUT}",
+    "--at",
+    "2026-12-15T10:00:00Z",
+    "--format",
+    "text",
+    "--target-operation",
+    "overview"
+   ],
+   "native": "obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)",
+   "titre": "Audit : rejeu documentaire",
+   "role": "Historique, replay, vérification.",
+   "lignes": 10,
+   "sens": "Le rejeu recalcule une opération de lecture et compare : c'est le principe d'audit de P1.",
+   "limite": "Rejeu documentaire, pas une attestation indépendante."
+  },
+  {
+   "titre": "Analyse et optimisation organisationnelles (BUILD08)",
+   "role": "Niveau 2 : diagnostic, comparaison de stratégies, mesure, conservation.",
+   "native": "obsidia_product_structural_optimization_v1 (analyze_structure, make_candidate, compare_candidates) via RUN_BUILD08_DEMOS.py",
+   "script": "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD08/RUN_BUILD08_DEMOS.py",
+   "argv": [],
+   "lignes": 6,
+   "sens": "Le démonstrateur exécute les vraies fonctions d'analyse sur trois scénarios synthétiques : organisationnel, technique (appels économisés mesurés) et conservation (une proposition qui supprime une fonction protégée est refusée).",
+   "limite": "Scénarios synthétiques ; les effets réels ne sont pas mesurés."
+  },
+  {
+   "titre": "Résumé BUILD08 : ce que les fonctions natives ont produit",
+   "role": "Résultats des trois démonstrateurs.",
+   "native": "DEMO_A_ORGANIZATIONAL / DEMO_B_TECHNICAL / DEMO_C_CONSERVATION (JSON produits à l'instant, dans la copie)",
+   "code": "import json,glob;d='P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD08/';[print(n,':',list(json.load(open(d+n,encoding='utf-8')))[:6]) for n in ('DEMO_A_ORGANIZATIONAL.json','DEMO_B_TECHNICAL.json','DEMO_C_CONSERVATION.json')];b=json.load(open(d+'DEMO_B_TECHNICAL.json',encoding='utf-8'));print('appels économisés :',b.get('measured_calls_saved'),'; sortie fonctionnelle identique :',b.get('functional_output_equal'))",
+   "sens": "Les fichiers JSON viennent d'être générés par les vraies fonctions (copie jetable) : on y lit les mesures (appels économisés, sortie identique).",
+   "limite": "Mesures sur flux synthétique."
+  },
+  {
+   "titre": "Ingénierie gouvernée : construire et réparer (BUILD09)",
+   "role": "Niveau 3 borné : construction/réparation candidates, CandidatePatchSpec, rails d'intégration.",
+   "native": "obsidure_native_plan / repair_proposal / executor + obsidia_candidate_patch_v1 + obsidia_product_engineering_governance_v1 via RUN_BUILD09_DEMOS.py",
+   "script": "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD09/RUN_BUILD09_DEMOS.py",
+   "argv": [],
+   "lignes": 6,
+   "sens": "Obsidure natif construit et répare un composant en mémoire ; le correctif est vérifié comme patch candidat. L'intégration réelle ne peut passer que par les rails gouvernés (PRE, KX108).",
+   "limite": "En mémoire, sur données synthétiques ; aucune intégration autorisée."
+  },
+  {
+   "titre": "Qualification : rejeu des tests de deux fonctions",
+   "role": "Rejeu des suites de qualification (matrice de maturité).",
+   "native": "p1_capacites verifier (pytest isolé)",
+   "zone": "qualification",
+   "argv": [
+    "verifier",
+    "C01"
+   ],
+   "lignes": 8,
+   "sens": "Les tests de la fonction C01 (constitution) sont rejoués dans une copie isolée, clé du Fondateur isolée : succès = comportement démontré en bac à sable.",
+   "limite": "Les fonctions K1 (C04/C05) ont des échecs documentés : voir la matrice de clôture des régressions."
+  }
+ ]
+}

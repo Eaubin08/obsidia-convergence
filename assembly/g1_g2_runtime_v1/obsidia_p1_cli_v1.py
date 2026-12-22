@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""OBSIDIA P1 — point d'entrée unique du terminal (NON SOUVERAIN, aucune autorité).
+
+Réunit les CLI P1 EXISTANTES sans copier leurs moteurs : chaque zone lance la CLI d'origine telle quelle.
+
+  python obsidia_p1_cli_v1.py zones                        # les zones et leur CLI d'origine
+  python obsidia_p1_cli_v1.py commandes [--fonction N]     # les 15 fonctionnalités : commande, paramètres, préconditions, limites, preuves
+  python obsidia_p1_cli_v1.py organisation overview --input <json> --at <date>   # CLI d'administration produit (BUILD05)
+  python obsidia_p1_cli_v1.py admin status                 # CLI d'administration native (fondateur, confiance, Sigma, writer…)
+  python obsidia_p1_cli_v1.py gouvernance execute --operation WORLD_ACTION        # CLI native de gouvernance
+  python obsidia_p1_cli_v1.py approbation-pre --request … --execution-dir …       # confirmation humaine d'une demande PRE
+  python obsidia_p1_cli_v1.py produit etat                 # CLI du produit (serveur local requis)
+  python obsidia_p1_cli_v1.py qualification liste|fiche C04|verifier C04          # rejeu des tests par fonction
+  python obsidia_p1_cli_v1.py demo [--pause] [--bac]        # démonstration complète de P1 (dans une copie jetable)
+
+La CLI ne décide rien : KX108 seul décide ; HOLD n'est pas ouvert ; aucune donnée réelle n'est modifiée (la démonstration travaille sur une copie temporaire).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+RUNTIME = Path(__file__).resolve().parent
+REPO = RUNTIME.parents[1]
+CONSOLE = RUNTIME / "apps" / "p1_governance_console"
+ZONES = {
+    "admin": (RUNTIME / "scripts" / "obsidia_p1_admin_cli_v1.py", "Administration native : fondateur, confiance, vérificateurs, Sigma, writer, build, PRE/POST, transaction, C132, règles contextuelles, constitution, create"),
+    "organisation": (RUNTIME / "obsidia_product_admin_cli_v1.py", "Parcours d'administration produit en lecture seule (BUILD05) : organisation, acteurs, rôles, affectations, ressources, missions, délégations, revue, rejeu"),
+    "gouvernance": (RUNTIME / "obsidia_governance_cli_v1.py", "CLI native de gouvernance : status, sigma-domains, sigma-tooling, merkle, execute, os4-evaluate, os4-registry-evaluate, r8-inspect"),
+    "approbation-pre": (RUNTIME / "scripts" / "obsidia_build_pre_approval_cli_v1.py", "Confirmation humaine interactive d'une demande PRE persistée (aucune signature cryptographique prétendue)"),
+    "produit": (CONSOLE / "cli" / "obsidia_p1.py", "CLI du produit (serveur local requis : python …/START_P1_PRODUCT.ps1)"),
+    "qualification": (CONSOLE / "cli" / "p1_capacites.py", "Fiches des 27 fonctions et rejeu de leurs tests"),
+}
+
+
+def out(t: str = "") -> None:
+    print(t, flush=True)
+
+
+def lancer(zone: str, argv: list[str], *, cwd: Path | None = None, env: dict | None = None) -> int:
+    script = ZONES[zone][0]
+    if not script.is_file():
+        out(f"✗ CLI d'origine introuvable : {script}")
+        return 2
+    return subprocess.call([sys.executable, "-X", "utf8", str(script), *argv], cwd=str(cwd or RUNTIME), env=env)
+
+
+def cmd_zones(_a) -> int:
+    for z, (path, desc) in ZONES.items():
+        out(f"{z:<16} {desc}\n{'':<16} → {path.relative_to(REPO)}")
+    return 0
+
+
+def cmd_commandes(a) -> int:
+    ref = json.loads((RUNTIME / "reference" / "P1_CLI_ENTRYPOINTS.json").read_text(encoding="utf-8")) if (RUNTIME / "reference" / "P1_CLI_ENTRYPOINTS.json").is_file() else json.loads((CONSOLE / "reference" / "P1_CLI_ENTRYPOINTS.json").read_text(encoding="utf-8"))
+    for f in ref["fonctionnalites"]:
+        if a.fonction and int(a.fonction) != f["n"]:
+            continue
+        out(f"\n{f['n']:>2}. {f['nom']}")
+        for k, lab in (("fonction_native", "Fonction native"), ("commande", "Commande"), ("parametres", "Paramètres"), ("preconditions", "Préconditions"), ("resultat", "Résultat"), ("limites", "Limites"), ("preuves", "Preuves")):
+            out(f"    {lab:<16}: {f[k]}")
+    out(f"\n{ref['_lecture']}")
+    return 0
+
+
+def _copie_jetable(dest: Path) -> Path:
+    skip = {".git", "__pycache__", "node_modules", ".venv"}
+    for dp, dirs, files in os.walk(REPO):
+        rel = Path(dp).relative_to(REPO)
+        dirs[:] = [d for d in dirs if d not in skip and not d.startswith(("_BACKUP_ORIGINALS", "_EPHEMERAL_CODE_SANDBOX", "run-temp-"))]
+        if rel.parts[:2] in (("P1_CONSOLIDATION", "07_VALIDATION"),) and len(rel.parts) > 2 and not rel.parts[2].startswith(("P1_PRODUCT_BUILD05", "P1_PRODUCT_BUILD08", "P1_PRODUCT_BUILD09")):
+            dirs[:] = []
+            continue
+        for fn in files:
+            p = Path(dp) / fn
+            if fn.endswith((".zip", ".pyc")) or p.stat().st_size > 5_000_000:
+                continue
+            t = dest / rel / fn
+            t.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(p, t)
+    return dest
+
+
+def cmd_demo(a) -> int:
+    scen = json.loads((CONSOLE / "reference" / "P1_DEMO_SCENARIO.json").read_text(encoding="utf-8"))
+    out("=" * 76 + f"\n{scen['titre']}\n" + "=" * 76)
+    out(scen["intro"])
+    with tempfile.TemporaryDirectory() as t:
+        out("\nCopie jetable du dépôt (aucune donnée réelle n'est modifiée)…")
+        sandbox = _copie_jetable(Path(t) / "depot")
+        runtime = sandbox / RUNTIME.relative_to(REPO)
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("OBSIDIA_KX108", "OBSIDIA_KEY", "OBSIDIA_ENV"))}
+        vide = Path(t) / "_vide"
+        vide.mkdir()
+        env.update(LOCALAPPDATA=str(vide), APPDATA=str(vide), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
+        bilan = {"ok": 0, "refus_ou_limite": 0, "non_disponible": 0}
+        for i, e in enumerate(scen["etapes"], 1):
+            out(f"\n── Étape {i}/{len(scen['etapes'])} — {e['titre']}")
+            out(f"   Rôle dans P1 : {e['role']}")
+            out(f"   Fonction native appelée : {e['native']}")
+            if e.get("indisponible"):
+                out(f"   ⚠ Non démontrée ici : {e['indisponible']}")
+                bilan["non_disponible"] += 1
+            else:
+                argv = [x.replace("{INPUT}", str(sandbox / scen["entree_synthetique"])) for x in e.get("argv", [])]
+                if e.get("code"):
+                    cmd, cwd = [sys.executable, "-X", "utf8", "-c", e["code"]], sandbox
+                    out("   $ python (appel direct de la fonction native, voir ci-dessus)")
+                elif e.get("script"):
+                    cmd, cwd = [sys.executable, "-X", "utf8", str(sandbox / e["script"]), *argv], sandbox
+                    out("   $ python " + e["script"])
+                else:
+                    cmd = [sys.executable, "-X", "utf8", str(sandbox / ZONES[e["zone"]][0].relative_to(REPO)), *argv]
+                    cwd = runtime
+                    out("   $ p1 " + e["zone"] + " " + " ".join(argv)[:200])
+                out()
+                p = subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+                text = (p.stdout or "") + (p.stderr or "")
+                lines = text.strip().splitlines()
+                for ln in lines[: e.get("lignes", 18)]:
+                    out("   | " + ln[:170])
+                if len(lines) > e.get("lignes", 18):
+                    out(f"   | … ({len(lines) - e.get('lignes', 18)} lignes de plus)")
+                bilan["ok" if p.returncode == 0 else "refus_ou_limite"] += 1
+                if p.returncode != 0:
+                    out(f"   (code de sortie {p.returncode} : refus ou précondition non remplie, rapporté tel quel)")
+            out(f"\n   → CE QUE CELA REPRÉSENTE : {e['sens']}")
+            if e.get("limite"):
+                out(f"   → LIMITE / ÉTAT RÉEL : {e['limite']}")
+            if a.pause and i < len(scen["etapes"]):
+                try:
+                    input("\n   [Entrée pour continuer] ")
+                except EOFError:
+                    pass
+        out("\n" + "─" * 76 + f"\nBILAN — étapes exécutées sans refus : {bilan['ok']} ; refus ou limite rapportés : {bilan['refus_ou_limite']} ; non démontrées : {bilan['non_disponible']}.")
+        out(scen["bilan"])
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+        except Exception:  # noqa: BLE001
+            pass
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in ZONES:
+        return lancer(argv[0], argv[1:])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("zones").set_defaults(fn=cmd_zones)
+    c = sub.add_parser("commandes"); c.add_argument("--fonction"); c.set_defaults(fn=cmd_commandes)
+    d = sub.add_parser("demo"); d.add_argument("--pause", action="store_true"); d.add_argument("--bac", action="store_true", help="(par défaut) copie jetable"); d.set_defaults(fn=cmd_demo)
+    a = ap.parse_args(argv)
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
