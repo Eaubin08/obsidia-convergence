@@ -1,0 +1,73 @@
+{
+ "schema": "P1_FINAL_RECEIPT_V0",
+ "date": "2026-12-22",
+ "statut": "CANDIDAT DE CONSOLIDATION PRÊT ; main NON modifié ; publication NON faite",
+ "base_candidat": "3c28bca4db54053b7a982af32ff1b4dbf8d368df (tag p1-consolidation-candidate-20261222d)",
+ "main_local_avant": "74cc2a46dfbf05b00776b8597cb4a2951b26d0ac",
+ "origin_main": "8215e4d475df5c70e7715f655bfb14eaf7d861c4",
+ "avance_rapide_possible": true,
+ "sauvegardes": "C:\\Users\\User\\ObsidiaP1Backups\\consolidation_20261222 (fichier Git de toutes les références, patchs et fichiers non suivis de 3 worktrees, SHA256_MANIFEST.txt)",
+ "tests_noyau": {
+  "livraison_44d073c": {
+   "reussis": 578,
+   "echecs_erreurs": 130
+  },
+  "candidat_A_cb1769b": {
+   "reussis": 881,
+   "echecs": 58,
+   "erreurs": 75
+  },
+  "version_reparee_13_12_B": {
+   "reussis": 1178,
+   "echecs": 54,
+   "skips": 135
+  },
+  "candidat_D": {
+   "reussis": 979,
+   "echecs": 22,
+   "erreurs": 0,
+   "skips": 124
+  }
+ },
+ "tests_console": {
+  "reussis": 153,
+  "echecs": 0
+ },
+ "echecs_restants_D": {
+  "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12": 16,
+  "DIVERGENCE_DE_VERSION": 3,
+  "ECHEC_HISTORIQUE_DANS_LA_VERSION_REPAREE_DU_13_12": 3,
+  "detail": "P1_REGRESSION_CLOSURE_MATRIX.json"
+ },
+ "demonstration": {
+  "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py demo --pause",
+  "etapes": 29,
+  "sans_refus": 26,
+  "refus_ou_limite_rapportes": 2,
+  "non_demontrees": 1,
+  "rapport": "P1_DEMO_REPORT_RUN_20261222.txt"
+ },
+ "blocages_restants": [
+  "Promotion locale dans main : bloquée par le garde-fou, à exécuter par le Fondateur (commande dans le rapport de session).",
+  "Conflit de garanties : 16 tests G4O (G4E/G4H/G4I/G4C/content-apply) exercent le chemin d'écriture avec des fiches PRE synthétiques ; le chemin du 13/12 exige un ticket souverain issu d'un PRE authentique. Décision du Fondateur requise sur ces tests ; aucun SKIP ajouté.",
+  "Approbation humaine PRE : non rejouée en démonstration (demande persistée + saisie interactive requises).",
+  "Identité fondatrice : human_identity_authenticated=false ; attestation IdP absente (C07 non établie).",
+  "Fautes et sanctions : définies dans la constitution (91–99), non implémentées côté natif.",
+  "DOCUMENT_MAITRE P1 introuvable localement.",
+  "Accès client : 1/15 ; parcours client de bout en bout : 0/15 (compteurs de la matrice, inchangés).",
+  "Hors périmètre non repris : branches codex1/codex2, apps/obsidia_api (Brody), modules IR/D-Bus du Traducteur (UNRESOLVED), 42 commits de réunification globale de p1-product-engineering (conservés dans leur référence)."
+ ],
+ "invariants": {
+  "KX108_ONLY": true,
+  "KX108_AUTHORITY": "UNCHANGED",
+  "SIGMA_AUTHORITY": "CONSULTATIVE_ONLY",
+  "FRONTEND_AUTHORITY": "NONE",
+  "CLI_AUTHORITY": "NONE",
+  "CONSTITUTION_MUTATION": false,
+  "NO_CLIENT_REAL_EFFECT": true,
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "VOIE_B": "HOLD"
+ },
+ "modifications_des_moteurs": "Aucune modification de KX108, Sigma ou Obsidure par cette session ; seules ont été intégrées des réparations historiques existantes (G3–G4O, 13/12) avec preuves."
+}
