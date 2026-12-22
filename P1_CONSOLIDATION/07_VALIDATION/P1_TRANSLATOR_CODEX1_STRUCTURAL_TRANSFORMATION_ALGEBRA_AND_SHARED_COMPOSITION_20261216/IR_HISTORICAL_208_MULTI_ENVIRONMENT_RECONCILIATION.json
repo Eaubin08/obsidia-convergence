@@ -1,0 +1,58 @@
+﻿{
+    "schema":  "IR_HISTORICAL_208_MULTI_ENVIRONMENT_RECONCILIATION_V1",
+    "date":  "2026-12-16",
+    "historical_baseline":  {
+                                "source":  "existing HISTORICAL_208_REGRESSION_RESULT.json",
+                                "cases":  208,
+                                "passed":  201,
+                                "failed":  1,
+                                "skipped":  6,
+                                "baseline_artifact_modified":  false
+                            },
+    "replay":  {
+                   "selected_count":  7,
+                   "passed":  7,
+                   "failed":  0,
+                   "errors":  0,
+                   "skipped":  0,
+                   "host":  "Windows",
+                   "windows_python":  "3.13.3",
+                   "wsl_distribution":  "Ubuntu",
+                   "wsl_python":  "3.12.3",
+                   "junit":  "HISTORICAL_7_SELECTORS_WINDOWS_REPLAY_JUNIT.xml",
+                   "scope":  "Exact seven unresolved historical selectors replayed on current checkout; several cases execute Linux-native tools through WSL; does not establish a full Windows 208-selector regression or environment equivalence.",
+                   "selectors":  [
+                                     {
+                                         "nodeid":  "tests.integration.test_translation_composition_v1::test_llvm_invoke_successors_are_preserved_as_static_exception_edges",
+                                         "status":  "PASS"
+                                     },
+                                     {
+                                         "nodeid":  "tests.integration.test_translation_composition_v1::test_llvm_operation_route_uses_local_native_api_without_wsl_profile",
+                                         "status":  "PASS"
+                                     },
+                                     {
+                                         "nodeid":  "tests.integration.test_translation_composition_v1::test_mlir_native_operation_projection_uses_generic_printer_and_candidate_bindings",
+                                         "status":  "PASS"
+                                     },
+                                     {
+                                         "nodeid":  "tests.integration.test_translation_composition_v1::test_wabt_native_operation_projection_preserves_static_wasm_instructions",
+                                         "status":  "PASS"
+                                     },
+                                     {
+                                         "nodeid":  "tests.integration.test_translation_composition_v1::test_wabt_projection_preserves_native_module_sections_and_control_relations",
+                                         "status":  "PASS"
+                                     },
+                                     {
+                                         "nodeid":  "tests.integration.test_translation_composition_v1::test_native_catalogue_qualification_runs_bounded_cross_family_profiles",
+                                         "status":  "PASS"
+                                     },
+                                     {
+                                         "nodeid":  "tests.integration.test_translation_composition_v1::test_wsl_static_file_transition_is_observed_by_strace_and_state_hash",
+                                         "status":  "PASS"
+                                     }
+                                 ]
+               },
+    "qualification":  "TARGETED_REPLAY_PASS; HISTORICAL_FULL_BASELINE_STAYS_201_PASS_1_FAIL_6_SKIP",
+    "commit":  false,
+    "push":  false
+}
