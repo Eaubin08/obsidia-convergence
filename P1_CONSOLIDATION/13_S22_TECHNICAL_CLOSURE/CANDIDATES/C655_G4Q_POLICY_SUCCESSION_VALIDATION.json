@@ -1,0 +1,105 @@
+{
+  "schema": "OBSIDIA_G4Q_POLICY_SUCCESSION_VALIDATION_V1",
+  "status": "SIGNED_V2_SUCCESSOR_VERIFIED_NATIVE_CONSUMER_ENFORCEMENT_VALIDATED",
+  "scope": "D3_D8_POLICY_VERSION_CONTINUITY_ONLY",
+  "native_control": "scripts.obsidia_p1_genesis_g4q_v1.verify_constituent_policy_for_consumption; invoked by G4Q, C655, D4, KX108 and g4q-admit consumers",
+  "native_preparation": "scripts.obsidia_p1_genesis_g4q_v1.prepare_constituent_policy_successor_body",
+  "predecessor_sources": [
+    {
+      "path": "P1_CONSOLIDATION/03_AUTORITES/G4Q_CONSTITUENT_ROOT_SIGNED_POLICY_CANDIDATE.json",
+      "file_sha256": "750b09195d4d998a5a61285554c4eefffc15d4f14b57bdbdaef50618f5e71982",
+      "policy_sha256": "ad692ff005f534921962d571584700c2b661bd3a5df594c049b8e60771f69a70",
+      "authentication_payload_sha256": "dead0c8c6635c74bdce5b5a0580c96d2a98c99633a161013492245f66a3808c4",
+      "policy_id": "G4Q-CONSTITUENT-ROOT-POLICY-INITIAL",
+      "policy_version": "1",
+      "root_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+      "signature_valid": true
+    },
+    {
+      "path": "P1_CONSOLIDATION/13_S22_TECHNICAL_CLOSURE/CANDIDATES/C655_REGISTRAR_D4_G4Q_POLICY_SIGNED_CANDIDATE.json",
+      "file_sha256": "c4f83b2168ce6ad25894bf453df1c100885d9f288dfb8e3cbfce42e2bb402535",
+      "policy_sha256": "ebd898bcd1f8a7402b6af3cfc85c906408a914caefd98261a144c1c5bd67ce72",
+      "authentication_payload_sha256": "5f003ab62442248617ce551224f0ab5ddca64ef8e00c82cf75839c507f1a368a",
+      "policy_id": "G4Q-CONSTITUENT-ROOT-POLICY-INITIAL",
+      "policy_version": "1",
+      "root_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+      "signature_valid": true
+    }
+  ],
+  "findings": {
+    "same_policy_id_same_version_different_body": true,
+    "conflicting_body_sha256": [
+      "ad692ff005f534921962d571584700c2b661bd3a5df594c049b8e60771f69a70",
+      "ebd898bcd1f8a7402b6af3cfc85c906408a914caefd98261a144c1c5bd67ce72"
+    ],
+    "native_same_version_substitution_result": "POLICY_VERSION_EQUIVOCATION",
+    "explicit_conflict_resolution_in_v2": {
+      "1": [
+        "ad692ff005f534921962d571584700c2b661bd3a5df594c049b8e60771f69a70",
+        "ebd898bcd1f8a7402b6af3cfc85c906408a914caefd98261a144c1c5bd67ce72"
+      ]
+    },
+    "strict_successor_version": "2",
+    "d1_d8_preserved": true,
+    "d4_mandate_sha256": "a7e4365307401c13c73e53370ca7b275e17f8b03578a075f8b0383616e4fb81a",
+    "registrar_spki_sha256": "fb0948212d352c6ef1e6431421fac2bf3593231b26e47aa2130a5eb7ca403408",
+    "successor_body_sha256": "a39a408f58152eb1c1fd5762941a3c5595209c5aa8029c9414fab545914e7835",
+    "predecessor_merkle_root_sha256": "3405db9eae50a9aaee26b063f9b8ef2be6ab547ab2af2d3c0d34a81ee08ffa46",
+    "merkle_scope": "LOCAL_SIGNED_PREDECESSOR_SET_INTEGRITY_ONLY",
+    "anti_rollback_proven": false
+  },
+  "signature_dossier": {
+    "status": "PREPARED_AWAITING_HUMAN_SIGNATURE",
+    "policy_body_sha256": "a39a408f58152eb1c1fd5762941a3c5595209c5aa8029c9414fab545914e7835",
+    "signed_authentication_payload_sha256": "b0a1a3a153eb0d324c57c4ccee54f19227b70b65417f9dc98ba0af5a844ae65a",
+    "root_certificate_der_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+    "issued_utc": "2026-12-11T16:33:44Z",
+    "expires_utc": "2027-11-19T19:19:10Z",
+    "private_key_loaded": false,
+    "signature_created": false
+  },
+  "unresolved_d8_controls": [
+    "protected monotonic counter",
+    "independent witness attestation",
+    "independent replication",
+    "current anchored Merkle-root continuity and contradiction HOLD"
+  ],
+  "authorizing": false,
+  "policy_recognized": false,
+  "activation": "HOLD",
+  "decision_authority": "KX108_ONLY",
+  "native_implementation": {
+    "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_genesis_g4q_v1.py",
+    "sha256": "d11437765ed9de3797b26d67255e38938c07bcaefed0579e61d49b36cbb3ecc7"
+  },
+  "signed_successor": {
+    "path": "P1_CONSOLIDATION/13_S22_TECHNICAL_CLOSURE/CANDIDATES/C655_G4Q_POLICY_V2_SUCCESSOR_SIGNED_CANDIDATE.json",
+    "file_sha256": "162d0f647689ce45435bc213773e09f438f9c36bd48a20d2c3f8d433040a95c5",
+    "policy_body_sha256": "a39a408f58152eb1c1fd5762941a3c5595209c5aa8029c9414fab545914e7835",
+    "signature_verified": true,
+    "pinned_root_verified": true,
+    "succession_verified": true,
+    "d1_d8_preserved": true,
+    "d4_resolver_recognized_non_authorizing": true
+  },
+  "native_consumers": {
+    "G4Q_evidence_verifier": "requires verified lineage before issuer recognition",
+    "C655_origin_proof": "requires verified lineage before policy acceptance",
+    "D4_registrar_resolver": "fails closed without predecessor evidence",
+    "KX108": "passes predecessor chain into policy check and G4Q verifier",
+    "founder_g4q_admit": "accepts signed predecessor envelope list and repeats verification before replay consumption"
+  },
+  "functional_validation": {
+    "command": "py -3 -m pytest -q tests/integration/test_p1_g4q_policy_succession_consumers.py tests/integration/test_p1_genesis_g4q_convergence_v1.py",
+    "passed": 21,
+    "failed": 0,
+    "refusals": [
+      "same-version body conflict rejected as POLICY_VERSION_EQUIVOCATION",
+      "tampered successor rejected as POLICY_SUCCESSOR_SIGNATURE_NOT_VERIFIED",
+      "operational policy without predecessor history rejected as POLICY_SUCCESSION_PREDECESSOR_HISTORY_REQUIRED"
+    ],
+    "c655_and_kx108_consumer_paths_exercised": true
+  },
+  "anti_rollback_proven": false,
+  "G4Q_CIVIL_ADMISSION": "HOLD"
+}

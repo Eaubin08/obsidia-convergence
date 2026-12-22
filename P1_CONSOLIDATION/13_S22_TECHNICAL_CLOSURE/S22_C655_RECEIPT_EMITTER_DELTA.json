@@ -1,0 +1,193 @@
+{
+  "schema": "P1_S22_C655_NATIVE_REGISTRATION_RECEIPT_EMITTER_DELTA_V1",
+  "status": "D4_REGISTRAR_RESOLVER_CONNECTED_FAIL_CLOSED_LAB_VALIDATED",
+  "scope": "C655 origin proof consumer composed with existing Genesis, pinned G4Q policy, native identity and revocation verification; preserves existing receipt -> C675 -> C875 laboratory flow",
+  "implementation": {
+    "existing_receipt_contract_reused": true,
+    "existing_receipt_consumer_reused": true,
+    "native_registrar_event": "MANDATE_REGISTERED",
+    "lab_scope": "temporary pytest SQLite or explicit G4Q_LAB_ROOT only",
+    "approval": "synthetic lab admin signature bound to candidate, request hash, nonce, registry and extension versions/state",
+    "receipt_persisted_and_committed_by_extension_hash": true,
+    "cli_action": "founder mandate-registration-receipt-lab-emit",
+    "native_kx108_or_constitution_sources_modified": false
+  },
+  "demonstration": {
+    "lab_receipt_signature_valid": true,
+    "native_event_receipt_and_history_valid": true,
+    "registrar_policy_recognized": false,
+    "c675_current_snapshot_and_extension_binding_valid": true,
+    "c875_consumed_receipt_and_snapshot": true,
+    "c875_retained_hold": true,
+    "hold_reason": "C655_REGISTRATION_RECEIPT_NOT_VERIFIED_BY_RECOGNIZED_POLICY",
+    "authority_granted": false,
+    "execution_authorized": false
+  },
+  "validation": {
+    "focused_tests_run": 34,
+    "focused_tests_passed": 34,
+    "failures": 0,
+    "included": "entire S11 native mandate lifecycle, S4 registration-remains-HOLD regression, complete KX108 standalone admissibility suite, exact synthetic D4 mandate binding and negative jurisdiction/expiry/hash cases",
+    "previous_26_tests": "preserved; not rerun",
+    "f10_tests_or_constituent_signatures_rerun": false,
+    "python_compile": "PASS (extension, admin CLI, KX108 consumer and focused tests)"
+  },
+  "remaining_real_conditions": [
+    "No designated competent registrar identity, public key, jurisdiction and exact mandate were present in the recovered policy; the signed D1-D8 policy has no registrars row and has an empty G4Q issuers list.",
+    "Founder personal signature over the exact D4 policy update is required after those external facts are evidenced; this is a policy execution act, not a new arbitration or a redo of D1-D12.",
+    "A real civil issuer must be recognized under G4Q with applicable scope, current identity-key binding, revocation and non-replayed challenge evidence.",
+    "C655 registration receipt, C675 anchor/witness, C875 chain resolution and KX108 execution admissibility remain distinct sequential gates; no prior gate grants the next."
+  ],
+  "invariants": {
+    "KX108_mother_intact": true,
+    "active_registers_modified": false,
+    "real_mandate_created": false,
+    "real_writer_invoked": false,
+    "sovereign_activation": false,
+    "automatic_knowledge_admission": false,
+    "G4Q_CIVIL_ADMISSION": "HOLD",
+    "CONSTITUTION_RATIFIED": false,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "commit_or_push": false,
+    "origin_authority_qualification_fabricated": false,
+    "founder_signature_created": false,
+    "D1_D12_signatures_reopened": false,
+    "real_registrar_qualification_created": false,
+    "policy_or_registry_activated": false
+  },
+  "origin_authority_proof_consumer": {
+    "implemented": true,
+    "existing_mechanisms_reused": [
+      "Genesis constituent declaration/signature verifier",
+      "pinned signed D1-D8 constituent policy verifier",
+      "G4Q evidence package verifier",
+      "C655 candidate mandate validator and registration request"
+    ],
+    "checks_derived_from_native_inputs": [
+      "Genesis root identity and no-parent condition",
+      "signature over declaration bound to canonical full mandate hash",
+      "pinned constituent policy authentication and D1/D2 authority constraints",
+      "mandate jurisdiction, rights, duties, limits, delegable-right subset and validity window bound by signed mandate bytes",
+      "G4Q founder-key binding to pinned certificate",
+      "current revocation evidence and challenge replay protection",
+      "origin reference equality and exact mandate scope"
+    ],
+    "caller_supplied_review_booleans_trusted": false,
+    "root_origin_path_only": true,
+    "delegated_origin_requires_existing_registered_parent_chain": true,
+    "lab_outcome": "Missing or boolean-only proof is rejected; LAB_ONLY proof cannot set authority_qualified_for_scope, authority_granted, or authorizing true.",
+    "positive_real_origin_proof_demonstrated": false,
+    "reason_positive_real_proof_not_demonstrated": "No founder-signed Genesis grant binding a fresh exact C655 mandate was created; current G4Q civil admission and issuer qualification remain HOLD.",
+    "real_g4q_issuer_qualification_fabricated": false,
+    "circular_binding_defect_fixed": "The mandate source-declaration fingerprint is now validated as a provenance reference; it is not equated to the grant declaration payload hash. The Genesis grant signature binds the exact canonical mandate hash, avoiding an impossible self-referential hash."
+  },
+  "registrar_qualification": {
+    "native_consumer": "scripts/obsidia_kx108_constitutional_input_contract_candidate_v1.py::_PinnedPolicyRegistrarResolver",
+    "c655_consumer": "verify_c655_mandate_registration_receipt; invoked by the KX108 constitutional input consumer only after root-verified signed policy review",
+    "policy_source": "G4Q_CONSTITUENT_ROOT_SIGNED_POLICY_CANDIDATE.json",
+    "current_policy_facts": {
+      "founder_decision_ids": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8"
+      ],
+      "registrars_entry_present": false,
+      "issuers": [],
+      "constitution_ratified": false,
+      "policy_activation": false
+    },
+    "d4_fields_now_required": [
+      "recognized registrar id",
+      "exact signer public-key file SHA-256",
+      "policy SHA-256 binding when explicitly present (the signed policy itself binds the row)",
+      "C655_MANDATE_REGISTRATION_AND_LIFECYCLE scope",
+      "applicable jurisdiction",
+      "exact registrar mandate object and matching canonical SHA-256",
+      "origin authority reference",
+      "rights including C655 registration/lifecycle",
+      "D4 duty verify_origin_scope_duration_rights_limits_and_delegation",
+      "D4 limits no_authority_creation and no_execution_admissibility",
+      "delegable rights subset of granted rights and explicit conditions when any are delegable",
+      "valid-from and expiry window matching mandate",
+      "current NOT_REVOKED state"
+    ],
+    "fail_closed_cases": [
+      "no row",
+      "wrong registrar key",
+      "wrong scope",
+      "wrong jurisdiction",
+      "wrong policy digest",
+      "missing D4 mandate fields",
+      "expired/not-yet-valid",
+      "suspended/revoked"
+    ],
+    "synthetic_lab_demonstration": "A synthetic row passed only the D4 resolver check; the associated signed receipt remained LAB_ONLY and the native receipt verifier retained HOLD. This is not registrar qualification.",
+    "real_registrar_qualified": false,
+    "authorizing": false,
+    "demonstrated_refusals": [
+      "no row",
+      "wrong registrar key",
+      "wrong scope",
+      "wrong jurisdiction",
+      "wrong policy digest",
+      "missing/malformed D4 mandate fields",
+      "mandate hash mismatch",
+      "expired/not-yet-valid",
+      "suspended/revoked"
+    ]
+  },
+  "personal_act_for_real_qualification": {
+    "decision_required": false,
+    "act": "After the competent registrar identity, public key, mandate and jurisdiction are evidenced, prepare a D4 registrar qualification policy-body update that preserves D1-D8 text byte-for-byte, includes the exact registrar row, then obtain the founder personal signature with the existing G4Q constituent-policy signature workflow.",
+    "signature_scope": "The updated policy body including the one registrar row and exact mandate hash; this executes signed D4 and does not reopen or alter D1-D12 decisions.",
+    "native_commands": [
+      "python scripts/obsidia_p1_admin_cli_v1.py founder mandate-prepare --mandate-id <REGISTRAR-MANDATE-ID> --holder <REGISTRAR-ID> --function registrar --jurisdiction <JURISDICTION> --origin-authority-ref FOUNDER_AS_INITIAL_CONSTITUENT_UNDER_ARTICLE_31 --declaration <EXISTING-SIGNED-CONSTITUENT-DECLARATION.json> --right C655_MANDATE_REGISTRATION_AND_LIFECYCLE --duty verify_origin_scope_duration_rights_limits_and_delegation --limit no_authority_creation --limit no_execution_admissibility --valid-from-utc <VALID-FROM-UTC> --expires-utc <EXPIRES-UTC> --evidence-ref <ORIGIN-EVIDENCE-REF> --output <registrar-mandate.json>",
+      "python scripts/obsidia_p1_admin_cli_v1.py founder mandate-origin-grant-prepare --mandate <registrar-mandate.json> --constitution-ref <CONSTITUTION-REFERENCE-WITH-SHA256> --g4p-public-key-id 3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2 --output <registrar-origin-declaration.json>",
+      "python scripts/obsidia_p1_admin_cli_v1.py founder signature-prepare --declaration <registrar-origin-declaration.json> --constitution <CONSTITUTION-FILE> --output <registrar-origin-dossier.json>",
+      "After the founder personally signs the prepared dossier: python scripts/obsidia_p1_admin_cli_v1.py founder signature-import --dossier <registrar-origin-dossier.json> --response <personal-signature-response.json> --output <registrar-origin-package.json>",
+      "python scripts/obsidia_p1_admin_cli_v1.py founder signature-verify --declaration <registrar-origin-declaration.json> --constitution <CONSTITUTION-FILE> --package <registrar-origin-package.json> --replay-db <DEDICATED-GENESIS-REPLAY.sqlite> --output <registrar-origin-verification.json>",
+      "python scripts/obsidia_p1_admin_cli_v1.py founder g4q-policy-prepare --policy-body <D4-POLICY-BODY-WITH-EXACT-REGISTRAR-ROW.json> --root-certificate-der <PINNED-ROOT.der> --output <registrar-policy-dossier.json>",
+      "After the founder personally signs that exact policy dossier: python scripts/obsidia_p1_admin_cli_v1.py founder g4q-policy-import --dossier <registrar-policy-dossier.json> --response <personal-policy-signature-response.json> --output <registrar-policy-signed-candidate.json>",
+      "python -c \"import json; from scripts.obsidia_p1_genesis_g4q_v1 import verify_pinned_constituent_policy; p=json.load(open(r'<registrar-policy-signed-candidate.json>',encoding='utf-8')); print(json.dumps(verify_pinned_constituent_policy(p.get('policy',p)),ensure_ascii=False))\"",
+      "python scripts/obsidia_p1_admin_cli_v1.py founder g4q-policy-verify-candidate --policy <registrar-policy-signed-candidate.json>"
+    ],
+    "required_external_inputs": [
+      "registrar legal/organizational identity and competent appointment basis",
+      "registrar public-key PEM bytes and independently verified SHA-256",
+      "exact C655 scope and jurisdiction",
+      "exact mandate canonical SHA-256 and rights/duties/limits/delegation conditions",
+      "validity window and current revocation status"
+    ],
+    "commands_issue_no_authority_until_signature_and_native_policy_verification": true,
+    "signature_boundary": "The G4Q policy update must preserve the D1-D8 decision texts exactly and adds only the D4 registrar qualification row. Its policy snapshot signature authenticates the updated implementation policy; it is not a new arbitration nor a replacement signature for D1-D12."
+  },
+  "registrar_mandate_preparation": {
+    "artifact": "P1_CONSOLIDATION/13_S22_TECHNICAL_CLOSURE/C655_REGISTRAR_D4_MANDATE_PREPARATION.json",
+    "status": "PREFILLED_INCOMPLETE_NOT_VALIDATED_NOT_SIGNABLE",
+    "sha256": "22f50bf7694cb866df4b6e8fcbf58ab91c063a3d86209671b48adceccacb8d64",
+    "existing_holder_designation_found": false,
+    "existing_registrar_mandate_found": false,
+    "existing_signed_constituent_source_reused": "T97 declaration payload 91be3ccf1293ecc92196f49a1c3abd6392c9fbb851db797a14b3708cc84e579d; existing receipt says CONSTITUENT_SIGNATURE_CRYPTOGRAPHICALLY_VALID",
+    "pinned_origin_root_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+    "existing_policy": "D1-D8 policy native pinned check returns CRYPTOGRAPHICALLY_VERIFIED_PINNED_POLICY_CANDIDATE/root_recognized=true; no registrars row; issuers empty",
+    "bootstrap_cycle": "None: Article 31 initial constituent signs first mandate and policy entry; C655 registrar is not needed to constitute itself.",
+    "founder_decisions_still_needed": [
+      "select registrar holder and identifier",
+      "select jurisdiction(s)",
+      "set validity window",
+      "confirm nondelegation default or explicitly grant bounded delegable rights"
+    ],
+    "external_evidence_still_needed": [
+      "selected holder public key PEM and exact byte SHA-256",
+      "identity-to-key and current revocation evidence under a G4Q-admitted issuer",
+      "competence/jurisdiction supporting evidence"
+    ],
+    "no_signature_or_register_write_performed": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "graph_scope": "minimal P1 native memory recovery; static/audit graph, not runtime proof",
+  "nodes": [
+    {"id":"checkpoint","path":".../live_memory/persistent_fractal_memory.py","role":"producer+consumer"},
+    {"id":"session","path":".../live_memory/live_session_memory.py","role":"session continuity"},
+    {"id":"join","path":".../live_memory/memory_native_cognitive_join.py","role":"cognitive consumer"},
+    {"id":"fractal","path":"brody/memory/fractal.py","role":"relation validator"},
+    {"id":"ars_ard","path":"brody/cognition/ars_ard.py","role":"relation snapshot"},
+    {"id":"multidimensional","path":".../live_memory/multidimensional_memory.py","role":"multidimensional projection"},
+    {"id":"tree_consumption","path":".../live_memory/memory_tree_consumption.py","role":"tree consumer"},
+    {"id":"navigation","path":".../live_memory/individual_navigation.py","role":"navigation"},
+    {"id":"orchestrator","path":"brody/orchestration/session_orchestrator.py","role":"runtime consumer"},
+    {"id":"kx108","path":"external/constitutional boundary","role":"sole decision authority"}
+  ],
+  "edges": [
+    {"from":"session","to":"checkpoint","contract":"session state -> checkpoint"},
+    {"from":"checkpoint","to":"fractal","contract":"validated fractal links"},
+    {"from":"checkpoint","to":"ars_ard","contract":"relation snapshot"},
+    {"from":"checkpoint","to":"multidimensional","contract":"bounded vector projection"},
+    {"from":"multidimensional","to":"tree_consumption","contract":"memory tree context"},
+    {"from":"checkpoint","to":"navigation","contract":"identity-scoped navigation"},
+    {"from":"join","to":"orchestrator","contract":"advisory pre-turn cognitive join"},
+    {"from":"orchestrator","to":"kx108","contract":"no sovereignty; KX108_ONLY"}
+  ],
+  "excluded_state": ["data/native_memory", "fractal_checkpoints", "active databases", "private secrets/keys", "operational replay state", ".venv", "__pycache__"]
+}

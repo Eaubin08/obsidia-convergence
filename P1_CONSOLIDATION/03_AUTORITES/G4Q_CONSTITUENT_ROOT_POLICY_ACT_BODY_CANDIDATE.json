@@ -1,0 +1,72 @@
+{
+  "schema": "OBSIDIA_G4Q_BOOTSTRAP_POLICY_V1",
+  "policy_id": "G4Q-CONSTITUENT-ROOT-POLICY-INITIAL",
+  "policy_version": "1",
+  "status": "CONSTITUENTLY_RECOGNIZED",
+  "sovereign_activation": false,
+  "constitution_ratified": false,
+  "founder_decision_ids": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"],
+  "decision_source": {
+    "path": "P1_CONSOLIDATION/08_INTERVENTIONS_HUMAINES/DECISIONS_CONSTITUANTES_P1.md",
+    "sha256": "55cb517efe67229ef3ba016e51c4bd9fd5f3501a618b43d59579ab3316083653"
+  },
+  "act_effect": "AUTHENTICATES_THE_INITIAL_G4Q_CONSTITUENT_TRUST_POLICY; EFFECTIVE_RECOGNITION_REQUIRES_SEPARATE_REVIEWED_NATIVE_PIN_CONFIGURATION; THIS_ACT_DOES_NOT_RATIFY_THE_CONSTITUTION_OR_AUTHORIZE_EXECUTION",
+  "constituent_authority": {
+    "holder": "FOUNDER_AS_INITIAL_CONSTITUENT_UNDER_ARTICLE_31",
+    "certificate_role": "AUTHENTICATE_CONSTITUENT_ACTS_AND_TRUST_POLICIES",
+    "certificate_is_sovereign": false,
+    "key_possession_alone_confers_authority": false,
+    "civil_certifier_constitutes_authority": false
+  },
+  "root_candidate": {
+    "certificate_der_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+    "spki_sha256": "574af12da7e5f5c4e2fd68f4ba0554ce9c5be456053226cc5f00a02c115f7312",
+    "recognition_state": "CANDIDATE_NOT_RECOGNIZED",
+    "scope": ["AUTHENTICATE_CONSTITUENT_ACTS", "AUTHENTICATE_G4Q_TRUST_POLICIES"],
+    "exclusions": [
+      "DOES_NOT_ITSELF_EXERCISE_CONSTITUENT_POWERS",
+      "DOES_NOT_NOMINATE_FOUNDERS_OR_AUTHORITIES",
+      "DOES_NOT_AUTHORIZE_KX108_EXECUTION",
+      "DOES_NOT_REPLACE_CIVIL_IDENTITY_ISSUERS",
+      "DOES_NOT_CREATE_OR_REVOKE_MANDATES",
+      "DOES_NOT_FALSIFY_OR_ERASE_EVIDENCE"
+    ]
+  },
+  "decision_principles": {
+    "D1": "The founder holds initial constituent power under Article 31. The cryptographic root represents and authenticates that power; the key is not sovereign and possession alone grants no founder powers. A civil certifier does not constitute the founding authority. KX108 retains exclusive execution admissibility. Reuse existing Genesis/G4P acts and evidence.",
+    "D2": "Constituent power may organize governance, constitute authorities, assign mandates within competent jurisdictions, define trust policies, recognize derived authorities, and evolve the Constitution under its procedures and invariants. It may not bypass KX108, authorize execution in its place, usurp an independent authority, or falsify or erase evidence. The root authenticates constituent acts; it does not itself exercise those powers.",
+    "D3": "Reuse recognized, valid, applicable evidence automatically while retaining checks for each new operation. Root rotation requires an authenticated transition and historical continuity. Suspension blocks affected new acts temporarily; revocation permanently removes recognition of the affected key; compromise places the affected scope on HOLD and triggers dependent-authority review; loss uses a pre-established recovery procedure and never arbitrary recreation. Key loss or revocation does not erase the holder's constituent power or historical acts, evidence, and responsibility.",
+    "D4": "The constituent authority establishes rules; a competent authority assigns a mandate; C655 verifies, records, and preserves it without creating authority; KX108 decides execution admissibility. Verify origin, jurisdiction, scope, duration, rights, duties, limits, and delegation conditions. No authority may delegate more than its mandate permits. Record automatically only when all required conditions are satisfied.",
+    "D5": "C675 commits the complete registry state and relevant extensions using MERKLE_SEAL, provides inclusion proofs and verifiable state continuity, supports publication and signatures, independent witness attestation, authorized verification, confidentiality, and HOLD on contradiction. C675 and a witness attest states; they do not constitute, amend, or revoke mandates. Merkle integrity alone does not prove anti-rollback.",
+    "D6": "G4Q may recognize multiple legitimate civil issuers by jurisdiction and scope. Verify authenticity, validity, chain of trust, revocation, and certification scope. Keep civil identity certification, identity-key binding, authority constitution, act authentication, and KX108 execution admissibility separate. Reuse valid admitted evidence, minimize retained personal data, and do not require a single provider. Civil identity validation does not itself establish identity-key binding or founder authority.",
+    "D7": "C132 verifier independence is structural: no self-review; distinct keys and signatures; no administrative control by the evaluated operator; sufficiently isolated verification environment; mandate and competence for scope; replayable measurements; traceable results and contradictions; no power to modify evaluated results; and no substitution for KX108. Human, institutional, or software verifiers may qualify under applicable criteria. Automate checks when conditions are met without equating automation with independence.",
+    "D8": "Anti-rollback protection is cumulative: MERKLE_SEAL, Merkle-root continuity, a protected monotonic counter, an independent witness, cryptographic signatures, independent replication, and automatic HOLD on contradiction. Support multiple mechanisms meeting the guarantees; do not require a single provider, blockchain, or proprietary hardware. Historical validity does not prove current state. Restorable local storage alone is insufficient to claim anti-rollback."
+  },
+  "lifecycle_policy": {
+    "rotation": "AUTHENTICATED_TRANSITION_WITH_HISTORICAL_CONTINUITY",
+    "suspension": "TEMPORARY_HOLD_OF_AFFECTED_NEW_ACTS",
+    "revocation": "PERMANENT_WITHDRAWAL_OF_AFFECTED_KEY_RECOGNITION",
+    "compromise": "IMMEDIATE_HOLD_OF_AFFECTED_SCOPE_AND_DEPENDENCY_REEVALUATION",
+    "loss": "PREESTABLISHED_RECOVERY_WITHOUT_ARBITRARY_AUTHORITY_RECREATION"
+  },
+  "separation_of_roles": [
+    "CONSTITUENT_ROOT_AUTHENTICATES_POLICY_AND_CONSTITUENT_ACTS",
+    "CIVIL_ISSUER_CERTIFIES_CIVIL_IDENTITY_ONLY_WITHIN_RECOGNIZED_SCOPE",
+    "C655_REGISTRAR_RECORDS_ONLY_AFTER_AUTHORIZED_MANDATE_DECISION",
+    "C675_PUBLISHER_AND_WITNESS_ATTEST_REGISTERED_STATE_AND_CONTINUITY",
+    "C132_INDEPENDENT_VERIFIER_ATTESTS_MEASUREMENTS_WITHIN_RECOGNIZED_MANDATE",
+    "KX108_ALONE_DECIDES_EXECUTION_ADMISSIBILITY"
+  ],
+  "issuers": [],
+  "verifiers": [],
+  "activation": {
+    "native_root_pin_configured": false,
+    "root_recognized": false,
+    "policy_admitted": false,
+    "constitution_ratified": false,
+    "kx108_authority": "UNCHANGED",
+    "writer_enabled": false,
+    "freeze": "HOLD",
+    "release": "HOLD"
+  }
+}
