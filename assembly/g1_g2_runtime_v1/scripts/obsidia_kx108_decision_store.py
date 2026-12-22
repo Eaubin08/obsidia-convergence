@@ -956,7 +956,7 @@ def run_and_persist_kx108_post_execution_decision(
 
     AVANT toute invocation du kernel KX108_POST, prouve :
       1. binding_context POST complet (_validate_binding_context)
-      2. record PRE chargé canoniquement par id + HMAC K1 vérifié
+      2. record PRE chargé canoniquement par id + verify_kx108_decision_record OK
       3. decision_phase_of(pre) == PRE_EXECUTION
       4. pre.x108_gate == ALLOW
       5. pre.approval_id == binding_context.approval_id
@@ -1073,8 +1073,6 @@ def run_and_persist_kx108_post_execution_decision(
         identity_seed.update(sealed_link)
     record["decision_record_id"] = _compute_post_pre_linked_decision_record_identity(identity_seed)
     record["decision_record_hash"] = compute_kx108_decision_record_hash(record)
-    # POST est lui aussi signé par le producteur réel après invocation KX108.
-    # Il reste INÉLIGIBLE à l'émission d'un ticket PRE souverain.
     _authenticate_decision_record(record, "run_and_persist_kx108_post_execution_decision")
 
     store_result = store_kx108_decision_record(record, post_decision_store_dir)
