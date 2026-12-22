@@ -97,6 +97,9 @@ def _lancer(assembly: Path, tests: list[str], tmp: Path) -> dict:
     empty = tmp / "_vide"
     empty.mkdir(exist_ok=True)
     env.update(LOCALAPPDATA=str(empty), APPDATA=str(empty), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
+    real_pw = Path(os.environ.get("LOCALAPPDATA", "")) / "ms-playwright"
+    if os.name == "nt" and real_pw.is_dir() and not (empty / "ms-playwright").exists():   # navigateurs déjà installés : visibles, sans exposer la clé du Fondateur
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(empty / "ms-playwright"), str(real_pw)], capture_output=True)
     cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=no", *[f"tests/{t}" for t in tests]]
     p = subprocess.run(cmd, cwd=assembly, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     o = p.stdout + p.stderr

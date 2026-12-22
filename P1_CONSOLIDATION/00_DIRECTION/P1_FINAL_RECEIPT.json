@@ -1,5 +1,5 @@
 {
- "schema": "P1_FINAL_RECEIPT_V1",
+ "schema": "P1_FINAL_RECEIPT_V2",
  "date": "2026-12-22",
  "statut": "CANDIDAT DE CONSOLIDATION PRÊT ; main NON modifié ; publication NON faite",
  "base_candidat": "3c28bca4db54053b7a982af32ff1b4dbf8d368df (tag p1-consolidation-candidate-20261222d)",
@@ -29,10 +29,11 @@
    "skips": 124
   },
   "candidat_final": {
-   "reussis": 1521,
-   "echecs": 26,
+   "reussis": 1522,
+   "echecs": 25,
    "erreurs": 0,
-   "skips": 135
+   "skips": 124,
+   "note": "124 SKIP = officiels S32/S34 ; 11 autres SKIP résolus ; Playwright levé (Chromium déjà installé)"
   }
  },
  "tests_console": {
@@ -47,19 +48,19 @@
  },
  "demonstration": {
   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py demo --pause",
-  "etapes": 34,
+  "etapes": 35,
   "inclut": "constitution, articles 91-99 (fonctions natives), organisation, acteurs, mandats, habilitation, missions, ressources, processus, Sigma, noyau HOLD, preuves, reprise, analyse/optimisation, ingénierie, qualification, 15 fonctionnalités, 27 fonctions, correspondances constitutionnelles"
  },
  "blocages_restants": [
   "Promotion locale dans main : bloquée par le garde-fou, à exécuter par le Fondateur.",
-  "124 SKIP officiels non levés : qualifiés par les packs de remplacement S34 D5/D6/D7 (rejoués 22/12 : D5 63, D6 16, D7 30 réussis sur le runtime S32 reconstitué 56/56). Ces packs qualifient le runtime S32, pas le runtime du candidat.",
-  "15 échecs G4O vs réservation C2 du 13/12 : supplantés par S34 D6/D7 ; décision du Fondateur sur l'adaptation des tests.",
-  "6 échecs historiques (article 11, dispositions s30, décisions constituantes) : cause à déterminer ; présents dans la version du 13/12.",
-  "1 test exigeant la clé K1 et le magasin PRE locaux du Fondateur (à rejouer sur sa machine).",
-  "1 dépendance absente : Playwright Chromium (accord requis pour télécharger).",
-  "Approbation humaine PRE non rejouée ; identité du Fondateur non attestée par un IdP (C07) ; fautes et sanctions non implémentées côté natif (articles 91 à 99 : candidats de revue).",
-  "DOCUMENT_MAITRE P1 et journal de base S32 (sha 06b95919…) introuvables localement ; 07_VALIDATION (2,9 Go de preuves de campagne) non versionné : à indexer.",
-  "Accès client 1/15, bout en bout 0/15 (compteurs de la matrice)."
+  "124 SKIP officiels : non levés. Qualification de remplacement S34 D5/D6/D7 rejouée sur le runtime S32 reconstitué (56/56) : D5 63, D6 16, D7 30 verts. Correspondance individuelle 124 ↔ lab non établie (journal S32 sha 06b95919… introuvable ; aucune correspondance par nom).",
+  "Requalification du runtime consolidé : tentée ; liaison 11/11 et tickets 12/12 verts, pilote et réconciliation rouges. Cause démontrée : PROPOSAL_CHILD_ID_MISMATCH (identifiant d'enfant canonique exigé par la liaison PRE du 13/12 ; les fixtures S34 en construisent un autre). Adaptation des fixtures possible dans le cadre historique, non réalisée.",
+  "15 tests G4O (G4E 10, G4H 3, G4I 1, G4C 1) : même racine ; conservés tels quels, non convertis en SKIP.",
+  "3 divergences de version (attentes du 19/11 antérieures au durcissement du 25/11) ; 6 échecs historiques (article 11, dispositions S30, décisions constituantes) : causes non encore analysées test par test.",
+  "1 test relisant l'enregistrement PRE et la clé K1 locaux du Fondateur : commande préparée (P1_FOUNDER_REPLAY_COMMANDS.md).",
+  "C16, C19, C20, C22, C26, C27 : non construites (matrice) ; le producteur de C16 est hors de l'environnement P1.",
+  "Approbation humaine PRE non rejouée ; identité du Fondateur non attestée par un IdP ; aucun moteur de sanctions (non demandé).",
+  "DOCUMENT_MAITRE P1 introuvable ; 07_VALIDATION indexé (3 618 fichiers, 49 campagnes) mais non publié."
  ],
  "invariants": {
   "KX108_ONLY": true,

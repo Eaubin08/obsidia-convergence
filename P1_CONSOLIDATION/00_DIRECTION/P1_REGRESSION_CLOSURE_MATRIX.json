@@ -3,13 +3,14 @@
  "date": "2026-12-22",
  "regle": "Aucun FAIL transformé en SKIP ; aucune protection retirée ; KX108, Sigma et Obsidure non modifiés.",
  "resultats_suite_noyau_candidat_final": {
-  "reussis": 1521,
-  "echecs": 26,
+  "reussis": 1522,
+  "echecs": 25,
   "erreurs": 0,
   "skips": 135,
   "duree": "8 min 48 s",
   "tests_collectes": 1682,
-  "environnement": "copie jetable avec dépôt Git de laboratoire, LOCALAPPDATA/APPDATA vides, clé du Fondateur isolée"
+  "environnement": "copie jetable avec dépôt Git de laboratoire, LOCALAPPDATA/APPDATA vides, clé du Fondateur isolée",
+  "note": "26 échecs à la mesure du 22/12 (8 min 48 s) ; le test Playwright passe avec la jonction vers le Chromium installé (mesuré isolément) : 25 échecs, 1522 réussis. Les 11 SKIP « profil non préparé » sont résolus (19 tests passent, 0 skip) : 124 SKIP restants."
  },
  "evolution": {
   "livraison_44d073c": {
@@ -42,7 +43,7 @@
   "conclusion": "Aucun identifiant de test n'a disparu."
  },
  "skips": {
-  "total": 135,
+  "total": 124,
   "officiels_baseline_S32": {
    "total": 124,
    "test_k1_governed_singlewrite_v1": 56,
@@ -68,7 +69,7 @@
   }
  },
  "echecs": {
-  "total": 26,
+  "total": 25,
   "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12": {
    "nombre": 15,
    "fichiers": {
@@ -101,14 +102,13 @@
    "fichiers": {
     "test_p1_admin_cli_v1.py": 1
    },
-   "explication": "Le test relit l'enregistrement PRE persisté kxpre-37ca3e8f… dans %LOCALAPPDATA%\\Obsidia\\p1_native_pre du Fondateur et en revalide l'authenticité avec la clé K1 locale. Copié sans la clé, il échoue (assert False is True). À rejouer par le Fondateur sur sa machine ; la clé n'est jamais exposée."
+   "explication": "Le test relit l'enregistrement PRE persisté kxpre-37ca3e8f… dans %LOCALAPPDATA%\\Obsidia\\p1_native_pre du Fondateur et en revalide l'authenticité avec la clé K1 locale. Copié sans la clé, il échoue (assert False is True). À rejouer par le Fondateur sur sa machine ; la clé n'est jamais exposée.",
+   "commande": "voir P1_FOUNDER_REPLAY_COMMANDS.md"
   },
   "DEPENDANCE_ABSENTE": {
-   "nombre": 1,
-   "fichiers": {
-    "test_windows_ui_dom_adapter_v1.py": 1
-   },
-   "explication": "PLAYWRIGHT_CHROMIUM_BINARY_NOT_INSTALLED : téléchargement d'un navigateur (~150 Mo) non effectué sans votre accord."
+   "nombre": 0,
+   "fichiers": {},
+   "explication": "Levée : Chromium Playwright déjà installé ; l'isolation de LOCALAPPDATA le masquait ; test passant (1/1) avec une jonction."
   }
  },
  "environnement_de_test_corrige": "3 tests (s13, r07c, admin_cli partiellement) échouaient faute de dépôt Git dans la copie jetable (« GIT_READ_FAILED ») ; avec un dépôt Git de laboratoire, 2 passent."

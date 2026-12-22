@@ -65,6 +65,7 @@ def cmd_commandes(a) -> int:
         if a.fonction and int(a.fonction) != f["n"]:
             continue
         out(f"\n{f['n']:>2}. {f['nom']}")
+        out("    États           : " + ", ".join(k.replace("_", " ") for k, v in f.get("etats", {}).items() if v))
         for k, lab in (("fonction_native", "Fonction native"), ("commande", "Commande"), ("parametres", "Paramètres"), ("preconditions", "Préconditions"), ("resultat", "Résultat"), ("limites", "Limites"), ("preuves", "Preuves")):
             out(f"    {lab:<16}: {f[k]}")
     out(f"\n{ref['_lecture']}")

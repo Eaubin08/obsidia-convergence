@@ -481,6 +481,15 @@
    "limite": "Les fonctions K1 (C04/C05) ont des échecs documentés : voir la matrice de clôture des régressions."
   },
   {
+   "titre": "Qualification historique S34 (D5/D6/D7) : rejeu du 22/12",
+   "role": "Les scénarios de remplacement des 124 SKIP officiels, rejoués sur le runtime S32 reconstitué (56/56 empreintes).",
+   "native": "rejeu-s34 (packs run_d6.py / run_d7.py, WAL authentifié, mesures C132 de laboratoire)",
+   "code": "import re;[print(l) for f in ('run_d6.txt','run_d7.txt') for l in open('P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/REPLAY_20261222/'+f,encoding='utf-8',errors='replace').read().splitlines() if re.search(r' passed in |^D[567]_(NEW_TESTS_PASS|SELECTED_PASS|D5_REGRESSION_PASS|C2_HISTORICAL_PRESERVED_PASS|C2_RECONCILIATION_PASS)|^CHECKED_RUNTIME',l)]",
+   "lignes": 24,
+   "sens": "Les résultats enregistrés du rejeu du 22/12 sur Windows : D5 (pilote, réconciliation, liaison, tickets, historiques conservés), D6 (16 tests) et D7 (30 tests) sont verts, sources du runtime inchangées. Les 124 SKIP officiels restent des SKIP : ces packs sont une qualification de REMPLACEMENT du runtime S32.",
+   "limite": "Requalification du runtime consolidé : tentée ; elle échoue sur PROPOSAL_CHILD_ID_MISMATCH (identifiant d'enfant canonique exigé par la liaison PRE du 13/12). Voir P1_S32_S34_QUALIFICATION_REPORT.md."
+  },
+  {
    "titre": "Les 15 fonctionnalités commerciales : commande, préconditions, limites",
    "role": "Produit : ce que le client doit pouvoir faire (matrice P1 du 14/12).",
    "native": "reference/P1_CLI_ENTRYPOINTS.json (rapprochement des 15 fonctionnalités et des CLI existantes)",
