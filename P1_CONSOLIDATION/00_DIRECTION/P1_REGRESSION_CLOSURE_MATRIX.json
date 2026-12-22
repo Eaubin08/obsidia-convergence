@@ -1,5 +1,5 @@
 {
- "schema": "P1_REGRESSION_CLOSURE_MATRIX_V0",
+ "schema": "P1_REGRESSION_CLOSURE_MATRIX_V1",
  "date": "2026-12-22",
  "reference": "candidat de consolidation (tag p1-consolidation-candidate-20261222)",
  "regle": "Aucun FAIL transformé en SKIP. Aucune modification de KX108, Sigma ou Obsidure.",
@@ -14,78 +14,138 @@
    "note": "+302 tests réussis apportés par G1-G2..G4O ; 3 nouveaux échecs, tous classés DIVERGENCE_DE_VERSION"
   }
  },
- "fichiers": {
-  "tests/cli/test_k1_governed_singlewrite_v1.py": {
-   "echecs": 2,
-   "erreurs": 54,
-   "classification": "CAUSE_NON_DETERMINEE",
-   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+ "comparaison_A_B_C": {
+  "A_candidat_cb1769b": {
+   "reussis": 881,
+   "echecs": 58,
+   "erreurs": 75,
+   "skips": 0
   },
-  "tests/cli/test_kx108_post_pre_binding_v0.py": {
-   "echecs": 0,
-   "erreurs": 21,
-   "classification": "CAUSE_NON_DETERMINEE",
-   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  "B_version_reparee_13_12_worktree_p1_build_repair": {
+   "reussis": 1178,
+   "echecs": 54,
+   "skips": 135,
+   "note": "inclut des tests non repris dans C (parcours admin produit, article 11, IR/traducteur Codex)"
   },
-  "tests/cli/test_governed_content_apply_c2_v0.py": {
-   "echecs": 23,
+  "C_candidat_integrant_les_corrections_historiques_11109401": {
+   "reussis": 979,
+   "echecs": 22,
    "erreurs": 0,
-   "classification": "CAUSE_NON_DETERMINEE",
-   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+   "skips": 124,
+   "note": "les 124 SKIP viennent des sources originales (raison écrite : « PRE authentique HOLD / RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes »)"
   },
-  "tests/cli/test_k1_pre_action_binding_positive_v1.py": {
-   "echecs": 11,
-   "erreurs": 0,
-   "classification": "CAUSE_NON_DETERMINEE",
-   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  "effet": "C supprime 129 échecs/erreurs de A ; 19 échecs propres à C (documentés ci-dessous) ; 3 échecs communs avec B."
+ },
+ "echecs_C": {
+  "FAILED tests/cli/test_governed_content_apply_c2_v0.py::test_22_legacy_cli_apply_branch_is_fail_closed": {
+   "fichier": "cli/test_governed_content_apply_c2_v0.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
   },
-  "tests/cli/test_k1_pre_action_binding_red_v1.py": {
-   "echecs": 1,
-   "erreurs": 0,
-   "classification": "CAUSE_NON_DETERMINEE",
-   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  "FAILED tests/integration/test_c2_wal_outcome_g4i_stdlib_v1.py::G4IOutcomeObserver::test_g4h_synthetic_rollback_can_be_reported_without_authority": {
+   "fichier": "integration/test_c2_wal_outcome_g4i_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
   },
-  "tests/cli/test_kx108_pre_execution_gate_v0.py": {
-   "echecs": 1,
-   "erreurs": 0,
-   "classification": "CAUSE_NON_DETERMINEE",
-   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  "FAILED tests/integration/test_c2_write_intent_g4h_prewrite_stdlib_v1.py::G4HPrewriteWalBoundary::test_intent_is_stored_and_reloaded_before_first_write": {
+   "fichier": "integration/test_c2_write_intent_g4h_prewrite_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
   },
-  "tests/integration/test_obsidure_r12_r8_canonical_stdlib_v1.py": {
-   "echecs": 1,
-   "erreurs": 0,
+  "FAILED tests/integration/test_c2_write_intent_g4h_prewrite_stdlib_v1.py::G4HPrewriteWalBoundary::test_replay_of_identical_intent_is_denied_before_any_second_write": {
+   "fichier": "integration/test_c2_write_intent_g4h_prewrite_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_c2_write_intent_g4h_prewrite_stdlib_v1.py::G4HPrewriteWalBoundary::test_without_opt_in_historical_test_path_keeps_no_wal": {
+   "fichier": "integration/test_c2_write_intent_g4h_prewrite_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4c_k1_auth_consumer_stdlib_v1.py::G4CK1ConsumerClosure::test_post_producer_signs_after_one_synthetic_kernel_call": {
+   "fichier": "integration/test_kx108_g4c_k1_auth_consumer_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_disposition_exception_routes_rollback": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_disposition_malformed_return_routes_rollback": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_post_kernel_exception_routes_rollback": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_post_missing_record_id_routes_rollback": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_receipt_builder_exception_routes_rollback": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_receipt_store_exception_routes_rollback": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_rollback_exception_quarantines_unknown_target": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_rollback_invalid_result_forces_quarantine": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_translation_exception_routes_rollback": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py::G4EPostMutationExceptions::test_translation_incomplete_result_routes_rollback": {
+   "fichier": "integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "classification": "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12",
+   "explication": "Le chemin d'écriture du 13/12 consomme un ticket souverain issu d'un enregistrement PRE authentique (_reserve_c2_shared_pre : require_persistent_kernel_keys, verify authenticity, issue_sovereign_ticket) ; les tests G4O exercent le chemin d'écriture avec des fiches PRE synthétiques et obtiennent C2_SHARED_RESERVATION_REFUSED. Une clé de test jetable ne suffit pas (19 échecs inchangés). Les deux garanties sont présentes dans le code (WAL G4H puis réservation C2 aux deux sites d'écriture) mais aucune version existante ne rend ces tests exécutables avec des fixtures synthétiques. Équivalent historique : le worktree du 13/12 SAUTE ces exercices avec la raison « PRE authentique HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE, pas de mesures C132 indépendantes ». Aucun SKIP ajouté ici."
+  },
+  "FAILED tests/integration/test_obsidure_r12_r8_canonical_stdlib_v1.py::ObsidureR12R8ReadOnly::test_real_r8_complete_fixture_with_binder_limits_stays_on_hold": {
+   "fichier": "integration/test_obsidure_r12_r8_canonical_stdlib_v1.py",
    "classification": "DIVERGENCE_DE_VERSION",
-   "explication": "Test G4O (19/11) écrit avant le durcissement des consommateurs de rejeu (c21203a, 25/11). Avec les scripts de rejeu d'origine G4O, ce lot passe 16/17."
+   "explication": "Attentes G4O du 19/11 antérieures au durcissement des consommateurs de rejeu du 25/11 (c21203a) ; 2 sur 3 repassent avec les scripts d'origine G4O."
   },
-  "tests/integration/test_p1_portability_contract_stdlib_v1.py": {
-   "echecs": 1,
-   "erreurs": 0,
-   "classification": "CAUSE_NON_DETERMINEE",
-   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  "FAILED tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval": {
+   "fichier": "integration/test_p1_admin_cli_v1.py",
+   "classification": "ECHEC_HISTORIQUE_DANS_LA_VERSION_REPAREE_DU_13_12",
+   "explication": "Échoue aussi dans le worktree d'origine (13/12). Cause non déterminée ; à qualifier test par test."
   },
-  "tests/integration/test_p1_priority_closure_contracts.py": {
-   "echecs": 1,
-   "erreurs": 0,
-   "classification": "CAUSE_NON_DETERMINEE",
-   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  "FAILED tests/integration/test_p1_r07c_native_connections_v1.py::test_os0_sigma_candidate_path_consumes_constitutional_action_context": {
+   "fichier": "integration/test_p1_r07c_native_connections_v1.py",
+   "classification": "ECHEC_HISTORIQUE_DANS_LA_VERSION_REPAREE_DU_13_12",
+   "explication": "Échoue aussi dans le worktree d'origine (13/12). Cause non déterminée ; à qualifier test par test."
   },
-  "tests/integration/test_r12_r8_apply_patch_binder_stdlib_v1.py": {
-   "echecs": 2,
-   "erreurs": 0,
+  "FAILED tests/integration/test_p1_s13_native_convergence.py::test_s13_native_update_binds_context_into_unsigned_pre_request_without_authorizing": {
+   "fichier": "integration/test_p1_s13_native_convergence.py",
+   "classification": "ECHEC_HISTORIQUE_DANS_LA_VERSION_REPAREE_DU_13_12",
+   "explication": "Échoue aussi dans le worktree d'origine (13/12). Cause non déterminée ; à qualifier test par test."
+  },
+  "FAILED tests/integration/test_r12_r8_apply_patch_binder_stdlib_v1.py::R12R8ApplyPatchBinderTest::test_real_binder_reconstructs_but_policy_coverage_stays_limited": {
+   "fichier": "integration/test_r12_r8_apply_patch_binder_stdlib_v1.py",
    "classification": "DIVERGENCE_DE_VERSION",
-   "explication": "Même cause : attentes G4O (19/11) antérieures au durcissement (25/11) ; 1 test résiste même avec les scripts d'origine (PRE_DISPATCH_FAILURE vs EVIDENCE_INCOMPLETE) : cause à établir."
+   "explication": "Attentes G4O du 19/11 antérieures au durcissement des consommateurs de rejeu du 25/11 (c21203a) ; 2 sur 3 repassent avec les scripts d'origine G4O."
   },
-  "tests/integration/test_sigma_rule_measurements_candidate_v1.py": {
-   "echecs": 4,
-   "erreurs": 0,
+  "FAILED tests/integration/test_r12_r8_apply_patch_binder_stdlib_v1.py::R12R8ApplyPatchBinderTest::test_simulated_binder_policy_drift_is_conflicting": {
+   "fichier": "integration/test_r12_r8_apply_patch_binder_stdlib_v1.py",
    "classification": "DIVERGENCE_DE_VERSION",
-   "explication": "La méthode GuardX108.validate_candidate_rule_measurements est absente de toutes les références Git ; elle n'existe que dans sigma/guard.py NON COMMITÉ du worktree obsidia-convergence-p1-build-repair (modifié le 13/12/2026). Sauvegardé dans ObsidiaP1Backups/consolidation_20261222. À comparer avant toute reprise ; ne pas réécrire Sigma."
-  },
-  "tests/test_kx108_k1_ticket_decision_binding.py": {
-   "echecs": 11,
-   "erreurs": 0,
-   "classification": "CAUSE_NON_DETERMINEE",
-   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+   "explication": "Attentes G4O du 19/11 antérieures au durcissement des consommateurs de rejeu du 25/11 (c21203a) ; 2 sur 3 repassent avec les scripts d'origine G4O."
   }
  }
 }
