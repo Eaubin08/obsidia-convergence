@@ -1,5 +1,5 @@
 {
- "schema": "P1_FINAL_RECEIPT_V0",
+ "schema": "P1_FINAL_RECEIPT_V1",
  "date": "2026-12-22",
  "statut": "CANDIDAT DE CONSOLIDATION PRÊT ; main NON modifié ; publication NON faite",
  "base_candidat": "3c28bca4db54053b7a982af32ff1b4dbf8d368df (tag p1-consolidation-candidate-20261222d)",
@@ -27,6 +27,12 @@
    "echecs": 22,
    "erreurs": 0,
    "skips": 124
+  },
+  "candidat_final": {
+   "reussis": 1521,
+   "echecs": 26,
+   "erreurs": 0,
+   "skips": 135
   }
  },
  "tests_console": {
@@ -41,21 +47,19 @@
  },
  "demonstration": {
   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py demo --pause",
-  "etapes": 29,
-  "sans_refus": 26,
-  "refus_ou_limite_rapportes": 2,
-  "non_demontrees": 1,
-  "rapport": "P1_DEMO_REPORT_RUN_20261222.txt"
+  "etapes": 34,
+  "inclut": "constitution, articles 91-99 (fonctions natives), organisation, acteurs, mandats, habilitation, missions, ressources, processus, Sigma, noyau HOLD, preuves, reprise, analyse/optimisation, ingénierie, qualification, 15 fonctionnalités, 27 fonctions, correspondances constitutionnelles"
  },
  "blocages_restants": [
-  "Promotion locale dans main : bloquée par le garde-fou, à exécuter par le Fondateur (commande dans le rapport de session).",
-  "Conflit de garanties : 16 tests G4O (G4E/G4H/G4I/G4C/content-apply) exercent le chemin d'écriture avec des fiches PRE synthétiques ; le chemin du 13/12 exige un ticket souverain issu d'un PRE authentique. Décision du Fondateur requise sur ces tests ; aucun SKIP ajouté.",
-  "Approbation humaine PRE : non rejouée en démonstration (demande persistée + saisie interactive requises).",
-  "Identité fondatrice : human_identity_authenticated=false ; attestation IdP absente (C07 non établie).",
-  "Fautes et sanctions : définies dans la constitution (91–99), non implémentées côté natif.",
-  "DOCUMENT_MAITRE P1 introuvable localement.",
-  "Accès client : 1/15 ; parcours client de bout en bout : 0/15 (compteurs de la matrice, inchangés).",
-  "Hors périmètre non repris : branches codex1/codex2, apps/obsidia_api (Brody), modules IR/D-Bus du Traducteur (UNRESOLVED), 42 commits de réunification globale de p1-product-engineering (conservés dans leur référence)."
+  "Promotion locale dans main : bloquée par le garde-fou, à exécuter par le Fondateur.",
+  "124 SKIP officiels non levés : qualifiés par les packs de remplacement S34 D5/D6/D7 (rejoués 22/12 : D5 63, D6 16, D7 30 réussis sur le runtime S32 reconstitué 56/56). Ces packs qualifient le runtime S32, pas le runtime du candidat.",
+  "15 échecs G4O vs réservation C2 du 13/12 : supplantés par S34 D6/D7 ; décision du Fondateur sur l'adaptation des tests.",
+  "6 échecs historiques (article 11, dispositions s30, décisions constituantes) : cause à déterminer ; présents dans la version du 13/12.",
+  "1 test exigeant la clé K1 et le magasin PRE locaux du Fondateur (à rejouer sur sa machine).",
+  "1 dépendance absente : Playwright Chromium (accord requis pour télécharger).",
+  "Approbation humaine PRE non rejouée ; identité du Fondateur non attestée par un IdP (C07) ; fautes et sanctions non implémentées côté natif (articles 91 à 99 : candidats de revue).",
+  "DOCUMENT_MAITRE P1 et journal de base S32 (sha 06b95919…) introuvables localement ; 07_VALIDATION (2,9 Go de preuves de campagne) non versionné : à indexer.",
+  "Accès client 1/15, bout en bout 0/15 (compteurs de la matrice)."
  ],
  "invariants": {
   "KX108_ONLY": true,
