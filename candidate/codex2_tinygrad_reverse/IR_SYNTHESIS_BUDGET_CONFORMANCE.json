@@ -1,0 +1,202 @@
+{
+  "budget_countertest": {
+    "expected_upper_bound": 1,
+    "max_candidates": 1,
+    "status": "COVERED_BY_test_synthesis_budget_counts_atoms_and_expressions"
+  },
+  "checked_fields": [
+    "generated_count",
+    "evaluated_count",
+    "actual_depth",
+    "elapsed_seconds",
+    "max_expression_length_generated",
+    "candidate_limit",
+    "search_complete_within_declared_space"
+  ],
+  "result": {
+    "actual_depth": 2,
+    "candidate_count": 500,
+    "candidate_limit": 500,
+    "distinct_observation_count": 3,
+    "elapsed_seconds": 0.0012524999910965562,
+    "equivalence_classes": [
+      {
+        "domain": "all integers Z^2",
+        "equivalence_id": "16ed1beffcfa2988c69fe2554f147132e143bb47deffbc55ffcda0e103eef979",
+        "equivalence_kind": "ALGEBRAIC_POLYNOMIAL_IDENTITY_BY_COEFFICIENT_NORMAL_FORM",
+        "members": [
+          "(x+y)",
+          "(y+x)",
+          "(x+(y+0))",
+          "(x+(y-0))",
+          "(x+(y*1))",
+          "(x+(0+y))",
+          "(x-(0-y))",
+          "(x+(1*y))",
+          "(y+(x+0))",
+          "(y+(x-0))",
+          "(y+(x*1))",
+          "(y+(0+x))",
+          "(y-(0-x))",
+          "(y+(1*x))",
+          "(0+(x+y))",
+          "(0+(y+x))",
+          "(1*(x+y))"
+        ],
+        "normal_form": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        "proof_scope": "closed grammar of integer polynomials under +,-,*"
+      }
+    ],
+    "evaluated_count": 500,
+    "generated_count": 500,
+    "human_specified": [
+      "problem mode and fidelity",
+      "grammar",
+      "domain scope",
+      "budgets"
+    ],
+    "matches": [
+      "(x+y)",
+      "(y+x)",
+      "(x+(y+0))",
+      "(x+(y-0))",
+      "(x+(y*1))",
+      "(x+(0+y))",
+      "(x-(0-y))",
+      "(x+(1*y))",
+      "(y+(x+0))",
+      "(y+(x-0))",
+      "(y+(x*1))",
+      "(y+(0+x))",
+      "(y-(0-x))",
+      "(y+(1*x))",
+      "(0+(x+y))",
+      "(0+(y+x))",
+      "(1*(x+y))"
+    ],
+    "max_depth": 2,
+    "max_expression_chars": 160,
+    "max_expression_length_generated": 9,
+    "max_seconds": 5.0,
+    "native_equivalence_proven": false,
+    "problem": {
+      "budget": {
+        "max_candidates": 500,
+        "max_depth": 2,
+        "max_expression_chars": 160,
+        "max_seconds": 5.0
+      },
+      "codomain": "native folded CONST arg",
+      "domain": "all integer pairs represented by current native constant-constructor profile",
+      "fidelity": "exact output equality on distinct replayed native observations",
+      "grammar": [
+        "variables x,y",
+        "constants 0,1",
+        "binary +,-,*"
+      ],
+      "mode": "single_operation",
+      "native_contracts": [
+        {
+          "arity": 2,
+          "codomain": "folded UOp CONST arg under the reported Tinygrad DType",
+          "domain": "exact Python int inputs accepted by pinned UOp constant constructor",
+          "dtype_count": null,
+          "dtype_name_requested": "int32",
+          "dtype_name_result": "int",
+          "engine": "tinygrad",
+          "input_dtype_names": [
+            "int32",
+            "int32"
+          ],
+          "interpretation": "direct fold_const_alu UOp CONST arg; no graph rewrite, lowering or execution",
+          "itemsize_bytes": 4,
+          "matcher": "symbolic_simple",
+          "mechanism": "fold_const_alu",
+          "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "operation": "ADD",
+          "pattern_index": 40,
+          "version": "0.14.0",
+          "width_bits": 32
+        },
+        {
+          "arity": 2,
+          "codomain": "folded UOp CONST arg under the reported Tinygrad DType",
+          "domain": "exact Python int inputs accepted by pinned UOp constant constructor",
+          "dtype_count": null,
+          "dtype_name_requested": "int32",
+          "dtype_name_result": "int",
+          "engine": "tinygrad",
+          "input_dtype_names": [
+            "int32",
+            "int32"
+          ],
+          "interpretation": "direct fold_const_alu UOp CONST arg; no graph rewrite, lowering or execution",
+          "itemsize_bytes": 4,
+          "matcher": "symbolic_simple",
+          "mechanism": "fold_const_alu",
+          "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "operation": "ADD",
+          "pattern_index": 40,
+          "version": "0.14.0",
+          "width_bits": 32
+        },
+        {
+          "arity": 2,
+          "codomain": "folded UOp CONST arg under the reported Tinygrad DType",
+          "domain": "exact Python int inputs accepted by pinned UOp constant constructor",
+          "dtype_count": null,
+          "dtype_name_requested": "int32",
+          "dtype_name_result": "int",
+          "engine": "tinygrad",
+          "input_dtype_names": [
+            "int32",
+            "int32"
+          ],
+          "interpretation": "direct fold_const_alu UOp CONST arg; no graph rewrite, lowering or execution",
+          "itemsize_bytes": 4,
+          "matcher": "symbolic_simple",
+          "mechanism": "fold_const_alu",
+          "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "operation": "ADD",
+          "pattern_index": 40,
+          "version": "0.14.0",
+          "width_bits": 32
+        }
+      ],
+      "operations": [
+        "ADD"
+      ],
+      "representation": "tinygrad UOp constant-fold callback",
+      "target_function": "ADD",
+      "target_relation": null,
+      "training_case_ids": [
+        "27017daa6d3a0001e229e1bfdbf788b2b68bcd02126758f94f5f684b16b9c2d3",
+        "38e831d73b4b21d5d914a5dd9160de72a6b30e10e7d61701c2df99c8d1135a49",
+        "a47bf78366bd3981d640c12fb4bf10dbff01e875d09fd14e2b240226be0fb742"
+      ],
+      "types": [
+        "int"
+      ],
+      "variables": [
+        "x",
+        "y"
+      ]
+    },
+    "problem_identity": "2178ea1a1899001fdf15ec915cd289d59d14d5484e6ce2a7c630594745126c40",
+    "search_complete_within_declared_space": false,
+    "space_exhausted": false,
+    "status": "SEARCH_INCOMPLETE_BUDGET"
+  },
+  "schema": "OBSIDIA_IR_SYNTHESIS_BUDGET_CONFORMANCE_V1"
+}

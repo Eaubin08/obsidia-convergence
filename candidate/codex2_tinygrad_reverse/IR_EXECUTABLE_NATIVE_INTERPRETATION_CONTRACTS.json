@@ -1,0 +1,312 @@
+{
+  "model_proof": {
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "lean_exit_code": 0,
+    "lean_version": "4.36.0",
+    "native_contract": {
+      "boundary_cases": [
+        {
+          "bits": 0,
+          "law_holds": true,
+          "or_self_bits": 0,
+          "signed_interpretation": 0
+        },
+        {
+          "bits": 1,
+          "law_holds": true,
+          "or_self_bits": 1,
+          "signed_interpretation": 1
+        },
+        {
+          "bits": 2147483647,
+          "law_holds": true,
+          "or_self_bits": 2147483647,
+          "signed_interpretation": 2147483647
+        },
+        {
+          "bits": 2147483648,
+          "law_holds": true,
+          "or_self_bits": 2147483648,
+          "signed_interpretation": -2147483648
+        },
+        {
+          "bits": 4294967294,
+          "law_holds": true,
+          "or_self_bits": 4294967294,
+          "signed_interpretation": -2
+        },
+        {
+          "bits": 4294967295,
+          "law_holds": true,
+          "or_self_bits": 4294967295,
+          "signed_interpretation": -1
+        }
+      ],
+      "claim_boundary": "The executable evaluator qualifies the BitVec model and checks Tinygrad's published Ops.OR-to-operator.or_ mapping; it does not establish LLVM/WASM runtime equivalence.",
+      "exec_alu_source_sha256": "8af8b637ee2b2c69c0094b3c750a61878ea127090a01f7ffa775b0a1b6f330eb",
+      "exhaustive_cases": 510,
+      "exhaustive_failures": [],
+      "exhaustive_small_widths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "mathematical_model": "unsigned bitvector modulo 2^w; signed display uses two's-complement decoding",
+      "model_status": "PASS",
+      "native_binding_status": "SOURCE_OPERATION_MAPPING_ESTABLISHED",
+      "native_dtype": "dtypes.int",
+      "native_operation": "Ops.OR",
+      "python_alu_mapping_is_operator_or": true,
+      "runtime_conformance": "NOT_PROVEN_BY_PYTHON_ALU_MAPPING",
+      "schema": "IR_TINYGRAD_OR_BITVEC_INTERPRETATION_CONTRACT_V1",
+      "tinygrad_version": "0.14.0",
+      "width_bits": 32
+    },
+    "proof_source": "references/formal/IR_ACTIVE_OR_IDEMPOTENCE_FROM_NATIVE_AST.lean",
+    "proof_source_sha256": "f59924dadafb391a2724373be0991d0ba5229d1dfaccec07c28676473e99627f",
+    "qualification_levels": [
+      "Tinygrad Ops.OR maps to operator.or_ in pinned exec_alu source",
+      "32-bit BitVec theorem proved",
+      "UOp.simplify observed the rewrite",
+      "MLIR/LLVM/WASM route separately validated"
+    ],
+    "runtime_conformance": "NOT_PROVEN_BY_MATHEMATICAL_MODEL_OR_PYTHON_MAPPING",
+    "sorryAx_absent": true,
+    "source_ast_sha256": "0efd4c6adc211f07bbd19a354e5a1fff2dcffabc6327f76fd105acaf98315b7b",
+    "status": "BITVEC_MODEL_PROOF_AND_TINYGRAD_MAPPING_PASS",
+    "theorem": "ObsidiaCodex2GeneratedActiveLaws.tinygrad_i32_or_idempotence_model"
+  },
+  "native_machine_conformance": "NOT_PROVEN; UOp callback, compiler verifier and structural WASM validation are distinct evidence",
+  "new_construction": "pinned Tinygrad Ops.OR -> python_alu operator.or_ mapping plus width-indexed unsigned-bit-vector evaluator",
+  "schema": "OBSIDIA_EXECUTABLE_NATIVE_INTERPRETATION_CONTRACTS_V1",
+  "source_law": {
+    "behavioral_execution": false,
+    "candidate_ir_input_node_opcodes": [
+      "STACK",
+      "BUFFER",
+      "OR"
+    ],
+    "candidate_ir_input_primitives": [
+      null,
+      null,
+      "VALUE"
+    ],
+    "candidate_ir_output_node_opcodes": [
+      "STACK",
+      "BUFFER"
+    ],
+    "candidate_ir_output_primitives": [
+      null,
+      null
+    ],
+    "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+    "codomain": {
+      "math": "bitvector",
+      "tinygrad_dtype": "int",
+      "width_bits": 32
+    },
+    "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+    "domain": {
+      "math": "bitvector",
+      "tinygrad_dtype": "int",
+      "variable_range": [
+        -2147483648,
+        2147483647
+      ],
+      "width_bits": 32
+    },
+    "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+    "general_math_theorem": false,
+    "identity": "tinygrad_i32_or_idempotence",
+    "input_candidate_ir_sha256": "ddc5a57dedaf2ef67682e544aec646b26a8239ad7f1258cde46f19a5a9660117",
+    "input_uop_graph_sha256": "75daf7e8cca97d6fac04162982f41001ba8873a94afa3dad84fdae34bf85060d",
+    "mathematical_qualification": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "lean_exit_code": 0,
+      "lean_version": "4.36.0",
+      "native_contract": {
+        "boundary_cases": [
+          {
+            "bits": 0,
+            "law_holds": true,
+            "or_self_bits": 0,
+            "signed_interpretation": 0
+          },
+          {
+            "bits": 1,
+            "law_holds": true,
+            "or_self_bits": 1,
+            "signed_interpretation": 1
+          },
+          {
+            "bits": 2147483647,
+            "law_holds": true,
+            "or_self_bits": 2147483647,
+            "signed_interpretation": 2147483647
+          },
+          {
+            "bits": 2147483648,
+            "law_holds": true,
+            "or_self_bits": 2147483648,
+            "signed_interpretation": -2147483648
+          },
+          {
+            "bits": 4294967294,
+            "law_holds": true,
+            "or_self_bits": 4294967294,
+            "signed_interpretation": -2
+          },
+          {
+            "bits": 4294967295,
+            "law_holds": true,
+            "or_self_bits": 4294967295,
+            "signed_interpretation": -1
+          }
+        ],
+        "claim_boundary": "The executable evaluator qualifies the BitVec model and checks Tinygrad's published Ops.OR-to-operator.or_ mapping; it does not establish LLVM/WASM runtime equivalence.",
+        "exec_alu_source_sha256": "8af8b637ee2b2c69c0094b3c750a61878ea127090a01f7ffa775b0a1b6f330eb",
+        "exhaustive_cases": 510,
+        "exhaustive_failures": [],
+        "exhaustive_small_widths": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "mathematical_model": "unsigned bitvector modulo 2^w; signed display uses two's-complement decoding",
+        "model_status": "PASS",
+        "native_binding_status": "SOURCE_OPERATION_MAPPING_ESTABLISHED",
+        "native_dtype": "dtypes.int",
+        "native_operation": "Ops.OR",
+        "python_alu_mapping_is_operator_or": true,
+        "runtime_conformance": "NOT_PROVEN_BY_PYTHON_ALU_MAPPING",
+        "schema": "IR_TINYGRAD_OR_BITVEC_INTERPRETATION_CONTRACT_V1",
+        "tinygrad_version": "0.14.0",
+        "width_bits": 32
+      },
+      "proof_source": "references/formal/IR_ACTIVE_OR_IDEMPOTENCE_FROM_NATIVE_AST.lean",
+      "proof_source_sha256": "f59924dadafb391a2724373be0991d0ba5229d1dfaccec07c28676473e99627f",
+      "qualification_levels": [
+        "Tinygrad Ops.OR maps to operator.or_ in pinned exec_alu source",
+        "32-bit BitVec theorem proved",
+        "UOp.simplify observed the rewrite",
+        "MLIR/LLVM/WASM route separately validated"
+      ],
+      "runtime_conformance": "NOT_PROVEN_BY_MATHEMATICAL_MODEL_OR_PYTHON_MAPPING",
+      "sorryAx_absent": true,
+      "source_ast_sha256": "0efd4c6adc211f07bbd19a354e5a1fff2dcffabc6327f76fd105acaf98315b7b",
+      "status": "BITVEC_MODEL_PROOF_AND_TINYGRAD_MAPPING_PASS",
+      "theorem": "ObsidiaCodex2GeneratedActiveLaws.tinygrad_i32_or_idempotence_model"
+    },
+    "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+    "output_candidate_ir_sha256": "153cad22e051ca0303c660e91d09b021a28d5d73d044937e6d8413f78fa9968d",
+    "output_uop_graph_sha256": "ba147bb65274d4295a66b41017c77e267d7726c9e8abc6dc84881fce4bea6d22",
+    "projection_source": "candidate IR V2 graph, not retained source UOp object",
+    "qualification_requirements": {
+      "mathematical_qualification": "BITVEC_MODEL_PROOF_AND_TINYGRAD_MAPPING_PASS"
+    },
+    "record_sha256": "8e1b5289592a53b6fd1875c832e9c431f98ff5cbf158b459f384838c1eac04ea",
+    "result_expression": {
+      "kind": "variable",
+      "name": "x"
+    },
+    "source_expression": {
+      "kind": "binary",
+      "left": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "operator": "bit_or",
+      "right": {
+        "kind": "variable",
+        "name": "x"
+      }
+    },
+    "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+  },
+  "tinygrad_contract": {
+    "boundary_cases": [
+      {
+        "bits": 0,
+        "law_holds": true,
+        "or_self_bits": 0,
+        "signed_interpretation": 0
+      },
+      {
+        "bits": 1,
+        "law_holds": true,
+        "or_self_bits": 1,
+        "signed_interpretation": 1
+      },
+      {
+        "bits": 2147483647,
+        "law_holds": true,
+        "or_self_bits": 2147483647,
+        "signed_interpretation": 2147483647
+      },
+      {
+        "bits": 2147483648,
+        "law_holds": true,
+        "or_self_bits": 2147483648,
+        "signed_interpretation": -2147483648
+      },
+      {
+        "bits": 4294967294,
+        "law_holds": true,
+        "or_self_bits": 4294967294,
+        "signed_interpretation": -2
+      },
+      {
+        "bits": 4294967295,
+        "law_holds": true,
+        "or_self_bits": 4294967295,
+        "signed_interpretation": -1
+      }
+    ],
+    "claim_boundary": "The executable evaluator qualifies the BitVec model and checks Tinygrad's published Ops.OR-to-operator.or_ mapping; it does not establish LLVM/WASM runtime equivalence.",
+    "exec_alu_source_sha256": "8af8b637ee2b2c69c0094b3c750a61878ea127090a01f7ffa775b0a1b6f330eb",
+    "exhaustive_cases": 510,
+    "exhaustive_failures": [],
+    "exhaustive_small_widths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "mathematical_model": "unsigned bitvector modulo 2^w; signed display uses two's-complement decoding",
+    "model_status": "PASS",
+    "native_binding_status": "SOURCE_OPERATION_MAPPING_ESTABLISHED",
+    "native_dtype": "dtypes.int",
+    "native_operation": "Ops.OR",
+    "python_alu_mapping_is_operator_or": true,
+    "runtime_conformance": "NOT_PROVEN_BY_PYTHON_ALU_MAPPING",
+    "schema": "IR_TINYGRAD_OR_BITVEC_INTERPRETATION_CONTRACT_V1",
+    "tinygrad_version": "0.14.0",
+    "width_bits": 32
+  },
+  "versions": {
+    "llvm": "18.1.3",
+    "mlir": "18.1.3",
+    "tinygrad": "0.14.0",
+    "wabt": "1.0.34"
+  }
+}

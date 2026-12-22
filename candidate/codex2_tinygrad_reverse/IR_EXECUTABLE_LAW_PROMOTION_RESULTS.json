@@ -1,0 +1,158 @@
+{
+  "bounded_laws_consumed_by_pipeline": 6,
+  "consumption_policy": {
+    "bounded_transfer": "select only under matching operation, width, domain, range and target route contracts",
+    "candidate_law": "no executable selection",
+    "observation": "index only",
+    "universal_law": "not inferred by this campaign"
+  },
+  "general_laws_promoted": 0,
+  "new_native_laws": [
+    {
+      "identity": "tinygrad_int_add_zero",
+      "result_math": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "selected_route_count": 1,
+      "source_math": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "add",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED",
+      "transfer_status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "identity": "tinygrad_int_mul_one",
+      "result_math": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "selected_route_count": 1,
+      "source_math": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "mul",
+        "right": {
+          "kind": "constant",
+          "value": 1
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED",
+      "transfer_status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "identity": "tinygrad_int_mul_zero",
+      "result_math": {
+        "kind": "constant",
+        "value": 0
+      },
+      "selected_route_count": 1,
+      "source_math": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "mul",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED",
+      "transfer_status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "identity": "tinygrad_i32_and_zero",
+      "result_math": {
+        "kind": "constant",
+        "value": 0
+      },
+      "selected_route_count": 1,
+      "source_math": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "bit_and",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED",
+      "transfer_status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "identity": "tinygrad_i32_or_zero",
+      "result_math": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "selected_route_count": 1,
+      "source_math": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "bit_or",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED",
+      "transfer_status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "identity": "tinygrad_i32_xor_zero",
+      "result_math": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "selected_route_count": 1,
+      "source_math": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "bit_xor",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED",
+      "transfer_status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    }
+  ],
+  "promotion_levels": [
+    "OBSERVATION",
+    "STRUCTURAL_RELATION",
+    "CANDIDATE_LAW",
+    "CONDITIONAL_LAW",
+    "EMPIRICAL_VALIDATION",
+    "MATHEMATICAL_PROOF",
+    "NATIVE_TRANSFORMATION_QUALIFIED",
+    "INTERTECHNOLOGY_TRANSFER"
+  ],
+  "registry_law_count": 7,
+  "schema": "OBSIDIA_IR_EXECUTABLE_LAW_PROMOTION_RESULTS_V1",
+  "scope": "per-profile bounded transformation qualification; native profiles and Lean proof scope remain explicit",
+  "source_of_truth": "IR_LEARNED_LAW_REGISTRY.json"
+}

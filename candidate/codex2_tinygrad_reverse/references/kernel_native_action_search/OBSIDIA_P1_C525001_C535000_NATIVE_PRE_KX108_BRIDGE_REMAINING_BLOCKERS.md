@@ -1,0 +1,7 @@
+# Blocages restants
+
+1. **PRE authentique manquant.** Il faut un `BatchExecutionEnvelope` dont int?grit? et EAH sont valides, son enfant exact avec cible et hash du contenu source, un `PreExecutionContext` coh?rent, un test contract/hash conforme, puis un artefact `HumanApproval` r?ellement produit et valid? par son m?canisme natif contre cet EAH. Le laboratoire n?en produit aucun.
+2. **Raccord de la proposition au contrat d?ex?cution.** Le PRE natif actuel ne lie pas explicitement les SHA-256 du JSON de proposition et du diff CandidatePatchSpec. Le candidat lie la cible, l?EAH et le hash des octets source lorsque l?enveloppe authentique est disponible, mais ne pr?tend pas que le diff est inclus dans l?enveloppe. Toute extension de contrat canonique n?cessiterait une revue/autorisation distincte.
+3. **D?cision KX108 non rendue.** Le point d?entr?e natif est disponible et a rejet? l?appel sans binding ; le kernel KX108 n?a pas ?t? invoqu?. Aucun r?sultat souverain HOLD/ALLOW n?est donc cr?? dans ce run.
+4. **Ticket expir?, d?cision native HOLD/ALLOW et nonce li? ? une preuve authentique** non test?s, car il n?existe pas de ticket/d?cision r?elle disponible. Le test anti-rejeu porte uniquement sur le primitive natif local avec nonce test-only.
+5. **Merkle seal / PRE_DECISION_WRITE_GLOBAL_CLOSURE** non disponible comme producteur PRE dans le chemin natif identifi?. Aucun second m?canisme n?a ?t? invent?.

@@ -1,0 +1,198 @@
+{
+  "claim_boundary": "This index preserves and links existing measured evidence. It does not promote candidate observations to native semantic contracts or runtime equivalence.",
+  "evidence_sources": [
+    {
+      "evidence": {
+        "families": {
+          "address_space": "native AddrSpace descriptor where present",
+          "boolean": "same",
+          "composite": "tuple/group ops; must preserve arity/order",
+          "floating": "same",
+          "function": "FUNCTION/CALL structures; signatures and control context need a contract",
+          "generic": "only where native API exposes it",
+          "interface": "not a Tinygrad scalar DType concept",
+          "opaque": "SPECIAL/backend target-dependent",
+          "pointer": "no general PtrDType in the pinned public catalogue; address-like ops/ParamArg/AddrSpace carry partial data",
+          "signed_integer": "DType descriptor name/bitsize/fmt/priority; exact 0.14.0 catalogue",
+          "tensor": "shape plus operation graph; no universal tensor DType claim",
+          "unsigned_integer": "same",
+          "vector": "UOp shape/argument context rather than a separate public scalar DType"
+        },
+        "finding": "TYPE is presently better modeled as a typed descriptor system than as a new primitive token; sufficiency remains open for families without full descriptors.",
+        "grammar_v2_profile": {
+          "loss_rule": "Unknown, redacted, or nonreconstructible native types are refused; display-name alone is insufficient.",
+          "status": "BOUNDED_NATIVE_ROUNDTRIPS",
+          "types": [
+            "Tinygrad DType descriptor (name, bitsize, priority, fmt)",
+            "Tinygrad shape including absent versus empty scalar shape",
+            "Python AST opaque syntax-kind type",
+            "signed integer versus unsigned and scalar versus vector remain separate constructors in Lean model"
+          ]
+        },
+        "required_distinctions": [
+          "signedness",
+          "bit width",
+          "float format",
+          "vector shape",
+          "address space",
+          "alias/reference identity",
+          "target constraints",
+          "nullable/opaque status when present"
+        ],
+        "schema": "OBSIDIA_IR_NATIVE_TYPE_RESEARCH_V1",
+        "tinygrad_public_scalar_dtypes": 20
+      },
+      "path": "IR_NATIVE_TYPE_RESEARCH.json",
+      "sha256": "78f107be36e86fa67c75a59d3a2e60f1940c7e24a370cf87c67941e102fa2edc"
+    },
+    {
+      "evidence": {
+        "contracts": [
+          {
+            "operation": "unsigned_add",
+            "overflow": "wraparound",
+            "result": "(a+b) mod 2^w",
+            "status": "CANDIDATE_TESTED",
+            "width": "w>0"
+          },
+          {
+            "operation": "signed_twos_complement_add",
+            "result_bits": "unsigned modular result interpreted as signed",
+            "signed_overflow": "separate predicate",
+            "status": "CANDIDATE_TESTED",
+            "width": "w>0"
+          },
+          {
+            "operation": "llvm_nsw_nuw",
+            "result": null,
+            "status": "NOT_MAPPED_IN_THIS_PASS"
+          },
+          {
+            "operation": "C_signed_overflow",
+            "result": null,
+            "status": "NOT_MAPPED_IN_THIS_PASS"
+          },
+          {
+            "operation": "WASM_integer_wrap",
+            "result": null,
+            "status": "NOT_MAPPED_IN_THIS_PASS"
+          }
+        ],
+        "schema": "OBSIDIA_IR_MACHINE_ARITHMETIC_CONTRACTS_V1"
+      },
+      "path": "IR_MACHINE_ARITHMETIC_CONTRACTS.json",
+      "sha256": "bbe3e586b7c9900316d67e9dd4e8c9ccd09d34aab0e1c48367508434dde5a5db"
+    },
+    {
+      "evidence": {
+        "claim_boundary": "Formation checks do not prove source-language runtime conversion semantics",
+        "qualified_formation_subset": [
+          {
+            "codomain": "integer bitvector",
+            "condition": "equal widths",
+            "domain": "integer bitvector",
+            "kind": "BIT_REINTERPRET",
+            "status": "FORMATION_CHECKED"
+          },
+          {
+            "codomain": "wider integer bitvector",
+            "condition": "source signed and target wider",
+            "domain": "signed integer bitvector",
+            "kind": "SIGN_EXTEND",
+            "status": "FORMATION_CHECKED"
+          },
+          {
+            "codomain": "wider integer bitvector",
+            "condition": "source unsigned and target wider",
+            "domain": "unsigned integer bitvector",
+            "kind": "ZERO_EXTEND",
+            "status": "FORMATION_CHECKED"
+          },
+          {
+            "codomain": "narrower integer bitvector",
+            "condition": "target narrower",
+            "domain": "integer bitvector",
+            "kind": "TRUNCATE",
+            "status": "FORMATION_CHECKED"
+          }
+        ],
+        "schema": "OBSIDIA_IR_CAST_CONVERSION_FAMILIES_CANDIDATE_V1",
+        "unsupported_without_authentic_contract": [
+          "integer-float",
+          "float-integer",
+          "text-numeric",
+          "pointer",
+          "structured"
+        ]
+      },
+      "path": "IR_CAST_CONVERSION_FAMILIES.json",
+      "sha256": "953066d0e1ccd3bed1c99f02de54dd2213e7ef02d92287199b5f1edfa5e45bfa"
+    },
+    {
+      "evidence": {
+        "non_claims": [
+          "bits do not determine a unique interpretation",
+          "no general ABI is claimed",
+          "no IEEE 754 proof is claimed"
+        ],
+        "rows": [
+          {
+            "evidence": "tests/test_binary_representation.py; Lean bitpattern model",
+            "interpretation": "0..255",
+            "representation": "uint8",
+            "status": "TESTED_AND_FORMALIZED_BOUNDED",
+            "support": "8-bit patterns"
+          },
+          {
+            "evidence": "tests/test_binary_representation.py; IR_BINARY_INTERPRETATION_LAWS_V1.lean",
+            "interpretation": "-128..127",
+            "representation": "int8_twos_complement",
+            "status": "TESTED_AND_FORMALIZED_BOUNDED",
+            "support": "8-bit patterns"
+          },
+          {
+            "evidence": "Python int.from_bytes contract and tests",
+            "interpretation": "little or big endian integer",
+            "representation": "byte_order",
+            "status": "TESTED_BOUNDED",
+            "support": "byte strings of fixed width"
+          },
+          {
+            "evidence": "candidate implementation plus Lean 8-bit theorem",
+            "interpretation": "addition modulo 2^width",
+            "representation": "bitvector_add",
+            "status": "TESTED_AND_FORMALIZED_BOUNDED",
+            "support": "positive bit width"
+          },
+          {
+            "evidence": null,
+            "interpretation": "sign/exponent/fraction and rounding",
+            "representation": "IEEE754_float",
+            "status": "RESEARCH_REQUIRED",
+            "support": "format-specific encodings"
+          },
+          {
+            "evidence": null,
+            "interpretation": "layout, alignment, padding",
+            "representation": "C_ABI_struct",
+            "status": "RESEARCH_REQUIRED",
+            "support": "target/compiler dependent"
+          },
+          {
+            "evidence": null,
+            "interpretation": "opcode and operand fields",
+            "representation": "instruction_encoding",
+            "status": "RESEARCH_REQUIRED",
+            "support": "ISA-specific"
+          }
+        ],
+        "schema": "OBSIDIA_IR_BINARY_REPRESENTATION_MATRIX_CANDIDATE_V1",
+        "status": "BOUNDED_RESEARCH"
+      },
+      "path": "IR_BINARY_REPRESENTATION_MATRIX.json",
+      "sha256": "ad018261e4a7c6bcc6aaaf0d43e0423d7bd8c4ac1455c5d9d0d4528cf5bed8f8"
+    }
+  ],
+  "schema": "IR_NATIVE_MATHEMATICAL_INTERPRETATION_CONTRACTS_V1",
+  "status": "EVIDENCE_INDEXED_WITH_OPEN_BOUNDARIES"
+}

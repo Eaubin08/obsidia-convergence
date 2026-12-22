@@ -1,0 +1,1127 @@
+{
+  "candidate_ir_result": {
+    "native_context": {
+      "authority": {
+        "allowed_to_act": false,
+        "allowed_to_decide": false,
+        "decision_authority": "KX108_ONLY",
+        "execution_authorized": false,
+        "readonly": true
+      },
+      "contract_status": "CANDIDATE_NOT_HISTORICAL_CANON",
+      "graph_cyclic": false,
+      "information_loss": [
+        "Original source text, comments, and high-level tensor expression provenance are not carried by UOps.",
+        "UOp source edges preserve native dependency structure; operand roles are not upgraded to data/control semantics.",
+        "Tinygrad UOps are not the historical Obsidia IR and do not replace its twelve primitives."
+      ],
+      "ir_alphabet": [
+        "VALUE",
+        "STATE",
+        "READ",
+        "WRITE",
+        "FLOW",
+        "COND",
+        "LOOP",
+        "CALL",
+        "RETURN",
+        "EVENT",
+        "TIME",
+        "ERROR"
+      ],
+      "native_ops_catalogue": [
+        "ADD",
+        "AFTER",
+        "ALLREDUCE",
+        "AND",
+        "BARRIER",
+        "BINARY",
+        "BITCAST",
+        "BUFFER",
+        "CALL",
+        "CAST",
+        "CDIV",
+        "CMOD",
+        "CMPEQ",
+        "CMPLT",
+        "CMPNE",
+        "CONST",
+        "CONTIGUOUS",
+        "CONTIGUOUS_BACKWARD",
+        "COPY",
+        "CUSTOM",
+        "CUSTOMI",
+        "CUSTOM_FUNCTION",
+        "DETACH",
+        "END",
+        "ENDIF",
+        "EXP2",
+        "EXPAND",
+        "FDIV",
+        "FLIP",
+        "FLOORDIV",
+        "FLOORMOD",
+        "FUNCTION",
+        "GETADDR",
+        "GETTUPLE",
+        "GROUP",
+        "IF",
+        "INDEX",
+        "INS",
+        "LINEAR",
+        "LOAD",
+        "LOG2",
+        "MAX",
+        "MSELECT",
+        "MSTACK",
+        "MUL",
+        "MULACC",
+        "NEG",
+        "NOOP",
+        "OR",
+        "PAD",
+        "PARAM",
+        "PERMUTE",
+        "POW",
+        "PROGRAM",
+        "PYLITERAL",
+        "RANGE",
+        "RECIPROCAL",
+        "REDUCE",
+        "RESHAPE",
+        "REWRITE_ERROR",
+        "SHL",
+        "SHR",
+        "SHRINK",
+        "SIN",
+        "SINK",
+        "SOURCE",
+        "SPECIAL",
+        "SQRT",
+        "STACK",
+        "STAGE",
+        "STORE",
+        "SUB",
+        "THREEFRY",
+        "TRUNC",
+        "TUPLE",
+        "UNSHARD",
+        "WHERE",
+        "WMMA",
+        "XOR"
+      ],
+      "representation": "TINYGRAD_UOP_OPERATION_GRAPH",
+      "source_object_kind": "UOp",
+      "source_ref": "tinygrad_int_mul_one:target",
+      "structural_reverse_available": true,
+      "tinygrad_version": "0.14.0",
+      "unknowns": [
+        "STACK",
+        "BUFFER"
+      ]
+    },
+    "nodes": [
+      {
+        "argument": null,
+        "constraints": [],
+        "effect": "UNKNOWN",
+        "identity": "uop:0",
+        "metadata": null,
+        "opcode": "STACK",
+        "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+        "operand_relation_kind": "DATA_DEPENDENCY",
+        "operands": [],
+        "primitive": null,
+        "provenance": "tinygrad_int_mul_one:target",
+        "result_type": {
+          "address_space": null,
+          "bits": null,
+          "element": null,
+          "family": "unit",
+          "lanes": null,
+          "name": "void",
+          "native_bitsize": 0,
+          "native_format": null,
+          "native_priority": -1,
+          "shape": [],
+          "signed": null
+        },
+        "scope": "tinygrad:graph",
+        "tag": null
+      },
+      {
+        "argument": {
+          "$record": {
+            "fields": {
+              "addrspace": {
+                "$enum": {
+                  "member": "ALU",
+                  "type": "AddrSpace"
+                }
+              },
+              "axis": null,
+              "device": null,
+              "dtype": {
+                "$dtype": {
+                  "bitsize": 32,
+                  "fmt": "i",
+                  "name": "int",
+                  "native_type": "DType",
+                  "priority": 5,
+                  "reconstructible": true
+                }
+              },
+              "multiple_of": 1,
+              "name": "x",
+              "slot": -1,
+              "vmin_vmax": {
+                "$tuple": [
+                  -100,
+                  100
+                ]
+              },
+              "volatile": false
+            },
+            "type": "ParamArg"
+          }
+        },
+        "constraints": [],
+        "effect": "UNKNOWN",
+        "identity": "uop:1",
+        "metadata": null,
+        "opcode": "BUFFER",
+        "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+        "operand_relation_kind": "DATA_DEPENDENCY",
+        "operands": [
+          "uop:0"
+        ],
+        "primitive": null,
+        "provenance": "tinygrad_int_mul_one:target",
+        "result_type": {
+          "address_space": null,
+          "bits": 32,
+          "element": null,
+          "family": "int",
+          "lanes": null,
+          "name": "int",
+          "native_bitsize": 32,
+          "native_format": "i",
+          "native_priority": 5,
+          "shape": [],
+          "signed": true
+        },
+        "scope": "tinygrad:graph",
+        "tag": null
+      }
+    ],
+    "relations": [
+      {
+        "index": 0,
+        "kind": "DATA_DEPENDENCY",
+        "role": "UOP_SOURCE_DEPENDENCY",
+        "source": "uop:1",
+        "target": "uop:0"
+      }
+    ],
+    "roots": [
+      "uop:1"
+    ],
+    "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+  },
+  "candidate_ir_source": {
+    "native_context": {
+      "authority": {
+        "allowed_to_act": false,
+        "allowed_to_decide": false,
+        "decision_authority": "KX108_ONLY",
+        "execution_authorized": false,
+        "readonly": true
+      },
+      "contract_status": "CANDIDATE_NOT_HISTORICAL_CANON",
+      "graph_cyclic": false,
+      "information_loss": [
+        "Original source text, comments, and high-level tensor expression provenance are not carried by UOps.",
+        "UOp source edges preserve native dependency structure; operand roles are not upgraded to data/control semantics.",
+        "Tinygrad UOps are not the historical Obsidia IR and do not replace its twelve primitives."
+      ],
+      "ir_alphabet": [
+        "VALUE",
+        "STATE",
+        "READ",
+        "WRITE",
+        "FLOW",
+        "COND",
+        "LOOP",
+        "CALL",
+        "RETURN",
+        "EVENT",
+        "TIME",
+        "ERROR"
+      ],
+      "native_ops_catalogue": [
+        "ADD",
+        "AFTER",
+        "ALLREDUCE",
+        "AND",
+        "BARRIER",
+        "BINARY",
+        "BITCAST",
+        "BUFFER",
+        "CALL",
+        "CAST",
+        "CDIV",
+        "CMOD",
+        "CMPEQ",
+        "CMPLT",
+        "CMPNE",
+        "CONST",
+        "CONTIGUOUS",
+        "CONTIGUOUS_BACKWARD",
+        "COPY",
+        "CUSTOM",
+        "CUSTOMI",
+        "CUSTOM_FUNCTION",
+        "DETACH",
+        "END",
+        "ENDIF",
+        "EXP2",
+        "EXPAND",
+        "FDIV",
+        "FLIP",
+        "FLOORDIV",
+        "FLOORMOD",
+        "FUNCTION",
+        "GETADDR",
+        "GETTUPLE",
+        "GROUP",
+        "IF",
+        "INDEX",
+        "INS",
+        "LINEAR",
+        "LOAD",
+        "LOG2",
+        "MAX",
+        "MSELECT",
+        "MSTACK",
+        "MUL",
+        "MULACC",
+        "NEG",
+        "NOOP",
+        "OR",
+        "PAD",
+        "PARAM",
+        "PERMUTE",
+        "POW",
+        "PROGRAM",
+        "PYLITERAL",
+        "RANGE",
+        "RECIPROCAL",
+        "REDUCE",
+        "RESHAPE",
+        "REWRITE_ERROR",
+        "SHL",
+        "SHR",
+        "SHRINK",
+        "SIN",
+        "SINK",
+        "SOURCE",
+        "SPECIAL",
+        "SQRT",
+        "STACK",
+        "STAGE",
+        "STORE",
+        "SUB",
+        "THREEFRY",
+        "TRUNC",
+        "TUPLE",
+        "UNSHARD",
+        "WHERE",
+        "WMMA",
+        "XOR"
+      ],
+      "representation": "TINYGRAD_UOP_OPERATION_GRAPH",
+      "source_object_kind": "UOp",
+      "source_ref": "tinygrad_int_mul_one:source",
+      "structural_reverse_available": true,
+      "tinygrad_version": "0.14.0",
+      "unknowns": [
+        "STACK",
+        "BUFFER"
+      ]
+    },
+    "nodes": [
+      {
+        "argument": null,
+        "constraints": [],
+        "effect": "UNKNOWN",
+        "identity": "uop:0",
+        "metadata": null,
+        "opcode": "STACK",
+        "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+        "operand_relation_kind": "DATA_DEPENDENCY",
+        "operands": [],
+        "primitive": null,
+        "provenance": "tinygrad_int_mul_one:source",
+        "result_type": {
+          "address_space": null,
+          "bits": null,
+          "element": null,
+          "family": "unit",
+          "lanes": null,
+          "name": "void",
+          "native_bitsize": 0,
+          "native_format": null,
+          "native_priority": -1,
+          "shape": [],
+          "signed": null
+        },
+        "scope": "tinygrad:graph",
+        "tag": null
+      },
+      {
+        "argument": {
+          "$record": {
+            "fields": {
+              "addrspace": {
+                "$enum": {
+                  "member": "ALU",
+                  "type": "AddrSpace"
+                }
+              },
+              "axis": null,
+              "device": null,
+              "dtype": {
+                "$dtype": {
+                  "bitsize": 32,
+                  "fmt": "i",
+                  "name": "int",
+                  "native_type": "DType",
+                  "priority": 5,
+                  "reconstructible": true
+                }
+              },
+              "multiple_of": 1,
+              "name": "x",
+              "slot": -1,
+              "vmin_vmax": {
+                "$tuple": [
+                  -100,
+                  100
+                ]
+              },
+              "volatile": false
+            },
+            "type": "ParamArg"
+          }
+        },
+        "constraints": [],
+        "effect": "UNKNOWN",
+        "identity": "uop:1",
+        "metadata": null,
+        "opcode": "BUFFER",
+        "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+        "operand_relation_kind": "DATA_DEPENDENCY",
+        "operands": [
+          "uop:0"
+        ],
+        "primitive": null,
+        "provenance": "tinygrad_int_mul_one:source",
+        "result_type": {
+          "address_space": null,
+          "bits": 32,
+          "element": null,
+          "family": "int",
+          "lanes": null,
+          "name": "int",
+          "native_bitsize": 32,
+          "native_format": "i",
+          "native_priority": 5,
+          "shape": [],
+          "signed": true
+        },
+        "scope": "tinygrad:graph",
+        "tag": null
+      },
+      {
+        "argument": 1,
+        "constraints": [],
+        "effect": "PURE",
+        "identity": "uop:2",
+        "metadata": null,
+        "opcode": "CONST",
+        "opcode_status": "INTRINSIC_QUALIFIED",
+        "operand_relation_kind": "DATA_DEPENDENCY",
+        "operands": [],
+        "primitive": "VALUE",
+        "provenance": "tinygrad_int_mul_one:source",
+        "result_type": {
+          "address_space": null,
+          "bits": 32,
+          "element": null,
+          "family": "int",
+          "lanes": null,
+          "name": "int",
+          "native_bitsize": 32,
+          "native_format": "i",
+          "native_priority": 5,
+          "shape": [],
+          "signed": true
+        },
+        "scope": "tinygrad:graph",
+        "tag": null
+      },
+      {
+        "argument": null,
+        "constraints": [],
+        "effect": "PURE",
+        "identity": "uop:3",
+        "metadata": null,
+        "opcode": "MUL",
+        "opcode_status": "INTRINSIC_QUALIFIED",
+        "operand_relation_kind": "DATA_DEPENDENCY",
+        "operands": [
+          "uop:1",
+          "uop:2"
+        ],
+        "primitive": "VALUE",
+        "provenance": "tinygrad_int_mul_one:source",
+        "result_type": {
+          "address_space": null,
+          "bits": 32,
+          "element": null,
+          "family": "int",
+          "lanes": null,
+          "name": "int",
+          "native_bitsize": 32,
+          "native_format": "i",
+          "native_priority": 5,
+          "shape": [],
+          "signed": true
+        },
+        "scope": "tinygrad:graph",
+        "tag": null
+      }
+    ],
+    "relations": [
+      {
+        "index": 0,
+        "kind": "DATA_DEPENDENCY",
+        "role": "UOP_SOURCE_DEPENDENCY",
+        "source": "uop:1",
+        "target": "uop:0"
+      },
+      {
+        "index": 0,
+        "kind": "DATA_DEPENDENCY",
+        "role": "UOP_SOURCE_DEPENDENCY",
+        "source": "uop:3",
+        "target": "uop:1"
+      },
+      {
+        "index": 1,
+        "kind": "DATA_DEPENDENCY",
+        "role": "UOP_SOURCE_DEPENDENCY",
+        "source": "uop:3",
+        "target": "uop:2"
+      }
+    ],
+    "roots": [
+      "uop:3"
+    ],
+    "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+  },
+  "law": {
+    "behavioral_execution": false,
+    "candidate_ir_input_node_opcodes": [
+      "STACK",
+      "BUFFER",
+      "CONST",
+      "MUL"
+    ],
+    "candidate_ir_input_primitives": [
+      null,
+      null,
+      "VALUE",
+      "VALUE"
+    ],
+    "candidate_ir_output_node_opcodes": [
+      "STACK",
+      "BUFFER"
+    ],
+    "candidate_ir_output_primitives": [
+      null,
+      null
+    ],
+    "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+    "codomain": {
+      "math": "integer",
+      "tinygrad_dtype": "int",
+      "width_bits": 32
+    },
+    "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+    "domain": {
+      "math": "integer",
+      "tinygrad_dtype": "int",
+      "variable_range": [
+        -100,
+        100
+      ],
+      "width_bits": 32
+    },
+    "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+    "general_math_theorem": false,
+    "identity": "tinygrad_int_mul_one",
+    "input_candidate_ir_sha256": "caf8e069d93dc14d137d973ba6143b9c9f644b51f362e24879453454336cd19e",
+    "input_uop_graph_sha256": "d216f514e621f6d6052fa4415f1835b82d3be439075a2ac9e38e0e549648129f",
+    "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+    "output_candidate_ir_sha256": "a1ac41c6964b6608be7dbdd909278fac8660ece0bef920ed6f07160d0068a4b1",
+    "output_uop_graph_sha256": "cff09382fd83454468e9bb1a4e51e8f21c433f50b91a28fdf7cd682305068918",
+    "projection_source": "candidate IR V2 graph, not retained source UOp object",
+    "record_sha256": "9386da6243c09ca35319a831311e245fb7cf7de4e5dbf8242b24cafadb66a5c7",
+    "result_expression": {
+      "kind": "variable",
+      "name": "x"
+    },
+    "source_expression": {
+      "kind": "binary",
+      "left": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "operator": "mul",
+      "right": {
+        "kind": "constant",
+        "value": 1
+      }
+    },
+    "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+  },
+  "native_uop_graph_result": {
+    "authority": {
+      "allowed_to_act": false,
+      "allowed_to_decide": false,
+      "decision_authority": "KX108_ONLY",
+      "execution_authorized": false,
+      "readonly": true
+    },
+    "contract_status": "CANDIDATE_NOT_HISTORICAL_CANON",
+    "graph_cyclic": false,
+    "graph_sha256": "cff09382fd83454468e9bb1a4e51e8f21c433f50b91a28fdf7cd682305068918",
+    "information_loss": [
+      "Original source text, comments, and high-level tensor expression provenance are not carried by UOps.",
+      "UOp source edges preserve native dependency structure; operand roles are not upgraded to data/control semantics.",
+      "Tinygrad UOps are not the historical Obsidia IR and do not replace its twelve primitives."
+    ],
+    "ir_alphabet": [
+      "VALUE",
+      "STATE",
+      "READ",
+      "WRITE",
+      "FLOW",
+      "COND",
+      "LOOP",
+      "CALL",
+      "RETURN",
+      "EVENT",
+      "TIME",
+      "ERROR"
+    ],
+    "native_ops_catalogue": [
+      "ADD",
+      "AFTER",
+      "ALLREDUCE",
+      "AND",
+      "BARRIER",
+      "BINARY",
+      "BITCAST",
+      "BUFFER",
+      "CALL",
+      "CAST",
+      "CDIV",
+      "CMOD",
+      "CMPEQ",
+      "CMPLT",
+      "CMPNE",
+      "CONST",
+      "CONTIGUOUS",
+      "CONTIGUOUS_BACKWARD",
+      "COPY",
+      "CUSTOM",
+      "CUSTOMI",
+      "CUSTOM_FUNCTION",
+      "DETACH",
+      "END",
+      "ENDIF",
+      "EXP2",
+      "EXPAND",
+      "FDIV",
+      "FLIP",
+      "FLOORDIV",
+      "FLOORMOD",
+      "FUNCTION",
+      "GETADDR",
+      "GETTUPLE",
+      "GROUP",
+      "IF",
+      "INDEX",
+      "INS",
+      "LINEAR",
+      "LOAD",
+      "LOG2",
+      "MAX",
+      "MSELECT",
+      "MSTACK",
+      "MUL",
+      "MULACC",
+      "NEG",
+      "NOOP",
+      "OR",
+      "PAD",
+      "PARAM",
+      "PERMUTE",
+      "POW",
+      "PROGRAM",
+      "PYLITERAL",
+      "RANGE",
+      "RECIPROCAL",
+      "REDUCE",
+      "RESHAPE",
+      "REWRITE_ERROR",
+      "SHL",
+      "SHR",
+      "SHRINK",
+      "SIN",
+      "SINK",
+      "SOURCE",
+      "SPECIAL",
+      "SQRT",
+      "STACK",
+      "STAGE",
+      "STORE",
+      "SUB",
+      "THREEFRY",
+      "TRUNC",
+      "TUPLE",
+      "UNSHARD",
+      "WHERE",
+      "WMMA",
+      "XOR"
+    ],
+    "nodes": [
+      {
+        "arg": null,
+        "arg_reversible": true,
+        "candidate_ir_primitive": null,
+        "dtype": "void",
+        "dtype_descriptor": {
+          "bitsize": 0,
+          "fmt": null,
+          "name": "void",
+          "native_type": "DType",
+          "priority": -1,
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "mapping_note": null,
+        "mapping_status": "UNMAPPED_NATIVE_OPERATION",
+        "metadata": null,
+        "metadata_reversible": true,
+        "native_op": "STACK",
+        "node_id": "uop:0",
+        "sequence": 0,
+        "shape": [],
+        "source_count": 0,
+        "tag": null,
+        "tag_reversible": true
+      },
+      {
+        "arg": {
+          "$record": {
+            "fields": {
+              "addrspace": {
+                "$enum": {
+                  "member": "ALU",
+                  "type": "AddrSpace"
+                }
+              },
+              "axis": null,
+              "device": null,
+              "dtype": {
+                "$dtype": {
+                  "bitsize": 32,
+                  "fmt": "i",
+                  "name": "int",
+                  "native_type": "DType",
+                  "priority": 5,
+                  "reconstructible": true
+                }
+              },
+              "multiple_of": 1,
+              "name": "x",
+              "slot": -1,
+              "vmin_vmax": {
+                "$tuple": [
+                  -100,
+                  100
+                ]
+              },
+              "volatile": false
+            },
+            "type": "ParamArg"
+          }
+        },
+        "arg_reversible": true,
+        "candidate_ir_primitive": null,
+        "dtype": "int",
+        "dtype_descriptor": {
+          "bitsize": 32,
+          "fmt": "i",
+          "name": "int",
+          "native_type": "DType",
+          "priority": 5,
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "mapping_note": null,
+        "mapping_status": "UNMAPPED_NATIVE_OPERATION",
+        "metadata": null,
+        "metadata_reversible": true,
+        "native_op": "BUFFER",
+        "node_id": "uop:1",
+        "sequence": 1,
+        "shape": [],
+        "source_count": 1,
+        "tag": null,
+        "tag_reversible": true
+      }
+    ],
+    "relations": [
+      {
+        "causal": false,
+        "from_node": "uop:0",
+        "operand_index": 0,
+        "relation": "UOP_SOURCE_DEPENDENCY",
+        "to_node": "uop:1"
+      }
+    ],
+    "representation": "TINYGRAD_UOP_OPERATION_GRAPH",
+    "schema": "OBSIDIA_TINYGRAD_UOP_GRAPH_CANDIDATE_V1",
+    "source_object_kind": "UOp",
+    "source_ref": "tinygrad_int_mul_one:target",
+    "structural_reverse_available": true,
+    "tinygrad_version": "0.14.0",
+    "unknowns": [
+      "STACK",
+      "BUFFER"
+    ]
+  },
+  "native_uop_graph_source": {
+    "authority": {
+      "allowed_to_act": false,
+      "allowed_to_decide": false,
+      "decision_authority": "KX108_ONLY",
+      "execution_authorized": false,
+      "readonly": true
+    },
+    "contract_status": "CANDIDATE_NOT_HISTORICAL_CANON",
+    "graph_cyclic": false,
+    "graph_sha256": "d216f514e621f6d6052fa4415f1835b82d3be439075a2ac9e38e0e549648129f",
+    "information_loss": [
+      "Original source text, comments, and high-level tensor expression provenance are not carried by UOps.",
+      "UOp source edges preserve native dependency structure; operand roles are not upgraded to data/control semantics.",
+      "Tinygrad UOps are not the historical Obsidia IR and do not replace its twelve primitives."
+    ],
+    "ir_alphabet": [
+      "VALUE",
+      "STATE",
+      "READ",
+      "WRITE",
+      "FLOW",
+      "COND",
+      "LOOP",
+      "CALL",
+      "RETURN",
+      "EVENT",
+      "TIME",
+      "ERROR"
+    ],
+    "native_ops_catalogue": [
+      "ADD",
+      "AFTER",
+      "ALLREDUCE",
+      "AND",
+      "BARRIER",
+      "BINARY",
+      "BITCAST",
+      "BUFFER",
+      "CALL",
+      "CAST",
+      "CDIV",
+      "CMOD",
+      "CMPEQ",
+      "CMPLT",
+      "CMPNE",
+      "CONST",
+      "CONTIGUOUS",
+      "CONTIGUOUS_BACKWARD",
+      "COPY",
+      "CUSTOM",
+      "CUSTOMI",
+      "CUSTOM_FUNCTION",
+      "DETACH",
+      "END",
+      "ENDIF",
+      "EXP2",
+      "EXPAND",
+      "FDIV",
+      "FLIP",
+      "FLOORDIV",
+      "FLOORMOD",
+      "FUNCTION",
+      "GETADDR",
+      "GETTUPLE",
+      "GROUP",
+      "IF",
+      "INDEX",
+      "INS",
+      "LINEAR",
+      "LOAD",
+      "LOG2",
+      "MAX",
+      "MSELECT",
+      "MSTACK",
+      "MUL",
+      "MULACC",
+      "NEG",
+      "NOOP",
+      "OR",
+      "PAD",
+      "PARAM",
+      "PERMUTE",
+      "POW",
+      "PROGRAM",
+      "PYLITERAL",
+      "RANGE",
+      "RECIPROCAL",
+      "REDUCE",
+      "RESHAPE",
+      "REWRITE_ERROR",
+      "SHL",
+      "SHR",
+      "SHRINK",
+      "SIN",
+      "SINK",
+      "SOURCE",
+      "SPECIAL",
+      "SQRT",
+      "STACK",
+      "STAGE",
+      "STORE",
+      "SUB",
+      "THREEFRY",
+      "TRUNC",
+      "TUPLE",
+      "UNSHARD",
+      "WHERE",
+      "WMMA",
+      "XOR"
+    ],
+    "nodes": [
+      {
+        "arg": null,
+        "arg_reversible": true,
+        "candidate_ir_primitive": null,
+        "dtype": "void",
+        "dtype_descriptor": {
+          "bitsize": 0,
+          "fmt": null,
+          "name": "void",
+          "native_type": "DType",
+          "priority": -1,
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "mapping_note": null,
+        "mapping_status": "UNMAPPED_NATIVE_OPERATION",
+        "metadata": null,
+        "metadata_reversible": true,
+        "native_op": "STACK",
+        "node_id": "uop:0",
+        "sequence": 0,
+        "shape": [],
+        "source_count": 0,
+        "tag": null,
+        "tag_reversible": true
+      },
+      {
+        "arg": {
+          "$record": {
+            "fields": {
+              "addrspace": {
+                "$enum": {
+                  "member": "ALU",
+                  "type": "AddrSpace"
+                }
+              },
+              "axis": null,
+              "device": null,
+              "dtype": {
+                "$dtype": {
+                  "bitsize": 32,
+                  "fmt": "i",
+                  "name": "int",
+                  "native_type": "DType",
+                  "priority": 5,
+                  "reconstructible": true
+                }
+              },
+              "multiple_of": 1,
+              "name": "x",
+              "slot": -1,
+              "vmin_vmax": {
+                "$tuple": [
+                  -100,
+                  100
+                ]
+              },
+              "volatile": false
+            },
+            "type": "ParamArg"
+          }
+        },
+        "arg_reversible": true,
+        "candidate_ir_primitive": null,
+        "dtype": "int",
+        "dtype_descriptor": {
+          "bitsize": 32,
+          "fmt": "i",
+          "name": "int",
+          "native_type": "DType",
+          "priority": 5,
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "mapping_note": null,
+        "mapping_status": "UNMAPPED_NATIVE_OPERATION",
+        "metadata": null,
+        "metadata_reversible": true,
+        "native_op": "BUFFER",
+        "node_id": "uop:1",
+        "sequence": 1,
+        "shape": [],
+        "source_count": 1,
+        "tag": null,
+        "tag_reversible": true
+      },
+      {
+        "arg": 1,
+        "arg_reversible": true,
+        "candidate_ir_primitive": "VALUE",
+        "dtype": "int",
+        "dtype_descriptor": {
+          "bitsize": 32,
+          "fmt": "i",
+          "name": "int",
+          "native_type": "DType",
+          "priority": 5,
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "mapping_note": "Candidate value-operation family; numeric and type semantics still require a matching contract.",
+        "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+        "metadata": null,
+        "metadata_reversible": true,
+        "native_op": "CONST",
+        "node_id": "uop:2",
+        "sequence": 2,
+        "shape": [],
+        "source_count": 0,
+        "tag": null,
+        "tag_reversible": true
+      },
+      {
+        "arg": null,
+        "arg_reversible": true,
+        "candidate_ir_primitive": "VALUE",
+        "dtype": "int",
+        "dtype_descriptor": {
+          "bitsize": 32,
+          "fmt": "i",
+          "name": "int",
+          "native_type": "DType",
+          "priority": 5,
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "mapping_note": "Candidate value-operation family; numeric and type semantics still require a matching contract.",
+        "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+        "metadata": null,
+        "metadata_reversible": true,
+        "native_op": "MUL",
+        "node_id": "uop:3",
+        "sequence": 3,
+        "shape": [],
+        "source_count": 2,
+        "tag": null,
+        "tag_reversible": true
+      }
+    ],
+    "relations": [
+      {
+        "causal": false,
+        "from_node": "uop:0",
+        "operand_index": 0,
+        "relation": "UOP_SOURCE_DEPENDENCY",
+        "to_node": "uop:1"
+      },
+      {
+        "causal": false,
+        "from_node": "uop:1",
+        "operand_index": 0,
+        "relation": "UOP_SOURCE_DEPENDENCY",
+        "to_node": "uop:3"
+      },
+      {
+        "causal": false,
+        "from_node": "uop:2",
+        "operand_index": 1,
+        "relation": "UOP_SOURCE_DEPENDENCY",
+        "to_node": "uop:3"
+      }
+    ],
+    "representation": "TINYGRAD_UOP_OPERATION_GRAPH",
+    "schema": "OBSIDIA_TINYGRAD_UOP_GRAPH_CANDIDATE_V1",
+    "source_object_kind": "UOp",
+    "source_ref": "tinygrad_int_mul_one:source",
+    "structural_reverse_available": true,
+    "tinygrad_version": "0.14.0",
+    "unknowns": [
+      "STACK",
+      "BUFFER"
+    ]
+  },
+  "selection": {
+    "expression_target_operations": {
+      "mul": {
+        "llvm": "llvm.mul",
+        "mlir": "arith.muli",
+        "wasm": "i32.mul"
+      }
+    },
+    "law_identity": "tinygrad_int_mul_one",
+    "result_candidate_ir_sha256": "a1ac41c6964b6608be7dbdd909278fac8660ece0bef920ed6f07160d0068a4b1",
+    "route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+    "selection_id": "selection:tinygrad_int_mul_one:wasm32",
+    "selection_rule": "validated candidate graph; exact integer width/range; every stage operation supported",
+    "source_candidate_ir_sha256": "caf8e069d93dc14d137d973ba6143b9c9f644b51f362e24879453454336cd19e",
+    "status": "SELECTED_FOR_EXECUTABLE_ROUTE",
+    "target_operations": {
+      "llvm": "llvm.mul",
+      "mlir": "arith.muli",
+      "wasm": "i32.mul"
+    },
+    "variables": [
+      "x"
+    ]
+  }
+}

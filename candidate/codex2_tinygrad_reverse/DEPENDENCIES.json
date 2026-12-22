@@ -1,0 +1,111 @@
+{
+  "schema": "OBSIDIA_CODEX2_DEPENDENCIES_V1",
+  "python": "Windows Python 3.13.3 observed; Tinygrad render qualification ran in an isolated Ubuntu WSL2 venv",
+  "runtime_dependencies": [
+    {
+      "name": "tinygrad",
+      "version": "0.14.0",
+      "license": "MIT",
+      "role": "Optional native Tinygrad UOp catalogue, structural roundtrip, simplify/rewrite/scheduling and source rendering; no realization, compilation or backend execution.",
+      "wheel": "references/dependencies/tinygrad-0.14.0-py3-none-any.whl",
+      "wheel_sha256": "d2a5bea33c637fdf105963632329876b3d3253d38295ac1ffd2ff81646d93be3",
+      "wheel_size_bytes": 2757442,
+      "ops_source_excerpt": "references/tinygrad/uop_init_0_14_0.py",
+      "ops_source_excerpt_sha256": "432be6ea02bb0873b186fe13709de9d78825ca147b4545caa3c07a10f48e71aa",
+      "install_scope": "candidate-local Linux/WSL venv; wheel included in exported ZIP"
+    },
+    {
+      "name": "tree-sitter-language-pack",
+      "version": "2.2.0",
+      "license": "package MIT; each grammar has its own license",
+      "role": "Native CST parser; 426 grammars catalogued, 21 profiles exercised (C, C++, C#, Go, Java, Python, Rust, TypeScript, JavaScript, JSON, HTML, CSS, SQL, Bash, YAML, TOML, Ruby, PHP, Swift, Kotlin, Scala)",
+      "wheel": "references/dependencies/tree_sitter_language_pack-2.2.0-cp311-abi3-win_amd64.whl",
+      "wheel_size_bytes": 3048288,
+      "install_scope": "candidate-local Windows venv; grammar libraries downloaded on demand"
+    },
+    {
+      "name": "tree-sitter",
+      "version": "0.27.0",
+      "license": "MIT",
+      "role": "Tree-sitter Python/native API used by the CST adapter",
+      "wheel": "references/dependencies/tree_sitter-0.27.0-cp313-cp313-win_amd64.whl",
+      "wheel_size_bytes": 135817,
+      "install_scope": "candidate-local Windows venv"
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.2",
+      "license": "Apache-2.0",
+      "role": "Compiler API AST, TypeChecker, symbol identity, types, diagnostics, printer and bounded factory reconstruction",
+      "artifact": "references/dependencies/typescript-6.0.2.tgz",
+      "artifact_size_bytes": 4515770,
+      "install_scope": "local npm prefix under TEMP; no global installation"
+    },
+    {
+      "name": "JDK",
+      "version": "17.0.18",
+      "license": "OpenJDK distribution; vendor build is Temurin",
+      "role": "javac Tree API parse/analyze and javap inspection of controlled class files; no target execution",
+      "install_scope": "already available on Windows; no installation performed"
+    }
+  ],
+  "test_dependencies": [
+    {
+      "name": "Microsoft .NET SDK",
+      "version": "9.0.313",
+      "role": "Build local Roslyn helper for SyntaxTree, SemanticModel, IOperation and ControlFlowGraph profiles",
+      "install_scope": "already present in Windows environment; no global installation performed"
+    }
+  ],
+  "not_installed": [
+    {
+      "name": "Ghidra / angr VEX / Remill / PDB parser toolchains",
+      "reason": "not installed or qualified locally; reverse integration remains a documented search result"
+    },
+    {
+      "name": "rustc and rustc-dev",
+      "reason": "not installed in Windows or Ubuntu WSL2 for this campaign"
+    },
+    {
+      "name": "PTX assembler (ptxas) and WGSL validator",
+      "reason": "not available; Tinygrad-native PTX template formatting is exercised, but PTX assembly and WGSL remain unvalidated"
+    },
+    {
+      "name": "NVRTC and AMD COMGR",
+      "reason": "required renderer dependencies unavailable; CUDA/HIP renderers not qualified"
+    }
+  ],
+  "external_runtime_qualification": "Tinygrad 0.14.0 UOp/type/rewrite/schedule and 45 renderer profiles exercised; no generated program executed. Clang 18.1.3 and llvm-as ran under Ubuntu WSL2. Roslyn helper built with .NET SDK 9.0.313. TypeScript Compiler API 6.0.2 and 21 Tree-sitter grammars exercised locally (426 catalogued, not all qualified). JDK 17.0.18 javac/javap controlled profile passed. No GPU runtime.",
+  "formal_toolchain": "Lean 4.36.0 available at C:\\Users\\User\\.elan\\toolchains\\leanprover--lean4---v4.36.0\\bin\\lean.exe (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9); invoked directly with -DwarningAsError=true; no new Elan installation.",
+  "networked_installation": "The pinned PyPI wheel is included as a dependency artifact; installation into the candidate-local venv used --no-deps. No global installation.",
+  "drivers_modified": false,
+  "gpu_code_executed": false,
+  "host_toolchains": [
+    {
+      "name": ".NET SDK",
+      "versions_observed": [
+        "9.0.313",
+        "10.0.202"
+      ],
+      "required_for": "Roslyn helper build/test; references Roslyn assemblies bundled with SDK 9",
+      "install_performed": false,
+      "external_packages": false
+    },
+    {
+      "name": "Clang/LLVM",
+      "versions_observed": [
+        "18.1.3 (Ubuntu WSL2)"
+      ],
+      "required_for": "Clang JSON AST and syntax-only C/OpenCL, llvm-as LLVM output validation",
+      "install_performed": false,
+      "external_packages": false
+    }
+  ],
+  "build_artifacts_excluded": [
+    ".venv/",
+    "languages/csharp_roslyn/bin/",
+    "languages/csharp_roslyn/obj/",
+    "node_modules/"
+  ],
+  "formal_qualification": "Lean 4.36.0 compiled both IR probes with -DwarningAsError=true. In original bounded probe two enriched theorems depend on standard Lean propext; the typed grammar model V2 theorem outputs have no axiom dependencies. No sorry/admit/axiom declarations."
+}

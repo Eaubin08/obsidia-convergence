@@ -1,0 +1,43 @@
+{
+  "PRE_DECISION_WRITE_GLOBAL_CLOSURE": {
+    "status": "NOT_FOUND_AS_NAMED",
+    "evidence": "bounded exact search in copied C525 scripts/periphery/sigma found no producer by this identifier",
+    "impact": "No standalone closure artifact available; existing native PRE chain remains required."
+  },
+  "ExecutionEnvelope": {
+    "status": "AVAILABLE_NATIVE_VERIFIER_NOT_READY",
+    "producer": "scripts/obsidia_batch_execution.py",
+    "consumer": "scripts/obsidia_kx108_pre_execution_evidence_adapter_v0.py",
+    "lab_observation": "No authentic batch envelope supplied; native loader reports ENVELOPE_NOT_FOUND for absent test selector."
+  },
+  "PreExecutionContext": {
+    "status": "AVAILABLE_NATIVE_VERIFIER_NOT_READY",
+    "producer": "scripts/obsidia_pre_execution_context.py",
+    "consumer": "native PRE evidence adapter",
+    "lab_observation": "No authentic context supplied."
+  },
+  "HumanApproval": {
+    "status": "AVAILABLE_NATIVE_VERIFIER_NOT_READY",
+    "producer": "scripts/obsidia_batch_execution.py approval loader/verifier",
+    "lab_observation": "No independent human approval supplied; none generated."
+  },
+  "test_contract_and_integrity": {
+    "status": "NATIVE_VERIFICATION_REQUIRED",
+    "producer": "scripts/obsidia_test_contract.py and batch execution bindings",
+    "lab_observation": "Must be bound by the real envelope/context; no test artifact promoted."
+  },
+  "HMAC_KX108_record_authentication": {
+    "status": "AVAILABLE_NOT_REACHED",
+    "producer": "scripts/obsidia_kx108_decision_store.py with periphery.world_calls.sovereign_ticket key provider",
+    "lab_observation": "No key requested or logged because the kernel was not reached."
+  },
+  "ticket_nonce_anti_replay": {
+    "status": "AVAILABLE_TESTED_LOCALLY",
+    "producer": "periphery.world_calls.ticket_store.reserve_ticket_nonce",
+    "lab_observation": "Temporary test-only nonce reserved once; duplicate rejected; no ticket or authority created."
+  },
+  "MERKLE_SEAL": {
+    "status": "NOT_A_PRE_PRODUCER_IN_THIS_PATH",
+    "evidence": "only protected-path references found in copied runtime; no PRE seal producer is invoked by native PRE translator."
+  }
+}

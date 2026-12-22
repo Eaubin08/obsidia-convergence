@@ -1,0 +1,37 @@
+{
+  "provenance_and_epistemic_status_must_be_preserved": true,
+  "relations": [
+    "DATA_DEPENDENCY",
+    "CONTROL_SUCCESSOR",
+    "CONTAINS",
+    "REFERENCES",
+    "ALIASES",
+    "ORDERED_AFTER",
+    "SYNCHRONIZES",
+    "TRANSFORMS_VERSION",
+    "EQUIVALENT_TO"
+  ],
+  "rules": [
+    {
+      "rule": "DATA_DEPENDENCY_COMPOSITION",
+      "status": "NOT_GENERALLY_TRANSITIVE_WITHOUT_INTERMEDIATE_VALUE_CONTRACT"
+    },
+    {
+      "rule": "CONTROL_SUCCESSOR_COMPOSITION",
+      "status": "PATH_COMPOSITION_ONLY_WITH_CONTROL_GRAPH_SCOPE"
+    },
+    {
+      "rule": "EQUIVALENT_TO_SYMMETRY",
+      "status": "CONTRACT_DEPENDENT_NOT_ASSUMED"
+    },
+    {
+      "rule": "ORDERED_AFTER_TRANSITIVITY",
+      "status": "ORDER_CONTRACT_REQUIRED"
+    },
+    {
+      "rule": "SYNCHRONIZES",
+      "status": "DOMAIN_AND_PROTOCOL_REQUIRED"
+    }
+  ],
+  "schema": "OBSIDIA_IR_RELATION_COMPOSITION_CANDIDATE_V1"
+}

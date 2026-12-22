@@ -1,0 +1,46 @@
+{
+  "schema": "OBSIDIA_CODEX2_CODEX1_COMPOSITION_V1",
+  "codex1_pack": {
+    "path": "references/codex1_user_pathways/P1_TRANSLATOR_USER_PATHWAYS_OPERATIONAL_REVERSE_20261214.zip",
+    "sha256": "dc4ea03fba3c9c6da96c0b211fb4fd8fee79dd3b0c45761e4d28da4e8fe480b8",
+    "status": "AUDITED_READ_ONLY_REFERENCE",
+    "reported_junit": "124/124 PASS",
+    "reported_profiles": [
+      "five UIA replays",
+      "DOM to HTML bounded reverse",
+      "WSL file strace profile",
+      "D-Bus discovery"
+    ]
+  },
+  "composition_profile": {
+    "source": "Tinygrad 0.14.0 UOp graph candidate",
+    "middle": "Historical IR L2 structured summary linked by graph SHA256",
+    "target": "ContextPacketV2 readonly context",
+    "status": "PROFILE_QUALIFIED_AS_HASH_REFERENCED_SUMMARY_ONLY"
+  },
+  "relations": {
+    "uop_source_dependency": "typed operand DAG edge; not causal",
+    "syntax_ast": "parent-child/field relations",
+    "semantic": "symbol/type relations where native analyzer exposes them",
+    "control": "CFG relations distinct from data dependencies",
+    "codex1_capture_order": "EVENT trace capture ordering; not causal",
+    "event_state_links": "only when explicit producer contract supplies relation",
+    "unified_relation_contract": "NOT_ESTABLISHED; retain typed relation categories"
+  },
+  "context_item_limit_bytes": 32000,
+  "content_in_packet": "Summary plus graph SHA256 reference; complete UOp DAG is not embedded; hash is not graph translation",
+  "context_packet_builder": "Exact source member from final Codex1 pack; readonly candidate context packet",
+  "boundary_checker": "Exact fixture checker from final Codex1 pack; validates Python packet fields only",
+  "kernel_language_atom_mapping": "NOT_ESTABLISHED",
+  "kernel_language_signal_created": false,
+  "runtime_invoked": false,
+  "authority": "KX108_ONLY",
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "codex1_source": {
+    "path": "references/codex1_user_pathways/assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py",
+    "sha256": "745596b280707f8d488380429cd96651fb7d967a0ddde84f63781a0dc2f1abbf",
+    "status": "BYTE_IDENTICAL_TO_CANONICAL; seven new producers already present; do not overwrite"
+  },
+  "integration_action": "No canonical overwrite/copy. Review selective adapter delta and connect to shared engine after common relation-envelope contract is audited."
+}

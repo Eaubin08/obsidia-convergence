@@ -1,0 +1,48 @@
+{
+  "campaign": "P1 user-facing structural reverse, 2026-12-14",
+  "projections": [
+    {
+      "source": "Captured browser DOM IR subset",
+      "target": "HTML structure",
+      "classification": "STRUCTURAL_PROJECTION",
+      "source_reused": "Existing IR->HTML composition serializer",
+      "status": "QUALIFIED_BOUNDED",
+      "not_claimed": [
+        "exact original bytes",
+        "original lexical source",
+        "CSSOM/layout",
+        "rendered pixels",
+        "reproduction of action"
+      ]
+    },
+    {
+      "source": "Operation records",
+      "target": "WAT",
+      "classification": "BOUNDED_STRUCTURAL_RECONSTRUCTION",
+      "status": "PRESERVED_FROM_PRIOR_QUALIFICATION",
+      "not_claimed": [
+        "original source recovery",
+        "byte-identical inverse",
+        "causal reconstruction"
+      ]
+    }
+  ],
+  "identity_correspondence": {
+    "uia_to_dom": "NO_MATCH_ESTABLISHED",
+    "same_process_metadata_observed": true,
+    "runtime_ids_captured": true,
+    "object_identity_claimed": false
+  },
+  "limits": [
+    "Reverse does not authorize or execute actions.",
+    "Unknown and unsupported structural fields remain losses/refusals.",
+    "No source-preservation shortcut was used for DOM to HTML projection."
+  ],
+  "invariants": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "arbitrary_execution": false,
+    "authority_from_translation": false
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "OBSIDIA_KX108_NATIVE_CONTRACT_SEARCH_INDEX_V1",
+  "archives": {
+    "c515_abi": {
+      "path": "C:\\Users\\User\\Downloads\\OBSIDIA_P1_C515001_C525000_OBSIDURE_NATIVE_CONTRACT.zip",
+      "sha256": "5e93b961ae602b3480803b08a34b1a2dddec55f1b58096aff175d4d2eecba0ba",
+      "bytes": 2199310,
+      "selected_members": [
+        {
+          "member": "P1_C515001_C525000_OBSIDURE_NATIVE_CONTRACT/lab/regression_after/runtime/contracts/K1_CANONICAL_ABI_SNAPSHOT_20261118.json",
+          "copy": "references/kernel_native_action_search_index/c515_abi/K1_CANONICAL_ABI_SNAPSHOT_20261118.json",
+          "sha256": "bbf75a67541f608b6e4253889553c0f0cf49bd01eebb0eb50782b50a4edf63c4",
+          "bytes": 3146
+        },
+        {
+          "member": "P1_C515001_C525000_OBSIDURE_NATIVE_CONTRACT/lab/regression_after/runtime/scripts/obsidia_build.py",
+          "copy": "references/kernel_native_action_search_index/c515_abi/obsidia_build.py",
+          "sha256": "a2c71553d02f6d51a867aa5499738f51ab2d437d9c5d71bf849ec99d1a0a608b",
+          "bytes": 122763
+        },
+        {
+          "member": "P1_C515001_C525000_OBSIDURE_NATIVE_CONTRACT/lab/regression_after/runtime/periphery/agents/agent_obsidure.py",
+          "copy": "references/kernel_native_action_search_index/c515_abi/agent_obsidure.py",
+          "sha256": "fbf8f84de0f21e74f2b5faa55a6e6cef38b2a3fc812e26a6636935da06030d25",
+          "bytes": 187052
+        },
+        {
+          "member": "P1_C515001_C525000_OBSIDURE_NATIVE_CONTRACT/lab/regression_after/runtime/obsidia_governance_runtime_v1.py",
+          "copy": "references/kernel_native_action_search_index/c515_abi/obsidia_governance_runtime_v1.py",
+          "sha256": "bf1877076981468af61c06d7933e19816b81bc21ffca9956fe53e723ba1bb0e8",
+          "bytes": 25474
+        }
+      ],
+      "entry_count": 581,
+      "crc_check": "PASS"
+    },
+    "c525_pre": {
+      "path": "C:\\Users\\User\\Downloads\\OBSIDIA_P1_C525001_C535000_NATIVE_PRE_KX108_BRIDGE.zip",
+      "sha256": "4f90fb907402413027517ffddba3b9264c8379029a7215ca16a5058ce760ef1b",
+      "bytes": 2293987,
+      "selected_members": [
+        {
+          "member": "P1_C525001_C535000_NATIVE_PRE_KX108_BRIDGE/lab/runtime/scripts/obsidia_kx108_decision_store.py",
+          "copy": "references/kernel_native_action_search_index/c525_pre/obsidia_kx108_decision_store.py",
+          "sha256": "3b88fa713190fa6c04d46d13dc24acfea4f59685dc096647aa0f6b7faf5f482d",
+          "bytes": 49796
+        },
+        {
+          "member": "P1_C525001_C535000_NATIVE_PRE_KX108_BRIDGE/lab/runtime/sigma/tooling/governed_bounded_apply.py",
+          "copy": "references/kernel_native_action_search_index/c525_pre/governed_bounded_apply.py",
+          "sha256": "1b4c29c49d855e5e49272a64c2bc71ceedbebdd6875057b31f3855b56c11b3c7",
+          "bytes": 65089
+        },
+        {
+          "member": "P1_C525001_C535000_NATIVE_PRE_KX108_BRIDGE/lab/native_pre_kx108_bridge.py",
+          "copy": "references/kernel_native_action_search_index/c525_pre/native_pre_kx108_bridge.py",
+          "sha256": "948037f2744268a72e25d6211decd28890604d611870892d03ab4ebebf5fc7fa",
+          "bytes": 16876
+        }
+      ],
+      "entry_count": 651,
+      "crc_check": "PASS"
+    },
+    "p0_binding": {
+      "path": "C:\\Users\\User\\Downloads\\KX108_P0_ACTION_BINDING_V1.zip",
+      "sha256": "0c06baa50e5efaf6687b69426145756098c4f18d5a550edcb2f73397966361f1",
+      "bytes": 6971,
+      "selected_members": [
+        {
+          "member": "kx108_p0_patch.py",
+          "copy": "references/kernel_native_action_search_index/p0_binding/kx108_p0_patch.py",
+          "sha256": "d4a677f7e1438d1d291a7e3606ffcc6ffbc85bcb1b4c98778ec90c2297726e52",
+          "bytes": 14211
+        },
+        {
+          "member": "kx108_p0_tests.py",
+          "copy": "references/kernel_native_action_search_index/p0_binding/kx108_p0_tests.py",
+          "sha256": "26d984ff5d8f20f33f3cc2cc5df8117dfe3dec592ddc80d36fe67967b98408fc",
+          "bytes": 6066
+        },
+        {
+          "member": "KX108_P0_README.txt",
+          "copy": "references/kernel_native_action_search_index/p0_binding/KX108_P0_README.txt",
+          "sha256": "c9270bc5cb07a8da35076d4eb25bcabb6ab66d3eea3285d8d930fe0c7eebce1b",
+          "bytes": 1993
+        }
+      ],
+      "entry_count": 3,
+      "crc_check": "PASS"
+    }
+  },
+  "interpretation": {
+    "c515_abi": "K1 ABI snapshot is an AST/source entrypoint inventory and expressly says it does not prove runtime behavior/return types. The consumers shown are governance-oriented; no general software operation type was exposed.",
+    "c525_pre": "PRE decision path consumes ToolingBuildState and mission/proof binding fields; it is not an arbitrary program-operation DAG contract.",
+    "p0_binding": "Candidate patch narrowly binds one filesystem WRITE to PRE evidence and scope. It is not a general KX108 action language, and the archive instructs isolated candidate-only use."
+  }
+}

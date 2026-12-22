@@ -1,0 +1,3320 @@
+{
+  "claim_boundary": "This index preserves and links existing measured evidence. It does not promote candidate observations to native semantic contracts or runtime equivalence.",
+  "evidence_sources": [
+    {
+      "evidence": {
+        "laws": [
+          "unsigned range",
+          "two-complement signed interpretation at 8 bits",
+          "generic-width addition modulo 2^w returns a value in Fin (2^w)",
+          "signed overflow distinct from modular result"
+        ],
+        "lean_file": "references/formal/IR_BINARY_INTERPRETATION_LAWS_V1.lean",
+        "limitations": [
+          "generic Lean theorem proves closure/formula but not signed interpretation for all widths",
+          "no C/LLVM/WASM cross-semantics binding",
+          "no floating-point formalization"
+        ],
+        "model": "Fin 256 in Lean for width 8; Python modular arithmetic for positive widths",
+        "schema": "OBSIDIA_IR_BITVECTOR_SEMANTICS_RESEARCH_V1",
+        "status": "BOUNDED_PROOFS_AND_TESTS"
+      },
+      "path": "IR_BITVECTOR_SEMANTICS_RESEARCH.json",
+      "sha256": "6cac5328de02d366e65ad1bf9dd5a171bd64e205977d1332d4c8c08b784d4542"
+    },
+    {
+      "evidence": {
+        "exit_code": 0,
+        "proof_kind": "Lean theorem reuse from BitVec library; mathematical BitVec facts, not runtime conformance",
+        "sorryAx_absent": true,
+        "source": "references/formal/IR_BITVECTOR_LAWS_V1.lean",
+        "source_sha256": "d0f384b720f7ede991404df78072debebe97df7e363c58a25c6bd0a87a64dadc",
+        "status": "LEAN_BITVECTOR_WIDTH_PARAMETRIC_LAWS_PASS",
+        "theorems": {
+          "and_zero": [
+            "propext",
+            "Quot.sound"
+          ],
+          "mul_zero": [
+            "propext"
+          ],
+          "or_zero": [
+            "propext",
+            "Quot.sound"
+          ],
+          "xor_zero": [
+            "propext",
+            "Quot.sound"
+          ]
+        },
+        "toolchain": "Lean 4.36.0",
+        "width_scope": "all Nat widths; no exhaustive width enumeration claimed"
+      },
+      "path": "IR_BITVECTOR_FORMAL_QUALIFICATION.json",
+      "sha256": "b383a0180f2c28af52ef1e881a2043c8adf1996ce117bc3eb9115942f949e6fc"
+    },
+    {
+      "evidence": {
+        "candidate_z_equal_distinct_typed_pair_count": 15,
+        "candidate_z_equal_observation_count": 18,
+        "existing_registry": "IR_LEARNED_LAW_REGISTRY.json",
+        "general_laws_promoted": 0,
+        "laws": [
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "0069b5974ecd227acecbdf6035d7513f9f11833e2c3ca51e5a1a08374496944a",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:79"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "y",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "y",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                },
+                "native_argument": null,
+                "native_operation": "MUL",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "mul",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "kind": "constant",
+                  "native_argument": 2,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "WEAK_INTEGER_NATIVE_DOMAIN_UNQUALIFIED",
+                    "native_count": null,
+                    "native_dtype": "dtypes.weakint",
+                    "native_dtype_repr": "dtypes.weakint",
+                    "native_shape": [],
+                    "native_width_bits": 800
+                  },
+                  "value": 2
+                }
+              }
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "y",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "y",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+                },
+                "native_argument": null,
+                "native_operation": "ADD",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "add",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                }
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "1830e1fbdfd6dcdf7da38bf8d4c0602f9683974f95eb8650706e97652526f3ae",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:102"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "y",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "y",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+              }
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                },
+                "native_argument": null,
+                "native_operation": "ADD",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "add",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                }
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "y",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "y",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "1ab75107b5b170cb9480a0fd03a3c3977b421a7429a31d6764070d5831d67094",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:103"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "kind": "constant",
+              "native_argument": 0,
+              "native_operation": "CONST",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 0,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "value": 0
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                },
+                "native_argument": null,
+                "native_operation": "MUL",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "mul",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                }
+              },
+              "native_argument": null,
+              "native_operation": "MUL",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "mul",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "y",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "y",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "1ae4d40d0b8de112cc12484b8b95197aef13a85f432789ed6e119977c2d2839b",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:94"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "kind": "constant",
+              "native_argument": 0,
+              "native_operation": "CONST",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 0,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "value": 0
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                },
+                "native_argument": null,
+                "native_operation": "MUL",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "mul",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                }
+              },
+              "native_argument": null,
+              "native_operation": "MUL",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "mul",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "kind": "constant",
+                "native_argument": 0,
+                "native_operation": "CONST",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 0,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "value": 0
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "22259b7228e432ddbbde55e1b5f02060bdef81b92a92aa59839e9a281d1a7785",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:78"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              },
+              "native_argument": null,
+              "native_operation": "MUL",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "mul",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "kind": "constant",
+                "native_argument": 2,
+                "native_operation": "CONST",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 0,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "WEAK_INTEGER_NATIVE_DOMAIN_UNQUALIFIED",
+                  "native_count": null,
+                  "native_dtype": "dtypes.weakint",
+                  "native_dtype_repr": "dtypes.weakint",
+                  "native_shape": [],
+                  "native_width_bits": 800
+                },
+                "value": 2
+              }
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "35e7d50f51f37d31844663feda9ebe3d67c4f747d58a81564bed16ae03f365a4",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic_simple:15",
+              "symbolic:15"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "identity_basis": "native argument descriptor + dtype + op",
+              "identity_scope": "stable descriptor identity; not a physical memory identity",
+              "kind": "variable",
+              "name": "x",
+              "native_argument": {
+                "fields": {
+                  "addrspace": "AddrSpace.ALU",
+                  "device": null,
+                  "dtype": "dtypes.int",
+                  "multiple_of": 1,
+                  "name": "x",
+                  "slot": -1,
+                  "vmin_vmax": [
+                    -8,
+                    8
+                  ]
+                },
+                "native_type": "ParamArg",
+                "unserialized_fields_possible": true
+              },
+              "native_operation": "BUFFER",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 1,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              },
+              "native_argument": null,
+              "native_operation": "MUL",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "mul",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "kind": "constant",
+                "native_argument": 1,
+                "native_operation": "CONST",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 0,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "value": 1
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "372ecb74f7dc92a5fecdfe87271b80bd05840dfb53a31623440f891dc4108582",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic_simple:49",
+              "symbolic:49"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "kind": "constant",
+              "native_argument": 0,
+              "native_operation": "CONST",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 0,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "value": 0
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              },
+              "native_argument": null,
+              "native_operation": "MUL",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "mul",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "kind": "constant",
+                "native_argument": 0,
+                "native_operation": "CONST",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 0,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "value": 0
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "3f2bf3fbbae0cd71fa9ca3803ab2c0efd0070be15524650ac7727f5ecb39493c",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:74"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "identity_basis": "native argument descriptor + dtype + op",
+              "identity_scope": "stable descriptor identity; not a physical memory identity",
+              "kind": "variable",
+              "name": "y",
+              "native_argument": {
+                "fields": {
+                  "addrspace": "AddrSpace.ALU",
+                  "device": null,
+                  "dtype": "dtypes.int",
+                  "multiple_of": 1,
+                  "name": "y",
+                  "slot": -1,
+                  "vmin_vmax": [
+                    -8,
+                    8
+                  ]
+                },
+                "native_type": "ParamArg",
+                "unserialized_fields_possible": true
+              },
+              "native_operation": "BUFFER",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 1,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "y",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "y",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+                },
+                "native_argument": null,
+                "native_operation": "ADD",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "add",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "constraints": [],
+                  "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                  "kind": "binary",
+                  "left": {
+                    "kind": "constant",
+                    "native_argument": 0,
+                    "native_operation": "CONST",
+                    "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                    "native_source_count": 0,
+                    "native_type": {
+                      "domain_interpretation_qualified": false,
+                      "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                      "native_count": null,
+                      "native_dtype": "dtypes.int",
+                      "native_dtype_repr": "dtypes.int",
+                      "native_shape": [],
+                      "native_width_bits": 32
+                    },
+                    "value": 0
+                  },
+                  "native_argument": null,
+                  "native_operation": "MUL",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 2,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "operator": "mul",
+                  "relations": [
+                    {
+                      "kind": "UOP_SOURCE_DEPENDENCY",
+                      "operand_index": 0
+                    },
+                    {
+                      "kind": "UOP_SOURCE_DEPENDENCY",
+                      "operand_index": 1
+                    }
+                  ],
+                  "right": {
+                    "identity_basis": "native argument descriptor + dtype + op",
+                    "identity_scope": "stable descriptor identity; not a physical memory identity",
+                    "kind": "variable",
+                    "name": "x",
+                    "native_argument": {
+                      "fields": {
+                        "addrspace": "AddrSpace.ALU",
+                        "device": null,
+                        "dtype": "dtypes.int",
+                        "multiple_of": 1,
+                        "name": "x",
+                        "slot": -1,
+                        "vmin_vmax": [
+                          -8,
+                          8
+                        ]
+                      },
+                      "native_type": "ParamArg",
+                      "unserialized_fields_possible": true
+                    },
+                    "native_operation": "BUFFER",
+                    "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                    "native_source_count": 1,
+                    "native_type": {
+                      "domain_interpretation_qualified": false,
+                      "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                      "native_count": null,
+                      "native_dtype": "dtypes.int",
+                      "native_dtype_repr": "dtypes.int",
+                      "native_shape": [],
+                      "native_width_bits": 32
+                    },
+                    "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                  }
+                }
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                },
+                "native_argument": null,
+                "native_operation": "MUL",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "mul",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                }
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "47ff91a38b5dd3f6de9ef8896920a36f1f4046164f37d371aef2669e9a27504f",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic_simple:13",
+              "symbolic:13"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "identity_basis": "native argument descriptor + dtype + op",
+              "identity_scope": "stable descriptor identity; not a physical memory identity",
+              "kind": "variable",
+              "name": "x",
+              "native_argument": {
+                "fields": {
+                  "addrspace": "AddrSpace.ALU",
+                  "device": null,
+                  "dtype": "dtypes.int",
+                  "multiple_of": 1,
+                  "name": "x",
+                  "slot": -1,
+                  "vmin_vmax": [
+                    -8,
+                    8
+                  ]
+                },
+                "native_type": "ParamArg",
+                "unserialized_fields_possible": true
+              },
+              "native_operation": "BUFFER",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 1,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "kind": "constant",
+                "native_argument": 0,
+                "native_operation": "CONST",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 0,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "value": 0
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "4f23467fe1d1e733f2cc0d7915afbb19729145bccfe19d1cb662536e77a39979",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:77"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "y",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "y",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              }
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "y",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "y",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+                },
+                "native_argument": null,
+                "native_operation": "ADD",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "add",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "constraints": [],
+                  "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                  "kind": "binary",
+                  "left": {
+                    "kind": "constant",
+                    "native_argument": 0,
+                    "native_operation": "CONST",
+                    "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                    "native_source_count": 0,
+                    "native_type": {
+                      "domain_interpretation_qualified": false,
+                      "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                      "native_count": null,
+                      "native_dtype": "dtypes.int",
+                      "native_dtype_repr": "dtypes.int",
+                      "native_shape": [],
+                      "native_width_bits": 32
+                    },
+                    "value": 0
+                  },
+                  "native_argument": null,
+                  "native_operation": "MUL",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 2,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "operator": "mul",
+                  "relations": [
+                    {
+                      "kind": "UOP_SOURCE_DEPENDENCY",
+                      "operand_index": 0
+                    },
+                    {
+                      "kind": "UOP_SOURCE_DEPENDENCY",
+                      "operand_index": 1
+                    }
+                  ],
+                  "right": {
+                    "identity_basis": "native argument descriptor + dtype + op",
+                    "identity_scope": "stable descriptor identity; not a physical memory identity",
+                    "kind": "variable",
+                    "name": "x",
+                    "native_argument": {
+                      "fields": {
+                        "addrspace": "AddrSpace.ALU",
+                        "device": null,
+                        "dtype": "dtypes.int",
+                        "multiple_of": 1,
+                        "name": "x",
+                        "slot": -1,
+                        "vmin_vmax": [
+                          -8,
+                          8
+                        ]
+                      },
+                      "native_type": "ParamArg",
+                      "unserialized_fields_possible": true
+                    },
+                    "native_operation": "BUFFER",
+                    "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                    "native_source_count": 1,
+                    "native_type": {
+                      "domain_interpretation_qualified": false,
+                      "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                      "native_count": null,
+                      "native_dtype": "dtypes.int",
+                      "native_dtype_repr": "dtypes.int",
+                      "native_shape": [],
+                      "native_width_bits": 32
+                    },
+                    "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                  }
+                }
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "6acfe8eb9a345d1781a5dfebcb7cb6748846e3e83f945e952a9b6658f389bfec",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:73"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "kind": "constant",
+              "native_argument": 0,
+              "native_operation": "CONST",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 0,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "value": 0
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                },
+                "native_argument": null,
+                "native_operation": "MUL",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "mul",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                }
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                },
+                "native_argument": null,
+                "native_operation": "MUL",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "mul",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                }
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "70ef610066840728f895e8470edf232dac3af1166d0eeaa617069b2ef1ce5205",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:76"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "y",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "y",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              }
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "y",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "y",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+                },
+                "native_argument": null,
+                "native_operation": "ADD",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "add",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                }
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                },
+                "native_argument": null,
+                "native_operation": "MUL",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "mul",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                }
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "b86f3bbb6cccd6c2b3278f04febcacb3d2dad3e7028361e601df01b1379b02d6",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:81"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "kind": "constant",
+                "native_argument": -1,
+                "native_operation": "CONST",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 0,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "value": -1
+              },
+              "native_argument": null,
+              "native_operation": "MUL",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "mul",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              }
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "kind": "constant",
+                "native_argument": -1,
+                "native_operation": "CONST",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 0,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "value": -1
+              },
+              "native_argument": null,
+              "native_operation": "MUL",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "mul",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                },
+                "native_argument": null,
+                "native_operation": "ADD",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "add",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                }
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "ba90293ecde8f84a13927f7cfd9505287a7577f65864d9ea0af5c3c9572d160d",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:75"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "identity_basis": "native argument descriptor + dtype + op",
+              "identity_scope": "stable descriptor identity; not a physical memory identity",
+              "kind": "variable",
+              "name": "x",
+              "native_argument": {
+                "fields": {
+                  "addrspace": "AddrSpace.ALU",
+                  "device": null,
+                  "dtype": "dtypes.int",
+                  "multiple_of": 1,
+                  "name": "x",
+                  "slot": -1,
+                  "vmin_vmax": [
+                    -8,
+                    8
+                  ]
+                },
+                "native_type": "ParamArg",
+                "unserialized_fields_possible": true
+              },
+              "native_operation": "BUFFER",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 1,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "identity_basis": "native argument descriptor + dtype + op",
+                "identity_scope": "stable descriptor identity; not a physical memory identity",
+                "kind": "variable",
+                "name": "x",
+                "native_argument": {
+                  "fields": {
+                    "addrspace": "AddrSpace.ALU",
+                    "device": null,
+                    "dtype": "dtypes.int",
+                    "multiple_of": 1,
+                    "name": "x",
+                    "slot": -1,
+                    "vmin_vmax": [
+                      -8,
+                      8
+                    ]
+                  },
+                  "native_type": "ParamArg",
+                  "unserialized_fields_possible": true
+                },
+                "native_operation": "BUFFER",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 1,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                },
+                "native_argument": null,
+                "native_operation": "MUL",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "mul",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                }
+              }
+            }
+          },
+          {
+            "consumed_by_existing_mechanism": "typed polynomial equivalence class builder",
+            "identity": "e458f8f77ba1b15d2109612b179df22b20377beb68e333bccb438e131e7e4354",
+            "native_conditions_missing": [
+              "Tinygrad arithmetic interpretation for this exact dtype/domain",
+              "target-domain compatibility",
+              "native transformation preconditions"
+            ],
+            "native_transfer_selectable": false,
+            "profile_ids": [
+              "symbolic:93"
+            ],
+            "qualification": "EXACT_CANDIDATE_Z_POLYNOMIAL_EQUALITY",
+            "result_expression": {
+              "identity_basis": "native argument descriptor + dtype + op",
+              "identity_scope": "stable descriptor identity; not a physical memory identity",
+              "kind": "variable",
+              "name": "x",
+              "native_argument": {
+                "fields": {
+                  "addrspace": "AddrSpace.ALU",
+                  "device": null,
+                  "dtype": "dtypes.int",
+                  "multiple_of": 1,
+                  "name": "x",
+                  "slot": -1,
+                  "vmin_vmax": [
+                    -8,
+                    8
+                  ]
+                },
+                "native_type": "ParamArg",
+                "unserialized_fields_possible": true
+              },
+              "native_operation": "BUFFER",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 1,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+            },
+            "source_expression": {
+              "constraints": [],
+              "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+              "kind": "binary",
+              "left": {
+                "constraints": [],
+                "effects": "NOT_QUALIFIED_FROM_EXPRESSION_PROJECTION",
+                "kind": "binary",
+                "left": {
+                  "identity_basis": "native argument descriptor + dtype + op",
+                  "identity_scope": "stable descriptor identity; not a physical memory identity",
+                  "kind": "variable",
+                  "name": "x",
+                  "native_argument": {
+                    "fields": {
+                      "addrspace": "AddrSpace.ALU",
+                      "device": null,
+                      "dtype": "dtypes.int",
+                      "multiple_of": 1,
+                      "name": "x",
+                      "slot": -1,
+                      "vmin_vmax": [
+                        -8,
+                        8
+                      ]
+                    },
+                    "native_type": "ParamArg",
+                    "unserialized_fields_possible": true
+                  },
+                  "native_operation": "BUFFER",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 1,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "variable_id": "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+                },
+                "native_argument": null,
+                "native_operation": "ADD",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 2,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "operator": "add",
+                "relations": [
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 0
+                  },
+                  {
+                    "kind": "UOP_SOURCE_DEPENDENCY",
+                    "operand_index": 1
+                  }
+                ],
+                "right": {
+                  "kind": "constant",
+                  "native_argument": 0,
+                  "native_operation": "CONST",
+                  "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                  "native_source_count": 0,
+                  "native_type": {
+                    "domain_interpretation_qualified": false,
+                    "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                    "native_count": null,
+                    "native_dtype": "dtypes.int",
+                    "native_dtype_repr": "dtypes.int",
+                    "native_shape": [],
+                    "native_width_bits": 32
+                  },
+                  "value": 0
+                }
+              },
+              "native_argument": null,
+              "native_operation": "ADD",
+              "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+              "native_source_count": 2,
+              "native_type": {
+                "domain_interpretation_qualified": false,
+                "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                "native_count": null,
+                "native_dtype": "dtypes.int",
+                "native_dtype_repr": "dtypes.int",
+                "native_shape": [],
+                "native_width_bits": 32
+              },
+              "operator": "add",
+              "relations": [
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 0
+                },
+                {
+                  "kind": "UOP_SOURCE_DEPENDENCY",
+                  "operand_index": 1
+                }
+              ],
+              "right": {
+                "kind": "constant",
+                "native_argument": 0,
+                "native_operation": "CONST",
+                "native_semantics_status": "EXPRESSION_SHAPE_ONLY_NATIVE_SEMANTICS_UNQUALIFIED",
+                "native_source_count": 0,
+                "native_type": {
+                  "domain_interpretation_qualified": false,
+                  "mathematical_domain_candidate": "SIGNED_INTEGER_OR_BITVECTOR_AMBIGUOUS",
+                  "native_count": null,
+                  "native_dtype": "dtypes.int",
+                  "native_dtype_repr": "dtypes.int",
+                  "native_shape": [],
+                  "native_width_bits": 32
+                },
+                "value": 0
+              }
+            }
+          }
+        ],
+        "model_level_consumption": "candidate polynomial normalizer consumes exact equality classes over Z; no native transfer selection follows",
+        "new_native_transfers": 0,
+        "not_a_parallel_registry": true,
+        "schema": "IR_ACTIVE_BOUNDED_LAW_CAPITALIZATION_V1"
+      },
+      "path": "IR_ACTIVE_BOUNDED_LAW_CAPITALIZATION.json",
+      "sha256": "1adb3efff98fadd00ff36d59db843e20dd985ebc3882192898184f07b5a15bba"
+    }
+  ],
+  "schema": "IR_ACTIVE_BITWISE_LAW_QUALIFICATION_V1",
+  "status": "EVIDENCE_INDEXED_WITH_OPEN_BOUNDARIES"
+}

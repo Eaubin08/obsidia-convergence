@@ -1,0 +1,41 @@
+{
+  "observations": [
+    {
+      "general_preconditions": null,
+      "identity": "fixture-add-constant-fold",
+      "information_loss": [
+        "Original source text, comments, and high-level tensor expression provenance are not carried by UOps.",
+        "UOp source edges preserve native dependency structure; operand roles are not upgraded to data/control semantics.",
+        "Tinygrad UOps are not the historical Obsidia IR and do not replace its twelve primitives."
+      ],
+      "input": {
+        "constant_arguments": [
+          2,
+          3
+        ],
+        "dtype": "int32",
+        "operation_counts": {
+          "ADD": 1,
+          "CONST": 2
+        },
+        "shape": []
+      },
+      "observed_invariant": "fixture output constant equals 2 + 3 for this exact input",
+      "output": {
+        "constant_arguments": [
+          5
+        ],
+        "dtype": "int32",
+        "operation_counts": {
+          "CONST": 1
+        },
+        "shape": []
+      },
+      "semantic_equivalence_proof": "NOT_ESTABLISHED",
+      "source": "Tinygrad 0.14.0 native graph_rewrite trace preserved in reports/tinygrad_native_rewrite_trace_20261215.json",
+      "status": "OBSERVED_NATIVE_FIXTURE_NOT_GENERALIZED_LAW"
+    }
+  ],
+  "schema": "OBSIDIA_IR_NATIVE_REWRITE_LAWS_V1",
+  "status": "ONE_NATIVE_FIXTURE_OBSERVED_NO_GENERAL_LAW_INFERRED"
+}

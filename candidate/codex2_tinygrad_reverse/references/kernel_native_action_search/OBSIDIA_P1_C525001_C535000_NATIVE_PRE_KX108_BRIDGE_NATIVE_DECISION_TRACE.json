@@ -1,0 +1,111 @@
+{
+  "pipeline": [
+    "Obsidure CLI + AgentObsidure",
+    "CandidatePatchSpec",
+    "BUILD P1 compute_plan/cmd_execute",
+    "four native Sigma agents",
+    "native PRE evidence adapter",
+    "native KX108 decision-store entrypoint",
+    "GuardX108 kernel"
+  ],
+  "request": {
+    "request_id": "de280ebb-0251-4fd0-8f36-709e220809e6",
+    "proposal_sha256": "2e441dc0fcf4d7f3ff8e999da45a9da0dd116a22afe6567a41b3b5805432b9bf",
+    "candidate_patch_sha256": "18d7862493342e80696f9b0e9df88684e4751d17035fa0ef8a89af238bbc9fe3",
+    "candidate_source_sha256": "d0d4e60a33a47cc8724c450e29b07be9ce7d6c8053ab8cb768ac27c861839309",
+    "target_path": "periphery/p1_candidates/obsidure_de280ebb02514fd08f36709e220809e6.py",
+    "batch_execution_id": null,
+    "child_execution_id": null,
+    "approval_id": null,
+    "execution_authority_hash": null,
+    "pre_execution_context_id": null,
+    "pre_execution_context_record_hash": null,
+    "test_contract_hash": null,
+    "kx108_input_translation_hash": null
+  },
+  "candidate_chain_status": "PROPOSAL_READY_GOVERNANCE_HOLD",
+  "build_plan": {
+    "loaded": true,
+    "git_apply_check": true,
+    "message": "",
+    "plan_status": "PLAN_PROPOSED",
+    "scope_mode": "EXPLICIT_CHILD_TARGET",
+    "candidate_files": [
+      "periphery/p1_candidates/obsidure_de280ebb02514fd08f36709e220809e6.py"
+    ],
+    "approved_scope_proposal": [
+      "periphery/p1_candidates/obsidure_de280ebb02514fd08f36709e220809e6.py"
+    ],
+    "decision_authority": "KX108_ONLY",
+    "auto_commit": "NEVER",
+    "auto_push": "NEVER",
+    "auto_merge": "NEVER"
+  },
+  "sigma": {
+    "request_id": "de280ebb-0251-4fd0-8f36-709e220809e6",
+    "candidate_patch_sha256": "18d7862493342e80696f9b0e9df88684e4751d17035fa0ef8a89af238bbc9fe3",
+    "sigma_status": "SIGMA_ADVISORY_ONLY",
+    "advisory": {
+      "domain": "tooling_build",
+      "market_verdict": "BUILD_BLOCK",
+      "guard_gate_observed": "BLOCK",
+      "reason_code": "MARKET_CONSENSUS_REJECT_BUILD_BLOCK",
+      "vote_count": 4,
+      "unknowns": [
+        "TEST_GATE_INCOMPLETE",
+        "INDEPENDENT_MEASURE_ATTESTATION_MISSING",
+        "KX108_PRE_NOT_SUBMITTED"
+      ],
+      "contradictions": [
+        "HUMAN_APPROVAL_MISSING"
+      ],
+      "risk_flags": [
+        "PARTIAL_FAILURE:NO_AUTHENTIC_PRE_OR_HUMAN_APPROVAL",
+        "LAB_ONLY_PROPOSAL"
+      ]
+    },
+    "vote_agent_ids": [
+      "ScopeIntegrityAgent",
+      "TestGateAgent",
+      "SessionIntegrityAgent",
+      "CommitGuardAgent"
+    ]
+  },
+  "pre_verification": {
+    "status": "HOLD_PRE_EVIDENCE_INCOMPLETE",
+    "verified": false,
+    "reason": "PRE_BINDING_FIELDS_MISSING",
+    "evidence_bundle": {
+      "status": "INCOMPLETE",
+      "producer": "obsidia_kx108_pre_execution_evidence_adapter_v0",
+      "producer_version": "native",
+      "evidence_refs": [],
+      "verified_state_sha256": null,
+      "reason": "PRE_BINDING_FIELDS_MISSING",
+      "native_verifier_status": null
+    },
+    "native_kx_entrypoint_called": false,
+    "native_kernel_call_count": 0
+  },
+  "kx108_receipt": {
+    "status": "HOLD_PRE_EVIDENCE_INCOMPLETE",
+    "request_id": "de280ebb-0251-4fd0-8f36-709e220809e6",
+    "decision_record_id": null,
+    "decision_phase": null,
+    "x108_gate": null,
+    "reason_code": "PRE_BINDING_CONTEXT_FIELD_MISSING:batch_execution_id",
+    "native_entrypoint_called": true,
+    "native_kernel_call_count": 0,
+    "record_authenticity_verified": false,
+    "target_effect_performed": false,
+    "writer_called": false,
+    "safe_record": {}
+  },
+  "native_entrypoint_available": true,
+  "native_entrypoint_called": true,
+  "native_kernel_invoked": false,
+  "writer_called": false,
+  "target_applied": false,
+  "canonical_mutation": false,
+  "release": "HOLD"
+}

@@ -1,0 +1,349 @@
+{
+  "end_to_end_qualified_transfers": [
+    {
+      "law": "tinygrad_int_add_zero",
+      "native_validation": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        }
+      ],
+      "reverse_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "selected_operations": {
+        "llvm": "llvm.add",
+        "mlir": "arith.addi",
+        "wasm": "i32.add"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_int_add_zero:wasm32",
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "law": "tinygrad_int_mul_one",
+      "native_validation": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        }
+      ],
+      "reverse_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "selected_operations": {
+        "llvm": "llvm.mul",
+        "mlir": "arith.muli",
+        "wasm": "i32.mul"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_int_mul_one:wasm32",
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "law": "tinygrad_int_mul_zero",
+      "native_validation": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        }
+      ],
+      "reverse_expression": {
+        "kind": "constant",
+        "value": 0
+      },
+      "selected_operations": {
+        "llvm": "llvm.mul",
+        "mlir": "arith.muli",
+        "wasm": "i32.mul"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_int_mul_zero:wasm32",
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "law": "tinygrad_i32_and_zero",
+      "native_validation": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        }
+      ],
+      "reverse_expression": {
+        "kind": "constant",
+        "value": 0
+      },
+      "selected_operations": {
+        "llvm": "llvm.and",
+        "mlir": "arith.andi",
+        "wasm": "i32.and"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_i32_and_zero:wasm32",
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "law": "tinygrad_i32_or_zero",
+      "native_validation": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        }
+      ],
+      "reverse_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "selected_operations": {
+        "llvm": "llvm.or",
+        "mlir": "arith.ori",
+        "wasm": "i32.or"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_i32_or_zero:wasm32",
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    },
+    {
+      "law": "tinygrad_i32_xor_zero",
+      "native_validation": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        }
+      ],
+      "reverse_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "selected_operations": {
+        "llvm": "llvm.xor",
+        "mlir": "arith.xori",
+        "wasm": "i32.xor"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_i32_xor_zero:wasm32",
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED"
+    }
+  ],
+  "execution_performed": false,
+  "general_laws_promoted": 0,
+  "laws": [
+    {
+      "domain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "identity": "tinygrad_int_add_zero",
+      "operator": "add",
+      "result": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "domain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "identity": "tinygrad_int_mul_one",
+      "operator": "mul",
+      "result": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "domain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "identity": "tinygrad_int_mul_zero",
+      "operator": "mul",
+      "result": {
+        "kind": "constant",
+        "value": 0
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "domain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "identity": "tinygrad_i32_and_zero",
+      "operator": "bit_and",
+      "result": {
+        "kind": "constant",
+        "value": 0
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "domain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "identity": "tinygrad_i32_or_zero",
+      "operator": "bit_or",
+      "result": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "domain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "identity": "tinygrad_i32_xor_zero",
+      "operator": "bit_xor",
+      "result": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    }
+  ],
+  "new_end_to_end_transfers": 6,
+  "new_native_observation_profiles": 26,
+  "schema": "OBSIDIA_IR_INDUSTRIAL_LAW_TRANSFER_MATRIX_V4",
+  "scope": "six exact Tinygrad 0.14.0 UOp.simplify profiles transferred and verified through MLIR 18.1.3, LLVM 18.1.3, wasm32 and WABT; profile qualification only",
+  "selection_is_consumed_by_route": true
+}

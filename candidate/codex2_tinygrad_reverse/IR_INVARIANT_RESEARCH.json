@@ -1,0 +1,25 @@
+{
+  "invariants": [
+    {
+      "name": "bit_pattern",
+      "status": "PRESERVED_BY_DEFINITION",
+      "transform": "uint8 -> int8 reinterpretation"
+    },
+    {
+      "name": "byte_sequence",
+      "status": "256_VALUES_EXHAUSTIVELY_TESTED",
+      "transform": "bytes -> uint8 -> int8 -> bytes"
+    },
+    {
+      "name": "signed mathematical value",
+      "status": "NOT_PRESERVED_ON_OVERFLOW",
+      "transform": "fixed-width modular addition"
+    },
+    {
+      "name": "native source spelling",
+      "status": "LOST_OR_NOT_CARRIED",
+      "transform": "Tinygrad rewrite"
+    }
+  ],
+  "schema": "OBSIDIA_IR_INVARIANT_RESEARCH_V1"
+}

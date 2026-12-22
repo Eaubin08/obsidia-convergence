@@ -1,0 +1,550 @@
+{
+  "claim_boundary": "MLIR verifies each module structurally. This does not establish pair equivalence in the machine model or run the generated code.",
+  "profiles": [
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic_simple:13",
+      "source_mlir": "module {\n  func.func @source_0(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.addi %x, %v0 : i32\n    return %v1 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_0(%x: i32) -> i32 {\n\n    return %x : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic_simple:15",
+      "source_mlir": "module {\n  func.func @source_1(%x: i32) -> i32 {\n    %v0 = arith.constant 1 : i32\n    %v1 = arith.muli %x, %v0 : i32\n    return %v1 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_1(%x: i32) -> i32 {\n\n    return %x : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "bitvector",
+        "width_bits": 32
+      },
+      "model_qualification": "BOUNDED_MODEL_EQUALITY_ONLY",
+      "observation": "symbolic_simple:19",
+      "source_mlir": "module {\n  func.func @source_2(%x: i32, %y: i32) -> i32 {\n    %v0 = arith.xori %x, %y : i32\n    %v1 = arith.xori %v0, %y : i32\n    return %v1 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_2(%x: i32) -> i32 {\n\n    return %x : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 2,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697",
+        "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+      ]
+    },
+    {
+      "domain": {
+        "math": "bitvector",
+        "width_bits": 32
+      },
+      "model_qualification": "BOUNDED_MODEL_EQUALITY_ONLY",
+      "observation": "symbolic_simple:25",
+      "source_mlir": "module {\n  func.func @source_3(%x: i32) -> i32 {\n    %v0 = arith.ori %x, %x : i32\n    return %v0 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_3(%x: i32) -> i32 {\n\n    return %x : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "bitvector",
+        "width_bits": 32
+      },
+      "model_qualification": "BOUNDED_MODEL_EQUALITY_ONLY",
+      "observation": "symbolic_simple:33",
+      "source_mlir": "module {\n  func.func @source_4(%x: i32) -> i32 {\n    %v0 = arith.xori %x, %x : i32\n    return %v0 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_4() -> i32 {\n    %v0 = arith.constant 0 : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "bitvector",
+        "width_bits": 32
+      },
+      "model_qualification": "BOUNDED_MODEL_EQUALITY_ONLY",
+      "observation": "symbolic_simple:34",
+      "source_mlir": "module {\n  func.func @source_5(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.andi %x, %v0 : i32\n    return %v1 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_5() -> i32 {\n    %v0 = arith.constant 0 : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic_simple:49",
+      "source_mlir": "module {\n  func.func @source_6(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.muli %x, %v0 : i32\n    return %v1 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_6() -> i32 {\n    %v0 = arith.constant 0 : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:73",
+      "source_mlir": "module {\n  func.func @source_7(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.muli %x, %v0 : i32\n    %v2 = arith.constant 0 : i32\n    %v3 = arith.muli %v2, %x : i32\n    %v4 = arith.addi %v1, %v3 : i32\n    return %v4 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_7() -> i32 {\n    %v0 = arith.constant 0 : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:74",
+      "source_mlir": "module {\n  func.func @source_8(%y: i32, %x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.muli %v0, %x : i32\n    %v2 = arith.addi %y, %v1 : i32\n    %v3 = arith.constant 0 : i32\n    %v4 = arith.muli %v3, %x : i32\n    %v5 = arith.addi %v2, %v4 : i32\n    return %v5 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_8(%y: i32) -> i32 {\n\n    return %y : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 2,
+      "variables": [
+        "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea",
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:75",
+      "source_mlir": "module {\n  func.func @source_9(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.muli %v0, %x : i32\n    %v2 = arith.addi %x, %v1 : i32\n    return %v2 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_9(%x: i32) -> i32 {\n\n    return %x : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:76",
+      "source_mlir": "module {\n  func.func @source_10(%y: i32, %x: i32) -> i32 {\n    %v0 = arith.addi %y, %x : i32\n    %v1 = arith.constant 0 : i32\n    %v2 = arith.muli %v1, %x : i32\n    %v3 = arith.addi %v0, %v2 : i32\n    return %v3 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_10(%y: i32, %x: i32) -> i32 {\n    %v0 = arith.addi %y, %x : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 2,
+      "variables": [
+        "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea",
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:77",
+      "source_mlir": "module {\n  func.func @source_11(%y: i32, %x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.muli %v0, %x : i32\n    %v2 = arith.addi %y, %v1 : i32\n    %v3 = arith.addi %v2, %x : i32\n    return %v3 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_11(%y: i32, %x: i32) -> i32 {\n    %v0 = arith.addi %y, %x : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 2,
+      "variables": [
+        "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea",
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:78",
+      "source_mlir": "module {\n  func.func @source_12(%x: i32) -> i32 {\n    %v0 = arith.addi %x, %x : i32\n    return %v0 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_12(%x: i32) -> i32 {\n    %v0 = arith.constant 2 : i32\n    %v1 = arith.muli %x, %v0 : i32\n    return %v1 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:79",
+      "source_mlir": "module {\n  func.func @source_13(%y: i32, %x: i32) -> i32 {\n    %v0 = arith.addi %y, %x : i32\n    %v1 = arith.addi %v0, %x : i32\n    return %v1 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_13(%y: i32, %x: i32) -> i32 {\n    %v0 = arith.constant 2 : i32\n    %v1 = arith.muli %x, %v0 : i32\n    %v2 = arith.addi %y, %v1 : i32\n    return %v2 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 2,
+      "variables": [
+        "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea",
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:81",
+      "source_mlir": "module {\n  func.func @source_14(%x: i32) -> i32 {\n    %v0 = arith.constant -1 : i32\n    %v1 = arith.constant 0 : i32\n    %v2 = arith.addi %v1, %x : i32\n    %v3 = arith.muli %v0, %v2 : i32\n    return %v3 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_14(%x: i32) -> i32 {\n    %v0 = arith.constant -1 : i32\n    %v1 = arith.muli %v0, %x : i32\n    return %v1 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:82",
+      "source_mlir": "module {\n  func.func @source_15(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.constant 0 : i32\n    %v2 = arith.addi %v1, %x : i32\n    %v3 = arith.muli %v0, %v2 : i32\n    return %v3 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_15() -> i32 {\n    %v0 = arith.constant 0 : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "a00d295eec151a167d6beee158550343eb47f8e01beda6c26c91e4a6de1ecc4a"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:93",
+      "source_mlir": "module {\n  func.func @source_16(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.addi %x, %v0 : i32\n    %v2 = arith.constant 0 : i32\n    %v3 = arith.addi %v1, %v2 : i32\n    return %v3 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_16(%x: i32) -> i32 {\n\n    return %x : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:94",
+      "source_mlir": "module {\n  func.func @source_17(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.muli %x, %v0 : i32\n    %v2 = arith.constant 0 : i32\n    %v3 = arith.muli %v1, %v2 : i32\n    return %v3 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_17() -> i32 {\n    %v0 = arith.constant 0 : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "bitvector",
+        "width_bits": 32
+      },
+      "model_qualification": "BOUNDED_MODEL_EQUALITY_ONLY",
+      "observation": "symbolic:96",
+      "source_mlir": "module {\n  func.func @source_18(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.ori %x, %v0 : i32\n    %v2 = arith.constant 0 : i32\n    %v3 = arith.ori %v1, %v2 : i32\n    return %v3 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_18(%x: i32) -> i32 {\n\n    return %x : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "bitvector",
+        "width_bits": 32
+      },
+      "model_qualification": "BOUNDED_MODEL_EQUALITY_ONLY",
+      "observation": "symbolic:97",
+      "source_mlir": "module {\n  func.func @source_19(%x: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.andi %x, %v0 : i32\n    %v2 = arith.constant 0 : i32\n    %v3 = arith.andi %v1, %v2 : i32\n    return %v3 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_19() -> i32 {\n    %v0 = arith.constant 0 : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 1,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:102",
+      "source_mlir": "module {\n  func.func @source_20(%x: i32, %y: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.addi %x, %v0 : i32\n    %v2 = arith.addi %v1, %y : i32\n    return %v2 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_20(%x: i32, %y: i32) -> i32 {\n    %v0 = arith.addi %x, %y : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 2,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697",
+        "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+      ]
+    },
+    {
+      "domain": {
+        "math": "int"
+      },
+      "model_qualification": "EXACT_INT_POLYNOMIAL_EQUALITY",
+      "observation": "symbolic:103",
+      "source_mlir": "module {\n  func.func @source_21(%x: i32, %y: i32) -> i32 {\n    %v0 = arith.constant 0 : i32\n    %v1 = arith.muli %x, %v0 : i32\n    %v2 = arith.muli %v1, %y : i32\n    return %v2 : i32\n  }\n}\n",
+      "source_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "status": "BOTH_MLIR_MODULES_VERIFIED",
+      "target_mlir": "module {\n  func.func @target_21() -> i32 {\n    %v0 = arith.constant 0 : i32\n    return %v0 : i32\n  }\n}\n",
+      "target_mlir_verification": {
+        "returncode": 0,
+        "status": "PASS",
+        "stderr": ""
+      },
+      "variable_count": 2,
+      "variables": [
+        "ff922515d52114f22500739b2d3e7aac724ef2af279d176d00b3f23ae933a697",
+        "769fd6d53f08842b59e8073c08fd143bd96ebd71d8b980d928c06c9052a1e0ea"
+      ]
+    }
+  ],
+  "schema": "IR_MULTIVARIABLE_INDUSTRIAL_PROJECTION_RESULTS_V1",
+  "status": "GENERATED_CORPUS_PROJECTIONS_VERIFIED_BY_MLIR_18",
+  "unique_pairs_attempted": 22,
+  "verified_pairs": 22
+}

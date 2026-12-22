@@ -1,0 +1,126 @@
+{
+  "schema": "OBSIDIA_CODEX2_CONTINUATION_STATUS_V1",
+  "as_of": "2026-12-15",
+  "baseline_preserved": {
+    "audited_codex2_continuation_sha256": "b86c66030ffe525f0842dea65bf6a6f83bf10ef9ca0e83b7f91be3498f8c845b",
+    "codex1_user_pathways_sha256": "dc4ea03fba3c9c6da96c0b211fb4fd8fee79dd3b0c45761e4d28da4e8fe480b8",
+    "canonical_head_before_and_after": "064c3e87192b84cb9d7bea2770ac70c83f8f8882",
+    "codex1_trace_source_byte_identical_to_canonical": true
+  },
+  "tinygrad": {
+    "version": "0.14.0",
+    "native_ops_discovered_in_prior_audited_pack": 79,
+    "scalar_dtypes_discovered_in_prior_audited_pack": 20,
+    "renderer_profiles_total": 45,
+    "corpus_families": [
+      "arithmetic",
+      "comparison",
+      "conditional",
+      "types",
+      "conversions",
+      "buffers",
+      "indexing",
+      "reads_writes",
+      "reductions",
+      "vector_movement",
+      "shared_dependencies"
+    ],
+    "validated": {
+      "clang_c": "9/9 syntax",
+      "opencl": "9/9 syntax",
+      "llvm_ir": "9/9 llvm-as"
+    },
+    "ptx": "template placeholders resolved by native Tinygrad PTXCompiler substitution; assembly validation blocked because llvm-mc NVPTX cannot parse PTX and ptxas is absent",
+    "wgsl": "9 rendered candidates; no validator installed",
+    "execution": false,
+    "transformation_trace": "Scheduled/lowered/linearized graph snapshots retained; controlled PatternMatcher rewrites now include native TrackedPatternMatcher firing IDs and rule locations in reports/tinygrad_native_rewrite_trace_20261215.json. Full renderer lowering still has no per-rule trace return.",
+    "cross_stage_correspondence": "same native UOp object identity only; other rewritten operations remain unknown",
+    "renderers_additional": {
+      "hip": "renderer source/module inspected; not qualified (HIP compiler/COMGR unavailable)",
+      "metal": "renderer source/module inspected; not qualified (Metal platform unavailable)",
+      "ptx": "native placeholders finalized; assembly unvalidated",
+      "wgsl": "generated; unvalidated (Naga/Tint unavailable)"
+    }
+  },
+  "high_level_languages": {
+    "python": "native AST, symtable and bytecode export; AST record reconstruction and redaction refusal retained",
+    "csharp": "Roslyn SemanticModel, IOperation, CFG, dataflow, diagnostics and exported-token reconstruction retained; privacy tests cover symbol/type display redaction",
+    "clang": "Clang JSON AST adapter retained; reference contexts are candidates, not assumed effective reads/writes",
+    "typescript": "TypeScript Compiler API 6.0.2 AST/TypeChecker/symbol hashes/types/diagnostics/printer; 4 focused tests pass; redaction checked.",
+    "tree_sitter": {
+      "grammars_exercised": [
+        "c",
+        "cpp",
+        "csharp",
+        "go",
+        "java",
+        "python",
+        "rust",
+        "typescript"
+      ],
+      "tests": "8 passed",
+      "semantics": false
+    }
+  },
+  "reverse": {
+    "tinygrad": "typed UOp graph reconstruction and family roundtrips inherited; nine-family operation coverage in prior audited continuation",
+    "python": "rebuild AST from exported constructor records, roundtrip through ast.unparse and reparse, redacted identifiers/literals refused",
+    "csharp": "bounded syntax reconstruction from exported native tokens, Roslyn reparse and diagnostics",
+    "binary_lifters": {
+      "ghidra": "absent",
+      "pyvex_angr": "absent",
+      "remill": "absent",
+      "dwarf": "available as metadata format when emitted by a compiler, not a lifter; no new debug mapping profile"
+    },
+    "exact_original_source_recovery_claimed": false
+  },
+  "kernel_language": {
+    "consultative_context_path": "found; read-only ingress and dry-run stub only",
+    "native_pre_api_fields": [
+      "batch_execution_id",
+      "child_execution_id",
+      "execution_authority_hash",
+      "approval_id",
+      "pre_execution_context_id",
+      "pre_execution_context_record_hash",
+      "test_contract_hash",
+      "kx108_input_translation_hash"
+    ],
+    "general_software_operation_consumer": "not found in inspected mother/runtime candidates",
+    "ir_to_action_mapping": "not established",
+    "mother_modified": false,
+    "report": "KX108_NATIVE_CONSUMER_SEARCH_20261215.md",
+    "native_action_search": "C515 K1 ABI snapshot, C525 PRE bridge, P0 candidate WRITE binding and C2 readonly ingress indexed by archive/member SHA; no general software-operation consumer found.",
+    "contract_matrix": "matrices/kernel_native_contracts_20261215.json"
+  },
+  "codex1_composition": {
+    "pathways_pack_verified_sha256": "dc4ea03fba3c9c6da96c0b211fb4fd8fee79dd3b0c45761e4d28da4e8fe480b8",
+    "trace_source_hash_matches_canonical": "745596b280707f8d488380429cd96651fb7d967a0ddde84f63781a0dc2f1abbf",
+    "integration_action": "do not overwrite or copy snapshot; seven named producers are already present in canonical source",
+    "c1_report": "CODEX1_USER_PATHWAYS_COMPATIBILITY_20261215.md"
+  },
+  "dependency_installation": {
+    "system_changes": false,
+    "sudo_used": false,
+    "drivers_changed": false,
+    "plan": "DEPENDENCY_INSTALL_PLAN_20261215.md"
+  },
+  "authority": {
+    "decision_authority": "KX108_ONLY",
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "allowed_to_decide": false,
+    "allowed_to_act": false
+  },
+  "test_summary": {
+    "junit_tests": 59,
+    "failures": 0,
+    "skipped": 0,
+    "independent_replay": {
+      "passed": 44,
+      "skipped": 4,
+      "failures": 0,
+      "skip_reason": "Roslyn SDK absent in independent Linux audit environment"
+    }
+  }
+}

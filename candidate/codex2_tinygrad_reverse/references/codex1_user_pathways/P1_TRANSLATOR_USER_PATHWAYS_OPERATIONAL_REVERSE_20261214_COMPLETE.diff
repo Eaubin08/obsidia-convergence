@@ -1,0 +1,763 @@
+--- a/assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py
+@@ -42,6 +42,12 @@
+     "HTTPX_TRANSPORT_ERROR": ({"ERROR"}, "OBSERVED_IN_LOCAL_LAB"),
+     "PLAYWRIGHT_DOM_EVENT_LISTENER": ({"EVENT"}, "OBSERVED_IN_LOCAL_LAB"),
+     "PLAYWRIGHT_DOM_PERFORMANCE_CLOCK": ({"TIME"}, "OBSERVED_IN_LOCAL_LAB"),
++    "PLAYWRIGHT_DOM_STATE_SNAPSHOT": ({"STATE"}, "OBSERVED_IN_LOCAL_LAB"),
++    "PLAYWRIGHT_DOM_MUTATION_OBSERVER": ({"WRITE"}, "OBSERVED_IN_LOCAL_LAB"),
++    "WINDOWS_UIA_INVOKE_CALL": ({"CALL"}, "OBSERVED_IN_LOCAL_LAB"),
++    "STRACE_SYSCALL_RECORD": ({"CALL", "RETURN", "ERROR"}, "OBSERVED_IN_LOCAL_LAB"),
++    "STRACE_SYSCALL_TIME": ({"TIME"}, "OBSERVED_IN_LOCAL_LAB"),
++    "WSL_FILE_STATE_SNAPSHOT": ({"STATE"}, "OBSERVED_IN_LOCAL_LAB"),
+ }
+ _TRACE_PROFILES = {
+     "LOCAL_PYTHON_TRANSITION_TRACE_V1",
+@@ -509,6 +515,12 @@
+                 or type(payload.get("ended_ns")) is not int
+                 or payload["ended_ns"] < payload["started_ns"]):
+             raise IRTraceError("IR_TRACE_CLOCK_PAYLOAD_INVALID")
++    if capture == "STRACE_SYSCALL_TIME":
++        if (type(payload) is not dict or type(payload.get("timestamp_epoch_seconds")) not in (int,float)
++                or type(payload.get("duration_seconds")) not in (int,float)
++                or payload["timestamp_epoch_seconds"] < 0 or payload["duration_seconds"] < 0
++                or payload.get("timestamp_clock_domain") != "UNIX_REALTIME_EPOCH"):
++            raise IRTraceError("IR_TRACE_STRACE_TIME_PAYLOAD_INVALID")
+     if capture == "TRACE_SEQUENCE_CONTAINER":
+         if type(payload) is not dict or type(payload.get("ordered_event_count")) is not int:
+             raise IRTraceError("IR_TRACE_FLOW_PAYLOAD_INVALID")
+--- a/assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py
+@@ -3295,22 +3295,36 @@
+ tools={n:shutil.which(n) for n in ("gcc","gdb","strace","unshare","prlimit","chroot")}
+ missing=[n for n,p in tools.items() if not p]
+ if missing: print(json.dumps({"status":"UNAVAILABLE","missing_tools":missing})); raise SystemExit(0)
+-source='long write(int, const void *, unsigned long); int main(void) { static const char s[] = "P1_LAB_TRACE"; write(1, s, sizeof(s)-1); return 0; }\n'
++source='long open(const char *, int, ...); long write(int, const void *, unsigned long); long read(int, void *, unsigned long); int close(int);\nint main(void) { const char p[] = "/tmp/p1-file-transition"; const char s[] = "P1_SYSTEM_FILE_LAB"; char b[32] = {0}; int fd = (int)open(p, 577, 0600); if (fd < 0) return 2; if (write(fd, s, sizeof(s)-1) != sizeof(s)-1) return 3; if (close(fd) != 0) return 4; fd = (int)open(p, 0); if (fd < 0) return 5; long n = read(fd, b, sizeof(b)); if (close(fd) != 0) return 6; if (n != sizeof(s)-1) return 7; if (write(1, b, n) != n) return 8; return 0; }\n'
+ env={"PATH":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","HOME":"/tmp","TMPDIR":"/tmp","LC_ALL":"C","LANG":"C"}
+ with tempfile.TemporaryDirectory(prefix="p1-system-trace-lab-") as td:
+- base=pathlib.Path(td); exe=base/"fixture"; root=base/"root"; root.mkdir(); trace=base/"strace.log"
++ base=pathlib.Path(td); exe=base/"fixture"; root=base/"root"; root.mkdir(); (root/"tmp").mkdir(); (root/"tmp").chmod(0o777); trace=base/"strace.log"
+  build=subprocess.run([tools["gcc"],"-x","c","-std=c11","-O0","-g","-fno-ident","-fno-builtin","-fno-pie","-no-pie","-nostdinc","-static","-o",str(exe),"-"],input=source.encode(),env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,shell=False,timeout=20,check=False)
+  if build.returncode: print(json.dumps({"status":"REFUSED","stage":"STATIC_LAB_BUILD","reason":build.stderr.decode(errors="replace")[-600:]})); raise SystemExit(0)
+  labbin=root/"fixture"; shutil.copyfile(exe,labbin); labbin.chmod(0o555); root.chmod(0o555)
+  gdb_args=[tools["gdb"],"--batch","--nx","--nh","--quiet","-ex","file "+str(exe),"-ex","info functions","-ex","disassemble main"]
+  gdb=subprocess.run(gdb_args,cwd=base,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,shell=False,timeout=12,check=False)
+  if gdb.returncode: print(json.dumps({"status":"REFUSED","stage":"GDB_STATIC_INSPECTION","reason":gdb.stderr.decode(errors="replace")[-600:]})); raise SystemExit(0)
+- command=[tools["unshare"],"--user","--map-root-user","--mount","--pid","--net","--fork",tools["prlimit"],"--cpu=2","--as=536870912","--fsize=1048576","--nofile=32","--",tools["strace"],"-f","-qq","-e","trace=%process,%file,%desc","-o",str(trace),tools["chroot"],str(root),"/fixture"]
++ data_file=root/"tmp"/"p1-file-transition"
++ file_existed_before=data_file.exists()
++ command=[tools["unshare"],"--user","--map-root-user","--mount","--pid","--net","--fork",tools["prlimit"],"--cpu=2","--as=536870912","--fsize=1048576","--nofile=32","--",tools["strace"],"-f","-qq","-ttt","-T","-e","trace=%process,%file,%desc","-o",str(trace),tools["chroot"],str(root),"/fixture"]
+  run=subprocess.run(command,cwd=base,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,shell=False,timeout=10,check=False)
+  trace_bytes=trace.read_bytes() if trace.is_file() else b""
+  trace_text=trace_bytes.decode(errors="replace")[:500000]
+  calls=sorted(set(re.findall(r"\b([a-zA-Z_][a-zA-Z0-9_]*)\(",trace_text)))
+- print(json.dumps({"status":"PROFILE_QUALIFIED" if run.returncode==0 and b"P1_LAB_TRACE" in run.stdout and bool(trace_bytes) else "OUTPUT_VALIDATION_MISMATCH","platform":"Ubuntu_WSL2_guest","gcc_version":subprocess.run([tools["gcc"],"--version"],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,shell=False,timeout=5).stdout.decode(errors="replace").splitlines()[0],"gdb_version":subprocess.run([tools["gdb"],"--version"],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,shell=False,timeout=5).stdout.decode(errors="replace").splitlines()[0],"strace_version":subprocess.run([tools["strace"],"--version"],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,shell=False,timeout=5).stdout.decode(errors="replace").splitlines()[0],"fixture_source_sha256":hashlib.sha256(source.encode()).hexdigest(),"fixture_binary_sha256":hashlib.sha256(exe.read_bytes()).hexdigest(),"fixture_output":run.stdout.decode(errors="replace"),"fixture_exit_code":run.returncode,"observed_syscalls":calls,"trace_sha256":hashlib.sha256(trace_bytes).hexdigest(),"trace_bytes":len(trace_bytes),"gdb_static_inspection":{"status":"PASS","target_executed":False,"output_sha256":hashlib.sha256(gdb.stdout).hexdigest(),"output_prefix":gdb.stdout.decode(errors="replace")[:12000]},"strace_execution":{"status":"PASS" if run.returncode==0 else "FAIL","target_executed":True,"scope":"CONTROLLED_STATIC_FIXTURE_ONLY"},"isolation":{"user_namespace":True,"mount_namespace":True,"pid_namespace":True,"network_namespace":True,"chroot_contains_only_fixture":True,"fixture_is_static":True,"resource_limits":{"cpu_seconds":2,"address_space_bytes":536870912,"file_size_bytes":1048576,"open_files":32},"user_files_mounted":False,"windows_mount_visible_to_fixture":False,"os_sandbox":"USER_AND_PROCESS_NAMESPACES_PLUS_CHROOT; FIXTURE_ONLY"},"user_files_modified":False,"network_available_to_fixture":False},sort_keys=True,separators=(",",":")))'''
++ file_fd=None; active_file_fd=None; file_lines=[]
++ for line in trace_text.splitlines():
++  if '"/tmp/p1-file-transition"' in line and "openat(" in line:
++   opened=re.search(r'openat\([^\n]*"/tmp/p1-file-transition"[^\n]*\)\s+=\s+(\d+)',line)
++   if opened:
++    active_file_fd=int(opened.group(1)); file_fd=active_file_fd; file_lines.append(line[:1200]); continue
++  if active_file_fd is not None:
++   operation=re.search(rf'\b(read|write|close)\({active_file_fd}(?:,|\))',line)
++   if operation:
++    file_lines.append(line[:1200])
++    if operation.group(1)=="close": active_file_fd=None
++ file_after=data_file.read_bytes() if data_file.is_file() else b""
++ print(json.dumps({"status":"PROFILE_QUALIFIED" if run.returncode==0 and run.stdout==b"P1_SYSTEM_FILE_LAB" and bool(trace_bytes) and file_after==b"P1_SYSTEM_FILE_LAB" and not file_existed_before and file_fd is not None else "OUTPUT_VALIDATION_MISMATCH","platform":"Ubuntu_WSL2_guest","gcc_version":subprocess.run([tools["gcc"],"--version"],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,shell=False,timeout=5).stdout.decode(errors="replace").splitlines()[0],"gdb_version":subprocess.run([tools["gdb"],"--version"],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,shell=False,timeout=5).stdout.decode(errors="replace").splitlines()[0],"strace_version":subprocess.run([tools["strace"],"--version"],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,shell=False,timeout=5).stdout.decode(errors="replace").splitlines()[0],"fixture_source_sha256":hashlib.sha256(source.encode()).hexdigest(),"fixture_binary_sha256":hashlib.sha256(exe.read_bytes()).hexdigest(),"fixture_output":run.stdout.decode(errors="replace"),"fixture_exit_code":run.returncode,"observed_syscalls":calls,"filesystem_transition":{"path":"/tmp/p1-file-transition (inside disposable chroot)","existed_before":file_existed_before,"exists_after":data_file.is_file(),"contents_sha256":hashlib.sha256(file_after).hexdigest(),"expected_contents_sha256":hashlib.sha256(b"P1_SYSTEM_FILE_LAB").hexdigest(),"contents_match":file_after==b"P1_SYSTEM_FILE_LAB","opened_fd":file_fd,"strace_lines":file_lines,"time_source":"strace -ttt realtime epoch timestamp and -T syscall duration","state_provenance":"FIXTURE_FILESYSTEM_STATE_READ_BY_HOST_AFTER_SANDBOX_EXIT"},"trace_sha256":hashlib.sha256(trace_bytes).hexdigest(),"trace_bytes":len(trace_bytes),"gdb_static_inspection":{"status":"PASS","target_executed":False,"output_sha256":hashlib.sha256(gdb.stdout).hexdigest(),"output_prefix":gdb.stdout.decode(errors="replace")[:12000]},"strace_execution":{"status":"PASS" if run.returncode==0 else "FAIL","target_executed":True,"scope":"CONTROLLED_STATIC_FILE_FIXTURE_ONLY"},"isolation":{"user_namespace":True,"mount_namespace":True,"pid_namespace":True,"network_namespace":True,"chroot_contains_only_fixture_and_temporary_data_directory":True,"fixture_is_static":True,"resource_limits":{"cpu_seconds":2,"address_space_bytes":536870912,"file_size_bytes":1048576,"open_files":32},"user_files_mounted":False,"windows_mount_visible_to_fixture":False,"os_sandbox":"USER_AND_PROCESS_NAMESPACES_PLUS_CHROOT; FIXTURE_ONLY"},"user_files_modified":False,"network_available_to_fixture":False},sort_keys=True,separators=(",",":")))'''
+ 
+ 
+ def qualify_wsl_gdb_strace_lab_profile() -> dict[str, Any]:
+--- a/assembly/g1_g2_runtime_v1/obsidia_windows_ui_dom_adapter_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_windows_ui_dom_adapter_v1.py
+@@ -7,8 +7,9 @@
+ 
+ from typing import Any
+ from urllib.parse import urlparse
+-
+-from obsidia_ir_l2_v1 import encode_value_to_ir
++import time
++
++from obsidia_ir_l2_v1 import decode_ir_to_value, encode_value_to_ir
+ from obsidia_ir_trace_v1 import encode_trace_events, verify_trace_ir
+ 
+ 
+@@ -28,6 +29,8 @@
+       node_type: el.nodeType === Node.DOCUMENT_NODE ? "DOCUMENT" : "ELEMENT",
+       tag: el.tagName ? el.tagName.toLowerCase() : "#document",
+       attributes: attrs,
++        rect: el.getBoundingClientRect ? (() => { const r=el.getBoundingClientRect();
++          return {x:r.x,y:r.y,width:r.width,height:r.height}; })() : null,
+       text: (el.children && el.children.length) ? "" :
+             ((el.textContent || "").trim().slice(0, 256)),
+       children: []
+@@ -179,34 +182,53 @@
+     if not isinstance(window, BaseWrapper):
+         raise TypeError("PYWINAUTO_WRAPPER_REQUIRED")
+     try:
+-        element = window.element_info
++        root_info = window.element_info
++        root_runtime_id = None
++        root_element = getattr(root_info, "_element", None)
++        try:
++            root_runtime_id = list(root_element.GetRuntimeId()) if root_element is not None else None
++        except Exception:
++            pass
+         controls = []
+         for child in window.descendants()[:1000]:
+             info = child.element_info
+             patterns = []
+-            element = getattr(info, "_element", None)
++            control_element = getattr(info, "_element", None)
+             for pattern_id, pattern_name in ((10000, "Invoke"), (10001, "Selection"),
+                                              (10002, "Value"), (10005, "ExpandCollapse"),
+                                              (10015, "Toggle")):
+                 try:
+-                    element.GetCurrentPattern(pattern_id)
++                    control_element.GetCurrentPattern(pattern_id)
+                     patterns.append(pattern_name)
+                 except Exception:
+                     continue
++            runtime_id = None
++            try:
++                runtime_id = list(control_element.GetRuntimeId()) if control_element is not None else None
++            except Exception:
++                pass
++            rect = getattr(info, "rectangle", None)
+             controls.append({
+                 "control_type": getattr(info, "control_type", None),
+                 "name": getattr(info, "name", None),
+                 "automation_id": getattr(info, "automation_id", None),
++                "process_id": getattr(info, "process_id", None),
++                "native_window_handle": getattr(info, "handle", None),
++                "uia_runtime_id": runtime_id,
+                 "class_name": getattr(info, "class_name", None),
+                 "enabled": getattr(info, "enabled", None),
+                 "visible": getattr(info, "visible", None),
+                 "available_action_patterns": patterns,
+-                "rectangle": str(getattr(info, "rectangle", "")),
++                "rectangle": ({"left": rect.left, "top": rect.top, "right": rect.right,
++                               "bottom": rect.bottom} if rect is not None else None),
+             })
+-        snapshot = {"window": {"title": getattr(element, "name", None),
+-                               "control_type": getattr(element, "control_type", None),
+-                               "automation_id": getattr(element, "automation_id", None),
+-                               "class_name": getattr(element, "class_name", None)},
++        snapshot = {"window": {"title": getattr(root_info, "name", None),
++                               "process_id": getattr(root_info, "process_id", None),
++                               "native_window_handle": getattr(root_info, "handle", None),
++                               "uia_runtime_id": root_runtime_id,
++                               "control_type": getattr(root_info, "control_type", None),
++                               "automation_id": getattr(root_info, "automation_id", None),
++                               "class_name": getattr(root_info, "class_name", None)},
+                     "controls": controls, "provider": "WINDOWS_UI_AUTOMATION"}
+     except Exception as exc:
+         raise RuntimeError(f"WINDOWS_UIA_CAPTURE_FAILED:{type(exc).__name__}") from exc
+@@ -220,6 +242,188 @@
+             "decision_authority": "KX108_ONLY"}
+ 
+ 
++def correlate_windows_uia_dom_candidates(uia_capture: Any, dom_capture: Any) -> dict[str, Any]:
++    """Return conservative cross-provider candidates, never object identity claims.
++
++    A candidate requires matching process identity, automation-id/DOM-id,
++    compatible native control/tag type, and an exact accessible label match.
++    UIA RuntimeIds are retained as provider-local identity only and are not
++    equated with DOM node identities.
++    """
++    if type(uia_capture) is not dict or type(dom_capture) is not dict:
++        raise TypeError("UIA_DOM_CAPTURE_OBJECTS_REQUIRED")
++    uia = uia_capture.get("snapshot")
++    dom = dom_capture.get("snapshot")
++    if type(uia) is not dict or type(dom) is not dict or type(dom.get("root")) is not dict:
++        raise ValueError("UIA_DOM_SNAPSHOTS_REQUIRED")
++    window_pid = uia.get("window", {}).get("process_id")
++    elements: list[dict[str, Any]] = []
++    def walk(node: dict[str, Any]) -> None:
++        elements.append(node)
++        for child in node.get("children", []):
++            if type(child) is dict:
++                walk(child)
++    walk(dom["root"])
++    role_tags = {"Button": {"button"}, "Edit": {"input", "textarea"},
++                 "CheckBox": {"input"}, "ComboBox": {"select"}}
++    candidates = []
++    for control in uia.get("controls", []):
++        automation_id = control.get("automation_id")
++        pid = control.get("process_id")
++        allowed_tags = role_tags.get(control.get("control_type"), set())
++        if not automation_id or pid is None or pid != window_pid or not allowed_tags:
++            continue
++        for node in elements:
++            attrs = node.get("attributes", {})
++            if (attrs.get("id") != automation_id or node.get("tag") not in allowed_tags or
++                    attrs.get("aria-label") != control.get("name")):
++                continue
++            candidates.append({"uia_process_id": pid,
++                "uia_window_handle": uia.get("window", {}).get("native_window_handle"),
++                "uia_runtime_id": control.get("uia_runtime_id"),
++                "uia_automation_id": automation_id,
++                "uia_control_type": control.get("control_type"),
++                "dom_element_id": attrs.get("id"), "dom_tag": node.get("tag"),
++                "dom_aria_label": attrs.get("aria-label"),
++                "relation": "CROSS_PROVIDER_OBJECT_CORRESPONDENCE_CANDIDATE",
++                "evidence": ["SAME_PROCESS_ID", "AUTOMATION_ID_EQUALS_DOM_ID",
++                    "CONTROL_TYPE_COMPATIBLE_WITH_DOM_TAG", "ACCESSIBLE_LABEL_EXACT_MATCH"],
++                "identity_established": False,
++                "runtime_id_equivalence_claimed": False})
++    return {"schema": "P1_UIA_DOM_CORRESPONDENCE_CANDIDATES_V1",
++        "status": "CANDIDATE_MATCHES" if candidates else "NO_MATCH_ESTABLISHED",
++        "candidates": candidates,
++        "unknowns": ["UIA_RUNTIME_ID_IS_PROVIDER_LOCAL", "MATCHING_ATTRIBUTES_DO_NOT_PROVE_SAME_OBJECT",
++                     "BROWSER_ACCESSIBILITY_MAPPING_NOT_EXPOSED_BY_THIS_ADAPTER"],
++        "execution_authorized": False, "allowed_to_act": False,
++        "decision_authority": "KX108_ONLY"}
++
++
++def build_windows_uia_dom_transition_trace(before_dom: Any, after_dom: Any,
++        event_trace: Any, invoke_receipt: Any, *, source_ref: str) -> dict[str, Any]:
++    """Compose observed browser states/events with one recorded UIA client call.
++
++    UIA invocation, DOM event observation, browser clock and state snapshots
++    retain separate provenance. The resulting capture order is not causality.
++    """
++    from obsidia_ir_trace_v1 import encode_trace_events, verify_trace_ir
++    if type(source_ref) is not str or not source_ref.strip():
++        raise ValueError("UIA_DOM_TRANSITION_SOURCE_REF_REQUIRED")
++    if type(invoke_receipt) is not dict or invoke_receipt.get("calls") != 1 or \
++            type(invoke_receipt.get("started_perf_counter_ns")) is not int or \
++            type(invoke_receipt.get("finished_perf_counter_ns")) is not int or \
++            invoke_receipt["finished_perf_counter_ns"] < invoke_receipt["started_perf_counter_ns"] or \
++            invoke_receipt.get("method") != "Invoke" or \
++            type(invoke_receipt.get("process_id")) is not int:
++        raise ValueError("UIA_INVOKE_RECEIPT_INVALID")
++    before_value = decode_ir_to_value(before_dom.get("ir") if type(before_dom) is dict else None)
++    after_value = decode_ir_to_value(after_dom.get("ir") if type(after_dom) is dict else None)
++    if (type(before_dom) is not dict or type(after_dom) is not dict or
++            before_dom.get("provider") != "PLAYWRIGHT_BROWSER_DOM" or
++            after_dom.get("provider") != "PLAYWRIGHT_BROWSER_DOM" or
++            type(before_value) is not dict or type(after_value) is not dict):
++        raise ValueError("BROWSER_DOM_STATE_CAPTURE_INVALID")
++    event_ir = event_trace.get("ir") if type(event_trace) is dict else None
++    verification = verify_trace_ir(event_ir)
++    if event_ir.get("profile") != "BROWSER_DOM_EVENT_CAPTURE_V1":
++        raise ValueError("BROWSER_DOM_EVENT_TRACE_PROFILE_INVALID")
++    host_started = invoke_receipt["started_perf_counter_ns"]
++    host_finished = invoke_receipt["finished_perf_counter_ns"]
++    events = [
++        {"primitive": "STATE", "source_ref": f"{source_ref}#before",
++         "payload": {"provider": "PLAYWRIGHT_BROWSER_DOM",
++             "snapshot_sha256": before_dom["ir"].get("ir_sha256"),
++             "state_marker": "BROWSER_DOM_SNAPSHOT_BEFORE_UIA_CALL"},
++         "capture": "PLAYWRIGHT_DOM_STATE_SNAPSHOT", "phase": "PHASE_UNKNOWN"},
++        {"primitive": "CALL", "source_ref": f"{source_ref}#uia-invoke",
++         "payload": {"provider": "WINDOWS_UI_AUTOMATION", "method": "Invoke",
++             "process_id": invoke_receipt["process_id"],
++             "uia_runtime_id": invoke_receipt.get("uia_runtime_id"),
++             "call_started_perf_counter_ns": host_started,
++             "call_returned_perf_counter_ns": host_finished,
++             "application_effect_claimed": False},
++         "capture": "WINDOWS_UIA_INVOKE_CALL", "phase": "PHASE_UNKNOWN"},
++    ]
++    for row in event_ir.get("events", []):
++        if row.get("primitive") == "EVENT":
++            events.append({"primitive": "EVENT", "source_ref": row["source_ref"],
++                "payload": row["payload"], "capture": row["capture"],
++                "phase": row.get("phase", "PHASE_UNKNOWN")})
++            if (row.get("payload", {}).get("event_type") == "DOM_MUTATION" and
++                    row.get("payload", {}).get("target", {}).get("id")):
++                events.append({"primitive": "WRITE", "source_ref": row["source_ref"]+"#mutation",
++                    "payload": {"target_id": row["payload"]["target"]["id"],
++                        "mutation_type": row["payload"].get("detail", {}).get("mutation_type"),
++                        "added_nodes": row["payload"].get("detail", {}).get("added_nodes"),
++                        "removed_nodes": row["payload"].get("detail", {}).get("removed_nodes"),
++                        "write_semantics": "DOM_MUTATION_OBSERVED; APPLICATION_INTENT_UNKNOWN"},
++                    "capture": "PLAYWRIGHT_DOM_MUTATION_OBSERVER", "phase": "PHASE_UNKNOWN"})
++        elif row.get("primitive") == "TIME":
++            events.append({"primitive": "TIME", "source_ref": row["source_ref"],
++                "payload": row["payload"], "capture": row["capture"],
++                "phase": row.get("phase", "PHASE_UNKNOWN")})
++    events.extend([
++        {"primitive": "RETURN", "source_ref": f"{source_ref}#uia-method-return",
++         "payload": {"module": "pywinauto", "qualname": "BaseWrapper.invoke",
++             "return_value": None, "result_semantics": "LOCAL_UIA_METHOD_RETURNED; APPLICATION_RESULT_NOT_ASSERTED"},
++         "capture": "CALLER_RESULT_CAPTURE", "phase": "PHASE_UNKNOWN"},
++        {"primitive": "STATE", "source_ref": f"{source_ref}#after",
++         "payload": {"provider": "PLAYWRIGHT_BROWSER_DOM",
++             "snapshot_sha256": after_dom["ir"].get("ir_sha256"),
++             "state_marker": "BROWSER_DOM_SNAPSHOT_AFTER_UIA_CALL"},
++         "capture": "PLAYWRIGHT_DOM_STATE_SNAPSHOT", "phase": "PHASE_UNKNOWN"},
++    ])
++    trace = encode_trace_events(events, source_ref=source_ref,
++        profile="BROWSER_DOM_EVENT_CAPTURE_V1")
++    result = verify_trace_ir(trace)
++    return {"ir": trace, "verification": result,
++        "component_event_trace_verification": verification,
++        "composition_status": "PROVENANCE_PRESERVED_CANDIDATE_COMPOSITION",
++        "relations_semantic": "NEXT_IN_CAPTURE_ORDER_NOT_CAUSALITY",
++        "application_effect_claimed": False,
++        "execution_authorized": False, "allowed_to_act": False,
++        "decision_authority": "KX108_ONLY"}
++
++
++def browser_dom_ir_to_html_structure_ir(browser_dom_ir: Any, *, source_ref: str) -> dict[str, Any]:
++    """Bridge observed DOM nodes to the shared HTML DOM serializer contract.
++
++    Geometry, node type, browser state, styles, and browser behavior are not
++    serialized. This is a structure projection from captured DOM nodes, not
++    restoration of original source bytes or rendered appearance.
++    """
++    if type(source_ref) is not str or not source_ref.strip():
++        raise ValueError("BROWSER_DOM_REVERSE_SOURCE_REF_REQUIRED")
++    captured = decode_ir_to_value(browser_dom_ir)
++    if type(captured) is not dict or type(captured.get("root")) is not dict:
++        raise ValueError("BROWSER_DOM_IR_ROOT_REQUIRED")
++    def convert(node: Any) -> dict[str, Any]:
++        if (type(node) is not dict or type(node.get("tag")) is not str or
++                type(node.get("attributes")) is not dict or type(node.get("children")) is not list):
++            raise ValueError("BROWSER_DOM_NODE_STRUCTURE_INVALID")
++        if any(type(k) is not str or type(v) is not str for k,v in node["attributes"].items()):
++            raise ValueError("BROWSER_DOM_ATTRIBUTE_INVALID")
++        text = node.get("text", "")
++        if type(text) is not str:
++            raise ValueError("BROWSER_DOM_TEXT_INVALID")
++        return {"tag":node["tag"],"attributes":node["attributes"],"text":text,
++            "children":[convert(child) for child in node["children"]]}
++    projected = {"tree":convert(captured["root"]),
++        "source_browser_provider": "PLAYWRIGHT_BROWSER_DOM",
++        "source_snapshot_sha256": browser_dom_ir.get("ir_sha256") if type(browser_dom_ir) is dict else None}
++    ir=encode_value_to_ir(projected,source_ref=source_ref,
++        media_type="application/vnd.p1.html-dom-structure+json",
++        source_provenance="BROWSER_DOM_PROVIDER_CAPTURE_CLAIM")
++    return {"representation":"IR_VALUE","ir":ir,
++        "projection_status":"STRUCTURE_PROJECTED_FOR_SHARED_HTML_SERIALIZER",
++        "source_original_used":False,"browser_rendering_performed":False,
++        "information_loss":["DOM_GEOMETRY_NOT_SERIALIZED","NODE_TYPE_METADATA_NOT_SERIALIZED",
++            "STYLESHEET_AND_CSSOM_NOT_CAPTURED_BY_THIS_DOM_SNAPSHOT",
++            "ORIGINAL_HTML_LEXICAL_FORM_NOT_RECOVERABLE"],
++        "execution_authorized":False,"allowed_to_act":False,"decision_authority":"KX108_ONLY"}
++
++
+ __all__ = ["capture_browser_dom", "capture_browser_accessibility_tree",
+            "install_browser_dom_event_observer", "capture_browser_dom_event_trace",
+-           "capture_windows_uia_window"]
++           "capture_windows_uia_window", "correlate_windows_uia_dom_candidates",
++           "build_windows_uia_dom_transition_trace", "browser_dom_ir_to_html_structure_ir"]
+--- a/assembly/g1_g2_runtime_v1/obsidia_linux_system_trace_adapter_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_linux_system_trace_adapter_v1.py
+@@ -0,0 +1,117 @@
++"""Read-only projection of the bounded WSL strace file-lab receipt into P1 IR.
++
++This consumes an existing, fixed-scope qualification receipt. It cannot launch
++commands, choose paths, access user files, or elevate authority.
++"""
++from __future__ import annotations
++
++import re
++from typing import Any
++
++from obsidia_ir_trace_v1 import encode_trace_events, verify_trace_ir
++
++
++_LINE = re.compile(
++    r"^\s*(?:(?P<pid>\d+)\s+)?(?P<timestamp>\d+\.\d+)\s+"
++    r"(?P<syscall>openat|read|write|close)\((?P<args>.*)\)\s+=\s+"
++    r"(?P<result>-?\d+)(?:\s+(?P<errno>[A-Z][A-Z0-9_]+)\s+\((?P<error>.*?)\))?\s+"
++    r"<(?P<duration>\d+\.\d+)>$"
++)
++
++
++def project_wsl_strace_file_receipt(receipt: Any, *, source_ref: str) -> dict[str, Any]:
++    """Project only the known disposable-chroot file transition receipt.
++
++    Native strace lines are already captured on the WSL side. This function
++    refuses receipts outside that profile and retains per-syscall time domain,
++    call arguments, result/error, before/after hashes, and unknown causality.
++    """
++    if type(receipt) is not dict or type(source_ref) is not str or not source_ref.strip():
++        raise ValueError("STRACE_RECEIPT_OR_SOURCE_REF_INVALID")
++    if (receipt.get("status") != "PROFILE_QUALIFIED" or
++            receipt.get("platform") != "Ubuntu_WSL2_guest" or
++            receipt.get("platform_claim") != "WSL2_GUEST_NOT_NATIVE_LINUX_QUALIFICATION" or
++            receipt.get("user_files_modified") is not False or
++            receipt.get("network_available_to_fixture") is not False or
++            receipt.get("strace_execution", {}).get("scope") != "CONTROLLED_STATIC_FILE_FIXTURE_ONLY"):
++        raise ValueError("STRACE_RECEIPT_SCOPE_OR_QUALIFICATION_INVALID")
++    fs = receipt.get("filesystem_transition")
++    if (type(fs) is not dict or fs.get("path") != "/tmp/p1-file-transition (inside disposable chroot)" or
++            fs.get("existed_before") is not False or fs.get("exists_after") is not True or
++            fs.get("contents_match") is not True or
++            fs.get("contents_sha256") != fs.get("expected_contents_sha256") or
++            type(fs.get("opened_fd")) is not int):
++        raise ValueError("STRACE_FILE_STATE_RECEIPT_INVALID")
++    lines = fs.get("strace_lines")
++    if type(lines) is not list or not 1 <= len(lines) <= 64:
++        raise ValueError("STRACE_FILE_OPERATION_LINES_INVALID")
++    parsed = []
++    file_fd = fs["opened_fd"]
++    for line in lines:
++        if type(line) is not str or len(line) > 1200:
++            raise ValueError("STRACE_LINE_INVALID")
++        match = _LINE.fullmatch(line)
++        if not match:
++            raise ValueError("STRACE_LINE_UNPARSED")
++        syscall, args = match.group("syscall"), match.group("args")
++        if syscall == "openat":
++            if '"/tmp/p1-file-transition"' not in args or int(match.group("result")) != file_fd:
++                raise ValueError("STRACE_FILE_PATH_OR_FD_MISMATCH")
++        elif not re.match(rf"\s*{file_fd}(?:\s*,|\s*$)", args):
++            raise ValueError("STRACE_OPERATION_FD_MISMATCH")
++        parsed.append({"syscall": syscall, "args": args,
++            "result": int(match.group("result")), "errno": match.group("errno"),
++            "error": match.group("error"),
++            "timestamp_epoch_seconds": float(match.group("timestamp")),
++            "duration_seconds": float(match.group("duration")),
++            "pid": int(match.group("pid")) if match.group("pid") else None,
++            "native_line": line})
++    if [row["syscall"] for row in parsed] != ["openat", "write", "close", "openat", "read", "close"]:
++        raise ValueError("STRACE_FILE_PROFILE_SEQUENCE_MISMATCH")
++    if any(row["result"] < 0 for row in parsed):
++        raise ValueError("STRACE_FILE_PROFILE_HAS_FAILED_SYSCALL")
++    events = [{"primitive": "STATE", "source_ref": f"{source_ref}#before",
++        "payload": {"path": fs["path"], "exists": False,
++            "state_provenance": "HOST_CHECK_BEFORE_SANDBOX_EXECUTION"},
++        "capture": "WSL_FILE_STATE_SNAPSHOT", "phase": "PHASE_UNKNOWN"}]
++    for index, row in enumerate(parsed):
++        ref = f"{source_ref}#syscall:{index}"
++        events.append({"primitive": "CALL", "source_ref": ref,
++            "payload": {"syscall": row["syscall"], "arguments": row["args"],
++                "pid": row["pid"], "native_line": row["native_line"]},
++            "capture": "STRACE_SYSCALL_RECORD", "phase": "PHASE_UNKNOWN"})
++        events.append({"primitive": "RETURN", "source_ref": ref+"#return",
++            "payload": {"syscall": row["syscall"], "result": row["result"],
++                "errno": row["errno"], "error": row["error"]},
++            "capture": "STRACE_SYSCALL_RECORD", "phase": "PHASE_UNKNOWN"})
++        if row["errno"]:
++            events.append({"primitive": "ERROR", "source_ref": ref+"#error",
++                "payload": {"syscall": row["syscall"], "errno": row["errno"],
++                    "message": row["error"]},
++                "capture": "STRACE_SYSCALL_RECORD", "phase": "PHASE_UNKNOWN"})
++        events.append({"primitive": "TIME", "source_ref": ref+"#time",
++            "payload": {"timestamp_epoch_seconds": row["timestamp_epoch_seconds"],
++                "duration_seconds": row["duration_seconds"],
++                "timestamp_clock_domain": "UNIX_REALTIME_EPOCH",
++                "duration_clock_domain": "STRACE_ELAPSED_DURATION",
++                "unit": "seconds"},
++            "capture": "STRACE_SYSCALL_TIME", "phase": "PHASE_UNKNOWN"})
++    events.append({"primitive": "STATE", "source_ref": f"{source_ref}#after",
++        "payload": {"path": fs["path"], "exists": True,
++            "contents_sha256": fs["contents_sha256"],
++            "state_provenance": fs["state_provenance"]},
++        "capture": "WSL_FILE_STATE_SNAPSHOT", "phase": "PHASE_UNKNOWN"})
++    ir = encode_trace_events(events, source_ref=source_ref,
++        profile="LOCAL_PYTHON_TRANSITION_TRACE_V1")
++    verification = verify_trace_ir(ir)
++    return {"representation": "IR_TRACE", "ir": ir, "verification": verification,
++        "native_calls": len(parsed), "native_returns": len(parsed),
++        "state_transition": "DISPOSABLE_CHROOT_FILE_ABSENT_TO_HASHED_CONTENT",
++        "relations_semantic": "STRACE_CAPTURE_ORDER_NOT_APPLICATION_CAUSALITY",
++        "execution_scope": "CONTROLLED_STATIC_FILE_FIXTURE_ONLY",
++        "user_files_modified": False, "network_available_to_fixture": False,
++        "execution_authorized": False, "allowed_to_act": False,
++        "decision_authority": "KX108_ONLY"}
++
++
++__all__ = ["project_wsl_strace_file_receipt"]
+--- a/assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py
++++ b/assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py
+@@ -1227,3 +1227,43 @@
+     assert all(row.get("module_instantiated") is False and row.get("code_executed") is False
+                for row in wasm["profiles"] if row["status"] == "PROFILE_QUALIFIED")
+ 
++
++def test_wsl_static_file_transition_is_observed_by_strace_and_state_hash():
++    from obsidia_translation_composition_v1 import qualify_wsl_gdb_strace_lab_profile
++    from obsidia_linux_system_trace_adapter_v1 import project_wsl_strace_file_receipt
++    result=qualify_wsl_gdb_strace_lab_profile()
++    if result.get("status")=="UNAVAILABLE":
++        pytest.skip(result.get("reason","WSL_GDB_STRACE_UNAVAILABLE"))
++    assert result["status"]=="PROFILE_QUALIFIED"
++    transition=result["filesystem_transition"]
++    assert transition["existed_before"] is False
++    assert transition["exists_after"] is True
++    assert transition["contents_match"] is True
++    assert transition["contents_sha256"]==transition["expected_contents_sha256"]
++    assert transition["state_provenance"]=="FIXTURE_FILESYSTEM_STATE_READ_BY_HOST_AFTER_SANDBOX_EXIT"
++    lines=transition["strace_lines"]
++    assert sum('openat(' in line and '"/tmp/p1-file-transition"' in line for line in lines)==2
++    assert sum('write(3, "P1_SYSTEM_FILE_LAB"' in line for line in lines)==1
++    assert sum('read(3, "P1_SYSTEM_FILE_LAB"' in line for line in lines)==1
++    assert all(" <" in line and " = " in line for line in lines)
++    assert transition["time_source"]=="strace -ttt realtime epoch timestamp and -T syscall duration"
++    assert result["isolation"]["windows_mount_visible_to_fixture"] is False
++    assert result["user_files_modified"] is False
++    assert result["network_available_to_fixture"] is False
++    projected=project_wsl_strace_file_receipt(result,source_ref="lab:wsl-strace-file-transition")
++    assert set(projected["verification"]["primitives"]) >= {"STATE","CALL","RETURN","TIME"}
++    assert projected["native_calls"]==projected["native_returns"]==6
++    operational=compose_translation(source_format="IR_TRACE",target_format="IR_OPERATIONAL_STRUCTURE",
++        source=projected["ir"],source_ref="lab:wsl-file-operational-projection",
++        context={"execution_scope":"LABORATORY"})
++    counts=operational["result"]["native_output"]["primitive_counts"]
++    assert counts["CALL"]==6 and counts["RETURN"]==6 and counts["TIME"]==6
++    assert counts["STATE"]==2 and counts["EVENT"]==0
++    assert operational["result"]["native_output"]["relations_semantic"]=="NEXT_IN_CAPTURE_ORDER_NOT_CAUSALITY"
++    assert operational["result"]["allowed_to_act"] is False
++    import copy
++    malicious=copy.deepcopy(result)
++    malicious["filesystem_transition"]["path"]="/mnt/c/Users/User/private.txt"
++    with pytest.raises(ValueError,match="STRACE_FILE_STATE_RECEIPT_INVALID"):
++        project_wsl_strace_file_receipt(malicious,source_ref="lab:wsl-strace-path-tamper")
++
+--- a/assembly/g1_g2_runtime_v1/tests/integration/test_windows_ui_dom_adapter_v1.py
++++ b/assembly/g1_g2_runtime_v1/tests/integration/test_windows_ui_dom_adapter_v1.py
+@@ -2,7 +2,12 @@
+ 
+ import sys
+ import os
++import json
++import re
++import time
++import uuid
+ from pathlib import Path
++from datetime import datetime, timezone
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ sys.path.insert(0, str(ROOT))
+@@ -23,9 +28,42 @@
+         capture_browser_dom_event_trace,
+         capture_windows_uia_window,
+         install_browser_dom_event_observer,
++        correlate_windows_uia_dom_candidates,
++        build_windows_uia_dom_transition_trace,
++        browser_dom_ir_to_html_structure_ir,
+     )
+ 
+     browser = None
++    run_id = uuid.uuid4().hex
++    title = f"P1 UI Automation Lab {run_id}"
++    trace = {"run_id": run_id, "started_utc": datetime.now(timezone.utc).isoformat(),
++             "checkpoints": [], "uia_identity": None}
++    trace_path = (ROOT.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
++                  "P1_UIA_RUN_TRACES" / f"{run_id}.json")
++
++    def checkpoint(page, name):
++        value = page.evaluate("""async (name) => {
++          await new Promise(resolve => setTimeout(resolve, 0));
++          const events = window.__p1DomEvents || [];
++          const targetEvents = events.filter(item => item.target &&
++            item.target.id === 'increment');
++          return {name, browser_monotonic_ms: performance.now(),
++            count_text: document.querySelector('#count')?.textContent ?? null,
++            event_count: events.length, target_event_count: targetEvents.length,
++            target_events: targetEvents.map(item => ({event_type:item.event_type,
++              browser_sequence:item.browser_sequence,
++              browser_monotonic_ms:item.browser_monotonic_ms,
++              detail:item.detail})),
++            mutations: events.filter(item => item.event_type === 'DOM_MUTATION' &&
++              item.target && item.target.id === 'count').map(item => ({
++                browser_sequence:item.browser_sequence,
++                browser_monotonic_ms:item.browser_monotonic_ms,
++                detail:item.detail}))};
++        }""", name)
++        value["host_perf_counter_ns"] = time.perf_counter_ns()
++        trace["checkpoints"].append(value)
++        return value
++
+     with sync_playwright() as playwright:
+         try:
+             candidates = sorted((Path(os.environ["LOCALAPPDATA"]) / "ms-playwright").glob(
+@@ -33,7 +71,9 @@
+             if not candidates:
+                 pytest.fail("PLAYWRIGHT_CHROMIUM_BINARY_NOT_INSTALLED")
+             browser = playwright.chromium.launch(executable_path=str(candidates[-1]), headless=False,
+-                args=["--no-first-run", "--disable-features=msEdgeSidebarV2"])
++                args=["--no-first-run", "--disable-features=msEdgeSidebarV2",
++                      "--disable-extensions", "--disable-background-networking",
++                      "--disable-component-update"])
+             page = browser.new_page()
+             page.set_content("""
+               <!doctype html><html><head><title>P1 UI Automation Lab</title></head>
+@@ -44,31 +84,99 @@
+                 const output = document.querySelector('#count');
+                 output.textContent = String(Number(output.textContent) + 1);
+               });</script></body></html>
+-            """)
++            """.replace("P1 UI Automation Lab", title))
+             install_browser_dom_event_observer(page)
++            checkpoint(page, "observer_installed")
+             dom_before = capture_browser_dom(page, source_ref="lab:dom:before")
+             ax_before = capture_browser_accessibility_tree(page, source_ref="lab:ax:before")
+ 
+             desktop = Desktop(backend="uia")
+-            window = desktop.window(title_re=r".*P1 UI Automation Lab.*")
++            window = desktop.window(title_re=rf".*{re.escape(title)}.*")
+             window.wait("exists visible enabled", timeout=15)
++            window_wrapper = window.wrapper_object()
++            window_info = window_wrapper.element_info
++            trace["uia_identity"] = {"window_title": getattr(window_info, "name", None),
++                "window_handle": getattr(window_info, "handle", None),
++                "process_id": getattr(window_info, "process_id", None),
++                "class_name": getattr(window_info, "class_name", None)}
+             uia_before = capture_windows_uia_window(window.wrapper_object(),
+                                                     source_ref="lab:uia:before")
++            correspondence = correlate_windows_uia_dom_candidates(uia_before, dom_before)
++            trace["uia_dom_correspondence"] = correspondence
++            trace["uia_dom_available_identity_fields"] = {
++                "window": uia_before["snapshot"]["window"],
++                "controls": [{key: item.get(key) for key in (
++                    "control_type", "name", "automation_id", "process_id",
++                    "native_window_handle", "uia_runtime_id", "rectangle")}
++                    for item in uia_before["snapshot"]["controls"]],
++                "dom_nodes": []}
++            def collect_dom_identities(node):
++                trace["uia_dom_available_identity_fields"]["dom_nodes"].append({
++                    "tag": node.get("tag"), "attributes": node.get("attributes"),
++                    "rect": node.get("rect")})
++                for child in node.get("children", []):
++                    collect_dom_identities(child)
++            collect_dom_identities(dom_before["snapshot"]["root"])
++            assert all(item.get("identity_established") is False
++                       for item in correspondence["candidates"])
++            assert "MATCHING_ATTRIBUTES_DO_NOT_PROVE_SAME_OBJECT" in correspondence["unknowns"]
+             button = window.child_window(title="Increment counter", control_type="Button")
+             if not button.exists(timeout=5):
+                 button = window.child_window(title="Increment", control_type="Button")
+             button.wait("exists visible enabled", timeout=5)
++            button_wrapper = button.wrapper_object()
++            button_info = button_wrapper.element_info
++            trace["uia_identity"]["button"] = {"name": getattr(button_info, "name", None),
++                "automation_id": getattr(button_info, "automation_id", None),
++                "process_id": getattr(button_info, "process_id", None),
++                "control_type": getattr(button_info, "control_type", None),
++                "window_handle": getattr(button_info, "handle", None)}
++            try:
++                trace["uia_identity"]["button"]["runtime_id"] = list(
++                    button_info._element.GetRuntimeId())
++            except Exception as exc:
++                trace["uia_identity"]["button"]["runtime_id_status"] = type(exc).__name__
++            checkpoint(page, "before_uia_invoke")
++            invoke_started = time.perf_counter_ns()
+             button.invoke()
++            invoke_finished = time.perf_counter_ns()
++            trace["uia_invoke"] = {"calls": 1, "started_perf_counter_ns": invoke_started,
++                                   "finished_perf_counter_ns": invoke_finished,
++                                   "method": "Invoke",
++                                   "process_id": getattr(button_info, "process_id", None),
++                                   "uia_runtime_id": trace["uia_identity"]["button"].get("runtime_id")}
++            checkpoint(page, "after_uia_invoke_return")
+             page.wait_for_function("document.querySelector('#count').textContent === '1'",
+                                    timeout=5000)
++            checkpoint(page, "after_wait_observed_one")
+ 
+             dom_after = capture_browser_dom(page, source_ref="lab:dom:after")
++            checkpoint(page, "after_dom_snapshot")
+             ax_after = capture_browser_accessibility_tree(page, source_ref="lab:ax:after")
++            checkpoint(page, "after_accessibility_snapshot")
+             uia_after = capture_windows_uia_window(window.wrapper_object(),
+                                                    source_ref="lab:uia:after")
++            checkpoint(page, "after_uia_snapshot")
+             event_trace = capture_browser_dom_event_trace(
+                 page, source_ref="lab:dom:events")
++            checkpoint(page, "after_event_trace_capture")
+             from obsidia_translation_composition_v1 import compose_translation
++            reverse_ir=browser_dom_ir_to_html_structure_ir(
++                dom_after["ir"],source_ref="lab:dom-to-shared-html-structure")
++            reverse_html=compose_translation(source_format="IR_VALUE",target_format="HTML_TEXT",
++                source=reverse_ir["ir"],source_ref="lab:shared-html-structure-reverse")
++            assert '<button id="increment" aria-label="Increment counter">Increment</button>' in reverse_html["result"]
++            assert "<output" in reverse_html["result"] and 'id="count"' in reverse_html["result"]
++            assert "1</output>" in reverse_html["result"]
++            assert reverse_ir["browser_rendering_performed"] is False
++            assert "ORIGINAL_HTML_LEXICAL_FORM_NOT_RECOVERABLE" in reverse_ir["information_loss"]
++            transition_trace = build_windows_uia_dom_transition_trace(
++                dom_before, dom_after, event_trace, trace["uia_invoke"],
++                source_ref="lab:uia-dom-transition")
++            trace["transition_trace"] = {"ir_sha256": transition_trace["ir"]["ir_sha256"],
++                "verification": transition_trace["verification"],
++                "relations_semantic": transition_trace["relations_semantic"],
++                "primitives": transition_trace["verification"]["primitives"]}
+             event_projection=compose_translation(source_format="IR_TRACE",
+                 target_format="IR_OPERATIONAL_STRUCTURE",source=event_trace["ir"],
+                 source_ref="lab:dom-event-operational-projection",context={"execution_scope":"LABORATORY"})
+@@ -102,6 +210,10 @@
+                        if item["control_type"] == "Button")
+             assert "EVENT" in event_trace["verification"]["primitives"]
+             assert "TIME" in event_trace["verification"]["primitives"]
++            assert {"STATE", "CALL", "RETURN", "EVENT", "TIME", "WRITE"} <= set(
++                transition_trace["verification"]["primitives"])
++            assert transition_trace["application_effect_claimed"] is False
++            assert transition_trace["relations_semantic"] == "NEXT_IN_CAPTURE_ORDER_NOT_CAUSALITY"
+             projected_trace=event_projection["result"]["native_output"]
+             assert projected_trace["primitive_counts"]["EVENT"]>=1
+             assert projected_trace["primitive_counts"]["TIME"]>=1
+@@ -113,7 +225,24 @@
+                        and item["target"]["id"] == "increment"
+                        for item in page.evaluate("() => window.__p1DomEvents"))
+             assert event_trace["verification"]["chronology_qualification"] == "ORDER_NOT_QUALIFIED"
++            checkpoint(page, "immediately_before_final_assertion")
+             assert page.locator("#count").inner_text() == "1"
++            trace["outcome"] = "PASS"
++        except Exception as exc:
++            trace["outcome"] = "FAIL"
++            trace["exception"] = {"type": type(exc).__name__, "message": str(exc)}
++            if browser is not None:
++                try:
++                    pages = [p for context in browser.contexts for p in context.pages]
++                    if pages:
++                        checkpoint(pages[0], "failure_final_snapshot")
++                except Exception as capture_exc:
++                    trace["failure_capture_error"] = type(capture_exc).__name__
++            raise
+         finally:
+             if browser is not None:
+                 browser.close()
++            trace["finished_utc"] = datetime.now(timezone.utc).isoformat()
++            trace_path.parent.mkdir(parents=True, exist_ok=True)
++            trace_path.write_text(json.dumps(trace, indent=2, ensure_ascii=False) + "\n",
++                                  encoding="utf-8")
+--- a/P1_CONSOLIDATION/00_DIRECTION/CHECKPOINT_GLOBAL.json
++++ b/P1_CONSOLIDATION/00_DIRECTION/CHECKPOINT_GLOBAL.json
+@@ -13397,5 +13397,29 @@
+     "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_UIA_REPLAY_20261214.xml"
+   },
+   "final_qualification_report": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_QUALIFICATION.json"
++},
++  "latest_user_pathways_codex1": {
++    "campaign": "P1_TRANSLATOR_USER_PATHWAYS_OPERATIONAL_REVERSE_20261214",
++    "status": "PASS_WITH_HISTORICAL_CAUSE_UNPROVEN",
++    "runtime": "assembly/g1_g2_runtime_v1",
++    "prior_archive_sha256": "8108207dfa3da5a36575a7eb9fdd3b42117a44e281f05676f7204db7feab2d2d",
++    "consolidated_tests": 124,
++    "passed": 124,
++    "failures": 0,
++    "errors": 0,
++    "skipped": 0,
++    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_CONSOLIDATED.xml",
++    "uia_consecutive_replays": 5,
++    "uia_original_double_increment_cause": "NOT_ESTABLISHED; instrumented runs did not reproduce it; assertion preserved",
++    "dom_to_html_reverse": "bounded structural projection qualified through existing composition serializer",
++    "uia_dom_object_identity": "NO_MATCH_ESTABLISHED",
++    "wsl_strace_file_transition": "qualified controlled WSL2 lab profile; not native Linux desktop",
++    "dbus_atspi": "bus discovered; no app accessibility object qualified",
++    "journeys_matrix": "P1_CONSOLIDATION/07_VALIDATION/P1_USER_JOURNEYS_MATRIX_20261214.json",
++    "reverse_matrix": "P1_CONSOLIDATION/07_VALIDATION/P1_USER_REVERSE_MATRIX_20261214.json",
++    "qualification_report": "P1_CONSOLIDATION/07_VALIDATION/P1_USER_PATHWAYS_OPERATIONAL_REVERSE_20261214_QUALIFICATION.json",
++    "KX108_ONLY": true,
++    "FREEZE": "HOLD",
++    "RELEASE": "HOLD"
++  }
+ }
+-}
+--- a/P1_CONSOLIDATION/02_ARCHITECTURE/PRODUCT_1_CAPABILITY_MATRIX.md
++++ b/P1_CONSOLIDATION/02_ARCHITECTURE/PRODUCT_1_CAPABILITY_MATRIX.md
+@@ -220,3 +220,8 @@
+ EVENT et TIME sont captures par l evenement DOM Chromium et son horloge monotone de performance sur interaction de laboratoire UIA; ERROR est represente a partir de diagnostics natifs LLVM et des erreurs verifiees des traces. Les douze noms IR sont utilises par des producteurs complementaires, mais toutes les primitives ne sont pas couvertes par chaque famille et les relations restent candidates. Aucun lien temporel ne vaut preuve de causalite.
+ 
+ Qualification consolidee : 122/123 tests passent dans la campagne complete; un controle UIA a observe un compteur a 2 au lieu de 1, puis le rejeu isole du meme test a reussi (1/1). L assertion n a pas ete affaiblie. La campagne est rapportee comme partielle avec un defaut intermittent de fixture/UIA encore a stabiliser. KX108_ONLY; FREEZE=HOLD; RELEASE=HOLD.
++
++
++## User pathways and operational reverse ? 2026-12-14
++
++Consolidated runtime suites: **124 PASS, 0 failures, 0 errors, 0 skips**. Five consecutive controlled Chromium/UIA replays passed with one Invoke call each and the assertion unchanged. The earlier count=2 failure was not reproduced under instrumented runs; its original cause is **not established**. DOM-to-HTML is a bounded structural projection through the existing serializer; it does not restore original lexical HTML, CSSOM/layout, or rendering. A controlled file transition was observed through strace in Ubuntu WSL2; this is not native Linux desktop qualification. D-Bus was discovered, but no AT-SPI application object was qualified. UIA-to-DOM object identity remains unestablished. See the user pathway matrices and qualification report under `P1_CONSOLIDATION/07_VALIDATION`. KX108_ONLY; FREEZE=HOLD; RELEASE=HOLD.
