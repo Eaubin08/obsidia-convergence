@@ -1,0 +1,307 @@
+{
+  "schema": "P1_DBUS_SYNTHETIC_LAB_TRACE_V1",
+  "service": "org.example.ObsidiaP1Lab",
+  "object_path": "/org/example/ObsidiaP1Lab",
+  "interface": "org.example.ObsidiaP1Lab.Counter",
+  "contract": {
+    "schema": "P1_DBUS_INTROSPECTION_CONTRACT_CANDIDATE_V1",
+    "source_ref": "wsl:synthetic-dbus-lab",
+    "epistemic_status": "NATIVE_INTROSPECTION_DECLARED",
+    "root_node_name": null,
+    "root_annotations": [],
+    "interfaces": [
+      {
+        "annotations": [],
+        "name": "org.freedesktop.DBus.Properties",
+        "methods": [
+          {
+            "annotations": [],
+            "name": "Get",
+            "args": [
+              {
+                "name": "interface_name",
+                "signature": "s",
+                "direction": "in",
+                "annotations": []
+              },
+              {
+                "name": "property_name",
+                "signature": "s",
+                "direction": "in",
+                "annotations": []
+              },
+              {
+                "name": "value",
+                "signature": "v",
+                "direction": "out",
+                "annotations": []
+              }
+            ]
+          },
+          {
+            "annotations": [],
+            "name": "GetAll",
+            "args": [
+              {
+                "name": "interface_name",
+                "signature": "s",
+                "direction": "in",
+                "annotations": []
+              },
+              {
+                "name": "properties",
+                "signature": "a{sv}",
+                "direction": "out",
+                "annotations": []
+              }
+            ]
+          },
+          {
+            "annotations": [],
+            "name": "Set",
+            "args": [
+              {
+                "name": "interface_name",
+                "signature": "s",
+                "direction": "in",
+                "annotations": []
+              },
+              {
+                "name": "property_name",
+                "signature": "s",
+                "direction": "in",
+                "annotations": []
+              },
+              {
+                "name": "value",
+                "signature": "v",
+                "direction": "in",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "signals": [
+          {
+            "annotations": [],
+            "name": "PropertiesChanged",
+            "args": [
+              {
+                "name": "interface_name",
+                "signature": "s",
+                "direction": "out",
+                "annotations": []
+              },
+              {
+                "name": "changed_properties",
+                "signature": "a{sv}",
+                "direction": "out",
+                "annotations": []
+              },
+              {
+                "name": "invalidated_properties",
+                "signature": "as",
+                "direction": "out",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "properties": []
+      },
+      {
+        "annotations": [],
+        "name": "org.freedesktop.DBus.Introspectable",
+        "methods": [
+          {
+            "annotations": [],
+            "name": "Introspect",
+            "args": [
+              {
+                "name": "xml_data",
+                "signature": "s",
+                "direction": "out",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "signals": [],
+        "properties": []
+      },
+      {
+        "annotations": [],
+        "name": "org.freedesktop.DBus.Peer",
+        "methods": [
+          {
+            "annotations": [],
+            "name": "Ping",
+            "args": []
+          },
+          {
+            "annotations": [],
+            "name": "GetMachineId",
+            "args": [
+              {
+                "name": "machine_uuid",
+                "signature": "s",
+                "direction": "out",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "signals": [],
+        "properties": []
+      },
+      {
+        "annotations": [],
+        "name": "org.example.ObsidiaP1Lab.Counter",
+        "methods": [
+          {
+            "annotations": [],
+            "name": "Increment",
+            "args": [
+              {
+                "name": "amount",
+                "signature": "u",
+                "direction": "in",
+                "annotations": []
+              },
+              {
+                "name": "count",
+                "signature": "u",
+                "direction": "out",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "signals": [
+          {
+            "annotations": [],
+            "name": "CountChanged",
+            "args": [
+              {
+                "name": "count",
+                "signature": "u",
+                "direction": "out",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "properties": [
+          {
+            "annotations": [],
+            "name": "Count",
+            "signature": "u",
+            "access": "read"
+          }
+        ]
+      }
+    ],
+    "child_nodes": [],
+    "nodes": [],
+    "xml_source_sha256": "3bdd2ee0a84f86e14d3abe7b51532d75952ecacc4746bc4f655f47e3c90bb032",
+    "structural_scope": "SUPPORTED_DBUS_INTROSPECTION_ELEMENTS_AND_ANNOTATIONS",
+    "invocation_authorized": false,
+    "methods_invoked": false,
+    "external_authenticity": "NOT_ESTABLISHED_BY_XML_OR_HASH",
+    "source_structure_sha256": "6603483a047a309989892d345c33f1878b483d19a268246472b01cbaacf526a6"
+  },
+  "contract_epistemic_status": "NATIVE_INTROSPECTION_DECLARED",
+  "native_gio_validation": {
+    "interfaces": [
+      {
+        "methods": [
+          "Get",
+          "GetAll",
+          "Set"
+        ],
+        "name": "org.freedesktop.DBus.Properties",
+        "properties": [],
+        "signals": [
+          "PropertiesChanged"
+        ]
+      },
+      {
+        "methods": [
+          "Introspect"
+        ],
+        "name": "org.freedesktop.DBus.Introspectable",
+        "properties": [],
+        "signals": []
+      },
+      {
+        "methods": [
+          "Ping",
+          "GetMachineId"
+        ],
+        "name": "org.freedesktop.DBus.Peer",
+        "properties": [],
+        "signals": []
+      },
+      {
+        "methods": [
+          "Increment"
+        ],
+        "name": "org.example.ObsidiaP1Lab.Counter",
+        "properties": [
+          "Count"
+        ],
+        "signals": [
+          "CountChanged"
+        ]
+      }
+    ],
+    "method_name_uniqueness_check": "NOT_ENFORCED_BY_THIS_GIO_PARSER",
+    "native_parser_diagnostic": null,
+    "root_node_name": null,
+    "scope": "NATIVE_XML_AND_INTROSPECTION_PARSE_ONLY",
+    "signal_argument_direction_check": "ENFORCED_BY_GIO_PARSE",
+    "status": "NATIVE_PARSE_ACCEPTED",
+    "validator": "GLIB_GIO_DBUS_NODE_INFO"
+  },
+  "events": [
+    {
+      "primitive": "CALL",
+      "member": "Increment",
+      "parameters": {
+        "amount": 1
+      },
+      "status": "LAB_INVOCATION_OBSERVED"
+    },
+    {
+      "primitive": "RETURN",
+      "stdout": "(uint32 1,)",
+      "status": "NATIVE_METHOD_RETURN_OBSERVED"
+    },
+    {
+      "primitive": "EVENT",
+      "signal": "/org/example/ObsidiaP1Lab: org.example.ObsidiaP1Lab.Counter.CountChanged (uint32 1,)",
+      "status": "NATIVE_SIGNAL_OBSERVED"
+    },
+    {
+      "primitive": "STATE",
+      "property": "Count",
+      "stdout": "(<uint32 1>,)",
+      "status": "NATIVE_PROPERTY_READ_OBSERVED"
+    }
+  ],
+  "capture_window": {
+    "started_monotonic_ns": 352605409504300,
+    "ended_monotonic_ns": 352605551288100,
+    "clock": "WINDOWS_MONOTONIC_NS"
+  },
+  "method_allowlist": [
+    "org.example.ObsidiaP1Lab.Counter.Increment(amount=1)"
+  ],
+  "other_services_contacted": false,
+  "arbitrary_methods_invoked": false,
+  "authority": {
+    "allowed_to_act": false,
+    "execution_authorized": false,
+    "readonly": true
+  }
+}

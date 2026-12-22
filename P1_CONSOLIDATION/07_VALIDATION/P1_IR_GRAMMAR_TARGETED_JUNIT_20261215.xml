@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="29" time="16.470" timestamp="2026-12-15T05:12:44.810904+01:00" hostname="DESKTOP-Q5MD7J7"><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_dbus_native_introspection_contract_roundtrips_and_only_allowlisted_read_method_runs" time="0.968" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_dbus_discovery_rejects_bad_addresses_and_external_entity_xml" time="0.001" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_dbus_reverse_preserves_root_annotations_and_recursive_node_structure" time="0.005" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_dbus_reverse_flags_modified_root_or_annotations_instead_of_claiming_roundtrip" time="0.002" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_dbus_refuses_unrepresented_standard_element_attributes" time="0.001" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_dbus_rejects_duplicate_method_names_and_invalid_signal_input_direction" time="0.601" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_dbus_operational_projection_keeps_calls_and_signals_declared_not_executed" time="0.013" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_application_ir_projection_verifier_checks_complete_node_contract_even_after_rehash" time="0.003" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_application_ir_projection_verifier_checks_deterministic_identity_relations_and_source_fidelity" time="0.002" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_application_ir_preserves_identity_and_type_distinctions_for_equal_named_properties" time="0.002" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_application_ir_checks_known_relation_domains_and_ranges_after_rehash" time="0.002" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_application_ir_rejects_duplicate_ids_and_unknown_node_or_status_vocabulary" time="0.002" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_application_ir_rejects_unknown_relation_and_does_not_upgrade_declared_extension" time="0.002" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_token_sequence_alone_does_not_preserve_native_type_but_candidate_complement_does" time="0.001" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_dbus_synthetic_gio_service_introspection_call_return_signal_and_state" time="1.049" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_wsl_atspi_capture_reports_native_registry_and_tree_without_invoking_actions" time="0.379" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_windows_com_typelib_discovery_and_i_typeinfo_read_without_server_activation" time="0.070" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_windows_etw_provider_catalog_and_event_schema_read_without_trace_session" time="9.139" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_uia_patterns_remain_declared_capabilities_and_encode_to_historical_ir" time="0.002" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_wsl_gobject_typelib_introspection_reads_gio_metadata_without_invocation" time="0.654" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_application_model_discovery_v1" name="test_windows_winrt_metadata_reader_projects_metadata_without_activating_classes" time="3.025" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1" name="test_candidate_grammar_keeps_historical_alphabet_and_structurally_roundtrips_operator_terms" time="0.001"><failure message="KeyError: 'sum'">def test_candidate_grammar_keeps_historical_alphabet_and_structurally_roundtrips_operator_terms():
+        left = _value("module:f", "lhs", atom=2)
+        right = _value("module:f", "rhs", atom=3)
+        add = grammar.Term(grammar.Identity("module:f", "sum"), "VALUE", grammar.TermSort.OPERATION,
+                           grammar.Epistemic.DECLARED_NOT_EXECUTED, "fixture:typed-grammar", None,
+                           grammar.Operator(grammar.OperatorKind.ARITHMETIC_BINARY, "add", (
+                               grammar.Argument(0, "module:f::lhs", grammar.ArgumentMode.IN),
+                               grammar.Argument(1, "module:f::rhs", grammar.ArgumentMode.IN)), result_type=I32))
+        graph = grammar.Graph((left, right, add), (
+            grammar.Relation("module:f::sum", "module:f::lhs", grammar.RelationKind.DATA_DEPENDENCY,
+                             grammar.Epistemic.DECLARED_NOT_EXECUTED),
+            grammar.Relation("module:f::sum", "module:f::rhs", grammar.RelationKind.DATA_DEPENDENCY,
+                             grammar.Epistemic.DECLARED_NOT_EXECUTED),
+        ))
+&gt;       result = grammar.canonical_roundtrip(graph)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+assembly\g1_g2_runtime_v1\tests\integration\test_ir_candidate_grammar_v1.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+assembly\g1_g2_runtime_v1\obsidia_ir_candidate_grammar_v1.py:662: in canonical_roundtrip
+    data = graph_to_data(graph)
+           ^^^^^^^^^^^^^^^^^^^^
+assembly\g1_g2_runtime_v1\obsidia_ir_candidate_grammar_v1.py:463: in graph_to_data
+    validate_graph(graph)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+graph = Graph(terms=(Term(identity=Identity(scope='module:f', local_id='lhs'), primitive='VALUE', sort=&lt;TermSort.VALUE: 'VALUE...DENCY'&gt;, epistemic=&lt;Epistemic.DECLARED_NOT_EXECUTED: 'DECLARED_NOT_EXECUTED'&gt;, evidence_refs=(), fidelity_scope=None)))
+
+    def validate_graph(graph: Graph) -&gt; dict[str, Any]:
+        """Strictly validate grammar construction; no execution/authenticity implied."""
+        if type(graph) is not Graph or not graph.terms:
+            raise GrammarError("GRAPH_EMPTY_OR_INVALID")
+        identities: list[tuple[str, str]] = []
+        by_id: dict[str, Term] = {}
+        for term in graph.terms:
+            if type(term) is not Term or type(term.identity) is not Identity:
+                raise GrammarError("TERM_INVALID")
+            if (type(term.identity.scope) is not str or not term.identity.scope.strip()
+                    or type(term.identity.local_id) is not str or not term.identity.local_id.strip()):
+                raise GrammarError("IDENTITY_SCOPE_INVALID")
+            identity = (term.identity.scope, term.identity.local_id)
+            if identity in identities:
+                raise GrammarError("IDENTITY_DUPLICATE_IN_SCOPE")
+            identities.append(identity)
+            if not isinstance(term.sort, TermSort) or not isinstance(term.epistemic, Epistemic):
+                raise GrammarError("TERM_ENUM_INVALID")
+            if term.primitive not in HISTORICAL_TOKENS or term.primitive not in _SORT_TOKEN[term.sort]:
+                raise GrammarError("SORT_PRIMITIVE_INCOMPATIBLE")
+            if type(term.source_ref) is not str or not term.source_ref.strip():
+                raise GrammarError("TERM_PROVENANCE_REFERENCE_INVALID")
+            if term.type_expr is not None and term.sort not in {TermSort.VALUE, TermSort.TYPE, TermSort.EXPRESSION, TermSort.OPERATION, TermSort.ENTITY, TermSort.STATE, TermSort.RESOURCE}:
+                raise GrammarError("TYPE_TERM_SORT_INCOMPATIBLE")
+            _validate_type(term.type_expr, term.identity.local_id)
+            names: set[str] = set()
+            for attribute in term.attributes:
+                if (type(attribute) is not Attribute or not attribute.name.strip() or attribute.name in names
+                        or type(attribute.value) is not Atom or attribute.value.kind not in {"STRING", "INTEGER", "BOOLEAN", "NULL", "DECIMAL"}):
+                    raise GrammarError("ATTRIBUTE_INVALID")
+                names.add(attribute.name)
+                value = attribute.value.value
+                if ((attribute.value.kind == "STRING" and type(value) is not str)
+                        or (attribute.value.kind == "INTEGER" and type(value) is not int)
+                        or (attribute.value.kind == "BOOLEAN" and type(value) is not bool)
+                        or (attribute.value.kind == "NULL" and value is not None)
+                        or (attribute.value.kind == "DECIMAL" and type(value) is not str)):
+                    raise GrammarError("ATTRIBUTE_ATOM_INVALID")
+            by_id[term.identity.qualified_id] = term
+    
+        operand_edges: dict[str, list[str]] = {term_id: [] for term_id in by_id}
+        for term in graph.terms:
+            op = term.operator
+            if op is None:
+                if term.sort is TermSort.OPERATION and term.epistemic is not Epistemic.DECLARED_NOT_EXECUTED:
+                    raise GrammarError("OPERATION_DESCRIPTOR_REQUIRED")
+                continue
+            if (type(op) is not Operator or not isinstance(op.kind, OperatorKind)
+                    or type(op.native_name) is not str or not op.native_name.strip()
+                    or term.primitive not in _OPERATOR_TOKEN[op.kind]):
+                raise GrammarError("OPERATOR_TERM_INCOMPATIBLE")
+            positions: set[int] = set()
+            for arg in op.arguments:
+                if (type(arg) is not Argument or type(arg.position) is not int or arg.position &lt; 0
+                        or arg.position in positions or not isinstance(arg.mode, ArgumentMode)
+                        or arg.target_id not in by_id):
+                    raise GrammarError("OPERATOR_ARGUMENT_INVALID")
+                positions.add(arg.position)
+&gt;               operand_edges[term.identity.local_id].append(arg.target_id)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'sum'
+
+assembly\g1_g2_runtime_v1\obsidia_ir_candidate_grammar_v1.py:366: KeyError</failure></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1" name="test_scoped_identity_allows_same_local_name_but_rejects_duplicate_within_scope" time="0.001" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1" name="test_candidate_grammar_rejects_operand_type_collision_and_bad_relation_domain" time="0.001"><failure message="KeyError: 'z'">def test_candidate_grammar_rejects_operand_type_collision_and_bad_relation_domain():
+        left = _value("f", "x", I32, 1)
+        text_type = grammar.TypeExpr(grammar.TypeKind.SCALAR, "utf8")
+        right = _value("f", "y", text_type, 1)
+        add = grammar.Term(grammar.Identity("f", "z"), "VALUE", grammar.TermSort.OPERATION,
+                           grammar.Epistemic.DECLARED_NOT_EXECUTED, "fixture:typed-grammar", None,
+                           grammar.Operator(grammar.OperatorKind.ARITHMETIC_BINARY, "add", (
+                               grammar.Argument(0, "f::x", grammar.ArgumentMode.IN),
+                               grammar.Argument(1, "f::y", grammar.ArgumentMode.IN))))
+        with pytest.raises(grammar.GrammarError, match="ARITHMETIC_OPERAND_TYPES_INCOMPATIBLE"):
+&gt;           grammar.validate_graph(grammar.Graph((left, right, add)))
+
+assembly\g1_g2_runtime_v1\tests\integration\test_ir_candidate_grammar_v1.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+graph = Graph(terms=(Term(identity=Identity(scope='f', local_id='x'), primitive='VALUE', sort=&lt;TermSort.VALUE: 'VALUE'&gt;, epist...)), result_type=None, preconditions=(), effects=(), target_id=None, completion_id=None), attributes=())), relations=())
+
+    def validate_graph(graph: Graph) -&gt; dict[str, Any]:
+        """Strictly validate grammar construction; no execution/authenticity implied."""
+        if type(graph) is not Graph or not graph.terms:
+            raise GrammarError("GRAPH_EMPTY_OR_INVALID")
+        identities: list[tuple[str, str]] = []
+        by_id: dict[str, Term] = {}
+        for term in graph.terms:
+            if type(term) is not Term or type(term.identity) is not Identity:
+                raise GrammarError("TERM_INVALID")
+            if (type(term.identity.scope) is not str or not term.identity.scope.strip()
+                    or type(term.identity.local_id) is not str or not term.identity.local_id.strip()):
+                raise GrammarError("IDENTITY_SCOPE_INVALID")
+            identity = (term.identity.scope, term.identity.local_id)
+            if identity in identities:
+                raise GrammarError("IDENTITY_DUPLICATE_IN_SCOPE")
+            identities.append(identity)
+            if not isinstance(term.sort, TermSort) or not isinstance(term.epistemic, Epistemic):
+                raise GrammarError("TERM_ENUM_INVALID")
+            if term.primitive not in HISTORICAL_TOKENS or term.primitive not in _SORT_TOKEN[term.sort]:
+                raise GrammarError("SORT_PRIMITIVE_INCOMPATIBLE")
+            if type(term.source_ref) is not str or not term.source_ref.strip():
+                raise GrammarError("TERM_PROVENANCE_REFERENCE_INVALID")
+            if term.type_expr is not None and term.sort not in {TermSort.VALUE, TermSort.TYPE, TermSort.EXPRESSION, TermSort.OPERATION, TermSort.ENTITY, TermSort.STATE, TermSort.RESOURCE}:
+                raise GrammarError("TYPE_TERM_SORT_INCOMPATIBLE")
+            _validate_type(term.type_expr, term.identity.local_id)
+            names: set[str] = set()
+            for attribute in term.attributes:
+                if (type(attribute) is not Attribute or not attribute.name.strip() or attribute.name in names
+                        or type(attribute.value) is not Atom or attribute.value.kind not in {"STRING", "INTEGER", "BOOLEAN", "NULL", "DECIMAL"}):
+                    raise GrammarError("ATTRIBUTE_INVALID")
+                names.add(attribute.name)
+                value = attribute.value.value
+                if ((attribute.value.kind == "STRING" and type(value) is not str)
+                        or (attribute.value.kind == "INTEGER" and type(value) is not int)
+                        or (attribute.value.kind == "BOOLEAN" and type(value) is not bool)
+                        or (attribute.value.kind == "NULL" and value is not None)
+                        or (attribute.value.kind == "DECIMAL" and type(value) is not str)):
+                    raise GrammarError("ATTRIBUTE_ATOM_INVALID")
+            by_id[term.identity.qualified_id] = term
+    
+        operand_edges: dict[str, list[str]] = {term_id: [] for term_id in by_id}
+        for term in graph.terms:
+            op = term.operator
+            if op is None:
+                if term.sort is TermSort.OPERATION and term.epistemic is not Epistemic.DECLARED_NOT_EXECUTED:
+                    raise GrammarError("OPERATION_DESCRIPTOR_REQUIRED")
+                continue
+            if (type(op) is not Operator or not isinstance(op.kind, OperatorKind)
+                    or type(op.native_name) is not str or not op.native_name.strip()
+                    or term.primitive not in _OPERATOR_TOKEN[op.kind]):
+                raise GrammarError("OPERATOR_TERM_INCOMPATIBLE")
+            positions: set[int] = set()
+            for arg in op.arguments:
+                if (type(arg) is not Argument or type(arg.position) is not int or arg.position &lt; 0
+                        or arg.position in positions or not isinstance(arg.mode, ArgumentMode)
+                        or arg.target_id not in by_id):
+                    raise GrammarError("OPERATOR_ARGUMENT_INVALID")
+                positions.add(arg.position)
+&gt;               operand_edges[term.identity.local_id].append(arg.target_id)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'z'
+
+assembly\g1_g2_runtime_v1\obsidia_ir_candidate_grammar_v1.py:366: KeyError</failure></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1" name="test_declaration_and_invocation_are_distinct_epistemic_productions" time="0.001" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1" name="test_relation_causality_and_equivalence_require_bounded_evidence" time="0.001" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1" name="test_native_dbus_contract_roundtrips_through_grammar_then_native_reconstructor" time="0.002"><failure message="obsidia_ir_candidate_grammar_v1.GrammarError: TYPE_TERM_SORT_INCOMPATIBLE">def test_native_dbus_contract_roundtrips_through_grammar_then_native_reconstructor():
+        xml = '''&lt;node name="/org/example/Lab"&gt;
+          &lt;annotation name="org.example.root" value="lab"/&gt;
+          &lt;interface name="org.example.Lab"&gt;
+            &lt;annotation name="org.example.iface" value="v1"/&gt;
+            &lt;method name="Apply"&gt;
+              &lt;arg name="input" type="s" direction="in"/&gt;
+              &lt;arg name="result" type="s" direction="out"/&gt;
+              &lt;annotation name="org.freedesktop.DBus.Method.NoReply" value="false"/&gt;
+            &lt;/method&gt;
+            &lt;signal name="Changed"&gt;&lt;arg name="revision" type="u"/&gt;&lt;/signal&gt;
+            &lt;property name="Mode" type="s" access="read"/&gt;
+          &lt;/interface&gt;
+          &lt;node name="Child"&gt;&lt;interface name="org.example.Child"/&gt;&lt;/node&gt;
+        &lt;/node&gt;'''
+        parsed = discovery.parse_dbus_introspection_xml(xml, source_ref="fixture:dbus-native")
+&gt;       graph = grammar.graph_from_native_tree(parsed["contract"], scope="dbus-contract",
+                                              source_ref="fixture:dbus-native")
+
+assembly\g1_g2_runtime_v1\tests\integration\test_ir_candidate_grammar_v1.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+assembly\g1_g2_runtime_v1\obsidia_ir_candidate_grammar_v1.py:604: in graph_from_native_tree
+    validate_graph(graph)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+graph = Graph(terms=(Term(identity=Identity(scope='dbus-contract', local_id='root'), primitive='VALUE', sort=&lt;TermSort.STRUCTU...istemic.DECLARED_NOT_EXECUTED: 'DECLARED_NOT_EXECUTED'&gt;, evidence_refs=('fixture:dbus-native',), fidelity_scope=None)))
+
+    def validate_graph(graph: Graph) -&gt; dict[str, Any]:
+        """Strictly validate grammar construction; no execution/authenticity implied."""
+        if type(graph) is not Graph or not graph.terms:
+            raise GrammarError("GRAPH_EMPTY_OR_INVALID")
+        identities: list[tuple[str, str]] = []
+        by_id: dict[str, Term] = {}
+        for term in graph.terms:
+            if type(term) is not Term or type(term.identity) is not Identity:
+                raise GrammarError("TERM_INVALID")
+            if (type(term.identity.scope) is not str or not term.identity.scope.strip()
+                    or type(term.identity.local_id) is not str or not term.identity.local_id.strip()):
+                raise GrammarError("IDENTITY_SCOPE_INVALID")
+            identity = (term.identity.scope, term.identity.local_id)
+            if identity in identities:
+                raise GrammarError("IDENTITY_DUPLICATE_IN_SCOPE")
+            identities.append(identity)
+            if not isinstance(term.sort, TermSort) or not isinstance(term.epistemic, Epistemic):
+                raise GrammarError("TERM_ENUM_INVALID")
+            if term.primitive not in HISTORICAL_TOKENS or term.primitive not in _SORT_TOKEN[term.sort]:
+                raise GrammarError("SORT_PRIMITIVE_INCOMPATIBLE")
+            if type(term.source_ref) is not str or not term.source_ref.strip():
+                raise GrammarError("TERM_PROVENANCE_REFERENCE_INVALID")
+            if term.type_expr is not None and term.sort not in {TermSort.VALUE, TermSort.TYPE, TermSort.EXPRESSION, TermSort.OPERATION, TermSort.ENTITY, TermSort.STATE, TermSort.RESOURCE}:
+&gt;               raise GrammarError("TYPE_TERM_SORT_INCOMPATIBLE")
+E               obsidia_ir_candidate_grammar_v1.GrammarError: TYPE_TERM_SORT_INCOMPATIBLE
+
+assembly\g1_g2_runtime_v1\obsidia_ir_candidate_grammar_v1.py:331: GrammarError</failure></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1" name="test_native_tree_roundtrip_preserves_types_relations_and_container_shape_without_source_copy" time="0.001"><failure message="obsidia_ir_candidate_grammar_v1.GrammarError: TYPE_TERM_SORT_INCOMPATIBLE">def test_native_tree_roundtrip_preserves_types_relations_and_container_shape_without_source_copy():
+        source = {"name": "Thing", "types": ["i32", "utf8"], "optional": None,
+                  "flags": {"read": True, "write": False}, "ratio": 1.25}
+&gt;       graph = grammar.graph_from_native_tree(source, scope="contract:one", source_ref="fixture:native-tree")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+assembly\g1_g2_runtime_v1\tests\integration\test_ir_candidate_grammar_v1.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+assembly\g1_g2_runtime_v1\obsidia_ir_candidate_grammar_v1.py:604: in graph_from_native_tree
+    validate_graph(graph)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+graph = Graph(terms=(Term(identity=Identity(scope='contract:one', local_id='root'), primitive='VALUE', sort=&lt;TermSort.STRUCTUR...istemic.DECLARED_NOT_EXECUTED: 'DECLARED_NOT_EXECUTED'&gt;, evidence_refs=('fixture:native-tree',), fidelity_scope=None)))
+
+    def validate_graph(graph: Graph) -&gt; dict[str, Any]:
+        """Strictly validate grammar construction; no execution/authenticity implied."""
+        if type(graph) is not Graph or not graph.terms:
+            raise GrammarError("GRAPH_EMPTY_OR_INVALID")
+        identities: list[tuple[str, str]] = []
+        by_id: dict[str, Term] = {}
+        for term in graph.terms:
+            if type(term) is not Term or type(term.identity) is not Identity:
+                raise GrammarError("TERM_INVALID")
+            if (type(term.identity.scope) is not str or not term.identity.scope.strip()
+                    or type(term.identity.local_id) is not str or not term.identity.local_id.strip()):
+                raise GrammarError("IDENTITY_SCOPE_INVALID")
+            identity = (term.identity.scope, term.identity.local_id)
+            if identity in identities:
+                raise GrammarError("IDENTITY_DUPLICATE_IN_SCOPE")
+            identities.append(identity)
+            if not isinstance(term.sort, TermSort) or not isinstance(term.epistemic, Epistemic):
+                raise GrammarError("TERM_ENUM_INVALID")
+            if term.primitive not in HISTORICAL_TOKENS or term.primitive not in _SORT_TOKEN[term.sort]:
+                raise GrammarError("SORT_PRIMITIVE_INCOMPATIBLE")
+            if type(term.source_ref) is not str or not term.source_ref.strip():
+                raise GrammarError("TERM_PROVENANCE_REFERENCE_INVALID")
+            if term.type_expr is not None and term.sort not in {TermSort.VALUE, TermSort.TYPE, TermSort.EXPRESSION, TermSort.OPERATION, TermSort.ENTITY, TermSort.STATE, TermSort.RESOURCE}:
+&gt;               raise GrammarError("TYPE_TERM_SORT_INCOMPATIBLE")
+E               obsidia_ir_candidate_grammar_v1.GrammarError: TYPE_TERM_SORT_INCOMPATIBLE
+
+assembly\g1_g2_runtime_v1\obsidia_ir_candidate_grammar_v1.py:331: GrammarError</failure></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1" name="test_native_tree_refuses_cycles_and_unrepresented_python_values" time="0.001" /></testsuite></testsuites>

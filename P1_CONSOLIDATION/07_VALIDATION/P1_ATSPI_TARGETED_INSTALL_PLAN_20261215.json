@@ -1,0 +1,52 @@
+{
+  "status": "SIMULATED_ONLY_NOT_INSTALLED",
+  "requested_packages": [
+    "python3-pyatspi",
+    "gir1.2-atspi-2.0"
+  ],
+  "additional_packages_from_simulation": [
+    "gir1.2-freedesktop",
+    "libatk-adaptor"
+  ],
+  "already_installed": [
+    "at-spi2-core",
+    "python3-gi",
+    "gobject-introspection runtime"
+  ],
+  "packages": [
+    {
+      "package": "python3-pyatspi",
+      "version": "2.46.1-1",
+      "installed_size_kib": 218,
+      "download_size_bytes": 43126,
+      "depends": "python3:any, python3-gi, gir1.2-atspi-2.0 (>= 2.33.1), libatk-adaptor, at-spi2-core"
+    },
+    {
+      "package": "gir1.2-atspi-2.0",
+      "version": "2.52.0-1build1",
+      "installed_size_kib": 82,
+      "download_size_bytes": 19788,
+      "depends": "gir1.2-dbus-1.0, gir1.2-glib-2.0, gir1.2-gobject-2.0, libatspi2.0-0t64 (>= 2.52.0-1build1)"
+    },
+    {
+      "package": "gir1.2-freedesktop",
+      "version": "1.80.1-1",
+      "installed_size_kib": 156,
+      "download_size_bytes": 49680,
+      "depends": "gir1.2-gobject-2.0 (>= 2.80.0), libcairo-gobject2 (>= 1.10.0)"
+    },
+    {
+      "package": "libatk-adaptor",
+      "version": "2.52.0-1build1",
+      "installed_size_kib": 57,
+      "download_size_bytes": 6032,
+      "depends": "libatk-bridge2.0-0t64 (>= 2.52.0-1build1), libglib2.0-0t64 (>= 2.62)"
+    }
+  ],
+  "total_new_installed_size_kib": 513,
+  "total_download_bytes": 118626,
+  "simulation": "apt-get --simulate install python3-pyatspi gir1.2-atspi-2.0 at-spi2-core",
+  "installation_requires_sudo": true,
+  "installed": false,
+  "limitation": "Even after bindings, a GUI toolkit app exporting an AT-SPI object and a running registry are required; do not install a desktop meta-package for this."
+}

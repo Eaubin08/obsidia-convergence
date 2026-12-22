@@ -1,0 +1,55 @@
+{
+  "historical_alphabet": [
+    "VALUE",
+    "STATE",
+    "READ",
+    "WRITE",
+    "FLOW",
+    "COND",
+    "LOOP",
+    "CALL",
+    "RETURN",
+    "EVENT",
+    "TIME",
+    "ERROR"
+  ],
+  "rules": [
+    {
+      "candidate": "TYPE/STATE --DECLARES_METHOD--> CALL",
+      "evidence": "COM/WinRT/GI descriptors",
+      "rule": "DECLARED_MEMBER",
+      "status": "PROJECTOR_RULE_NOT_CANON"
+    },
+    {
+      "candidate": "CALL --HAS_PARAMETER_SIGNATURE--> VALUE; CALL --HAS_RETURN_SIGNATURE--> RETURN",
+      "evidence": "metadata profile signatures",
+      "rule": "SIGNATURE",
+      "status": "PROJECTOR_RULE_NOT_CANON"
+    },
+    {
+      "candidate": "VALUE --GETTER_DECLARED--> READ; VALUE --SETTER_DECLARED--> WRITE",
+      "evidence": "COM/GI properties",
+      "rule": "PROPERTY_ACCESS",
+      "status": "PROJECTOR_RULE_NOT_CANON"
+    },
+    {
+      "candidate": "CALL ~harness-associated~ RETURN/EVENT/STATE; TIME capture-window contains records",
+      "evidence": "single allowlisted lab operation, no message serial",
+      "rule": "OBSERVED_DBUS_FIXTURE",
+      "status": "TESTED_ASSOCIATION_CAUSALITY_NOT_ASSERTED"
+    },
+    {
+      "candidate": "typed containment/ownership relation distinct from FLOW token",
+      "evidence": "AT-SPI child tree and nested D-Bus nodes",
+      "rule": "STRUCTURE",
+      "status": "CANDIDATE"
+    },
+    {
+      "candidate": "capture sequence edge is not happens-before/cause",
+      "evidence": "operation graph invariant",
+      "rule": "TEMPORAL",
+      "status": "TESTED_NOT_CAUSAL"
+    }
+  ],
+  "schema": "P1_IR_COMPOSITION_RULES_CANDIDATE_V1"
+}
