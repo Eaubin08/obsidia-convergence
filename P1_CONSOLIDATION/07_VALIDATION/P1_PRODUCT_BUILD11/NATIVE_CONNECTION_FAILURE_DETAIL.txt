@@ -1,0 +1,64 @@
+﻿FF...................................F............F.......FF...F...      [100%]
+================================== FAILURES ===================================
+_ test_pc2_g4p_receipt_import_checks_exact_digest_without_replay_consumption __
+tests\integration\test_p1_r07a_constitution_connections_v1.py:21: in test_pc2_g4p_receipt_import_checks_exact_digest_without_replay_consumption
+    result = import_g4p_possession_receipt(
+scripts\obsidia_p1_genesis_g4q_v1.py:891: in import_g4p_possession_receipt
+    path = Path(receipt_path).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:670: in resolve
+    return self.with_segments(os.path.realpath(self, strict=strict))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen ntpath>:726: in realpath
+    ???
+E   FileNotFoundError: [WinError 3] Le chemin d�acc�s sp�cifi� est introuvable: 'C:\\Users\\User\\obsidia-p1-native-build11\\assembly\\g1_g2_runtime_v1\\candidate_artifacts\\p1_r06b\\g4p\\native_possession_result_pc2.json'
+_ test_g4p_receipt_import_rejects_hash_mismatch_and_changed_authority_fields __
+tests\integration\test_p1_r07a_constitution_connections_v1.py:36: in test_g4p_receipt_import_rejects_hash_mismatch_and_changed_authority_fields
+    import_g4p_possession_receipt(receipt_path=P1_R06B_G4P_RECEIPT,
+scripts\obsidia_p1_genesis_g4q_v1.py:891: in import_g4p_possession_receipt
+    path = Path(receipt_path).resolve(strict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:670: in resolve
+    return self.with_segments(os.path.realpath(self, strict=strict))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen ntpath>:726: in realpath
+    ???
+E   FileNotFoundError: [WinError 3] Le chemin d�acc�s sp�cifi� est introuvable: 'C:\\Users\\User\\obsidia-p1-native-build11\\assembly\\g1_g2_runtime_v1\\candidate_artifacts\\p1_r06b\\g4p\\native_possession_result_pc2.json'
+_ test_os_binding_inventory_uses_only_present_interfaces_and_preserves_unknowns _
+tests\integration\test_p1_r07b_constitution_connections_v1.py:613: in test_os_binding_inventory_uses_only_present_interfaces_and_preserves_unknowns
+    assert bindings["OS3"]["status"] == "CLIENT_CONTEXT_BOUND_REMOTE_ENDPOINT_UNRECOGNIZED"
+E   AssertionError: assert 'HOLD_NATIVE_...CE_INCOMPLETE' == 'CLIENT_CONTE..._UNRECOGNIZED'
+E     
+E     - CLIENT_CONTEXT_BOUND_REMOTE_ENDPOINT_UNRECOGNIZED
+E     + HOLD_NATIVE_INTERFACE_INCOMPLETE
+_ test_s11_registration_receipt_consumer_separates_signature_from_registrar_recognition _
+tests\integration\test_p1_s11_native_mandate_lifecycle.py:538: in test_s11_registration_receipt_consumer_separates_signature_from_registrar_recognition
+    from test_p1_g4q_policy_succession_consumers import _policy_evidence
+E   ModuleNotFoundError: No module named 'test_p1_g4q_policy_succession_consumers'
+_ test_s11_c675_merkle_seal_commits_registry_extension_and_proves_mandate_inclusion _
+tests\integration\test_p1_s11_native_mandate_lifecycle.py:909: in test_s11_c675_merkle_seal_commits_registry_extension_and_proves_mandate_inclusion
+    proof = extension.prepare_c675_mandate_inclusion_proof(request, mandate["mandate_id"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_p1_authority_registry_extension_v1.py:713: in prepare_c675_mandate_inclusion_proof
+    from proofs.audit_merkle_readonly_4a1 import build_merkle_inclusion_proof
+E   ImportError: cannot import name 'build_merkle_inclusion_proof' from 'proofs.audit_merkle_readonly_4a1' (C:\Users\User\obsidia-p1-native-build11\assembly\g1_g2_runtime_v1\proofs\audit_merkle_readonly_4a1.py)
+__ test_p1_c675_c875_two_snapshot_merkle_continuity_and_stale_anchor_refusal __
+tests\integration\test_p1_s11_native_mandate_lifecycle.py:1020: in test_p1_c675_c875_two_snapshot_merkle_continuity_and_stale_anchor_refusal
+    proofs = [extension.prepare_c675_mandate_inclusion_proof(request_v2, mandate_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_p1_authority_registry_extension_v1.py:713: in prepare_c675_mandate_inclusion_proof
+    from proofs.audit_merkle_readonly_4a1 import build_merkle_inclusion_proof
+E   ImportError: cannot import name 'build_merkle_inclusion_proof' from 'proofs.audit_merkle_readonly_4a1' (C:\Users\User\obsidia-p1-native-build11\assembly\g1_g2_runtime_v1\proofs\audit_merkle_readonly_4a1.py)
+________ test_s11_expiration_is_derived_and_refused_at_resolution_time ________
+tests\integration\test_p1_s11_native_mandate_lifecycle.py:1145: in test_s11_expiration_is_derived_and_refused_at_resolution_time
+    from test_p1_genesis_g4q_convergence_v1 import _create_native_c655_fixture
+E   ModuleNotFoundError: No module named 'test_p1_genesis_g4q_convergence_v1'
+=========================== short test summary info ===========================
+FAILED tests/integration/test_p1_r07a_constitution_connections_v1.py::test_pc2_g4p_receipt_import_checks_exact_digest_without_replay_consumption
+FAILED tests/integration/test_p1_r07a_constitution_connections_v1.py::test_g4p_receipt_import_rejects_hash_mismatch_and_changed_authority_fields
+FAILED tests/integration/test_p1_r07b_constitution_connections_v1.py::test_os_binding_inventory_uses_only_present_interfaces_and_preserves_unknowns
+FAILED tests/integration/test_p1_s11_native_mandate_lifecycle.py::test_s11_registration_receipt_consumer_separates_signature_from_registrar_recognition
+FAILED tests/integration/test_p1_s11_native_mandate_lifecycle.py::test_s11_c675_merkle_seal_commits_registry_extension_and_proves_mandate_inclusion
+FAILED tests/integration/test_p1_s11_native_mandate_lifecycle.py::test_p1_c675_c875_two_snapshot_merkle_continuity_and_stale_anchor_refusal
+FAILED tests/integration/test_p1_s11_native_mandate_lifecycle.py::test_s11_expiration_is_derived_and_refused_at_resolution_time
+7 failed, 60 passed in 12.77s

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBSIDIA P1 — V11 Product Realignment</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">OBSIDIA P1 — V11</div>
+      <div class="brand-sub" id="brand-env-sub">Client & Fondateur · Socle Natif Commun</div>
+    </div>
+    <nav id="nav-list">
+      <div class="nav-item active" data-view="dashboard" data-universe="ALL"><span class="nav-code">01</span> Vue générale (Reprise)</div>
+      <div class="nav-item" data-view="constitutional" data-universe="A"><span class="nav-code">A1</span> Administration (B01–06)</div>
+      <div class="nav-item" data-view="contracts" data-universe="A"><span class="nav-code">A2</span> Contrats et contraintes</div>
+      <div class="nav-item" data-view="audit" data-universe="A"><span class="nav-code">A3</span> Preuves et décisions</div>
+      <div class="nav-item" data-view="missions" data-universe="B"><span class="nav-code">B1</span> Missions</div>
+      <div class="nav-item" data-view="workflows" data-universe="B"><span class="nav-code">B2</span> Workflows</div>
+      <div class="nav-item" data-view="agents" data-universe="B"><span class="nav-code">B3</span> Agents et moteurs</div>
+      <div class="nav-item" data-view="capabilities" data-universe="B"><span class="nav-code">B4</span> Outils et skills</div>
+      <div class="nav-item" data-view="executions" data-universe="B"><span class="nav-code">B5</span> Exécutions & Retours</div>
+      <div class="nav-item" data-view="checkpoints" data-universe="B"><span class="nav-code">B6</span> Checkpoints et reprises</div>
+      <div class="nav-item" data-view="gateway" data-universe="B"><span class="nav-code">B7</span> Passerelle terminaux</div>
+      <div class="nav-item" data-view="campaigns" data-universe="B"><span class="nav-code">B8</span> Multicampagnes</div>
+      <div class="nav-item" data-view="brody" data-universe="C"><span class="nav-code">C1</span> Réunification</div>
+      <div class="nav-item" data-view="conservation" data-universe="C"><span class="nav-code">C2</span> Conservation</div>
+      <div class="nav-item" data-view="heritage" data-universe="C"><span class="nav-code">C3</span> Explorateur patrimoine</div>
+      <div class="nav-item" data-view="pc_resources" data-universe="C"><span class="nav-code">C4</span> Ressources PC1/PC2</div>
+      <div class="nav-item" data-view="diagnostics" data-universe="C"><span class="nav-code">C5</span> Intelligence (B08) & Diag</div>
+      <div class="nav-item" data-view="constitution_v8" data-universe="D"><span class="nav-code">D1</span> Univers Constitutionnel (105)</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div>Autorité : <strong style="color:#d4af37;">KX108_ONLY</strong></div>
+      <div>Frontend : <strong>NON-SOUVERAIN</strong></div>
+      <div>Release : <strong style="color:#f59e0b;">HOLD</strong></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="badges">
+        <span class="badge badge-gold">KX108_ONLY = TRUE</span>
+        <span class="badge badge-amber">RELEASE = HOLD</span>
+        <span class="badge badge-emerald" id="badge-runtime">RUNTIME : CHARGEMENT...</span>
+        <span class="badge badge-muted" id="badge-machine">NODE : LOCAL</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select id="env-selector" style="width:165px;padding:6px 10px;border-color:var(--gold);" title="Basculer entre P1 Client et P1 Fondateur (aucune autorité ajoutée)">
+          <option value="CLIENT">P1 CLIENT</option>
+          <option value="FOUNDER">P1 FONDATEUR</option>
+        </select>
+        <select id="universe-selector" style="width:170px;padding:6px 10px;">
+          <option value="ALL">Tous les univers</option>
+          <option value="A">A — Administration</option>
+          <option value="B">B — Opérationnel</option>
+          <option value="C">C — Intelligence</option>
+          <option value="D">D — Constitution</option>
+        </select>
+        <select id="project-selector" style="width:175px;padding:6px 10px;"></select>
+        <select id="nav-history-select" style="width:140px;padding:6px 10px;" title="Historique de navigation"><option value="">Historique...</option></select>
+        <input id="global-search" placeholder="Recherche globale..." style="width:170px;padding:6px 10px;" />
+        <label style="font-size:12px;color:#8fa3bf;display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="auto-refresh-toggle" style="width:auto;" /> Auto-refresh (5s)
+        </label>
+        <button id="btn-fav-toggle" title="Ajouter/retirer des favoris locaux">★ Favori</button>
+        <button id="btn-theme-toggle" title="Basculer mode sombre / clair">Thème</button>
+        <button id="btn-test-hold" title="Tester le refus natif d'une mutation non autorisée">Tester garde KX108 (HOLD)</button>
+        <button id="btn-refresh">Actualiser</button>
+      </div>
+    </header>
+    <section class="content" id="main-content">
+      <div class="panel">Chargement de la console P1...</div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

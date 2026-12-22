@@ -1,0 +1,469 @@
+{
+  "schema": "OBSIDIA_P1_CONNECTOR_CAPABILITY_MATRIX_V13",
+  "stages": [
+    "Entrée de catalogue",
+    "Connecteur construit",
+    "Configuration disponible",
+    "Authentification requise",
+    "Connexion réelle constatée",
+    "Capacités qualifiées",
+    "Opération autorisée"
+  ],
+  "apps_sample": [
+    {
+      "app_id": "APP-SHOPIFY",
+      "name": "Shopify",
+      "family": "Commerce et e-commerce",
+      "auth_mode": "OAuth2 / Store Token",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter les produits",
+          "tier": "LECTURE",
+          "auth": "API_TOKEN_NOT_CONNECTED"
+        },
+        {
+          "op": "Consulter les commandes",
+          "tier": "LECTURE",
+          "auth": "API_TOKEN_NOT_CONNECTED"
+        },
+        {
+          "op": "Analyser les stocks",
+          "tier": "PROPOSITION",
+          "auth": "BUILD08_CONSULTATIVE"
+        },
+        {
+          "op": "Préparer une modification",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Préparer une opération commerciale",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-shopify"
+      ]
+    },
+    {
+      "app_id": "APP-WOO",
+      "name": "WooCommerce",
+      "family": "Commerce et e-commerce",
+      "auth_mode": "API Key Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter WooCommerce",
+          "tier": "LECTURE",
+          "auth": "API Key Scoped"
+        },
+        {
+          "op": "Préparer action WooCommerce",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action WooCommerce",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-woo"
+      ]
+    },
+    {
+      "app_id": "APP-PRESTA",
+      "name": "PrestaShop",
+      "family": "Commerce et e-commerce",
+      "auth_mode": "API Key Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter PrestaShop",
+          "tier": "LECTURE",
+          "auth": "API Key Scoped"
+        },
+        {
+          "op": "Préparer action PrestaShop",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action PrestaShop",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-presta"
+      ]
+    },
+    {
+      "app_id": "APP-HUBSPOT",
+      "name": "HubSpot",
+      "family": "CRM",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter HubSpot",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Scoped"
+        },
+        {
+          "op": "Préparer action HubSpot",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action HubSpot",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-hubspot"
+      ]
+    },
+    {
+      "app_id": "APP-SALESFORCE",
+      "name": "Salesforce",
+      "family": "CRM",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Salesforce",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Scoped"
+        },
+        {
+          "op": "Préparer action Salesforce",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Salesforce",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-salesforce"
+      ]
+    },
+    {
+      "app_id": "APP-PIPEDRIVE",
+      "name": "Pipedrive",
+      "family": "CRM",
+      "auth_mode": "API Token Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Pipedrive",
+          "tier": "LECTURE",
+          "auth": "API Token Scoped"
+        },
+        {
+          "op": "Préparer action Pipedrive",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Pipedrive",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-pipedrive"
+      ]
+    },
+    {
+      "app_id": "APP-ODOO",
+      "name": "Odoo",
+      "family": "ERP",
+      "auth_mode": "API Key / XML-RPC",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Odoo",
+          "tier": "LECTURE",
+          "auth": "API Key / XML-RPC"
+        },
+        {
+          "op": "Préparer action Odoo",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Odoo",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-odoo"
+      ]
+    },
+    {
+      "app_id": "APP-SAP",
+      "name": "SAP",
+      "family": "ERP",
+      "auth_mode": "OAuth2 / RFC",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter SAP",
+          "tier": "LECTURE",
+          "auth": "OAuth2 / RFC"
+        },
+        {
+          "op": "Préparer action SAP",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action SAP",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-sap"
+      ]
+    },
+    {
+      "app_id": "APP-DYNAMICS",
+      "name": "Microsoft Dynamics",
+      "family": "ERP",
+      "auth_mode": "OAuth2 Entra",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Microsoft Dynamics",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Entra"
+        },
+        {
+          "op": "Préparer action Microsoft Dynamics",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Microsoft Dynamics",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-dynamics"
+      ]
+    },
+    {
+      "app_id": "APP-GMAIL",
+      "name": "Gmail",
+      "family": "Messagerie",
+      "auth_mode": "OAuth2 Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter les messages",
+          "tier": "LECTURE",
+          "auth": "OAUTH2_SCOPED_NOT_CONNECTED"
+        },
+        {
+          "op": "Rechercher",
+          "tier": "LECTURE",
+          "auth": "OAUTH2_SCOPED_NOT_CONNECTED"
+        },
+        {
+          "op": "Préparer un brouillon",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Envoyer un message",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        },
+        {
+          "op": "Classer / Archiver",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-gmail"
+      ]
+    },
+    {
+      "app_id": "APP-OUTLOOK",
+      "name": "Outlook",
+      "family": "Messagerie",
+      "auth_mode": "OAuth2 Graph",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Outlook",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Graph"
+        },
+        {
+          "op": "Préparer action Outlook",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Outlook",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-outlook"
+      ]
+    },
+    {
+      "app_id": "APP-TEAMS",
+      "name": "Teams",
+      "family": "Messagerie",
+      "auth_mode": "OAuth2 Graph",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Teams",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Graph"
+        },
+        {
+          "op": "Préparer action Teams",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Teams",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-teams"
+      ]
+    },
+    {
+      "app_id": "APP-SLACK",
+      "name": "Slack",
+      "family": "Messagerie",
+      "auth_mode": "OAuth2 Bot Token",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Slack",
+          "tier": "LECTURE",
+          "auth": "OAuth2 Bot Token"
+        },
+        {
+          "op": "Préparer action Slack",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Slack",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-slack"
+      ]
+    },
+    {
+      "app_id": "APP-DISCORD",
+      "name": "Discord",
+      "family": "Messagerie",
+      "auth_mode": "Bot Token Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Discord",
+          "tier": "LECTURE",
+          "auth": "Bot Token Scoped"
+        },
+        {
+          "op": "Préparer action Discord",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Discord",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-discord"
+      ]
+    },
+    {
+      "app_id": "APP-TELEGRAM",
+      "name": "Telegram",
+      "family": "Messagerie",
+      "auth_mode": "Bot Token Scoped",
+      "stage": "Entrée de catalogue",
+      "real_connection_observed": false,
+      "local_available": false,
+      "operations": [
+        {
+          "op": "Consulter Telegram",
+          "tier": "LECTURE",
+          "auth": "Bot Token Scoped"
+        },
+        {
+          "op": "Préparer action Telegram",
+          "tier": "PREPARATION",
+          "auth": "CANDIDATE_ONLY"
+        },
+        {
+          "op": "Exécuter action Telegram",
+          "tier": "EFFET_REEL",
+          "auth": "HOLD_EAH_REQUIRED"
+        }
+      ],
+      "permissions_required": [
+        "scope:read:app-telegram"
+      ]
+    }
+  ]
+}

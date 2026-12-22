@@ -1,0 +1,46 @@
+﻿{
+    "c132_challenge_status":  "UNSIGNED_AWAITING_INDEPENDENT_C132_ATTESTATION",
+    "attestation_created":  false,
+    "synthetic_is_independent":  false,
+    "empty_bundle_native_result":  {
+                                       "status":  "HOLD_C132_SIGNATURE_OR_BINDING_INVALID",
+                                       "verified":  false,
+                                       "independent_attestation":  false,
+                                       "cryptographic_signature_valid":  false,
+                                       "signature_reason":  "SIGNATURE_INVALID:KeyError",
+                                       "reason":  "C132_SIGNATURE_OR_BINDING_INVALID"
+                                   },
+    "preconditions":  {
+                          "C132":  "HOLD_MEASUREMENT_NOT_AUTHENTICATED",
+                          "EAH":  "HOLD_EXACT_AUTHORIZATION_ABSENT",
+                          "BINDER":  "HOLD_CANONICAL_RECEIPT_ABSENT",
+                          "authority_mutation":  false
+                      },
+    "PRE":  "NOT_INVOKED",
+    "KX108":  "NOT_INVOKED",
+    "POST":  "NOT_INVOKED",
+    "Binder":  "NOT_INVOKED",
+    "reason":  "C132 fixture is explicitly synthetic; no production attestation or authorization fabricated.",
+    "regression_observations":  [
+                                    {
+                                        "component":  "PRE/KX108",
+                                        "invocation":  "real native decision path via test_15; canonical but test-only fixture",
+                                        "result":  "Sigma pipeline called once; verified decision record HOLD under absent C132; ALLOW-only test skipped"
+                                    },
+                                    {
+                                        "component":  "POST",
+                                        "invocation":  "real native function invoked with absent binding",
+                                        "result":  "REJECTED before kernel; kx108_kernel_call_count=0"
+                                    },
+                                    {
+                                        "component":  "C132",
+                                        "invocation":  "native challenge/verifier and suite",
+                                        "result":  "synthetic challenges and test-only verifier cases; independent_attestation=false"
+                                    },
+                                    {
+                                        "component":  "Binder",
+                                        "invocation":  "not invoked",
+                                        "result":  "no eligible canonical execution receipt"
+                                    }
+                                ]
+}

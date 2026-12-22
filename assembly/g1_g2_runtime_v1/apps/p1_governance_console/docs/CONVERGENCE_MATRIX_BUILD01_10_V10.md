@@ -1,0 +1,9 @@
+# MATRICE DE CONVERGENCE BUILD01–BUILD10 (V10)
+
+| Module Natif | Statut Réel | Qualification Technique | Autorisation / Activation |
+|---|---|---|---|
+| BUILD01–06 (Administration) | `READONLY_CONNECTED` | `NATIVE_CALL_OBSERVED` | `READONLY_ONLY` / `HOLD` |
+| BUILD07 (Gouvernance Exécutions) | `ARTIFACTS_VERIFIED` | `NATIVE_CALL_OBSERVED` & `NATIVE_REFUSAL_OBSERVED` | `EAH_AND_C132_MISSING` / `HOLD` |
+| BUILD08 (Intelligence Structurelle) | `ARTIFACTS_VERIFIED` | `NATIVE_CALL_OBSERVED` | `NOT_GRANTED` / `HOLD` |
+| BUILD09 (Ingénierie Obsidure) | `BUILD09_FOUND` | `DEMONSTRATION_LABORATOIRE_NATIF` (`NOT_APPLIED`) | `NOT_GRANTED` / `HOLD` |
+| BUILD10 (Convergence Constitutionnelle) | `NATIVE_BUILD10_NOT_DELIVERED` | `INACCESSIBLE_SOURCE_BUILD10` | `PENDING` / `HOLD` |

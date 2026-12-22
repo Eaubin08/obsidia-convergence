@@ -1,0 +1,626 @@
+# OBSIDIA Gouvernance — assemblage G1 + G2 (candidat V1)
+
+## Objet
+
+**Un seul produit / un seul point d'entrée logique** : `obsidia_governance_runtime_v1.py`.
+Les composants en dessous sont des rails internes gouvernés, pas des moteurs
+souverains concurrents. Le modèle distribué multi-runtimes demeure une
+architecture **future** d'Obsidia global.
+
+Le candidat assemble des sources effectivement récupérées sur GitHub sans
+modifier aucun dépôt source des deux PC. Il **ne démarre pas de service** et
+**n'active pas APPLY**. `execution_authorized` reste faux au niveau de la façade.
+
+## Machine / provenance — noms gelés
+
+| Machine | Identité | Source |
+|---|---|---|
+| **Portable** | `DESKTOP-Q5MD7J7` / `C:\Users\User` | K1 V5, 34 fichiers source, HEAD `d48c3a885fca4d09584f77c353fd725d104aa863` |
+| **Fixe** | `DESKTOP-SDOG0EL` / `C:\Users\Aubin` | 4A1 / X108-CREATE / V01 C1 WORLD_ACTION |
+
+Source GitHub : `Eaubin08/obsidia-convergence`, branche amont
+`build/g1-g2-contract-merge-v0`, dossiers `imports/pc1-k1-v5-runtime*`
+et `imports/pc2-governance-g1-g2`.
+
+La preuve de provenance de **chaque fichier** est `ASSEMBLY_PROVENANCE.json`.
+**33/34 fichiers K1 sont bit-à-bit identiques** à leur SHA256 importé.
+La seule variante volontaire est `scripts/obsidia_kx108_decision_store.py` :
+K1 HMAC et fonctions existantes conservés, extension WORLD_ACTION non autorisante.
+Le Merkle 4A1 a également son SHA256 de source exact.
+
+## Un runtime, plusieurs rails
+
+| Rail interne | Source retenue | État dans le candidat | Autorise une mutation ? |
+|---|---|---|---|
+| Sigma / GuardX108 | Portable K1 | Évaluation directe d'un `DomainAggregate` | **Non** |
+| KX108 K1 PRE/POST | Portable K1 V5 | Sources HMAC, tickets, preuve et rollback assemblées | **HOLD** (validation complète requise) |
+| UPDATE existant | Portable K1 | `prepare_existing_update` délègue au préparateur canonique | **Non** (PREPARE seulement) |
+| CREATE cible absente | Contrat G2 + PC2 CREATE | Protection canonique, absence de cible, chemins/jonctions | **Non** (préflight seulement) |
+| WORLD_ACTION | V01 C1 + maintien K1 | Evidence append-only ; même un `ALLOW` construit par l'appelant est inéligible | **Non** |
+| Merkle | Fixe 4A1 | Calcul de racine sans écriture du `merkle_seal.json` | **Non** |
+| Write Closure | Fixe 4A1 | Variantes disponibles pour comparaison, **pas encore portées en APPLY** | **HOLD** |
+| CLI / Obsidure / Ragnarok | Étapes ultérieures | Non raccordés, non démarrés | **Non** |
+
+Le moteur K1 authentifié reste l'autorité. Ni `Sigma ALLOW`, ni une valeur
+`x108_gate` transportée dans un message, ni la preuve WORLD_ACTION ne
+constituent une permission d'exécution.
+
+## Tests effectivement réalisés
+
+- **26/26 PASS** : suites `unittest` autonomes (11 contrats du runtime,
+  15 contrôles des collecteurs de dépendances, de la reprise C2 et des fins de ligne).
+- **40 fichiers Python** analysés sans erreur syntaxique.
+- Import des classes K1 `GovernedBoundedApply` et du pilote
+  `prepare_governed_execution` : **PASS**.
+- `pytest` **non disponible dans l'environnement d'assemblage Linux** :
+  les tests K1/Windows, le handle V5 et les tests PC2 ne sont **PAS validés ici**.
+
+Commande Windows / PowerShell, à exécuter uniquement après récupération de
+la branche de build, sans lancer de service :
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path ".\assembly\g1_g2_runtime_v1").Path
+py -3 -B -m unittest discover -s .\assembly\g1_g2_runtime_v1\tests\integration -p 'test_unified_runtime_stdlib_v1.py' -v
+py -3 -m pytest -q -p no:cacheprovider .\assembly\g1_g2_runtime_v1\tests\cli
+```
+
+Les tests `pytest` complémentaires de l'extension et de CREATE se trouvent
+dans `tests/integration`. Ils restent à exécuter sur Windows avec `pytest`.
+
+## Blocages contractuels avant release / investisseur
+
+1. **Dépendances du projet non publiées dans les 34 sources** :
+   `obsidia_candidate_patch_v1.py`, `obsidia_bounded_mission_v0.py`,
+   `obsidia_mission_authority_v0.py`,
+   `obsidia_mission_authority_integration_v0.py`, ainsi que
+   `sigma/domains/*_agents.py` et `sigma/registry.py`.
+   Ce candidat n'est pas une distribution autonome du système complet.
+2. **Contrat CREATE** : raccorder le vrai producteur Jarvis et le PRE PC2 à
+   K1 HMAC / HumanApproval ; refus des cibles existantes et recontrôle
+   anti-TOCTOU au dernier point d'écriture.
+3. **4A1 Write Closure** : revue des différences avec `obsidia_build.py`
+   et preuve qu'aucune écriture ne contourne le rail canonique.
+4. **WORLD_ACTION** : un producteur kernel attesté, vérification de l'identité
+   du call et décision KX108 originale sont nécessaires avant tout egress.
+   Le mode `EVIDENCE_ONLY` ne doit pas être promu implicitement.
+5. **Gates Windows K1** : suite complète PRE/POST, HMAC, anti-rejeu,
+   stable-handle V5, rollback, tests négatifs et preuves de fermeture.
+
+**Verdict** : `ASSEMBLY_CANDIDATE_PASS` (structure, contrats locaux) ;
+`FULL_FUNCTIONAL_G1_G2_HOLD` (aucun APPLY réel, aucune démo sécurité certifiée).
+
+## Point d'entrée Python (observation, aucune mutation)
+
+```python
+from obsidia_governance_runtime_v1 import get_runtime
+from sigma.contracts import DomainAggregate
+
+runtime = get_runtime()
+print(runtime.capabilities())
+result = runtime.evaluate(DomainAggregate(
+    domain="tooling_build", market_verdict="ACT",
+    confidence=0.95, agent_votes=[]
+))
+assert result["execution_authorized"] is False
+```
+
+Le code doit être appelé avec `assembly/g1_g2_runtime_v1` dans
+`PYTHONPATH`. Les sorties observées sont des preuves et des propositions,
+pas une autorisation de production.
+
+## Régression Windows étendue du 18 novembre 2026 — fermeture du packaging
+
+Sur `DESKTOP-Q5MD7J7` : **100 PASS, 1 skip, 36 FAIL, 75 ERROR**.
+Les traces des FAIL/ERROR observés concernent des imports `sigma.domains`
+et d'anciennes références relatives `tests/cli/...` vers une fixture absente,
+pas des assertions démontrant une brèche de KX108. **G1/G2 reste HOLD.**
+
+Deux outils non souverains sont disponibles dans `tools/` :
+
+1. `export_k1_missing_deps_portable_v1.py` — sur le **portable seulement**,
+   sélectionne douze fichiers K1 attendus (+ deux `__init__.py` facultatifs),
+   compare les empreintes et refuse les erreurs de machine, de branche,
+   de chemin ou les secrets connus. Sans `--push`, il est en lecture seule.
+   Avec `--push`, il publie les sources et leur manifeste dans la branche
+   actuelle, sans modifier le worktree source.
+2. `verify_windows_g1_g2_v1.ps1` — bloque si les dépendances restent absentes,
+   se place temporairement à la **racine de l'assemblage** pour les anciennes
+   fixtures `runpy.run_path("tests/cli/...")`, puis lance la suite pytest ;
+   il ne démarre aucun serveur et ne modifie aucun FIX.
+
+Depuis `C:\Users\User\obsidia-convergence` et sur une branche propre :
+
+```powershell
+git pull --ff-only
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\export_k1_missing_deps_portable_v1.py
+# Si la vérification confirme les fichiers et leur caractère publiable :
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\export_k1_missing_deps_portable_v1.py --push
+& .\assembly\g1_g2_runtime_v1\tools\verify_windows_g1_g2_v1.ps1
+```
+
+Le script d'export effectue un contrôle limité des secrets courants, **pas**
+un audit exhaustif de confidentialité. Le dépôt étant **public**, consulter
+la liste des douze fichiers avant `--push`.
+
+### Complément C2 après le premier export (portable `ecaf6729`)
+
+Le premier complément a publié 14 fichiers dans le commit `e36017dbe31beb103a6c2c7727beaa8ce82b2836`.
+La nouvelle collecte Windows s'arrête sur :
+`ModuleNotFoundError: obsidia_family_wiring_apply_bridge_v0`.
+Ce n'est pas encore une assertion métier sur KX108 ; la collecte est bloquée
+avant exécution des tests.
+
+Le collecteur V2 `tools/export_k1_c2_bridge_deps_portable_v2.py` cible
+le bridge et ses dépendances **statiquement identifiables** dans les
+modules G1/G2 seulement ; il n'écrase aucun fichier déjà assemblé et
+refuse une collecte excessive.
+
+```powershell
+git pull --ff-only
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\export_k1_c2_bridge_deps_portable_v2.py
+# Vérifier la liste avant publication sur GitHub PUBLIC :
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\export_k1_c2_bridge_deps_portable_v2.py --push
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\assembly\g1_g2_runtime_v1\tools\verify_windows_g1_g2_v1.ps1"
+```
+
+Le test Windows ne doit être relancé qu'après un `G1G2_C2_BRIDGE_GITHUB_PUSH_PASS=True`.
+Le mode `EVIDENCE_ONLY` et le veto `HOLD` sont inchangés.
+
+### Complément C2 Obsidure — dépendance découverte après publication V2
+
+Sur le **portable `DESKTOP-Q5MD7J7`**, la source bridge C2 a été publiée
+au commit `ad127294b8a75f27f314b7fe01b23422685f9de6`, SHA256
+`c15e7f4c255cd4648e20d4f5677b069dcafd452d29ac2ee4fb5f81e02ca2283c`.
+Lors de la collecte Windows suivante, le bridge charge le validateur canonique
+`scripts/obsidure_bounded_apply.py`, qui était absent de l'assemblage.
+Le sélecteur V2 ne reconnaissait pas les imports `obsidure_*` : c'est une
+erreur de fermeture de dépendances, **pas encore une régression fonctionnelle**.
+
+L'outil V3 part du validateur C2 et suit statiquement ses dépendances
+`obsidia_*`, `obsidure_*`, `sigma.*`, `periphery.world_calls.*`, avec seuils
+stricts (**30 fichiers / 2,5 Mo**), manifestes SHA256 et exclusion des autres
+composants. Aucune mutation de la source K1, aucun APPLY de production.
+
+```powershell
+cd "$env:USERPROFILE\obsidia-convergence"
+git pull --ff-only
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\export_k1_obsidure_c2_deps_portable_v3.py
+# Après lecture de la liste des fichiers destinés au dépôt PUBLIC :
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\export_k1_obsidure_c2_deps_portable_v3.py --push
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\assembly\g1_g2_runtime_v1\tools\verify_windows_g1_g2_v1.ps1"
+```
+
+Si le collecteur affiche `STOP=`, **ne pas forcer** la publication. Le
+résultat des tests fonctionnels reste `HOLD` jusqu'à un PASS Windows réel.
+
+### Reprise V4 du V3 arrêté avant commit (18/11/2026)
+
+Le V3 a sélectionné `scripts/obsidure_bounded_apply.py`, empreinte SHA256
+`4908e421a031752057a7b92c35ab942dafffb2b726f235be3fadb2bd86fca5cf`,
+mais son `--push` s'est arrêté sur `git diff --cached --check`. **Aucun push V3
+n'a été effectué.** Les deux chemins V3 (source + manifeste) sont restés
+indexés localement. Le test Windows lancé ensuite a chargé cette copie locale
+et signalé l'absence de `periphery.agents.agent_obsidure` : ce n'est toujours
+pas une assertion fonctionnelle KX108.
+
+Le récupérateur `tools/recover_c2_portable_v4.py` est conçu pour **cet état
+indexé précis** du portable `DESKTOP-Q5MD7J7` :
+
+1. Vérifie exactement les deux chemins indexés et leurs SHA256, la branche,
+   l'URL du dépôt, le HEAD distant, et refuse toute modification annexe.
+2. Analyse statiquement les imports Python du validateur Obsidure, y compris
+   `periphery.agents.*`, les imports transitifs et les `__init__.py` utiles.
+3. Sélectionne uniquement les fichiers Python manquants (50 fichiers/3 Mo
+   maximum), sans importer leur code ni modifier le FIX source.
+4. En `--push` uniquement, publie la source V3 déjà indexée avec les nouvelles
+   dépendances et un second manifeste de provenance. La source K1 est conservée
+   **octet par octet** : une anomalie de blancs préexistante ne doit pas être
+   corrigée dans le FIX à l'occasion d'un transfert.
+
+**Ne pas relancer V3 ; ne pas effacer ni désindexer ses fichiers.** Depuis la
+racine `C:\Users\User\obsidia-convergence` :
+
+```powershell
+git pull --ff-only
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\recover_c2_portable_v4.py
+# Relire la liste des nouveaux fichiers avant de publier sur le dépôt PUBLIC.
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\recover_c2_portable_v4.py --push
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\assembly\g1_g2_runtime_v1\tools\verify_windows_g1_g2_v1.ps1"
+```
+
+En cas de `STOP=`, ne pas forcer ; garder l'état local et partager la sortie.
+`G1G2_C2_RECOVERY_GITHUB_PUSH_PASS=True` ne signifie que **publication des
+sources**, pas validation fonctionnelle du runtime. Le vrai verdict G1/G2
+reste `HOLD` jusqu'au passage de ses gates Windows et KX108.
+
+#### Évolution de branche du FIX portable — même commit figé
+
+Le portable a été observé sur `feat/gencoin-world-bus-dryrun-v1` avec le **même
+HEAD `ecaf6729f1bcdb05bb8896b7c698d1ae90e56de7`** que le FIX K1 à la
+collecte précédente. Le seul fichier modifié signalé par `git status -sb -uno`
+est `periphery/world_calls/world_action_bus.py` (chantier parallèle).
+
+Le récupérateur V4 reconnaît désormais **uniquement** les branches
+`fix/kx108-zero-vote-guard-v1` et `feat/gencoin-world-bus-dryrun-v1`, à
+condition que le HEAD reste exactement `ecaf6729` et que la source V3 garde
+son SHA256 attendu. Il **exclut** `world_action_bus.py` et bloque toute autre
+source sélectionnée qui serait modifiée ou non suivie, sans changer de branche
+et sans toucher aux modifications concurrentes.
+
+Après `git pull --ff-only`, réutiliser le même outil V4 en mode de contrôle,
+puis en `--push` uniquement après revue de la liste de fichiers.
+
+### Lecture de la régression Windows étendue — 18/11/2026
+
+La commande de diagnostic qui ignorait directement la fixture C2 n'a **pas**
+isolé la totalité de ses consommateurs. Plusieurs suites K1 chargent encore
+`tests/cli/test_governed_content_apply_c2_v0.py` via `runpy.run_path()`.
+
+Rapport de 7 171 lignes : `113 passed, 1 skipped, 37 failed, 75 errors,
+3 subtests passed` (campagne non validante). Les **112 FAIL/ERROR** affichés
+se classent exhaustivement ainsi :
+
+| Cause observée | Nombre | Interprétation |
+| --- | ---: | --- |
+| `ModuleNotFoundError: periphery.agents` | 78 | Validation Obsidure complète requise par C2/K1 |
+| `ModuleNotFoundError: sigma.base` | 33 | Base canonique Sigma absente du paquet assemblé |
+| Différence CRLF/LF dans un test du collecteur | 1 | Test portable corrigé en écrivant les octets explicitement |
+
+Ce comptage ne révèle **aucune assertion d'autorité KX108 évaluée puis
+échouée** parmi ces 112 cas : ils sont bloqués par import ou par un test
+de fins de ligne. Il ne prouve pas non plus l'absence de faille une fois
+la stack canonique chargée.
+
+**Décision :** arrêter l'extension automatique du paquet public de sources
+Obsidure, qui dépasse les seuils bornés. Faire passer et publier les preuves
+du socle effectivement autonome séparément ; conserver explicitement les
+gates K1/C2 et leurs consommateurs transitifs en `HOLD`, sans les considérer
+comme des PASS. Réexaminer ensuite un raccordement contrôlé au runtime
+canonique complet, sans fusion par copie brute.
+
+### Premier PASS Windows du socle autonome — 18/11/2026
+
+Sur **le portable `DESKTOP-Q5MD7J7`**, depuis
+`C:\Users\User\obsidia-convergence\assembly\g1_g2_runtime_v1` :
+
+```powershell
+py -3 -B -m pytest -q -p no:cacheprovider tests/integration
+```
+
+Résultat communiqué par l'exécution locale Windows :
+
+```
+70 passed, 1 skipped, 3 subtests passed in 0.47s
+```
+
+**Verdict borné : `G1_G2_AUTONOMOUS_INTEGRATION_TESTS_PASS`** pour la suite
+`tests/integration` effectivement exécutée. Le cas skipped reste à qualifier
+avant toute certification complète. Ce PASS ne valide ni la suite K1/C2,
+ni le chargement de `sigma.base`/`periphery.agents`, ni l'APPLY production.
+
+**Statut inchangé : `FULL_FUNCTIONAL_G1_G2_HOLD`.**
+Les deux fichiers de l'export V3 restés indexés sur le portable ne sont pas
+supposés publiés : ne pas les effacer ni réexécuter les collecteurs V3/V4
+en `--push` sans une nouvelle revue de portée. Ne pas élargir automatiquement
+le dépôt public à l'ensemble des dépendances transitives d'Obsidure.
+
+### G2 — durcissement PRE CREATE des alias de chemins Windows (18/11/2026)
+
+Le prédicat `_is_protected` du rail K1 effectue une comparaison de préfixe
+sensible à la casse. Sous Windows, `Proofs/fichier` et `proofs/fichier`
+peuvent pointer au même emplacement. Le contrat CREATE a donc été renforcé
+**dans le candidat d'intégration uniquement** : double vérification de la
+politique canonique (chemin exact + chemin `casefold`), refus des noms de
+périphériques Windows, des points/espaces finaux, des alias potentiels 8.3,
+des caractères interdits et des racines invalides. Toute ambiguïté mène à
+`HOLD_CREATE_PRE`. Aucun `ALLOW`, aucune écriture de cible.
+
+Preuve locale d'assemblage : **30 tests `unittest` autonomes PASS**, dont
+4 nouveaux tests ciblés (Linux, Python 3.12), sans pytest ni source canonique
+du FIX chargée. La suite Windows complète et les tests K1/C2 restent à
+relancer après mise à jour du clone : le nouveau correctif **n'est pas encore
+validé sur Windows**.
+
+```powershell
+cd "$env:USERPROFILE\obsidia-convergence"
+git pull --ff-only
+Push-Location .\assembly\g1_g2_runtime_v1
+try {
+    py -3 -B -m pytest -q -p no:cacheprovider tests/integration
+} finally {
+    Pop-Location
+}
+```
+
+Le raccordement canonique Sigma/Obsidure reste un chantier distinct :
+`sigma.base` et `periphery.agents` manquent au paquet autonome et la closure
+Obsidure dépasse les limites de publication prévues. Ne pas créer de faux
+substituts de ces modules et ne pas agrandir le dépôt GitHub public par
+copie massive. Il faut définir et valider l'interface d'intégration réelle
+avant de lever le `HOLD` complet.
+
+### Windows : confirmation du durcissement CREATE — 18/11/2026
+
+Exécution rapportée sur `DESKTOP-Q5MD7J7` après récupération du commit
+`b61dc328b27305f1fede12926070f3f5855d6247` :
+
+```
+89 passed, 1 skipped, 17 subtests passed in 0.62s
+```
+
+**Verdict : `G1_G2_AUTONOMOUS_INTEGRATION_TESTS_PASS` confirmé sur Windows.**
+Les 17 sous-tests couvrent notamment les refus des nouveaux chemins ambigus.
+Le skip Windows (création de symlink sans privilège) est préservé et les
+tests de jonction simulée restent exercés. La validation intégrale K1/C2 et
+l'APPLY réel ne sont **pas** couverts par ce résultat.
+
+### Prochaine frontière : relever les ABI canoniques sans exporter leur code
+
+L'assemblage autonome ne contient pas les véritables modules `sigma.base`
+et `periphery.agents`. Un export transitif complet d'Obsidure dépasse la
+portée autorisée du dépôt public. Avant de dessiner un raccordement effectif,
+`tools/inspect_canonical_k1_abi_portable_v1.py` inspecte **uniquement l'AST**
+de six modules K1 sur le portable, à HEAD `ecaf6729...` : noms, paramètres,
+imports statiques, tailles et empreintes SHA256. Il refuse les fichiers
+modifiés par rapport au commit figé, les liens hors source et les mauvais PC.
+Il n'exécute aucun module lu, ne démarre aucun serveur, ne copie aucune
+source et ne modifie ni le FIX ni le dépôt d'intégration.
+
+Depuis `C:\Users\User\obsidia-convergence` sur le **portable** :
+
+```powershell
+git pull --ff-only
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\inspect_canonical_k1_abi_portable_v1.py
+```
+
+Résultat attendu de contrôle : `K1_CANONICAL_ABI_READONLY_PASS=True` ou un
+`STOP=...` expliquant précisément la pièce bloquante. La sortie contient des
+signatures de fonctions et hashes, **pas le contenu des fichiers**. Ne pas
+confondre cette inspection avec une validation fonctionnelle ni autoriser
+les écritures sur cette base seule.
+
+#### Reprise de l'inspection après déplacement du HEAD du FIX
+
+Sur le portable, l'inspection V1 a retourné `STOP=SOURCE_HEAD_MISMATCH`.
+Cela signifie **seulement** que le HEAD courant ne correspond plus à
+`ecaf6729f1bcdb05bb8896b7c698d1ae90e56de7` : aucune preuve n'a été
+produite que les six modules Sigma/Obsidure auraient changé.
+
+Le garde est désormais précis au fichier : un HEAD plus récent est accepté
+**uniquement si chacun des six fichiers** est identique octet pour octet à
+son blob dans le commit K1 gelé **et** dans le HEAD courant. Aucun nouveau
+HEAD n'est approuvé globalement. Le changement d'une seule source analysée
+retourne `STOP=SOURCE_FILE_DIFFERS_FROM_FROZEN_K1_HEAD:<fichier>` ou
+`STOP=SOURCE_FILE_DRIFT_FROM_CURRENT_HEAD:<fichier>`. La branche active et
+les chantiers parallèles restent intacts, notamment `world_action_bus.py`.
+
+Les contrôles locaux `unittest` sont passés à **35 PASS**, dont un nouveau
+test avec un dépôt Git temporaire : avancement du HEAD sans changement des
+modules = acceptation ; divergence de code du module = refus. Ce PASS prouve
+le fonctionnement du garde, pas les signatures des sources canoniques qui
+restent à lire sur le portable.
+
+### ABI canonique : six sources vérifiées sur le portable — 18/11/2026
+
+Le second relevé sur `DESKTOP-Q5MD7J7` a finalement produit :
+
+```
+CURRENT_HEAD=6fb69ec45e1aec31e382eee58510fe691ed27e7f
+SOURCE_BRANCH=feat/gencoin-world-bus-dryrun-v1
+K1_CANONICAL_ABI_READONLY_PASS=True
+ALL_SIX_FILES_MATCH_FROZEN_K1_AND_CURRENT_HEAD=True
+RELEASE_AUTHORIZATION=False
+```
+
+Les **six fichiers** ont la même identité octet par octet dans le FIX K1
+gelé (`ecaf6729...`) et le HEAD courant de la branche Gencoin. Leurs SHA256
+et **12 points d'entrée pertinents** sont gelés dans
+`contracts/K1_CANONICAL_ABI_SNAPSHOT_20261118.json`. La concordance de ce
+snapshot avec les six lignes `ABI=` du relevé Windows a été revérifiée :
+**6/6 empreintes et 12/12 signatures conformes**.
+
+| Rail | Points d'entrée observés | Décision d'intégration |
+|---|---|---|
+| Sigma | `BaseAgent.evaluate(state)`, `run_tooling_build_pipeline(state)` | Contrat identifié, implémentation canonique non chargée |
+| Sigma registry | `get_sigma_domain(domain)`, `validate_sigma_registry()` | Contrat identifié, tests effectifs HOLD |
+| Obsidure | `evaluate_repair_proposal`, `get_last_repair_runtime_evidence` | Capacité à examiner sans APPLY direct |
+| Validateur C2 | `load_and_validate_proposal`, `dryrun_bounded` | Signatures identifiées, effets et retours à vérifier |
+| Bridge C2 | `build_child_execution_from_obsidure_proposal` | Signature identifiée, raccordement fonctionnel HOLD |
+
+Les méthodes `AgentObsidure.apply_proposal`, `run_bounded_apply` et
+`run_obsidure_bounded_apply_pipeline` restent **non activées**. Une signature
+AST n'établit ni les effets, ni les valeurs de retour, ni la compatibilité
+des dépendances. La prochaine opération utile est un contrat de frontière
+*observation/proposition → preuve PRE canonique*, suivi de tests négatifs
+contre l'autorisation par avis Sigma ou par simple argument de l'appelant.
+
+**Aucun module privé supplémentaire n'a été publié et `FULL_FUNCTIONAL_G1_G2_HOLD` reste en vigueur.**
+
+### Frontiere Sigma → Gouvernance (candidat borné, sans APPLY)
+
+`ObsidiaGovernanceRuntime.evaluate_tooling_build_advisory(votes)` raccorde
+les classes **déjà assemblées** `sigma.contracts.AgentVote`,
+`sigma.aggregation.aggregate_tooling_build` et `sigma.guard.GuardX108`.
+Il ne crée ni nouvel algorithme souverain ni moteur concurrent.
+
+| Entrée | Contrôle d'admission | Sortie |
+|---|---|---|
+| 0 vote | Agrégation K1 zéro-vote conservée | `BUILD_BLOCK`, aucune autorisation |
+| 1–3 votes, plus de 4 votes, doublons | Quorum/identifiants refusés | `HOLD` |
+| 4 votes distincts `tooling_build` consultatifs | Validation des types, domaines, autorité et signaux | Avis + gate observé, **jamais de ticket** |
+| Contrat souverain injecté, domaine différent, confiance non finie | Refus de la frontière consultative | `HOLD` |
+
+La sortie ne propage pas `ticket_id`, `decision_id`, `HumanApproval` ni
+une enveloppe KX108 directement consommable. Même si le Guard observe
+`ALLOW`, `execution_authorized=false` et `action_ticket_issued=false`.
+Un vote `AgentVote` transmis par un appelant **n'est pas une preuve de son
+origine** : cette étape valide le comportement de la frontière, pas les
+agents Sigma canoniques absents (`sigma.base`, `sigma.domains`).
+
+La provenance et les signatures d'Obsidure sont consignées dans
+`contracts/K1_CANONICAL_ABI_SNAPSHOT_20261118.json`, mais **aucune méthode
+Obsidure n'est importée, exécutée ni promue en APPLY**. Une inspection des
+effets/retours du véritable `AgentObsidure` et du validateur C2 reste requise
+avant le raccordement proposition → PRE canonique.
+
+Tests autonomes :
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path '.\assembly\g1_g2_runtime_v1').Path
+py -3 -B -m unittest discover -s .\assembly\g1_g2_runtime_v1\tests\integration -p 'test_*stdlib_v1.py' -q
+```
+
+Sur l'environnement d'assemblage Linux : **41 tests unittest PASS** (dont
+six nouveaux tests de frontière consultative). Le portable
+`DESKTOP-Q5MD7J7` a également exécuté **41/41 PASS sur Windows** après
+`git pull --ff-only` jusqu'au commit `bd93f6b`. Le circuit K1/C2 complet
+reste à confirmer. **G1/G2 RELEASE HOLD**.
+
+### Obsidure → KX108 PRE : risque de représentation et relevé d'effets
+
+Inspection du pont **déjà publié**
+`scripts/obsidia_family_wiring_apply_bridge_v0.py` : sa sortie
+`BRIDGE_CHILD_READY` porte l'autorité `NON_SOVEREIGN` et
+`write_capability=false`. Cependant, le pont **fixe actuellement**
+`operation_type=UPDATE_TARGET_FROM_SOURCE`, même lorsque le fichier cible
+est absent (`target_pre_sha256=None`). Cette ambiguïté ne doit jamais être
+convertie silencieusement en CREATE : **HOLD contractuel avant KX108 PRE**.
+Le pont attribue aussi temporairement `_OBA.PROPOSALS_DIR` globalement ;
+l'absence d'effets de bord concurrents n'est pas démontrée. Il n'est **pas
+appelé depuis le runtime unifié** à ce stade.
+
+Le nouvel outil `tools/inspect_obsidure_effects_portable_v1.py` prépare la
+preuve complémentaire sur le **portable DESKTOP-Q5MD7J7 uniquement**. Il :
+
+- examine par AST **trois fichiers nommés** et leurs fonctions canoniques ;
+- refuse les écarts aux SHA256, au commit gelé ou au HEAD courant ;
+- émet seulement formes des retours, appels directs et indicateurs d'effets ;
+- n'importe ni n'exécute aucun code source du FIX et n'en publie aucun octet ;
+- ne certifie **pas** l'absence d'effets indirects (`INDETERMINATE_STATIC_ONLY`).
+
+Depuis `C:\Users\User\obsidia-convergence` sur le **portable** :
+
+```powershell
+git pull --ff-only
+$rapport = "$env:USERPROFILE\Downloads\OBSIDIA_OBSIDURE_EFFECTS_PORTABLE_20261118.txt"
+py -3 -B .\assembly\g1_g2_runtime_v1\tools\inspect_obsidure_effects_portable_v1.py |
+    Out-File -FilePath $rapport -Encoding utf8
+Get-Content $rapport -Tail 10
+```
+
+Le fichier du rapport (sans corps de code) devra être examiné avant tout
+raccordement Obsidure → PRE. **46 tests autonomes PASS en assemblage** après
+l'ajout de cinq vérifications du relevé AST. Aucun changement de provenance
+du FIX, aucune activation C2, aucun APPLY. **RELEASE HOLD.**
+
+**Retour portable 18/11/2026** : après remplacement de `Tee-Object`
+(`-Encoding` indisponible sur Windows PowerShell 5.1) par `Out-File`, le
+rapport a été obtenu sur `DESKTOP-Q5MD7J7` avec HEAD
+`2289e0ca2d36b20f3bbb64b0c8072e4f9833b423` : trois fichiers conformes
+aux SHA256 gelés, `K1_OBSIDURE_EFFECTS_READONLY_PASS=True`,
+`RUNTIME_BEHAVIOR_PROVEN=False`, `RELEASE_AUTHORIZATION=False`.
+
+| Fonction canonique examinée | Constat AST (non preuve d'absence d'effets) |
+|---|---|
+| `AgentObsidure.evaluate_repair_proposal` | Appelle `test_repair_proposal`, qui nécessite une revue séparée de ses effets indirects ; met à jour des champs d'état de l'agent |
+| `get_last_repair_runtime_evidence` | Forme de retour incluant statut, proposition, décision et `readonly` ; provenance à confirmer |
+| `load_and_validate_proposal` / `dryrun_bounded` | Lecture de proposition ; retourne/actualise une `BoundedApplySession` |
+| `run_bounded_apply` | Appelle `agent.apply_proposal` : **voie d'écriture à ne pas raccorder** |
+| `run_obsidure_bounded_apply_pipeline` | Contient les appels d'APPLY, tests et reçus : **voie non activée** |
+| `build_child_execution_from_obsidure_proposal` | Lit source/cible et modifie temporairement `_OBA.PROPOSALS_DIR` ; CREATE/UPDATE ambigu : **HOLD** |
+
+L'analyse sur le portable ne couvre pas les variantes Obsidure des **autres
+branches, dépôts ou worktrees**. Le choix d'une source canonique globale
+reste ouvert : ne rien remplacer par simple copie d'un fichier tiers.
+
+### Obsidure F7 → façade unique : admission PRE sans autorisation (build isolé)
+
+`ObsidiaGovernanceRuntime.admit_obsidure_bridge(...)` reçoit **un résultat**
+du pont C2 déjà identifié `build_child_execution_from_obsidure_proposal`.
+Le pont lui-même et les agents F7 **ne sont ni importés ni exécutés** : leur
+fermeture de dépendances et les effets indirects restent non démontrés. Un
+appelant peut forger ce résultat ; l'admission n'établit donc ni la provenance
+authentique de la proposition ni une approbation humaine. La sortie positive
+est strictement `OBSIDURE_PRE_ADMISSION_READONLY`, sans droit d'APPLY.
+
+| Rail | Vérification effectuée | Statut / frontière |
+|---|---|---|
+| Obsidure C2 → enfant | Forme connue du bridge, `NON_SOVEREIGN`, `write_capability=false`, opération `PLANNED`, aucun champ d'autorité injecté | Proposition seulement |
+| K1 source → cible | Chemins Windows littéraux et bornés, protections K1, absence de lien/jonction, identité de racine, SHA256 complet réel de la source | Contrôle lecture seule |
+| `UPDATE_TARGET_FROM_SOURCE` | Cible réellement existante, pré-image SHA256 complète et intacte | Admission sans mutation |
+| `CREATE_TARGET_FROM_SOURCE` | Cible réellement absente, PRE K1 CREATE appelé sans APPLY | Admission sans mutation |
+| Ancien pont C2 : UPDATE + cible absente | **Aucune conversion implicite vers CREATE** | `HOLD` |
+| Sigma, HumanApproval, KX108 PRE/POST, ticket HMAC | Non invoqués ; une valeur `ALLOW` fournie par un appelant ne confère aucun droit | **Exécution `HOLD`** |
+
+**Décisions de sélection F7** (issues de l'inspection des diffs locaux R10/R12) :
+
+- Conserver les propositions et la validation bornée comme **candidates**,
+  sans remplacer l'implémentation K1 de `injected_operations`.
+- Ne pas importer `AgentObsidure.apply_proposal`, `run_bounded_apply` ni le
+  handoff R12 dans ce build : appels possibles à `shutil.copy2`, `mkdir`,
+  écritures JSON et `write_bytes` ; pas de preuve PRE→POST complète.
+- `LeanSandbox` R12 référence un `REPO_ROOT` global plutôt que `self._root`
+  dans une voie : isolation à corriger séparément avant tout essai d'APPLY.
+- Le chemin R12 de reprise renseigne un indicateur de confirmation humaine
+  dans le code et le handoff contient `hash-dummy` : aucune valeur de ces
+  chemins ne peut servir de preuve d'approbation.
+
+Commande de validation locale, sans serveur ni mutation de cible :
+
+```powershell
+cd "$env:USERPROFILE\obsidia-convergence"
+$env:PYTHONPATH = (Resolve-Path '.\assembly\g1_g2_runtime_v1').Path
+py -3 -B -m unittest discover -s .\assembly\g1_g2_runtime_v1\tests\integration -p 'test_*stdlib_v1.py' -q
+```
+
+La fermeture des dépendances F7, les tests Windows, le raccordement de la
+véritable sortie C2, les preuves HumanApproval, PRE/POST KX108 et la protection
+au point d'écriture restent à traiter. **Un seul runtime, `RELEASE HOLD`.**
+
+### Obsidure F7/R10 : ingestion native RepairRequest → RepairVerdict
+
+**Source de contrat revue** : dépôt `Eaubin08/obsidia-x108-proofs`, branche
+`codex/obsidure-f7-r10-isolated`, fichiers :
+
+- `periphery/agents/obsidure_repair_contract.py` : structures sérialisées
+  `RepairRequest`, `RepairProposal`, `RepairCandidateFile`, `RepairVerdict`,
+  frontière `REPAIR_BOUNDARY`, cibles autorisées et protégées ;
+- `scripts/obsidure_repair_r9_adapter_v1.py` : liaison des identifiants
+  request/proposal/C278/verdict, hash des artefacts testés, contrôle de base ;
+- `scripts/obsidure_governed_patch_prepare_adapter_v1.py` : chemin R9 de
+  préparation réutilisé, distinct de toute autorisation ;
+- `OBSIDURE_DIFF_G1G2_20261118_231613.zip` (portable) : écarts locaux F7
+  R10/R12/R12-F6, **pas une source complète à substituer**.
+
+Le nouvel appel **sur la même façade** est
+`ObsidiaGovernanceRuntime.inspect_obsidure_r10_repair(...)`. Ses entrées
+sont les dictionnaires sérialisés par les classes F7 existantes, sans
+chargement d'agent F7, sans script ajouté à la CLI et sans demande à
+Ragnarok.
+
+| Contrat F7 | Contrôle appliqué | Interprétation |
+|---|---|---|
+| RepairRequest/RepairProposal/C278/RepairVerdict | Autorité `KX108_ONLY`, aucun auto-apply ; identifiants cohérents ; C278 `CONTINUOUS` et verdict `PASS` | **Déclarations inspectées**, origine non attestée |
+| RepairCandidateFile | Contenu complet, `change_kind=MODIFY/CREATE`, cible et extension dans le scope F7+K1 | Proposition seulement |
+| `tested_artifacts[]` | Identités exactes, SHA256 complet du contenu UTF-8, absence de doublon | Contrôle de substitution |
+| MODIFY | Cible existante, absence de reparse, SHA256 de base réel, différence effective | Inspection lecture seule |
+| CREATE | Préimage absente, G2 preflight canonique, aucun fichier créé | **Ne convertit pas vers le rail R9 UPDATE** |
+| Handoff / HumanApproval / KX108 / R8 replay | Non appelés ; `r9_prepare_executed=false` | **HOLD exécution** |
+
+Cette frontière ne valide **pas** la provenance réelle du sandbox : un appelant
+peut encore fabriquer `PASS` et `CONTINUOUS`. Elle ne fabrique jamais de
+ticket HMAC, de décision PRE, ni d'approbation humaine. Le contrôle SHA du
+fichier cible est un instantané : il devra être refait sous verrou au point
+d'écriture. Le R9-B1 historique prépare des fichiers mais ne supporte pas
+CREATE sur cible absente ; aucune adaptation implicite n'a été créée.
+
+F7 R12 reste exclu des entrées exécutables : `LeanSandbox` dépend d'une
+racine globale dans une voie, le handoff R12 contient un hash factice et
+la reprise R12 fabrique un booléen de confirmation humaine. Les capacités
+de réparation/replay pourront être reprises **après** tests et attestation
+de provenance, sans substitution de source K1.
+
+Tests : `test_obsidure_r10_repair_intake_stdlib_v1.py` couvre l'acceptation
+lecture seule, CREATE absent, refus des liens, de l'identité incohérente,
+des SHA modifiés, des cibles protégées et d'un résultat synthétique.
+**La validation Windows et la fermeture canonique restent à effectuer.**

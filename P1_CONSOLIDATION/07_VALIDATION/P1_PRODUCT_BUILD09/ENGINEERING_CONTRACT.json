@@ -1,0 +1,52 @@
+{
+  "schema": "P1_ENGINEERING_CONTRACT_V1",
+  "revision": 1,
+  "fields": {
+    "engineering_id": "string",
+    "mission_id": "BUILD07 mission candidate id",
+    "task_id": "string",
+    "source_contract": "P1_BUILD07_GOVERNED_MISSION_V1",
+    "objective": "immutable objective reference",
+    "operation_type": [
+      "CONSTRUCT",
+      "ADAPT",
+      "REPAIR",
+      "EXTEND",
+      "INTEGRATE",
+      "TRANSFORM",
+      "MIGRATE",
+      "OPTIMIZE",
+      "REUNIFY"
+    ],
+    "reference_heritage": "source ids and SHA256 inventory",
+    "authorized_sources": "explicit repo-relative paths",
+    "protected_sources": "read-only refs",
+    "expected_features": "feature ids",
+    "preserve_features": "feature ids",
+    "constraints": "origin-tagged constraints",
+    "dependencies": "versioned dependency ids",
+    "target_language": "format id",
+    "target_environment": "isolated environment id",
+    "validation_criteria": "tests/protocols",
+    "conservation_criteria": "feature/variant/source/provenance checks",
+    "proposed_allowed_effects": [
+      "WRITE_CANDIDATE_ONLY"
+    ],
+    "forbidden_effects": [
+      "CLIENT_REAL_EFFECT",
+      "AUTO_APPLY",
+      "AUTO_COMMIT",
+      "AUTO_PUSH",
+      "AUTO_MERGE",
+      "SOVEREIGN_ACT"
+    ],
+    "resume_conditions": "hash/checkpoint conditions",
+    "rollback_conditions": "candidate disposal or native rollback condition",
+    "expected_evidence": "source/test/build receipts",
+    "build08_provenance": "analysis and candidate hashes",
+    "build07_restrictions": "KX108_ONLY and effect controls"
+  },
+  "integrity": "canonical JSON SHA256; revisions link parent_contract_sha256",
+  "authority": "NON_SOVEREIGN",
+  "activation": "NOT_GRANTED"
+}

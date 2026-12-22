@@ -1,0 +1,267 @@
+{
+  "schema": "P1_BUILD07_SKIP_CLOSURE_MATRIX_V1",
+  "source_run": "BUILD07 transcript; independently replayed with pytest 9.0.3 / Python 3.13.3 on Windows",
+  "skip_count": 22,
+  "all_exact_reasons": [
+    "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+    "PRE ALLOW exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements"
+  ],
+  "tests": [
+    {
+      "test_id": "tests/cli/test_kx108_pre_execution_gate_v0.py::test_16_17_real_clean_approved_pre_state_yields_allow",
+      "feature": "authentic PRE ALLOW decision path",
+      "reason_exact": "PRE ALLOW exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "independent C132 rule measurements in canonical PRE evidence",
+      "environmental_dependency": "qualified measurement producer/evidence absent in this test fixture; no platform limitation asserted",
+      "validation_dependency": "test helper skips ALLOW-only path when canonical record is authenticated HOLD with measurement_count=0",
+      "authority_dependency": "KX108_ONLY refuses RULELESS_VOTE_CANNOT_AUTHORIZE; no authority bypass allowed",
+      "resolvable_without_activation": true,
+      "classification": "VALIDATION_FIXTURE_AND_C132_EVIDENCE_DEPENDENCY; legitimate KX108 HOLD retained"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_a_pre_id_missing_rejected_no_kernel_call",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_a2_pre_id_empty_rejected",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_b_pre_record_integrity_invalid_rejected",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_c_referenced_record_is_post_phase_rejected",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_d_e_pre_gate_hold_or_block_rejected",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_f_pre_approval_id_mismatch_rejected",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_g_pre_eah_mismatch_rejected",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_h_post_binding_eah_mismatch_rejected",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_i_tampered_envelope_eah_drift_rejected",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_i2_missing_post_binding_field_rejected",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_j_valid_linked_post_executes_kernel_once",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_j2_kernel_invoked_exactly_once",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_19_pre_record_hash_bound_from_reloaded_record",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_19b_changing_pre_bytes_rejects_linked_post",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_11_linked_post_record_fields",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_22_post_allow_keeps_eligible",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_22b_post_hold_must_rollback",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_22c_post_block_must_rollback",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_23e_invalid_post_record_must_rollback",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_23f_unlinked_post_record_holds",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    },
+    {
+      "test_id": "tests/cli/test_kx108_post_pre_binding_v0.py::test_25b_disposition_never_writes",
+      "feature": "POST/PRE linkage, refusal, disposition, or mutation-boundary case",
+      "reason_exact": "POST binding negative/positive exercise requires an ALLOW PRE; the authentic record is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE with no independent C132 measurements",
+      "technical_dependency": "shared chain fixture calls authenticated PRE gate before test body; its C132 measurement channel is NOT_PROVIDED and count 0",
+      "environmental_dependency": "no independent C132 measurement fixture supplied; not evidence of OS/platform failure",
+      "validation_dependency": "suite-level chain fixture short-circuits every test when authentic PRE is HOLD, including negative POST cases",
+      "authority_dependency": "positive POST kernel invocation needs genuine KX108 PRE ALLOW; negative cases could be isolated and tested without creating ALLOW",
+      "resolvable_without_activation": true,
+      "classification": "MIXED: positive POST cases legitimately HOLD; negative-path test coverage is fixture-coupled and technically separable"
+    }
+  ],
+  "classification_summary": {
+    "PRE_ALLOW_positive": 1,
+    "POST_chain_cases": 21,
+    "shared_guard_reason": "authentic PRE gate HOLD due absent independent C132 measurements",
+    "missing_human_approval": "not indicated as skip reason by pytest output",
+    "unresolvable_without_activation": [
+      "positive KX108 PRE ALLOW and dependent positive POST execution"
+    ],
+    "resolvable_without_activation": [
+      "negative POST validation cases can use HOLD/invalid PRE fixtures without manufacturing ALLOW; requires fixture refactor"
+    ]
+  },
+  "technical_defects_fixed_in_build08": [],
+  "legitimate_holds_retained": true
+}

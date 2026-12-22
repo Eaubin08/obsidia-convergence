@@ -1,0 +1,173 @@
+{
+  "comparison": {
+    "schema": "P1_OPTIMIZATION_COMPARISON_V1",
+    "criteria": [
+      {
+        "id": "steps",
+        "origin": "fixture-measurement"
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "heritage-drop-variant",
+        "criteria": {
+          "steps": {
+            "value": 2,
+            "origin": "fixture-measurement",
+            "weight": null,
+            "status": "KNOWN"
+          }
+        },
+        "incompatible_constraints": [
+          "retain-variant-handler"
+        ],
+        "admissible_for_review": false,
+        "authorizing": false
+      },
+      {
+        "candidate_id": "heritage-cache-shared-parse",
+        "criteria": {
+          "steps": {
+            "value": 6,
+            "origin": "fixture-measurement",
+            "weight": null,
+            "status": "KNOWN"
+          }
+        },
+        "incompatible_constraints": [],
+        "admissible_for_review": true,
+        "authorizing": false
+      }
+    ],
+    "ranking": null,
+    "ranking_reason": "NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION",
+    "authorizing": false
+  },
+  "unsafe_candidate_measurement": {
+    "schema": "P1_OPTIMIZATION_MEASUREMENT_V1",
+    "baseline": {
+      "metrics": {
+        "steps": 8
+      }
+    },
+    "projected": {
+      "metrics": {
+        "steps": 2
+      }
+    },
+    "measured_lab": {
+      "metrics": {
+        "steps": 2
+      },
+      "preserved": [
+        "current"
+      ]
+    },
+    "delta": {
+      "steps": -6
+    },
+    "lost_preserved": [
+      "legacy"
+    ],
+    "integration_status": "REJECTED_CONSERVATION_VIOLATION",
+    "evidence_class": "LAB_MEASURED",
+    "authorizing": false
+  },
+  "unsafe_integration": "REJECTED",
+  "safe_candidate": {
+    "schema": "P1_OPTIMIZATION_CANDIDATE_V1",
+    "candidate_id": "heritage-cache-shared-parse",
+    "objective": "reduce steps",
+    "baseline": {
+      "steps": 8
+    },
+    "transformation": {
+      "kind": "cache-shared-parse"
+    },
+    "resources": [
+      "lab-cache"
+    ],
+    "dependencies": [],
+    "constraints": [
+      {
+        "id": "retain-variant-handler",
+        "non_negotiable": true,
+        "satisfied": true
+      }
+    ],
+    "preserve": [
+      "variant-handler",
+      "legacy-variant"
+    ],
+    "expected_effects": {
+      "steps": 6
+    },
+    "adverse_effects": [],
+    "validation_method": "synthetic variant corpus",
+    "rollback": null,
+    "provenance": {
+      "sources": [
+        "fixture:variants"
+      ]
+    },
+    "status": "CANDIDATE",
+    "authorizing": false,
+    "candidate_sha256": "5c96d2931ee68ed22bd6d8983e68c2765617093c3f87cb85b10cc93df90f51d8"
+  },
+  "variants_retained": [
+    "current",
+    "legacy"
+  ],
+  "workflow_runs": {
+    "baseline": {
+      "calls": 8,
+      "outputs": {
+        "current": {
+          "rendered": "current",
+          "ok": true
+        },
+        "legacy": {
+          "rendered": "legacy",
+          "ok": true
+        }
+      }
+    },
+    "unsafe": {
+      "calls": 2,
+      "outputs": {
+        "current": {
+          "rendered": "current",
+          "ok": true
+        }
+      }
+    },
+    "safe": {
+      "calls": 6,
+      "executed_steps": [
+        "parse-shared",
+        "dispatch",
+        "render",
+        "dispatch",
+        "render",
+        "archive-batch"
+      ],
+      "outputs": {
+        "current": {
+          "rendered": "current",
+          "ok": true,
+          "archived": true
+        },
+        "legacy": {
+          "rendered": "legacy",
+          "ok": true,
+          "archived": true
+        }
+      }
+    }
+  },
+  "safe_preserved": [
+    "current",
+    "legacy"
+  ],
+  "safe_measured_calls": 6
+}

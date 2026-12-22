@@ -1,0 +1,38 @@
+{
+  "schema": "P1_AGY_BUILD11_EXAMPLES_V1",
+  "examples": [
+    {
+      "requested_action": "inspect_candidate",
+      "subject": "synthetic-resource-01",
+      "available_capabilities": [
+        "P1.BUILD11.RESOURCE_ADMISSION_PREFLIGHT"
+      ],
+      "missing_data": [
+        "recognized native mandate"
+      ],
+      "prepared_operations": [],
+      "technical_result": "HOLD",
+      "business_result": "not executed",
+      "restriction": "no OS isolation",
+      "decision": {
+        "status": "HOLD",
+        "reason": "MANDATE_NOT_PRESENT"
+      },
+      "proof_refs": [
+        "test_p1_product_adversarial_controls_v1.py"
+      ]
+    },
+    {
+      "requested_action": "replay_receipt_lookup",
+      "subject": "absent-receipt",
+      "technical_result": "NOT_FOUND",
+      "decision": {
+        "status": "NOT_GRANTED",
+        "reason": "no authorization created"
+      },
+      "proof_refs": [
+        "test_p1_product_adversarial_controls_v1.py"
+      ]
+    }
+  ]
+}

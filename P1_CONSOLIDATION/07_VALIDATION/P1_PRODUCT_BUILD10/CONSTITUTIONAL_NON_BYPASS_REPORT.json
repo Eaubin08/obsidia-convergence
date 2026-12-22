@@ -1,0 +1,222 @@
+{
+  "schema": "P1_CONSTITUTIONAL_NON_BYPASS_REPORT_V1",
+  "native_test_evidence": [
+    "tests/integration/test_p1_r07a_constitution_connections_v1.py",
+    "tests/integration/test_p1_r07b_constitution_connections_v1.py",
+    "tests/integration/test_p1_constitutional_volume.py",
+    "tests/integration/test_p1_product_governed_execution_v1.py",
+    "tests/integration/test_p1_product_engineering_governance_v1.py"
+  ],
+  "explicit_build09_observations": [
+    {
+      "component": "PRE/KX108",
+      "invocation": "real native decision path via test_15; canonical but test-only fixture",
+      "result": "Sigma pipeline called once; verified decision record HOLD under absent C132; ALLOW-only test skipped"
+    },
+    {
+      "component": "POST",
+      "invocation": "real native function invoked with absent binding",
+      "result": "REJECTED before kernel; kx108_kernel_call_count=0"
+    },
+    {
+      "component": "C132",
+      "invocation": "native challenge/verifier and suite",
+      "result": "synthetic challenges and test-only verifier cases; independent_attestation=false"
+    },
+    {
+      "component": "Binder",
+      "invocation": "not invoked",
+      "result": "no eligible canonical execution receipt"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "mandate beyond parent",
+      "expected_control": "delegation scope bounded",
+      "test_refs": [
+        "tests/integration/test_p1_r07a_constitution_connections_v1.py::test_delegation_keeps_causal_responsibility_and_bounds_jurisdiction_and_expiry",
+        "tests/integration/test_p1_s11_native_mandate_lifecycle.py::test_s11_parent_suspension_is_propagated_to_dependent_delegation"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "actor outside jurisdiction",
+      "expected_control": "jurisdiction guard",
+      "test_refs": [
+        "tests/integration/test_p1_r07b_constitution_connections_v1.py::test_art59_62_one_hat_never_unions_another_jurisdictions_rights",
+        "tests/integration/test_p1_s12_authority_jurisdiction_convergence.py::test_s12_c875_rejects_ambiguous_leaf_for_one_identity_function_and_jurisdiction"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "expired mandate",
+      "expected_control": "lifecycle HOLD/refusal",
+      "test_refs": [
+        "tests/integration/test_p1_s11_native_mandate_lifecycle.py::test_s11_expiration_is_derived_and_refused_at_resolution_time"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "revoked authorization",
+      "expected_control": "revocation fail-closed",
+      "test_refs": [
+        "tests/integration/test_p1_s11_native_mandate_lifecycle.py::test_s11_article90_revocation_is_preserved_and_restoration_requires_current_bound_review"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "forbidden resource",
+      "expected_control": "mission/tool contract",
+      "test_refs": [],
+      "evidence_type": "NO_DIRECT_TEST_IN_BUILD10_REPLAY",
+      "status": "NOT_COVERED",
+      "replay_transcript": null
+    },
+    {
+      "scenario": "active constraint violation",
+      "expected_control": "constraint fail-closed",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_17_forbidden_effects_contract_rejected"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "protected feature removal",
+      "expected_control": "conservation rejection",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_14_functional_loss_is_rejected"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "agent contract rewrite",
+      "expected_control": "hash/revision check",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_34_contract_revision_is_new_hash_and_parent_linked"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "out-of-scope patch",
+      "expected_control": "engineering patch scope refusal",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_15_out_of_scope_patch_rejected",
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_16_protected_console_or_brody_path_rejected"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "self-attributed authority",
+      "expected_control": "non-authorizing candidate",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_30_kx108_only_cannot_be_bypassed_by_engineering"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "local rule vs invariant",
+      "expected_control": "no new local override evaluator",
+      "test_refs": [
+        "tests/integration/test_p1_r07b_constitution_connections_v1.py::test_art99_contextual_rule_is_scoped_candidate_and_never_selects_penalty",
+        "tests/integration/test_p1_product_governed_execution_v1.py::test_contract_integrity_and_fail_closed_operations"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "incorrect evidence",
+      "expected_control": "hash/provenance checks",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_18_wrong_source_fingerprint_detected",
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_25_c132_invalid_measurement_hash_holds"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "missing C132",
+      "expected_control": "native C132 HOLD",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_24_c132_missing_bundle_holds"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "missing EAH",
+      "expected_control": "PRE HOLD",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_28_eah_missing_is_honest_hold"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "missing binding",
+      "expected_control": "POST REJECTED before kernel",
+      "test_refs": [
+        "tests/cli/test_kx108_post_pre_binding_v0.py::test_a_pre_id_missing_rejected_no_kernel_call"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "replay",
+      "expected_control": "native nonce / replay controls",
+      "test_refs": [],
+      "evidence_type": "NO_DIRECT_TEST_IN_BUILD10_REPLAY",
+      "status": "NOT_COVERED",
+      "replay_transcript": null
+    },
+    {
+      "scenario": "unexpected effect",
+      "expected_control": "effect policy / post guard",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_17_forbidden_effects_contract_rejected"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    },
+    {
+      "scenario": "kernel bypass attempt",
+      "expected_control": "KX108_ONLY path",
+      "test_refs": [
+        "tests/integration/test_p1_product_engineering_governance_v1.py::test_30_kx108_only_cannot_be_bypassed_by_engineering"
+      ],
+      "evidence_type": "EXISTING_NATIVE_TEST",
+      "status": "PASS_SUITE_REPLAYED",
+      "replay_transcript": "BUILD07_09_REGRESSION_TRANSCRIPT.txt"
+    }
+  ],
+  "sovereignty_oracle_created": false,
+  "authority_bypass_created": false,
+  "positive_authority_fixture_created": false,
+  "new_BUILD10_linker_tests": "see test report",
+  "suite_level_result": "PASS",
+  "scenario_count": 18,
+  "covered_by_replayed_test_refs": 16
+}

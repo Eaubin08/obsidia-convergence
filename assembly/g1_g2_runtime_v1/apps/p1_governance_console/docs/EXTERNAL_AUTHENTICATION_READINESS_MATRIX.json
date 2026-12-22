@@ -1,0 +1,189 @@
+{
+  "schema": "OBSIDIA_P1_V15_AUTH_READINESS",
+  "providers_count": 13,
+  "providers": {
+    "APP-GMAIL": {
+      "provider": "Google Workspace / Gmail API",
+      "auth_type": "OAuth 2.0 (Authorization Code + PKCE)",
+      "official_scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "external_prerequisites": [
+        "Projet Google Cloud avec Gmail API activée",
+        "Identifiant client OAuth 2.0 configuré",
+        "Écran de consentement OAuth validé"
+      ],
+      "connector_built": false,
+      "readiness_state": "CONFIGURATION_EXTERNE_REQUISE"
+    },
+    "APP-GDRIVE": {
+      "provider": "Google Drive API v3",
+      "auth_type": "OAuth 2.0 (Authorization Code + PKCE)",
+      "official_scopes": [
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "external_prerequisites": [
+        "Projet Google Cloud avec Drive API activée",
+        "OAuth Client ID"
+      ],
+      "connector_built": false,
+      "readiness_state": "CONFIGURATION_EXTERNE_REQUISE"
+    },
+    "APP-GCAL": {
+      "provider": "Google Calendar API v3",
+      "auth_type": "OAuth 2.0 (Authorization Code + PKCE)",
+      "official_scopes": [
+        "https://www.googleapis.com/auth/calendar.readonly",
+        "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "external_prerequisites": [
+        "Projet Google Cloud avec Calendar API activée",
+        "OAuth Client ID"
+      ],
+      "connector_built": false,
+      "readiness_state": "CONFIGURATION_EXTERNE_REQUISE"
+    },
+    "APP-GITHUB": {
+      "provider": "GitHub REST / GraphQL API",
+      "auth_type": "Fine-grained Personal Access Token ou GitHub App OAuth",
+      "official_scopes": [
+        "repo",
+        "read:user",
+        "read:org"
+      ],
+      "external_prerequisites": [
+        "Jeton PAT borné ou GitHub App installée"
+      ],
+      "connector_built": true,
+      "readiness_state": "DISPONIBLE_VIA_CLIENT_API_ET_GIT_LOCAL"
+    },
+    "APP-SHOPIFY": {
+      "provider": "Shopify Admin API",
+      "auth_type": "Shopify Custom App Admin API Access Token / OAuth 2.0",
+      "official_scopes": [
+        "read_products",
+        "read_orders",
+        "read_inventory"
+      ],
+      "external_prerequisites": [
+        "Boutique Shopify",
+        "App privée/Custom App avec Admin API Token"
+      ],
+      "connector_built": true,
+      "readiness_state": "DISPONIBLE_VIA_CLIENT_API_SI_TOKEN"
+    },
+    "APP-HUBSPOT": {
+      "provider": "HubSpot CRM API v3",
+      "auth_type": "Private App Access Token / OAuth 2.0",
+      "official_scopes": [
+        "crm.objects.contacts.read",
+        "crm.objects.deals.read"
+      ],
+      "external_prerequisites": [
+        "Compte HubSpot",
+        "Private App Token ou OAuth App"
+      ],
+      "connector_built": true,
+      "readiness_state": "DISPONIBLE_VIA_CLIENT_API_SI_TOKEN"
+    },
+    "APP-SALESFORCE": {
+      "provider": "Salesforce REST API",
+      "auth_type": "OAuth 2.0 Connected App",
+      "official_scopes": [
+        "api",
+        "refresh_token"
+      ],
+      "external_prerequisites": [
+        "Org Salesforce",
+        "Connected App Consumer Key/Secret"
+      ],
+      "connector_built": false,
+      "readiness_state": "CONFIGURATION_EXTERNE_REQUISE"
+    },
+    "APP-NOTION": {
+      "provider": "Notion API",
+      "auth_type": "Internal Integration Token / Public OAuth 2.0",
+      "official_scopes": [
+        "read_content",
+        "insert_content"
+      ],
+      "external_prerequisites": [
+        "Workspace Notion",
+        "Internal Integration Secret partagé sur les pages"
+      ],
+      "connector_built": true,
+      "readiness_state": "DISPONIBLE_VIA_CLIENT_API_SI_TOKEN"
+    },
+    "APP-ODOO": {
+      "provider": "Odoo External API (JSON-RPC / REST)",
+      "auth_type": "API Key utilisateur Odoo",
+      "official_scopes": [
+        "sale.order:read",
+        "stock.quant:read",
+        "account.move:read"
+      ],
+      "external_prerequisites": [
+        "Instance Odoo accessible",
+        "Clé API utilisateur"
+      ],
+      "connector_built": true,
+      "readiness_state": "DISPONIBLE_VIA_CLIENT_API_SI_TOKEN"
+    },
+    "APP-STRIPE": {
+      "provider": "Stripe API",
+      "auth_type": "Restricted API Key (rk_live_ / rk_test_)",
+      "official_scopes": [
+        "rak_charge_read",
+        "rak_invoice_read"
+      ],
+      "external_prerequisites": [
+        "Compte Stripe",
+        "Clé restreinte en lecture seule"
+      ],
+      "connector_built": true,
+      "readiness_state": "DISPONIBLE_VIA_CLIENT_API_SI_TOKEN"
+    },
+    "APP-N8N": {
+      "provider": "n8n REST API & Webhooks",
+      "auth_type": "X-N8N-API-KEY Header",
+      "official_scopes": [
+        "workflow:read",
+        "execution:read"
+      ],
+      "external_prerequisites": [
+        "Instance n8n locale ou distante",
+        "Clé API n8n"
+      ],
+      "connector_built": true,
+      "readiness_state": "DISPONIBLE_VIA_CLIENT_API"
+    },
+    "APP-MAKE": {
+      "provider": "Make API / Webhooks",
+      "auth_type": "API Token Header",
+      "official_scopes": [
+        "scenarios:read"
+      ],
+      "external_prerequisites": [
+        "Organisation Make",
+        "Token API"
+      ],
+      "connector_built": false,
+      "readiness_state": "CONFIGURATION_EXTERNE_REQUISE"
+    },
+    "APP-OLLAMA": {
+      "provider": "Ollama Local HTTP API",
+      "auth_type": "Localhost HTTP (http://127.0.0.1:11434)",
+      "official_scopes": [
+        "GET /api/tags (inventaire modèles)"
+      ],
+      "external_prerequisites": [
+        "Service Ollama local démarré sur le port 11434"
+      ],
+      "connector_built": true,
+      "readiness_state": "SONDE_HTTP_LOCALE_DISPONIBLE"
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "OBSIDIA_P1_GMAIL_CONFIGURATION_REPAIR_MANIFEST_V1",
+  "date": "2026-12-16",
+  "branch": "p1-product-engineering",
+  "base_commit": "e4806b5302ff311c6d29998fe3b8a3fef7755b7f",
+  "checkpoint": "docs/product-engineering/CHECKPOINT_GMAIL_CONFIG_REPAIR_2026-12-16.md",
+  "validation": {
+    "backend_console_suite": "111 passed",
+    "frontend_typecheck": "PASS",
+    "frontend_build": "PASS_WITH_MAIN_BUNDLE_WARNING",
+    "product_port_8413_manual_gmail_save": "PASS_HTTP_200_CLIENT_SYNTHETIC_NO_AUTH",
+    "product_port_8413_oauth_json_import": "PASS_HTTP_200_FOUNDER_SYNTHETIC_NO_AUTH",
+    "backend_process_restart": "PASS_CLIENT_AND_FOUNDER_STATE_RESTORED",
+    "dpapi_decrypt_after_restart": "PASS_BOTH_ENVIRONMENTS_PLAINTEXT_ABSENT_FROM_VAULT",
+    "synthetic_config_cleanup": "PASS_BOTH_ENVIRONMENTS_UNCONFIGURED_AFTER_TEST",
+    "github": "NO_TOKEN_FAIL_CLOSED_PROVIDER_SPECIFIC_SETUP_VISIBLE",
+    "ollama": "PASS_REAL_LOOPBACK_GET_TAGS_3_MODELS_NO_INFERENCE",
+    "google_external_oauth": "NOT_PERFORMED_NO_REAL_AUTHENTICATION",
+    "github_external_auth": "NOT_PERFORMED_NO_FOUNDER_TOKEN"
+  },
+  "invariants": {
+    "KX108_ONLY": true,
+    "FRONTEND_AUTHORITY": "NONE",
+    "KX108_AUTHORITY": "UNCHANGED",
+    "CONSTITUTION_MUTATION": false,
+    "NO_CLIENT_REAL_EFFECT": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "VOIE_B": "HOLD"
+  },
+  "artifacts": [
+    {
+      "path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/backend/api.py",
+      "sha256": "88fc6ae0011fe056c4450fa057f58b21441ed21307af189ed2986b2d2967c9c5",
+      "bytes": 138933
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/connections/AppsTab.tsx",
+      "sha256": "43f838f31d92ac39b7e221101d1231310617c6243c6fb9482b517cb73c7f0fa3",
+      "bytes": 12313
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/connections/GmailConnectorPanel.tsx",
+      "sha256": "ff1d71ce9ba429df35a8ab6a0fb0ca1b0ef40b10e5146807f0f0b119d7a103e5",
+      "bytes": 13025
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/lib/api.ts",
+      "sha256": "ac4fd7a67d2667d61f4966308f2ce6ebfe3cd2127026400ca5abce655a09195e",
+      "bytes": 5710
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/tests/test_gmail_connector_v16.py",
+      "sha256": "ff7af70e64664efea27adb9d15ce1554e5cfd90adff1fbd991d93a9a1d4c54fa",
+      "bytes": 10103
+    },
+    {
+      "path": "docs/product-engineering/CHECKPOINT_GMAIL_CONFIG_REPAIR_2026-12-16.md",
+      "sha256": "7e46484bc9c8977a600c8b60fabf5d15d462c04de723ffd57874989b5e6cd510",
+      "bytes": 3376
+    },
+    {
+      "path": "docs/product-engineering/PRODUCT_CAPABILITY_MATRIX_2026-12-16.md",
+      "sha256": "123ded5f373a03ff0a982444d2f78baee6c52bcec3cb8b09a3e9a8c3e387ea82",
+      "bytes": 12942
+    },
+    {
+      "path": "docs/product-engineering/SECURITY_REPORT_2026-12-16.md",
+      "sha256": "bcd18285e65534c885aa1384d089b3df06fc0894861d8e366e0110541eed7259",
+      "bytes": 7434
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/github-ollama-live-results.json",
+      "sha256": "05fbdf45301b427dce9803b0b5ecedc07423e263b1477cf9e281be85c038437a",
+      "bytes": 649
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/github_setup_assistant.png",
+      "sha256": "a205dfc8de934153b0bade60c81396ca3085c5ff5f629932b716333d5a1dd727",
+      "bytes": 90607
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/gmail-config-restart-result.json",
+      "sha256": "6779d133fa63c58a32db7b05fd1ea891d135a1624d967a19e4ef57cda47ed9c8",
+      "bytes": 590
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/gmail-json-import-saved-result.json",
+      "sha256": "05fbdf45301b427dce9803b0b5ecedc07423e263b1477cf9e281be85c038437a",
+      "bytes": 649
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/gmail-json-import-saved.png",
+      "sha256": "c53e3c7efd96c781649b927d858192dd1d7f8d0fe9f4fccc65dd9e7fe0381bdb",
+      "bytes": 108301
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/gmail_setup_assistant.png",
+      "sha256": "be6757614e4c6b4aae314cd6d9365a5d98eaddab49e3d92f402b3aa01daf1dcf",
+      "bytes": 98004
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/gmail_setup_assistant_result.json",
+      "sha256": "f1b1fdbcca30ae4c1b4ffe269f975c226532c7150178c8bf5c1e9146cff2b042",
+      "bytes": 237
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/ollama-live-probe.png",
+      "sha256": "bf842010eb1141a21cd4be8f35a89f079d22a34511ae556337f76ea03818f75f",
+      "bytes": 91969
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/product-api-lab.png",
+      "sha256": "af3a5c7bbc35b7ded5aca687a00bbfb0f98f325aa40252cb2f4366f2bb4f787f",
+      "bytes": 98088
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/product-e2e-results.json",
+      "sha256": "5133be829ac431ee902552a969757de5490e518d518d74e2dcb0c290f2708707",
+      "bytes": 2446
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/product-founder-lab.png",
+      "sha256": "8910b7678f62278bcb3d69c173bc8d96d33de470e7e4ea9dc609ed0b82bc1f4c",
+      "bytes": 254650
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/product-home.png",
+      "sha256": "7e86d1f5dba30e80665edbf7ecdcaa0ac4ad087e4ee4f41bd6881b10aca840bb",
+      "bytes": 93322
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/product-mcp-lab.png",
+      "sha256": "d8783cfd88ab74c2b0fce31655deecb9eec30095e2f51d2541103f7d78cd31f2",
+      "bytes": 107592
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/product-organization-lab.png",
+      "sha256": "19fa4eb84ec324e5dc06e64cfc3f01b43d91ac7ba83685a72059e8da659a5567",
+      "bytes": 121696
+    },
+    {
+      "path": "docs/product-engineering/evidence/screenshots/gmail_vertical/product-workflow-lab.png",
+      "sha256": "39413f20601f280d199896a0217654e70b6d0c661cccb6563bb8ad0d52db7c9f",
+      "bytes": 100697
+    }
+  ]
+}

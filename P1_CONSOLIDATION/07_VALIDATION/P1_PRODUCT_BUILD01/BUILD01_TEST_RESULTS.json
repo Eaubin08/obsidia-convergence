@@ -1,0 +1,141 @@
+{
+  "authority": {
+    "FREEZE": "HOLD",
+    "KX108_AUTHORITY": "UNCHANGED",
+    "RELEASE": "HOLD",
+    "authority_granted": false,
+    "execution_authorized": false,
+    "permission_granted": false
+  },
+  "historical_evidence_integrity": {
+    "report_path": "P1_CONSOLIDATION\\07_VALIDATION\\P1_UNIVERSAL_ADMINISTRATION_QUALIFICATION_20261214.json",
+    "report_sha256": "e2339c9fda9740a6d4b5901ff2435316637f681e495ec86c109959a1e7e23dc1",
+    "xml_current_sha256": "21a694d9f2ba7429872cc0b98fc42f8ea00c2f0cc7e6b5717d13aa20d588d933",
+    "xml_hash_matches_historical_record": false,
+    "xml_path": "P1_CONSOLIDATION\\07_VALIDATION\\P1_UNIVERSAL_ADMINISTRATION_TARGETED_20261214.xml",
+    "xml_sha256_recorded_in_historical_report": "9d88fe0ed6189b404d308301e4196545dbaedbf91c043133db96a154cc8814f5"
+  },
+  "historical_reference_availability": {
+    "c0_c1_git_commit_present": false,
+    "c1_archive_paths_available": false,
+    "c2_git_commit_present": false,
+    "reconstructed": false
+  },
+  "historical_replay_totals": {
+    "failed": 0,
+    "passed": 24,
+    "skipped": 0
+  },
+  "historical_replayed": [
+    {
+      "coverage": [
+        "C1 intake",
+        "partial claim graph",
+        "permission injection refusal",
+        "expired parent mandate",
+        "revoked parent mandate"
+      ],
+      "failed": 0,
+      "passed": 5,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "test_p1_organization_admin_intake_v1.py"
+    },
+    {
+      "coverage": [
+        "local structural routing and refusal cases"
+      ],
+      "failed": 0,
+      "passed": 14,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "test_product_structural_router_v1.py"
+    },
+    {
+      "command_correction": "Initial collection from repository root could not import runtime scripts; rerun from assembly/g1_g2_runtime_v1 passed.",
+      "coverage": [
+        "synthetic temporal candidate constraints",
+        "organization relationship evidence",
+        "expiry and revocation fail-closed paths"
+      ],
+      "failed": 0,
+      "passed": 5,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "test_p1_s22_c655_contextual_mandate_controls.py"
+    }
+  ],
+  "historical_six_suite_receipt": {
+    "not_replayed": [
+      "test_p1_s11_native_mandate_lifecycle.py",
+      "test_p1_s12_authority_jurisdiction_convergence.py",
+      "test_p1_s13_native_convergence.py"
+    ],
+    "reason": "Avoid synthetic signing and C655 lab registry activity under BUILD01 invariants; historical counts are not current-run results.",
+    "recorded_failed": 0,
+    "recorded_passed": 63,
+    "recorded_skipped": 0,
+    "replayed_suites": [
+      "test_p1_organization_admin_intake_v1.py",
+      "test_product_structural_router_v1.py",
+      "test_p1_s22_c655_contextual_mandate_controls.py"
+    ],
+    "suites": [
+      "test_p1_s11_native_mandate_lifecycle.py",
+      "test_p1_s12_authority_jurisdiction_convergence.py",
+      "test_p1_s13_native_convergence.py",
+      "test_p1_s22_c655_contextual_mandate_controls.py",
+      "test_p1_organization_admin_intake_v1.py",
+      "test_product_structural_router_v1.py"
+    ]
+  },
+  "new_build01": {
+    "command": "python -m pytest -q assembly/g1_g2_runtime_v1/tests/integration/test_p1_product_organization_completeness_v1.py",
+    "failed": 0,
+    "passed": 20,
+    "skipped": 0,
+    "status": "PASS"
+  },
+  "schema": "P1_PRODUCT_BUILD01_TEST_RESULTS_V1",
+  "shared_dependencies_stable": true,
+  "shared_dependency_fingerprints": {
+    "assembly/g1_g2_runtime_v1/obsidia_organization_admin_intake_v1.py": {
+      "after": "5f9cfde9068e2293fc73a8db0e212cae38e87b56025667bb4f3efc99a453646f",
+      "before": "5f9cfde9068e2293fc73a8db0e212cae38e87b56025667bb4f3efc99a453646f",
+      "used": "historical suite only"
+    },
+    "assembly/g1_g2_runtime_v1/obsidia_product_structural_router_v1.py": {
+      "after": "f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a",
+      "before": "f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a",
+      "used": "not imported by BUILD01; historical suite only"
+    },
+    "assembly/g1_g2_runtime_v1/obsidia_product_translator_v1.py": {
+      "after": "84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e",
+      "before": "84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e",
+      "used": "not imported by BUILD01"
+    },
+    "assembly/g1_g2_runtime_v1/periphery/company_model_compat_v0.py": {
+      "after": "c51bc1a0e03265d4c00c7713155ea4a7a16d3cf1d396b1a540332be1dee78753",
+      "before": "c51bc1a0e03265d4c00c7713155ea4a7a16d3cf1d396b1a540332be1dee78753",
+      "used": "native canonical hash"
+    },
+    "assembly/g1_g2_runtime_v1/periphery/company_model_v0.py": {
+      "after": "26afd80795cc3711e386583479e63b87a11965ba247172310b8ae24a9bfd29a1",
+      "before": "26afd80795cc3711e386583479e63b87a11965ba247172310b8ae24a9bfd29a1",
+      "used": "native C1 snapshot and claim verifier"
+    },
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_constitutional_jurisdiction_v1.py": {
+      "after": "692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53",
+      "before": "692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53",
+      "used": "not imported by BUILD01; dependency fingerprint monitor"
+    }
+  },
+  "side_effects": {
+    "canonical_mutation": false,
+    "external_writes": false,
+    "input_mutation": false,
+    "network_accessed": false,
+    "registry_mutated": false,
+    "signatures_created_by_build01": false
+  }
+}

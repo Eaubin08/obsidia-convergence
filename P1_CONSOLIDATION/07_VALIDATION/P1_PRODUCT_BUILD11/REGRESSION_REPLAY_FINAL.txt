@@ -1,0 +1,737 @@
+﻿........................................................................ [ 24%]
+........................................................................ [ 49%]
+...............................FFFF.................F..........EEEEEEEEE [ 74%]
+EEEEEEEEE........EE...E..................................................                      [100%]
+=================================== ERRORS ====================================
+_______ ERROR at setup of test_a_pre_id_missing_rejected_no_kernel_call _______
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_a_pre_id_missing_rejected0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_______________ ERROR at setup of test_a2_pre_id_empty_rejected _______________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_a2_pre_id_empty_rejected0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_______ ERROR at setup of test_b_pre_record_integrity_invalid_rejected ________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_b_pre_record_integrity_in0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+______ ERROR at setup of test_c_referenced_record_is_post_phase_rejected ______
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_c_referenced_record_is_po0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_________ ERROR at setup of test_d_e_pre_gate_hold_or_block_rejected __________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_d_e_pre_gate_hold_or_bloc0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_________ ERROR at setup of test_f_pre_approval_id_mismatch_rejected __________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_f_pre_approval_id_mismatc0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_____________ ERROR at setup of test_g_pre_eah_mismatch_rejected ______________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_g_pre_eah_mismatch_reject0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_________ ERROR at setup of test_h_post_binding_eah_mismatch_rejected _________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_h_post_binding_eah_mismat0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+________ ERROR at setup of test_i_tampered_envelope_eah_drift_rejected ________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_i_tampered_envelope_eah_d0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+________ ERROR at setup of test_i2_missing_post_binding_field_rejected ________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_i2_missing_post_binding_f0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_______ ERROR at setup of test_j_valid_linked_post_executes_kernel_once _______
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_j_valid_linked_post_execu0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+____________ ERROR at setup of test_j2_kernel_invoked_exactly_once ____________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_j2_kernel_invoked_exactly0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+____ ERROR at setup of test_19_pre_record_hash_bound_from_reloaded_record _____
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_19_pre_record_hash_bound_0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+______ ERROR at setup of test_19b_changing_pre_bytes_rejects_linked_post ______
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_19b_changing_pre_bytes_re0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_____________ ERROR at setup of test_11_linked_post_record_fields _____________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_11_linked_post_record_fie0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_____________ ERROR at setup of test_22_post_allow_keeps_eligible _____________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_22_post_allow_keeps_eligi0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_____________ ERROR at setup of test_22b_post_hold_must_rollback ______________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_22b_post_hold_must_rollba0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_____________ ERROR at setup of test_22c_post_block_must_rollback _____________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_22c_post_block_must_rollb0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+________ ERROR at setup of test_23e_invalid_post_record_must_rollback _________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_23e_invalid_post_record_m0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+____________ ERROR at setup of test_23f_unlinked_post_record_holds ____________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_23f_unlinked_post_record_0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+_____________ ERROR at setup of test_25b_disposition_never_writes _____________
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_25b_disposition_never_wri0')
+
+    @pytest.fixture
+    def chain(tmp_path):
+        """Cha�ne canonique isol�e : envelope + pre_ctx + HumanApproval + KX108_PRE r�el (ALLOW)."""
+        ex, cx, pre_dc, post_dc = (tmp_path / "exec", tmp_path / "ctx",
+                                   tmp_path / "pre_dec", tmp_path / "post_dec")
+        pre_ctx = A1T._make_pre_ctx_record()
+        env = A1T._make_envelope(pre_ctx)
+        A1T._store_pre_ctx(pre_ctx, cx)
+        A1T._store_envelope(env, ex)
+        approval_id = A1T._store_canonical_approval(env, ex)
+        tr = PREADP.translate_pre_execution_evidence_to_tooling_build_state(
+            env["batch_execution_id"], "child-1", approval_id,
+            execution_dir=ex, pre_execution_context_dir=cx)
+        assert tr["status"] == PREADP.STATUS_READY, tr
+        pre_out = DS.run_and_persist_kx108_pre_execution_decision(
+            tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+>       assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
+E       AssertionError: {'approval_id': 'appr-a1-001', 'batch_execution_id': 'be-a1', 'canonical_envelope': {'attestation_ref': '8f3722cc9ccd8...idence': 0.95, 'confidence_governance': 0.95, 'confidence_integrity': 0.95, ...}, 'child_execution_id': 'child-1', ...}
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_post_pre_binding_v0.py:84: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+================================== FAILURES ===================================
+____ test_guard_candidate_measurement_channel_is_separate_and_fail_closed _____
+
+tmp_path = WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test_guard_candidate_measureme0')
+
+    def test_guard_candidate_measurement_channel_is_separate_and_fail_closed(tmp_path):
+        original_registry_ids = set(RULE_CONTRACT_REGISTRY)
+        aggregate = DomainAggregate(domain="tooling_build", agent_votes=[])
+        items, bindings = _measurements(tmp_path)
+>       held = GuardX108.validate_candidate_rule_measurements(items, expected_bindings=bindings)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: type object 'GuardX108' has no attribute 'validate_candidate_rule_measurements'
+
+tests\integration\test_sigma_rule_measurements_candidate_v1.py:78: AttributeError
+---------------------------- Captured stderr call -----------------------------
+\U0001f50d [KERNEL_TRACE] Aggregate Audit for tooling_build | Verdict: HOLD | Integrity: 0.0 | Severity: S0
+___ test_guard_candidate_measurements_reject_substitution_stale_and_missing ___
+
+    def test_guard_candidate_measurements_reject_substitution_stale_and_missing():
+        items, bindings = _measurements(Path("."))
+        # This injected callback returns only a boolean; it is not an authenticated
+        # independence or rollback proof and must remain HOLD, including in tests.
+        verifier = lambda _measurement, attestation: attestation == {"test_only": True}
+        signed = [item.__class__(**{**item.__dict__, "independent_attestation": {"test_only": True}}).with_integrity()
+                  for item in items]
+>       ready = GuardX108.validate_candidate_rule_measurements(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            signed, expected_bindings=bindings, attestation_verifier=verifier,
+        )
+E       AttributeError: type object 'GuardX108' has no attribute 'validate_candidate_rule_measurements'
+
+tests\integration\test_sigma_rule_measurements_candidate_v1.py:95: AttributeError
+___ test_observed_false_action_state_is_not_treated_as_disabled_protection ____
+
+    def test_observed_false_action_state_is_not_treated_as_disabled_protection():
+        items, bindings = _measurements(Path("."))
+        action_item = next(x for x in items if x.rule_id == "CAND_TB_ACTION_EVIDENCE_HOLD_V1")
+        assert action_item.observed_value["auto_commit_disabled"] is True
+        # Real collectors intentionally use None when no native configuration
+        # producer exists; a no-action observation is not the guard value.
+        from dataclasses import replace
+        unknown_value = dict(action_item.observed_value)
+        unknown_value["auto_commit_disabled"] = None
+        unknown_item = replace(action_item, observed_value=unknown_value, integrity_sha256="").with_integrity()
+>       verdict = GuardX108.validate_candidate_rule_measurements(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            [unknown_item], expected_bindings=bindings,
+        )
+E       AttributeError: type object 'GuardX108' has no attribute 'validate_candidate_rule_measurements'
+
+tests\integration\test_sigma_rule_measurements_candidate_v1.py:143: AttributeError
+_ test_native_tooling_pipeline_carries_measurements_outside_four_vote_ballot __
+
+    def test_native_tooling_pipeline_carries_measurements_outside_four_vote_ballot():
+        from sigma.contracts import ToolingBuildState
+        from sigma.protocols import run_tooling_build_pipeline
+    
+        items, bindings = _measurements(Path("."))
+        state = ToolingBuildState(
+            approved_scope=["src/target.py"], protected_scope_status="CLEAN",
+            tests_results="PASS", gates_results="PASS", human_approval_status="APPROVED",
+            base_sha="a" * 40, manifest_hash="b" * 64, diff_hash="c" * 64,
+            worktree_isolated=True, branch_isolated=True, obsidure_status="CLEAN",
+            decision_authority="KX108_ONLY", commit_status="NOT_COMMITTED",
+            push_status="NOT_PUSHED", merge_status="NOT_MERGED",
+        )
+>       decision = run_tooling_build_pipeline(
+            state, rule_measurements=items, expected_measurement_bindings=bindings,
+        )
+E       TypeError: run_tooling_build_pipeline() got an unexpected keyword argument 'rule_measurements'
+
+tests\integration\test_sigma_rule_measurements_candidate_v1.py:163: TypeError
+---------------------------- Captured stderr call -----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=UNKNOWN | approval=APPROVED | worktree=True
+____________ test_16_17_real_clean_approved_pre_state_yields_allow ____________
+
+canon = {'approval_id': 'appr-a1-001', 'ctx_dir': WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-592/test...batch_execution_id': 'be-a1', 'batch_hash': 'ffffffffffffffff', 'batch_hash_version': 1, 'batch_id': 'b-a1', ...}, ...}
+
+    def test_16_17_real_clean_approved_pre_state_yields_allow(canon):
+        r = _translate(canon)
+        assert r["status"] == ADP.STATUS_READY
+        out = DS.run_and_persist_kx108_pre_execution_decision(
+            r["pre_tooling_build_state_kwargs"], r["pre_binding_context"],
+            store_dir=canon["dec_dir"],
+         execution_dir=canon["exec_dir"], pre_execution_context_dir=canon["ctx_dir"],)
+        rec = out["record"]
+        assert rec is not None
+        # r�sultat R�EL du kernel souverain canonique � non forc�
+>       assert rec["x108_gate"] == "ALLOW", (
+            f"gate={rec['x108_gate']} unknowns={rec['unknowns']} "
+            f"contradictions={rec['contradictions']} risk_flags={rec['risk_flags']}"
+        )
+E       AssertionError: gate=HOLD unknowns=[] contradictions=[] risk_flags=[]
+E       assert 'HOLD' == 'ALLOW'
+E         
+E         - ALLOW
+E         + HOLD
+
+tests\cli\test_kx108_pre_execution_gate_v0.py:417: AssertionError
+---------------------------- Captured stderr call -----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+5 failed, 263 passed, 21 errors, 50 subtests passed in 11.74s
