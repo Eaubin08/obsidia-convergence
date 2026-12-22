@@ -20,7 +20,7 @@ const TEMPLATES = [
 export function AgentsPage() {
   const { environment } = useEnvironment();
   const org = useLoad<Org>("/api/v13/nova");
-  const adapters = useLoad<External>("/api/agents");
+  const adapters = useLoad<External>(environment === "FOUNDER" ? "/api/agents" : "");
   const mcp = useLoad<{ servers: McpServer[] }>(`/api/v15/mcp/servers?${environmentQuery(environment)}`);
   const apiServices = useLoad<{ services: ApiService[] }>(`/api/v15/api-client/services?${environmentQuery(environment)}`);
   const gmail = useLoad<GmailCapabilities>(`/api/v16/gmail/capabilities?${environmentQuery(environment)}`);

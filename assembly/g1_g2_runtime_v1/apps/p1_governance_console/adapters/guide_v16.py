@@ -89,7 +89,8 @@ def guide_status() -> dict[str, Any]:
     return {"reachable": True, "model": model, "reason": None if model else "NO_QWEN_MODEL_INSTALLED"}
 
 
-def ask_guide(question: str, history: list[dict[str, str]] | None, page: str) -> dict[str, Any]:
+def ask_guide(question: str, history: list[dict[str, str]] | None, page: str, corpus: bool = True) -> dict[str, Any]:
+    """`corpus=False` (espace Client) : seul le guide du produit est lu, jamais les documents internes du Fondateur."""
     question = (question or "").strip()
     if not question:
         return {"ok": False, "reason": "QUESTION_REQUIRED"}
@@ -98,7 +99,7 @@ def ask_guide(question: str, history: list[dict[str, str]] | None, page: str) ->
     status = guide_status()
     if not status["reachable"] or not status["model"]:
         return {"ok": False, "reason": status["reason"]}
-    found = corpus_v16.search(question, k=4)
+    found = corpus_v16.search(question, k=4) if corpus else []
     extracts = "\n\n".join(f"[{i}] {r['path']} › {r['heading']}\n{r['excerpt']}" for i, r in enumerate(found, 1)) or "(aucun extrait trouvé pour cette question)"
     messages: list[dict[str, str]] = [{"role": "system", "content": f"{SYSTEM_RULES}\n\nPage actuellement ouverte : {str(page)[:60]}\n\nRÈGLES DE BASE DU GUIDE :\n{guide_base()}\n\nEXTRAITS (guide et corpus) :\n{extracts}"}]
     for turn in (history or [])[-MAX_TURNS:]:

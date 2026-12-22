@@ -310,7 +310,8 @@ class PortableImportRequest(BaseModel):
 _PRODUCT_ENV: ContextVar[str] = ContextVar("obsidia_product_environment", default="CLIENT")
 
 
-def create_app(db_path: str | Path | None = None) -> FastAPI:
+def create_app(db_path: str | Path | None = None, founder_access: Any = None) -> FastAPI:
+    """`founder_access` (FounderAccess) active la séparation côté service et le poste de travail ; sans lui, le comportement historique est inchangé."""
     app = FastAPI(
         title="OBSIDIA P1 — Universal Governance Console V1",
         version="1.0.0",
@@ -366,6 +367,14 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 founder_state["is_synthetic_demo"] = False
                 registry.save_product_state("nova_organization_ORG-FOUNDER", founder_state)
             registry.save_product_state(key, organization_id)
+        if founder_access is not None and (not isinstance(organization_id, str) or not organization_id):
+            # Environnement réel : organisation Client vierge ; la démonstration NOVA se charge explicitement (/api/client/demo).
+            organization_id = "ORG-CLIENT"
+            registry.save_product_state(key, organization_id)
+        if founder_access is not None and organization_id == "ORG-CLIENT" and registry.get_product_state("nova_organization_ORG-CLIENT") is None:
+            client_state = create_empty_nova_organization("Mon organisation", organization_id)
+            client_state["environment"] = "CLIENT"
+            registry.save_product_state("nova_organization_ORG-CLIENT", client_state)
         if not isinstance(organization_id, str) or not organization_id:
             organization_id = "NOVA"
             registry.save_product_state(key, organization_id)
@@ -656,6 +665,9 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     @app.get("/api/agents")
     def list_agents() -> dict[str, Any]:
+        if founder_access is not None:
+            from .workstation.inventory import observed_adapters
+            return {"paid_connection_required": False, "agents": observed_adapters(get_agent_adapters())}
         return {"paid_connection_required": False, "agents": get_agent_adapters()}
 
     @app.get("/api/workflows")
@@ -2117,7 +2129,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.post("/api/v16/guide/ask")
     def v16_guide_ask(body: dict[str, Any]) -> dict[str, Any]:
         history = body.get("history") if isinstance(body.get("history"), list) else []
-        return {**ask_guide(str(body.get("question") or ""), history, str(body.get("page") or "")), "actions": False}
+        return {**ask_guide(str(body.get("question") or ""), history, str(body.get("page") or ""), corpus=founder_access is None or _PRODUCT_ENV.get() == "FOUNDER"), "actions": False}
 
     # --- Missions du projet (Fondateur) : ce qui est à faire, en cours, à contrôler ------------------
     # Déclaratif : un statut est posé par l'utilisateur, il n'atteste rien et n'autorise rien.
@@ -3969,7 +3981,19 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     def v15_ollama_probe() -> dict[str, Any]:
         return probe_ollama_live()
 
+    from .workstation import install_workstation
+    install_workstation(app, registry, founder_access, _PRODUCT_ENV.get, environment_scope)
     return app
 
 
-app = create_app()
+def _configured_founder_access() -> Any:
+    """Clé locale du Fondateur, désignée au lancement par OBSIDIA_FOUNDER_ACCESS_FILE."""
+    import os
+    path = os.environ.get("OBSIDIA_FOUNDER_ACCESS_FILE", "").strip()
+    if not path:
+        return None
+    from .workstation.access import FounderAccess
+    return FounderAccess.from_file(path)
+
+
+app = create_app(founder_access=_configured_founder_access())

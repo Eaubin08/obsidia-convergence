@@ -8,6 +8,7 @@ export function useLoad<T>(path: string) {
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => {
+    if (!path) { setLoading(false); return; } // lecture sans objet dans cet espace
     let active = true;
     setLoading(true);
     setError("");

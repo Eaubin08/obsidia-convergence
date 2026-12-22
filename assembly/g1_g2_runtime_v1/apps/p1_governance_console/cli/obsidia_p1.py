@@ -63,6 +63,15 @@ class CliError(Exception):
 Caller = Callable[[str, str, str, "dict[str, Any] | None"], Any]
 
 
+def _founder_header(environment: str) -> dict[str, str]:
+    """Clé locale du Fondateur, si le serveur a été lancé avec la séparation des espaces."""
+    path = os.environ.get("OBSIDIA_FOUNDER_ACCESS_FILE", "").strip()
+    if environment != "FOUNDER" or not path or not os.path.isfile(path):
+        return {}
+    with open(path, encoding="ascii") as handle:
+        return {"X-Obsidia-Founder-Key": handle.read().strip()}
+
+
 def make_caller(base: str, environment: str) -> Caller:
     host = urllib.parse.urlparse(base).hostname or ""
     if host not in LOOPBACK:
@@ -71,7 +80,7 @@ def make_caller(base: str, environment: str) -> Caller:
     def call(_env: str, method: str, path: str, body: "dict[str, Any] | None" = None) -> Any:
         data = json.dumps(body).encode("utf-8") if body is not None else None
         request = urllib.request.Request(base.rstrip("/") + path, data=data, method=method,
-                                         headers={"X-Obsidia-Environment": environment, "Content-Type": "application/json"})
+                                         headers={"X-Obsidia-Environment": environment, "Content-Type": "application/json", **_founder_header(environment)})
         try:
             with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 (boucle locale vérifiée ci-dessus)
                 return json.loads(response.read().decode("utf-8"))
