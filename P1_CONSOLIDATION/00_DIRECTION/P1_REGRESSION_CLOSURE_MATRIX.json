@@ -1,0 +1,91 @@
+{
+ "schema": "P1_REGRESSION_CLOSURE_MATRIX_V0",
+ "date": "2026-12-22",
+ "reference": "candidat de consolidation (tag p1-consolidation-candidate-20261222)",
+ "regle": "Aucun FAIL transformé en SKIP. Aucune modification de KX108, Sigma ou Obsidure.",
+ "totaux": {
+  "base_44d073c": {
+   "reussis": 578,
+   "echecs_et_erreurs": 130
+  },
+  "candidat": {
+   "echecs_et_erreurs": 133,
+   "ecart_vs_base": 3,
+   "note": "+302 tests réussis apportés par G1-G2..G4O ; 3 nouveaux échecs, tous classés DIVERGENCE_DE_VERSION"
+  }
+ },
+ "fichiers": {
+  "tests/cli/test_k1_governed_singlewrite_v1.py": {
+   "echecs": 2,
+   "erreurs": 54,
+   "classification": "CAUSE_NON_DETERMINEE",
+   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  },
+  "tests/cli/test_kx108_post_pre_binding_v0.py": {
+   "echecs": 0,
+   "erreurs": 21,
+   "classification": "CAUSE_NON_DETERMINEE",
+   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  },
+  "tests/cli/test_governed_content_apply_c2_v0.py": {
+   "echecs": 23,
+   "erreurs": 0,
+   "classification": "CAUSE_NON_DETERMINEE",
+   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  },
+  "tests/cli/test_k1_pre_action_binding_positive_v1.py": {
+   "echecs": 11,
+   "erreurs": 0,
+   "classification": "CAUSE_NON_DETERMINEE",
+   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  },
+  "tests/cli/test_k1_pre_action_binding_red_v1.py": {
+   "echecs": 1,
+   "erreurs": 0,
+   "classification": "CAUSE_NON_DETERMINEE",
+   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  },
+  "tests/cli/test_kx108_pre_execution_gate_v0.py": {
+   "echecs": 1,
+   "erreurs": 0,
+   "classification": "CAUSE_NON_DETERMINEE",
+   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  },
+  "tests/integration/test_obsidure_r12_r8_canonical_stdlib_v1.py": {
+   "echecs": 1,
+   "erreurs": 0,
+   "classification": "DIVERGENCE_DE_VERSION",
+   "explication": "Test G4O (19/11) écrit avant le durcissement des consommateurs de rejeu (c21203a, 25/11). Avec les scripts de rejeu d'origine G4O, ce lot passe 16/17."
+  },
+  "tests/integration/test_p1_portability_contract_stdlib_v1.py": {
+   "echecs": 1,
+   "erreurs": 0,
+   "classification": "CAUSE_NON_DETERMINEE",
+   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  },
+  "tests/integration/test_p1_priority_closure_contracts.py": {
+   "echecs": 1,
+   "erreurs": 0,
+   "classification": "CAUSE_NON_DETERMINEE",
+   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  },
+  "tests/integration/test_r12_r8_apply_patch_binder_stdlib_v1.py": {
+   "echecs": 2,
+   "erreurs": 0,
+   "classification": "DIVERGENCE_DE_VERSION",
+   "explication": "Même cause : attentes G4O (19/11) antérieures au durcissement (25/11) ; 1 test résiste même avec les scripts d'origine (PRE_DISPATCH_FAILURE vs EVIDENCE_INCOMPLETE) : cause à établir."
+  },
+  "tests/integration/test_sigma_rule_measurements_candidate_v1.py": {
+   "echecs": 4,
+   "erreurs": 0,
+   "classification": "DIVERGENCE_DE_VERSION",
+   "explication": "La méthode GuardX108.validate_candidate_rule_measurements est absente de toutes les références Git ; elle n'existe que dans sigma/guard.py NON COMMITÉ du worktree obsidia-convergence-p1-build-repair (modifié le 13/12/2026). Sauvegardé dans ObsidiaP1Backups/consolidation_20261222. À comparer avant toute reprise ; ne pas réécrire Sigma."
+  },
+  "tests/test_kx108_k1_ticket_decision_binding.py": {
+   "echecs": 11,
+   "erreurs": 0,
+   "classification": "CAUSE_NON_DETERMINEE",
+   "explication": "Non qualifié. Observé sur la famille K1 : assertions du type 'HOLD' != 'ALLOW' (le test attend une décision ALLOW du noyau réel). Hypothèses à démontrer une par une : précondition d'autorité / clé ou attestation K1 absente (isolées volontairement), fixture de laboratoire absente, ou refus légitime."
+  }
+ }
+}
