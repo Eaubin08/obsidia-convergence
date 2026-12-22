@@ -37,6 +37,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Optional
 
@@ -77,6 +78,74 @@ def _is_full_sha256(value) -> bool:
     )
 
 
+def _sigma_measurement_binding(rule_measurements, expected_measurement_bindings):
+    """Return a deterministic digest for candidate measures bound to PRE.
+
+    This binds the separate Sigma channel into the existing native PRE input
+    translation hash. It does not promote the measurements or authorize action.
+    """
+    records = []
+    binding_names = ("proposal_id", "batch_execution_id", "proposal_hash",
+                     "candidate_patch_hash", "scope_hash")
+    expected = dict(expected_measurement_bindings or {})
+    for measurement in rule_measurements or []:
+        value = asdict(measurement) if is_dataclass(measurement) else dict(measurement)
+        if any(not expected.get(name) or value.get(name) != expected.get(name) for name in binding_names):
+            return None, "SIGMA_MEASUREMENT_TRANSACTION_BINDING_MISMATCH", None
+        records.append(value)
+    if not records:
+        return None, None, {"measurement_count": 0, "expected_bindings": expected}
+    payload = {"measurements": records, "expected_bindings": expected}
+    digest = hashlib.sha256(json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        allow_nan=False, default=str,
+    ).encode("utf-8")).hexdigest()
+    return digest, None, {"measurement_count": len(records), "expected_bindings": expected}
+
+
+def _verify_sigma_measurement_pre_context(
+    rule_measurements, *, batch_execution_id: str, execution_authority_hash: str,
+    pre_context_id: str, pre_context_record_hash: str, approved_scope,
+):
+    """Bind every supplied C132 challenge to the current native PRE envelope.
+
+    Signature, issuer, revocation and independence are still verified by the
+    native Sigma C132 verifier. This check prevents a correctly signed
+    attestation for a different PRE transaction from being replayed here.
+    """
+    if not rule_measurements:
+        return None
+    try:
+        from dataclasses import asdict, is_dataclass
+        from scripts.obsidia_sigma_rule_measurements_v1 import _sha256, scope_fingerprint
+    except Exception:
+        return "SIGMA_C132_NATIVE_BINDING_CHECK_UNAVAILABLE"
+    expected_scope_hash = scope_fingerprint(approved_scope or [])
+    for measurement in rule_measurements:
+        value = asdict(measurement) if is_dataclass(measurement) else measurement
+        if not isinstance(value, dict):
+            return "SIGMA_C132_MEASUREMENT_SHAPE_INVALID"
+        if (value.get("batch_execution_id") != batch_execution_id
+                or value.get("scope_hash") != expected_scope_hash):
+            return "SIGMA_MEASUREMENT_CURRENT_PRE_BINDING_MISMATCH"
+        attestation = value.get("independent_attestation")
+        challenge = attestation.get("challenge") if isinstance(attestation, dict) else None
+        if not isinstance(challenge, dict):
+            return "SIGMA_C132_CHALLENGE_CONTEXT_MISSING"
+        challenge_hash = challenge.get("challenge_sha256")
+        unsigned = {k: v for k, v in challenge.items() if k != "challenge_sha256"}
+        if (challenge.get("schema") != "P1_SIGMA_C132_MEASUREMENT_CHALLENGE_V1"
+                or not isinstance(challenge_hash, str)
+                or _sha256(unsigned) != challenge_hash
+                or challenge.get("batch_execution_id") != batch_execution_id
+                or challenge.get("scope_hash") != expected_scope_hash
+                or challenge.get("execution_authority_hash") != execution_authority_hash
+                or challenge.get("pre_context_id") != pre_context_id
+                or challenge.get("pre_context_record_hash") != pre_context_record_hash):
+            return "SIGMA_C132_CHALLENGE_PRE_CONTEXT_BINDING_MISMATCH"
+    return None
+
+
 def compute_pre_kx108_input_translation_hash(authority_payload: dict) -> str:
     """SHA256 COMPLET (64 hex) d'une sérialisation canonique et DÉTERMINISTE
     du paquet d'évidence PRE. Aucun horodatage n'entre dans ce hash : la
@@ -96,6 +165,8 @@ def translate_pre_execution_evidence_to_tooling_build_state(
     repo_root: Optional[Path] = None,
     *,
     derived_authority_context=None,
+    rule_measurements=None,
+    expected_measurement_bindings=None,
 ) -> dict:
     """
     Retourne :
@@ -110,6 +181,10 @@ def translate_pre_execution_evidence_to_tooling_build_state(
 
     Aucune mutation, aucune écriture, aucune lecture d'évidence post-apply.
     """
+    sigma_measurements_sha256, sigma_error, sigma_binding = _sigma_measurement_binding(
+        rule_measurements, expected_measurement_bindings)
+    if sigma_error:
+        return _not_ready(sigma_error)
     # 1. Enveloppe d'exécution -------------------------------------------------
     envelope = _E._load_execution(batch_execution_id, execution_dir)
     if envelope is None:
@@ -174,6 +249,15 @@ def translate_pre_execution_evidence_to_tooling_build_state(
         return _not_ready("ISOLATION_NOT_VERIFIED")
     if pre_ctx.get("protected_scope_status") != "CLEAN":
         return _not_ready("PRE_EXECUTION_CONTEXT_PROTECTED_SCOPE_NOT_CLEAN")
+
+    sigma_context_error = _verify_sigma_measurement_pre_context(
+        rule_measurements, batch_execution_id=batch_execution_id,
+        execution_authority_hash=recomputed_eah, pre_context_id=pre_ctx_id,
+        pre_context_record_hash=envelope.get("pre_execution_context_record_hash"),
+        approved_scope=pre_ctx.get("approved_scope"),
+    )
+    if sigma_context_error:
+        return _not_ready(sigma_context_error)
 
     base_sha = pre_ctx.get("base_sha")
     manifest_hash = pre_ctx.get("manifest_sha256")
@@ -283,6 +367,8 @@ def translate_pre_execution_evidence_to_tooling_build_state(
         "base_sha": base_sha,
         "manifest_hash": manifest_hash,
         "pre_tooling_build_state_kwargs": pre_tooling_build_state_kwargs,
+        "sigma_rule_measurements_sha256": sigma_measurements_sha256,
+        "sigma_expected_measurement_bindings": (expected_measurement_bindings or {}),
     }
     kx108_input_translation_hash = compute_pre_kx108_input_translation_hash(authority_payload)
 
@@ -319,5 +405,8 @@ def translate_pre_execution_evidence_to_tooling_build_state(
             "base_sha": base_sha,
             "manifest_hash": manifest_hash,
             "post_action_fields_present": [],   # preuve : aucun champ post-apply
+            "sigma_measurements_sha256": sigma_measurements_sha256,
+            "sigma_measurement_binding": sigma_binding,
+            "sigma_measurements_are_execution_authority": False,
         },
     }

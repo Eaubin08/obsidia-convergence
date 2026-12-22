@@ -85,6 +85,80 @@ class GovernanceCLIContract(unittest.TestCase):
         self.assertNotIn("ticket_id", str(result))
         self.assert_non_authorizing(result)
 
+    def test_product_client_intake_canonicalizes_without_claiming_authority(self):
+        request = {
+            "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
+            "request_id": "customer-demo-001",
+            "domain": "unknown_facilities_domain",
+            "intent": "schedule inspection",
+            "operation": "create_work_item",
+            "actor_ref": "client:user:17",
+            "organization_ref": "client:org:4",
+            "mandate_ref": "client:mandate:9",
+            "connector_ref": "client:connector:erp-1",
+            "capability_ref": "client:capability:read-inventory",
+            "workflow_ref": "client:workflow:cycle-count",
+            "operation_payload": {"asset_ref": "asset-8", "window": "next-week"},
+            "evidence_refs": ["client:evidence:inspection-brief"],
+            "purpose": "maintenance planning",
+            "jurisdiction_ref": "client:site:paris-1",
+        }
+        first = cli.dispatch_command("product-intake", payload=request)
+        second = cli.dispatch_command("product-intake", payload=request)
+        self.assertEqual(first["status"], "PRODUCT_REQUEST_CANDIDATE")
+        self.assertEqual(first["canonical_sha256"], second["canonical_sha256"])
+        self.assertEqual(first["canonical_operation"]["domain_ref"], "unknown_facilities_domain")
+        self.assertEqual(first["canonical_operation"]["input_provenance"],
+                         "CLIENT_DECLARED_UNAUTHENTICATED")
+        self.assertEqual(first["canonical_operation"]["caller_refs"]["mandate_ref"],
+                         "client:mandate:9")
+        self.assertIn("DOMAIN_PACK_AND_RULES_NOT_AUTHENTICATED", first["unresolved"])
+        self.assertIn("AUTHORITY_AND_MANDATE_NOT_RESOLVED", first["unresolved"])
+        self.assert_non_authorizing(first)
+
+    def test_product_client_intake_rejects_authority_claims_and_unknown_root_fields(self):
+        request = {
+            "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
+            "request_id": "demo",
+            "domain": "customer_domain",
+            "intent": "review",
+            "operation": "review_record",
+            "operation_payload": {"permission": "ALLOW"},
+        }
+        self.assertEqual(
+            cli.dispatch_command("product-intake", payload=request)["reason"],
+            "PRODUCT_REQUEST_AUTHORITY_FIELD_FORBIDDEN",
+        )
+        request["operation_payload"] = {"nested": {"kx108_verdict": "ALLOW"}}
+        self.assertEqual(
+            cli.dispatch_command("product-intake", payload=request)["reason"],
+            "PRODUCT_REQUEST_AUTHORITY_FIELD_FORBIDDEN",
+        )
+        request["operation_payload"] = {}
+        request["kx108_verdict"] = "ALLOW"
+        self.assertEqual(
+            cli.dispatch_command("product-intake", payload=request)["reason"],
+            "PRODUCT_REQUEST_FIELDS_INVALID",
+        )
+
+    def test_subprocess_product_client_intake(self):
+        request = {
+            "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
+            "request_id": "cli-demo",
+            "domain": "client_domain",
+            "intent": "inspect inventory",
+            "operation": "read_inventory",
+        }
+        target = ROOT / "obsidia_governance_cli_v1.py"
+        proc = subprocess.run(
+            [sys.executable, "-B", str(target), "product-intake", "--stdin"],
+            input=json.dumps(request), capture_output=True, text=True, timeout=10,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertEqual(result["status"], "PRODUCT_REQUEST_CANDIDATE")
+        self.assert_non_authorizing(result)
+
     def test_unknown_and_contradictions_are_propagated(self):
         raw = payload()
         raw["votes"][0]["unknowns"] = ["NO_REAL_SOURCE"]

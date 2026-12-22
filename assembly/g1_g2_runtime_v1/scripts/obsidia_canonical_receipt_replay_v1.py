@@ -316,6 +316,16 @@ def _binder_status(envelope: dict, stores: dict, result: dict, kxpre_record: Opt
         return
 
     if status in {"OBSERVED_INLINE", "OBSERVED_INLINE_NOT_SEPARATELY_PERSISTED", "REJECTED_INLINE"}:
+        channel = (((kxpre_record or {}).get("canonical_envelope") or {}).get("raw_engine") or {}).get("rule_measurement_channel")
+        if isinstance(channel, dict) and (channel.get("measurement_count") != 0
+                or channel.get("status") != "NOT_PROVIDED"):
+            # Current historical reconstruction does not reload the original
+            # C132 evidence/configuration. Do not re-admit a nonce, nor claim
+            # a reconstructed match from a different, measurement-free input.
+            result["binder_status_reconstructable"] = UNAVAILABLE
+            result["binder_replay_status"] = INLINE_STATUS_ONLY
+            result["binder_replay_reason"] = "C132_HISTORICAL_INPUT_NOT_RECONSTRUCTED"
+            return
         # Reconstruction is only defined for the V2_APPLY_PATCH pre-gate, whose
         # ToolingBuildState is rebuilt from persisted evidence (descriptor, receipt
         # prepare section) using the same fixed contract as _kx108_pre. Other

@@ -105,11 +105,15 @@ def test_synthetic_post_signed_stored_and_authenticated():
         "x108_gate": "ALLOW",
         "approval_id": binding["approval_id"],
         "execution_authority_hash": eah,
+        "batch_execution_id": binding["batch_execution_id"],
+        "child_execution_id": binding["child_execution_id"],
+        "test_contract_hash": binding["test_contract_hash"],
     }
 
     execution_envelope = {
         "integrity_verified": True,
         "execution_authority_hash": eah,
+        "test_contract_hash": binding["test_contract_hash"],
     }
 
     execution_module = types.SimpleNamespace(

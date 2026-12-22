@@ -394,6 +394,8 @@ def apply_candidate_patch(
     spec: CandidatePatchSpec,
     worktree_root: str | Path,
 ) -> dict:
+    """P1 C14551 candidate quarantine: refuse unauthenticated git apply."""
+    raise PermissionError("HOLD_APPLY_CANDIDATE_PATCH_QUARANTINED_NO_PRE_AUTHORITY")
 
     root = Path(worktree_root)
 

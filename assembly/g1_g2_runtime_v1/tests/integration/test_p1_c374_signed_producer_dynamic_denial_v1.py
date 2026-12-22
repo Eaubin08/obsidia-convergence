@@ -39,7 +39,7 @@ def test_p1_c374_signed_producer_dynamic_denial():
 
     pipeline_calls = []
 
-    def synthetic_pipeline(state):
+    def synthetic_pipeline(state, **_candidate_measurement_inputs):
         pipeline_calls.append(state)
         return SyntheticDecision()
 
