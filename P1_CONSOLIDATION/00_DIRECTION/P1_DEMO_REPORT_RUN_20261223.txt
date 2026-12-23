@@ -5,7 +5,7 @@ Cette démonstration appelle les VRAIES fonctions natives de P1 sur des données
 
 Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
 
-── Étape 1/35 — Présenter le produit P1 et l'état de son noyau
+── Étape 1/36 — Présenter le produit P1 et l'état de son noyau
    Rôle dans P1 : Montre que P1 est un produit de gouvernance : un noyau (KX108), des évaluateurs consultatifs, des preuves.
    Fonction native appelée : obsidia_governance_cli_v1.dispatch_command('status') → ObsidiaGovernanceRuntime.capabilities()
    $ p1 gouvernance status
@@ -15,7 +15,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Le runtime natif de gouvernance répond : qui décide (KX108 seul), ce qui est disponible en lecture seule et ce qui reste suspendu. C'est la porte d'entrée de P1.
    → LIMITE / ÉTAT RÉEL : Le noyau est joignable mais l'exécution reste suspendue (HOLD).
 
-── Étape 2/35 — La constitution : 105 dispositions vérifiées
+── Étape 2/36 — La constitution : 105 dispositions vérifiées
    Rôle dans P1 : Fondements et limites de toutes les opérations (pilier « Constitution »).
    Fonction native appelée : adapters.constitutional_universe_v8.load_constitutional_universe
    $ python (appel direct de la fonction native, voir ci-dessus)
@@ -31,7 +31,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : La constitution est chargée depuis sa source officielle dont l'empreinte est vérifiée ; 105 dispositions sont inventoriées. La mutation de la constitution est interdite (constitution_mutation_allowed = False).
    → LIMITE / ÉTAT RÉEL : Texte non ratifié ; 0 preuve formelle de l'ensemble (matrice de maturité C01).
 
-── Étape 3/35 — Lois, règles, invariants et carte des organes
+── Étape 3/36 — Lois, règles, invariants et carte des organes
    Rôle dans P1 : Séparation des pouvoirs, organes, juridictions : ce qui structure toute décision.
    Fonction native appelée : adapters.constitutional_universe_v8 (laws_rules_invariants, architectural_map)
    $ python (appel direct de la fonction native, voir ci-dessus)
@@ -42,7 +42,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Le produit regroupe les lois structurelles, règles et invariants, et la carte architecturale (organes et couches OS0–OS4) : c'est ce qui rend les décisions contrôlables.
    → LIMITE / ÉTAT RÉEL : Classification de la séparation des pouvoirs : qualifiée en bac à sable seulement (C02).
 
-── Étape 4/35 — Identité fondatrice et autorités (état réel)
+── Étape 4/36 — Identité fondatrice et autorités (état réel)
    Rôle dans P1 : Distinction entre confirmation humaine et signature cryptographique réelle.
    Fonction native appelée : obsidia_p1_admin_cli_v1 founder review
    $ p1 admin founder review
@@ -72,7 +72,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : La CLI montre l'état réel des preuves d'identité du Fondateur : un certificat historique existe, mais l'attestation de l'identité humaine par un fournisseur d'identité manque. Aucune signature n'est fabriquée.
    → LIMITE / ÉTAT RÉEL : human_identity_authenticated = false ; attestation IdP absente : c'est la précondition qui garde l'autorité fermée.
 
-── Étape 5/35 — Organisation d'exemple : vue d'ensemble
+── Étape 5/36 — Organisation d'exemple : vue d'ensemble
    Rôle dans P1 : Company Model : entités, services, acteurs, ressources, missions déclarés.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation overview --input  --at 2026-12-15T10:00:00Z --format text
@@ -94,7 +94,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : P1 consolide une organisation de démonstration (org:synthetic) : 3 acteurs, 3 unités, 2 missions, 2 ressources… C'est un état DÉCLARÉ, non reconnu : l'identité de l'organisation reste « DECLARED_NOT_RECOGNIZED ».
    → LIMITE / ÉTAT RÉEL : Données de démonstration synthétiques.
 
-── Étape 6/35 — Complétude de l'organisation
+── Étape 6/36 — Complétude de l'organisation
    Rôle dans P1 : Détection des informations manquantes (BUILD01–03).
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation completeness --input  --at 2026-12-15T10:00:00Z --format text
@@ -118,7 +118,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : P1 dit ce qui manque pour que l'organisation soit gouvernable : preuves externes requises, informations inconnues.
    → LIMITE / ÉTAT RÉEL : « EXTERNAL_PROOF_REQUIRED » = preuve externe attendue, non simulée.
 
-── Étape 7/35 — Structure : services et relations hiérarchiques
+── Étape 7/36 — Structure : services et relations hiérarchiques
    Rôle dans P1 : Représentation de la hiérarchie.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation structure --input  --at 2026-12-15T10:00:00Z --format text
@@ -139,7 +139,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les unités et leurs relations sont projetées en lecture seule.
    → LIMITE / ÉTAT RÉEL : Lecture seule ; aucun changement n'est appliqué.
 
-── Étape 8/35 — Acteurs d'un service
+── Étape 8/36 — Acteurs d'un service
    Rôle dans P1 : Acteurs : personnes, agents, exécutants.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation actors --input  --at 2026-12-15T10:00:00Z --format text --unit unit:admin
@@ -157,7 +157,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les acteurs du service sont listés avec leur état de déclaration. « Autorité accordée : false » : être listé ne donne aucun droit.
    → LIMITE / ÉTAT RÉEL : Identités déclarées, non authentifiées.
 
-── Étape 9/35 — Fonctions et rôles
+── Étape 9/36 — Fonctions et rôles
    Rôle dans P1 : Fonctions et responsabilités multiples.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation roles --input  --at 2026-12-15T10:00:00Z --format text
@@ -175,7 +175,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les fonctions déclarées de l'organisation.
    → LIMITE / ÉTAT RÉEL : Déclaratif.
 
-── Étape 10/35 — Affectations d'un acteur
+── Étape 10/36 — Affectations d'un acteur
    Rôle dans P1 : Qui fait quoi, dans quel service, depuis quand.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation assignments --input  --at 2026-12-15T10:00:00Z --format text --actor actor:a
@@ -193,7 +193,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les affectations de l'acteur « ada », avec leurs périodes.
    → LIMITE / ÉTAT RÉEL : Déclaratif.
 
-── Étape 11/35 — Responsabilités
+── Étape 11/36 — Responsabilités
    Rôle dans P1 : Responsabilités, droits et devoirs rattachés aux affectations.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation responsibilities --input  --at 2026-12-15T10:00:00Z --format text --actor ac
@@ -211,7 +211,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les responsabilités déclarées d'un acteur : base des droits et devoirs.
    → LIMITE / ÉTAT RÉEL : Les droits et devoirs constitutionnels (articles 91–99) ne sont pas encore exercés par un mécanisme natif de sanction.
 
-── Étape 12/35 — Délégations bornées
+── Étape 12/36 — Délégations bornées
    Rôle dans P1 : Mandats, délégations, révocations.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation delegations --input  --at 2026-12-15T10:00:00Z --format text
@@ -229,7 +229,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les délégations déclarées. Aucune délégation n'est déduite d'un rôle : elle doit être explicite.
    → LIMITE / ÉTAT RÉEL : Délégation = déclaration à vérifier, pas une autorisation.
 
-── Étape 13/35 — Habilitation : l'acteur peut-il agir sur cette mission ?
+── Étape 13/36 — Habilitation : l'acteur peut-il agir sur cette mission ?
    Rôle dans P1 : Habilitations et autorisations contextuelles.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation eligibility --input  --at 2026-12-15T10:00:00Z --format text --actor actor:a
@@ -253,7 +253,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : P1 répond honnêtement : MISSING_INFORMATION — il manque des références de preuve. Il ne dit pas « oui » faute de preuves : c'est la prudence voulue.
    → LIMITE / ÉTAT RÉEL : Réponse « informations manquantes » : refus légitime, pas une panne.
 
-── Étape 14/35 — Ressources déclarées
+── Étape 14/36 — Ressources déclarées
    Rôle dans P1 : Outils, API, ressources de l'organisation.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation resources --input  --at 2026-12-15T10:00:00Z --format text
@@ -271,7 +271,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les ressources déclarées (outil de bureau, etc.). Déclarer n'est pas connecter : la connexion réelle suppose configuration, authentification et test.
    → LIMITE / ÉTAT RÉEL : Un catalogue n'est pas une connexion.
 
-── Étape 15/35 — Une mission : dossier complet
+── Étape 15/36 — Une mission : dossier complet
    Rôle dans P1 : Contrat de mission : objectif, tâches, acteurs, ressources.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation mission --input  --at 2026-12-15T10:00:00Z --format text --mission mission:a
@@ -295,7 +295,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Le dossier de la mission « revue administrative » : ce que l'on veut faire, avec qui, avec quoi.
    → LIMITE / ÉTAT RÉEL : Dossier de démonstration.
 
-── Étape 16/35 — Processus : tâches et dépendances
+── Étape 16/36 — Processus : tâches et dépendances
    Rôle dans P1 : Workflows gouvernés : ordre et dépendances.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation tasks --input  --at 2026-12-15T10:00:00Z --format text --mission mission:adm
@@ -313,7 +313,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les tâches de la mission et leurs dépendances : le processus à gouverner.
    → LIMITE / ÉTAT RÉEL : Aucun exécuteur n'est lancé par cette commande.
 
-── Étape 17/35 — Revue gouvernée : délégation et refus natif
+── Étape 17/36 — Revue gouvernée : délégation et refus natif
    Rôle dans P1 : Vérification contextuelle avant toute soumission.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation review --input  --at 2026-12-15T10:00:00Z --format text --actor actor:ada --
@@ -339,7 +339,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : La revue combine acteur, mission et affectation et rapporte les conditions remplies ou manquantes : c'est le « contrat de mission » vérifié avant d'aller plus loin.
    → LIMITE / ÉTAT RÉEL : Revue seulement ; elle ne soumet rien.
 
-── Étape 18/35 — Avis Sigma (consultatif)
+── Étape 18/36 — Avis Sigma (consultatif)
    Rôle dans P1 : Évaluation des propositions et des risques ; jamais d'autorisation.
    Fonction native appelée : obsidia_p1_admin_cli_v1 sigma review → sigma_rule_measurements
    $ p1 admin sigma review
@@ -371,7 +371,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Sigma expose son dossier candidat : règles atomiques, exigences d'approbation (identité du propriétaire de politique, signature, attestataire indépendant). Sigma éclaire, il n'autorise pas.
    → LIMITE / ÉTAT RÉEL : Vérification C132 : mesures indépendantes absentes ; état « CONTRACT_UNRESOLVED » pour certaines règles.
 
-── Étape 19/35 — Décision du noyau KX108 : agir dans le monde ?
+── Étape 19/36 — Décision du noyau KX108 : agir dans le monde ?
    Rôle dans P1 : Autorité finale d'exécution (seul décideur).
    Fonction native appelée : obsidia_governance_cli_v1.dispatch_command('execute')
    $ p1 gouvernance execute --operation WORLD_ACTION
@@ -382,7 +382,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Le noyau répond HOLD : exécution non libérée. Aucun ticket émis, aucune cible modifiée. C'est le comportement attendu aujourd'hui, pas un échec.
    → LIMITE / ÉTAT RÉEL : La levée de HOLD exige la signature du Fondateur et l'attestation indépendante (C07 non établie).
 
-── Étape 20/35 — Approbation humaine d'une demande PRE
+── Étape 20/36 — Approbation humaine d'une demande PRE
    Rôle dans P1 : Confirmation humaine tracée, distincte de la signature cryptographique.
    Fonction native appelée : obsidia_build_pre_approval_cli_v1 (HumanApproval, magasin append-only)
    ⚠ Non démontrée ici : Cette étape exige une demande PRE persistée et une saisie interactive du Fondateur. Elle n'est pas rejouée dans une démonstration automatique.
@@ -390,7 +390,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Le Fondateur confirme au terminal une demande précise ; la CLI enregistre cette confirmation et dit explicitement qu'elle n'est PAS une signature cryptographique ni une autorisation souveraine.
    → LIMITE / ÉTAT RÉEL : Aucune signature n'est fabriquée.
 
-── Étape 21/35 — Preuves : empreinte Merkle
+── Étape 21/36 — Preuves : empreinte Merkle
    Rôle dans P1 : Preuves cryptographiques, chaînes de preuve.
    Fonction native appelée : obsidia_governance_cli_v1 merkle
    $ p1 gouvernance merkle --sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
@@ -400,7 +400,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Deux empreintes sont réunies dans une racine : modifier une pièce changerait la racine. C'est la brique de toute chaîne de preuves.
    → LIMITE / ÉTAT RÉEL : Empreintes de démonstration.
 
-── Étape 22/35 — Fautes et sanctions : état réel inscrit dans la matrice
+── Étape 22/36 — Fautes et sanctions : état réel inscrit dans la matrice
    Rôle dans P1 : Droits, devoirs, fautes, sanctions (articles 91 à 99).
    Fonction native appelée : lecture de la matrice d'implémentation constitutionnelle
    $ python (appel direct de la fonction native, voir ci-dessus)
@@ -410,7 +410,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : La constitution distingue erreur, faute et violation (articles 91 à 99). Côté natif, les producteurs conservent les faits et la causalité séparés mais n'attribuent ni faute juridique, ni responsabilité, ni sanction.
    → LIMITE / ÉTAT RÉEL : Pas de mécanisme de sanction implémenté : état réel annoncé tel quel.
 
-── Étape 23/35 — Articles 91 et 92 : distinguer erreur, faute et violation
+── Étape 23/36 — Articles 91 et 92 : distinguer erreur, faute et violation
    Rôle dans P1 : Droits, devoirs, fautes : une allégation n'est pas une faute établie.
    Fonction native appelée : scripts.obsidia_constitutional_jurisdiction_v1.classify_incident_candidate
    $ python (appel direct de la fonction native, voir ci-dessus)
@@ -421,7 +421,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Le classifieur natif accepte les huit catégories d'incidents mais ne les transforme jamais en constat : « reported_class_is_finding = False » et « fault_assigned = False ». Avec des preuves partielles, une allégation grave reste « inconnue, en attente de preuves ». C'est le droit à l'erreur (art. 92) et la prudence de l'art. 91.
    → LIMITE / ÉTAT RÉEL : Candidat de classification : aucune faute juridique n'est attribuée.
 
-── Étape 24/35 — Articles 97 et 99 : revue contextuelle sans sanction
+── Étape 24/36 — Articles 97 et 99 : revue contextuelle sans sanction
    Rôle dans P1 : Primauté du contexte, juridiction, autorité compétente, politique applicable.
    Fonction native appelée : scripts.obsidia_constitutional_jurisdiction_v1.prepare_contextual_review
    $ python (appel direct de la fonction native, voir ci-dessus)
@@ -432,7 +432,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Sans autorité compétente ni politique, la revue reste en HOLD. Avec elles, elle devient une revue candidate liée au contexte : aucune sanction n'est choisie et aucune exécution n'est autorisée.
    → LIMITE / ÉTAT RÉEL : Aucune sanction n'est implémentée côté natif (états des articles 91 à 99 : voir le rapport P1_CONSTITUTION_ARTICLES_91_99_REPORT.md).
 
-── Étape 25/35 — Reprise : projeter un remplacement d'acteur
+── Étape 25/36 — Reprise : projeter un remplacement d'acteur
    Rôle dans P1 : Gestion des changements organisationnels et de la continuité.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation project-change --input  --at 2026-12-15T10:00:00Z --format text --transition
@@ -454,7 +454,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : P1 projette l'effet du remplacement temporaire d'un acteur sans rien modifier.
    → LIMITE / ÉTAT RÉEL : Projection ; aucun changement n'est appliqué.
 
-── Étape 26/35 — Impacts d'un départ
+── Étape 26/36 — Impacts d'un départ
    Rôle dans P1 : Analyse d'impact.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation impacts --input  --at 2026-12-15T10:00:00Z --format text --transition transi
@@ -476,7 +476,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les missions, tâches et délégations touchées par le départ de l'acteur.
    → LIMITE / ÉTAT RÉEL : Projection documentaire.
 
-── Étape 27/35 — Audit : rejeu documentaire
+── Étape 27/36 — Audit : rejeu documentaire
    Rôle dans P1 : Historique, replay, vérification.
    Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
    $ p1 organisation replay --input  --at 2026-12-15T10:00:00Z --format text --target-operation o
@@ -496,7 +496,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Le rejeu recalcule une opération de lecture et compare : c'est le principe d'audit de P1.
    → LIMITE / ÉTAT RÉEL : Rejeu documentaire, pas une attestation indépendante.
 
-── Étape 28/35 — Analyse et optimisation organisationnelles (BUILD08)
+── Étape 28/36 — Analyse et optimisation organisationnelles (BUILD08)
    Rôle dans P1 : Niveau 2 : diagnostic, comparaison de stratégies, mesure, conservation.
    Fonction native appelée : obsidia_product_structural_optimization_v1 (analyze_structure, make_candidate, compare_candidates) via RUN_BUILD08_DEMOS.py
    $ python P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD08/RUN_BUILD08_DEMOS.py
@@ -506,7 +506,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Le démonstrateur exécute les vraies fonctions d'analyse sur trois scénarios synthétiques : organisationnel, technique (appels économisés mesurés) et conservation (une proposition qui supprime une fonction protégée est refusée).
    → LIMITE / ÉTAT RÉEL : Scénarios synthétiques ; les effets réels ne sont pas mesurés.
 
-── Étape 29/35 — Résumé BUILD08 : ce que les fonctions natives ont produit
+── Étape 29/36 — Résumé BUILD08 : ce que les fonctions natives ont produit
    Rôle dans P1 : Résultats des trois démonstrateurs.
    Fonction native appelée : DEMO_A_ORGANIZATIONAL / DEMO_B_TECHNICAL / DEMO_C_CONSERVATION (JSON produits à l'instant, dans la copie)
    $ python (appel direct de la fonction native, voir ci-dessus)
@@ -519,7 +519,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les fichiers JSON viennent d'être générés par les vraies fonctions (copie jetable) : on y lit les mesures (appels économisés, sortie identique).
    → LIMITE / ÉTAT RÉEL : Mesures sur flux synthétique.
 
-── Étape 30/35 — Ingénierie gouvernée : construire et réparer (BUILD09)
+── Étape 30/36 — Ingénierie gouvernée : construire et réparer (BUILD09)
    Rôle dans P1 : Niveau 3 borné : construction/réparation candidates, CandidatePatchSpec, rails d'intégration.
    Fonction native appelée : obsidure_native_plan / repair_proposal / executor + obsidia_candidate_patch_v1 + obsidia_product_engineering_governance_v1 via RUN_BUILD09_DEMOS.py
    $ python P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD09/RUN_BUILD09_DEMOS.py
@@ -529,7 +529,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Obsidure natif construit et répare un composant en mémoire ; le correctif est vérifié comme patch candidat. L'intégration réelle ne peut passer que par les rails gouvernés (PRE, KX108).
    → LIMITE / ÉTAT RÉEL : En mémoire, sur données synthétiques ; aucune intégration autorisée.
 
-── Étape 31/35 — Qualification : rejeu des tests de deux fonctions
+── Étape 31/36 — Qualification : rejeu des tests de deux fonctions
    Rôle dans P1 : Rejeu des suites de qualification (matrice de maturité).
    Fonction native appelée : p1_capacites verifier (pytest isolé)
    $ p1 qualification verifier C01
@@ -537,17 +537,15 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    | Copie du dépôt dans un dossier temporaire (l'original n'est pas touché)…
    | 
    | C01 — Constitution : 105 dispositions inventoriées
-   |    78 réussis · 1 échecs/erreurs · 0 ignorés  (8 fichiers de tests)
-   |      ✗ test_p1_constituent_decisions_d5_d7_d8.py::test_g4q_signed_issuer_policy_requires_explicit_jurisdiction
+   |    79 réussis · 0 échecs/erreurs · 0 ignorés  (8 fichiers de tests)
    | 
-   | Total : 78 réussis, 1 échecs/erreurs.
+   | Total : 79 réussis, 0 échecs/erreurs.
    | Lecture : « réussi » = le comportement testé est démontré en bac à sable ; « échec » = à expliquer (souvent un test qui attend un ALLOW du noyau alors que KX108 répond HO
-   (code de sortie 2 : refus ou précondition non remplie, rapporté tel quel)
 
    → CE QUE CELA REPRÉSENTE : Les tests de la fonction C01 (constitution) sont rejoués dans une copie isolée, clé du Fondateur isolée : succès = comportement démontré en bac à sable.
    → LIMITE / ÉTAT RÉEL : Les fonctions K1 (C04/C05) ont des échecs documentés : voir la matrice de clôture des régressions.
 
-── Étape 32/35 — Qualification historique S34 (D5/D6/D7) : rejeu du 22/12
+── Étape 32/36 — Qualification historique S34 (D5/D6/D7) : rejeu du 22/12
    Rôle dans P1 : Les scénarios de remplacement des 124 SKIP officiels, rejoués sur le runtime S32 reconstitué (56/56 empreintes).
    Fonction native appelée : rejeu-s34 (packs run_d6.py / run_d7.py, WAL authentifié, mesures C132 de laboratoire)
    $ python (appel direct de la fonction native, voir ci-dessus)
@@ -579,9 +577,37 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    | … (1 lignes de plus)
 
    → CE QUE CELA REPRÉSENTE : Les résultats enregistrés du rejeu du 22/12 sur Windows : D5 (pilote, réconciliation, liaison, tickets, historiques conservés), D6 (16 tests) et D7 (30 tests) sont verts, sources du runtime inchangées. Les 124 SKIP officiels restent des SKIP : ces packs sont une qualification de REMPLACEMENT du runtime S32.
-   → LIMITE / ÉTAT RÉEL : Requalification du runtime consolidé : tentée ; elle échoue sur PROPOSAL_CHILD_ID_MISMATCH (identifiant d'enfant canonique exigé par la liaison PRE du 13/12). Voir P1_S32_S34_QUALIFICATION_REPORT.md.
+   → LIMITE / ÉTAT RÉEL : Les 124 SKIP officiels restent des SKIP (qualification de remplacement). La requalification du runtime CONSOLIDÉ est l'étape suivante.
 
-── Étape 33/35 — Les 15 fonctionnalités commerciales : commande, préconditions, limites
+── Étape 33/36 — Qualification S34 contre le runtime consolidé : D5, D6, D7 et scénarios G4O
+   Rôle dans P1 : Les mêmes garanties (PRE authentique de laboratoire, liaison canonique, ticket souverain, WAL authentifié, réservation C2, POST, reprise, anti-rejeu, double effet) vérifiées contre le runtime du candidat.
+   Fonction native appelée : rejeu-consolide (packs consolidés, 56 empreintes du runtime vérifiées, aucune modification des moteurs souverains)
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | S32_RUNTIME_HASHES_VERIFIED=56
+   | ======================= 16 passed in 169.27s (0:02:49) ========================
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | D6_NEW_TESTS_PASS=True
+   | S32_RUNTIME_HASHES_VERIFIED=56
+   | S32_RUNTIME_HASHES_VERIFIED=56
+   | ============================= 16 passed in 56.08s =============================
+   | ============================= 9 passed in 41.40s ==============================
+   | ============================= 11 passed in 21.23s =============================
+   | ============================= 12 passed in 25.78s =============================
+   | ======================== 15 passed in 79.69s (0:01:19) ========================
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | D7_SELECTED_PASS=True
+   | D7_D5_REGRESSION_PASS=True
+   | S32_RUNTIME_HASHES_VERIFIED=56
+   | ======================== 14 passed in 86.16s (0:01:26) ========================
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | G4O_ON_S34_WORLD_PASS=True
+
+   → CE QUE CELA REPRÉSENTE : Résultats enregistrés du 23/12 : D7 30/30 + régression D5 (pilote 16, réconciliation 9, liaison 11, tickets 12, historiques conservés 15) ; D6 16/16 ; 14 scénarios G4E/G4H/G4I rejoués dans le monde réel S34. Pour rejouer vous-même : obsidia_p1_cli_v1.py rejeu-consolide (≈ 10 minutes, Windows).
+   → LIMITE / ÉTAT RÉEL : Qualification de laboratoire : aucune autorité, aucun effet chez un client. Les tests G4E/G4H/G4I d'origine (doubles de test) restent en échec : ils sont remplacés par leurs équivalents en monde réel, voir P1_G4O_AND_FAILURE_CLOSURE.md.
+
+── Étape 34/36 — Les 15 fonctionnalités commerciales : commande, préconditions, limites
    Rôle dans P1 : Produit : ce que le client doit pouvoir faire (matrice P1 du 14/12).
    Fonction native appelée : reference/P1_CLI_ENTRYPOINTS.json (rapprochement des 15 fonctionnalités et des CLI existantes)
    $ python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py
@@ -741,7 +767,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Pour chacune des 15 fonctionnalités : la fonction native, la commande qui l'appelle, ses paramètres, ses préconditions, son résultat, ses limites et ses preuves. « rejouée = oui » indique les commandes réellement exécutées dans cette démonstration.
    → LIMITE / ÉTAT RÉEL : Compteurs officiels de la matrice : définitions 15/15, accès client 1/15, parcours client de bout en bout 0/15.
 
-── Étape 34/35 — Les 27 fonctions techniques et leurs tests reliés
+── Étape 35/36 — Les 27 fonctions techniques et leurs tests reliés
    Rôle dans P1 : Matrice de maturité : ce qui est construit, qualifié, partiel, non établi ou envisagé.
    Fonction native appelée : p1_capacites liste (matrice CAPABILITY_MATURITY_MATRIX.csv + P1_CLI_ACTIVATION.json)
    $ p1 qualification liste
@@ -780,7 +806,7 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → CE QUE CELA REPRÉSENTE : Les 27 fonctions avec leur statut et le nombre de fichiers de tests reliés. Les fonctions sans test relié sont celles que la matrice déclare « non établies » ou « envisagées » : on ne les présente pas comme validées.
    → LIMITE / ÉTAT RÉEL : Production : HOLD ; aucune fonction n'est autorisée en réel.
 
-── Étape 35/35 — Correspondances constitutionnelles : articles → fonctions natives
+── Étape 36/36 — Correspondances constitutionnelles : articles → fonctions natives
    Rôle dans P1 : Lien entre la constitution (105 dispositions) et le code natif qui les porte.
    Fonction native appelée : docs/CONSTITUTION_ARTICLE_NATIVE_MAPPING.json
    $ python (appel direct de la fonction native, voir ci-dessus)
@@ -806,6 +832,6 @@ Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
    → LIMITE / ÉTAT RÉEL : Un rattachement n'est pas une ratification : « Ratification constitutionnelle V0.3 » reste un obstacle.
 
 ────────────────────────────────────────────────────────────────────────────
-BILAN — étapes exécutées sans refus : 31 ; refus ou limite rapportés : 3 ; non démontrées : 1.
+BILAN — étapes exécutées sans refus : 33 ; refus ou limite rapportés : 2 ; non démontrées : 1.
 Ce que vous avez vu : une constitution vérifiée et non modifiable, une organisation et ses acteurs, rôles, affectations, responsabilités, délégations et ressources en lecture seule ; une habilitation qui répond « informations manquantes » plutôt que d'inventer un oui ; une revue gouvernée ; un avis Sigma consultatif ; une décision du noyau qui reste en HOLD ; des preuves ; des projections de reprise ; l'analyse, l'optimisation et l'ingénierie candidates ; et le rejeu des tests. P1 est un produit où l'intelligence propose et où un seul noyau décide, avec des preuves à chaque pas. États réels : l'approbation humaine n'est pas rejouée ici ; fautes et sanctions ne sont pas implémentées ; l'identité du Fondateur n'est pas attestée par un fournisseur d'identité.
 exit 0

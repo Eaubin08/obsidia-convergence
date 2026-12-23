@@ -31,3 +31,10 @@ Disponible · Qualifié en sandbox · Appelable en CLI · Autorisation requise �
 
 ## Ce qui n'est pas construit
 Six capacités (C16 raccordement, C19, C20, C22, C26 indépendante, C27) : voir `P1_SIX_CAPABILITIES_RESEARCH.md`.
+
+## Fonctionnalités commerciales : opérationnelles et manquantes (23/12/2026)
+Opérationnelles au terminal (appelables, qualifiées en bac à sable ; effets réels en HOLD) : 1 Product Intake · 2 Traduction d'intentions · 4 Administration des organisations · 5 Utilisateurs, fonctions, responsabilités, permissions · 6 Délégation de tâches et missions · 8 Évaluation par Sigma (consultative) · 9 Construction/réparation via Obsidure (autorisation requise) · 11 Binder et permissions d'exécution · 12 CLI et API client · 13 Attentes, refus et reprise · 14 Restitution des résultats · 15 Audit, preuves et replay.
+Partielles : 3 Traducteurs industriels (qualifiés, pas de commande dédiée) · 7 Automatisation des workflows (disponible via le serveur du produit seulement).
+Manquante : 10 Sélection des capacités et exécuteurs (aucun composant P1).
+Compteurs officiels inchangés : accès client 1/15, bout en bout 0/15 : aucun effet réel chez un client n'est libéré (`NO_CLIENT_REAL_EFFECT`).
+Correspondance des trois niveaux : niveau 1 gouverner = fonctionnalités 4, 5, 6, 11, 13, 15 ; niveau 2 comprendre/optimiser = 8, 14 (+ C19 non construite) ; niveau 3 construire = 1, 2, 9 (+ C20 non construite).
