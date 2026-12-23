@@ -189,6 +189,61 @@
    "resume": "Compare l'état local à une déclaration FRAÎCHE du témoin : détecte restauration et fork.",
    "sortie": "A_JOUR, ROLLBACK_SUSPECTE, FORK_SUSPECT, TEMOIN_EN_RETARD ou INDETERMINE ; code 0 seulement si A_JOUR"
   },
+  "campagne rejouer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] campagne rejouer",
+   "effet": "ÉCRITURE dans le dossier d'environnement donné (jamais dans le dépôt, jamais écrasé)",
+   "fonctions_natives": [
+    "aucune logique métier : appelle les commandes existantes"
+   ],
+   "limites": "Simulation organisationnelle sur données FICTIVES : n'est pas une qualification de production ; les refus légitimes sont des résultats attendus ; aucun PRE ALLOW, ticket ni autorité n'est fabriqué.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "scenario",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--dossier",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--reprendre",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "liste de cycles séparés par des virgules (ex. C1,C2)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--cycles",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "fichier de scénario ; --dossier neuf (ou --reprendre pour poursuivre un environnement persistant) ; chemins absolus",
+   "preuves": "reçu scellé par empreinte ; empreintes d'état après chaque étape ; chaîne de versions vérifiée",
+   "refus_et_erreurs": "dossier non vide sans --reprendre : refus, code 2 ; écart, autorité fabriquée ou rupture de continuité : code 1",
+   "resume": "Rejoue un scénario longitudinal : chaque étape est une commande de la CLI unique exécutée dans un NOUVEAU processus, dans un environnement persistant ; consigne un reçu avec empreintes.",
+   "sortie": "bilan : étapes, conformes, écarts, refus légitimes attendus, autorité fabriquée détectée, chaîne de versions, continuité ; reçu run_NNN.json avec empreinte normalisée ; code 0 ou 1 en cas d'écart"
+  },
   "capacites liste": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] capacites liste",
    "effet": "LECTURE",
@@ -949,6 +1004,16 @@
      "choix": null,
      "defaut": null,
      "drapeau": false,
+     "nom": "--verificateur",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
      "nom": "--ajouter-candidat",
      "obligatoire": false,
      "positionnel": false,
@@ -998,7 +1063,7 @@
    "preconditions": "au moins une option ; acteurs déclarés",
    "preuves": "journal chaîné",
    "refus_et_erreurs": "acteur non déclaré ; responsable non retirable des candidats ; mission inconnue ; rien à modifier",
-   "resume": "Modifie une mission déclarée : responsable, candidats, ressources, échéance, objectif.",
+   "resume": "Modifie une mission déclarée : responsable, candidats, ressources, échéance, objectif. Option --verificateur : change le vérificateur déclaré (utile pour qualifier un conflit de séparation des tâches, détecté nativement).",
    "sortie": "[version N] changements"
   },
   "mission remplacer": {
@@ -1244,6 +1309,72 @@
    "refus_et_erreurs": "aucun checkpoint ; dérive du dépôt",
    "resume": "Revalide le checkpoint de reprise contre l'état courant (dérive, dépôt, décision).",
    "sortie": "resumable true/false + raison ; code 0/2"
+  },
+  "obsidia observer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] obsidia observer",
+   "effet": "LECTURE des dépôts et dossiers ; ÉCRITURE seulement dans le dossier de sortie neuf",
+   "fonctions_natives": [
+    "git (worktree list, rev-parse, for-each-ref, status sans verrou optionnel, log)",
+    "obsidia_product_structural_optimization_v1.make_candidate"
+   ],
+   "limites": "Ne modifie aucun dépôt, branche ou worktree ; ne contacte aucun agent ; n'attribue aucune mission ; la machine fixe n'est pas observable (déclarée) ; heuristiques explicitées (seuils déclarés, pas des règles du noyau).",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--depot",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sauvegardes",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sessions",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--sans-sessions",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "dépôt Git local ; dossier de sortie absent ou vide ; les sessions locales sont lues par leurs noms et dates seulement",
+   "preuves": "empreinte de l'état Git avant et après ; liste des commandes Git admises ; aucun agent contacté",
+   "refus_et_erreurs": "dossier de sortie non vide : refus, code 2",
+   "resume": "Observe en LECTURE SEULE le développement d'Obsidia (worktrees, branches, étiquettes, sauvegardes, sessions locales, disque) et prépare modèle d'analyse, organisation de laboratoire et propositions NON autorisantes.",
+   "sortie": "dossier neuf contenant observation.json (scellé), modele_structure.json, candidats.json, explications.json, org.json ; code 0"
   },
   "offres modele": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] offres modele",
@@ -1612,6 +1743,132 @@
    "resume": "Compare deux versions avec le comparateur natif des missions.",
    "sortie": "missions ajoutées / retirées / modifiées ; authorization_inferred false"
   },
+  "organisation deleguer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation deleguer",
+   "effet": "ÉCRITURE de l'organisation de laboratoire (ancienne version conservée)",
+   "fonctions_natives": [
+    "obsidia_product_mission_delegation_review_v1 (délégations candidates, statut temporel)",
+    "versionnement chaîné"
+   ],
+   "limites": "Déclaration candidate : aucun mandat parent n'est fabriqué ; la délégation reste « examen externe requis » ; elle n'accorde aucun pouvoir.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "ref",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--de",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--a",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--mission",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--du",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--jusqu-au",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--fonction",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--limite",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ressource",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "organisation chargée ; acteurs et mission déclarés ; le délégataire a déjà une affectation ; --du < --jusqu-au",
+   "preuves": "journal d'historique chaîné ; empreintes recalculées en cascade",
+   "refus_et_erreurs": "acteur ou mission inconnus, auto-délégation, fenêtre inversée, délégataire sans affectation, référence déjà utilisée : refus, code 2",
+   "resume": "Déclare une délégation TEMPORAIRE (fenêtre de validité) entre deux acteurs pour une mission, dans l'organisation de laboratoire.",
+   "sortie": "nouvelle version de l'organisation ; la délégation apparaît dans `organisation delegations --at` : IN_EFFECT_AS_DECLARED dans la fenêtre, EXPIRED_DECLARED après ; code 0"
+  },
   "organisation historique": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation historique",
    "effet": "LECTURE",
@@ -1696,6 +1953,85 @@
    "refus_et_erreurs": "version inconnue",
    "resume": "Rétablit une version antérieure comme NOUVELLE version.",
    "sortie": "confirmation ; code 0/2"
+  },
+  "organisation revoquer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation revoquer",
+   "effet": "ÉCRITURE de l'organisation de laboratoire",
+   "fonctions_natives": [
+    "obsidia_product_organization_assignments_v1 (états DECLARED_ACTIVE, SUSPENDED_DECLARED, REVOKED_DECLARED)",
+    "versionnement chaîné"
+   ],
+   "limites": "Un état « déclaré » n'est ni une décision souveraine, ni une révocation constitutionnelle ; la restauration d'une version antérieure reste possible et tracée.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": [
+      "affectation",
+      "delegation"
+     ],
+     "defaut": null,
+     "drapeau": false,
+     "nom": "cible",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "ref",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--etat",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--a",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "organisation chargée ; cible existante ; pour une délégation : --a ISO, postérieur au début de validité",
+   "preuves": "historique chaîné : avant/après consignés, rien n'est supprimé",
+   "refus_et_erreurs": "cible inconnue, état non admis, fin de validité absente ou antérieure au début : refus, code 2",
+   "resume": "Révoque ou suspend (affectation) ou fait expirer plus tôt (délégation) un droit DÉCLARÉ ; permet aussi la levée d'une suspension.",
+   "sortie": "nouvelle version ; l'état est visible par `organisation assignments --at` (REVOKED_DECLARED, SUSPENDED_DECLARED) ou `delegations --at` (EXPIRED_DECLARED) ; code 0"
   },
   "parcours": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] parcours",

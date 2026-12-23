@@ -1,0 +1,47 @@
+Campagne P1-OPERATIONAL-01-LONGITUDINAL — environnement persistant C:\Users\User\ObsidiaP1Qualification\org_longitudinale — passage 001 — données FICTIVES (aucune organisation cliente, aucune production)
+
+=== C1 — Création et premier état de l'organisation (gouverner) ===
+  ✔ C1-01 [gouverner] fonctions organisation modele --sortie {ORG} → code 0 (ok)
+  ✔ C1-02 [gouverner] fonctions organisation ajouter acteur actor:mia --entree {ORG} → code 0 (ok)
+  ✔ C1-03 [gouverner] fonctions organisation ajouter acteur actor:noe --entree {ORG} → code 0 (ok)
+  ✔ C1-04 [gouverner] fonctions organisation ajouter service unit:ops --entree {ORG} → code 0 (ok)
+  ✔ C1-05 [gouverner] fonctions organisation ajouter ressource tool:printer --entree {ORG} → code 0 (ok)
+  ✔ C1-06 [gouverner] fonctions organisation ajouter responsabilite responsibility:audit --e → code 0 (ok)
+  ✔ C1-07 [gouverner] fonctions organisation affecter --acteur actor:mia --fonction function → code 0 (ok)
+  ✔ C1-08 [gouverner] fonctions organisation affecter --acteur actor:noe --fonction function → code 0 (ok)
+  ✔ C1-09 [gouverner] fonctions organisation ajouter acteur actor:mia --entree {ORG} → code 2 (refus légitime attendu)
+  ✔ C1-10 [gouverner] organisation actors --input {ORG} --at 2026-12-15T10:00:00Z --format json → code 0 (ok)
+  ✔ C1-11 [gouverner] organisation completeness --input {ORG} --at 2026-12-15T10:00:00Z --forma → code 0 (ok)
+  ✔ C1-12 [gouverner] fonctions mission declarer mission:q-audit --objectif Auditer la chaîn → code 0 (ok)
+  ✔ C1-13 [gouverner] fonctions mission declarer mission:q-audit --objectif x --responsable  → code 2 (refus légitime attendu)
+  ✔ C1-14 [gouverner] organisation mission --mission mission:q-audit --input {ORG} --at 2026-12 → code 0 (ok)
+  ✔ C1-15 [gouverner] fonctions organisation historique --entree {ORG} → code 0 (ok)
+
+=== C2 — Délégations, droits, conflits et dépassement de périmètre (gouverner) ===
+  ✔ C2-01 [gouverner] fonctions organisation deleguer delegation:q-temp --de actor:mia --a a → code 0 (ok)
+  ✔ C2-02 [gouverner] fonctions organisation deleguer delegation:q-moi --de actor:mia --a ac → code 2 (refus légitime attendu)
+  ✔ C2-03 [gouverner] fonctions organisation deleguer delegation:q-inv --de actor:mia --a ac → code 2 (refus légitime attendu)
+  ✔ C2-04 [gouverner] organisation delegations --input {ORG} --at 2026-12-16T10:00:00Z --format → code 0 (ok)
+  ✔ C2-05 [gouverner] organisation delegations --input {ORG} --at 2026-12-18T10:00:00Z --format → code 0 (ok)
+  ✔ C2-06 [gouverner] fonctions organisation revoquer delegation delegation:q-temp --a 2026- → code 0 (ok)
+  ✔ C2-07 [gouverner] organisation delegations --input {ORG} --at 2026-12-16T10:00:00Z --format → code 0 (ok)
+  ✔ C2-08 [gouverner] fonctions organisation revoquer affectation assignment:noe-audit --ent → code 0 (ok)
+  ✔ C2-09 [gouverner] organisation assignments --input {ORG} --at 2026-12-15T10:00:00Z --format → code 0 (ok)
+  ✔ C2-10 [gouverner] fonctions organisation revoquer affectation assignment:mia-review --et → code 0 (ok)
+  ✔ C2-11 [gouverner] fonctions organisation revoquer affectation assignment:mia-review --et → code 0 (ok)
+  ✔ C2-12 [gouverner] fonctions organisation revoquer affectation assignment:mia-review --et → code 2 (refus légitime attendu)
+  ✔ C2-13 [gouverner] fonctions mission modifier mission:admin-review --verificateur actor:a → code 0 (ok)
+  ✔ C2-14 [gouverner] organisation review --mission mission:admin-review --actor actor:ada --as → code 0 (ok)
+  ✔ C2-15 [gouverner] fonctions mission modifier mission:admin-review --verificateur actor:l → code 0 (ok)
+  ✔ C2-16 [gouverner] organisation review --mission mission:admin-review --actor actor:ada --as → code 0 (ok)
+  ✔ C2-17 [gouverner] fonctions mission declarer mission:q-hors-perimetre --objectif Mission → code 0 (ok)
+  ✔ C2-18 [gouverner] organisation review --mission mission:q-hors-perimetre --actor actor:mia  → code 0 (ok)
+  ✔ C2-19 [gouverner] fonctions mission modifier mission:q-audit --objectif Auditer la chaîn → code 0 (ok)
+  ✔ C2-20 [gouverner] fonctions mission modifier mission:q-audit --responsable actor:fantome → code 2 (refus légitime attendu)
+  ✔ C2-21 [gouverner] fonctions organisation comparer --entree {ORG} --v1 1 --v2 12 → code 0 (ok)
+  ✔ C2-22 [gouverner] fonctions organisation historique --entree {ORG} → code 0 (ok)
+
+Bilan : 37 étapes · 39 conformes · 0 écart(s) · 6 refus légitimes attendus · autorité fabriquée détectée : 0 · chaîne de versions intacte : True · continuité : conservée
+Par niveau commercial : {'gouverner': 37, 'optimiser': 0, 'construire': 0} · empreinte normalisée a58b3cbfa8b4cb21… · reçu C:\Users\User\ObsidiaP1Qualification\org_longitudinale\receipts\run_001.json
+Simulation organisationnelle FICTIVE : elle ne vaut pas qualification de production ; aucun PRE ALLOW, ticket ni autorité n'est fabriqué.
+s1 0

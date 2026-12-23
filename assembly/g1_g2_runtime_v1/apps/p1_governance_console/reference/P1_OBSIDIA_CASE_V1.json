@@ -1,0 +1,355 @@
+{
+ "schema": "P1_QUALIF_CAMPAIGN_V1",
+ "id": "P1-OPERATIONAL-01-OBSIDIA-READONLY",
+ "date": "2026-12-24",
+ "donnees": "RÉELLES (observation locale en lecture seule) pour l'observation ; l'organisation de base reste la fixture de laboratoire org:synthetic ; aucune action n'est exécutée sur les dépôts, branches ou agents",
+ "principe": "P1 observe, comprend, identifie, propose et explique ; toute application réelle reste soumise à l'autorité compétente ; aucun agent n'est interrompu, aucune branche modifiée, aucune mission attribuée.",
+ "fichiers": {},
+ "cycles": [
+  {
+   "id": "O1",
+   "titre": "Observer, comprendre et proposer (lecture seule)",
+   "steps": [
+    {
+     "id": "OB-01",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C19"
+     ],
+     "objet": "observer le développement d'Obsidia (lecture seule : Git non modifiant, listes de fichiers, dates)",
+     "zone": "fonctions",
+     "argv": [
+      "obsidia",
+      "observer",
+      "--sortie",
+      "{ENV}/obsidia"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "LECTURE SEULE",
+      "État Git inchangé pendant l'observation",
+      "aucun agent contacté, aucune mission attribuée, aucune branche modifiée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "OB-02",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C19"
+     ],
+     "objet": "refus : l'observation n'écrase jamais",
+     "zone": "fonctions",
+     "argv": [
+      "obsidia",
+      "observer",
+      "--sortie",
+      "{ENV}/obsidia"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "dossier neuf requis"
+     ],
+     "absent": []
+    },
+    {
+     "id": "OB-03",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "relire l'observation scellée (intégrité)",
+     "zone": "fonctions",
+     "argv": [
+      "relire",
+      "{ENV}/obsidia/observation.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "OB-04",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C19"
+     ],
+     "objet": "comprendre : analyse structurelle native (responsabilités sans titulaire, redondances suspectées)",
+     "zone": "fonctions",
+     "argv": [
+      "optimisation",
+      "analyser",
+      "{ENV}/obsidia/modele_structure.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "RESPONSIBILITY_UNASSIGNED",
+      "POSSIBLE_REDUNDANCY",
+      "SUSPECTED_NOT_VERIFIED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "OB-05",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C19"
+     ],
+     "objet": "proposer : comparaison de propositions sans classement universel ; une proposition qui modifierait les branches des agents est signalée incompatible",
+     "zone": "fonctions",
+     "argv": [
+      "optimisation",
+      "comparer",
+      "{ENV}/obsidia/candidats.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INCOMPATIBLE avec ne-pas-modifier-les-branches-des-agents",
+      "Classement : None",
+      "NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION"
+     ],
+     "absent": []
+    },
+    {
+     "id": "OB-06",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "représenter : acteurs (agents et Fondateur)",
+     "zone": "organisation",
+     "argv": [
+      "actors",
+      "--input",
+      "{ENV}/obsidia/org.json",
+      "--at",
+      "2026-12-24T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "actor:fondateur",
+      "READ_ONLY_RESULT"
+     ],
+     "absent": []
+    },
+    {
+     "id": "OB-07",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "représenter : ressources (machine, dépôt, worktrees)",
+     "zone": "organisation",
+     "argv": [
+      "resources",
+      "--input",
+      "{ENV}/obsidia/org.json",
+      "--at",
+      "2026-12-24T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "machine:portable",
+      "depot:obsidia-convergence",
+      "READ_ONLY_RESULT"
+     ],
+     "absent": []
+    },
+    {
+     "id": "OB-08",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "représenter : responsabilités",
+     "zone": "organisation",
+     "argv": [
+      "responsibilities",
+      "--input",
+      "{ENV}/obsidia/org.json",
+      "--at",
+      "2026-12-24T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "responsibility:gouvernance-p1"
+     ],
+     "absent": []
+    },
+    {
+     "id": "OB-09",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "représenter : structure et complétude",
+     "zone": "organisation",
+     "argv": [
+      "completeness",
+      "--input",
+      "{ENV}/obsidia/org.json",
+      "--at",
+      "2026-12-24T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "READ_ONLY_RESULT"
+     ],
+     "absent": []
+    },
+    {
+     "id": "OB-10",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "audit : chaîne de versions de l'organisation Obsidia",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ENV}/obsidia/org.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INTACTE"
+     ],
+     "absent": []
+    },
+    {
+     "id": "OB-11",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5,
+      6,
+      14,
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "aucune mission n'est attribuée automatiquement : le nombre de missions reste celui du modèle de laboratoire",
+     "zone": "organisation",
+     "argv": [
+      "missions",
+      "--input",
+      "{ENV}/obsidia/org.json",
+      "--at",
+      "2026-12-24T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "mission:admin-review"
+     ],
+     "absent": [
+      "mission:obsidia"
+     ]
+    }
+   ]
+  }
+ ]
+}

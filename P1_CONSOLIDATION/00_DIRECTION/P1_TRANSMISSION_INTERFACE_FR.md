@@ -65,17 +65,17 @@ Dossier UNIQUE de transmission au chantier interface : permet à un autre agent 
 
 | Fichier | Rôle | SHA-256 |
 |---|---|---|
-| `P1_CONSOLIDATION\00_DIRECTION\P1_FUNCTION_REFERENCE_FR.md` | Référence lisible : 62 commandes de la zone fonctions + 8 zones natives (110 commandes) | `3551f660cbbab29f…` |
-| `P1_CONSOLIDATION\00_DIRECTION\P1_FUNCTION_REFERENCE_V1.json` | Même référence, exploitable par programme (paramètres, résultats, préconditions, erreurs, preuves, effets, limites) | `47c059a14f2e34eb…` |
-| `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_FUNCTION_METADATA_V1.json` | Métadonnées rédigées de la zone fonctions | `f977d6f074bf5359…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_FUNCTION_REFERENCE_FR.md` | Référence lisible : 62 commandes de la zone fonctions + 8 zones natives (110 commandes) | `857e14b252bd60dd…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_FUNCTION_REFERENCE_V1.json` | Même référence, exploitable par programme (paramètres, résultats, préconditions, erreurs, preuves, effets, limites) | `cfbe828b1ed7bdd4…` |
+| `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_FUNCTION_METADATA_V1.json` | Métadonnées rédigées de la zone fonctions | `56a5d34d75e10e8e…` |
 | `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_ZONES_METADATA_V1.json` | Contrats rédigés des zones natives | `a0c9ea835ea7f3af…` |
 
 **C. Dossier de raccordement : fonctionnalités, fonctions, dispositions, routes, adaptateurs**
 
 | Fichier | Rôle | SHA-256 |
 |---|---|---|
-| `P1_CONSOLIDATION\00_DIRECTION\P1_INTERFACE_CONNECTION_DOSSIER_FR.md` | 15 fonctionnalités, 27 fonctions, 105 dispositions, 222 routes (avec niveau de preuve), 52 adaptateurs | `556e3a03ed180b69…` |
-| `P1_CONSOLIDATION\00_DIRECTION\P1_INTERFACE_CONNECTION_DOSSIER_V1.json` | Même dossier, exploitable par programme | `569cd03c660859fb…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_INTERFACE_CONNECTION_DOSSIER_FR.md` | 15 fonctionnalités, 27 fonctions, 105 dispositions, 222 routes (avec niveau de preuve), 52 adaptateurs | `e4d10bd1dabe061a…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_INTERFACE_CONNECTION_DOSSIER_V1.json` | Même dossier, exploitable par programme | `da3a8084b010f2d5…` |
 | `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_API_INVENTORY_V1.json` | Inventaire statique des interfaces existantes | `95cdb758d48622f5…` |
 | `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_CLI_ENTRYPOINTS.json` | Les 15 fonctionnalités et leurs commandes | `95a38624a7d7944d…` |
 | `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\CAPABILITY_MATURITY_MATRIX.csv` | Les 27 fonctions : maturité, preuves, limites | `1d054a0950db41f0…` |
@@ -89,7 +89,7 @@ Dossier UNIQUE de transmission au chantier interface : permet à un autre agent 
 | `P1_CONSOLIDATION\00_DIRECTION\P1_KERNEL_DEPENDENCIES_FR.md` | Noyau : travaux annoncés confrontés aux acquisitions, dépendances de P1 | `020ce5c900c57c54…` |
 | `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_GUARANTEE_BRIDGE_16_V1.json` | Pont des 16 garanties historiques | `061ffe4274fb1e66…` |
 | `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_HISTORICAL_QUALIFICATION_RECOVERY_V1.json` | PASS d'origine des 16 tests | `e76dd22498d2c33e…` |
-| `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_REMAINING_WORK_V1.json` | Ce qui reste : construction, décision, infrastructure | `91c9cf0e88035723…` |
+| `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_REMAINING_WORK_V1.json` | Ce qui reste : construction, décision, infrastructure | `b41d8fbfd689a6a0…` |
 
 **E. Dossiers de décision du Fondateur**
 
@@ -108,9 +108,23 @@ Dossier UNIQUE de transmission au chantier interface : permet à un autre agent 
 |---|---|---|
 | `P1_CONSOLIDATION\00_DIRECTION\P1_FINAL_QUALIFICATION_PROCEDURE_FR.md` | Procédure unique de qualification finale (non lancée) | `6069ccc598d59287…` |
 | `P1_CONSOLIDATION\00_DIRECTION\P1_FINAL_QUALIFICATION_PROCEDURE_V1.json` | Mêmes étapes, exploitables par programme | `fd8b613d8203c462…` |
-| `P1_CONSOLIDATION\00_DIRECTION\P1_FINAL_RECEIPT.json` | Reçu canonique (V13) | `a56dce86ce5f156d…` |
-| `P1_CONSOLIDATION\00_DIRECTION\P1_CLI_GUIDE_FR.md` | Guide d'usage de la porte unique | `44936b47868a9afc…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_FINAL_RECEIPT.json` | Reçu canonique (V13) | `e4ecd8ce3cb2cde5…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_CLI_GUIDE_FR.md` | Guide d'usage de la porte unique | `26389ce97f39e505…` |
 | `P1_CONSOLIDATION\00_DIRECTION\P1_FOUNDER_REPLAY_COMMANDS.md` | Procédure K1 (réservée au Fondateur) | `35619867ef727859…` |
+
+**G. Phase d'achèvement opérationnel**
+
+| Fichier | Rôle | SHA-256 |
+|---|---|---|
+| `P1_CONSOLIDATION\00_DIRECTION\P1_FOUNDER_DECISIONS_PROCEDURES_FR.md` | Décisions D1 à D8 : procédures concrètes | `e7658538148a9e6f…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_C26_C132_ARCHITECTURE_FR.md` | C26 et C132 distingués ; rôles portables ; procédures préparées | `eeea4688dc8f9780…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_FAULTS_RESPONSIBILITIES_FR.md` | Articles 89 à 99 : existant et absent | `1b5b47987ca72096…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_OPERATIONAL_GUARANTEES_MATRIX_FR.md` | 20 garanties opérationnelles avec preuve et limite | `664beee9c2c461a9…` |
+| `P1_CONSOLIDATION\07_VALIDATION\P1_OPERATIONAL_01\MATRICE_GARANTIES_OPERATIONNELLES.json` | Même matrice, exploitable par programme | `4b3563622cb7a438…` |
+| `P1_CONSOLIDATION\07_VALIDATION\P1_OPERATIONAL_01\RECU_rejeu_complet_independant.json` | Reçu du rejeu complet (78 étapes) | `396793328143d299…` |
+| `P1_CONSOLIDATION\07_VALIDATION\P1_OPERATIONAL_01\RECU_cas_obsidia_lecture_seule.json` | Reçu du cas Obsidia en lecture seule | `0845fec4c9a9d58e…` |
+| `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_QUALIF_CAMPAIGN_V1.json` | Scénario longitudinal fictif (rejouable) | `ce6584afbc817404…` |
+| `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_OBSIDIA_CASE_V1.json` | Scénario du cas Obsidia (lecture seule) | `bdb316d51c611eaf…` |
 
 Empreintes complètes dans `P1_TRANSMISSION_INTERFACE_V1.json`. Vérification : `python -c "import json,hashlib,pathlib;d=json.loads(pathlib.Path('P1_CONSOLIDATION/00_DIRECTION/P1_TRANSMISSION_INTERFACE_V1.json').read_text(encoding='utf-8'));print([x['chemin'] for x in d['index_des_documents'] if hashlib.sha256(pathlib.Path(x['chemin'].replace('\\','/')).read_bytes()).hexdigest()!=x['sha256']])"  → liste vide attendue`
 

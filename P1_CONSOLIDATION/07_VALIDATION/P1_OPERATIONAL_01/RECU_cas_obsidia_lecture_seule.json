@@ -1,0 +1,415 @@
+{
+ "autorite_fabriquee_detectee": 0,
+ "campagne": "P1-OPERATIONAL-01-OBSIDIA-READONLY",
+ "chaine_de_versions_intacte": null,
+ "conformes": 12,
+ "digest_normalise": "467230379a013e95e2552f32e88a9c8a41407fbeea888520c722f8f82e347add",
+ "donnees": "FICTIVES — simulation organisationnelle de laboratoire, pas une qualification de production",
+ "ecarts": [],
+ "etapes": 11,
+ "etat_final": {
+  "org_sha256": null,
+  "tete_journal": null,
+  "versions": 0
+ },
+ "par_niveau": {
+  "construire": 0,
+  "gouverner": 11,
+  "optimiser": 0
+ },
+ "passage": "001",
+ "receipt_sha256": "839fa1f406280c8cf3f1b10238598c2bf7e09d04820ac9dc3980fbe83a24c9c1",
+ "refus_legitimes_attendus": 1,
+ "ruptures_de_continuite": [],
+ "schema": "P1_CAMPAIGN_RECEIPT_V1",
+ "steps": [
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions obsidia observer --sortie {ENV}/obsidia",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C19"
+   ],
+   "id": "OB-01",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "observer le développement d'Obsidia (lecture seule : Git non modifiant, listes de fichiers, dates)",
+   "premiere_ligne": "[version 2] acteur « actor:fondateur » ajouté (4 au total) ; empreintes recalculées en cascade ; déclaré, NON authentifié.",
+   "sortie_sha256": "204b66e44c9d55b0c8cbf33313bc3bf8b9a2aeb01d42d7672c090dcb9ee46100"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    2
+   ],
+   "autorite_fabriquee": 0,
+   "code": 2,
+   "commande": "fonctions obsidia observer --sortie {ENV}/obsidia",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C19"
+   ],
+   "id": "OB-02",
+   "nature": "refus légitime attendu",
+   "niveau": "gouverner",
+   "objet": "refus : l'observation n'écrase jamais",
+   "premiere_ligne": "Refus : {ENV}\\obsidia n'est pas vide (dossier neuf requis : l'observation n'écrase jamais).",
+   "sortie_sha256": "49598a12bf7ccc0706244e8ec380e621a98b8524778148164fe4b62931922b88"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions relire {ENV}/obsidia/observation.json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "OB-03",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "relire l'observation scellée (intégrité)",
+   "premiere_ligne": "CONFORME : CANDIDAT_CONFORME_NON_AUTORISANT · statut du candidat : None",
+   "sortie_sha256": "d2fc9adb7115938bf6fc064c7214316abea7dd551d8e4e9041dded919adc3c86"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions optimisation analyser {ENV}/obsidia/modele_structure.json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C19"
+   ],
+   "id": "OB-04",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "comprendre : analyse structurelle native (responsabilités sans titulaire, redondances suspectées)",
+   "premiere_ligne": "Analyse structurelle (non autorisante) : 20 constat(s), 0 inconnue(s). Empreinte du modèle eff66556662b805a…",
+   "sortie_sha256": "7dd7f96725afae02efa778724e0f68d504c8f079c07804ef1612f83c28228b51"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions optimisation comparer {ENV}/obsidia/candidats.json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C19"
+   ],
+   "id": "OB-05",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "proposer : comparaison de propositions sans classement universel ; une proposition qui modifierait les branches des agents est signalée incompatible",
+   "premiere_ligne": "  prop-1-proprietaire-par-worktree : recevable pour relecture · worktrees_sans_proprietaire=0(KNOWN), disque_libre_pourcent=None(UNKNOWN), worktrees_detaches_no",
+   "sortie_sha256": "4e684473147630c95ee5676dd484659bc63aac6b7cf5e26c78a4f78605226895"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "organisation actors --input {ENV}/obsidia/org.json --at 2026-12-24T10:00:00Z --format json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "OB-06",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "représenter : acteurs (agents et Fondateur)",
+   "premiere_ligne": "{",
+   "sortie_sha256": "f8552ee182cab6e74c384a4363f937fb40db60fa3c176cfb4f3a4b453f390ffa"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "organisation resources --input {ENV}/obsidia/org.json --at 2026-12-24T10:00:00Z --format json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "OB-07",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "représenter : ressources (machine, dépôt, worktrees)",
+   "premiere_ligne": "{",
+   "sortie_sha256": "af60bffa3d9cc61b6d7b34c0a0b91d11a0c38fb59f82d43963005ac33b79b632"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "organisation responsibilities --input {ENV}/obsidia/org.json --at 2026-12-24T10:00:00Z --format json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "OB-08",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "représenter : responsabilités",
+   "premiere_ligne": "{",
+   "sortie_sha256": "1e94a749dd3c22dade375431071e8cbc4ee7e1a527f20a6722004d5b00372294"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "organisation completeness --input {ENV}/obsidia/org.json --at 2026-12-24T10:00:00Z --format json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "OB-09",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "représenter : structure et complétude",
+   "premiere_ligne": "{",
+   "sortie_sha256": "85e986a2efe5a3f235311ee2dcd4241371fa1cc3651af2c1443e2b5e242de60d"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions organisation historique --entree {ENV}/obsidia/org.json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "OB-10",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "audit : chaîne de versions de l'organisation Obsidia",
+   "premiere_ligne": "25 version(s) · chaîne de hachage INTACTE",
+   "sortie_sha256": "3d89e192d83f15004e90b302e227937d9d05c5cab143fcb477ef40e4e22915f7"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "organisation missions --input {ENV}/obsidia/org.json --at 2026-12-24T10:00:00Z --format json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "OB-11",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "aucune mission n'est attribuée automatiquement : le nombre de missions reste celui du modèle de laboratoire",
+   "premiere_ligne": "{",
+   "sortie_sha256": "6061f60880c62c62e3142eb5dc2750188c949b3648eb947a1bf640495ea3920d"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "(état persistant)",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "O1",
+   "etat_apres": {
+    "org_sha256": null,
+    "tete_journal": null,
+    "versions": 0
+   },
+   "fonctionnalites": [],
+   "fonctions": [],
+   "id": "O1-FIN",
+   "nature": "ok",
+   "niveau": "-",
+   "objet": "empreinte de fin de cycle",
+   "premiere_ligne": "",
+   "sortie_sha256": null
+  }
+ ]
+}

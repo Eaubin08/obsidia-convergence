@@ -33,6 +33,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -552,6 +553,340 @@ def cmd_org_affecter(a) -> int:
     out(f"[version {v['version']}] Affectation {nouveau['assignment_ref']} déclarée ; elle ne confère AUCUN pouvoir : l'habilitation se vérifie avec `organisation eligibility`.")
     return 0
 
+def cmd_org_deleguer(a) -> int:
+    """Déclare une délégation TEMPORAIRE (fenêtre de validité) dans l'organisation de laboratoire : déclaration candidate, jamais un mandat ni une autorité."""
+    d = _charge(a.entree)
+    org, ext = d["actor_assignment_extension"], d["mission_extension"]
+    if any(x["delegation_ref"] == a.ref for x in ext["delegation_candidates"]):
+        out(f"Refus : la délégation {a.ref} existe déjà.")
+        return 2
+    connus = {x["actor_ref"] for x in org["actors"]}
+    for x in (a.de, a.a):
+        if x not in connus:
+            out(f"Refus : acteur non déclaré : {x}.")
+            return 2
+    if a.a == a.de:
+        out("Refus : on ne se délègue pas à soi-même.")
+        return 2
+    if a.mission not in {m["mission_ref"] for m in ext["missions"]}:
+        out(f"Refus : mission inconnue : {a.mission}.")
+        return 2
+    if a.du >= a.jusqu_au:
+        out("Refus : la fin de validité doit suivre le début (--du < --jusqu-au).")
+        return 2
+    aff = next((x for x in org["assignments"] if x["actor_ref"] == a.a), None)
+    if aff is None:
+        out(f"Refus : {a.a} n'a aucune affectation déclarée (`organisation affecter` d'abord) : une délégation n'ajoute pas de fonction.")
+        return 2
+    nouveau = json.loads(json.dumps(ext["delegation_candidates"][0]))
+    nouveau.update(delegation_ref=a.ref, assignor_ref=a.de, delegatee_ref=a.a, assignment_ref=aff["assignment_ref"], mission_ref=a.mission,
+                   function_ref=a.fonction or aff["function_ref"], valid_from_utc=a.du, expires_utc=a.jusqu_au, limits=a.limite or ["limit:read-only"],
+                   resource_refs=a.ressource or [], parent_mandate_ref=None, subdelegation_requested=False, verification_state="DECLARED")
+    ext["delegation_candidates"].append(nouveau)
+    _rehash(d, "mission_extension")
+    v = _ecrire_versionne(d, a.sortie or a.entree, "deleguer", {"delegation": a.ref, "de": a.de, "a": a.a, "mission": a.mission, "du": a.du, "jusqu_au": a.jusqu_au})
+    out(f"[version {v['version']}] Délégation {a.ref} déclarée de {a.de} à {a.a} pour {a.mission}, du {a.du} au {a.jusqu_au}.")
+    out("Déclaration candidate : aucun mandat parent n'est fabriqué ; `organisation delegations --at …` la présentera en examen externe requis.")
+    return 0
+
+
+def cmd_org_revoquer(a) -> int:
+    """Révoque, suspend ou fait expirer un droit DÉCLARÉ : l'historique est conservé (nouvelle version), rien n'est supprimé."""
+    d = _charge(a.entree)
+    org, ext = d["actor_assignment_extension"], d["mission_extension"]
+    if a.cible == "affectation":
+        x = next((y for y in org["assignments"] if y["assignment_ref"] == a.ref), None)
+        if x is None:
+            out(f"Refus : affectation inconnue : {a.ref}.")
+            return 2
+        etat = a.etat or "REVOKED_DECLARED"
+        if etat not in ("REVOKED_DECLARED", "SUSPENDED_DECLARED", "DECLARED_ACTIVE"):
+            out("Refus : état admis : REVOKED_DECLARED, SUSPENDED_DECLARED ou DECLARED_ACTIVE (levée de suspension).")
+            return 2
+        avant = x["lifecycle_state"]
+        x["lifecycle_state"] = etat
+        _rehash(d, "actor_assignment_extension")
+        v = _ecrire_versionne(d, a.sortie or a.entree, "revoquer_affectation", {"affectation": a.ref, "avant": avant, "apres": etat})
+        out(f"[version {v['version']}] Affectation {a.ref} : {avant} → {etat}. Historique conservé ; un état « déclaré » n'est ni une décision souveraine ni une révocation constitutionnelle.")
+        return 0
+    x = next((y for y in ext["delegation_candidates"] if y["delegation_ref"] == a.ref), None)
+    if x is None:
+        out(f"Refus : délégation inconnue : {a.ref}.")
+        return 2
+    if not a.a:
+        out("Refus : précisez la fin de validité (--a ISO).")
+        return 2
+    if a.a < x["valid_from_utc"]:
+        out("Refus : la fin de validité ne peut précéder le début.")
+        return 2
+    avant = x["expires_utc"]
+    x["expires_utc"] = a.a
+    _rehash(d, "mission_extension")
+    v = _ecrire_versionne(d, a.sortie or a.entree, "revoquer_delegation", {"delegation": a.ref, "avant": avant, "apres": a.a})
+    out(f"[version {v['version']}] Délégation {a.ref} : fin de validité {avant} → {a.a}. Historique conservé.")
+    return 0
+
+
+# ───────────────────────── Campagne de qualification longitudinale (chef d'orchestre de commandes EXISTANTES : aucun moteur métier) ─────────────────────────
+_AUTORITE_FABRIQUEE = re.compile(r'"(authority_granted|permission_granted|execution_authorized|sovereign_allow|action_ticket_issued|delegation_activated|mandate_activated|registry_mutated|release_authorized|kx108_allow)"\s*:\s*true', re.I)
+
+
+def _empreinte_etat(org: Path) -> dict:
+    if not org.is_file():
+        return {"org_sha256": None, "versions": 0, "tete_journal": None}
+    jr = _journal(str(org))
+    return {"org_sha256": _sha(org.read_bytes()), "versions": len(jr), "tete_journal": jr[-1]["entry_sha256"] if jr else None}
+
+
+def cmd_campagne_rejouer(a) -> int:
+    """Rejoue un scénario longitudinal : chaque étape est une commande de la CLI unique exécutée dans un NOUVEAU processus ; l'environnement est persistant."""
+    sc = json.loads(Path(a.scenario).read_text(encoding="utf-8"))
+    env_dir = Path(a.dossier).resolve()
+    if env_dir.exists() and any(env_dir.iterdir()) and not a.reprendre:
+        out(f"Refus : {env_dir} n'est pas vide (utilisez --reprendre pour poursuivre cet environnement persistant, ou un dossier neuf pour un rejeu à l'identique).")
+        return 2
+    (env_dir / "receipts").mkdir(parents=True, exist_ok=True)
+    base, org = env_dir / "base", env_dir / "org" / "org.json"
+    base.mkdir(parents=True, exist_ok=True)
+    org.parent.mkdir(parents=True, exist_ok=True)
+    for nom, contenu in sc.get("fichiers", {}).items():                                  # fichiers FICTIFS du scénario (jamais écrasés)
+        f = env_dir / "fixtures" / nom
+        f.parent.mkdir(parents=True, exist_ok=True)
+        if not f.exists():
+            f.write_text(contenu if isinstance(contenu, str) else json.dumps(contenu, ensure_ascii=False, indent=1), encoding="utf-8")
+    etat_f = env_dir / "etat_campagne.json"
+    precedent = json.loads(etat_f.read_text(encoding="utf-8")) if etat_f.is_file() else None
+    sel = {x for x in (a.cycles or "").split(",") if x}
+    cli = RUNTIME / "obsidia_p1_cli_v1.py"
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("OBSIDIA_KX108", "OBSIDIA_KEY"))}
+    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    run_id = str(len(list((env_dir / "receipts").glob("run_*.json"))) + 1).zfill(3)
+    steps, ruptures = [], []
+    out(f"Campagne {sc['id']} — environnement persistant {env_dir} — passage {run_id} — données FICTIVES (aucune organisation cliente, aucune production)")
+    for cyc in sc["cycles"]:
+        if sel and cyc["id"] not in sel:
+            continue
+        debut = _empreinte_etat(org)
+        if precedent and cyc is not None and not steps and debut["org_sha256"] != precedent["fin"]["org_sha256"]:
+            ruptures.append(f"{cyc['id']} : l'état au démarrage diffère de l'état laissé par le passage précédent")
+        out(f"\n=== {cyc['id']} — {cyc['titre']} ===")
+        for st in cyc["steps"]:
+            sub = lambda t: t.replace("{ORG}", str(org)).replace("{ENV}", str(env_dir)).replace("{FIX}", str(env_dir / "fixtures")).replace("{BASE}", str(base))
+            argv = [sub(x) for x in st["argv"]]
+            cmd = [sys.executable, "-X", "utf8", str(cli), st["zone"], *(["--base", str(base)] if st["zone"] == "fonctions" else []), *argv]
+            p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(RUNTIME), env=env)
+            texte = (p.stdout or "") + (p.stderr or "")
+            manquants = [c for c in st.get("contient", []) if c not in texte]
+            presents = [c for c in st.get("absent", []) if c in texte]
+            fabrique = _AUTORITE_FABRIQUEE.findall(texte)
+            bon = p.returncode in st["attendu"] and not manquants and not presents and not fabrique
+            etat = _empreinte_etat(org)
+            nature = "refus légitime attendu" if p.returncode == 2 and bon else "ok"
+            premier = next((l for l in texte.splitlines() if l.strip() and "KERNEL_TRACE" not in l), "")
+            out(f"  {'✔' if bon else '✘'} {st['id']} [{st.get('niveau', '-')}] {st['zone']} {' '.join(st['argv'])[:60]} → code {p.returncode} ({nature})" + (f" · MANQUE {manquants}" if manquants else "") + (f" · PRÉSENT {presents}" if presents else "") + (" · AUTORITÉ FABRIQUÉE" if fabrique else ""))
+            steps.append({"cycle": cyc["id"], "id": st["id"], "niveau": st.get("niveau"), "fonctionnalites": st.get("fonctionnalites", []), "fonctions": st.get("fonctions", []), "objet": st.get("objet", ""),
+                          "commande": " ".join(["fonctions" if st["zone"] == "fonctions" else st["zone"], *st["argv"]]).replace(str(env_dir), "{ENV}"), "code": p.returncode, "attendus": st["attendu"], "conforme": bon, "nature": nature,
+                          "contient_manquants": manquants, "absent_presents": presents, "autorite_fabriquee": len(fabrique), "sortie_sha256": _sha(texte.replace(str(env_dir), "{ENV}").encode("utf-8")),
+                          "premiere_ligne": premier.replace(str(env_dir), "{ENV}")[:160], "etat_apres": etat})
+        fin = _empreinte_etat(org)
+        steps.append({"cycle": cyc["id"], "id": cyc["id"] + "-FIN", "niveau": "-", "objet": "empreinte de fin de cycle", "commande": "(état persistant)", "code": 0, "attendus": [0], "conforme": True, "nature": "ok", "etat_apres": fin, "autorite_fabriquee": 0, "contient_manquants": [], "absent_presents": [], "fonctionnalites": [], "fonctions": [], "sortie_sha256": None, "premiere_ligne": ""})
+        precedent_fin = fin
+    ko = [x for x in steps if not x["conforme"]]
+    fabriquees = sum(x["autorite_fabriquee"] for x in steps)
+    pour_digest = [(x["cycle"], x["id"], x["code"], x["conforme"], x["etat_apres"]["org_sha256"], x["etat_apres"]["versions"]) for x in steps]
+    chaine = None
+    if org.is_file():
+        jr = _journal(str(org))
+        chaine = all(e["parent_entry_sha256"] == (jr[i - 1]["entry_sha256"] if i else None) for i, e in enumerate(jr)) and all(_sha((_vdir(str(org)) / f"v{e['version']:03d}.json").read_bytes()) == e["sha256"] for e in jr if (_vdir(str(org)) / f"v{e['version']:03d}.json").is_file())
+    corps = {"schema": "P1_CAMPAIGN_RECEIPT_V1", "campagne": sc["id"], "passage": run_id, "donnees": "FICTIVES — simulation organisationnelle de laboratoire, pas une qualification de production",
+             "etapes": len([x for x in steps if not x["id"].endswith("-FIN")]), "conformes": sum(1 for x in steps if x["conforme"]), "ecarts": [x["id"] for x in ko],
+             "refus_legitimes_attendus": sum(1 for x in steps if x["nature"] == "refus légitime attendu"), "autorite_fabriquee_detectee": fabriquees, "ruptures_de_continuite": ruptures,
+             "chaine_de_versions_intacte": chaine, "etat_final": _empreinte_etat(org), "digest_normalise": _sha(json.dumps(pour_digest, sort_keys=True).encode("utf-8")),
+             "par_niveau": {n: sum(1 for x in steps if x.get("niveau") == n and x["conforme"]) for n in ("gouverner", "optimiser", "construire")}, "steps": steps}
+    corps["receipt_sha256"] = _sha(json.dumps(corps, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+    rec = env_dir / "receipts" / f"run_{run_id}.json"
+    rec.write_text(_json(corps), encoding="utf-8")
+    etat_f.write_text(_json({"campagne": sc["id"], "passage": run_id, "fin": _empreinte_etat(org)}), encoding="utf-8")
+    out(f"\nBilan : {corps['etapes']} étapes · {corps['conformes']} conformes · {len(ko)} écart(s) · {corps['refus_legitimes_attendus']} refus légitimes attendus · autorité fabriquée détectée : {fabriquees} · chaîne de versions intacte : {chaine} · continuité : {'ROMPUE ' + str(ruptures) if ruptures else 'conservée'}")
+    out(f"Par niveau commercial : {corps['par_niveau']} · empreinte normalisée {corps['digest_normalise'][:16]}… · reçu {rec}")
+    out("Simulation organisationnelle FICTIVE : elle ne vaut pas qualification de production ; aucun PRE ALLOW, ticket ni autorité n'est fabriqué.")
+    return 0 if not ko and not fabriquees and not ruptures else 1
+
+
+# ───────────────────────── P1 appliqué à Obsidia : observation en LECTURE SEULE (aucun agent interrompu, aucune branche modifiée) ─────────────────────────
+_GIT_LECTURE_SEULE = {("worktree", "list"), ("rev-parse",), ("for-each-ref",), ("status",), ("log",)}
+
+
+def _git_ro(depot: str, *args: str) -> str:
+    """Seules des commandes Git qui ne modifient rien sont admises ; `status` n'utilise jamais de verrou optionnel (aucune écriture d'index, aucune gêne pour un agent actif)."""
+    cle = tuple(args[:2]) if args[0] == "worktree" else (args[0],)
+    if cle not in _GIT_LECTURE_SEULE:
+        raise PermissionError("commande Git non admise en lecture seule : " + " ".join(args))
+    cmd = ["git", "--no-optional-locks", "-C", depot, *args]
+    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return p.stdout if p.returncode == 0 else ""
+
+
+def _empreinte_depot(depot: str, worktrees: list) -> str:
+    """Empreinte de l'état Git observé (têtes, refs, nombre de fichiers suivis modifiés) : comparée avant et après l'observation."""
+    refs = _git_ro(depot, "for-each-ref", "--format=%(refname) %(objectname)")
+    tetes = "".join(f"{w['chemin']} {w['tete']} {w.get('modifies')}\n" for w in worktrees)
+    return _sha((refs + tetes).encode("utf-8"))
+
+
+def _observer_worktrees(depot: str) -> list:
+    brut = _git_ro(depot, "worktree", "list", "--porcelain")
+    res, cur = [], None
+    for l in brut.splitlines() + [""]:
+        if l.startswith("worktree "):
+            cur = {"chemin": l[9:].replace("/", "\\"), "tete": None, "branche": None, "detache": False, "verrouille": False, "purgeable": False}
+        elif cur is not None and l.startswith("HEAD "):
+            cur["tete"] = l[5:]
+        elif cur is not None and l.startswith("branch "):
+            cur["branche"] = l[7:].replace("refs/heads/", "")
+        elif cur is not None and l == "detached":
+            cur["detache"] = True
+        elif cur is not None and l.startswith("locked"):
+            cur["verrouille"] = True
+        elif cur is not None and l.startswith("prunable"):
+            cur["purgeable"] = True
+        elif l == "" and cur is not None:
+            res.append(cur)
+            cur = None
+    for w in res:
+        w["present"] = Path(w["chemin"]).is_dir()
+        if w["present"]:
+            st = _git_ro(w["chemin"], "status", "--porcelain=v1", "--untracked-files=no")
+            w["modifies"] = len([x for x in st.splitlines() if x.strip()])
+            w["dernier_commit"] = _git_ro(w["chemin"], "log", "-1", "--format=%cI").strip() or None
+        else:
+            w["modifies"], w["dernier_commit"] = None, None
+    return res
+
+
+def _observer_sessions(racine: Path) -> list:
+    """Sessions d'agents sur CETTE machine : noms de dossiers, nombre de fichiers et date de dernière activité seulement ; aucun contenu n'est lu."""
+    if not racine.is_dir():
+        return []
+    res = []
+    for d in sorted(racine.iterdir()):
+        if d.is_dir():
+            fichiers = [f for f in d.glob("*.jsonl")]
+            if fichiers:
+                res.append({"dossier": d.name, "fichiers": len(fichiers), "derniere_activite_utc": __import__("datetime").datetime.fromtimestamp(max(f.stat().st_mtime for f in fichiers), __import__("datetime").timezone.utc).isoformat()})
+    return res
+
+
+def cmd_obsidia_observer(a) -> int:
+    """Observe l'organisation du développement d'Obsidia (agents, machines, dépôts, branches, worktrees, campagnes, sauvegardes, preuves, décisions) sans RIEN modifier,
+    puis prépare un modèle d'analyse native, une organisation de laboratoire et des propositions NON autorisantes."""
+    import datetime, platform
+    sortie = Path(a.sortie)
+    if sortie.exists() and any(sortie.iterdir()):
+        out(f"Refus : {sortie} n'est pas vide (dossier neuf requis : l'observation n'écrase jamais).")
+        return 2
+    depot = a.depot or next((w.split(" ", 1)[1].strip() for w in _git_ro(str(REPO), "worktree", "list", "--porcelain").splitlines() if w.startswith("worktree ")), str(REPO))
+    t0 = datetime.datetime.now(datetime.timezone.utc)
+    wts = _observer_worktrees(depot)
+    avant = _empreinte_depot(depot, wts)
+    refs = [l.split("|") for l in _git_ro(depot, "for-each-ref", "--format=%(refname)|%(objectname:short)|%(creatordate:iso8601)", "refs/heads", "refs/tags").splitlines() if l.strip()]
+    tags = [[r[0].replace("refs/tags/", ""), r[1], r[2]] for r in refs if r[0].startswith("refs/tags/")]
+    branches = [[r[0].replace("refs/heads/", ""), r[1], r[2]] for r in refs if r[0].startswith("refs/heads/")]
+    sauv = Path(a.sauvegardes) if a.sauvegardes else Path.home() / "ObsidiaP1Backups"
+    bundles = sorted((f.name, f.stat().st_size) for f in sauv.rglob("*.bundle")) if sauv.is_dir() else []
+    sessions = _observer_sessions(Path(a.sessions) if a.sessions else Path.home() / ".claude" / "projects") if not a.sans_sessions else []
+    du = shutil.disk_usage(Path(depot).anchor or "C:\\")
+    audit_fixe = sorted((Path.home() / "Downloads").glob("AUDIT_FIXE_*.txt")) if (Path.home() / "Downloads").is_dir() else []
+    docs = REPO / "P1_CONSOLIDATION" / "00_DIRECTION"
+    preuves = sorted(f.name for f in docs.glob("P1_*")) if docs.is_dir() else []
+    maintenant = t0.isoformat()
+    # ── agents : déduits des préfixes de branches et des sessions locales (OBSERVÉ pour les sessions, DÉCLARÉ par convention de nommage pour les préfixes) ──
+    agents = {}
+    for w in wts:
+        pref = (w["branche"] or "").split("/")[0] if w["branche"] and "/" in (w["branche"] or "") else None
+        nom = pref if pref and pref.startswith(("codex", "claude")) else None
+        if nom:
+            agents.setdefault(nom, {"source": "préfixe de branche (convention de nommage)", "worktrees": []})["worktrees"].append(w["chemin"])
+    for ss in sessions:
+        slug = ss["dossier"]
+        for w in wts:
+            if slug == w["chemin"].replace(":", "-").replace("\\", "-").replace("/", "-").replace("_", "-"):
+                ss["worktree"] = w["chemin"]
+    obs = {"schema": "P1_OBSIDIA_OBSERVATION_V1", "observe_le_utc": maintenant, "mode": "LECTURE_SEULE",
+           "machine_observee": {"nom": platform.node(), "systeme": platform.platform(), "disque_total_octets": du.total, "disque_libre_octets": du.free, "disque_libre_pourcent": round(100 * du.free / du.total, 1)},
+           "machine_fixe": {"statut": "DECLAREE_NON_OBSERVEE", "source": [f.name for f in audit_fixe], "note": "la machine fixe n'est pas observable depuis cette machine ; seule la présence d'un rapport d'audit est constatée"},
+           "depot_canonique": depot, "worktrees": wts, "branches": [{"nom": r[0], "tete": r[1], "date": r[2]} for r in branches][:200], "etiquettes": [{"nom": r[0], "tete": r[1], "date": r[2]} for r in tags][:200],
+           "agents_deduits": agents, "sessions_locales": sessions, "sauvegardes": {"dossier": str(sauv), "bundles": [{"nom": n, "octets": o} for n, o in bundles]},
+           "documents_de_preuve": preuves, "empreinte_etat_git_avant": avant}
+    wts_apres = _observer_worktrees(depot)
+    obs["empreinte_etat_git_apres"] = _empreinte_depot(depot, wts_apres)
+    obs["etat_git_inchange_pendant_l_observation"] = obs["empreinte_etat_git_avant"] == obs["empreinte_etat_git_apres"]
+    obs["garanties"] = {"commandes_git_admises": sorted(" ".join(x) for x in _GIT_LECTURE_SEULE), "ecriture_hors_dossier_de_sortie": False, "agent_contacte": False, "mission_attribuee": False, "branche_modifiee": False}
+    # ── modèle d'analyse native (BUILD08) : constats déduits de règles EXPLICITES et déclarées, jamais d'une loi du noyau ──
+    ent, rel, sim, faits = [], [], [], []
+    ent.append({"id": "machine:portable", "kind": "resource", "availability": "AVAILABLE" if obs["machine_observee"]["disque_libre_pourcent"] >= 5 else "UNAVAILABLE", "source_refs": ["observation:disque"]})
+    ent.append({"id": "depot:obsidia-convergence", "kind": "resource", "availability": "AVAILABLE", "source_refs": ["observation:git worktree list"]})
+    rel.append({"source": "depot:obsidia-convergence", "target": "machine:portable", "kind": "DEPENDS_ON", "source_ref": "observation:disque"})
+    parmi = {}
+    for w in wts:
+        ident = "worktree:" + Path(w["chemin"]).name
+        ent.append({"id": ident, "kind": "task", "status": "BLOCKED" if (not w["present"] or w["purgeable"]) else ("READY"), "source_refs": ["observation:git worktree list"]})
+        rel.append({"source": ident, "target": "depot:obsidia-convergence", "kind": "DEPENDS_ON", "source_ref": "observation:git worktree list"})
+        if w["present"] and w["modifies"]:
+            faits.append({"subject": f"travail non commité dans {Path(w['chemin']).name} ({w['modifies']} fichier(s) suivi(s) modifié(s))", "epistemic_state": "OBSERVED", "sources": ["observation:git status --untracked-files=no"]})
+        if w["detache"]:
+            faits.append({"subject": f"HEAD détachée dans {Path(w['chemin']).name} : risque de perte de travail si aucune étiquette ne pointe sur la tête", "epistemic_state": "OBSERVED", "sources": ["observation:git worktree list"]})
+        parmi.setdefault(w["tete"], []).append(ident)
+    for tete, ids in parmi.items():
+        if len(ids) > 1:
+            sim.append({"entities": ids, "sources": ["observation:même tête de worktree " + (tete or "")[:7]]})
+    for ag, info in agents.items():
+        ent.append({"id": "agent:" + ag, "kind": "responsibility", "assignee": None if not info["worktrees"] else "agent:" + ag, "source_refs": ["observation:préfixe de branche"]})
+    sans_agent = [Path(w["chemin"]).name for w in wts if not any(w["chemin"] in i["worktrees"] for i in agents.values())]
+    for nom in sans_agent:
+        ent.append({"id": "responsabilite:" + nom, "kind": "responsibility", "source_refs": ["observation:aucun agent déduit du nom de branche"]})
+    modele = {"scope": "obsidia-developpement-observation", "entities": ent, "relations": rel, "similarity_groups": sim, "facts": faits}
+    # ── propositions NON autorisantes (explicitées, jamais appliquées) ──
+    import obsidia_product_structural_optimization_v1 as O
+    props = [
+        O.make_candidate(candidate_id="prop-1-proprietaire-par-worktree", objective="chaque worktree a un propriétaire déclaré (agent ou personne)", baseline={"worktrees_sans_proprietaire": len(sans_agent)}, transformation={"kind": "declare-owner"}, resources=[], dependencies=["décision du Fondateur"],
+                         constraints=[{"id": "ne-pas-interrompre-les-agents", "non_negotiable": True, "satisfied": True}], preserve=["travail non commité"], expected_effects={"worktrees_sans_proprietaire": 0}, adverse_effects=["charge de déclaration"], validation_method="relecture humaine des déclarations"),
+        O.make_candidate(candidate_id="prop-2-etiqueter-les-tetes-detachees", objective="aucune tête détachée sans étiquette", baseline={"worktrees_detaches": sum(1 for w in wts if w["detache"])}, transformation={"kind": "tag-detached-heads"}, resources=[], dependencies=["autorisation de l'agent propriétaire"],
+                         constraints=[{"id": "ne-pas-modifier-les-branches-des-agents", "non_negotiable": True, "satisfied": False}], preserve=["historique"], expected_effects={"worktrees_detaches_non_etiquetes": 0}, adverse_effects=["crée des références dans les dépôts des agents"], validation_method="comparaison des références avant et après"),
+        O.make_candidate(candidate_id="prop-3-liberer-de-l-espace", objective="disque libre supérieur à 10 %", baseline={"disque_libre_pourcent": obs["machine_observee"]["disque_libre_pourcent"]}, transformation={"kind": "free-space-candidates-list"}, resources=[], dependencies=["inventaire des copies et worktrees obsolètes", "décision du Fondateur"],
+                         constraints=[{"id": "ne-rien-supprimer-des-sauvegardes", "non_negotiable": True, "satisfied": True}], preserve=["ObsidiaP1Backups", "worktrees actifs"], expected_effects={"disque_libre_pourcent": 10}, adverse_effects=["suppression irréversible si mal ciblée"], validation_method="liste des candidats relue avant toute action")]
+    criteres = [{"id": "worktrees_sans_proprietaire", "origin": "observation"}, {"id": "disque_libre_pourcent", "origin": "observation"}, {"id": "worktrees_detaches_non_etiquetes", "origin": "observation"}]
+    explications = []
+    for f in faits:
+        explications.append({"constat": f["subject"], "regle": "observation Git en lecture seule", "autorite": "aucune : simple constat"})
+    for g in sim:
+        explications.append({"constat": "têtes identiques : " + ", ".join(g["entities"]), "regle": "même identifiant de commit (redondance SUSPECTÉE, non vérifiée)", "autorite": "aucune"})
+    if obs["machine_observee"]["disque_libre_pourcent"] < 10:
+        explications.append({"constat": f"disque libre {obs['machine_observee']['disque_libre_pourcent']} %", "regle": "seuil déclaré par cette observation (5 % = indisponible, 10 % = vigilance), pas une règle du noyau", "autorite": "aucune"})
+    sortie.mkdir(parents=True, exist_ok=True)
+    (sortie / "observation.json").write_text(_json(_sceller(obs)), encoding="utf-8")
+    (sortie / "modele_structure.json").write_text(json.dumps(modele, ensure_ascii=False, indent=1), encoding="utf-8")
+    (sortie / "candidats.json").write_text(json.dumps({"candidats": props, "criteres": criteres}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (sortie / "explications.json").write_text(_json({"explications": explications, "propositions": [x["candidate_id"] for x in props], "statut": "NON_AUTORISANT", "decision_authority": "KX108_ONLY"}), encoding="utf-8")
+    # organisation de laboratoire : agents et ressources observés, déclarés non authentifiés
+    org = sortie / "org.json"
+    shutil.copyfile(MODELE, org)
+    _ajouter_version(str(org), "modele", {"source": "BUILD05_DEMO_INPUT.json", "usage": "organisation Obsidia (observation)"})
+    ns = lambda **k: SimpleNamespace(entree=str(org), sortie=None, **k)
+    cmd_org_ajouter(ns(nature="acteur", ref="actor:fondateur"))
+    for ag in agents:
+        cmd_org_ajouter(ns(nature="acteur", ref="agent:" + ag))
+    cmd_org_ajouter(ns(nature="ressource", ref="machine:portable"))
+    cmd_org_ajouter(ns(nature="ressource", ref="depot:obsidia-convergence"))
+    for w in wts:
+        cmd_org_ajouter(ns(nature="ressource", ref="worktree:" + Path(w["chemin"]).name))
+    cmd_org_ajouter(ns(nature="responsabilite", ref="responsibility:gouvernance-p1"))
+    out(f"Observation LECTURE SEULE : {len(wts)} worktree(s), {len(branches)} branche(s), {len(tags)} étiquette(s), {len(bundles)} sauvegarde(s), {len(sessions)} session(s) locale(s), {len(agents)} agent(s) déduit(s) ; disque libre {obs['machine_observee']['disque_libre_pourcent']} %.")
+    out(f"État Git inchangé pendant l'observation : {obs['etat_git_inchange_pendant_l_observation']} · aucun agent contacté, aucune mission attribuée, aucune branche modifiée.")
+    out(f"Fichiers écrits dans {sortie} : observation.json (scellé), modele_structure.json, candidats.json, explications.json, org.json. Suite : `optimisation analyser`, `optimisation comparer`, `organisation …`.")
+    return 0
+
+
 # ───────────────────────── Qualification réelle des 15 fonctionnalités ─────────────────────────
 JOURNEYS = RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_FEATURE_JOURNEYS.json"
 
@@ -937,6 +1272,19 @@ def cmd_org_comparer(a) -> int:
         return 2
     r = M.compare_mission_review_dossiers(_profil_missions(f1, a.at), _profil_missions(f2, a.at))
     out(f"Comparaison native des missions v{a.v1} → v{a.v2} : ajoutées {r['added_missions']} · retirées {r['removed_missions']} · modifiées {r['modified_missions']}")
+    d1, d2 = json.loads(f1.read_text(encoding="utf-8")), json.loads(f2.read_text(encoding="utf-8"))
+
+    def idx(d, ext, liste, cle):
+        return {x[cle]: x for x in d[ext][liste]}
+    for ext, liste, cle, nom in (("actor_assignment_extension", "actors", "actor_ref", "acteurs"), ("actor_assignment_extension", "assignments", "assignment_ref", "affectations"),
+                                 ("actor_assignment_extension", "resources", "resource_ref", "ressources"), ("actor_assignment_extension", "responsibilities", "responsibility_ref", "responsabilités"),
+                                 ("mission_extension", "delegation_candidates", "delegation_ref", "délégations")):
+        i1, i2 = idx(d1, ext, liste, cle), idx(d2, ext, liste, cle)
+        modif = sorted(k for k in i1.keys() & i2.keys() if i1[k] != i2[k])
+        out(f"  {nom} : ajoutés {sorted(i2.keys() - i1.keys())} · retirés {sorted(i1.keys() - i2.keys())} · modifiés {modif}")
+        for k in modif:
+            champs = sorted(c for c in set(i1[k]) | set(i2[k]) if i1[k].get(c) != i2[k].get(c))
+            out(f"      {k} : " + ", ".join(f"{c} {i1[k].get(c)!r} → {i2[k].get(c)!r}" for c in champs)[:300])
     out(f"Autorisation inférée : {r['authorization_inferred']} (jamais)")
     return 0
 
@@ -960,6 +1308,12 @@ def cmd_mission_modifier(a) -> int:
         if a.responsable not in cible["candidate_actor_refs"]:
             cible["candidate_actor_refs"].append(a.responsable)
         changes["responsable"] = a.responsable
+    if a.verificateur:
+        if a.verificateur not in connus:
+            out(f"Refus : acteur non déclaré : {a.verificateur}.")
+            return 2
+        cible["verifier_role_ref"] = a.verificateur
+        changes["verificateur"] = a.verificateur
     for x in a.ajouter_candidat or []:
         if x not in connus:
             out(f"Refus : acteur non déclaré : {x}.")
@@ -1701,6 +2055,10 @@ def build_parser() -> argparse.ArgumentParser:
     x = o.add_parser("restaurer"); x.add_argument("--entree", required=True); x.add_argument("--version", type=int, required=True); x.set_defaults(fn=cmd_org_restaurer)
     x = o.add_parser("comparer"); x.add_argument("--entree", required=True); x.add_argument("--v1", type=int, required=True); x.add_argument("--v2", type=int, required=True)
     x.add_argument("--at", default="2026-12-15T10:00:00Z"); x.set_defaults(fn=cmd_org_comparer)
+    x = o.add_parser("deleguer"); x.add_argument("ref"); x.add_argument("--de", required=True); x.add_argument("--a", required=True); x.add_argument("--mission", required=True)
+    x.add_argument("--du", required=True); x.add_argument("--jusqu-au", dest="jusqu_au", required=True); x.add_argument("--fonction"); x.add_argument("--limite", action="append"); x.add_argument("--ressource", action="append")
+    x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_org_deleguer)
+    x = o.add_parser("revoquer"); x.add_argument("cible", choices=["affectation", "delegation"]); x.add_argument("ref"); x.add_argument("--etat"); x.add_argument("--a"); x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_org_revoquer)
 
     fd = top.add_parser("fondateur").add_subparsers(dest="cmd", required=True)
     fd.add_parser("k1-etat").set_defaults(fn=cmd_fond_etat)
@@ -1722,6 +2080,10 @@ def build_parser() -> argparse.ArgumentParser:
     x = op.add_parser("analyser"); x.add_argument("modele"); x.add_argument("--sortie"); x.set_defaults(fn=cmd_opt_analyser)
     x = op.add_parser("mesurer"); x.add_argument("mesure"); x.add_argument("--sortie"); x.set_defaults(fn=cmd_opt_mesurer)
     x = op.add_parser("comparer"); x.add_argument("candidats"); x.add_argument("--sortie"); x.set_defaults(fn=cmd_opt_comparer)
+    ob = top.add_parser("obsidia").add_subparsers(dest="cmd", required=True)
+    x = ob.add_parser("observer"); x.add_argument("--sortie", required=True); x.add_argument("--depot"); x.add_argument("--sauvegardes"); x.add_argument("--sessions"); x.add_argument("--sans-sessions", dest="sans_sessions", action="store_true"); x.set_defaults(fn=cmd_obsidia_observer)
+    cp = top.add_parser("campagne").add_subparsers(dest="cmd", required=True)
+    x = cp.add_parser("rejouer"); x.add_argument("scenario"); x.add_argument("--dossier", required=True); x.add_argument("--reprendre", action="store_true"); x.add_argument("--cycles", help="liste de cycles séparés par des virgules (ex. C1,C2)"); x.set_defaults(fn=cmd_campagne_rejouer)
     pj = top.add_parser("projet").add_subparsers(dest="cmd", required=True)
     x = pj.add_parser("creer"); x.add_argument("nom"); x.add_argument("--objectif", required=True)
     x.add_argument("--operation", required=True, choices=["CONSTRUCT", "ADAPT", "REPAIR", "EXTEND", "INTEGRATE", "TRANSFORM", "MIGRATE", "OPTIMIZE", "REUNIFY"])
@@ -1745,7 +2107,7 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--candidats"); x.add_argument("--ressources"); x.add_argument("--unite"); x.add_argument("--capacites")
     x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_mission_declarer)
     x = ms.add_parser("modifier"); x.add_argument("ref"); x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.add_argument("--objectif")
-    x.add_argument("--responsable"); x.add_argument("--ajouter-candidat", dest="ajouter_candidat", action="append"); x.add_argument("--retirer-candidat", dest="retirer_candidat", action="append")
+    x.add_argument("--responsable"); x.add_argument("--verificateur"); x.add_argument("--ajouter-candidat", dest="ajouter_candidat", action="append"); x.add_argument("--retirer-candidat", dest="retirer_candidat", action="append")
     x.add_argument("--ajouter-ressource", dest="ajouter_ressource", action="append"); x.add_argument("--retirer-ressource", dest="retirer_ressource", action="append")
     x.add_argument("--echeance"); x.set_defaults(fn=cmd_mission_modifier)
     x = ms.add_parser("creer"); x.add_argument("nom"); x.add_argument("--objectif", required=True); x.add_argument("--chemins", required=True)

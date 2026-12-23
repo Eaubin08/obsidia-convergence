@@ -584,3 +584,156 @@ def test_transmission_dossier_decision_dossiers_and_final_procedure_are_consiste
     ident = (d / "P1_DECISION_IDENTITY_FR.md").read_text(encoding="utf-8")
     for notion in ("Possession cryptographique locale", "Identité civile", "Reconnaissance fondatrice", "Autorité constitutionnelle"):
         assert notion in ident
+
+
+# ── Phase d'achèvement opérationnel : délégation, révocation, conflits, campagne longitudinale, cas Obsidia en lecture seule ──
+def test_org_delegation_is_temporary_candidate_revocation_keeps_history_and_natives_see_it(tmp_path, capsys):
+    org = tmp_path / "o.json"
+    assert run(tmp_path, "organisation", "modele", "--sortie", str(org)) == 0
+    assert run(tmp_path, "organisation", "ajouter", "acteur", "actor:zoe", "--entree", str(org)) == 0
+    assert run(tmp_path, "organisation", "affecter", "--acteur", "actor:zoe", "--fonction", "function:review", "--entree", str(org)) == 0
+    base = ["organisation", "deleguer", "delegation:t", "--de", "actor:ada", "--a", "actor:zoe", "--mission", "mission:admin-review", "--du", "2026-12-15T00:00:00Z", "--entree", str(org)]
+    assert run(tmp_path, *base, "--jusqu-au", "2026-12-18T00:00:00Z") == 0
+    assert run(tmp_path, *base, "--jusqu-au", "2026-12-18T00:00:00Z") == 2                                      # déjà déclarée
+    assert run(tmp_path, "organisation", "deleguer", "delegation:s", "--de", "actor:ada", "--a", "actor:ada", "--mission", "mission:admin-review", "--du", "2026-12-15T00:00:00Z", "--jusqu-au", "2026-12-18T00:00:00Z", "--entree", str(org)) == 2
+    assert run(tmp_path, "organisation", "deleguer", "delegation:i", "--de", "actor:ada", "--a", "actor:zoe", "--mission", "mission:admin-review", "--du", "2026-12-18T00:00:00Z", "--jusqu-au", "2026-12-15T00:00:00Z", "--entree", str(org)) == 2
+    assert run(tmp_path, "organisation", "deleguer", "delegation:x", "--de", "actor:ada", "--a", "actor:inconnu", "--mission", "mission:admin-review", "--du", "2026-12-15T00:00:00Z", "--jusqu-au", "2026-12-18T00:00:00Z", "--entree", str(org)) == 2
+    capsys.readouterr()
+    r = F._admin("delegations", org, "2026-12-16T10:00:00Z")
+    assert {x["delegation_reference"]: x["temporal_status"] for x in r["result"]}["delegation:t"] == "IN_EFFECT_AS_DECLARED"
+    assert all(x["state"] == "EXTERNAL_REVIEW_REQUIRED" and x["parent_mandate_reference"] is None for x in r["result"] if x["delegation_reference"] == "delegation:t")   # aucun mandat parent fabriqué
+    assert {x["delegation_reference"]: x["temporal_status"] for x in F._admin("delegations", org, "2026-12-19T10:00:00Z")["result"]}["delegation:t"] == "EXPIRED_DECLARED"
+    assert run(tmp_path, "organisation", "revoquer", "delegation", "delegation:t", "--a", "2026-12-16T00:00:00Z", "--entree", str(org)) == 0
+    assert run(tmp_path, "organisation", "revoquer", "delegation", "delegation:t", "--entree", str(org)) == 2                     # fin de validité obligatoire
+    assert run(tmp_path, "organisation", "revoquer", "delegation", "delegation:t", "--a", "2026-12-10T00:00:00Z", "--entree", str(org)) == 2   # avant le début
+    assert {x["delegation_reference"]: x["temporal_status"] for x in F._admin("delegations", org, "2026-12-16T10:00:00Z")["result"]}["delegation:t"] == "EXPIRED_DECLARED"
+    assert run(tmp_path, "organisation", "revoquer", "affectation", "assignment:zoe-review", "--entree", str(org)) == 0
+    assert run(tmp_path, "organisation", "revoquer", "affectation", "assignment:zoe-review", "--etat", "SUPPRIME", "--entree", str(org)) == 2
+    assert run(tmp_path, "organisation", "revoquer", "affectation", "assignment:inconnue", "--entree", str(org)) == 2
+    etats = {x.get("assignment_ref"): x.get("temporal_status") for x in F._admin("assignments", org, "2026-12-16T10:00:00Z")["result"]}
+    assert etats["assignment:zoe-review"] == "REVOKED_DECLARED"
+    capsys.readouterr()
+    assert run(tmp_path, "organisation", "historique", "--entree", str(org)) == 0 and "INTACTE" in capsys.readouterr().out     # rien n'est supprimé : tout est dans l'historique
+    assert run(tmp_path, "organisation", "comparer", "--entree", str(org), "--v1", "1", "--v2", "5") == 0
+    assert "délégations : ajoutés ['delegation:t']" in capsys.readouterr().out
+
+
+def test_separation_of_duties_conflict_is_detected_natively_when_verifier_equals_requester(tmp_path):
+    org = tmp_path / "o.json"
+    assert run(tmp_path, "organisation", "modele", "--sortie", str(org)) == 0
+
+    def texte():
+        return json.dumps(F._admin_review(org) if hasattr(F, "_admin_review") else _revue(org))
+
+    def _revue(o):
+        p = subprocess.run([sys.executable, "-X", "utf8", str(F.RUNTIME / "obsidia_p1_cli_v1.py"), "organisation", "review", "--input", str(o), "--at", "2026-12-15T10:00:00Z", "--mission", "mission:admin-review",
+                            "--actor", "actor:ada", "--assignment", "assignment:ada", "--format", "json"], capture_output=True, text=True, encoding="utf-8", cwd=str(F.RUNTIME))
+        return p.stdout
+    import subprocess
+    F_ = F
+    assert "SEPARATION_OF_DUTIES_CONFLICT" not in _revue(org)
+    assert run(tmp_path, "mission", "modifier", "mission:admin-review", "--verificateur", "actor:ada", "--entree", str(org)) == 0
+    assert "SEPARATION_OF_DUTIES_CONFLICT" in _revue(org)                                                         # conflit détecté par le natif
+    assert run(tmp_path, "mission", "modifier", "mission:admin-review", "--verificateur", "actor:lin", "--entree", str(org)) == 0
+    assert "SEPARATION_OF_DUTIES_CONFLICT" not in _revue(org)                                                     # résolu
+    assert run(tmp_path, "mission", "modifier", "mission:admin-review", "--verificateur", "actor:fantome", "--entree", str(org)) == 2
+
+
+def _mini_scenario(tmp_path):
+    sc = {"schema": "P1_QUALIF_CAMPAIGN_V1", "id": "mini", "fichiers": {}, "cycles": [
+        {"id": "A", "titre": "création", "steps": [
+            {"id": "A1", "niveau": "gouverner", "zone": "fonctions", "argv": ["organisation", "modele", "--sortie", "{ORG}"], "attendu": [0], "contient": ["LABORATOIRE"], "absent": []},
+            {"id": "A2", "niveau": "gouverner", "zone": "fonctions", "argv": ["organisation", "ajouter", "acteur", "actor:mia", "--entree", "{ORG}"], "attendu": [0], "contient": [], "absent": []},
+            {"id": "A3", "niveau": "gouverner", "zone": "fonctions", "argv": ["organisation", "ajouter", "acteur", "actor:mia", "--entree", "{ORG}"], "attendu": [2], "contient": ["existe déjà"], "absent": []}]},
+        {"id": "B", "titre": "suite", "steps": [
+            {"id": "B1", "niveau": "gouverner", "zone": "fonctions", "argv": ["organisation", "historique", "--entree", "{ORG}"], "attendu": [0], "contient": ["INTACTE"], "absent": []}]}]}
+    p = tmp_path / "mini.json"
+    p.write_text(json.dumps(sc), encoding="utf-8")
+    return p
+
+
+def test_campaign_replay_persists_state_across_sessions_refuses_a_dirty_env_and_detects_tampering(tmp_path, capsys):
+    sc = _mini_scenario(tmp_path)
+    env1, env2 = tmp_path / "e1", tmp_path / "e2"
+    assert run(tmp_path, "campagne", "rejouer", str(sc), "--dossier", str(env1)) == 0
+    assert run(tmp_path, "campagne", "rejouer", str(sc), "--dossier", str(env1)) == 2                              # environnement non vide : refus sans --reprendre
+    r1 = json.loads(next((env1 / "receipts").glob("run_001.json")).read_text(encoding="utf-8"))
+    assert r1["autorite_fabriquee_detectee"] == 0 and r1["refus_legitimes_attendus"] == 1 and r1["chaine_de_versions_intacte"] is True and "FICTIVES" in r1["donnees"]
+    # rejeu à l'identique dans un environnement neuf : même empreinte normalisée
+    assert run(tmp_path, "campagne", "rejouer", str(sc), "--dossier", str(env2)) == 0
+    r2 = json.loads(next((env2 / "receipts").glob("run_001.json")).read_text(encoding="utf-8"))
+    assert r1["digest_normalise"] == r2["digest_normalise"]
+    # trois sessions séparées : mêmes états
+    env3 = tmp_path / "e3"
+    assert run(tmp_path, "campagne", "rejouer", str(sc), "--dossier", str(env3), "--cycles", "A") == 0
+    assert run(tmp_path, "campagne", "rejouer", str(sc), "--dossier", str(env3), "--reprendre", "--cycles", "B") == 0
+    r3 = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((env3 / "receipts").glob("run_*.json"))]
+    assert r3[-1]["etat_final"]["org_sha256"] == r1["etat_final"]["org_sha256"]
+    # altération de l'état entre deux sessions : rupture de continuité détectée
+    env4 = tmp_path / "e4"
+    assert run(tmp_path, "campagne", "rejouer", str(sc), "--dossier", str(env4), "--cycles", "A") == 0
+    org = env4 / "org" / "org.json"
+    org.write_text(org.read_text(encoding="utf-8") + " ", encoding="utf-8")
+    capsys.readouterr()
+    assert run(tmp_path, "campagne", "rejouer", str(sc), "--dossier", str(env4), "--reprendre", "--cycles", "B") == 1
+    assert "diffère de l'état laissé" in capsys.readouterr().out
+
+
+def test_campaign_flags_a_fabricated_authority_in_any_step_output(tmp_path):
+    sc = {"schema": "P1_QUALIF_CAMPAIGN_V1", "id": "faux", "fichiers": {"a.json": {"authority_granted": True}}, "cycles": [
+        {"id": "A", "titre": "x", "steps": [{"id": "A1", "niveau": "gouverner", "zone": "fonctions", "argv": ["relire", "{FIX}/a.json"], "attendu": [0, 2], "contient": [], "absent": []}]}]}
+    p = tmp_path / "faux.json"
+    p.write_text(json.dumps(sc), encoding="utf-8")
+    assert run(tmp_path, "campagne", "rejouer", str(p), "--dossier", str(tmp_path / "e")) in (0, 1)       # la sortie de `relire` n'affiche pas ce JSON : on teste le détecteur lui-même
+    assert F._AUTORITE_FABRIQUEE.search('{"authority_granted": true}') and F._AUTORITE_FABRIQUEE.search('"execution_authorized":true')
+    assert not F._AUTORITE_FABRIQUEE.search('{"authority_granted": false, "execution_authorized": false}')
+
+
+def test_obsidia_observation_is_read_only_by_construction_and_writes_only_into_a_new_folder(tmp_path):
+    import subprocess
+    git = lambda *a, cwd: subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, check=True)
+    depot = tmp_path / "depot"
+    depot.mkdir()
+    git("init", "-q", cwd=depot)
+    git("-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "--allow-empty", "-q", "-m", "x", cwd=depot)
+    git("worktree", "add", "-q", "--detach", str(tmp_path / "wt"), cwd=depot)
+    avant = subprocess.run(["git", "for-each-ref"], cwd=depot, capture_output=True, text=True).stdout + subprocess.run(["git", "worktree", "list"], cwd=depot, capture_output=True, text=True).stdout
+    sortie = tmp_path / "obs"
+    assert run(tmp_path, "obsidia", "observer", "--sortie", str(sortie), "--depot", str(depot), "--sauvegardes", str(tmp_path / "aucune"), "--sans-sessions") == 0
+    apres = subprocess.run(["git", "for-each-ref"], cwd=depot, capture_output=True, text=True).stdout + subprocess.run(["git", "worktree", "list"], cwd=depot, capture_output=True, text=True).stdout
+    assert avant == apres                                                                                        # aucun dépôt modifié
+    obs = json.loads((sortie / "observation.json").read_text(encoding="utf-8"))["candidate"]
+    assert obs["mode"] == "LECTURE_SEULE" and obs["etat_git_inchange_pendant_l_observation"] is True and len(obs["worktrees"]) == 2
+    assert obs["garanties"]["agent_contacte"] is False and obs["garanties"]["mission_attribuee"] is False and obs["garanties"]["branche_modifiee"] is False
+    assert {f.name for f in sortie.iterdir()} >= {"observation.json", "modele_structure.json", "candidats.json", "explications.json", "org.json"}
+    assert run(tmp_path, "obsidia", "observer", "--sortie", str(sortie), "--depot", str(depot), "--sans-sessions") == 2   # jamais d'écrasement
+    for interdit in (("checkout", "x"), ("commit", "-m", "x"), ("push",), ("worktree", "add", "x"), ("branch", "-D", "x"), ("reset", "--hard"), ("tag", "x"), ("clean", "-fd")):
+        try:
+            F._git_ro(str(depot), *interdit)
+        except PermissionError:
+            continue
+        raise AssertionError(interdit)                                                                           # toute commande qui modifie est refusée avant exécution
+    # l'analyse native reste non autorisante
+    r = subprocess.run([sys.executable, "-X", "utf8", str(F.RUNTIME / "obsidia_p1_cli_v1.py"), "organisation", "overview", "--input", str(sortie / "org.json"), "--at", "2026-12-24T10:00:00Z", "--format", "json"], capture_output=True, text=True, encoding="utf-8", cwd=str(F.RUNTIME))
+    assert '"authority_granted": false' in r.stdout and '"execution_authorized": false' in r.stdout
+
+
+def test_operational_campaign_scenarios_are_well_formed_fictional_and_never_touch_k1_or_authority():
+    ref = F.RUNTIME / "apps" / "p1_governance_console" / "reference"
+    sc = json.loads((ref / "P1_QUALIF_CAMPAIGN_V1.json").read_text(encoding="utf-8"))
+    ob = json.loads((ref / "P1_OBSIDIA_CASE_V1.json").read_text(encoding="utf-8"))
+    assert "FICTIVES" in sc["donnees"] and "PAS une qualification de production" in sc["donnees"]
+    steps = [s for c in sc["cycles"] for s in c["steps"]]
+    assert [c["id"] for c in sc["cycles"]] == ["C1", "C2", "C3", "C4", "C5"] and len(steps) == 78
+    assert len({s["id"] for s in steps}) == 78                                                                       # identifiants uniques
+    assert {s["niveau"] for s in steps} == {"gouverner", "optimiser", "construire"}                               # les trois niveaux commerciaux
+    assert sum(1 for s in steps if 2 in s["attendu"]) == 15                                                      # 15 refus légitimes attendus
+    tout = json.dumps([x["argv"] for c in sc["cycles"] + ob["cycles"] for x in c["steps"]])      # les COMMANDES des scénarios (leurs textes explicatifs peuvent nommer ce qui est interdit)
+    for interdit in ("k1-rejouer", "--confirmer", "ALLOW", "action_ticket", "kx108_allow", "pre submit", "git push", "update-ref"):
+        assert interdit not in tout, interdit                                                                        # aucune autorité, aucun K1, aucune promotion dans les scénarios
+    assert all(s["zone"] in ("fonctions", "organisation") for s in steps + [x for c in ob["cycles"] for x in c["steps"]])
+    obs_steps = ob["cycles"][0]["steps"]
+    assert "RÉELLES" in ob["donnees"] and "aucune action n'est exécutée" in ob["donnees"] and any(s["attendu"] == [2] for s in obs_steps)
+    # les fonctionnalités et fonctions visées existent
+    ent = json.loads((ref / "P1_CLI_ENTRYPOINTS.json").read_text(encoding="utf-8"))["fonctionnalites"]
+    assert {f for s in steps for f in s["fonctionnalites"]} <= {x["n"] for x in ent}

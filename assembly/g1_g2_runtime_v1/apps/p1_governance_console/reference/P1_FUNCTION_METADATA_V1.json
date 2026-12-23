@@ -490,7 +490,7 @@
    "limites": "Déclaration : aucune affectation validée."
   },
   "mission modifier": {
-   "resume": "Modifie une mission déclarée : responsable, candidats, ressources, échéance, objectif.",
+   "resume": "Modifie une mission déclarée : responsable, candidats, ressources, échéance, objectif. Option --verificateur : change le vérificateur déclaré (utile pour qualifier un conflit de séparation des tâches, détecté nativement).",
    "fonctions_natives": [
     "canonical_hash (cascade)"
    ],
@@ -761,6 +761,57 @@
    "preuves": "Chaîne d'associations (séquence, parent) et checkpoint rechargé et validé par hachage.",
    "effet": "LECTURE du magasin de laboratoire.",
    "limites": "Ne restaure ni le registre cognitif ni l'autorité des preuves ; KX108 seul admet une connaissance."
+  },
+  "organisation deleguer": {
+   "resume": "Déclare une délégation TEMPORAIRE (fenêtre de validité) entre deux acteurs pour une mission, dans l'organisation de laboratoire.",
+   "fonctions_natives": [
+    "obsidia_product_mission_delegation_review_v1 (délégations candidates, statut temporel)",
+    "versionnement chaîné"
+   ],
+   "sortie": "nouvelle version de l'organisation ; la délégation apparaît dans `organisation delegations --at` : IN_EFFECT_AS_DECLARED dans la fenêtre, EXPIRED_DECLARED après ; code 0",
+   "preconditions": "organisation chargée ; acteurs et mission déclarés ; le délégataire a déjà une affectation ; --du < --jusqu-au",
+   "refus_et_erreurs": "acteur ou mission inconnus, auto-délégation, fenêtre inversée, délégataire sans affectation, référence déjà utilisée : refus, code 2",
+   "preuves": "journal d'historique chaîné ; empreintes recalculées en cascade",
+   "effet": "ÉCRITURE de l'organisation de laboratoire (ancienne version conservée)",
+   "limites": "Déclaration candidate : aucun mandat parent n'est fabriqué ; la délégation reste « examen externe requis » ; elle n'accorde aucun pouvoir."
+  },
+  "organisation revoquer": {
+   "resume": "Révoque ou suspend (affectation) ou fait expirer plus tôt (délégation) un droit DÉCLARÉ ; permet aussi la levée d'une suspension.",
+   "fonctions_natives": [
+    "obsidia_product_organization_assignments_v1 (états DECLARED_ACTIVE, SUSPENDED_DECLARED, REVOKED_DECLARED)",
+    "versionnement chaîné"
+   ],
+   "sortie": "nouvelle version ; l'état est visible par `organisation assignments --at` (REVOKED_DECLARED, SUSPENDED_DECLARED) ou `delegations --at` (EXPIRED_DECLARED) ; code 0",
+   "preconditions": "organisation chargée ; cible existante ; pour une délégation : --a ISO, postérieur au début de validité",
+   "refus_et_erreurs": "cible inconnue, état non admis, fin de validité absente ou antérieure au début : refus, code 2",
+   "preuves": "historique chaîné : avant/après consignés, rien n'est supprimé",
+   "effet": "ÉCRITURE de l'organisation de laboratoire",
+   "limites": "Un état « déclaré » n'est ni une décision souveraine, ni une révocation constitutionnelle ; la restauration d'une version antérieure reste possible et tracée."
+  },
+  "campagne rejouer": {
+   "resume": "Rejoue un scénario longitudinal : chaque étape est une commande de la CLI unique exécutée dans un NOUVEAU processus, dans un environnement persistant ; consigne un reçu avec empreintes.",
+   "fonctions_natives": [
+    "aucune logique métier : appelle les commandes existantes"
+   ],
+   "sortie": "bilan : étapes, conformes, écarts, refus légitimes attendus, autorité fabriquée détectée, chaîne de versions, continuité ; reçu run_NNN.json avec empreinte normalisée ; code 0 ou 1 en cas d'écart",
+   "preconditions": "fichier de scénario ; --dossier neuf (ou --reprendre pour poursuivre un environnement persistant) ; chemins absolus",
+   "refus_et_erreurs": "dossier non vide sans --reprendre : refus, code 2 ; écart, autorité fabriquée ou rupture de continuité : code 1",
+   "preuves": "reçu scellé par empreinte ; empreintes d'état après chaque étape ; chaîne de versions vérifiée",
+   "effet": "ÉCRITURE dans le dossier d'environnement donné (jamais dans le dépôt, jamais écrasé)",
+   "limites": "Simulation organisationnelle sur données FICTIVES : n'est pas une qualification de production ; les refus légitimes sont des résultats attendus ; aucun PRE ALLOW, ticket ni autorité n'est fabriqué."
+  },
+  "obsidia observer": {
+   "resume": "Observe en LECTURE SEULE le développement d'Obsidia (worktrees, branches, étiquettes, sauvegardes, sessions locales, disque) et prépare modèle d'analyse, organisation de laboratoire et propositions NON autorisantes.",
+   "fonctions_natives": [
+    "git (worktree list, rev-parse, for-each-ref, status sans verrou optionnel, log)",
+    "obsidia_product_structural_optimization_v1.make_candidate"
+   ],
+   "sortie": "dossier neuf contenant observation.json (scellé), modele_structure.json, candidats.json, explications.json, org.json ; code 0",
+   "preconditions": "dépôt Git local ; dossier de sortie absent ou vide ; les sessions locales sont lues par leurs noms et dates seulement",
+   "refus_et_erreurs": "dossier de sortie non vide : refus, code 2",
+   "preuves": "empreinte de l'état Git avant et après ; liste des commandes Git admises ; aucun agent contacté",
+   "effet": "LECTURE des dépôts et dossiers ; ÉCRITURE seulement dans le dossier de sortie neuf",
+   "limites": "Ne modifie aucun dépôt, branche ou worktree ; ne contacte aucun agent ; n'attribue aucune mission ; la machine fixe n'est pas observable (déclarée) ; heuristiques explicitées (seuils déclarés, pas des règles du noyau)."
   }
  }
 }

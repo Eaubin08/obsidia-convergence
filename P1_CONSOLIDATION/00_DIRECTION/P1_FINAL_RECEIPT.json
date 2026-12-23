@@ -1,5 +1,5 @@
 {
- "schema": "P1_FINAL_RECEIPT_V13",
+ "schema": "P1_FINAL_RECEIPT_V14",
  "date": "2026-12-23",
  "candidat_mesure": "672646b24475f5e47c3bea1f83869a52cfd7690c (qualification finale A à F) ; c83c301 (correctif CLI) ; 2fe5fb0 = base canonique promue",
  "correctif_ulterieur": "c83c301 (organisation modele crée le dossier de destination ; 1 fichier de CLI + 1 test)",
@@ -346,6 +346,75 @@
    "K1_FOUNDER_REPLAY": "PASS",
    "KX108_ONLY": true,
    "KX108_AUTHORITY": "UNCHANGED",
+   "FREEZE": "HOLD",
+   "RELEASE": "HOLD",
+   "VOIE_B": "HOLD"
+  }
+ },
+ "ACHEVEMENT_OPERATIONNEL_P1_OPERATIONAL_01": {
+  "reference_de_depart": "1347b0deee05f1915ba4a222d8e7be146dbcd5fb (tag p1-transmission-exploitation-20261224)",
+  "nature": "simulation organisationnelle de laboratoire sur données FICTIVES ; NON une qualification de production ; seule l'observation Obsidia est réelle (lecture seule)",
+  "campagne_longitudinale": {
+   "scenario": "P1_QUALIF_CAMPAIGN_V1.json",
+   "etapes": 78,
+   "cycles": 5,
+   "niveaux": "gouverner 49 · optimiser 8 · construire 21 (étapes conformes)",
+   "refus_legitimes_attendus": 15,
+   "ecarts": 0,
+   "autorite_fabriquee_detectee": 0,
+   "persistance": "3 sessions séparées (37, 29, 12 étapes) : état final identique au rejeu d'un seul tenant",
+   "reproductibilite": "3 rejeux dans des environnements neufs : même empreinte normalisée",
+   "environnement_persistant": "C:\\Users\\User\\ObsidiaP1Qualification\\org_longitudinale",
+   "preuves": "P1_CONSOLIDATION/07_VALIDATION/P1_OPERATIONAL_01/"
+  },
+  "cas_obsidia_lecture_seule": {
+   "scenario": "P1_OBSIDIA_CASE_V1.json",
+   "etapes": 11,
+   "ecarts": 0,
+   "observe": "18 worktrees, 25 branches, 17 étiquettes, 38 sauvegardes, 9 sessions locales, 2 agents déduits des préfixes de branches, disque libre 1,3 %",
+   "garanties": "commandes Git non modifiantes uniquement ; aucun agent contacté ; aucune mission attribuée ; aucune branche modifiée ; observation brute non versionnée (données locales)",
+   "limites": "machine fixe non observable ; seuils déclarés, pas des règles du noyau"
+  },
+  "nouveautes_dans_la_cli_existante": [
+   "organisation deleguer",
+   "organisation revoquer",
+   "mission modifier --verificateur",
+   "organisation comparer (acteurs, affectations, ressources, responsabilités, délégations)",
+   "campagne rejouer (orchestre des commandes existantes, aucun moteur métier)",
+   "obsidia observer"
+  ],
+  "dossiers_de_decision": {
+   "procedures": "P1_FOUNDER_DECISIONS_PROCEDURES_FR.md (D1 à D8 : existe, démontré, à décider, conséquences, préconditions, commandes exactes, preuves, récupération)",
+   "c26_c132": "P1_C26_C132_ARCHITECTURE_FR.md : C26 (fraîcheur de l'état de P1) et C132 (mesures attestées par un vérificateur indépendant) distingués ; rôles portables ; scénarios de perte, restauration, remplacement et compromission ; procédures préparées NON exécutées",
+   "fautes": "P1_FAULTS_RESPONSIBILITIES_FR.md : sept étapes, ce qui existe et ce qui est absent ; aucun régime de sanctions inventé ; décisions E1 à E6"
+  },
+  "matrice_des_garanties": "P1_OPERATIONAL_GUARANTEES_MATRIX_FR.md : 20 garanties avec preuve et limite",
+  "ce_qui_n_a_pas_ete_fait": [
+   "aucun témoin, TPM ou mécanisme installé ou activé",
+   "aucune décision fondatrice prise",
+   "aucune sanction ni mesure construite",
+   "K1 non relancé",
+   "KX108, Sigma, Obsidure non reconstruits",
+   "124 SKIP non rouverts",
+   "aucune interface, OBSIDIA_UNIFIED non touché",
+   "aucun push, aucune promotion"
+  ],
+  "interventions_humaines_restantes": [
+   "D1 C22",
+   "D2 C26",
+   "D3 C132",
+   "D4 identité",
+   "D5 ratification",
+   "D6 fautes (E1-E6)",
+   "D7 confinement complet",
+   "D8 lancement de la qualification finale",
+   "promotion dans main"
+  ],
+  "invariants": {
+   "K1_FOUNDER_REPLAY": "PASS",
+   "KX108_ONLY": true,
+   "KX108_AUTHORITY": "UNCHANGED",
+   "FRONTEND_AUTHORITY": "NONE",
    "FREEZE": "HOLD",
    "RELEASE": "HOLD",
    "VOIE_B": "HOLD"

@@ -121,3 +121,9 @@ La démonstration compte 66 étapes. Chaque étape est étiquetée **EXÉCUTÉ**
 - **Qualification finale** : `P1_FINAL_QUALIFICATION_PROCEDURE_FR.md` (une seule fois, quand les décisions seront réunies).
 - **Sécurité** : `--sans-confinement` n'exécute plus que du calcul pur ; le confinement WSL reste partiel.
 - **Chemins absolus** : les zones natives (`admin`, `gouvernance`…) s'exécutent depuis le dossier du runtime ; donnez-leur des chemins absolus.
+
+## Phase d'achèvement opérationnel (P1-OPERATIONAL-01)
+- **Organisation vivante** : `fonctions organisation deleguer | revoquer`, `fonctions mission modifier --verificateur`, `fonctions organisation comparer` (acteurs, affectations, délégations…).
+- **Campagne longitudinale rejouable** : `fonctions campagne rejouer SCENARIO --dossier DOSSIER_NEUF` (`--reprendre --cycles C3,C4` pour poursuivre un environnement persistant). Scénarios : `P1_QUALIF_CAMPAIGN_V1.json` (78 étapes fictives) et `P1_OBSIDIA_CASE_V1.json` (lecture seule).
+- **Observer Obsidia sans rien toucher** : `fonctions obsidia observer --sortie DOSSIER_NEUF`.
+- **Décisions** : `P1_FOUNDER_DECISIONS_PROCEDURES_FR.md` ; **garanties** : `P1_OPERATIONAL_GUARANTEES_MATRIX_FR.md`.

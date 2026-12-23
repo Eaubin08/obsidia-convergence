@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (62 commandes)
+## Zone `fonctions` (66 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -322,6 +322,34 @@ Compare deux versions avec le comparateur natif des missions.
 - **Effet** : LECTURE
 - **Limites** : Ne compare que les missions.
 
+### `fonctions organisation deleguer`
+
+Déclare une délégation TEMPORAIRE (fenêtre de validité) entre deux acteurs pour une mission, dans l'organisation de laboratoire.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation deleguer`
+- **Paramètres** : `ref` (obligatoire); `--de` (obligatoire); `--a` (obligatoire); `--mission` (obligatoire); `--du` (obligatoire); `--jusqu-au` (obligatoire); `--fonction`; `--limite` (répétable); `--ressource` (répétable); `--entree` (obligatoire); `--sortie`
+- **Fonctions natives réutilisées** : obsidia_product_mission_delegation_review_v1 (délégations candidates, statut temporel), versionnement chaîné
+- **Résultat** : nouvelle version de l'organisation ; la délégation apparaît dans `organisation delegations --at` : IN_EFFECT_AS_DECLARED dans la fenêtre, EXPIRED_DECLARED après ; code 0
+- **Préconditions** : organisation chargée ; acteurs et mission déclarés ; le délégataire a déjà une affectation ; --du < --jusqu-au
+- **Refus et erreurs** : acteur ou mission inconnus, auto-délégation, fenêtre inversée, délégataire sans affectation, référence déjà utilisée : refus, code 2
+- **Preuves** : journal d'historique chaîné ; empreintes recalculées en cascade
+- **Effet** : ÉCRITURE de l'organisation de laboratoire (ancienne version conservée)
+- **Limites** : Déclaration candidate : aucun mandat parent n'est fabriqué ; la délégation reste « examen externe requis » ; elle n'accorde aucun pouvoir.
+
+### `fonctions organisation revoquer`
+
+Révoque ou suspend (affectation) ou fait expirer plus tôt (délégation) un droit DÉCLARÉ ; permet aussi la levée d'une suspension.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation revoquer`
+- **Paramètres** : `cible` (obligatoire) [affectation|delegation]; `ref` (obligatoire); `--etat`; `--a`; `--entree` (obligatoire); `--sortie`
+- **Fonctions natives réutilisées** : obsidia_product_organization_assignments_v1 (états DECLARED_ACTIVE, SUSPENDED_DECLARED, REVOKED_DECLARED), versionnement chaîné
+- **Résultat** : nouvelle version ; l'état est visible par `organisation assignments --at` (REVOKED_DECLARED, SUSPENDED_DECLARED) ou `delegations --at` (EXPIRED_DECLARED) ; code 0
+- **Préconditions** : organisation chargée ; cible existante ; pour une délégation : --a ISO, postérieur au début de validité
+- **Refus et erreurs** : cible inconnue, état non admis, fin de validité absente ou antérieure au début : refus, code 2
+- **Preuves** : historique chaîné : avant/après consignés, rien n'est supprimé
+- **Effet** : ÉCRITURE de l'organisation de laboratoire
+- **Limites** : Un état « déclaré » n'est ni une décision souveraine, ni une révocation constitutionnelle ; la restauration d'une version antérieure reste possible et tracée.
+
 ### `fonctions criteres`
 
 Audite les 150 critères de couverture (statut valide, preuve écrite).
@@ -560,6 +588,34 @@ Compare des candidats d'optimisation selon des critères SANS pondération unive
 - **Effet** : LECTURE (+ écriture scellée avec --sortie).
 - **Limites** : Ne désigne pas de meilleur candidat et n'autorise aucune intégration ; le choix reste humain, l'application KX108.
 
+### `fonctions obsidia observer`
+
+Observe en LECTURE SEULE le développement d'Obsidia (worktrees, branches, étiquettes, sauvegardes, sessions locales, disque) et prépare modèle d'analyse, organisation de laboratoire et propositions NON autorisantes.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] obsidia observer`
+- **Paramètres** : `--sortie` (obligatoire); `--depot`; `--sauvegardes`; `--sessions`; `--sans-sessions`
+- **Fonctions natives réutilisées** : git (worktree list, rev-parse, for-each-ref, status sans verrou optionnel, log), obsidia_product_structural_optimization_v1.make_candidate
+- **Résultat** : dossier neuf contenant observation.json (scellé), modele_structure.json, candidats.json, explications.json, org.json ; code 0
+- **Préconditions** : dépôt Git local ; dossier de sortie absent ou vide ; les sessions locales sont lues par leurs noms et dates seulement
+- **Refus et erreurs** : dossier de sortie non vide : refus, code 2
+- **Preuves** : empreinte de l'état Git avant et après ; liste des commandes Git admises ; aucun agent contacté
+- **Effet** : LECTURE des dépôts et dossiers ; ÉCRITURE seulement dans le dossier de sortie neuf
+- **Limites** : Ne modifie aucun dépôt, branche ou worktree ; ne contacte aucun agent ; n'attribue aucune mission ; la machine fixe n'est pas observable (déclarée) ; heuristiques explicitées (seuils déclarés, pas des règles du noyau).
+
+### `fonctions campagne rejouer`
+
+Rejoue un scénario longitudinal : chaque étape est une commande de la CLI unique exécutée dans un NOUVEAU processus, dans un environnement persistant ; consigne un reçu avec empreintes.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] campagne rejouer`
+- **Paramètres** : `scenario` (obligatoire); `--dossier` (obligatoire); `--reprendre`; `--cycles`
+- **Fonctions natives réutilisées** : aucune logique métier : appelle les commandes existantes
+- **Résultat** : bilan : étapes, conformes, écarts, refus légitimes attendus, autorité fabriquée détectée, chaîne de versions, continuité ; reçu run_NNN.json avec empreinte normalisée ; code 0 ou 1 en cas d'écart
+- **Préconditions** : fichier de scénario ; --dossier neuf (ou --reprendre pour poursuivre un environnement persistant) ; chemins absolus
+- **Refus et erreurs** : dossier non vide sans --reprendre : refus, code 2 ; écart, autorité fabriquée ou rupture de continuité : code 1
+- **Preuves** : reçu scellé par empreinte ; empreintes d'état après chaque étape ; chaîne de versions vérifiée
+- **Effet** : ÉCRITURE dans le dossier d'environnement donné (jamais dans le dépôt, jamais écrasé)
+- **Limites** : Simulation organisationnelle sur données FICTIVES : n'est pas une qualification de production ; les refus légitimes sont des résultats attendus ; aucun PRE ALLOW, ticket ni autorité n'est fabriqué.
+
 ### `fonctions projet creer`
 
 Crée un projet de construction/réparation avec son contrat d'ingénierie natif (v1).
@@ -688,10 +744,10 @@ Déclare une mission dans l'organisation : objectif, responsable, candidats, res
 
 ### `fonctions mission modifier`
 
-Modifie une mission déclarée : responsable, candidats, ressources, échéance, objectif.
+Modifie une mission déclarée : responsable, candidats, ressources, échéance, objectif. Option --verificateur : change le vérificateur déclaré (utile pour qualifier un conflit de séparation des tâches, détecté nativement).
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission modifier`
-- **Paramètres** : `ref` (obligatoire); `--entree` (obligatoire); `--sortie`; `--objectif`; `--responsable`; `--ajouter-candidat` (répétable); `--retirer-candidat` (répétable); `--ajouter-ressource` (répétable); `--retirer-ressource` (répétable); `--echeance`
+- **Paramètres** : `ref` (obligatoire); `--entree` (obligatoire); `--sortie`; `--objectif`; `--responsable`; `--verificateur`; `--ajouter-candidat` (répétable); `--retirer-candidat` (répétable); `--ajouter-ressource` (répétable); `--retirer-ressource` (répétable); `--echeance`
 - **Fonctions natives réutilisées** : canonical_hash (cascade)
 - **Résultat** : [version N] changements
 - **Préconditions** : au moins une option ; acteurs déclarés
