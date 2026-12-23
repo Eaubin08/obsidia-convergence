@@ -187,3 +187,7 @@ def test_c22_offer_structure_invents_nothing_and_refuses_unauthorized_commercial
     o["decision_fondateur_ref"] = "fondateur:decision-X"; o["validee"] = True   # la CLI ne porte pas la validation commerciale
     f.write_text(json.dumps(o), encoding="utf-8")
     assert run(tmp_path, "offres", "verifier", str(f)) == 2
+
+
+def test_organisation_modele_creates_missing_destination_folder(tmp_path):
+    assert run(tmp_path, "organisation", "modele", "--sortie", str(tmp_path / "nouveau" / "dossier" / "org.json")) == 0

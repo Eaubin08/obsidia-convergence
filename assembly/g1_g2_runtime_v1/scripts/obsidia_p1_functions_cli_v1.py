@@ -387,6 +387,7 @@ def cmd_org_modele(a) -> int:
     if Path(a.sortie).exists():
         out(f"Refus : {a.sortie} existe déjà (jamais écrasé).")
         return 2
+    Path(a.sortie).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(MODELE, a.sortie)
     out(f"Organisation de LABORATOIRE (org:synthetic) copiée dans {a.sortie}. Elle est synthétique : ce n'est pas une organisation cliente.")
     out("Étapes suivantes : `fonctions organisation ajouter …` puis `python obsidia_p1_cli_v1.py organisation actors --input " + a.sortie + " --at 2026-12-15T10:00:00Z`")
