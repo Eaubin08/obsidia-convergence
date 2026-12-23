@@ -51,6 +51,7 @@ class G4CK1ConsumerClosure(unittest.TestCase):
         return {
             "integrity_verified": True, "decision_authority": "KX108_ONLY",
             "execution_authority_hash": "a" * 64,
+            "test_contract_hash": self.pre["test_contract_hash"],
             "children": [{
                 "child_execution_id": "child-synth",
                 "execution_status": APPLY._E.PLANNED,
@@ -195,6 +196,8 @@ class G4CK1ConsumerClosure(unittest.TestCase):
             "child_execution_id": "child-synth",
             "approval_id": "approval-synth-not-real",
             "execution_authority_hash": "a" * 64,
+            # Contrat natif consolidé : le POST lie le contrat de test du PRE à celui de la liaison.
+            "test_contract_hash": self.pre["test_contract_hash"],
         })
         with tempfile.TemporaryDirectory(prefix="obsidia-g4c-post-") as tmp:
             out = Path(tmp) / "post"

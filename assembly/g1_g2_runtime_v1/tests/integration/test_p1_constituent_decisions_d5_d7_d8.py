@@ -57,7 +57,9 @@ def test_g4q_signed_issuer_policy_requires_explicit_jurisdiction(monkeypatch):
     monkeypatch.setattr(genesis, "PINNED_G4Q_CONSTITUENT_ROOT_SHA256",
         hashlib.sha256(cert_der).hexdigest())
 
-    def policy_row(jurisdictions, expires="2026-12-20T00:00:00Z"):
+    def policy_row(jurisdictions, expires=None):
+        # Expiration relative à l'horloge du test : la valeur fixe « 2026-12-20 » rendait le test périmé après cette date.
+        expires = expires or (now + timedelta(days=30)).replace(microsecond=0).isoformat().replace("+00:00", "Z")
         body = {"schema": "OBSIDIA_G4Q_BOOTSTRAP_POLICY_V1",
             "status": "CONSTITUENTLY_RECOGNIZED", "sovereign_activation": False,
             "issuers": [{"issuer_id": "issuer:synthetic",
