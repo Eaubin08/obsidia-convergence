@@ -768,6 +768,74 @@
    "sens": "`resumable: true` tant que le dépôt et la chaîne n'ont pas dérivé."
   },
   {
+   "titre": "Missions (F6) : modifier une mission déclarée, version précédente conservée",
+   "role": "Changer l'échéance et ajouter un candidat ; l'ancienne version reste consultable.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "mission",
+    "modifier",
+    "mission:lab-inspection",
+    "--entree",
+    "{LAB}/org.json",
+    "--echeance",
+    "2026-12-30T00:00:00Z",
+    "--ajouter-candidat",
+    "actor:ada"
+   ],
+   "lignes": 8,
+   "sens": "Nouvelle version enregistrée ; le responsable est protégé ; aucune autorité accordée."
+  },
+  {
+   "titre": "Historique chaîné des versions et comparaison native",
+   "role": "Vérifier que le journal n'a pas été altéré et comparer deux versions.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "organisation",
+    "historique",
+    "--entree",
+    "{LAB}/org.json"
+   ],
+   "lignes": 8,
+   "sens": "La chaîne de hachage est contrôlée (entrées et instantanés) ; `organisation comparer` utilise le comparateur natif des missions.",
+   "limite": "Une altération du journal est détectée et refusée."
+  },
+  {
+   "titre": "Ancrage anti-rollback (C26) : le contrat d'un témoin externe",
+   "role": "Ce qu'il faut fournir pour une preuve indépendante de non-retour-arrière.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "ancrage",
+    "contrat"
+   ],
+   "lignes": 8,
+   "sens": "Le vérificateur refuse tout compteur non croissant, toute tête d'état périmée, toute signature inconnue.",
+   "limite": "Indépendance NON démontrée : le témoin doit vivre hors de ce poste."
+  },
+  {
+   "titre": "Qualification fondatrice K1 : préconditions (sans toucher à la clé)",
+   "role": "Vérifier que le Fondateur peut rejouer son test K1 sur ce poste.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "fondateur",
+    "k1-etat"
+   ],
+   "lignes": 8,
+   "sens": "Seule l'existence de fichiers est testée ; la clé n'est ni lue ni affichée ; le rejeu exige `--confirmer` et vous seul le lancez.",
+   "limite": "Refus si la machine n'a pas votre magasin PRE."
+  },
+  {
    "titre": "Capacités : une demande d'écriture n'accorde rien (F10)",
    "role": "Le paramètre --ecriture est un critère de sélection, jamais un droit.",
    "native": "fonctions (CLI P1 unique)",

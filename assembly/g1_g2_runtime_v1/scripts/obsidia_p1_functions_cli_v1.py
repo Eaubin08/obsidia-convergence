@@ -5,13 +5,18 @@ Appelée par `python obsidia_p1_cli_v1.py fonctions …`. NON SOUVERAIN : tout e
 aucun ticket ; KX108 seul décide, et il répond HOLD tant que l'exécution n'est pas libérée.
 Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) : rien n'est écrit ailleurs.
 
-  traducteurs catalogue | traduire --format F (--texte T | --fichier P) [--cible C]
+  intake      --fichier demande.json [--sortie c.json] | relire c.json      (F1 : candidat persisté, scellé, relu et revérifié)
+  traducteurs catalogue | relire f.json | traduire --format F (--texte T | --fichier P) [--cible C]
   capacites   liste | resoudre --format F --mandat M.json [--domaine D] [--ressource R] [--ecriture : simple demande, n'accorde rien]
-  workflow    creer --nom N --etapes a,b,c | lister | voir ID | modifier ID --ajouter X --apres Y | valider ID | executer ID
+  workflow    affecter ID --etape E --acteur A --organisation org.json | creer --nom N --etapes a,b,c | lister | voir ID | modifier ID --ajouter X --apres Y | valider ID | executer ID
   parcours    [N …]   rejoue les parcours réels des 15 fonctionnalités et affiche les critères de contrat
   diagnostic  [--entree enveloppe.json] [--at ISO]      (C19, niveau 2)
   construire  --besoin besoin.json [--mandat M.json]    (C20, niveau 3)
+  organisation historique|restaurer --version N|comparer --v1 A --v2 B --entree f.json  (versionnement, journal chaîné)
+  mission     modifier REF --entree org.json [--objectif …] [--responsable …] [--ajouter-candidat …] …
   organisation modele --sortie f.json | ajouter acteur|service|ressource|responsabilite REF --entree f.json | affecter --acteur A --fonction F --entree f.json
+  ancrage     contrat | etat | enregistrer --etat f.json --temoin t.json --cle-publique-b64 K   (C26 : témoin externe ; indépendance non démontrée)
+  fondateur   k1-etat | k1-rejouer --confirmer      (qualification K1 : la clé n'est jamais lue par la CLI hors test natif)
   mission     declarer REF … --entree org.json | creer NOM … | etat|suspendre|decision|reprendre|verifier-reprise NOM
   offres      modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
@@ -84,7 +89,7 @@ def cmd_trad_traduire(a) -> int:
         if p.exists():
             out(f"Refus : {p} existe déjà (jamais écrasé).")
             return 2
-        raw = _json(r).encode("utf-8")
+        raw = _json(_sceller(r)).encode("utf-8")
         p.write_bytes(raw)
         out(f"Preuve écrite : {p} (sha256 {_sha(raw)[:16]}…)")
     out(LIMITE)
@@ -323,6 +328,15 @@ def cmd_construire(a) -> int:
     plan += [f"3. Construire sous Obsidure borné : {f} (capacité absente ou hors mandat)" for f, _ in manque]
     plan += ["4. Tester dans un bac à sable (PRE/POST de laboratoire)", "5. Présenter au noyau KX108 : HOLD tant que non libéré ; décision humaine requise"]
     out("PLAN D'ASSEMBLAGE CANDIDAT :\n  " + "\n  ".join(plan))
+    if a.sortie:
+        pth = Path(a.sortie)
+        if pth.exists():
+            out("Refus : la sortie existe déjà.")
+            return 2
+        pth.parent.mkdir(parents=True, exist_ok=True)
+        pth.write_text(_json(_sceller({"status": "BUILD_PLAN_CANDIDATE", "besoin": besoin.get("titre"), "capacites_existantes": [f for f, _ in couvert],
+                                       "manques": [f for f, _ in manque], "plan": plan, "execution_authorized": False, "action_ticket_issued": False})), encoding="utf-8")
+        out(f"Plan candidat scellé : {pth} (relecture : `fonctions relire {pth}`)")
     out("Pour préparer la construction bornée : `python obsidia_p1_cli_v1.py admin build --help` (autorisation requise, effets réels en HOLD).")
     return 0 if not manque else 2
 
@@ -383,12 +397,46 @@ def _ecrire(d: dict, path: str) -> None:
     p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+# ── versionnement des déclarations d'organisation : journal chaîné par hachage + instantanés (jamais de suppression) ──
+def _vdir(path: str) -> Path:
+    return Path(str(path) + ".versions")
+
+
+def _journal(path: str) -> list[dict]:
+    j = _vdir(path) / "journal.jsonl"
+    return [json.loads(l) for l in j.read_text(encoding="utf-8").splitlines() if l.strip()] if j.is_file() else []
+
+
+def _ajouter_version(path: str, action: str, detail: dict) -> dict:
+    vd = _vdir(path)
+    vd.mkdir(parents=True, exist_ok=True)
+    raw = Path(path).read_bytes()
+    jr = _journal(path)
+    n = len(jr) + 1
+    (vd / f"v{n:03d}.json").write_bytes(raw)
+    entry = {"version": n, "action": action, "detail": detail, "sha256": _sha(raw), "parent_entry_sha256": jr[-1]["entry_sha256"] if jr else None,
+             "at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()}
+    entry["entry_sha256"] = _sha(json.dumps({k: v for k, v in entry.items() if k != "entry_sha256"}, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+    with open(vd / "journal.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n")
+    return entry
+
+
+def _ecrire_versionne(d: dict, path: str, action: str, detail: dict) -> dict:
+    p = Path(path)
+    if p.is_file() and not _journal(path):          # état initial conservé avant la première modification
+        _ajouter_version(path, "etat_initial", {})
+    _ecrire(d, path)
+    return _ajouter_version(path, action, detail)
+
+
 def cmd_org_modele(a) -> int:
     if Path(a.sortie).exists():
         out(f"Refus : {a.sortie} existe déjà (jamais écrasé).")
         return 2
     Path(a.sortie).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(MODELE, a.sortie)
+    _ajouter_version(a.sortie, "modele", {"source": "BUILD05_DEMO_INPUT.json"})
     out(f"Organisation de LABORATOIRE (org:synthetic) copiée dans {a.sortie}. Elle est synthétique : ce n'est pas une organisation cliente.")
     out("Étapes suivantes : `fonctions organisation ajouter …` puis `python obsidia_p1_cli_v1.py organisation actors --input " + a.sortie + " --at 2026-12-15T10:00:00Z`")
     return 0
@@ -410,8 +458,8 @@ def cmd_org_ajouter(a) -> int:
         nouveau["identity_status"] = nouveau.get("identity_status", "DECLARED")
     ext[liste].append(nouveau)
     _rehash(d, "actor_assignment_extension")
-    _ecrire(d, a.sortie or a.entree)
-    out(f"{a.nature} « {a.ref} » ajouté ({len(ext[liste])} au total) ; empreintes recalculées en cascade ; déclaré, NON authentifié.")
+    v = _ecrire_versionne(d, a.sortie or a.entree, "ajouter_" + a.nature, {"ref": a.ref})
+    out(f"[version {v['version']}] {a.nature} « {a.ref} » ajouté ({len(ext[liste])} au total) ; empreintes recalculées en cascade ; déclaré, NON authentifié.")
     out("Vérifier : `python obsidia_p1_cli_v1.py organisation overview --input " + (a.sortie or a.entree) + " --at 2026-12-15T10:00:00Z`")
     return 0
 
@@ -427,8 +475,8 @@ def cmd_org_affecter(a) -> int:
     nouveau["declaration_sha256"] = nouveau.get("declaration_sha256")
     ext["assignments"].append(nouveau)
     _rehash(d, "actor_assignment_extension")
-    _ecrire(d, a.sortie or a.entree)
-    out(f"Affectation {nouveau['assignment_ref']} déclarée ; elle ne confère AUCUN pouvoir : l'habilitation se vérifie avec `organisation eligibility`.")
+    v = _ecrire_versionne(d, a.sortie or a.entree, "affecter", {"acteur": a.acteur, "fonction": a.fonction})
+    out(f"[version {v['version']}] Affectation {nouveau['assignment_ref']} déclarée ; elle ne confère AUCUN pouvoir : l'habilitation se vérifie avec `organisation eligibility`.")
     return 0
 
 # ───────────────────────── Qualification réelle des 15 fonctionnalités ─────────────────────────
@@ -444,6 +492,7 @@ def cmd_parcours(a) -> int:
     work = base / "parcours" / run_id
     work.mkdir(parents=True, exist_ok=True)
     (base / "f9_mandat.json").write_text(json.dumps(MANDAT_LAB), encoding="utf-8")
+    (base / "req_lab.json").write_text(json.dumps({"schema": "OBSIDIA_PRODUCT_REQUEST_V1", "request_id": "lab-req-2", "domain": "lab_domain", "intent": "planifier", "operation": "create_work_item"}), encoding="utf-8")
     (base / "f9_besoin.json").write_text(json.dumps({"titre": "Suivi de prospects (laboratoire)", "domaine": "lab-org", "formats": ["CSV_BYTES", "PDF_BYTES"]}), encoding="utf-8")
     sel = {int(x) for x in a.numero} if a.numero else None
     cli = RUNTIME / "obsidia_p1_cli_v1.py"
@@ -517,8 +566,9 @@ def cmd_mission_declarer(a) -> int:
                    document_state="PROPOSED", expected_outcome_refs=["outcome:" + slug])
     ext["missions"].append(nouveau)
     _rehash(d, "mission_extension")
-    _ecrire(d, a.sortie or a.entree)
-    out(f"Mission « {a.ref} » déclarée ({len(ext['missions'])} au total) · objectif : {a.objectif} · responsable : {a.responsable} · candidats : {', '.join(cands) or 'aucun'}")
+    v = _ecrire_versionne(d, a.sortie or a.entree, "declarer_mission", {"mission": a.ref, "objectif": a.objectif, "responsable": a.responsable})
+    _objectif_texte(a.sortie or a.entree, a.ref, a.objectif)
+    out(f"[version {v['version']}] Mission « {a.ref} » déclarée ({len(ext['missions'])} au total) · objectif : {a.objectif} · responsable : {a.responsable} · candidats : {', '.join(cands) or 'aucun'}")
     if manque:
         out(f"Attention : ressources non déclarées dans l'organisation : {', '.join(manque)} (le dossier de mission le signalera).")
     out("Déclaration seulement : aucun pouvoir, aucune affectation validée. Suivre : `organisation mission --input … --mission " + a.ref + "`.")
@@ -727,6 +777,298 @@ def cmd_offre_verifier(a) -> int:
     out("Aucune offre validée, aucun prix : la conformité de structure n'est pas une validation commerciale.")
     return 0
 
+def _objectif_texte(path: str, ref: str, texte: str | None = None) -> str | None:
+    """Texte libre de l'objectif : sidecar descriptif (le natif ne porte que des références)."""
+    f = _vdir(path) / "objectifs.json"
+    data = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    if texte is not None:
+        _vdir(path).mkdir(parents=True, exist_ok=True)
+        data[ref] = texte
+        f.write_text(_json(data), encoding="utf-8")
+    return data.get(ref)
+
+
+def cmd_org_historique(a) -> int:
+    jr = _journal(a.entree)
+    if not jr:
+        out("Aucun historique : ce fichier n'a pas encore été versionné par la CLI.")
+        return 2
+    problemes = []
+    for i, e in enumerate(jr):
+        if e["parent_entry_sha256"] != (jr[i - 1]["entry_sha256"] if i else None):
+            problemes.append(f"v{e['version']:03d} : chaînage rompu")
+        if e["entry_sha256"] != _sha(json.dumps({k: v for k, v in e.items() if k != "entry_sha256"}, sort_keys=True, ensure_ascii=False).encode("utf-8")):
+            problemes.append(f"v{e['version']:03d} : entrée falsifiée")
+        snap = _vdir(a.entree) / f"v{e['version']:03d}.json"
+        if not snap.is_file() or _sha(snap.read_bytes()) != e["sha256"]:
+            problemes.append(f"v{e['version']:03d} : instantané absent ou altéré")
+    ok = not problemes
+    out(f"{len(jr)} version(s) · chaîne de hachage {'INTACTE' if ok else 'ROMPUE'}" + ("" if ok else " : " + "; ".join(problemes)))
+    for e in jr:
+        out(f"  v{e['version']:03d}  {e['at'][:19]}  {e['action']:<20} {json.dumps(e['detail'], ensure_ascii=False)[:100]}")
+    return 0 if ok else 2
+
+
+def cmd_org_restaurer(a) -> int:
+    snap = _vdir(a.entree) / f"v{a.version:03d}.json"
+    if not snap.is_file():
+        out(f"Refus : version {a.version} inconnue.")
+        return 2
+    d = json.loads(snap.read_text(encoding="utf-8"))
+    v = _ecrire_versionne(d, a.entree, "restaurer", {"depuis_version": a.version})
+    out(f"Contenu de la version {a.version} rétabli comme NOUVELLE version {v['version']} (aucune version supprimée).")
+    return 0
+
+
+def _profil_missions(fichier: str | Path, at: str) -> dict:
+    import obsidia_product_admin_journey_v1 as J
+    pr = J.build_profiles(json.loads(Path(fichier).read_text(encoding="utf-8")), at)
+    return next(v for v in pr.values() if isinstance(v, dict) and "missions" in v)
+
+
+def cmd_org_comparer(a) -> int:
+    import obsidia_product_mission_delegation_review_v1 as M
+    vd = _vdir(a.entree)
+    f1, f2 = vd / f"v{a.v1:03d}.json", vd / f"v{a.v2:03d}.json"
+    if not (f1.is_file() and f2.is_file()):
+        out("Refus : version inconnue.")
+        return 2
+    r = M.compare_mission_review_dossiers(_profil_missions(f1, a.at), _profil_missions(f2, a.at))
+    out(f"Comparaison native des missions v{a.v1} → v{a.v2} : ajoutées {r['added_missions']} · retirées {r['removed_missions']} · modifiées {r['modified_missions']}")
+    out(f"Autorisation inférée : {r['authorization_inferred']} (jamais)")
+    return 0
+
+
+def cmd_mission_modifier(a) -> int:
+    """Modifie une mission DÉCLARÉE : nouvelle version horodatée, ancienne conservée, comparaison native possible."""
+    d = _charge(a.entree)
+    ext, org = d["mission_extension"], d["actor_assignment_extension"]
+    cible = next((m for m in ext["missions"] if m["mission_ref"] == a.ref), None)
+    if cible is None:
+        out(f"Refus : mission {a.ref} inconnue.")
+        return 2
+    connus = {x["actor_ref"] for x in org["actors"]}
+    ressources = {x["resource_ref"] for x in org["resources"]}
+    changes = {}
+    if a.responsable:
+        if a.responsable not in connus:
+            out(f"Refus : acteur non déclaré : {a.responsable}.")
+            return 2
+        cible["lead_actor_ref"] = cible["requester_ref"] = cible["requester_role_ref"] = a.responsable
+        if a.responsable not in cible["candidate_actor_refs"]:
+            cible["candidate_actor_refs"].append(a.responsable)
+        changes["responsable"] = a.responsable
+    for x in a.ajouter_candidat or []:
+        if x not in connus:
+            out(f"Refus : acteur non déclaré : {x}.")
+            return 2
+        if x not in cible["candidate_actor_refs"]:
+            cible["candidate_actor_refs"].append(x)
+        changes.setdefault("candidats_ajoutes", []).append(x)
+    for x in a.retirer_candidat or []:
+        if x == cible["lead_actor_ref"]:
+            out("Refus : le responsable ne peut pas être retiré des candidats (changez d'abord le responsable).")
+            return 2
+        if x in cible["candidate_actor_refs"]:
+            cible["candidate_actor_refs"].remove(x)
+        changes.setdefault("candidats_retires", []).append(x)
+    for x in a.ajouter_ressource or []:
+        if x not in cible["resource_refs"]:
+            cible["resource_refs"].append(x)
+        changes.setdefault("ressources_ajoutees", []).append(x)
+        if x not in ressources:
+            out(f"Attention : ressource {x} non déclarée dans l'organisation (le dossier de mission le signalera).")
+    for x in a.retirer_ressource or []:
+        if x in cible["resource_refs"]:
+            cible["resource_refs"].remove(x)
+        changes.setdefault("ressources_retirees", []).append(x)
+    if a.echeance:
+        cible["deadline_utc"] = a.echeance
+        changes["echeance"] = a.echeance
+    if a.objectif:
+        changes["objectif"] = a.objectif
+    if not changes:
+        out("Rien à modifier : précisez au moins une option.")
+        return 2
+    _rehash(d, "mission_extension")
+    v = _ecrire_versionne(d, a.sortie or a.entree, "modifier_mission", {"mission": a.ref, **changes})
+    if a.objectif:
+        _objectif_texte(a.sortie or a.entree, a.ref, a.objectif)
+    out(f"[version {v['version']}] Mission {a.ref} modifiée : {json.dumps(changes, ensure_ascii=False)}")
+    out("Version précédente conservée ; comparer : `fonctions organisation comparer --entree … --v1 N --v2 M`. Aucune autorité accordée.")
+    return 0
+
+# ───────────────────────── Qualification fondatrice K1 (le Fondateur seul la déclenche ; la clé n'est jamais lue ici) ─────────────────────────
+K1_PRE_ROOT = Path.home() / "AppData" / "Local" / "Obsidia" / "p1_native_pre" / "2cc400452cc04eb1b183cef2f50e9f9f"
+K1_RECORD = "kxpre-37ca3e8f8137f0d0ce3508f8f420c361"
+K1_TEST = "tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval"
+
+
+def cmd_fond_etat(a) -> int:
+    """État des préconditions sur CETTE machine : existence de fichiers seulement. La clé K1 n'est ni lue, ni déchiffrée, ni affichée."""
+    local = os.environ.get("LOCALAPPDATA", "")
+    blob = Path(local) / "Obsidia" / "KX108" / "kernel-hmac-v1.dpapi" if local else None
+    rec = next(iter((K1_PRE_ROOT / "decisions").glob(K1_RECORD + ".json")), None) if (K1_PRE_ROOT / "decisions").is_dir() else None
+    rows = [("Clé K1 protégée (DPAPI) présente", bool(blob and os.path.lexists(str(blob)))),
+            ("Magasin PRE du Fondateur présent", K1_PRE_ROOT.is_dir()),
+            ("Enregistrement PRE " + K1_RECORD[:16] + "… présent", rec is not None),
+            ("Demande d'approbation de build présente", (K1_PRE_ROOT / "approval_request.json").is_file())]
+    for lab, ok in rows:
+        out(f"  {'✔' if ok else '✘'} {lab}")
+    pret = all(ok for _, ok in rows)
+    out("\nPrêt pour la qualification K1 : " + ("oui" if pret else "non — ces éléments vivent sur la machine du Fondateur (fixe ou portable) ; lancez cette commande là-bas."))
+    out("Rejeu : `python obsidia_p1_cli_v1.py fonctions fondateur k1-rejouer --confirmer` (à lancer par vous ; la clé n'est jamais copiée ni affichée).")
+    return 0 if pret else 2
+
+
+def cmd_fond_rejouer(a) -> int:
+    if not a.confirmer:
+        out("Refus : cette commande utilise VOTRE clé K1 locale. Elle n'est lancée que par le Fondateur, avec --confirmer.")
+        return 2
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("OBSIDIA_")}
+    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=line", K1_TEST], cwd=str(RUNTIME), env=env,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+    sortie = (p.stdout or "") + (p.stderr or "")
+    lignes = [l for l in sortie.splitlines() if l.strip() and "KERNEL_TRACE" not in l][-6:]
+    out("\n".join(lignes))
+    ok = p.returncode == 0
+    out("\nQualification K1 du Fondateur : " + ("RÉUSSIE — l'enregistrement PRE persisté est revalidé avec votre clé." if ok else
+        "NON RÉUSSIE — conservez la sortie ci-dessus : elle distingue enregistrement absent, clé absente et authenticité invalide."))
+    out("Aucune clé n'a été copiée ni affichée par la CLI.")
+    return 0 if ok else 2
+
+# ───────────────────────── C26 : vérificateur de témoin monotone EXTERNE (contrat ; indépendance non démontrée ici) ─────────────────────────
+WITNESS_SCHEMA = "P1_C26_MONOTONIC_WITNESS_V1"
+WITNESS_FIELDS = ("schema", "witness_id", "counter", "state_head_sha256", "issued_at_utc")
+
+
+def _canon(v) -> bytes:
+    return json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def verify_witness(temoin: dict, *, public_key_b64: str, state_head_sha256: str, high_water_mark: int) -> tuple[bool, str]:
+    """Contrat C26 : signature Ed25519 de la clé reconnue par le Fondateur ; tête d'état liée ; compteur STRICTEMENT croissant."""
+    import base64
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    if not isinstance(temoin, dict) or temoin.get("schema") != WITNESS_SCHEMA or not all(k in temoin for k in (*WITNESS_FIELDS, "signature_b64")):
+        return False, "WITNESS_SHAPE_INVALID"
+    if type(temoin["counter"]) is not int or temoin["counter"] < 0:
+        return False, "WITNESS_COUNTER_INVALID"
+    try:
+        pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(public_key_b64))
+        pub.verify(base64.b64decode(temoin["signature_b64"]), _canon({k: temoin[k] for k in WITNESS_FIELDS}))
+    except (InvalidSignature, ValueError, TypeError):
+        return False, "WITNESS_SIGNATURE_INVALID"
+    if temoin["state_head_sha256"] != state_head_sha256:
+        return False, "STATE_HEAD_MISMATCH_POSSIBLE_ROLLBACK_OR_FORK"
+    if temoin["counter"] <= high_water_mark:
+        return False, f"COUNTER_NOT_INCREASING_ROLLBACK_SUSPECTED(counter={temoin['counter']} <= high_water_mark={high_water_mark})"
+    return True, "WITNESS_ACCEPTED_COUNTER_INCREASED"
+
+
+def _tete_etat(a) -> str:
+    """Tête d'état = empreinte de la dernière entrée du journal de versions, ou du fichier lui-même."""
+    jr = _journal(a.etat)
+    return jr[-1]["entry_sha256"] if jr else _sha(Path(a.etat).read_bytes())
+
+
+def cmd_anc_contrat(a) -> int:
+    out("Contrat C26 (anti-rollback indépendant) — préconditions à fournir par le Fondateur :")
+    out("  1. Un témoin EXTERNE à ce poste (matériel qualifié ou service tiers) tient un compteur strictement croissant.")
+    out("  2. Il signe en Ed25519 : " + ", ".join(WITNESS_FIELDS) + " (clé publique reconnue par le Fondateur).")
+    out("  3. P1 vérifie la signature, la tête d'état liée et la croissance du compteur AVANT d'admettre un état (`ancrage enregistrer`).")
+    out("  4. Une preuve produite et conservée seulement sur ce poste ne démontre PAS l'indépendance : cette commande ne la revendique jamais.")
+    out("Décision requise : modèle d'assurance (matériel / service), clé publique du témoin, fréquence d'ancrage.")
+    return 0
+
+
+def cmd_anc_enregistrer(a) -> int:
+    hw = Path(a.base) / "ancrage" / "hwm.json"
+    etat = json.loads(hw.read_text(encoding="utf-8")) if hw.is_file() else {"high_water_mark": -1, "journal": []}
+    ok, why = verify_witness(_charge(a.temoin), public_key_b64=a.cle_publique_b64, state_head_sha256=_tete_etat(a), high_water_mark=etat["high_water_mark"])
+    out(f"{'ACCEPTÉ' if ok else 'REFUSÉ'} : {why}")
+    if ok:
+        t = _charge(a.temoin)
+        etat["high_water_mark"] = t["counter"]
+        etat["journal"].append({"counter": t["counter"], "state_head_sha256": t["state_head_sha256"], "witness_id": t["witness_id"]})
+        hw.parent.mkdir(parents=True, exist_ok=True)
+        hw.write_text(_json(etat), encoding="utf-8")
+    out("Indépendance du témoin : NON DÉMONTRÉE par cette commande (elle vérifie un contrat ; l'exploitation hors poste reste à fournir). C26 n'est pas qualifiée.")
+    return 0 if ok else 2
+
+
+def cmd_anc_etat(a) -> int:
+    hw = Path(a.base) / "ancrage" / "hwm.json"
+    etat = json.loads(hw.read_text(encoding="utf-8")) if hw.is_file() else None
+    out("Aucun témoin enregistré." if not etat else f"Plus haut compteur accepté : {etat['high_water_mark']} · {len(etat['journal'])} ancrage(s)")
+    return 0
+
+# ───────────────────────── F1 intake / F2-F3 traductions : persistance et reprise (relecture revérifiée) ─────────────────────────
+def _sceller(valeur: dict) -> dict:
+    corps = _json(valeur)
+    return {"schema": "P1_PERSISTED_CANDIDATE_V1", "candidate_sha256": _sha(corps.encode("utf-8")), "candidate": valeur}
+
+
+def _relire_scelle(fichier: str) -> tuple[bool, dict | None, str]:
+    try:
+        d = json.loads(Path(fichier).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False, None, "FICHIER_ILLISIBLE"
+    if d.get("schema") != "P1_PERSISTED_CANDIDATE_V1" or _sha(_json(d.get("candidate")).encode("utf-8")) != d.get("candidate_sha256"):
+        return False, d, "EMPREINTE_NON_CONFORME_CANDIDAT_ALTERE"
+    c = d["candidate"]
+    for k in ("execution_authorized", "action_ticket_issued"):
+        if c.get(k) is True:
+            return False, d, f"AUTORITE_REVENDIQUEE:{k}"
+    return True, d, "CANDIDAT_CONFORME_NON_AUTORISANT"
+
+
+def cmd_intake(a) -> int:
+    from obsidia_domain_translator_v0 import canonicalize_product_request
+    req = _charge(a.fichier)
+    r = canonicalize_product_request(req)
+    out(f"Statut : {r.get('status')} · raison : {r.get('reason')}")
+    out(f"Exécution autorisée : {r.get('execution_authorized')} · ticket : {r.get('action_ticket_issued')} (jamais pour un intake)")
+    if a.sortie:
+        p = Path(a.sortie)
+        if p.exists():
+            out("Refus : la sortie existe déjà.")
+            return 2
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(_json(_sceller(r)), encoding="utf-8")
+        out(f"Candidat persisté et scellé : {p}")
+    return 0 if r.get("status") not in ("HOLD", "REJECTED") else 2
+
+
+def cmd_relire(a) -> int:
+    ok, d, why = _relire_scelle(a.fichier)
+    out(f"{'CONFORME' if ok else 'REFUSÉ'} : {why}" + (f" · statut du candidat : {d['candidate'].get('status')}" if d else ""))
+    return 0 if ok else 2
+
+
+def cmd_wf_affecter(a) -> int:
+    """Affecte un acteur (candidat) à une étape d'un workflow candidat ; l'acteur doit être déclaré dans l'organisation fournie."""
+    org = _charge(a.organisation)
+    if a.acteur not in {x["actor_ref"] for x in org["actor_assignment_extension"]["actors"]}:
+        out(f"Refus : acteur {a.acteur} non déclaré dans l'organisation.")
+        return 2
+    reg = _registry(Path(a.base))
+    wf = reg.get_workflow(a.id)
+    if not wf:
+        out("Workflow introuvable.")
+        return 2
+    node = next((n for n in wf["planned_nodes"] if n.get("id") == a.etape), None)
+    if node is None:
+        out(f"Refus : étape {a.etape} inconnue.")
+        return 2
+    node["actor_ref"] = a.acteur
+    node["assignment_state"] = "CANDIDATE_DECLARED_NO_AUTHORITY"
+    new = reg.save_workflow(wf, actor_id=a.acteur_operateur)
+    out(f"Étape « {a.etape} » : acteur candidat {a.acteur} déclaré · nouvelle empreinte {new['fingerprint_sha256'][:16]}… · aucune autorité accordée.")
+    return 0
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -735,6 +1077,7 @@ def main(argv=None) -> int:
 
     t = top.add_parser("traducteurs").add_subparsers(dest="cmd", required=True)
     t.add_parser("catalogue").set_defaults(fn=cmd_trad_catalogue)
+    x = t.add_parser("relire"); x.add_argument("fichier"); x.set_defaults(fn=cmd_relire)
     x = t.add_parser("traduire"); x.add_argument("--format", required=True); x.add_argument("--texte"); x.add_argument("--fichier")
     x.add_argument("--cible"); x.add_argument("--sortie"); x.set_defaults(fn=cmd_trad_traduire)
 
@@ -749,11 +1092,13 @@ def main(argv=None) -> int:
     w.add_parser("lister").set_defaults(fn=cmd_wf_lister)
     for n, f in (("voir", cmd_wf_voir), ("valider", cmd_wf_valider), ("executer", cmd_wf_executer)):
         x = w.add_parser(n); x.add_argument("id"); x.set_defaults(fn=f)
+    x = w.add_parser("affecter"); x.add_argument("id"); x.add_argument("--etape", required=True); x.add_argument("--acteur", required=True); x.add_argument("--organisation", required=True)
+    x.add_argument("--acteur-operateur", dest="acteur_operateur", default="operator:cli-fondateur"); x.set_defaults(fn=cmd_wf_affecter)
     x = w.add_parser("modifier"); x.add_argument("id"); x.add_argument("--ajouter", required=True); x.add_argument("--apres")
     x.add_argument("--acteur", default="operator:cli-fondateur"); x.set_defaults(fn=cmd_wf_modifier)
 
     x = top.add_parser("diagnostic"); x.add_argument("--entree", default=str(DEFAULT_INPUT)); x.add_argument("--at", default="2026-12-15T10:00:00Z"); x.set_defaults(fn=cmd_diagnostic)
-    x = top.add_parser("construire"); x.add_argument("--besoin", required=True); x.add_argument("--mandat"); x.set_defaults(fn=cmd_construire)
+    x = top.add_parser("construire"); x.add_argument("--besoin", required=True); x.add_argument("--mandat"); x.add_argument("--sortie"); x.set_defaults(fn=cmd_construire)
 
     o = top.add_parser("organisation").add_subparsers(dest="cmd", required=True)
     x = o.add_parser("modele"); x.add_argument("--sortie", required=True); x.set_defaults(fn=cmd_org_modele)
@@ -764,10 +1109,32 @@ def main(argv=None) -> int:
 
     x = top.add_parser("parcours"); x.add_argument("numero", nargs="*"); x.set_defaults(fn=cmd_parcours)
 
+    x = o.add_parser("historique"); x.add_argument("--entree", required=True); x.set_defaults(fn=cmd_org_historique)
+    x = o.add_parser("restaurer"); x.add_argument("--entree", required=True); x.add_argument("--version", type=int, required=True); x.set_defaults(fn=cmd_org_restaurer)
+    x = o.add_parser("comparer"); x.add_argument("--entree", required=True); x.add_argument("--v1", type=int, required=True); x.add_argument("--v2", type=int, required=True)
+    x.add_argument("--at", default="2026-12-15T10:00:00Z"); x.set_defaults(fn=cmd_org_comparer)
+
+    fd = top.add_parser("fondateur").add_subparsers(dest="cmd", required=True)
+    fd.add_parser("k1-etat").set_defaults(fn=cmd_fond_etat)
+    x = fd.add_parser("k1-rejouer"); x.add_argument("--confirmer", action="store_true"); x.set_defaults(fn=cmd_fond_rejouer)
+
+    an = top.add_parser("ancrage").add_subparsers(dest="cmd", required=True)
+    an.add_parser("contrat").set_defaults(fn=cmd_anc_contrat)
+    an.add_parser("etat").set_defaults(fn=cmd_anc_etat)
+    x = an.add_parser("enregistrer"); x.add_argument("--etat", required=True, help="fichier d'état (organisation versionnée) dont la tête est ancrée")
+    x.add_argument("--temoin", required=True); x.add_argument("--cle-publique-b64", dest="cle_publique_b64", required=True); x.set_defaults(fn=cmd_anc_enregistrer)
+
+    x = top.add_parser("intake"); x.add_argument("--fichier", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_intake)
+    x = top.add_parser("relire"); x.add_argument("fichier"); x.set_defaults(fn=cmd_relire)
+
     ms = top.add_parser("mission").add_subparsers(dest="cmd", required=True)
     x = ms.add_parser("declarer"); x.add_argument("ref"); x.add_argument("--objectif", required=True); x.add_argument("--responsable", required=True)
     x.add_argument("--candidats"); x.add_argument("--ressources"); x.add_argument("--unite"); x.add_argument("--capacites")
     x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_mission_declarer)
+    x = ms.add_parser("modifier"); x.add_argument("ref"); x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.add_argument("--objectif")
+    x.add_argument("--responsable"); x.add_argument("--ajouter-candidat", dest="ajouter_candidat", action="append"); x.add_argument("--retirer-candidat", dest="retirer_candidat", action="append")
+    x.add_argument("--ajouter-ressource", dest="ajouter_ressource", action="append"); x.add_argument("--retirer-ressource", dest="retirer_ressource", action="append")
+    x.add_argument("--echeance"); x.set_defaults(fn=cmd_mission_modifier)
     x = ms.add_parser("creer"); x.add_argument("nom"); x.add_argument("--objectif", required=True); x.add_argument("--chemins", required=True)
     x.add_argument("--max-actions", dest="max_actions", type=int, default=1); x.add_argument("--mandat-ref", dest="mandat_ref", required=True)
     x.add_argument("--responsable"); x.add_argument("--executant"); x.add_argument("--ressources"); x.set_defaults(fn=cmd_mission_creer)

@@ -28,6 +28,29 @@
       0
      ],
      "stable": true
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "intake",
+      "--fichier",
+      "{BASE}/req_lab.json",
+      "--sortie",
+      "{BASE}/f1/intake_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "relire",
+      "{BASE}/f1/intake_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
     }
    ],
    "criteres": {
@@ -60,12 +83,12 @@
      "preuve": "JSON canonique + empreinte"
     },
     "persistance": {
-     "statut": "non démontré",
-     "preuve": "aucun magasin : déterminisme seulement (même entrée → même sortie, vérifié)"
+     "statut": "démontré",
+     "preuve": "candidat scellé (empreinte) persisté, jamais écrasé"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "relecture revérifiée : empreinte, absence d'autorité ; altération refusée"
     },
     "preuves": {
      "statut": "démontré",
@@ -109,6 +132,33 @@
       0,
       2
      ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "traduire",
+      "--format",
+      "JSON_TEXT",
+      "--texte",
+      "{\"a\":1}",
+      "--sortie",
+      "{BASE}/f2/trad_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "relire",
+      "{BASE}/f2/trad_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
     }
    ],
    "criteres": {
@@ -141,12 +191,12 @@
      "preuve": ""
     },
     "persistance": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "traduction scellée persistée"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "relecture revérifiée ; autorité revendiquée refusée"
     },
     "preuves": {
      "statut": "démontré",
@@ -204,6 +254,17 @@
      "attendu": [
       2
      ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "relire",
+      "{BASE}/f3/preuve_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
     }
    ],
    "criteres": {
@@ -240,8 +301,8 @@
      "preuve": "preuve JSON écrite, jamais écrasée"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "relecture revérifiée de la preuve scellée"
     },
     "preuves": {
      "statut": "démontré",
@@ -341,6 +402,32 @@
      "attendu": [
       0
      ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "restaurer",
+      "--entree",
+      "{ORG}",
+      "--version",
+      "1"
+     ],
+     "attendu": [
+      0
+     ]
     }
    ],
    "criteres": {
@@ -378,7 +465,7 @@
     },
     "reprise": {
      "statut": "démontré",
-     "preuve": "diagnostic comparé au précédent"
+     "preuve": "historique chaîné + restauration d'une version antérieure (nouvelle version, rien de supprimé)"
     },
     "preuves": {
      "statut": "démontré",
@@ -522,6 +609,34 @@
       0,
       2
      ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "comparer",
+      "--entree",
+      "{ORG}",
+      "--v1",
+      "1",
+      "--v2",
+      "3"
+     ],
+     "attendu": [
+      0
+     ]
     }
    ],
    "criteres": {
@@ -555,11 +670,11 @@
     },
     "persistance": {
      "statut": "démontré",
-     "preuve": "déclaration"
+     "preuve": "déclaration versionnée (instantanés + journal chaîné)"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "restauration d'une version de la déclaration"
     },
     "preuves": {
      "statut": "démontré",
@@ -724,6 +839,66 @@
      "attendu": [
       0
      ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "modifier",
+      "mission:lab-inspection",
+      "--entree",
+      "{ORG}",
+      "--echeance",
+      "2026-12-30T00:00:00Z",
+      "--ajouter-candidat",
+      "actor:ada"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "modifier",
+      "mission:lab-inspection",
+      "--entree",
+      "{ORG}",
+      "--retirer-candidat",
+      "actor:ada"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "comparer",
+      "--entree",
+      "{ORG}",
+      "--v1",
+      "3",
+      "--v2",
+      "4"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
     }
    ],
    "criteres": {
@@ -736,8 +911,8 @@
      "preuve": ""
     },
     "modification": {
-     "statut": "non démontré",
-     "preuve": "pas de commande de modification d'une mission déjà déclarée (nouvelle déclaration ou nouvelle mission)"
+     "statut": "démontré",
+     "preuve": "mission déclarée modifiable (responsable, candidats, ressources, échéance, objectif) : nouvelle version, ancienne conservée, comparaison native ; responsable protégé"
     },
     "affectations": {
      "statut": "démontré",
@@ -757,7 +932,7 @@
     },
     "persistance": {
      "statut": "démontré",
-     "preuve": "déclaration d'organisation + magasin natif immuable des missions bornées"
+     "preuve": "journal chaîné + instantanés + magasin natif des missions bornées"
     },
     "reprise": {
      "statut": "démontré",
@@ -783,6 +958,18 @@
     {
      "zone": "fonctions",
      "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
       "workflow",
       "creer",
       "--nom",
@@ -791,6 +978,23 @@
       "demande,revue,approbation",
       "--id",
       "WF-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-{RUN}",
+      "--etape",
+      "revue",
+      "--acteur",
+      "actor:ada",
+      "--organisation",
+      "{ORG}"
      ],
      "attendu": [
       0
@@ -858,8 +1062,8 @@
      "preuve": "ajout d'étape, nouvelle empreinte"
     },
     "affectations": {
-     "statut": "non démontré",
-     "preuve": "pas d'affectation d'acteurs aux étapes"
+     "statut": "démontré",
+     "preuve": "acteur candidat déclaré par étape, acteur inconnu refusé, aucune autorité"
     },
     "preparation": {
      "statut": "démontré",
@@ -920,12 +1124,12 @@
      "preuve": "avis consultatif"
     },
     "modification": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "avis consultatif sans état modifiable"
     },
     "affectations": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "aucune affectation : Sigma évalue des propositions"
     },
     "preparation": {
      "statut": "démontré",
@@ -940,12 +1144,12 @@
      "preuve": ""
     },
     "persistance": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "avis calculé à l'appel, non persisté par contrat"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "sans état à reprendre"
     },
     "preuves": {
      "statut": "démontré",
@@ -984,6 +1188,32 @@
       0,
       2
      ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "construire",
+      "--besoin",
+      "{BASE}/f9_besoin.json",
+      "--mandat",
+      "{BASE}/f9_mandat.json",
+      "--sortie",
+      "{BASE}/f9/plan_{RUN}.json"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "relire",
+      "{BASE}/f9/plan_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
     }
    ],
    "criteres": {
@@ -997,11 +1227,11 @@
     },
     "modification": {
      "statut": "non démontré",
-     "preuve": ""
+     "preuve": "un plan se refait ; pas de commande de modification de candidat Obsidure"
     },
     "affectations": {
      "statut": "non démontré",
-     "preuve": ""
+     "preuve": "aucune affectation d'exécutant de construction"
     },
     "preparation": {
      "statut": "démontré",
@@ -1016,12 +1246,12 @@
      "preuve": ""
     },
     "persistance": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "plan de construction candidat scellé, persisté, jamais écrasé"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "plan relu et revérifié (empreinte, absence d'autorité) ; la construction réelle (Obsidure) n'est pas reprise ici"
     },
     "preuves": {
      "statut": "démontré",
@@ -1124,12 +1354,12 @@
      "preuve": "liste + santé réelle"
     },
     "modification": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "registre natif allowlisté : lecture seule"
     },
     "affectations": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "sélection liée au mandat, au domaine et aux ressources du mandat"
     },
     "preparation": {
      "statut": "démontré",
@@ -1148,8 +1378,8 @@
      "preuve": "journal des décisions"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "résolution sans état à reprendre ; les décisions sont consignées au journal"
     },
     "preuves": {
      "statut": "démontré",
@@ -1183,24 +1413,24 @@
    ],
    "criteres": {
     "creation": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
     },
     "consultation": {
      "statut": "démontré",
      "preuve": ""
     },
     "modification": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
     },
     "affectations": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
     },
     "preparation": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
     },
     "controles": {
      "statut": "démontré",
@@ -1211,12 +1441,12 @@
      "preuve": "G1_G2_EXECUTION_NOT_RELEASED"
     },
     "persistance": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
     },
     "preuves": {
      "statut": "démontré",
@@ -1261,20 +1491,20 @@
    ],
    "criteres": {
     "creation": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
     },
     "consultation": {
      "statut": "démontré",
      "preuve": "zones, commandes, fonctions"
     },
     "modification": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
     },
     "affectations": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
     },
     "preparation": {
      "statut": "démontré",
@@ -1289,12 +1519,12 @@
      "preuve": ""
     },
     "persistance": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
     },
     "preuves": {
      "statut": "démontré",
@@ -1324,7 +1554,11 @@
       "--chemins",
       "notes.txt",
       "--mandat-ref",
-      "fondateur:mandat-lab"
+      "fondateur:mandat-lab",
+      "--responsable",
+      "actor:ada",
+      "--executant",
+      "actor:lin"
      ],
      "attendu": [
       0
@@ -1434,8 +1668,8 @@
      "preuve": "HOLD puis décision humaine puis reprise : révisions immuables"
     },
     "affectations": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "responsable et exécutant candidat déclarés dans le contrat de mission (non autorisants)"
     },
     "preparation": {
      "statut": "démontré",
@@ -1525,28 +1759,28 @@
    ],
    "criteres": {
     "creation": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "la restitution ne crée ni ne modifie d'objet"
     },
     "consultation": {
      "statut": "démontré",
      "preuve": "texte, JSON, Markdown"
     },
     "modification": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "la restitution ne crée ni ne modifie d'objet"
     },
     "affectations": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "la restitution ne crée ni ne modifie d'objet"
     },
     "preparation": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "restitution directe d'un résultat natif"
     },
     "controles": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "export refusé si la cible existe (jamais d'écrasement)"
     },
     "resultat": {
      "statut": "démontré",
@@ -1557,8 +1791,8 @@
      "preuve": "fichier, jamais écrasé (second export refusé)"
     },
     "reprise": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "export documentaire sans état"
     },
     "preuves": {
      "statut": "démontré",
@@ -1618,28 +1852,62 @@
      "attendu": [
       0
      ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "ancrage",
+      "contrat"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{BASE}/f15_org_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{BASE}/f15_org_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
     }
    ],
    "criteres": {
     "creation": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "audit en lecture : aucun objet créé"
     },
     "consultation": {
      "statut": "démontré",
      "preuve": ""
     },
     "modification": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "audit en lecture : aucun objet créé"
     },
     "affectations": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "audit en lecture : aucun objet créé"
     },
     "preparation": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "contrat d'ancrage C26 et vérificateur de témoin externe (indépendance non démontrée)"
     },
     "controles": {
      "statut": "démontré",
@@ -1650,8 +1918,8 @@
      "preuve": "rejeu documentaire"
     },
     "persistance": {
-     "statut": "non démontré",
-     "preuve": ""
+     "statut": "démontré",
+     "preuve": "journal chaîné, instantanés, vérification d'altération (entrée falsifiée, instantané altéré)"
     },
     "reprise": {
      "statut": "démontré",
@@ -1672,5 +1940,6 @@
    }
   }
  ],
- "_categories": "construite = module natif présent et appelé ; directement utilisable = commande CLI sans serveur ni interface ; qualifiée en laboratoire = parcours rejoué sur une organisation de laboratoire ; nécessite une autorisation = l'effet réel exige KX108/Fondateur ; nécessite une infrastructure externe = identité authentifiée, attestation indépendante, ancrage anti-rollback ; manquante. Aucune n'est qualifiée en production."
+ "_categories": "construite = module natif présent et appelé ; directement utilisable = commande CLI sans serveur ni interface ; qualifiée en laboratoire = parcours rejoué sur une organisation de laboratoire ; nécessite une autorisation = l'effet réel exige KX108/Fondateur ; nécessite une infrastructure externe = identité authentifiée, attestation indépendante, ancrage anti-rollback ; manquante. Aucune n'est qualifiée en production.",
+ "_justification_non_applicable": "« non applicable » = la fonctionnalité n'a pas cette dimension dans son contrat (lecture, avis ou porte de décision). Un manque réel reste « non démontré »."
 }

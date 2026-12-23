@@ -21,7 +21,7 @@ def run(base, *argv):
 def test_f3_translation_is_structural_readonly_and_persists_proof(tmp_path, capsys):
     proof = tmp_path / "preuve.json"
     assert run(tmp_path, "traducteurs", "traduire", "--format", "JSON_TEXT", "--texte", '{"a": 1}', "--sortie", str(proof)) == 0
-    assert json.loads(proof.read_text(encoding="utf-8"))["execution_authorized"] is False
+    assert json.loads(proof.read_text(encoding="utf-8"))["candidate"]["execution_authorized"] is False
     assert run(tmp_path, "traducteurs", "traduire", "--format", "JSON_TEXT", "--texte", "{}", "--sortie", str(proof)) == 2   # jamais écrasé
     assert run(tmp_path, "traducteurs", "traduire", "--format", "FORMAT_INCONNU", "--texte", "x") == 2                     # refus légitime
 
@@ -191,3 +191,101 @@ def test_c22_offer_structure_invents_nothing_and_refuses_unauthorized_commercial
 
 def test_organisation_modele_creates_missing_destination_folder(tmp_path):
     assert run(tmp_path, "organisation", "modele", "--sortie", str(tmp_path / "nouveau" / "dossier" / "org.json")) == 0
+
+
+def _witness(sk, counter, head, wid="lab-witness"):
+    import base64
+    t = {"schema": F.WITNESS_SCHEMA, "witness_id": wid, "counter": counter, "state_head_sha256": head, "issued_at_utc": "2026-12-23T12:00:00Z"}
+    t["signature_b64"] = base64.b64encode(sk.sign(F._canon({k: t[k] for k in F.WITNESS_FIELDS}))).decode()
+    return t
+
+
+def test_c26_witness_contract_refuses_rollback_fork_forgery_and_never_claims_independence(tmp_path, capsys):
+    import base64
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    sk = Ed25519PrivateKey.generate()               # clé de LABORATOIRE jetable, jamais une clé du Fondateur
+    pub = base64.b64encode(sk.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+    org = tmp_path / "org.json"
+    assert run(tmp_path, "organisation", "modele", "--sortie", str(org)) == 0
+    head1 = F._journal(str(org))[-1]["entry_sha256"]
+    tem = tmp_path / "t.json"
+
+    def reg(t):
+        tem.write_text(json.dumps(t), encoding="utf-8")
+        return run(tmp_path, "ancrage", "enregistrer", "--etat", str(org), "--temoin", str(tem), "--cle-publique-b64", pub)
+    assert reg(_witness(sk, 1, head1)) == 0
+    assert reg(_witness(sk, 1, head1)) == 2                       # rejeu du même compteur : retour en arrière suspecté
+    assert run(tmp_path, "organisation", "ajouter", "acteur", "actor:c26", "--entree", str(org)) == 0
+    head2 = F._journal(str(org))[-1]["entry_sha256"]
+    assert reg(_witness(sk, 2, head1)) == 2                       # tête d'état périmée (retour à une version antérieure)
+    assert reg(_witness(Ed25519PrivateKey.generate(), 2, head2)) == 2   # signature d'une autre clé
+    assert reg(_witness(sk, 2, head2)) == 0
+    assert reg(_witness(sk, 1, head2)) == 2                       # compteur qui régresse
+    assert "NON DÉMONTRÉE" in capsys.readouterr().out             # jamais d'indépendance revendiquée
+
+
+def test_k1_founder_commands_never_run_without_confirmation(tmp_path, capsys):
+    assert run(tmp_path, "fondateur", "k1-rejouer") == 2
+    assert "VOTRE clé K1" in capsys.readouterr().out
+    assert run(tmp_path, "fondateur", "k1-etat") in (0, 2)         # lecture d'existence de fichiers seulement
+
+
+def test_f6_mission_versioning_modify_compare_restore(tmp_path):
+    org = tmp_path / "org.json"
+    assert run(tmp_path, "organisation", "modele", "--sortie", str(org)) == 0
+    assert run(tmp_path, "organisation", "ajouter", "acteur", "actor:v-martin", "--entree", str(org)) == 0
+    assert run(tmp_path, "mission", "declarer", "mission:v1", "--objectif", "Inspecter", "--responsable", "actor:ada", "--entree", str(org)) == 0
+    assert run(tmp_path, "mission", "modifier", "mission:v1", "--entree", str(org), "--ajouter-candidat", "actor:v-martin", "--echeance", "2026-12-30T00:00:00Z") == 0
+    assert run(tmp_path, "mission", "modifier", "mission:v1", "--entree", str(org)) == 2                                   # rien à modifier
+    assert run(tmp_path, "mission", "modifier", "mission:v1", "--entree", str(org), "--ajouter-candidat", "actor:inconnu") == 2
+    assert run(tmp_path, "mission", "modifier", "mission:v1", "--entree", str(org), "--retirer-candidat", "actor:ada") == 2   # responsable protégé
+    assert run(tmp_path, "mission", "modifier", "mission:absente", "--entree", str(org), "--echeance", "2026-12-30T00:00:00Z") == 2
+    assert run(tmp_path, "organisation", "historique", "--entree", str(org)) == 0
+    assert run(tmp_path, "organisation", "comparer", "--entree", str(org), "--v1", "3", "--v2", "4") == 0
+    assert run(tmp_path, "organisation", "restaurer", "--entree", str(org), "--version", "3") == 0
+    assert len(F._journal(str(org))) == 5 and (F._vdir(str(org)) / "v004.json").is_file()      # rien n'est supprimé
+    r = F._admin("mission", org, "2026-12-15T10:00:00Z", ["--mission", "mission:v1"])
+    assert r["operation_status"] == "READ_ONLY_RESULT" and r["permission_granted"] is False
+    # altération du journal : la chaîne est détectée rompue
+    j = F._vdir(str(org)) / "journal.jsonl"
+    lines = j.read_text(encoding="utf-8").splitlines()
+    e = json.loads(lines[1]); e["action"] = "falsifie"; lines[1] = json.dumps(e, sort_keys=True)
+    j.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    assert run(tmp_path, "organisation", "historique", "--entree", str(org)) == 2             # entrée falsifiée détectée
+    lines[1] = json.dumps(json.loads(lines[1]) | {"action": "ajouter_acteur"}, sort_keys=True)
+    j.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    snap = F._vdir(str(org)) / "v002.json"
+    snap.write_text(snap.read_text(encoding="utf-8") + " ", encoding="utf-8")
+    assert run(tmp_path, "organisation", "historique", "--entree", str(org)) == 2             # instantané altéré détecté
+
+
+def test_f1_f2_f3_candidates_are_persisted_sealed_reread_and_tamper_detected(tmp_path):
+    req = {"schema": "OBSIDIA_PRODUCT_REQUEST_V1", "request_id": "r1", "domain": "lab", "intent": "i", "operation": "o"}
+    (tmp_path / "req.json").write_text(json.dumps(req), encoding="utf-8")
+    out_f = tmp_path / "intake.json"
+    assert run(tmp_path, "intake", "--fichier", str(tmp_path / "req.json"), "--sortie", str(out_f)) == 0
+    assert run(tmp_path, "intake", "--fichier", str(tmp_path / "req.json"), "--sortie", str(out_f)) == 2    # jamais écrasé
+    assert run(tmp_path, "relire", str(out_f)) == 0
+    d = json.loads(out_f.read_text(encoding="utf-8")); d["candidate"]["reason"] = "ALTERE"
+    out_f.write_text(json.dumps(d), encoding="utf-8")
+    assert run(tmp_path, "relire", str(out_f)) == 2                                                          # altération détectée
+    tr = tmp_path / "trad.json"
+    assert run(tmp_path, "traducteurs", "traduire", "--format", "JSON_TEXT", "--texte", "{}", "--sortie", str(tr)) == 0
+    assert run(tmp_path, "traducteurs", "relire", str(tr)) == 0
+    d = json.loads(tr.read_text(encoding="utf-8")); d["candidate"]["execution_authorized"] = True
+    d["candidate_sha256"] = F._sha(F._json(d["candidate"]).encode("utf-8"))
+    tr.write_text(json.dumps(d), encoding="utf-8")
+    assert run(tmp_path, "traducteurs", "relire", str(tr)) == 2                                              # autorité revendiquée : refusée
+
+
+def test_f7_workflow_step_assignment_requires_declared_actor_and_grants_nothing(tmp_path):
+    org = tmp_path / "org.json"
+    assert run(tmp_path, "organisation", "modele", "--sortie", str(org)) == 0
+    assert run(tmp_path, "workflow", "creer", "--nom", "A", "--etapes", "a,b", "--id", "WF-AFF") == 0
+    assert run(tmp_path, "workflow", "affecter", "WF-AFF", "--etape", "a", "--acteur", "actor:ada", "--organisation", str(org)) == 0
+    assert run(tmp_path, "workflow", "affecter", "WF-AFF", "--etape", "a", "--acteur", "actor:inconnu", "--organisation", str(org)) == 2
+    assert run(tmp_path, "workflow", "affecter", "WF-AFF", "--etape", "zz", "--acteur", "actor:ada", "--organisation", str(org)) == 2
+    wf = F._registry(tmp_path).get_workflow("WF-AFF")
+    assert wf["planned_nodes"][0]["assignment_state"] == "CANDIDATE_DECLARED_NO_AUTHORITY"
+    assert run(tmp_path, "workflow", "valider", "WF-AFF") == 0

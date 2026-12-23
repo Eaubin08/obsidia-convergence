@@ -49,6 +49,12 @@ Toutes les commandes s'écrivent `python obsidia_p1_cli_v1.py fonctions …`. Le
 | Déclarer une mission dans l'organisation | `fonctions mission declarer mission:x --objectif "…" --responsable actor:ada --candidats actor:martin --ressources tool:desk --entree org.json` |
 | Créer une mission bornée persistante (laboratoire) | `fonctions mission creer NOM --objectif "…" --chemins notes.txt --mandat-ref fondateur:mandat` puis `mission etat NOM` |
 | Suspendre, décider, reprendre | `mission suspendre NOM --raison … --question … --option A --option B` · `mission decision NOM --option A --ref-humaine fondateur:ref` · `mission reprendre NOM` · `mission verifier-reprise NOM` |
+| Modifier une mission déclarée (nouvelle version) | `fonctions mission modifier mission:x --entree org.json [--responsable A] [--ajouter-candidat A] [--retirer-candidat A] [--ajouter-ressource R] [--echeance ISO] [--objectif "…"]` |
+| Voir l'historique, comparer, revenir en arrière | `fonctions organisation historique|comparer --v1 1 --v2 3|restaurer --version 2 --entree org.json` (rien n'est supprimé) |
+| Affecter un acteur candidat à une étape de workflow | `fonctions workflow affecter ID --etape revue --acteur actor:ada --organisation org.json` |
+| Persister et relire un candidat (intake, traduction, plan) | `fonctions intake --fichier demande.json --sortie c.json` · `fonctions relire c.json` · `construire … --sortie plan.json` |
+| Vérifier un témoin anti-rollback externe (C26) | `fonctions ancrage contrat` · `ancrage enregistrer --etat org.json --temoin t.json --cle-publique-b64 K` (indépendance non démontrée) |
+| Qualifier mon test K1 (Fondateur) | `fonctions fondateur k1-etat` puis, vous seul : `fonctions fondateur k1-rejouer --confirmer` |
 | Préparer la structure d'une offre | `fonctions offres modele --segment B2B --sortie offre.json` puis `offres verifier offre.json` (aucun prix inventé) |
 | Créer et reprendre un checkpoint de mémoire | `fonctions memoire creer --session S --relation src,cible,DIRECT,STRONG,preuve` puis `lister`, `voir`, `reprendre` |
 | Vérifier les 15 fonctionnalités d'un coup | `fonctions parcours` (ou `fonctions parcours 7`) |
@@ -59,7 +65,7 @@ Un mandat est un petit fichier JSON : `{"mandate_id":"m1","allowed_formats":["CS
 Chacune a un parcours réel rejoué par `fonctions parcours` (15 sur 15 conformes) et des critères de contrat (création, consultation, modification, affectations, préparation, contrôles, résultat, persistance, reprise, preuves) classés « démontré », « non applicable » ou « non démontré » dans `P1_FEATURE_JOURNEYS.json`.
 - Complètes au terminal sur leur périmètre : 3 Traducteurs industriels · 4 Administration des organisations (création, modification, consultation, diagnostic) · 5 Utilisateurs, fonctions, permissions · 7 Workflows (graphe candidat) · 10 Sélection des capacités (résolveur par mandat, santé réelle).
 - Lecture, préparation et refus légitimes : 1, 2, 6, 8, 9, 11, 12, 13, 14, 15.
-- Limites déclarées : 6 (pas de modification d'une mission déjà déclarée), 9 (construction réelle = autorisation humaine), 11 (exécution = HOLD), 13 (reprise effective en laboratoire sur dépôt isolé), 12/14/15 (pas d'écriture).
+- Limites déclarées : 9 (construction réelle = autorisation humaine), 11 (exécution = HOLD), 13 (reprise effective en laboratoire sur dépôt isolé), 12/14/15 (pas d'écriture).
 - Compteurs officiels inchangés : accès client 1/15, bout en bout 0/15 : aucun effet réel chez un client n'est libéré (`NO_CLIENT_REAL_EFFECT`).
 Correspondance des trois niveaux : niveau 1 gouverner = 4, 5, 6, 11, 13, 15 ; niveau 2 comprendre/optimiser = 8, 14 et `fonctions diagnostic` (C19) ; niveau 3 construire = 1, 2, 3, 9, 10 et `fonctions construire` (C20).
 
