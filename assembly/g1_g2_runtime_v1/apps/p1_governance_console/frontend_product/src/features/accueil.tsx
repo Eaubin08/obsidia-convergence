@@ -13,7 +13,8 @@ import { FirstGuide, useGuides } from "./guide";
 import { AttentionRow, useAttention } from "./traiter";
 
 type Thread = { id: string; name: string; to: string; project: string; sure: boolean; agents: Any[]; last: number };
-const RANK = ["ATTEND", "TRAVAILLE", "EXAMINER", "REPRENDRE", "OUVERT", "INCONNU"];
+/** Ce qui prime dans un chantier. Au-delà, la conversation la plus récente qu’on peut ouvrir. */
+const RANK = ["ATTEND", "TRAVAILLE", "EXAMINER"];
 /** Les conversations d'un même chantier forment un seul travail : votre chantier, sinon le chantier reconnu, sinon le projet, sinon le dossier. */
 export function threads(agents: Any[]): Thread[] {
   const m = new Map<string, Thread>();
@@ -21,7 +22,7 @@ export function threads(agents: Any[]): Thread[] {
   return [...m.values()].sort((a, b) => b.last - a.last);
 }
 function ThreadRow({ t }: { t: Thread }) {
-  const [open, setOpen] = useState(false); const act = useAgentAction(); const can = (a: Any) => (a.terminal && a.alive) || a.resume || a.alive; const main = t.agents.find((a) => a.etat === "ATTEND") || t.agents.find(can) || t.agents[0]; const go = act(main); const etat = RANK.find((k) => t.agents.some((a) => a.etat === k)); const rest = t.agents.filter((a) => a !== main);
+  const [open, setOpen] = useState(false); const act = useAgentAction(); const can = (a: Any) => (a.terminal && a.alive) || a.resume || a.alive; const main = RANK.map((k) => t.agents.find((a) => a.etat === k)).find(Boolean) || t.agents.find(can) || t.agents[0]; const go = act(main); /* L’état et le bouton parlent toujours de la même conversation. */ const etat = main.etat; const rest = t.agents.filter((a) => a !== main);
   return <li className="ob-thread"><div className="ob-thread-top"><EtatMark code={etat} /><div><Link to={t.to}>{t.name}</Link><p>{main.name === t.name ? main.label : `${main.label} : ${main.name}`}</p><small>{[t.project && `${t.project}${t.sure ? "" : " (à confirmer)"}`, main.branch && main.branch !== "HEAD" && `branche ${main.branch}`, main.cwd && baseName(main.cwd), ago(main.updated_at)].filter(Boolean).join(" · ")}</small></div><Btn kind={main.etat === "ATTEND" ? "primary" : ""} title={go.hint} onClick={go.run}>{go.label}</Btn></div>
     {rest.length > 0 && <button type="button" className="ob-link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Replier" : `${rest.length} autre${rest.length > 1 ? "s" : ""} conversation${rest.length > 1 ? "s" : ""}`}</button>}{open && <ul className="ob-agents">{rest.slice(0, 12).map((a) => <AgentRow key={a.key} a={a} hide="chantier" />)}</ul>}</li>;
 }

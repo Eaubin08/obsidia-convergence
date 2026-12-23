@@ -86,7 +86,7 @@ pub fn router(app: App) -> Router {
         .route("/repos", get(|State(a): State<App>, Query(q): Q| async move { work(move || a.view(qs(&q, "frais") == "1", |v| Json(json!({"items": &*v.repos})))).await }))
         .route("/search/content", get(search_content)).route("/sessions/native/{tool}/{id}/at/{pos}", get(|State(a): State<App>, At((t, i, p)): At<(String, String, u64)>| async move { native(a, t, i, move |a, c| json!({"i": a.logs.at(&c, p)})).await }))
         .route("/stack/native", get(|| async { work(|| Json(stack())).await }))
-        .route("/host", get(|State(a): State<App>| async move { Json(host(&a)) })).route("/host/p1", post(p1_action)).route("/compute", get(|State(a): State<App>| async move { work(move || crate::compute::ask(&a.data, &["devices", "profile"], 25)).await?.map(|v| Json(json!({"devices": v[0], "profile": v[1]}))).map_err(|e| Fail(503, e)) }).post(|State(a): State<App>| async move { work(move || crate::compute::ask(&a.data, &["calibrate"], 90)).await?.map(|v| Json(v[0].clone())).map_err(|e| Fail(503, e)) })).route("/host/legacy", post(legacy)).route("/host/stop", post(stop))
+        .route("/host", get(|State(a): State<App>| async move { Json(host(&a)) })).route("/host/p1", post(p1_action)).route("/compute", get(|State(a): State<App>| async move { work(move || crate::compute::ask(&a.data, &["devices", "profile"], 300)).await?.map(|v| Json(json!({"devices": v[0], "profile": v[1]}))).map_err(|e| Fail(503, e)) }).post(|State(a): State<App>| async move { work(move || crate::compute::ask(&a.data, &["calibrate"], 900)).await?.map(|v| Json(v[0].clone())).map_err(|e| Fail(503, e)) })).route("/host/legacy", post(legacy)).route("/host/stop", post(stop))
         .fallback(relay).layer(middleware::from_fn_with_state(app.clone(), founder_only));
     let dist = app.dist.clone(); let index = dist.join("index.html");
     let page = Router::new().fallback_service(ServeDir::new(&dist).fallback(ServeFile::new(&index))).layer(middleware::from_fn(|r: Request, n: Next| async move { let mut r = n.run(r).await; r.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache")); r }));
@@ -235,7 +235,7 @@ async fn raw(Query(q): Q, req: Request) -> Response {
 }
 /// Deux miniatures à la fois au plus : la grille d'un grand dossier ne sature pas la machine.
 async fn thumb(Query(q): Q) -> Response { static G: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2); let _p = G.acquire().await; match work(move || files::thumb(qs(&q, "path"))).await.and_then(|r| r) { Ok(b) => { let m = if b.starts_with(&[0x89, b'P']) { "image/png" } else { "image/jpeg" }; ([(header::CONTENT_TYPE, m), (header::CACHE_CONTROL, "private, max-age=300")], b).into_response() } Err(e) => e.into_response() } }
-async fn search_files(Query(q): Q) -> R { work(move || { let mut v = vec![]; let mut r = files::search(qs(&q, "root"), qs(&q, "q"), qs(&q, "kind"), 500, Duration::from_secs(12), &Default::default(), |f| { v.push(f); true })?; r["items"] = json!(v); Ok(Json(r)) }).await? }
+async fn search_files(Query(q): Q) -> R { work(move || { let mut v = vec![]; let mut r = files::search(qs(&q, "root"), qs(&q, "q"), qs(&q, "kind"), 500, Duration::from_secs(60), &Default::default(), |f| { v.push(f); true })?; r["items"] = json!(v); Ok(Json(r)) }).await? }
 async fn search_stream(Query(q): Q) -> Response {
     let (tx, rx) = tokio::sync::mpsc::channel::<Result<String, std::io::Error>>(64);
     // L'abandon de la page ferme le canal : le parcours s'arrête au fichier suivant.

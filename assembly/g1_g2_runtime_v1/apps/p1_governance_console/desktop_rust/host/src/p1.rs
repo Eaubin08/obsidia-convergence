@@ -29,9 +29,11 @@ impl P1 {
         // Le service P1 s'arrête avec l'hôte ; les terminaux, eux, ne dépendent pas de lui.
         unsafe { let mut j = self.job.get(); if *j == 0 { let h = CreateJobObjectW(std::ptr::null(), std::ptr::null()); let mut i: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed(); i.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; SetInformationJobObject(h, JobObjectExtendedLimitInformation, (&raw const i).cast(), size_of_val(&i) as u32); *j = h as isize; } AssignProcessToJobObject(*j as _, child.as_raw_handle() as _); }
         let pid = child.id(); drop(child); self.pid.store(pid, Relaxed); *self.since.get() = now();
-        for _ in 0..600 {
+        // Le service qui vit encore a droit à cinq minutes ; s'il s'arrête, l'erreur est immédiate.
+        let end = std::time::Instant::now() + Duration::from_secs(300);
+        while std::time::Instant::now() < end {
             if !crate::sys::alive(pid) { return fail(503, "P1_SERVICE_STOPPED_AT_START"); }
-            if let Ok(Ok(r)) = tokio::time::timeout(Duration::from_secs(2), self.http.get(format!("http://127.0.0.1:{port}/api/health").parse().unwrap())).await { if r.status() == 200 { self.port.store(port, Relaxed); return Ok(port); } }
+            if let Ok(Ok(r)) = tokio::time::timeout(Duration::from_secs(15), self.http.get(format!("http://127.0.0.1:{port}/api/health").parse().unwrap())).await { if r.status() == 200 { self.port.store(port, Relaxed); return Ok(port); } }
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
         self.stop(); fail(503, "P1_SERVICE_TIMEOUT")

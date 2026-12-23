@@ -232,7 +232,7 @@ impl Logs {
         if g.busy || now() - g.at < 30.0 { return rows; }
         g.busy = true; drop(g); let me = self.live.clone();
         let job = move || {
-            let r = which::which("claude").ok().and_then(|e| run(&e, &["agents", "--json"], None, Duration::from_secs(25), &[])).filter(|r| r.0 == 0).and_then(|r| serde_json::from_slice::<Value>(&r.1).ok()).and_then(|v| v.as_array().map(|a| a.iter().filter(|x| x.is_object()).cloned().collect()));
+            let r = which::which("claude").ok().and_then(|e| run(&e, &["agents", "--json"], None, Duration::from_secs(180), &[])).filter(|r| r.0 == 0).and_then(|r| serde_json::from_slice::<Value>(&r.1).ok()).and_then(|v| v.as_array().map(|a| a.iter().filter(|x| x.is_object()).cloned().collect()));
             *me.get() = LiveAgents { at: now(), rows: r, busy: false };
         };
         std::thread::spawn(job); if first { None } else { rows }
