@@ -1,5 +1,5 @@
 {
- "schema": "P1_FINAL_RECEIPT_V3",
+ "schema": "P1_FINAL_RECEIPT_V4",
  "date": "2026-12-23",
  "statut": "CANDIDAT DE CONSOLIDATION PRÊT ; main NON modifié ; publication NON faite",
  "base_candidat": "3c28bca4db54053b7a982af32ff1b4dbf8d368df (tag p1-consolidation-candidate-20261222d)",
@@ -48,19 +48,22 @@
   "detail": "P1_REGRESSION_CLOSURE_MATRIX.json"
  },
  "demonstration": {
-  "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py demo --pause",
-  "etapes": 36,
-  "inclut": "constitution, articles 91-99 (fonctions natives), organisation, acteurs, mandats, habilitation, missions, ressources, processus, Sigma, noyau HOLD, preuves, reprise, analyse/optimisation, ingénierie, qualification, 15 fonctionnalités, 27 fonctions, correspondances constitutionnelles"
+  "etapes": 42,
+  "sans_refus": 37,
+  "refus_legitimes_rapportes": 4,
+  "non_demontrees": 1,
+  "rapport": "P1_DEMO_REPORT_RUN_20261223.txt"
  },
  "blocages_restants": [
-  "Promotion locale dans main : bloquée par le garde-fou ; commande préparée, à exécuter par le Fondateur.",
-  "124 SKIP officiels : conservés (qualification de remplacement S34, verte sur S32 et sur le runtime consolidé). Correspondance individuelle nœud par nœud non établie : le journal de base S32 (sha 06b95919…) est introuvable ; 77 identifiants confirmés par la baseline, 45 en groupe _world, 124e identifié.",
-  "14 tests G4E/G4H/G4I d'origine toujours en échec (doubles incompatibles) ; équivalents en monde réel verts (14/14).",
-  "3 divergences du binder : fixture à reconstruire par le pipeline natif ; non faite.",
+  "Promotion locale dans main : bloquée par le garde-fou ; commande dans P1_FINAL_RECEIPT (promotion) à exécuter par le Fondateur.",
+  "124 SKIP officiels conservés (qualification de remplacement vérifiée sur S32 et sur le runtime consolidé) ; correspondance nœud par nœud non établie : journal S32 introuvable ; 77 identifiants confirmés, 45 en groupe, 124e identifié.",
+  "14 tests G4E/G4H/G4I d'origine toujours en échec (doubles) ; équivalents en monde réel verts.",
+  "2 divergences du binder : décision de contrat du Fondateur (reçu de succès + binder reconstructible incompatibles avec le contrat natif actuel).",
   "1 test relisant le PRE et la clé K1 du Fondateur : commande préparée.",
   "2 échecs d'environnement en suite complète (Playwright, WSL GTK4) : verts isolément.",
-  "C16 : producteur retrouvé, raccordement P1 de bout en bout non démontré ; C19, C20, C22 non construites ; C26 anti-rollback indépendant non démontré ; C27 hors technique.",
-  "Approbation humaine PRE non rejouée ; aucun moteur de sanctions (non demandé) ; DOCUMENT_MAITRE P1 introuvable ; 07_VALIDATION indexé (3 618 fichiers, 49 campagnes), non publié ; LFS dépliés ≈ 2 Go à décider avant toute publication."
+  "C22 non établie (décision commerciale) ; C26 anti-rollback indépendant non démontré ; C27 acte humain ; C16 raccordée par la CLI, pas à une session produit automatique.",
+  "Fonctionnalité 6 : pas de commande de création de mission ; 13 : reprise en projection seulement.",
+  "Approbation humaine PRE non rejouée ; DOCUMENT_MAITRE P1 introuvable ; LFS dépliés ≈ 2 Go à décider avant toute publication."
  ],
  "invariants": {
   "KX108_ONLY": true,
@@ -78,6 +81,23 @@
  "qualification_s34": {
   "runtime_s32_reconstitue": "56/56 empreintes ; D5 63, D6 16, D7 30 verts",
   "runtime_consolide": "56/56 empreintes du candidat ; D7 30/30, D5 pilote 16, réconciliation 9, liaison 11, tickets 12, historiques 15, D6 16, G4O monde réel 14/14",
-  "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py rejeu-consolide"
+  "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py rejeu-consolide",
+  "g4o_monde_reel": "16/16 (14 portés + restauration effective + STORE_NOT_NEW)"
+ },
+ "fonctionnalites_commerciales": {
+  "parcours_reels_conformes": "15/15 (fonctions parcours)",
+  "criteres": "P1_FEATURE_JOURNEYS.json",
+  "accès_client_officiel": "1/15",
+  "bout_en_bout_officiel": "0/15",
+  "nouvelles_commandes": [
+   "fonctions traducteurs",
+   "fonctions capacites (résolveur F10)",
+   "fonctions workflow",
+   "fonctions organisation",
+   "fonctions diagnostic (C19)",
+   "fonctions construire (C20)",
+   "fonctions memoire (C16)",
+   "fonctions parcours"
+  ]
  }
 }

@@ -1,5 +1,5 @@
 {
- "schema": "P1_REGRESSION_CLOSURE_MATRIX_V3",
+ "schema": "P1_REGRESSION_CLOSURE_MATRIX_V4",
  "date": "2026-12-22",
  "regle": "Aucun FAIL transformé en SKIP ; aucune protection retirée ; KX108, Sigma et Obsidure non modifiés.",
  "resultats_suite_noyau_candidat_final": {
@@ -13,7 +13,8 @@
   "sous_tests": 150,
   "identifiants_collectes": 1682,
   "identifiants_historiques_perdus": 0,
-  "note": "26 échecs le 22/12 → 20. Parmi les 20, 2 réussissent isolément : Playwright (1/1 avec la jonction vers le Chromium installé, condition d'environnement) et wsl_gtk4_atspi (1/1, instabilité WSL sous charge). Les 124 SKIP restants sont exactement les 124 officiels S32/S34 ; les 11 SKIP « profil non préparé » sont résolus."
+  "note": "26 échecs le 22/12 → 20. Parmi les 20, 2 réussissent isolément : Playwright (1/1 avec la jonction vers le Chromium installé, condition d'environnement) et wsl_gtk4_atspi (1/1, instabilité WSL sous charge). Les 124 SKIP restants sont exactement les 124 officiels S32/S34 ; les 11 SKIP « profil non préparé » sont résolus.",
+  "note_23_12_soir": "Mesure du 23/12 sur 9c8301b : 20 échecs. Depuis : 1 fixture binder fermée → 19 échecs attendus sur le HEAD final (non remesuré en suite complète : seuls les tests affectés ont été rejoués). Ajout de 9 tests (zone fonctions)."
  },
  "evolution": {
   "livraison_44d073c": {
@@ -53,7 +54,7 @@
   "identification_du_124e": "test_canonical_pre_cannot_authorize_unrelated_action (test_k1_pre_action_binding_red_v1.py)"
  },
  "echecs": {
-  "total": 20,
+  "total": 19,
   "REQUALIFIES_EN_MONDE_REEL_G4E_G4H_G4I": {
    "nombre": 14,
    "fichiers": {
@@ -62,14 +63,6 @@
     "test_c2_wal_outcome_g4i_stdlib_v1.py": 1
    },
    "explication": "Tests d'origine conservés (doubles de test incompatibles avec la réservation C2 du 13/12 qui exige un PRE canonique et un ticket souverain). 14 tests équivalents en monde réel S34 : 14/14 verts (CONSOLIDATED_QUALIFICATION_20261223)."
-  },
-  "DIVERGENCE_DE_VERSION_BINDER": {
-   "nombre": 3,
-   "fichiers": {
-    "test_r12_r8_apply_patch_binder_stdlib_v1.py": 2,
-    "test_obsidure_r12_r8_canonical_stdlib_v1.py": 1
-   },
-   "explication": "Le replay durci exige un PRE authentifié (HMAC) cohérent avec son enveloppe canonique ; la fixture r8_b3_fixture_upstream.py écrit le PRE à la main. Reste à produire le PRE de la fixture par le pipeline natif."
   },
   "PRECONDITION_CLE_OU_DONNEE_LOCALE_DU_FONDATEUR": {
    "nombre": 1,
@@ -85,6 +78,14 @@
     "test_ir_native_formation_laws_v1.py (wsl_gtk4_atspi)": 1
    },
    "explication": "Playwright : réussit avec la jonction vers le Chromium installé ; WSL GTK4 : réussit isolément (instabilité sous charge). Non masqués."
+  },
+  "DIVERGENCE_DE_VERSION": {
+   "nombre": 2,
+   "fichiers": {
+    "test_r12_r8_apply_patch_binder_stdlib_v1.py": 1,
+    "test_obsidure_r12_r8_canonical_stdlib_v1.py": 1
+   },
+   "explication": "1 sur 3 fermé (fixture reconstruite par le pipeline natif authentifié). Les 2 autres : un reçu de succès avec binder reconstructible n'existe plus sous le contrat natif (reconstructible ⇒ HOLD RULELESS ; ALLOW ⇒ INLINE_STATUS_ONLY). Décision de contrat du Fondateur requise ; attentes non modifiées."
   }
  },
  "environnement_de_test_corrige": "3 tests (s13, r07c, admin_cli partiellement) échouaient faute de dépôt Git dans la copie jetable (« GIT_READ_FAILED ») ; avec un dépôt Git de laboratoire, 2 passent.",
@@ -95,5 +96,12 @@
   "decisions_constituantes": 1,
   "total": 7,
   "causes": "fixture de contrat de test (G4C) ; dépendance QUARANTAINE Brody manquante (article 11 et S30) ; expiration codée en dur au 20/12/2026 (constituantes)"
+ },
+ "profils": {
+  "A_suite_principale": "1538 réussis / 20 échecs / 124 SKIP (9c8301b)",
+  "B_navigateur": "Playwright 1/1 avec jonction",
+  "C_wsl": "GTK4 1/1 isolé",
+  "D_s34_consolide": "D7 30, D5 63, D6 16, G4O réel 16/16 (14 portés + 2 distinctions)",
+  "couverture_cumulee": "1540 réussis dédupliqués ; échecs restants 17 : 14 G4E/G4H/G4I d'origine (requalifiés en D) + 2 binder + 1 Fondateur"
  }
 }

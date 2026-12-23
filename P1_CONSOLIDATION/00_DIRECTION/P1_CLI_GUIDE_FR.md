@@ -32,9 +32,29 @@ Disponible · Qualifié en sandbox · Appelable en CLI · Autorisation requise �
 ## Ce qui n'est pas construit
 Six capacités (C16 raccordement, C19, C20, C22, C26 indépendante, C27) : voir `P1_SIX_CAPABILITIES_RESEARCH.md`.
 
-## Fonctionnalités commerciales : opérationnelles et manquantes (23/12/2026)
-Opérationnelles au terminal (appelables, qualifiées en bac à sable ; effets réels en HOLD) : 1 Product Intake · 2 Traduction d'intentions · 4 Administration des organisations · 5 Utilisateurs, fonctions, responsabilités, permissions · 6 Délégation de tâches et missions · 8 Évaluation par Sigma (consultative) · 9 Construction/réparation via Obsidure (autorisation requise) · 11 Binder et permissions d'exécution · 12 CLI et API client · 13 Attentes, refus et reprise · 14 Restitution des résultats · 15 Audit, preuves et replay.
-Partielles : 3 Traducteurs industriels (qualifiés, pas de commande dédiée) · 7 Automatisation des workflows (disponible via le serveur du produit seulement).
-Manquante : 10 Sélection des capacités et exécuteurs (aucun composant P1).
-Compteurs officiels inchangés : accès client 1/15, bout en bout 0/15 : aucun effet réel chez un client n'est libéré (`NO_CLIENT_REAL_EFFECT`).
-Correspondance des trois niveaux : niveau 1 gouverner = fonctionnalités 4, 5, 6, 11, 13, 15 ; niveau 2 comprendre/optimiser = 8, 14 (+ C19 non construite) ; niveau 3 construire = 1, 2, 9 (+ C20 non construite).
+## Nouveau : la zone `fonctions` (parcours complets, sans serveur ni interface)
+Toutes les commandes s'écrivent `python obsidia_p1_cli_v1.py fonctions …`. Le dossier de travail de laboratoire est `~/.obsidia_p1_lab` (option `--base` pour en changer).
+
+| Je veux… | Commande |
+|---|---|
+| Créer une organisation de laboratoire | `fonctions organisation modele --sortie org.json` |
+| Y ajouter un acteur, un service, une ressource | `fonctions organisation ajouter acteur actor:martin --entree org.json` |
+| Affecter un acteur à une fonction | `fonctions organisation affecter --acteur actor:martin --fonction function:comptable --entree org.json` |
+| La consulter, vérifier une habilitation | `organisation overview|actors|assignments|eligibility --input org.json --at 2026-12-15T10:00:00Z` |
+| Faire un diagnostic (niveau 2) | `fonctions diagnostic --entree org.json` |
+| Traduire un document ou du code | `fonctions traducteurs traduire --format PYTHON_SOURCE --fichier code.py` (liste : `traducteurs catalogue`) |
+| Choisir la capacité d'un format dans un mandat | `fonctions capacites resoudre --format CSV_BYTES --mandat mandat.json --domaine mon-domaine` |
+| Créer, modifier, valider un workflow | `fonctions workflow creer --nom X --etapes a,b,c` puis `modifier`, `valider`, `lister`, `executer` (= HOLD) |
+| Préparer une construction (niveau 3) | `fonctions construire --besoin besoin.json --mandat mandat.json` |
+| Créer et reprendre un checkpoint de mémoire | `fonctions memoire creer --session S --relation src,cible,DIRECT,STRONG,preuve` puis `lister`, `voir`, `reprendre` |
+| Vérifier les 15 fonctionnalités d'un coup | `fonctions parcours` (ou `fonctions parcours 7`) |
+
+Un mandat est un petit fichier JSON : `{"mandate_id":"m1","allowed_formats":["CSV_BYTES"],"domains":["mon-domaine"],"expires_at":"2099-01-01T00:00:00+00:00"}`. Sans mandat valide, la sélection est refusée : c'est voulu.
+
+## Fonctionnalités commerciales : état au 23/12/2026
+Chacune a un parcours réel rejoué par `fonctions parcours` (15 sur 15 conformes) et des critères de contrat (création, consultation, modification, affectations, préparation, contrôles, résultat, persistance, reprise, preuves) classés « démontré », « non applicable » ou « non démontré » dans `P1_FEATURE_JOURNEYS.json`.
+- Complètes au terminal sur leur périmètre : 3 Traducteurs industriels · 4 Administration des organisations (création, modification, consultation, diagnostic) · 5 Utilisateurs, fonctions, permissions · 7 Workflows (graphe candidat) · 10 Sélection des capacités (résolveur par mandat, santé réelle).
+- Lecture, préparation et refus légitimes : 1, 2, 6, 8, 9, 11, 12, 13, 14, 15.
+- Limites déclarées : 6 (pas de commande de création de mission), 9 (construction réelle = autorisation humaine), 11 (exécution = HOLD), 13 (reprise en projection seulement), 12/14/15 (pas d'écriture).
+- Compteurs officiels inchangés : accès client 1/15, bout en bout 0/15 : aucun effet réel chez un client n'est libéré (`NO_CLIENT_REAL_EFFECT`).
+Correspondance des trois niveaux : niveau 1 gouverner = 4, 5, 6, 11, 13, 15 ; niveau 2 comprendre/optimiser = 8, 14 et `fonctions diagnostic` (C19) ; niveau 3 construire = 1, 2, 3, 9, 10 et `fonctions construire` (C20).
