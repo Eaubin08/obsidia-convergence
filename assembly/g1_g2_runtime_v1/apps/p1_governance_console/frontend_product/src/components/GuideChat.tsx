@@ -19,15 +19,16 @@ const REASONS: Record<string, string> = {
   QUESTION_TOO_LONG: "Question trop longue (800 caractères au plus).",
 };
 
-export function GuideChat({ environment, page }: { environment: Environment; page: string }) {
-  const [open, setOpen] = useState(() => { try { return localStorage.getItem("obsidia.guide.open") === "1"; } catch { return false; } });
+/** `onExit` : ouvert depuis le bouton « Guide » de la barre haute, sans bouton flottant concurrent. */
+export function GuideChat({ environment, page, onExit }: { environment: Environment; page: string; onExit?: () => void }) {
+  const [open, setOpen] = useState(() => { if (onExit) return true; try { return localStorage.getItem("obsidia.guide.open") === "1"; } catch { return false; } });
   const [guide, setGuide] = useState<Guide | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
-  const setOpenSaved = (value: boolean) => { setOpen(value); try { localStorage.setItem("obsidia.guide.open", value ? "1" : "0"); } catch { /* ignoré */ } };
+  const setOpenSaved = (value: boolean) => { if (onExit) return void (!value && onExit()); setOpen(value); try { localStorage.setItem("obsidia.guide.open", value ? "1" : "0"); } catch { /* ignoré */ } };
 
   useEffect(() => { if (open && !status) void get<Status>("/api/v16/guide/status").then(setStatus).catch(() => setStatus({ reachable: false, model: null, reason: "OLLAMA_UNREACHABLE" })); }, [open, status]);
   useEffect(() => { bottom.current?.scrollIntoView?.({ block: "end" }); }, [messages, busy, guide]);

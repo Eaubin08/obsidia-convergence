@@ -7,6 +7,7 @@ import { useLive } from "../shell/live";
 import { useMarks } from "../shell/marks";
 import { DataView } from "./work";
 import { HostSettings } from "./host";
+import { VersionCard } from "./version";
 import { TOOL } from "./session";
 
 export function ActivityPage({ params }: { params: URLSearchParams }) {
@@ -28,5 +29,5 @@ export function PreferencesPage() {
   const { environment } = useEnvironment(); const founder = environment === "FOUNDER"; const live = useLive(); const act = useAction(); const [demo, setDemo] = useState(0); const nova = usePoll<Any>(founder ? null : `/api/v13/nova?r=${demo}`); const classic = () => { localStorage.setItem("obsidia.shell", "classic"); location.reload(); };
   return <><Head title={founder ? "Paramètres" : "Préférences"} sub="Disposition, onglets et filtres sont enregistrés dans ce navigateur." /><div className="ob-dash"><section><h2>Interface</h2><p>La disposition et les panneaux se choisissent en haut à droite, dans « Affichage ».</p><div className="ob-actions"><Btn onClick={() => { Object.keys(localStorage).filter((k) => k.startsWith("obsidia.shell.") || k.startsWith("obsidia.tabs")).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); location.assign("/product/"); }}>Rétablir la disposition d’origine</Btn><Btn onClick={classic}>Utiliser l’ancienne enveloppe</Btn></div></section>
     {founder ? <section><h2>Accès Fondateur</h2><p>Ce navigateur détient un témoin local. Le fermer redemandera la clé.</p><Btn onClick={() => void act.run("fermer", async () => { await post("/api/access/close", {}); location.assign("/product/"); })}>Fermer l’accès sur ce navigateur</Btn></section> : <section><h2>Démonstration</h2><p>{nova.data?.is_synthetic_demo ? "Les données affichées sont celles de NOVA Commerce, entreprise fictive." : "NOVA Commerce est une entreprise fictive, pour découvrir le produit sans toucher à vos données."}</p>{nova.data && <Btn onClick={() => void act.run("demo", async () => { await post("/api/client/demo", { active: !nova.data!.is_synthetic_demo }); setDemo(demo + 1); location.assign("/product/"); })}>{nova.data.is_synthetic_demo ? "Quitter la démonstration" : "Charger la démonstration"}</Btn>}</section>}
-    {founder && <HostSettings />}<section><h2>État du service</h2><Props rows={[["Serveur", live.error || "relié"], ["Espace", founder ? "Obsidia Fondateur" : "P1 Client"], ["Autorité de décision", "KX108 seule"], ["Exécution réelle", "HOLD"]]} /></section></div>{act.feedback}</>;
+    {founder && <VersionCard />}{founder && <HostSettings />}<section><h2>État du service</h2><Props rows={[["Serveur", live.error || "relié"], ["Espace", founder ? "Obsidia Fondateur" : "P1 Client"], ["Autorité de décision", "KX108 seule"], ["Exécution réelle", "HOLD"]]} /></section></div>{act.feedback}</>;
 }

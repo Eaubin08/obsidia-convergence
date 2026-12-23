@@ -9,6 +9,19 @@ unsafe extern "system" {
     fn NtQuerySystemInformation(class: u32, buf: *mut u8, len: u32, need: *mut u32) -> i32;
     fn NtSuspendProcess(h: HANDLE) -> i32;
     fn NtResumeProcess(h: HANDLE) -> i32;
+    fn NtQueryInformationProcess(h: HANDLE, class: u32, out: *mut u8, len: u32, need: *mut u32) -> i32;
+}
+#[link(name = "kernel32")]
+unsafe extern "system" { fn ReadProcessMemory(h: HANDLE, at: *const u8, out: *mut u8, len: usize, done: *mut usize) -> i32; }
+/// Dossier et commande d'un programme du même utilisateur, lus dans ses paramètres de lancement. None : Windows ne le permet pas.
+pub fn place_of(pid: u32) -> Option<(String, String)> {
+    with(pid, PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, |h| {
+        // SAFETY : chaque lecture vise un tampon local de la taille demandée ; une adresse invalide fait seulement échouer l'appel.
+        let read = |at: usize, len: usize| -> Option<Vec<u8>> { let mut b = vec![0u8; len]; let mut n = 0; (at != 0 && unsafe { ReadProcessMemory(h, at as *const u8, b.as_mut_ptr(), len, &mut n) } != 0 && n == len).then_some(b) };
+        let word = |b: &[u8], o: usize| usize::from_le_bytes(b[o..o + 8].try_into().unwrap()); let text = |b: &[u8], o: usize| -> Option<String> { let n = (u16::from_le_bytes([b[o], b[o + 1]]) as usize).min(8192) & !1; let x = read(word(b, o + 8), n)?; Some(String::from_utf16_lossy(&x.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect::<Vec<_>>())) };
+        let mut i = [0u8; 48]; let mut n = 0; if unsafe { NtQueryInformationProcess(h, 0, i.as_mut_ptr(), 48, &mut n) } != 0 { return None; }
+        let p = read(word(&read(word(&i, 8) + 0x20, 8)?, 0), 0x80)?; Some((text(&p, 0x38)?, text(&p, 0x70).unwrap_or_default()))
+    }).flatten()
 }
 #[derive(Clone)]
 pub struct Proc { pub ppid: u32, pub name: String, pub cpu: f64, pub mem: u64, pub created: i64 }

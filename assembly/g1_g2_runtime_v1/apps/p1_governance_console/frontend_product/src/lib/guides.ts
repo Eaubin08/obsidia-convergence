@@ -18,7 +18,7 @@ export const GUIDES: Guide[] = [
   { id: "gmail", title: "Je veux connecter Gmail", steps: [
     { text: "Ouvrez Mes outils puis Gmail et suivez l’assistant en 3 étapes.", to: "/connections", linkLabel: "Aller à Mes outils" },
     { text: "Votre compte doit être « utilisateur test » dans Google Cloud, sinon Google répond 403 access_denied." },
-    { text: "Ouvrez Obsidia par http://localhost:8413 (pas 127.0.0.1)." },
+    { text: "Suivez la page de Google, puis revenez dans Obsidia." },
   ], note: "Gmail est en lecture seule : Obsidia compte les messages, il ne garde ni objet ni expéditeur." },
   { id: "processus", title: "Je veux créer et lancer un processus", steps: [
     { text: "Ouvrez Mes processus et créez-en un nouveau.", to: "/workflows", linkLabel: "Aller à Mes processus" },
@@ -43,14 +43,14 @@ export const GUIDES: Guide[] = [
     { text: "Double-cliquez sur scripts\\OBSIDIA_TERMINAL.cmd pour ouvrir le terminal." },
     { text: "Tapez la commande affichée sous la demande (obsidia approuver APR-…), puis retapez le code demandé." },
   ], note: "Aucun mot de passe n’est demandé. Ce n’est pas une signature : cela n’autorise rien, KX108 décide." },
-  { id: "sauvegarde", title: "Je veux sauvegarder mes données", steps: [
-    { text: "Ouvrez Sécurité, bloc Sauvegarde.", to: "/governance", linkLabel: "Aller à Sécurité" },
+  { id: "sauvegarde", title: "Je veux sauvegarder mes données", founderOnly: true, steps: [
+    { text: "Ouvrez Machines, Sauvegardes.", to: "/systeme/sauvegardes", linkLabel: "Aller aux sauvegardes" },
     { text: "Exportez le fichier. Il ne contient aucun secret ni connexion." },
     { text: "Pour restaurer : choisissez le fichier et confirmez explicitement." },
   ] },
   { id: "hold", title: "Pourquoi tout répond « HOLD » ?", steps: [
     { text: "HOLD veut dire « pas encore ». Ce n’est pas une panne." },
     { text: "Dans cette version, l’exécution réelle n’est pas libérée : le noyau KX108, seule autorité, répond HOLD par défaut." },
-    { text: "Vous pouvez le constater dans Décisions.", to: "/decisions", linkLabel: "Aller à Décisions" },
+    { text: "Vous pouvez le constater dans Décisions.", to: "/client/decisions", linkLabel: "Aller à Décisions" },
   ] },
 ];

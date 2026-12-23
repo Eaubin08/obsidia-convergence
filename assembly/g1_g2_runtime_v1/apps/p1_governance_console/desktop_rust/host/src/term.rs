@@ -213,7 +213,7 @@ impl Manager {
     pub fn list(&self) -> Vec<Value> { let mut v: Vec<(f64, String)> = self.recs.get().values().map(|r| (r["created_at"].as_f64().unwrap_or(0.0), s(r, "id").into())).collect(); v.sort_by(|a, b| b.0.total_cmp(&a.0)); v.iter().filter_map(|x| self.describe(&x.1).ok()).collect() }
     pub fn running(&self) -> usize { self.live.get().len() }
     /// Sessions vivantes, plus celles terminées depuis peu : c'est tout ce que l'enveloppe affiche en continu.
-    pub fn recent(&self) -> Vec<Value> { let ids: Vec<String> = self.recs.get().values().filter(|r| r["ended_at"].is_null() || now() - r["ended_at"].as_f64().unwrap_or(0.0) < 900.0).map(|r| s(r, "id").into()).collect(); let mut v: Vec<Value> = ids.iter().filter_map(|i| self.describe(i).ok()).collect(); v.sort_by(|a, b| b["created_at"].as_f64().unwrap_or(0.0).total_cmp(&a["created_at"].as_f64().unwrap_or(0.0))); v }
+    pub fn recent(&self) -> Vec<Value> { let ids: Vec<String> = self.recs.get().values().filter(|r| r["hidden"] != true).filter(|r| r["ended_at"].is_null() || now() - r["ended_at"].as_f64().unwrap_or(0.0) < 900.0).map(|r| s(r, "id").into()).collect(); let mut v: Vec<Value> = ids.iter().filter_map(|i| self.describe(i).ok()).collect(); v.sort_by(|a, b| b["created_at"].as_f64().unwrap_or(0.0).total_cmp(&a["created_at"].as_f64().unwrap_or(0.0))); v }
 
     // -- actions -----------------------------------------------------------------------------------------
     pub fn write(&self, id: &str, t: &str) -> Res<()> { let x = self.need(id)?; x.in_ms.store((now() * 1000.0) as u64, Relaxed); x.write(t) }
@@ -226,6 +226,8 @@ impl Manager {
         for p in sys::tree(t.pid, &sys::snapshot()).into_iter().rev() { sys::terminate(p); } let end = now() + 8.0; while self.get(id).is_some() && now() < end { std::thread::sleep(Duration::from_millis(30)); } Ok(())
     }
     pub fn rename(&self, id: &str, b: &Value) -> Res<Value> { if !self.has(id) { return fail(404, "SESSION_NOT_FOUND"); } self.edit(id, |r| for (k, n) in [("title", 160), ("project_id", 200), ("mission_id", 80)] { if let Some(v) = b.get(k) { r[k] = json!(cut(v.as_str().unwrap_or("").trim(), n)); } }); self.describe(id) }
+    /// Retire une entrée terminée des listes. Son journal reste sur le disque, et l'entrée peut être rétablie.
+    pub fn forget(&self, id: &str, on: bool) -> Res<Value> { if !self.has(id) { return fail(404, "SESSION_NOT_FOUND"); } if self.get(id).is_some() { return fail(409, "SESSION_STILL_RUNNING"); } self.edit(id, |r| r["hidden"] = json!(on)); self.describe(id) }
     pub fn link(&self, logs: &crate::logs::Logs) {
         let open: Vec<Value> = { let l = self.live.get(); self.recs.get().values().filter(|r| l.contains_key(s(r, "id")) && s(r, "native_id").is_empty() && ["codex", "agy"].contains(&s(r, "kind")) && now() - r["created_at"].as_f64().unwrap_or(0.0) < 3600.0).cloned().collect() }; if open.is_empty() { return; }
         let taken: HashSet<String> = self.recs.get().values().map(|r| s(r, "native_id").to_string()).collect(); for r in open { if let Some(n) = logs.discover(s(&r, "kind"), s(&r, "cwd"), r["created_at"].as_f64().unwrap_or(0.0), &taken) { self.edit(s(&r, "id"), |x| x["native_id"] = json!(n)); } }
@@ -265,6 +267,12 @@ mod tests {
     fn lancements_invalides_refuses() {
         let (m, d) = lab(); let e = |b: Value| m.create(&b).unwrap_err().1; assert_eq!(e(json!({"kind": "inconnu"})), "SESSION_KIND_UNKNOWN"); assert_eq!(e(json!({"kind": "cmd", "cwd": "Z:\\absent"})), "WORKING_DIRECTORY_NOT_FOUND"); assert_eq!(e(json!({"kind": "cmd", "mode": "bypassPermissions"})), "SESSION_MODE_NOT_SUPPORTED"); assert_eq!(e(json!({"kind": "cmd", "model": "a b;c"})), "MODEL_NAME_INVALID"); assert_eq!(m.running(), 0);
         assert!(m.declare(&json!({"label": "x", "exe": "programme-absent-xyz"})).is_err()); m.declare(&json!({"label": "Mon outil", "exe": "cmd"})).unwrap(); assert!(m.kinds().iter().any(|k| k.origin == "déclaré" && k.path.is_some())); let _ = fs::remove_dir_all(d);
+    }
+    #[test]
+    fn retirer_ne_touche_que_l_entree_terminee_choisie() {
+        let (m, d) = lab(); let new = || s(&m.create(&json!({"kind": "cmd", "cwd": d.to_string_lossy()})).unwrap(), "id").to_string(); let (a, b) = (new(), new()); assert_eq!(m.forget(&a, true).unwrap_err().1, "SESSION_STILL_RUNNING"); m.stop(&a).unwrap();
+        assert_eq!(m.forget(&a, true).unwrap()["hidden"], true); assert_eq!(m.describe(&b).unwrap()["alive"], true); assert!(!m.recent().iter().any(|r| s(r, "id") == a) && m.recent().iter().any(|r| s(r, "id") == b)); assert!(m.has(&a) && d.join("sessions").join(format!("{a}.out")).exists());
+        assert_eq!(m.forget(&a, false).unwrap()["hidden"], false); assert_eq!(m.forget("absent", true).unwrap_err().1, "SESSION_NOT_FOUND"); m.stop(&b).unwrap(); let _ = fs::remove_dir_all(d);
     }
     #[test]
     fn question_reconnue_a_l_ecran() { assert!(ASK.is_match(&plain("\x1b[2J\x1b[3;1HDo you\x1b[1Ctrust\x1b[1Cthis folder?"))); }

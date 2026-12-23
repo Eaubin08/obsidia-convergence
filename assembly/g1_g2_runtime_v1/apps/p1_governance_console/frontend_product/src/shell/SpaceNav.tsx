@@ -1,20 +1,16 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ArrowUpRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useStored } from "../shared/api";
-import { type Space, spaces } from "../workspaces/founder/tree";
+import { itemOf, type Space } from "../workspaces/founder/tree";
 import { clientTree } from "../workspaces/p1_client/tree";
 import { locate } from "../workspaces/tree";
 
-const flat = spaces.flatMap((s) => s.groups.flatMap((g) => g.items));
-/** Rubrique la plus précise de l'espace pour l'adresse affichée. */
-const current = (path: string) => { const p = path.split("?")[0]; const own: Record<string, string> = { "/p1/organigramme": "/p1/organisation", "/p1/applicabilite": "/p1/constitution" }; const k = p.startsWith("/p1/fiches") ? "/p1/organisation" : p.startsWith("/patrimoine/ouvrir") ? "/patrimoine/interfaces" : own[p] || p; return flat.filter((n) => k === n.to || k.startsWith(`${n.to}/`)).sort((a, b) => b.to!.length - a.to!.length)[0]?.to; };
-
-/** Navigation interne d'un espace (Stack, Patrimoine, P1). Repliable ; elle reste en place pendant toute la visite. */
+/** Navigation interne d'un espace (organe d’Obsidia ou P1). Repliable ; elle reste en place pendant toute la visite. */
 export function SpaceFrame({ space, path, children }: { space: Space; path: string; children: React.ReactNode }) {
-  const [open, setOpen] = useStored(`obsidia.space.${space.id}`, true); const on = current(path);
+  const [open, setOpen] = useStored(`obsidia.space.${space.id}`, true); const on = itemOf(path);
   return <div className={`ob-spaceframe ${open ? "" : "closed"}`}><nav className="ob-spacenav" aria-label={space.title}>
     <header>{open && <Link to={space.home}>{space.title}</Link>}<button type="button" title={open ? "Replier la navigation de l’espace" : "Déplier la navigation de l’espace"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}</button></header>
-    {open && space.groups.map((g) => <section key={g.label || "_"}>{g.label && <h3>{g.label}</h3>}{g.items.map((i) => <Link key={i.id} to={i.to!} className={on === i.to ? "on" : ""} aria-current={on === i.to ? "page" : undefined}>{i.label}</Link>)}</section>)}
+    {open && space.groups.map((g) => <section key={g.label || "_"}>{g.label && <h3>{g.label}</h3>}{g.items.map((i) => <Link key={i.id} to={i.to!} className={on === i.to ? "on" : ""} aria-current={on === i.to ? "page" : undefined}>{i.label}</Link>)}{g.also?.map((i) => <Link key={i.id} to={i.to!} className="also" title="Ouvre l’espace principal de cette fonctionnalité">{i.label}<ArrowUpRight size={12} aria-hidden /></Link>)}</section>)}
   </nav><div className="ob-spacebody">{children}</div></div>;
 }
 
