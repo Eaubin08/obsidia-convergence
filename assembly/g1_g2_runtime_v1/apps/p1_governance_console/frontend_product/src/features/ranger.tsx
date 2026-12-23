@@ -5,8 +5,8 @@ import { Btn, Empty, Head, Modal, Note, State, Tabs, useAction } from "../shared
 import { organise } from "./agents";
 
 /** Ranger : Obsidia propose à partir de faits observables, la personne confirme par lots. Rien n'est déplacé sur le disque. */
-export function RangerPage() {
-  const s = usePoll<Any>("/api/ws/organisation/ranger"); const act = useAction(); const [tab, setTab] = useViewState("rang.t", "depots"); const [sel, setSel] = useState<Set<string>>(new Set()); const [to, setTo] = useState<Record<string, string>>({}); const [bulk, setBulk] = useState(""); const [text, setText] = useViewState("rang.q", ""); const [hist, setHist] = useState(false); const [open, setOpen] = useState("");
+export function RangerPage({ params }: { params?: URLSearchParams }) {
+  const s = usePoll<Any>("/api/ws/organisation/ranger"); const act = useAction(); const [tab, setTab] = useViewState("rang.t", params?.get("dossier") ? "dossiers" : "depots"); const [sel, setSel] = useState<Set<string>>(new Set()); const [to, setTo] = useState<Record<string, string>>({}); const [bulk, setBulk] = useState(""); const [text, setText] = useViewState("rang.q", params?.get("dossier")?.split("\\").pop() || ""); const [hist, setHist] = useState(false); const [open, setOpen] = useState("");
   const d = s.data; const ch: Any[] = d?.chantiers || []; const w = text.trim().toLowerCase(); const ok = (x: string) => !w || x.toLowerCase().includes(w);
   const go = (label: string, ops: Any[], done: string) => act.run("ranger", async () => { await organise(label, ops); setSel(new Set()); setTo({}); setBulk(""); s.refresh(); }, done); const toggle = (k: string) => { const n = new Set(sel); if (n.has(k)) n.delete(k); else n.add(k); setSel(n); };
   const families: Any[] = (d?.families || []).filter((f: Any) => ok(`${f.name} ${f.repos.map((r: Any) => r.path).join(" ")}`)); const sessions: Any[] = (d?.sessions || []).filter((x: Any) => ok(`${x.name} ${x.cwd} ${x.label}`)); const folders: Any[] = (d?.folders || []).filter((x: Any) => ok(x.path));

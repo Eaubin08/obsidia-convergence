@@ -22,6 +22,8 @@ async fn work<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Res<
 fn qs<'a>(q: &'a HashMap<String, String>, k: &str) -> &'a str { q.get(k).map(String::as_str).unwrap_or("") }
 
 impl Host {
+    /// Au démarrage, en arrière-plan : outils installés et fiches de conversation, prêts avant la première demande.
+    pub fn warm(self: &App) { let me = self.clone(); std::thread::spawn(move || { let k = me.clone(); std::thread::spawn(move || k.terms.kinds()); me.logs.sessions(); }); }
     pub fn new(access: Access, terms: Arc<Manager>, p1: Arc<P1>, data: PathBuf, dist: PathBuf, port: u16) -> App {
         let l = read_json(&data.join("prefs.json"))["legacy"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect(); let w = read_json(&data.join("p1_waiting.json")).as_array().cloned().unwrap_or_default();
         Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
@@ -43,7 +45,8 @@ impl Host {
         let rank = |r: &Value| (r["seen"] == true, match s(r, "level") { "action" => 0, "alert" => 1, _ => 2 }); v.sort_by(|a, b| rank(a).cmp(&rank(b)).then(b["at"].as_f64().unwrap_or(0.0).total_cmp(&a["at"].as_f64().unwrap_or(0.0)))); v
     }
     /// Attentes P1 : relues au service quand il tourne ; service arrêté, le dernier relevé reste valable car rien n'y change.
-    async fn pull(self: &App, age: f64) { if self.p1.running() && now() - self.waiting.get().0 > age { self.waiting.get().0 = now(); if let Some(v) = self.p1.get("/api/ws/interventions", None).await { let r: Vec<Value> = v["items"].as_array().into_iter().flatten().filter(|i| !OWN.contains(&s(i, "kind"))).cloned().collect(); let _ = write_atomic(&self.data.join("p1_waiting.json"), &serde_json::to_vec(&r).unwrap_or_default()); *self.waiting.get() = (now(), r); } } }
+    /// Un service lent ne retient jamais l’affichage : au-delà de 400 ms, la relecture finit seule et le dernier relevé est rendu.
+    async fn pull(self: &App, age: f64) { if self.p1.running() && now() - self.waiting.get().0 > age { self.waiting.get().0 = now(); let me = self.clone(); let job = tokio::spawn(async move { if let Some(v) = me.p1.get("/api/ws/interventions", None).await { let r: Vec<Value> = v["items"].as_array().into_iter().flatten().filter(|i| !OWN.contains(&s(i, "kind"))).cloned().collect(); let _ = write_atomic(&me.data.join("p1_waiting.json"), &serde_json::to_vec(&r).unwrap_or_default()); *me.waiting.get() = (now(), r); } }); let _ = tokio::time::timeout(std::time::Duration::from_millis(400), job).await; } }
     fn live(&self) -> Value {
         self.terms.link(&self.logs); let r = self.interventions(); let n = |l: &str| r.iter().filter(|i| i["level"] == l && i["seen"] != true).count();
         json!({"telemetry": sys::telemetry(), "sessions": self.terms.recent(), "interventions": {"action": n("action"), "alert": n("alert"), "info": n("info"), "latest": r.iter().filter(|i| i["seen"] != true).take(6).collect::<Vec<_>>()}, "p1": self.p1.state()["state"]})
@@ -141,7 +144,7 @@ fn places() -> Value {
 }
 
 // -- demandes et relevé continu ---------------------------------------------------------------------------
-async fn waiting(State(a): State<App>) -> R { a.p1.ensure().await.ok(); a.pull(2.0).await; let p = a.p1.running(); work(move || Json(json!({"items": a.interventions(), "p1_observed": p}))).await }
+async fn waiting(State(a): State<App>) -> R { let me = a.clone(); let wake = tokio::spawn(async move { me.p1.ensure().await.ok(); me.pull(2.0).await; me.terms.changed.notify_waiters(); }); let _ = tokio::time::timeout(std::time::Duration::from_millis(500), wake).await; let p = a.p1.running(); work(move || Json(json!({"items": a.interventions(), "p1_observed": p}))).await }
 async fn seen(State(a): State<App>, Json(b): Json<Value>) -> R {
     let id = cut(s(&b, "id"), 200); let on = b["seen"].as_bool().unwrap_or(true); let from_p1 = a.waiting.get().1.iter().any(|i| i["id"] == id.as_str());
     if from_p1 { a.p1.ensure().await?; a.p1.get("/api/ws/interventions/seen", Some(json!({"id": id, "seen": on}))).await.ok_or(Fail(502, "P1_SERVICE_NOT_REACHABLE".into()))?; a.pull(0.0).await; }

@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { useMenuMode } from "../App";
+import { useMenuMode } from "../Classic";
 
 const GROUPS = {
   ia: { title: "Travailler avec une IA", tabs: [{ to: "/projects", label: "Missions" }, { to: "/approvals", label: "Approbations" }] },
