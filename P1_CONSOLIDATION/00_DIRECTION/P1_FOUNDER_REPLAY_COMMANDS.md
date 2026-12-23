@@ -1,14 +1,33 @@
-# Commandes à exécuter par le Fondateur, sur sa machine (clé K1 et enregistrement PRE locaux)
+# Qualification fondatrice K1 — procédure simple
 
-Ces commandes utilisent votre véritable magasin `%LOCALAPPDATA%\Obsidia` et votre clé K1. Elles ne copient ni n'affichent la clé. Elles ne modifient rien (lecture et revalidation).
+**Objectif.** Vérifier, avec VOTRE clé locale, que l'enregistrement de décision « PRE » conservé sur votre machine est authentique et reste bien en HOLD, et que l'approbation de build qui lui est liée est valide. C'est le seul test que l'assistant ne peut pas faire : il faut votre clé.
 
-1. Test qui revalide l'enregistrement PRE persisté `kxpre-37ca3e8f…` :
+## 1. Avant de lancer (aucune clé touchée)
 ```
-cd <dépôt>\assembly\g1_g2_runtime_v1
-python -m pytest -q tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval -p no:cacheprovider
+python assembly\g1_g2_runtime_v1\obsidia_p1_cli_v1.py fonctions fondateur k1-etat
 ```
-2. État PRE courant via la CLI P1 :
+Cette commande ne regarde que l'**existence** de 4 éléments (la clé protégée DPAPI, votre magasin PRE, l'enregistrement `kxpre-37ca3e8f…`, la demande d'approbation). Elle ne lit pas la clé. Sur ce poste, les 4 sont présents (constaté le 23/12/2026).
+
+## 2. Ce que fait `k1-rejouer --confirmer` (lu dans le code, pas supposé)
+Elle lance UN test : `test_current_pre_status_revalidates_the_persisted_hold_and_build_approval`.
+| | Détail |
+|---|---|
+| **Lit** | les enregistrements de décision de `%LOCALAPPDATA%\Obsidia\kx108_decisions` et de `…\p1_native_pre\2cc400…\decisions` ; `approval.json` ; `approval_request.json` ; le dossier `execution` ; le patch candidat désigné par la demande ; **votre clé K1** (fichier DPAPI `Obsidia\KX108\kernel-hmac-v1.dpapi`) |
+| **Vérifie** | structure de l'enregistrement ; **authenticité (HMAC avec votre clé)** ; porte = HOLD ; l'approbation correspond au même lot, à la même autorité d'exécution et au même identifiant ; l'approbation est « revalidée » ; **aucune signature humaine cryptographique n'est présente** (c'est attendu) |
+| **Modifie** | **rien sur le disque.** Les fonctions appelées ne font aucune écriture (contrôlé dans le code) ; l'ancien délai d'expiration de la demande est volontairement ignoré (aucune approbation n'est renouvelée) |
+| **Clé** | déchiffrée par Windows **en mémoire** le temps du test ; jamais écrite, copiée, affichée ni envoyée ; la CLI n'imprime que les 6 dernières lignes de sortie du test |
+| **Réseau** | aucun appel |
+| **Autorité** | aucune : ni ticket, ni signature, ni levée de HOLD |
+
+## 3. Pour la lancer (vous seul)
 ```
-python assembly\g1_g2_runtime_v1\obsidia_p1_cli_v1.py admin pre status
+! python assembly\g1_g2_runtime_v1\obsidia_p1_cli_v1.py fonctions fondateur k1-rejouer --confirmer
 ```
-Si le test échoue sur votre machine, conservez la sortie : elle distingue enregistrement absent, clé absente et authenticité invalide.
+Sans `--confirmer`, la commande refuse.
+
+## 4. Lire le résultat
+- **« RÉUSSIE »** : l'enregistrement est authentique avec votre clé, il est en HOLD, l'approbation est bien liée. Rien d'autre n'a changé.
+- **« NON RÉUSSIE »** : conservez les lignes affichées ; elles distinguent *enregistrement absent*, *clé absente* et *authenticité invalide*. Ne remplacez ni ne régénérez la clé : décidez-le après lecture.
+
+## 5. Ce qu'il ne faut pas faire
+Ne copiez pas la clé, ne la placez pas dans une variable d'environnement, ne la collez nulle part. Ne lancez pas la commande depuis un environnement dont `LOCALAPPDATA` a été vidé : elle ne trouverait pas vos fichiers.

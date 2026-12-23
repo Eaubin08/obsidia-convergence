@@ -68,7 +68,7 @@
     },
     "affectations": {
      "statut": "non applicable",
-     "preuve": ""
+     "preuve": "une demande de produit ne porte pas d'affectation"
     },
     "preparation": {
      "statut": "démontré",
@@ -168,15 +168,15 @@
     },
     "consultation": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "statut, raison et drapeaux d'autorité affichés ; candidat relu par `relire`"
     },
     "modification": {
      "statut": "non applicable",
-     "preuve": ""
+     "preuve": "une traduction se recalcule, elle ne se modifie pas"
     },
     "affectations": {
      "statut": "non applicable",
-     "preuve": ""
+     "preuve": "la traduction n'affecte personne"
     },
     "preparation": {
      "statut": "démontré",
@@ -188,7 +188,7 @@
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "STRUCTURAL_TRANSLATION_CANDIDATE, ou HOLD motivé quand le contrat de domaine manque"
     },
     "persistance": {
      "statut": "démontré",
@@ -278,15 +278,15 @@
     },
     "modification": {
      "statut": "non applicable",
-     "preuve": ""
+     "preuve": "une traduction industrielle se recalcule, elle ne se modifie pas"
     },
     "affectations": {
      "statut": "non applicable",
-     "preuve": ""
+     "preuve": "aucune affectation dans une traduction"
     },
     "preparation": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "traduction industrielle vers l'IR historique préparée sans exécuter le code fourni"
     },
     "controles": {
      "statut": "démontré",
@@ -294,7 +294,7 @@
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "statut de traduction et preuve scellée persistée"
     },
     "persistance": {
      "statut": "démontré",
@@ -457,7 +457,7 @@
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "vues overview, completeness, structure et diagnostic (inconnus, preuves externes requises)"
     },
     "persistance": {
      "statut": "démontré",
@@ -646,7 +646,7 @@
     },
     "consultation": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "organisation actors|roles|assignments|responsibilities"
     },
     "modification": {
      "statut": "démontré",
@@ -666,7 +666,7 @@
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "habilitation : MISSING_INFORMATION faute de preuves, ou compatibilité déclarée non autorisante"
     },
     "persistance": {
      "statut": "démontré",
@@ -908,7 +908,7 @@
     },
     "consultation": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "organisation mission|tasks|delegations et mission etat"
     },
     "modification": {
      "statut": "démontré",
@@ -928,7 +928,7 @@
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "dossier de mission et état de la mission bornée native"
     },
     "persistance": {
      "statut": "démontré",
@@ -940,7 +940,7 @@
     },
     "preuves": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "result_hash natif, empreintes de version, révisions immuables de mission"
     }
    },
    "categories": {
@@ -1075,7 +1075,7 @@
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "validation du graphe (valid / erreurs) et réponse HOLD du noyau à la demande d'exécution"
     },
     "persistance": {
      "statut": "démontré",
@@ -1117,7 +1117,7 @@
    "criteres": {
     "creation": {
      "statut": "non applicable",
-     "preuve": ""
+     "preuve": "Sigma évalue des propositions fournies : aucun objet créé"
     },
     "consultation": {
      "statut": "démontré",
@@ -1133,7 +1133,7 @@
     },
     "preparation": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "avis consultatif préparé sur une proposition (`admin sigma review`)"
     },
     "controles": {
      "statut": "démontré",
@@ -1141,7 +1141,7 @@
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "avis Sigma consultatif affiché"
     },
     "persistance": {
      "statut": "non applicable",
@@ -1153,7 +1153,7 @@
     },
     "preuves": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "avis issu du Sigma natif ; aucun verdict n'autorise"
     }
    },
    "categories": {
@@ -1169,8 +1169,13 @@
    "n": 9,
    "steps": [
     {
-     "script": "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD09/RUN_BUILD09_DEMOS.py",
-     "argv": [],
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
      "attendu": [
       0
      ]
@@ -1178,15 +1183,154 @@
     {
      "zone": "fonctions",
      "argv": [
-      "construire",
-      "--besoin",
-      "{BASE}/f9_besoin.json",
-      "--mandat",
-      "{BASE}/f9_mandat.json"
+      "projet",
+      "creer",
+      "p9-{RUN}",
+      "--objectif",
+      "Construire un résumé",
+      "--operation",
+      "CONSTRUCT",
+      "--sources",
+      "periphery/agents/p1_lab_resume.py",
+      "--protegees",
+      "sigma/guard.py",
+      "--fonctions",
+      "resume"
      ],
      "attendu": [
-      0,
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "modifier",
+      "p9-{RUN}",
+      "--objectif",
+      "Construire un résumé borné"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "modifier",
+      "p9-{RUN}",
+      "--ajouter-effet",
+      "AUTO_APPLY"
+     ],
+     "attendu": [
       2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "comparer",
+      "p9-{RUN}",
+      "--v1",
+      "1",
+      "--v2",
+      "2"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "affecter",
+      "p9-{RUN}",
+      "--executant",
+      "actor:lin",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "verifier",
+      "p9-{RUN}"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "verifier",
+      "p9-{RUN}",
+      "--mandat",
+      "{BASE}/f9_mandat_build.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "preparer",
+      "p9-{RUN}",
+      "--cible",
+      "sigma/guard.py",
+      "--source-fichier",
+      "{BASE}/f9_cand.py"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "preparer",
+      "p9-{RUN}",
+      "--cible",
+      "periphery/agents/p1_lab_resume.py",
+      "--source-fichier",
+      "{BASE}/f9_cand.py"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "voir",
+      "p9-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "resultats",
+      "p9-{RUN}"
+     ],
+     "attendu": [
+      0
      ]
     },
     {
@@ -1219,43 +1363,43 @@
    "criteres": {
     "creation": {
      "statut": "démontré",
-     "preuve": "candidat de construction borné (Obsidure)"
+     "preuve": "contrat d'ingénierie natif (hash canonique) ; préparation par plan Obsidure natif en mémoire"
     },
     "consultation": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "projet voir / resultats : versions, affectations, préparations, preuves"
     },
     "modification": {
-     "statut": "non démontré",
-     "preuve": "un plan se refait ; pas de commande de modification de candidat Obsidure"
+     "statut": "démontré",
+     "preuve": "revise_engineering_contract natif : nouvelle révision liée par hash parent ; effet interdit (AUTO_APPLY) refusé"
     },
     "affectations": {
-     "statut": "non démontré",
-     "preuve": "aucune affectation d'exécutant de construction"
+     "statut": "démontré",
+     "preuve": "exécutant candidat déclaré, lié à une version du contrat, à revalider après modification ; jamais une autorisation"
     },
     "preparation": {
      "statut": "démontré",
-     "preuve": "plan d'assemblage candidat"
+     "preuve": "plan Obsidure natif + check-only du patch + qualification technique"
     },
     "controles": {
      "statut": "démontré",
-     "preuve": "autorisation requise ; HOLD"
+     "preuve": "mandat (opération, format, droits, expiration), préfixes interdits, cible protégée, conservation, C132/EAH/binder en HOLD"
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "qualification technique du candidat (TECHNICAL_CANDIDATE_READY_FOR_REVIEW ou HOLD motivé)"
     },
     "persistance": {
      "statut": "démontré",
-     "preuve": "plan de construction candidat scellé, persisté, jamais écrasé"
+     "preuve": "contrats versionnés, journaux chaînés, préparations scellées"
     },
     "reprise": {
      "statut": "démontré",
-     "preuve": "plan relu et revérifié (empreinte, absence d'autorité) ; la construction réelle (Obsidure) n'est pas reprise ici"
+     "preuve": "historique revérifié (altération détectée) ; versions antérieures consultables et comparables"
     },
     "preuves": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "empreintes de contrat, de candidat et d'entrées de journal"
     }
    },
    "categories": {
@@ -1371,7 +1515,7 @@
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "sélection candidate ou refus motivé (mandat, domaine, droits, ressource, installation, restrictions)"
     },
     "persistance": {
      "statut": "démontré",
@@ -1383,7 +1527,7 @@
     },
     "preuves": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "journal des décisions (--journal) et santé sondée"
     }
    },
    "categories": {
@@ -1418,7 +1562,7 @@
     },
     "consultation": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "état de la porte d'exécution du noyau pour WORLD_ACTION"
     },
     "modification": {
      "statut": "non applicable",
@@ -1450,7 +1594,7 @@
     },
     "preuves": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "raison native G1_G2_EXECUTION_NOT_RELEASED, release_authorized false"
     }
    },
    "categories": {
@@ -1507,16 +1651,16 @@
      "preuve": "surface d'accès (listes, aide) : aucun état propre"
     },
     "preparation": {
-     "statut": "démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "surface d'accès : la préparation est celle de la zone appelée"
     },
     "controles": {
-     "statut": "démontré",
-     "preuve": ""
+     "statut": "non applicable",
+     "preuve": "les contrôles sont ceux de la zone appelée (la liste ne contrôle rien)"
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "liste complète des zones, des 15 fonctionnalités et des 27 fonctions"
     },
     "persistance": {
      "statut": "non applicable",
@@ -1528,7 +1672,7 @@
     },
     "preuves": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "chaque entrée cite sa fonction native (référentiel P1_CLI_ENTRYPOINTS.json)"
     }
    },
    "categories": {
@@ -1661,7 +1805,7 @@
     },
     "consultation": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "mission etat : révision, HOLD actif, checkpoint persisté"
     },
     "modification": {
      "statut": "démontré",
@@ -1681,7 +1825,7 @@
     },
     "resultat": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "reprise effective, ou refus motivé (sans HOLD, sans décision, dérive)"
     },
     "persistance": {
      "statut": "démontré",
@@ -1693,7 +1837,7 @@
     },
     "preuves": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "chaîne de révisions immuables, reprise.json, resumable revalidé"
     }
    },
    "categories": {
@@ -1796,7 +1940,7 @@
     },
     "preuves": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "export Markdown nommé avec nombre d'octets ; second export refusé (EXPORT_TARGET_EXISTS)"
     }
    },
    "categories": {
@@ -1895,7 +2039,7 @@
     },
     "consultation": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "organisation replay et historique chaîné"
     },
     "modification": {
      "statut": "non applicable",
@@ -1911,7 +2055,7 @@
     },
     "controles": {
      "statut": "démontré",
-     "preuve": ""
+     "preuve": "chaîne vérifiée : entrée falsifiée et instantané altéré refusés"
     },
     "resultat": {
      "statut": "démontré",

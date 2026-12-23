@@ -9,16 +9,18 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   traducteurs catalogue | relire f.json | traduire --format F (--texte T | --fichier P) [--cible C]
   capacites   liste | resoudre --format F --mandat M.json [--domaine D] [--ressource R] [--ecriture : simple demande, n'accorde rien]
   workflow    affecter ID --etape E --acteur A --organisation org.json | creer --nom N --etapes a,b,c | lister | voir ID | modifier ID --ajouter X --apres Y | valider ID | executer ID
+  criteres    audit des 150 critères (statut valide, preuve écrite)
   parcours    [N …]   rejoue les parcours réels des 15 fonctionnalités et affiche les critères de contrat
   diagnostic  [--entree enveloppe.json] [--at ISO]      (C19, niveau 2)
   construire  --besoin besoin.json [--mandat M.json]    (C20, niveau 3)
   organisation historique|restaurer --version N|comparer --v1 A --v2 B --entree f.json  (versionnement, journal chaîné)
   mission     modifier REF --entree org.json [--objectif …] [--responsable …] [--ajouter-candidat …] …
   organisation modele --sortie f.json | ajouter acteur|service|ressource|responsabilite REF --entree f.json | affecter --acteur A --fonction F --entree f.json
-  ancrage     contrat | etat | enregistrer --etat f.json --temoin t.json --cle-publique-b64 K   (C26 : témoin externe ; indépendance non démontrée)
+  ancrage     contrat | etat | fraicheur --temoin-courant t.json (détecte une restauration) | enregistrer --etat f.json --temoin t.json --cle-publique-b64 K   (C26 : témoin externe ; indépendance non démontrée)
+  projet      creer|voir|modifier|comparer|affecter|verifier|preparer|resultats NOM …   (F9 : contrat d'ingénierie BUILD09 + Obsidure natif, candidats seulement)
   fondateur   k1-etat | k1-rejouer --confirmer      (qualification K1 : la clé n'est jamais lue par la CLI hors test natif)
   mission     declarer REF … --entree org.json | creer NOM … | etat|suspendre|decision|reprendre|verifier-reprise NOM
-  offres      modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
+  offres      perimetre [--domaine D] | modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
 """
 from __future__ import annotations
@@ -492,6 +494,9 @@ def cmd_parcours(a) -> int:
     work = base / "parcours" / run_id
     work.mkdir(parents=True, exist_ok=True)
     (base / "f9_mandat.json").write_text(json.dumps(MANDAT_LAB), encoding="utf-8")
+    (base / "f9_mandat_build.json").write_text(json.dumps({"mandate_id": "mandat-build-lab", "allowed_operations": ["CONSTRUCT", "REPAIR"], "allowed_formats": ["PYTHON_SOURCE"],
+                                                         "rights": ["READ", "BUILD_CANDIDATE"], "expires_at": "2099-01-01T00:00:00+00:00"}), encoding="utf-8")
+    (base / "f9_cand.py").write_text("def resume(items):\n    return {'n': len(items)}\n", encoding="utf-8")
     (base / "req_lab.json").write_text(json.dumps({"schema": "OBSIDIA_PRODUCT_REQUEST_V1", "request_id": "lab-req-2", "domain": "lab_domain", "intent": "planifier", "operation": "create_work_item"}), encoding="utf-8")
     (base / "f9_besoin.json").write_text(json.dumps({"titre": "Suivi de prospects (laboratoire)", "domaine": "lab-org", "formats": ["CSV_BYTES", "PDF_BYTES"]}), encoding="utf-8")
     sel = {int(x) for x in a.numero} if a.numero else None
@@ -725,6 +730,7 @@ def cmd_mission_verifier_reprise(a) -> int:
     return 0 if r.get("resumable") else 2
 
 # ───────────────────────── C22 : structure des offres commerciales (aucune offre, aucun prix inventés) ─────────────────────────
+SCOPE = RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_COMMERCIAL_SCOPE_V1.json"
 OFFER_SEGMENTS = ("B2B", "B2C", "B2G")
 OFFER_FOUNDER_FIELDS = ("prix", "devise", "conditions_contractuelles", "perimetre_juridique", "duree", "support")
 FEATURES_P1 = list(range(1, 16))
@@ -732,7 +738,7 @@ FEATURES_P1 = list(range(1, 16))
 
 def offer_template(segment: str) -> dict:
     return {"schema": "P1_COMMERCIAL_OFFER_DECLARATION_V1", "segment": segment, "offre_ref": None, "intitule": None,
-            "fonctionnalites_incluses": [], "statut": "NON_DEFINIE",
+            "fonctionnalites_incluses": [], "niveaux_inclus": [], "domaines_inclus": [], "mesures_de_valeur_retenues": [], "statut": "NON_DEFINIE",
             **{k: None for k in OFFER_FOUNDER_FIELDS},
             "decision_fondateur_ref": None, "validee": False,
             "avertissement": "Structure vide. Prix, conditions, périmètre juridique, durée et support relèvent d'une décision du Fondateur ; la CLI n'en invente aucun et ne valide aucune offre."}
@@ -747,6 +753,15 @@ def verify_offer(o: dict) -> list[str]:
     bad = [f for f in o.get("fonctionnalites_incluses", []) if f not in FEATURES_P1]
     if bad:
         err.append(f"FONCTIONNALITES_INCONNUES:{bad}")
+    scope = json.loads(SCOPE.read_text(encoding="utf-8"))
+    if any(n not in (1, 2, 3) for n in o.get("niveaux_inclus", [])):
+        err.append("NIVEAU_INCONNU (1, 2 ou 3)")
+    inconnus = [x for x in o.get("domaines_inclus", []) if x not in {d["domaine"] for d in scope["domaines"]}]
+    if inconnus:
+        err.append(f"DOMAINES_HORS_CATALOGUE:{inconnus}")
+    badm = [x for x in o.get("mesures_de_valeur_retenues", []) if x not in {m["dimension"] for m in scope["mesures_de_valeur"]}]
+    if badm:
+        err.append(f"MESURES_HORS_CATALOGUE:{badm}")
     founder_filled = [k for k in OFFER_FOUNDER_FIELDS if o.get(k) is not None]
     if (founder_filled or o.get("validee")) and not o.get("decision_fondateur_ref"):
         err.append("CHAMPS_DU_FONDATEUR_RENSEIGNES_SANS_DECISION_FONDATEUR_REF")
@@ -763,6 +778,22 @@ def cmd_offre_modele(a) -> int:
         return 2
     _ecrire(offer_template(a.segment), a.sortie)
     out(f"Structure d'offre {a.segment} vide écrite dans {a.sortie}. Prix, conditions et validation : décision du Fondateur (rien n'est inventé).")
+    return 0
+
+
+def cmd_offre_perimetre(a) -> int:
+    sc = json.loads(SCOPE.read_text(encoding="utf-8"))
+    out("Périmètre commercial P1 (livre blanc, annexe E.2) — AUCUNE offre, AUCUN prix :")
+    for n, v in sc["niveaux"].items():
+        out(f"  Niveau {n} · {v['nom']} · fonctionnalités P1 {v['fonctionnalites_p1']}" + (f" · {v['capacite']}" if v.get("capacite") else ""))
+    out(f"\n  {len(sc['domaines'])} domaines : " + ", ".join(d["domaine"] for d in sc["domaines"]))
+    if a.domaine:
+        for d in sc["domaines"]:
+            if d["domaine"].lower() == a.domaine.lower():
+                out(f"  {d['domaine']} → N1 {d['niveau_1_gouverner']} · N2 {d['niveau_2_optimiser']} · N3 {d['niveau_3_construire']}")
+    out("\nMesures de valeur proposées : " + ", ".join(m["dimension"] for m in sc["mesures_de_valeur"]))
+    for w in sc["avertissements"]:
+        out("  ! " + w)
     return 0
 
 
@@ -1069,6 +1100,178 @@ def cmd_wf_affecter(a) -> int:
     out(f"Étape « {a.etape} » : acteur candidat {a.acteur} déclaré · nouvelle empreinte {new['fingerprint_sha256'][:16]}… · aucune autorité accordée.")
     return 0
 
+# ───────────────────────── F9 : projets de construction / réparation (BUILD09 + Obsidure natif) ─────────────────────────
+def _EP():
+    import obsidia_p1_engineering_projects_v1 as EP
+    return EP
+
+
+def cmd_proj_creer(a) -> int:
+    r = _EP().create(Path(a.base), a.nom, objectif=a.objectif, operation=a.operation, sources=[x for x in a.sources.split(",") if x],
+                     protegees=[x for x in (a.protegees or "").split(",") if x], langage=a.langage, features=[x for x in (a.fonctions or "").split(",") if x],
+                     preserver=[x for x in (a.preserver or "").split(",") if x])
+    if r["status"] != "CREATED":
+        out(f"Refus : {r['reason']}")
+        return 2
+    out(f"Projet « {a.nom} » créé · contrat v1 · empreinte {r['contract_sha256'][:16]}… · opération {a.operation} · aucun effet réel, aucune autorité.")
+    out("Suite : `projet verifier` (mandat et capacités), `projet affecter`, `projet preparer`, `projet resultats`.")
+    return 0
+
+
+def cmd_proj_voir(a) -> int:
+    EP = _EP()
+    c = EP.load(Path(a.base), a.nom, a.version)
+    if c is None:
+        out("Projet ou version inconnu(e).")
+        return 2
+    out(f"Projet {a.nom} · version {c['revision']} · empreinte {c['contract_sha256'][:16]}… · parent {str(c.get('parent_contract_sha256'))[:16]}")
+    for k in ("objective", "operation_type", "authorized_sources", "protected_sources", "expected_features", "preserve_features", "target_language", "proposed_allowed_effects"):
+        out(f"  {k:<26}: {c[k]}")
+    for v in EP.versions(Path(a.base), a.nom):
+        out(f"  · v{v['revision']:02d} {v['at'][:19]} {v['action']:<9} {json.dumps(v['detail'], ensure_ascii=False)[:90]}")
+    return 0
+
+
+def cmd_proj_modifier(a) -> int:
+    EP = _EP()
+    cur = EP.load(Path(a.base), a.nom)
+    if cur is None:
+        out("Projet inconnu.")
+        return 2
+    ch = {}
+    if a.objectif:
+        ch["objective"] = a.objectif
+    if a.operation:
+        ch["operation_type"] = a.operation
+    if a.ajouter_source or a.retirer_source:
+        srcs = [x for x in cur["authorized_sources"] if x not in (a.retirer_source or [])] + [x for x in (a.ajouter_source or []) if x not in cur["authorized_sources"]]
+        ch["authorized_sources"] = srcs
+    if a.ajouter_effet:
+        ch["proposed_allowed_effects"] = cur["proposed_allowed_effects"] + a.ajouter_effet
+    if not ch:
+        out("Rien à modifier : précisez une option.")
+        return 2
+    r = EP.revise(Path(a.base), a.nom, ch)
+    if r["status"] != "REVISED":
+        out(f"Refus : {r['reason']}")
+        return 2
+    out(f"Contrat révisé : v{r['revision']} (version précédente conservée, lignage par hash parent natif).")
+    if r["affectations_a_revalider"]:
+        out(f"Attention : {r['affectations_a_revalider']} affectation(s) liée(s) à une version antérieure : à revalider.")
+    return 0
+
+
+def cmd_proj_comparer(a) -> int:
+    r = _EP().compare(Path(a.base), a.nom, a.v1, a.v2)
+    if r["status"] != "COMPARED":
+        out(f"Refus : {r['reason']}")
+        return 2
+    out(f"Comparaison v{a.v1} → v{a.v2} · lignage parent vérifié : {r['lignage_parent_verifie']} · autorisation inférée : {r['authorization_inferred']}")
+    for k, v in r["champs_modifies"].items():
+        out(f"  {k}: {json.dumps(v['avant'], ensure_ascii=False)[:80]}  →  {json.dumps(v['après'], ensure_ascii=False)[:80]}")
+    return 0
+
+
+def cmd_proj_affecter(a) -> int:
+    r = _EP().assign(Path(a.base), a.nom, executant=a.executant, organisation=_charge(a.organisation))
+    if r["status"] != "ASSIGNED_CANDIDATE":
+        out(f"Refus : {r['reason']}")
+        return 2
+    out(f"Exécutant candidat {a.executant} déclaré pour la version {r['bound_to_revision']} du contrat. {r['note']}")
+    return 0
+
+
+def cmd_proj_verifier(a) -> int:
+    mandat = _charge(a.mandat) if a.mandat else None
+    r = _EP().verify(Path(a.base), a.nom, mandat)
+    out(f"Statut : {r['status']}")
+    for p in r.get("problemes", []):
+        out("  ✘ " + p)
+    for k, v in (r.get("preconditions_autorisation_natives") or {}).items():
+        out(f"  · {k} : {v}")
+    out(r.get("note", ""))
+    return 0 if r["status"].startswith("MANDAT_ET_CAPACITES") else 2
+
+
+def cmd_proj_preparer(a) -> int:
+    src = Path(a.source_fichier).read_text(encoding="utf-8")
+    r = _EP().prepare(Path(a.base), a.nom, cible=a.cible, source=src)
+    if r["status"] != "PREPARED_CANDIDATE_ONLY":
+        out(f"Refus : {r['reason']} {r.get('detail', '')}")
+        return 2
+    out(f"Préparation {r['preparation']} (candidat seulement, rien n'est écrit dans le dépôt) : Obsidure {r['obsidure']} · patch {r['patch_check']} · qualification {r['qualification']}")
+    if r["reasons"]:
+        out("  motifs : " + ", ".join(r["reasons"]))
+    out(f"Candidat sha256 {r['candidate_sha256'][:16]}… · appliqué : {r['applied']} · exécution autorisée : {r['execution_authorized']}. L'application réelle exige KX108 et une décision humaine.")
+    return 0 if r["qualification"] == "TECHNICAL_CANDIDATE_READY_FOR_REVIEW" else 2
+
+
+def cmd_proj_resultats(a) -> int:
+    r = _EP().results(Path(a.base), a.nom)
+    out(f"Projet {a.nom} : {r['versions']} version(s) · historique : {'INTACT' if not r['historique_problemes'] else 'ANOMALIES ' + '; '.join(r['historique_problemes'])}")
+    for x in r["affectations"]:
+        out(f"  affectation {x['executant']} ({x['role']}) v{x['revision']} · valide pour la version courante : {x['valide_pour_version_courante']} · {x['statut']}")
+    for x in r["preparations"]:
+        out(f"  préparation {x['preparation']} : {x['qualification']} · candidat {x['candidate_sha256'][:16]}…")
+    out(f"Preuves : {r['dossier']} (contrats versionnés, journaux chaînés, préparations scellées). Autorité : aucune.")
+    return 0 if not r["historique_problemes"] else 2
+
+def audit_criteres() -> tuple[dict, list[str]]:
+    """Contrôle d'intégrité des 150 critères : statut valide, preuve écrite, parcours exécutable, 15 fonctionnalités × 10 critères."""
+    data = json.loads(JOURNEYS.read_text(encoding="utf-8"))
+    ordre = data["criteres_ordre"]
+    anomalies, compte = [], {"démontré": 0, "non applicable": 0, "non démontré": 0}
+    if sorted(p["n"] for p in data["parcours"]) != list(range(1, 16)):
+        anomalies.append("les 15 fonctionnalités ne sont pas toutes présentes")
+    for p in data["parcours"]:
+        if list(p["criteres"]) != ordre:
+            anomalies.append(f"F{p['n']} : jeu de critères incomplet ou désordonné")
+        if not any(not st.get("script") for st in p["steps"]):
+            anomalies.append(f"F{p['n']} : aucune commande exécutable dans le parcours")
+        for k, v in p["criteres"].items():
+            if v["statut"] not in compte:
+                anomalies.append(f"F{p['n']}.{k} : statut invalide")
+                continue
+            compte[v["statut"]] += 1
+            if not str(v.get("preuve", "")).strip():
+                anomalies.append(f"F{p['n']}.{k} : {v['statut']} sans preuve ni justification")
+    return compte, anomalies
+
+
+def cmd_criteres(a) -> int:
+    compte, anomalies = audit_criteres()
+    out(f"150 critères attendus · démontrés {compte['démontré']} · non applicables {compte['non applicable']} · non démontrés {compte['non démontré']} · total {sum(compte.values())}")
+    for x in anomalies:
+        out("  ✘ " + x)
+    out("Audit : " + ("CONFORME (chaque critère a un statut valide et une preuve ou justification écrite)" if not anomalies else "ANOMALIES à corriger"))
+    out("Les « démontrés » sont rejoués par `fonctions parcours` ; les « non applicables » sont justifiés par le contrat de la fonctionnalité.")
+    return 0 if not anomalies and sum(compte.values()) == 150 else 2
+
+def freshness(temoin_courant: dict, *, public_key_b64: str, local_head: str, local_hwm: int) -> tuple[str, str]:
+    """Détection de restauration : on compare l'état LOCAL à la déclaration FRAÎCHE du témoin (état propre du témoin, hors stockage local).
+    Un compteur local seul ne détecte rien : une restauration complète du disque restaurerait aussi ce compteur."""
+    ok, why = verify_witness(temoin_courant, public_key_b64=public_key_b64, state_head_sha256=temoin_courant.get("state_head_sha256", ""), high_water_mark=-1) \
+        if isinstance(temoin_courant, dict) else (False, "WITNESS_SHAPE_INVALID")
+    if not ok and why != "WITNESS_ACCEPTED_COUNTER_INCREASED":
+        return "INDETERMINE", why
+    c = temoin_courant["counter"]
+    if c > local_hwm:
+        return "ROLLBACK_SUSPECTE", f"le témoin a vu le compteur {c} alors que l'état local s'arrête à {local_hwm} : état local antérieur (restauration possible)"
+    if c == local_hwm and temoin_courant["state_head_sha256"] != local_head:
+        return "FORK_SUSPECT", "même compteur mais tête d'état différente : divergence (fork) ou falsification"
+    if c == local_hwm:
+        return "A_JOUR", "l'état local correspond à la dernière déclaration du témoin"
+    return "TEMOIN_EN_RETARD", "le témoin est en retard sur l'état local : témoin à resynchroniser (pas une preuve de rollback local)"
+
+
+def cmd_anc_fraicheur(a) -> int:
+    hw = Path(a.base) / "ancrage" / "hwm.json"
+    etat = json.loads(hw.read_text(encoding="utf-8")) if hw.is_file() else {"high_water_mark": -1, "journal": []}
+    verdict, why = freshness(_charge(a.temoin_courant), public_key_b64=a.cle_publique_b64, local_head=_tete_etat(a), local_hwm=etat["high_water_mark"])
+    out(f"Fraîcheur : {verdict} — {why}")
+    out("La comparaison n'a de valeur que si la déclaration fraîche vient d'un témoin exploité HORS de ce poste et de ce stockage (indépendance non démontrée ici).")
+    return 0 if verdict == "A_JOUR" else 2
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1107,6 +1310,7 @@ def main(argv=None) -> int:
     x = o.add_parser("affecter"); x.add_argument("--acteur", required=True); x.add_argument("--fonction", required=True)
     x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_org_affecter)
 
+    top.add_parser("criteres").set_defaults(fn=cmd_criteres)
     x = top.add_parser("parcours"); x.add_argument("numero", nargs="*"); x.set_defaults(fn=cmd_parcours)
 
     x = o.add_parser("historique"); x.add_argument("--entree", required=True); x.set_defaults(fn=cmd_org_historique)
@@ -1121,11 +1325,28 @@ def main(argv=None) -> int:
     an = top.add_parser("ancrage").add_subparsers(dest="cmd", required=True)
     an.add_parser("contrat").set_defaults(fn=cmd_anc_contrat)
     an.add_parser("etat").set_defaults(fn=cmd_anc_etat)
+    x = an.add_parser("fraicheur"); x.add_argument("--etat", required=True); x.add_argument("--temoin-courant", dest="temoin_courant", required=True)
+    x.add_argument("--cle-publique-b64", dest="cle_publique_b64", required=True); x.set_defaults(fn=cmd_anc_fraicheur)
     x = an.add_parser("enregistrer"); x.add_argument("--etat", required=True, help="fichier d'état (organisation versionnée) dont la tête est ancrée")
     x.add_argument("--temoin", required=True); x.add_argument("--cle-publique-b64", dest="cle_publique_b64", required=True); x.set_defaults(fn=cmd_anc_enregistrer)
 
     x = top.add_parser("intake"); x.add_argument("--fichier", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_intake)
     x = top.add_parser("relire"); x.add_argument("fichier"); x.set_defaults(fn=cmd_relire)
+
+    pj = top.add_parser("projet").add_subparsers(dest="cmd", required=True)
+    x = pj.add_parser("creer"); x.add_argument("nom"); x.add_argument("--objectif", required=True)
+    x.add_argument("--operation", required=True, choices=["CONSTRUCT", "ADAPT", "REPAIR", "EXTEND", "INTEGRATE", "TRANSFORM", "MIGRATE", "OPTIMIZE", "REUNIFY"])
+    x.add_argument("--sources", required=True, help="chemins autorisés (séparés par des virgules)"); x.add_argument("--protegees"); x.add_argument("--langage", default="python")
+    x.add_argument("--fonctions"); x.add_argument("--preserver"); x.set_defaults(fn=cmd_proj_creer)
+    x = pj.add_parser("voir"); x.add_argument("nom"); x.add_argument("--version", type=int); x.set_defaults(fn=cmd_proj_voir)
+    x = pj.add_parser("modifier"); x.add_argument("nom"); x.add_argument("--objectif"); x.add_argument("--operation")
+    x.add_argument("--ajouter-source", dest="ajouter_source", action="append"); x.add_argument("--retirer-source", dest="retirer_source", action="append")
+    x.add_argument("--ajouter-effet", dest="ajouter_effet", action="append"); x.set_defaults(fn=cmd_proj_modifier)
+    x = pj.add_parser("comparer"); x.add_argument("nom"); x.add_argument("--v1", type=int, required=True); x.add_argument("--v2", type=int, required=True); x.set_defaults(fn=cmd_proj_comparer)
+    x = pj.add_parser("affecter"); x.add_argument("nom"); x.add_argument("--executant", required=True); x.add_argument("--organisation", required=True); x.set_defaults(fn=cmd_proj_affecter)
+    x = pj.add_parser("verifier"); x.add_argument("nom"); x.add_argument("--mandat"); x.set_defaults(fn=cmd_proj_verifier)
+    x = pj.add_parser("preparer"); x.add_argument("nom"); x.add_argument("--cible", required=True); x.add_argument("--source-fichier", dest="source_fichier", required=True); x.set_defaults(fn=cmd_proj_preparer)
+    x = pj.add_parser("resultats"); x.add_argument("nom"); x.set_defaults(fn=cmd_proj_resultats)
 
     ms = top.add_parser("mission").add_subparsers(dest="cmd", required=True)
     x = ms.add_parser("declarer"); x.add_argument("ref"); x.add_argument("--objectif", required=True); x.add_argument("--responsable", required=True)
@@ -1148,6 +1369,7 @@ def main(argv=None) -> int:
     of = top.add_parser("offres").add_subparsers(dest="cmd", required=True)
     x = of.add_parser("modele"); x.add_argument("--segment", choices=OFFER_SEGMENTS, required=True); x.add_argument("--sortie", required=True); x.set_defaults(fn=cmd_offre_modele)
     x = of.add_parser("verifier"); x.add_argument("fichier"); x.set_defaults(fn=cmd_offre_verifier)
+    x = of.add_parser("perimetre"); x.add_argument("--domaine"); x.set_defaults(fn=cmd_offre_perimetre)
 
     m = top.add_parser("memoire").add_subparsers(dest="cmd", required=True)
     x = m.add_parser("creer"); x.add_argument("--session", required=True); x.add_argument("--relation", action="append"); x.set_defaults(fn=cmd_mem_creer)

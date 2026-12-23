@@ -55,17 +55,25 @@ Toutes les commandes s'écrivent `python obsidia_p1_cli_v1.py fonctions …`. Le
 | Persister et relire un candidat (intake, traduction, plan) | `fonctions intake --fichier demande.json --sortie c.json` · `fonctions relire c.json` · `construire … --sortie plan.json` |
 | Vérifier un témoin anti-rollback externe (C26) | `fonctions ancrage contrat` · `ancrage enregistrer --etat org.json --temoin t.json --cle-publique-b64 K` (indépendance non démontrée) |
 | Qualifier mon test K1 (Fondateur) | `fonctions fondateur k1-etat` puis, vous seul : `fonctions fondateur k1-rejouer --confirmer` |
+| Créer un projet de construction/réparation (F9) | `fonctions projet creer NOM --objectif "…" --operation CONSTRUCT --sources chemin/cible.py --protegees sigma/guard.py --fonctions f1` |
+| Consulter, modifier, comparer ses versions | `projet voir NOM [--version N]` · `projet modifier NOM --objectif "…" [--ajouter-source P]` · `projet comparer NOM --v1 1 --v2 2` |
+| Affecter un exécutant candidat | `projet affecter NOM --executant actor:lin --organisation org.json` (déclaration liée à une version du contrat ; jamais une autorisation) |
+| Vérifier le mandat et les capacités | `projet verifier NOM --mandat m.json` (opération, format, droits, expiration ; C132, EAH et binder restent en HOLD) |
+| Préparer le candidat par Obsidure, puis consulter | `projet preparer NOM --cible chemin/cible.py --source-fichier candidat.py` · `projet resultats NOM` (rien n'est écrit dans le dépôt) |
+| Voir le périmètre commercial (3 niveaux, 16 domaines) | `fonctions offres perimetre [--domaine CRM]` |
+| Vérifier les 150 critères de couverture | `fonctions criteres` |
+| Détecter une restauration (témoin externe) | `fonctions ancrage fraicheur --etat org.json --temoin-courant t.json --cle-publique-b64 K` |
 | Préparer la structure d'une offre | `fonctions offres modele --segment B2B --sortie offre.json` puis `offres verifier offre.json` (aucun prix inventé) |
 | Créer et reprendre un checkpoint de mémoire | `fonctions memoire creer --session S --relation src,cible,DIRECT,STRONG,preuve` puis `lister`, `voir`, `reprendre` |
 | Vérifier les 15 fonctionnalités d'un coup | `fonctions parcours` (ou `fonctions parcours 7`) |
 
-Un mandat est un petit fichier JSON : `{"mandate_id":"m1","allowed_formats":["CSV_BYTES"],"domains":["mon-domaine"],"rights":["READ"],"resources":["tool:desk"],"expires_at":"2099-01-01T00:00:00+00:00"}`. Sans mandat valide, la sélection est refusée : c'est voulu.
+Un mandat de capacités est un petit fichier JSON (pour un projet de construction, ajoutez `allowed_operations` et le droit `BUILD_CANDIDATE`) : `{"mandate_id":"m1","allowed_formats":["CSV_BYTES"],"domains":["mon-domaine"],"rights":["READ"],"resources":["tool:desk"],"expires_at":"2099-01-01T00:00:00+00:00"}`. Sans mandat valide, la sélection est refusée : c'est voulu.
 
 ## Fonctionnalités commerciales : état au 23/12/2026
-Chacune a un parcours réel rejoué par `fonctions parcours` (15 sur 15 conformes) et des critères de contrat (création, consultation, modification, affectations, préparation, contrôles, résultat, persistance, reprise, preuves) classés « démontré », « non applicable » ou « non démontré » dans `P1_FEATURE_JOURNEYS.json`.
+Chacune a un parcours réel rejoué par `fonctions parcours` (15 sur 15 conformes ; `fonctions criteres` audite les 150 critères : statut valide et preuve écrite) et des critères de contrat (création, consultation, modification, affectations, préparation, contrôles, résultat, persistance, reprise, preuves) classés « démontré », « non applicable » ou « non démontré » dans `P1_FEATURE_JOURNEYS.json`.
 - Complètes au terminal sur leur périmètre : 3 Traducteurs industriels · 4 Administration des organisations (création, modification, consultation, diagnostic) · 5 Utilisateurs, fonctions, permissions · 7 Workflows (graphe candidat) · 10 Sélection des capacités (résolveur par mandat, santé réelle).
 - Lecture, préparation et refus légitimes : 1, 2, 6, 8, 9, 11, 12, 13, 14, 15.
-- Limites déclarées : 9 (construction réelle = autorisation humaine), 11 (exécution = HOLD), 13 (reprise effective en laboratoire sur dépôt isolé), 12/14/15 (pas d'écriture).
+- Limites déclarées : 9 (l'application réelle d'un candidat = KX108 et décision humaine ; rien n'est appliqué par la CLI), 11 (exécution = HOLD), 13 (reprise effective en laboratoire sur dépôt isolé), 12/14/15 (pas d'écriture).
 - Compteurs officiels inchangés : accès client 1/15, bout en bout 0/15 : aucun effet réel chez un client n'est libéré (`NO_CLIENT_REAL_EFFECT`).
 Correspondance des trois niveaux : niveau 1 gouverner = 4, 5, 6, 11, 13, 15 ; niveau 2 comprendre/optimiser = 8, 14 et `fonctions diagnostic` (C19) ; niveau 3 construire = 1, 2, 3, 9, 10 et `fonctions construire` (C20).
 

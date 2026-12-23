@@ -289,3 +289,63 @@ def test_f7_workflow_step_assignment_requires_declared_actor_and_grants_nothing(
     wf = F._registry(tmp_path).get_workflow("WF-AFF")
     assert wf["planned_nodes"][0]["assignment_state"] == "CANDIDATE_DECLARED_NO_AUTHORITY"
     assert run(tmp_path, "workflow", "valider", "WF-AFF") == 0
+
+
+def test_150_criteria_are_complete_classified_and_evidenced():
+    compte, anomalies = F.audit_criteres()
+    assert anomalies == [] and sum(compte.values()) == 150
+    assert compte["non démontré"] == 0 and compte["démontré"] + compte["non applicable"] == 150
+
+
+def test_criteria_audit_refuses_a_criterion_without_proof(tmp_path, monkeypatch):
+    data = json.loads(F.JOURNEYS.read_text(encoding="utf-8"))
+    data["parcours"][0]["criteres"]["resultat"]["preuve"] = ""
+    alt = tmp_path / "j.json"
+    alt.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(F, "JOURNEYS", alt)
+    assert F.audit_criteres()[1] != [] and run(tmp_path, "criteres") == 2
+
+
+def test_c22_commercial_scope_comes_from_the_white_paper_and_offer_fields_are_checked(tmp_path, capsys):
+    assert run(tmp_path, "offres", "perimetre", "--domaine", "CRM") == 0
+    sortie = capsys.readouterr().out
+    assert "16 domaines" in sortie and "CRM adapté" in sortie and "AUCUNE offre" in sortie
+    f = tmp_path / "o.json"
+    assert run(tmp_path, "offres", "modele", "--segment", "B2G", "--sortie", str(f)) == 0
+    o = json.loads(f.read_text(encoding="utf-8"))
+    o.update(niveaux_inclus=[1, 2], domaines_inclus=["CRM", "RH"], mesures_de_valeur_retenues=["Temps", "Gouvernance"])
+    f.write_text(json.dumps(o), encoding="utf-8")
+    assert run(tmp_path, "offres", "verifier", str(f)) == 0                                    # définition fonctionnelle sans prix
+    for champ, mauvaise in (("niveaux_inclus", [4]), ("domaines_inclus", ["Astrologie"]), ("mesures_de_valeur_retenues", ["Bonheur"])):
+        o2 = dict(o); o2[champ] = mauvaise
+        f.write_text(json.dumps(o2), encoding="utf-8")
+        assert run(tmp_path, "offres", "verifier", str(f)) == 2
+
+
+def test_c26_freshness_detects_a_restored_disk_that_a_local_counter_alone_cannot(tmp_path, capsys):
+    import base64
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    sk = Ed25519PrivateKey.generate()
+    pub = base64.b64encode(sk.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+    org = tmp_path / "org.json"
+    assert run(tmp_path, "organisation", "modele", "--sortie", str(org)) == 0
+    head = F._journal(str(org))[-1]["entry_sha256"]
+    tem = tmp_path / "t.json"
+    tem.write_text(json.dumps(_witness(sk, 1, head)), encoding="utf-8")
+    assert run(tmp_path, "ancrage", "enregistrer", "--etat", str(org), "--temoin", str(tem), "--cle-publique-b64", pub) == 0
+    cur = tmp_path / "courant.json"
+    cur.write_text(json.dumps(_witness(sk, 1, head)), encoding="utf-8")
+    assert run(tmp_path, "ancrage", "fraicheur", "--etat", str(org), "--temoin-courant", str(cur), "--cle-publique-b64", pub) == 0     # à jour
+    cur.write_text(json.dumps(_witness(sk, 5, "f" * 64)), encoding="utf-8")                      # le témoin a vu plus récent : le disque local a été restauré
+    capsys.readouterr()
+    assert run(tmp_path, "ancrage", "fraicheur", "--etat", str(org), "--temoin-courant", str(cur), "--cle-publique-b64", pub) == 2
+    assert "ROLLBACK_SUSPECTE" in capsys.readouterr().out
+    cur.write_text(json.dumps(_witness(sk, 1, "e" * 64)), encoding="utf-8")                      # même compteur, tête différente
+    capsys.readouterr()
+    assert run(tmp_path, "ancrage", "fraicheur", "--etat", str(org), "--temoin-courant", str(cur), "--cle-publique-b64", pub) == 2
+    assert "FORK_SUSPECT" in capsys.readouterr().out
+    cur.write_text(json.dumps(_witness(Ed25519PrivateKey.generate(), 9, head)), encoding="utf-8")  # signature d'une clé non reconnue
+    capsys.readouterr()
+    assert run(tmp_path, "ancrage", "fraicheur", "--etat", str(org), "--temoin-courant", str(cur), "--cle-publique-b64", pub) == 2
+    assert "INDETERMINE" in capsys.readouterr().out

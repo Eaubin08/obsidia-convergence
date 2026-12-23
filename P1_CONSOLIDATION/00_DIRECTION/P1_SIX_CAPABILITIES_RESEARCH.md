@@ -28,3 +28,12 @@ Ce que je n'ai pas fait : je n'ai pas créé de nouvelle fondation ni déclaré 
 - **C26** : `ancrage contrat|enregistrer|etat` implémente le contrat en vérificateur (signature Ed25519 de la clé reconnue, tête d'état liée, compteur strictement croissant ; rejeu, fork, falsification et régression refusés). Testé avec une clé de laboratoire jetable. **L'indépendance reste non démontrée** : il manque le témoin exploité hors poste et le choix du modèle d'assurance par le Fondateur.
 - **K1** : `fondateur k1-etat` (existence de fichiers seulement) et `k1-rejouer --confirmer` (rejeu du test avec VOTRE clé, par vous seul ; jamais lancé par l'assistant).
 - **C22** : inchangé (structure vide ; décision commerciale du Fondateur).
+
+
+## C22 — définition fonctionnelle du périmètre commercial (23/12/2026)
+Source : livre blanc P1 V0.2, annexe E.2 (matrice métier des trois niveaux), E.3 (mesures de valeur), parties VII et X. Traduit dans `P1_COMMERCIAL_SCOPE_V1.json` et consultable par `fonctions offres perimetre`.
+- **Trois niveaux, non séparables en trois produits** : niveau 1 gouverner (fonctionnalités P1 4, 5, 6, 11, 13, 15) ; niveau 2 comprendre et optimiser, borné (8, 14 et C19) ; niveau 3 construire, réparer, maintenir, borné (1, 2, 3, 9, 10 et C20).
+- **16 domaines** (CRM, ERP, site, e-commerce, marketing, comptabilité, RH, agents IA, automatisation, développement, maintenance, données, logistique, production, API/MCP, recherche), chacun décrit aux trois niveaux. Les lignes de niveau 3 sont des **cibles** de construction possibles, pas des produits constructibles.
+- **10 dimensions de mesure de valeur** (temps, économie, qualité, ressources, travail humain, résilience, énergie, environnement, gouvernance, causalité), avec leurs points de vigilance. Les gains ne sont pas chiffrés dans les sources.
+- **Priorité commerciale envisagée** : niveau 1 réellement exploitable, premiers diagnostics et optimisations de niveau 2, construction bornée de niveau 3.
+- **Hors sources, donc non défini** : segments B2B/B2C/B2G, prix, devise, conditions, durée, support, dates. Une déclaration d'offre (`offres modele`) peut choisir niveaux, domaines et mesures du catalogue ; `offres verifier` refuse tout autre élément et toute validation sans décision du Fondateur.

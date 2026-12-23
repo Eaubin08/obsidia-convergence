@@ -836,6 +836,130 @@
    "limite": "Refus si la machine n'a pas votre magasin PRE."
   },
   {
+   "titre": "Construction (F9) : créer un projet avec son contrat d'ingénierie",
+   "role": "Un contrat natif (hash canonique) : objectif, sources autorisées, sources protégées, effets interdits.",
+   "native": "fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "projet",
+    "creer",
+    "demo-resume",
+    "--objectif",
+    "Construire un résumé borné",
+    "--operation",
+    "CONSTRUCT",
+    "--sources",
+    "periphery/agents/p1_lab_resume.py",
+    "--protegees",
+    "sigma/guard.py",
+    "--fonctions",
+    "resume"
+   ],
+   "lignes": 8,
+   "sens": "Le projet est créé en version 1 ; AUTO_APPLY, AUTO_COMMIT, AUTO_PUSH sont interdits par le contrat.",
+   "limite": "Aucun effet réel."
+  },
+  {
+   "titre": "Construction : modifier l'objectif (nouvelle version) et comparer",
+   "role": "Révision native liée à la précédente par son hash parent.",
+   "native": "fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "projet",
+    "modifier",
+    "demo-resume",
+    "--objectif",
+    "Construire un résumé borné et testé"
+   ],
+   "lignes": 8,
+   "sens": "La version 1 est conservée ; `projet comparer` montre le champ modifié.",
+   "limite": "Un effet interdit (AUTO_APPLY) serait refusé."
+  },
+  {
+   "titre": "Construction : affecter un exécutant candidat",
+   "role": "Déclarer qui pourrait exécuter ; lié à une version du contrat.",
+   "native": "fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "projet",
+    "affecter",
+    "demo-resume",
+    "--executant",
+    "actor:ada",
+    "--organisation",
+    "{LAB}/org.json"
+   ],
+   "lignes": 8,
+   "sens": "L'affectation est une déclaration, jamais une autorisation d'exécuter.",
+   "limite": "Elle devient « à revalider » si le contrat change."
+  },
+  {
+   "titre": "Construction : vérifier le mandat et les capacités (refus sans mandat)",
+   "role": "Sans mandat, aucune préparation ne peut être engagée.",
+   "native": "fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "projet",
+    "verifier",
+    "demo-resume"
+   ],
+   "lignes": 8,
+   "sens": "Refus : mandat absent. Avec un mandat valide, le résultat reste « compatible, non autorisant » et C132, EAH, binder restent en HOLD.",
+   "limite": "Refus légitime."
+  },
+  {
+   "titre": "Construction : consulter versions, affectations et preuves",
+   "role": "Tout est consultable et vérifiable (chaîne de hachage des contrats).",
+   "native": "fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "projet",
+    "resultats",
+    "demo-resume"
+   ],
+   "lignes": 8,
+   "sens": "Historique INTACT ; aucune préparation encore (elle exige un mandat et un fichier candidat)."
+  },
+  {
+   "titre": "Périmètre commercial (C22) : trois niveaux, seize domaines, aucune offre",
+   "role": "Ce que le livre blanc définit — et ce qu'il ne définit pas (prix, conditions).",
+   "native": "fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "offres",
+    "perimetre",
+    "--domaine",
+    "CRM"
+   ],
+   "lignes": 10,
+   "sens": "Niveaux 1, 2, 3 reliés aux fonctionnalités P1 ; segments B2B/B2C/B2G, prix et conditions restent au Fondateur."
+  },
+  {
+   "titre": "Audit des 150 critères de couverture",
+   "role": "Chaque critère a un statut valide et une preuve écrite.",
+   "native": "fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "criteres"
+   ],
+   "lignes": 8,
+   "sens": "150 critères : statut et preuve vérifiés par une commande, pas par déclaration."
+  },
+  {
    "titre": "Capacités : une demande d'écriture n'accorde rien (F10)",
    "role": "Le paramètre --ecriture est un critère de sélection, jamais un droit.",
    "native": "fonctions (CLI P1 unique)",
