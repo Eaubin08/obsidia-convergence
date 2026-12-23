@@ -28,7 +28,17 @@ function currentEnvironment(): Environment {
   return localStorage.getItem("obsidia.product.environment") === "FOUNDER" ? "FOUNDER" : "CLIENT";
 }
 
+// Le navigateur n'ouvre que six connexions vers la même adresse. Trois au plus vont au service P1, lent à son réveil : le reste de l'ordinateur ne l'attend jamais.
+let busy = 0; const queue: Array<() => void> = [];
+const enter = () => new Promise<void>((go) => { if (busy < 3) { busy++; go(); } else queue.push(go); });
+const leave = () => { const next = queue.shift(); if (next) next(); else busy--; };
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  if (path.startsWith("/api/ws/") && !/^\/api\/ws\/(projects|interventions|uwg)/.test(path)) return call<T>(path, init);
+  await enter(); try { return await call<T>(path, init); } finally { leave(); }
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ago, type Any, baseName, num, post, q, usePoll, useStored, useViewState, when } from "../shared/api";
 import { Btn, Copy, Empty, Field, Head, Marks, Note, Pill, Props, State, Table, Tabs, useAction } from "../shared/ui";
@@ -21,6 +21,8 @@ export const Etat = ({ a }: { a: Any }) => <span className="ob-etat" title={`${E
 export function useAgents() {
   const live = useLive(); const s = usePoll<{ items: Any[]; claude_live_observable: boolean }>("/api/ws/agents", 9000); const mark = live.sessions.map((x) => `${x.id}${x.activity}${x.alive}`).join(); const { refresh } = s;
   useEffect(() => { if (s.data) refresh(); }, [mark]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Au démarrage, Claude Code met quelques secondes à dire quelles conversations sont ouvertes : on relit sans attendre le tour suivant.
+  const tries = useRef(0); useEffect(() => { if (!s.data || s.data.claude_live_observable || tries.current >= 6) return; const t = window.setTimeout(() => { tries.current++; refresh(); }, 1500); return () => clearTimeout(t); }, [s.data, refresh]);
   return s;
 }
 /** Écrit un lot de rangement. Tout ou rien ; chaque lot s'annule depuis l'historique de rangement. */
@@ -65,7 +67,7 @@ const age = (t: number) => { const d = (Date.now() / 1000 - t) / 86400; return d
 export function AgentGroups({ items, view, picked, pick, id }: { items: Any[]; view: string; picked: string; pick: (a: Any) => void; id: string }) {
   const [open, setOpen] = useViewState<Record<string, boolean>>(`${id}.open`, {}); const [more, setMore] = useState<Record<string, number>>({});
   const groups = useMemo(() => { const m = new Map<string, { label: string; items: Any[]; order: number }>(); const put = (k: string, label: string, a: Any, order: number) => { const g = m.get(k) || { label, items: [], order }; g.items.push(a); m.set(k, g); }; for (const a of items) { if (view === "chantier") { if (a.chantiers?.length) a.chantiers.forEach((c: Any) => put(c.id, c.name, a, 0)); else put("", "Sans chantier", a, 1); } else if (view === "outil") put(a.tool, a.label, a, 0); else if (view === "activite") { const k = age(a.updated_at || 0); put(k, k, a, -(a.updated_at || 0)); } else put(a.etat, ETAT[a.etat]?.label || a.etat, a, ORDER.indexOf(a.etat)); } return [...m].map(([k, g]) => ({ k, ...g })).sort((a, b) => a.order - b.order || (view === "chantier" ? (b.items[0].updated_at || 0) - (a.items[0].updated_at || 0) : 0)); }, [items, view]);
-  return <>{groups.map((g, i) => { const on = open[view + g.k] ?? (view === "etat" ? !!OPEN[g.k] : i < 3); const n = more[g.k] || 25; return <section key={g.k} className="ob-agroup"><button type="button" className="ob-agroup-head" aria-expanded={on} onClick={() => setOpen({ ...open, [view + g.k]: !on })}><span aria-hidden>{on ? "−" : "+"}</span><strong>{g.label}</strong><i>{g.items.length}</i>{view === "etat" && <small>{ETAT[g.k]?.what}</small>}</button>{on && <><ul className="ob-agents">{g.items.slice(0, n).map((a) => <AgentRow key={a.key} a={a} on={picked === a.key} pick={pick} hide={view === "etat" ? "etat" : view === "chantier" ? "chantier" : undefined} />)}</ul>{g.items.length > n && <Btn kind="quiet" onClick={() => setMore({ ...more, [g.k]: n + 50 })}>Afficher la suite ({g.items.length - n})</Btn>}</>}</section>; })}</>;
+  return <>{groups.map((g, i) => { const on = open[view + g.k] ?? (view === "etat" ? !!OPEN[g.k] || !groups.some((x) => OPEN[x.k]) && i === 0 : i < 3); const n = more[g.k] || 25; return <section key={g.k} className="ob-agroup"><button type="button" className="ob-agroup-head" aria-expanded={on} onClick={() => setOpen({ ...open, [view + g.k]: !on })}><span aria-hidden>{on ? "−" : "+"}</span><strong>{g.label}</strong><i>{g.items.length}</i>{view === "etat" && <small>{ETAT[g.k]?.what}</small>}</button>{on && <><ul className="ob-agents">{g.items.slice(0, n).map((a) => <AgentRow key={a.key} a={a} on={picked === a.key} pick={pick} hide={view === "etat" ? "etat" : view === "chantier" ? "chantier" : undefined} />)}</ul>{g.items.length > n && <Btn kind="quiet" onClick={() => setMore({ ...more, [g.k]: n + 50 })}>Afficher la suite ({g.items.length - n})</Btn>}</>}</section>; })}</>;
 }
 
 export function AgentsPage({ params }: { params: URLSearchParams }) {

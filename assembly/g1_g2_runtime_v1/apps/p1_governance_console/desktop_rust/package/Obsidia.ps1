@@ -28,6 +28,9 @@ switch ($Action) {
     "MettreAJour" {
         if (-not (Test-Path $HoteCible)) { throw "Aucune installation dans $Cible." }
         if ((Resolve-Path $Paquet).Path -eq (Resolve-Path $Cible).Path) { throw "Lancez ce script depuis le nouveau paquet." }
+        # Même paquet : rien à remplacer, et la vraie version précédente reste disponible.
+        $e = { param($d) (Get-FileHash (Join-Path $d "obsidia-host.exe")).Hash + (Get-FileHash (Join-Path $d "interface\index.html")).Hash }
+        if ((& $e $Paquet) -eq (& $e $Cible)) { & $HoteCible start; Write-Host "Obsidia est déjà à jour." -ForegroundColor Green; return }
         Stop-Obsidia; Save-Donnees; Copy-Pieces $Cible $Sauve -Sauvegarde; Copy-Pieces $Paquet $Cible; & $HoteCible start
         Write-Host "Mise à jour faite. Version précédente gardée dans $Sauve" -ForegroundColor Green
     }

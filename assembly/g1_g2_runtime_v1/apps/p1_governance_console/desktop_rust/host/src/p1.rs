@@ -12,7 +12,12 @@ impl P1 {
     pub fn new(root: PathBuf, python: PathBuf, data: PathBuf, db: PathBuf, key: PathBuf) -> Self { Self { root, python, data, db, key, port: AtomicU16::new(0), pid: AtomicU32::new(0), since: Mutex::new(0.0), job: Mutex::new(0), gate: Default::default(), http: Client::builder(TokioExecutor::new()).build_http() } }
     pub fn running(&self) -> bool { let p = self.pid.load(Relaxed); p != 0 && self.port.load(Relaxed) != 0 && crate::sys::alive(p) }
     pub fn state(&self) -> Value { let r = self.running(); json!({"state": if r { "RUNNING" } else { "STOPPED" }, "pid": if r { Some(self.pid.load(Relaxed)) } else { None }, "since": if r { Some(*self.since.get()) } else { None }}) }
-    pub async fn ensure(&self) -> Res<u16> {
+    /// Le démarrage va toujours à son terme : une page quittée pendant ce temps abandonne sa demande, et ne doit pas faire oublier un service déjà lancé.
+    pub async fn ensure(self: &Arc<Self>) -> Res<u16> {
+        if self.running() { return Ok(self.port.load(Relaxed)); } let me = self.clone();
+        tokio::spawn(async move { me.start().await }).await.unwrap_or_else(|_| fail(503, "P1_SERVICE_NOT_STARTED"))
+    }
+    async fn start(&self) -> Res<u16> {
         let _g = self.gate.lock().await; if self.running() { return Ok(self.port.load(Relaxed)); }
         if !self.python.is_file() { return fail(503, "P1_SERVICE_PYTHON_NOT_FOUND"); }
         let port = std::net::TcpListener::bind("127.0.0.1:0").and_then(|l| l.local_addr()).map_err(|_| Fail(503, "P1_SERVICE_NO_PORT".into()))?.port();
