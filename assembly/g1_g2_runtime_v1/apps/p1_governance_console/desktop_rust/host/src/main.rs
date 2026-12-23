@@ -18,7 +18,7 @@ fn main() {
     }
 }
 fn serve() {
-    let c = launch::config(); std::fs::create_dir_all(&c.data).expect("dossier de données"); launch::first_run(&c);
+    let c = launch::config(); std::fs::create_dir_all(&c.data).expect("dossier de données"); if std::env::args().any(|a| a == "--detached") { launch::log_to_file(&c); } launch::first_run(&c);
     // Une seule instance : le port est pris avant toute lecture des fiches.
     let l = std::net::TcpListener::bind(("127.0.0.1", c.port)).unwrap_or_else(|e| { eprintln!("Port {} indisponible : {e}", c.port); std::process::exit(3) }); l.set_nonblocking(true).unwrap();
     let access = Access::from_file(&c.key).expect("clé locale"); let relay = std::env::current_exe().unwrap_or_default(); let terms = term::Manager::new(&c.data, relay, state(&c.db, "ws_sessions"));

@@ -62,6 +62,8 @@ try:
     ids = [json.loads(call("/api/ws/sessions", "POST", {"kind": "powershell", "cwd": str(lab)})[1])["id"] for _ in range(3)]
     time.sleep(5); R["trois_terminaux"] = mem(me)
     for i in ids: call(f"/api/ws/sessions/here/{i}/stop", "POST", {})
+    # R03 laisse dormir le service P1 : mesure honnête une fois qu'il est réveillé.
+    call("/api/ws/projects?frais=1"); time.sleep(4); R["service_p1_reveille"] = mem(me)
 finally:
     for q in reversed([me, *me.children(recursive=True)]):
         try: q.kill()

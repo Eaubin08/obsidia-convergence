@@ -2,9 +2,9 @@
 # Installation locale d'Obsidia, sans droits d'administrateur. Aucun fichier n'est envoyé hors de cette machine.
 $ErrorActionPreference = "Stop"
 $Paquet = $PSScriptRoot; $HoteCible = Join-Path $Cible "obsidia-host.exe"; $Sauve = "$Cible.precedent"
-$Pieces = "obsidia.exe", "obsidia-host.exe", "obsidia.json", "Obsidia.ps1", "interface"
+$Pieces = "obsidia.exe", "obsidia-host.exe", "obsidia-compute.exe", "obsidia.json", "Obsidia.ps1", "interface"
 function Stop-Obsidia { if (Test-Path $HoteCible) { $o = @("stop"); if ($Forcer) { $o += "--force" }; & $HoteCible @o; if ($LASTEXITCODE -ne 0) { throw "Des terminaux sont ouverts dans Obsidia. Fermez-les, ou relancez avec -Forcer pour les arrêter." } } }
-function Copy-Pieces($De, $Vers) { New-Item -ItemType Directory -Force $Vers | Out-Null; foreach ($p in $Pieces) { $s = Join-Path $De $p; if (-not (Test-Path $s)) { throw "Pièce absente du paquet : $p" } }; foreach ($p in $Pieces) { $d = Join-Path $Vers $p; if ((Test-Path $d) -and (Get-Item $d).PSIsContainer) { Remove-Item $d -Recurse -Force }; Copy-Item (Join-Path $De $p) $d -Recurse -Force } }
+function Copy-Pieces($De, $Vers, [switch]$Sauvegarde) { New-Item -ItemType Directory -Force $Vers | Out-Null; foreach ($p in $Pieces) { $s = Join-Path $De $p; if (-not (Test-Path $s) -and -not $Sauvegarde) { throw "Pièce absente du paquet : $p" } }; foreach ($p in $Pieces) { if (-not (Test-Path (Join-Path $De $p))) { continue }; $d = Join-Path $Vers $p; if ((Test-Path $d) -and (Get-Item $d).PSIsContainer) { Remove-Item $d -Recurse -Force }; Copy-Item (Join-Path $De $p) $d -Recurse -Force } }
 function New-Raccourcis { $sh = New-Object -ComObject WScript.Shell; foreach ($d in [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs")) { $l = $sh.CreateShortcut((Join-Path $d "Obsidia.lnk")); $l.TargetPath = Join-Path $Cible "obsidia.exe"; $l.WorkingDirectory = $Cible; $l.Description = "Obsidia"; $l.Save() } }
 switch ($Action) {
     "Installer" {
@@ -19,12 +19,12 @@ switch ($Action) {
     "MettreAJour" {
         if (-not (Test-Path $HoteCible)) { throw "Aucune installation dans $Cible." }
         if ((Resolve-Path $Paquet).Path -eq (Resolve-Path $Cible).Path) { throw "Lancez ce script depuis le nouveau paquet." }
-        Stop-Obsidia; Copy-Pieces $Cible $Sauve; Copy-Pieces $Paquet $Cible; & $HoteCible start
+        Stop-Obsidia; Copy-Pieces $Cible $Sauve -Sauvegarde; Copy-Pieces $Paquet $Cible; & $HoteCible start
         Write-Host "Mise à jour faite. Version précédente gardée dans $Sauve" -ForegroundColor Green
     }
     "Restaurer" {
         if (-not (Test-Path (Join-Path $Sauve "obsidia-host.exe"))) { throw "Aucune version précédente dans $Sauve." }
-        Stop-Obsidia; Copy-Pieces $Sauve $Cible; & $HoteCible start
+        Stop-Obsidia; Copy-Pieces $Sauve $Cible -Sauvegarde; & $HoteCible start
         Write-Host "Version précédente rétablie. Les données n'ont pas été touchées." -ForegroundColor Green
     }
     "Arreter" { Stop-Obsidia }

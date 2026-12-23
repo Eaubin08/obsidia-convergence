@@ -1,0 +1,16 @@
+[package]
+name = "obsidia-compute"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "wgsl", "dx12", "vulkan"] }
+bytemuck = "1"
+pollster = "1"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 4
+
+[workspace]

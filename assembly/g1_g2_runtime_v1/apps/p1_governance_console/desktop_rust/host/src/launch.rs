@@ -1,7 +1,7 @@
 //! Emplacements, premier démarrage et lancement détaché. Commun à l'hôte et à l'application de bureau.
 use crate::util::{now, read_json, write_atomic};
 use serde_json::{json, Value};
-use std::{io::{Read, Write}, net::TcpStream, os::windows::process::CommandExt, path::{Path, PathBuf}, process::{Command, Stdio}, time::Duration};
+use std::{io::{Read, Write}, net::TcpStream, path::{Path, PathBuf}, time::Duration};
 
 pub struct Config { pub root: PathBuf, pub python: PathBuf, pub dist: PathBuf, pub data: PathBuf, pub db: PathBuf, pub key: PathBuf, pub port: u16 }
 pub struct Ready { pub port: u16, pub key: String }
@@ -30,13 +30,26 @@ fn call(port: u16, method: &str, path: &str, key: &str, body: &str) -> Option<(u
 fn ours(port: u16) -> bool { call(port, "GET", "/api/host/health", "", "").is_some_and(|r| r.1["app"] == "obsidia-host") }
 fn key(c: &Config) -> String { std::fs::read_to_string(&c.key).unwrap_or_default().trim().to_string() }
 
+/// Aucun héritage de canal : sinon l'hôte garderait ouverte la sortie du lanceur, qui attendrait sans fin.
+fn spawn_detached(exe: &Path, dir: &Path) -> std::io::Result<()> {
+    use windows_sys::Win32::{Foundation::CloseHandle, System::Threading::{CreateProcessW, PROCESS_INFORMATION, STARTUPINFOW}};
+    let w = |s: String| -> Vec<u16> { s.encode_utf16().chain([0]).collect() }; let (app, cwd) = (w(exe.display().to_string()), w(dir.display().to_string()));
+    let go = |flags: u32| -> std::io::Result<()> { let mut line = w(format!("\"{}\" serve --detached", exe.display())); let mut si: STARTUPINFOW = unsafe { std::mem::zeroed() }; si.cb = std::mem::size_of::<STARTUPINFOW>() as u32; let mut pi: PROCESS_INFORMATION = unsafe { std::mem::zeroed() };
+        if unsafe { CreateProcessW(app.as_ptr(), line.as_mut_ptr(), std::ptr::null(), std::ptr::null(), 0, flags, std::ptr::null(), cwd.as_ptr(), &si, &mut pi) } == 0 { return Err(std::io::Error::last_os_error()); } unsafe { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); } Ok(()) };
+    // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP, et sortie du groupe de processus du lanceur quand Windows le permet.
+    go(0x0100_0208).or_else(|_| go(0x208))
+}
+/// L'hôte détaché n'a pas de console : ses messages vont dans `host.log`.
+pub fn log_to_file(c: &Config) {
+    use {std::os::windows::io::IntoRawHandle, windows_sys::Win32::System::Console::{SetStdHandle, STD_ERROR_HANDLE, STD_OUTPUT_HANDLE}};
+    if let Ok(f) = std::fs::File::create(c.data.join("host.log")) { let h = f.into_raw_handle(); unsafe { SetStdHandle(STD_OUTPUT_HANDLE, h as _); SetStdHandle(STD_ERROR_HANDLE, h as _); } }
+}
 /// Assure que l'hôte tourne, détaché : il survit à la fermeture de la fenêtre qui l'a demandé.
 pub fn ensure() -> Result<Ready, String> {
     let c = config(); if ours(c.port) { return Ok(Ready { port: c.port, key: key(&c) }); } if TcpStream::connect_timeout(&([127, 0, 0, 1], c.port).into(), Duration::from_millis(300)).is_ok() { return Err(format!("Le port {} est utilisé par un autre programme. Rien n'a été modifié. Choisissez un autre port dans obsidia.json.", c.port)); }
     if !c.dist.join("index.html").is_file() { return Err(format!("Interface absente : {}", c.dist.display())); } std::fs::create_dir_all(&c.data).map_err(|e| e.to_string())?;
-    let me = std::env::current_exe().map_err(|e| e.to_string())?; let exe = me.with_file_name("obsidia-host.exe"); if !exe.is_file() { return Err(format!("Programme absent : {}", exe.display())); } let log = std::fs::File::create(c.data.join("host.log")).map_err(|e| e.to_string())?;
-    // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP, et sortie du groupe de processus du lanceur quand Windows le permet.
-    let go = |flags: u32| -> std::io::Result<()> { Command::new(&exe).arg("serve").current_dir(&c.data).stdin(Stdio::null()).stdout(log.try_clone()?).stderr(log.try_clone()?).creation_flags(flags).spawn().map(|_| ()) }; go(0x0100_0208).or_else(|_| go(0x208)).map_err(|e| e.to_string())?;
+    let me = std::env::current_exe().map_err(|e| e.to_string())?; let exe = me.with_file_name("obsidia-host.exe"); if !exe.is_file() { return Err(format!("Programme absent : {}", exe.display())); }
+    spawn_detached(&exe, &c.data).map_err(|e| e.to_string())?;
     for _ in 0..150 { if ours(c.port) { return Ok(Ready { port: c.port, key: key(&c) }); } std::thread::sleep(Duration::from_millis(60)); } Err(format!("L'hôte ne répond pas. Voir {}", c.data.join("host.log").display()))
 }
 pub fn status() -> String { let c = config(); match call(c.port, "GET", "/api/ws/host", &key(&c), "") { Some((200, v)) => serde_json::to_string_pretty(&v).unwrap_or_default(), _ => format!("Obsidia est arrêté (port {}).", c.port) } }

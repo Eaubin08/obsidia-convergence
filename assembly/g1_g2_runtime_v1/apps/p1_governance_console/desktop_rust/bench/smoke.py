@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory(prefix="obsidia_smoke_") as d:
     s, b = rq("POST", "/api/ws/files/create", {"dir": d, "name": "..\\x", "folder": True}); ok("nom invalide refusé", s >= 400, s)
     s, b = rq("POST", "/api/ws/files/rename", {"path": str(Path(d) / "note.txt"), "name": "note2.txt"}); ok("renommer", s == 200 and (Path(d) / "note2.txt").is_file(), (s, b))
     s, b = rq("POST", "/api/ws/files/transfer", {"paths": [str(Path(d) / "note2.txt")], "dest": str(Path(d) / "Dossier é"), "move": False, "job": "essai1"}); time.sleep(1); ok("copier", s == 200 and (Path(d) / "Dossier é" / "note2.txt").is_file() and (Path(d) / "note2.txt").is_file(), (s, b))
-    s, b = rq("GET", "/api/ws/files/search/stream?q=note2&path=" + q(d)); ok("recherche en flux", s == 200, s)
+    s, b = rq("GET", "/api/ws/files/search/stream?q=note2&root=" + q(d)); ok("recherche en flux", s == 200 and "note2.txt" in str(b), (s, str(b)[:200]))
     async def term():
         import websockets
         s, k = rq("POST", "/api/ws/sessions", {"kind": "powershell", "cwd": d}); print("   création", s, sorted(k)[:6] if isinstance(k, dict) else k)
@@ -39,6 +39,6 @@ with tempfile.TemporaryDirectory(prefix="obsidia_smoke_") as d:
         rq("POST", f"/api/ws/sessions/here/{k['id']}/stop", {}); time.sleep(1); s2, k2 = rq("GET", f"/api/ws/sessions/here/{k['id']}")
         return "ok-42" in out and Path(d).name in out and not k2["alive"]
     ok("terminal réel : dossier, saisie, arrêt", asyncio.run(term()))
-t = time.time(); s, b = rq("GET", "/api/ws/projects"); ok("relais P1 à la demande", s == 200, (s, str(b)[:200])); print(f"   premier appel P1 {time.time() - t:.1f} s")
+t = time.time(); s, b = rq("GET", "/api/ws/projects?frais=1"); ok("relais P1 à la demande", s == 200, (s, str(b)[:200])); print(f"   premier appel P1 {time.time() - t:.1f} s")
 s, b = rq("GET", "/api/ws/host"); ok("service P1 vu en marche", b["p1"]["state"] == "RUNNING", b["p1"])
 print("échecs", bad); sys.exit(bool(bad))
