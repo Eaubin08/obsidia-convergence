@@ -6,6 +6,7 @@ export { api, get, post };
 export type Any = Record<string, any>;
 
 const REASONS: Record<string, string> = {
+  ACTIONS_REQUIRED: "Rien à enregistrer.", CHANTIER_UNKNOWN: "Ce chantier n’existe plus.", PARENT_CYCLE: "Un chantier ne peut pas être rangé dans lui-même.", NAME_REQUIRED: "Donnez un nom.", HAS_SUBPROJECTS: "Ce chantier contient des sous-chantiers : déplacez-les d’abord.", P1_PROJECT_NOT_REMOVABLE_HERE: "Un projet du registre P1 ne se supprime pas ici.", NOTHING_TO_UNDO: "Rien à annuler.", ONLY_LAST_CAN_BE_UNDONE: "Seule la dernière action s’annule.", PATH_TOO_WIDE: "Ce dossier est trop large pour un chantier (disque ou dossier personnel entier).", REFERENCE_UNKNOWN: "Élément introuvable.",
   FOUNDER_SPACE_ONLY: "Réservé à l’espace Fondateur.", FOUNDER_KEY_REFUSED: "Cette clé n’est pas la bonne.", ORIGIN_REFUSED: "Demande refusée : elle ne vient pas de cette page.",
   PATH_NOT_FOUND: "Cet emplacement n’existe pas ou plus.", PATH_PROTECTED: "Emplacement protégé (clés, jetons, identifiants) : il n’est pas lu ici.", ACCESS_REFUSED_BY_WINDOWS: "Windows refuse l’accès à ce dossier.", PATH_INVALID: "Chemin non valide.",
   PREVIEW_NOT_AVAILABLE_FOR_BINARY: "Fichier binaire : pas d’aperçu texte.", PREVIEW_NOT_AVAILABLE: "Pas d’aperçu pour ce format.", EXECUTABLE_NOT_OPENED_FROM_HERE: "Les programmes et scripts ne sont pas lancés depuis l’explorateur.",

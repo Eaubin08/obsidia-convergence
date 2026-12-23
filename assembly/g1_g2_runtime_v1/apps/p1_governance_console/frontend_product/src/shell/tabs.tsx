@@ -10,11 +10,11 @@ const StoreContext = createContext<Store | null>(null);
 export const useTabs = () => { const s = useContext(StoreContext); if (!s) throw new Error("Tabs unavailable"); return s; };
 
 /** Un objet ouvert (session, projet, fichier, fiche) garde son propre onglet ; une rubrique remplace la rubrique affichée. */
-const OBJECT = /^\/(session\/|projet\/|fichier\?|ressource\/|chat\?)/;
+const OBJECT = /^\/(session\/|projet\/|chantier\/|fichier\?|ressource\/|chat\?|patrimoine\/ouvrir\/)/;
 const newId = () => Math.random().toString(36).slice(2, 10);
 const read = <T,>(s: Storage, k: string, d: T): T => { try { return JSON.parse(s.getItem(k) || "") as T; } catch { return d; } };
 
-export function TabsProvider({ space, home, titleOf, children }: { space: string; home: string; titleOf: (path: string) => string; children: React.ReactNode }) {
+export function TabsProvider({ space, home, titleOf, address = (p) => p, children }: { space: string; home: string; titleOf: (path: string) => string; address?: (path: string) => string; children: React.ReactNode }) {
   const key = `obsidia.tabs.${space}`;
   const location = useLocation();
   const navigate = useNavigate();
@@ -22,9 +22,9 @@ export function TabsProvider({ space, home, titleOf, children }: { space: string
   const [state, setState] = useState<{ tabs: Tab[]; active: string }>(() => {
     const saved = read<{ tabs: Tab[]; active: string } | null>(localStorage, key, null);
     const start = here === "/" ? null : here;
-    if (saved?.tabs?.length) return saved;
+    if (saved?.tabs?.length) return { ...saved, tabs: saved.tabs.map((t) => (address(t.path) === t.path ? t : { id: t.id, path: address(t.path) })) };
     const id = newId();
-    return { tabs: [{ id, path: start || home }], active: id };
+    return { tabs: [{ id, path: address(start || home) }], active: id };
   });
   const ref = useRef(state); ref.current = state;
   const owner = useRef<Map<string, string>>(new Map(read<[string, string][]>(sessionStorage, `${key}.keys`, [])));
@@ -37,6 +37,7 @@ export function TabsProvider({ space, home, titleOf, children }: { space: string
   // L'adresse du navigateur fait foi : précédent, suivant, boutons latéraux de la souris et liens passent tous par ici.
   useEffect(() => {
     const { tabs, active } = ref.current;
+    const now = address(here); if (now !== here && here !== "/") { navigate(now + location.hash, { state: location.state, replace: true }); return; } // ancienne adresse
     const first = !owner.current.has(location.key) && location.key === "default";
     if (first && here === "/") { const t = tabs.find((x) => x.id === active) || tabs[0]; if (t.path !== "/") { go(t, true); return; } }
     let id = owner.current.get(location.key) || (location.state as { tab?: string } | null)?.tab || "";
@@ -49,7 +50,7 @@ export function TabsProvider({ space, home, titleOf, children }: { space: string
       else id = active;
     }
     if (!next.some((t) => t.id === id)) next = [...next, { id, path: here }];
-    next = next.map((t) => (t.id === id && t.path !== here ? { id, path: here } : t));
+    next = next.map((t) => (t.id === id && t.path !== here ? { id, path: here, ...(t.path.split("?")[0] === location.pathname && OBJECT.test(here) && location.pathname !== "/fichier" ? { title: t.title } : {}) } : t));
     owner.current.set(location.key, id);
     try { sessionStorage.setItem(`${key}.keys`, JSON.stringify([...owner.current].slice(-300))); } catch { /* ignoré */ }
     mounted.current.add(id);
@@ -59,7 +60,8 @@ export function TabsProvider({ space, home, titleOf, children }: { space: string
 
   const store = useMemo<Store>(() => ({
     ...state, recent, mounted: mounted.current,
-    open: (path, o = {}) => {
+    open: (to, o = {}) => {
+      const path = address(to);
       const same = ref.current.tabs.find((t) => t.path === path);
       if (same && !o.newTab) return go(same);
       if (o.newTab) { const t = { id: newId(), path, title: o.title }; commit({ ...ref.current, tabs: [...ref.current.tabs, t] }); go(t); } else navigate(path);
@@ -77,7 +79,7 @@ export function TabsProvider({ space, home, titleOf, children }: { space: string
     setTitle: (id, title) => { if (ref.current.tabs.some((t) => t.id === id && t.title !== title)) commit({ ...ref.current, tabs: ref.current.tabs.map((t) => (t.id === id ? { ...t, title } : t)) }); },
     duplicate: (id) => { const t = ref.current.tabs.find((x) => x.id === id); if (t) { const c = { ...t, id: newId() }; commit({ ...ref.current, tabs: [...ref.current.tabs, c] }); go(c); } },
     reopen: () => { const t = closed.current.shift(); if (t) { commit({ ...ref.current, tabs: [...ref.current.tabs, t] }); go(t); } },
-  }), [state, recent, commit, go, navigate, home]);
+  }), [state, recent, commit, go, navigate, home, address]);
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 

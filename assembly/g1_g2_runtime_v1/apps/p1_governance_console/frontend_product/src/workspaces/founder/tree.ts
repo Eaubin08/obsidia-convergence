@@ -2,79 +2,68 @@ import type { Node } from "../tree";
 
 const n = (id: string, label: string, to?: string, children?: Node[], hint?: string): Node => ({ id, label, to, children, hint });
 
-/** Arborescence directrice du Fondateur. Une même ressource présente dans plusieurs rubriques est une référence vers le même objet. */
-export const founderTree: Node[] = [
-  n("direction", "Direction", undefined, [
-    n("vue", "Vue d’ensemble", "/bureau"), n("discussion", "Conversation Obsidia", "/discussion"), n("travaux", "Travaux en cours", "/travail"), n("interventions", "Interventions attendues", "/interventions"),
-    n("activite", "Activité générale", "/activite"), n("historique", "Historique", "/activite?vue=audit"),
-  ]),
-  n("gestion", "Gestionnaire de ressources", "/ressources", [
-    n("g-fichiers", "Fichiers", "/fichiers"), n("g-projets", "Projets et chantiers", "/projets"), n("g-git", "Dépôts Git", "/git"), n("g-sessions", "Agents et sessions", "/travail"), n("g-capacites", "Moteurs et capacités", "/ressources?famille=native"),
-    n("g-apps", "Applications", "/ressources?famille=application"), n("g-machines", "Infrastructures et machines", "/infra/machines"), n("g-connexions", "Connexions et identifiants", "/ressources?famille=connexion"), n("g-savoir", "Patrimoine scientifique et cognitif", "/patrimoine/tous"),
-  ]),
-  n("explorateur", "Explorateur", "/fichiers", [
-    n("personnel", "Dossier personnel", "/fichiers?lieu=personnel"), n("documents", "Documents", "/fichiers?lieu=documents"), n("telechargements", "Téléchargements", "/fichiers?lieu=telechargements"), n("images", "Images", "/fichiers?lieu=images"),
-    n("videos", "Vidéos", "/fichiers?lieu=videos"), n("musique", "Audio et musique", "/fichiers?lieu=musique"), n("archives", "Archives", "/fichiers?genre=archive"), n("corbeille", "Corbeille", "/corbeille"), n("favoris", "Favoris", "/favoris"), n("tags", "Tags", "/tags"),
-    n("locaux", "Emplacements locaux", "/emplacements"), n("distants", "Emplacements distants", "/emplacements?vue=distants"), n("derives", "Transformations", "/transformations"),
-  ]),
-  n("patrimoine", "Patrimoine", undefined, [
-    n("p-git", "Dépôts Git", "/git"), n("p-corpus", "Corpus et documentation", "/patrimoine/corpus"), n("p-sci", "Patrimoine scientifique", "/patrimoine/physique"),
-    n("p-math", "Patrimoine mathématique", "/patrimoine/mathematiques", [n("math-objets", "Objets", "/uwg?vue=recherche"), n("math-theoremes", "Théorèmes et axiomes", "/patrimoine/mathematiques?genre=lean"), n("math-calcul", "Calcul symbolique", "/calcul"), n("math-campagnes", "Campagnes", "/patrimoine/mathematiques?vue=campagnes")]),
-    n("p-preuves", "Preuves et démonstrations", "/preuves"), n("p-uwg", "Universal World Graph", "/uwg?vue=global", undefined, "UWG graphe"), n("p-memoire", "Mémoire native", "/memoire"), n("p-archives", "Archives historiques", "/patrimoine/corpus?vue=archives"), n("p-surfaces", "Surfaces historiques", "/surfaces"),
-  ]),
-  n("dev", "Développement", undefined, [
-    n("d-projets", "Projets et chantiers", "/projets", [n("d-chantiers", "Chantiers", "/pilot"), n("d-campagnes", "Campagnes", "/vue/campagnes"), n("d-checkpoints", "Missions, contrats et checkpoints", "/missions-registre"), n("d-missions", "Missions", "/projects")]),
-    n("d-travail", "Au travail", "/travail"), n("d-agents", "Agents et sous-agents", "/travail?vue=agents"), n("d-terminaux", "Terminaux et sessions", "/travail?vue=terminaux"),
-    n("d-git", "Git", "/git"), n("d-branches", "Branches et worktrees", "/git?vue=worktrees"), n("d-diff", "Éditeur et différences", "/git?vue=modifications"), n("d-env", "Environnements de développement", "/ressources?famille=runtime"),
-    n("d-tests", "Tests et compilations", "/tests"), n("d-docker", "Docker et conteneurs", "/infra/docker"), n("d-github", "GitHub", "/connections?tab=github"),
-  ]),
-  n("intelligence", "Intelligence Obsidia", undefined, [
-    n("i-brody", "Brody", "/brody"), n("i-sens", "Sens", "/moteurs/sens"), n("i-cognition", "Cognition", "/moteurs/cognition"), n("i-ling", "Linguistique", "/moteurs/linguistique"), n("i-app", "Apprentissage", "/moteurs/apprentissage"),
-    n("i-mem", "Mémoire fractale", "/memoire", [n("m-travail", "Travail", "/memoire?type=travail"), n("m-epi", "Épisodique", "/memoire?type=episodique"), n("m-sem", "Sémantique", "/memoire?type=semantique"), n("m-proc", "Procédurielle", "/memoire?type=procedurielle"), n("m-struct", "Structures natives", "/memoire?type=structures"), n("m-oubli", "Oubli", "/memoire?type=oubli")]),
-    n("i-uwg", "Universal World Graph", "/uwg?vue=global"), n("i-arbres", "Arbres cognitifs", "/uwg?vue=arbres"), n("i-trad", "Translator", "/moteurs/translator"), n("i-rev", "Reverse", "/moteurs/reverse"),
-    n("i-phys", "World Physique", "/patrimoine/physique", [n("ph-modeles", "Modèles", "/patrimoine/physique?vue=modeles"), n("ph-sim", "Simulations et expériences", "/patrimoine/physique?vue=simulations"), n("ph-obs", "Observations et preuves", "/patrimoine/physique?vue=preuves")]), n("i-autres", "Autres capacités natives", "/ressources?famille=native"),
-  ]),
-  n("architecture", "Architecture", undefined, [
-    n("a-vision", "Vision globale", "/uwg?vue=global"), n("a-stack", "Stack Obsidia", "/uwg?vue=stack"),
-    n("a-os", "Couches OS0–OS4", "/couches", [n("os0", "OS0 Moteur", "/couches?os=OS0"), n("os1", "OS1 Cognitif", "/couches?os=OS1"), n("os2", "OS2 MCP", "/couches?os=OS2"), n("os3", "OS3 Reverse", "/couches?os=OS3"), n("os4", "OS4 Traducteur", "/couches?os=OS4")]),
-    n("a-kx", "KX108", "/decisions"), n("a-sigma", "Sigma", "/decisions?organe=sigma"), n("a-obs", "Obsidure", "/obsidure"), n("a-moteurs", "Moteurs natifs", "/vue/organes"), n("a-cap", "Capacités et fonctions", "/registres-capacites"), n("a-dep", "Relations et dépendances", "/vue/dependances"), n("a-contrats", "Contrats et interfaces", "/vue/interfaces"),
-  ]),
-  n("ressources", "Ressources et connexions", undefined, [
-    n("r-toutes", "Toutes les ressources", "/ressources"), n("r-app", "Applications", "/ressources?famille=application"), n("r-ag", "Agents externes", "/ressources?famille=agent"), n("r-ia", "Fournisseurs IA", "/ressources?famille=model_remote"), n("r-loc", "Modèles locaux", "/ressources?famille=model_local"),
-    n("r-mcp", "MCP", "/ressources?famille=mcp"), n("r-api", "API", "/ressources?famille=api"), n("r-cli", "CLI", "/ressources?famille=cli"), n("r-sk", "Skills", "/ressources?famille=skill"), n("r-hk", "Hooks", "/ressources?famille=hook"), n("r-co", "Connecteurs", "/connections"), n("r-coffre", "Coffre et références de secrets", "/coffre"),
-  ]),
-  n("infra", "Infrastructure", undefined, [
-    n("f-app", "Appareils", "/infra/machines"), n("f-loc", "Machine locale", "/infra/locale"), n("f-dist", "Machines distantes", "/infra/machines?vue=distantes"), n("f-srv", "Serveurs", "/infra/serveurs"), n("f-res", "Réseau", "/infra/reseau"), n("f-ssh", "SSH", "/infra/ssh"), n("f-vpn", "VPN", "/infra/vpn"),
-    n("f-sto", "Stockage", "/systeme/stockage"), n("f-svc", "Services", "/infra/services"), n("f-rt", "Runtimes", "/ressources?famille=runtime"), n("f-vm", "Machines virtuelles", "/infra/vms"), n("f-ct", "Conteneurs", "/infra/docker"),
-  ]),
-  n("gouvernance", "Gouvernance P1", undefined, [
-    n("v-const", "Constitution et organes", "/governance", [n("v-art", "Dispositions", "/vue/constitution"), n("v-applic", "Applicabilité", "/vue/applicabilite")]), n("v-gouv", "Gouverner", "/gouvernance"), n("v-opt", "Optimiser", "/improve"), n("v-cons", "Construire", "/build"),
-    n("v-org", "Organisations", "/organization", [n("v-orga", "Organigrammes", "/organigramme"), n("v-unites", "Unités organisationnelles", "/fiches/services")]), n("v-act", "Identités et acteurs", "/fiches/acteurs"), n("v-roles", "Fonctions et casquettes", "/fiches/fonctions"), n("v-droits", "Droits et habilitations", "/fiches/droits"),
-    n("v-mand", "Missions et mandats", "/pilotage"), n("v-proc", "Processus", "/workflows"), n("v-auto", "Automatisations", "/agents"), n("v-dec", "Décisions et approbations", "/approvals"), n("v-resp", "Responsabilités", "/fiches/responsabilites"), n("v-fautes", "Fautes et sanctions", "/fiches/fautes"), n("v-jur", "Juridictions", "/fiches/juridictions"),
-    n("v-exec", "Exécution gouvernée", "/governed"), n("v-recus", "Reçus et preuves", "/heritage"), n("v-exc", "Exceptions", "/vue/exceptions"), n("v-admin", "Administration", "/vue/administration"),
-  ]),
-  n("qualif", "Qualification", undefined, [
-    n("q-obs", "Obsidure", "/obsidure"), n("q-centre", "Centre de qualification", "/vue/qualification"), n("q-fonctions", "État des fonctions", "/qualification"), n("q-camp", "Campagnes de tests", "/tests"), n("q-reg", "Régressions", "/tests?vue=echecs"), n("q-aud", "Audits", "/activite?vue=audit"),
-    n("q-man", "Manifestes", "/vue/validations"), n("q-prov", "Provenance", "/vue/tracabilite"), n("q-rejeu", "Rejouabilité", "/heritage"), n("q-freeze", "Freeze et releases", "/vue/blocages"),
-  ]),
-  n("systeme", "Système", undefined, [
-    n("s-perf", "Ressources et performances", "/systeme/performances"), n("s-prog", "Programmes", "/systeme/programmes"), n("s-proc", "Processus", "/systeme/processus"), n("s-svc", "Services actifs", "/infra/services"), n("s-maj", "Mises à jour", "/systeme/mises-a-jour"), n("s-sto", "Stockage", "/systeme/stockage"), n("s-esp", "Libérer de l’espace", "/systeme/espace"),
-    n("s-maint", "Maintenance et sauvegardes", "/systeme/sauvegardes"), n("s-sec", "Sécurité", "/vue/securite"), n("s-pref", "Préférences", "/preferences"),
-  ]),
+/** Navigation principale : cinq groupes. Stack, Patrimoine et P1 possèdent chacun leur navigation interne. */
+export type Entry = { id: string; label: string; to: string; own: RegExp };
+export const founderGroups: Array<{ label: string; items: Entry[] }> = [
+  { label: "Espace de travail", items: [
+    { id: "accueil", label: "Accueil", to: "/accueil", own: /^\/accueil/ },
+    { id: "projets", label: "Projets et chantiers", to: "/projets", own: /^\/(projets|projet|chantier|ranger|git|tests)(\/|$)/ },
+    { id: "agents", label: "Agents", to: "/travail", own: /^\/(travail|session|activite)(\/|$)/ },
+    { id: "traiter", label: "À traiter", to: "/a-traiter", own: /^\/a-traiter/ },
+  ] },
+  { label: "Mon ordinateur", items: [
+    { id: "ordinateur", label: "Explorateur", to: "/fichiers", own: /^\/(fichiers?|corbeille|emplacements|transformations|favoris|tags)$/ },
+    { id: "terminaux", label: "Terminaux", to: "/terminaux", own: /^\/(terminaux|session\/obsidia)/ },
+    { id: "ressources", label: "Ressources", to: "/ressources", own: /^\/(ressources?|coffre)(\/|$)/ },
+    { id: "machines", label: "Machines", to: "/machines", own: /^\/(machines|infra|systeme)(\/|$)/ },
+  ] },
+  { label: "Obsidia", items: [
+    { id: "stack", label: "Stack Obsidia", to: "/stack", own: /^\/stack(\/|$)/ },
+    { id: "patrimoine", label: "Patrimoine", to: "/patrimoine", own: /^\/patrimoine(\/|$)/ },
+  ] },
+  { label: "P1", items: [{ id: "p1", label: "Gouvernance", to: "/p1", own: /^\/p1(\/|$)/ }] },
+  { label: "", items: [{ id: "parametres", label: "Paramètres", to: "/preferences", own: /^\/preferences/ }] },
 ];
+export const founderNav: Entry[] = founderGroups.flatMap((g) => g.items);
+export const navOf = (path: string) => founderNav.find((e) => e.id === "terminaux" && e.own.test(path))?.id || founderNav.find((e) => e.own.test(path.split("?")[0]))?.id || "";
 
-/** Navigation principale : onze entrées. Les rubriques ci-dessus restent toutes accessibles par la recherche, par leur contexte et par les pages Obsidia, P1 Gouvernance, Machines et Paramètres. */
-export const founderNav: Array<{ id: string; label: string; to: string; own: RegExp; tops?: string[] }> = [
-  { id: "accueil", label: "Accueil", to: "/accueil", own: /^\/accueil/ },
-  { id: "ordinateur", label: "Ordinateur", to: "/fichiers", own: /^\/(fichiers?|corbeille|emplacements|transformations|favoris|tags)$/ },
-  { id: "projets", label: "Projets", to: "/projets", own: /^\/(projets|projet|git|tests|missions-registre|projects|pilot)(\/|$)/ },
-  { id: "terminaux", label: "Terminaux", to: "/terminaux", own: /^\/(terminaux|session\/obsidia)/ },
-  { id: "agents", label: "Agents", to: "/travail", own: /^\/(travail|session|activite)(\/|$)/ },
-  { id: "demander", label: "Demander", to: "/interventions", own: /^\/(interventions|approvals|discussion|chat)$/ },
-  { id: "ressources", label: "Ressources", to: "/ressources", own: /^\/(ressources?|coffre|connections)(\/|$)/ },
-  { id: "machines", label: "Machines", to: "/machines", own: /^\/(machines|infra|systeme)(\/|$)/, tops: ["infra", "systeme"] },
-  { id: "obsidia", label: "Obsidia", to: "/obsidia", own: /^\/obsidia/, tops: ["direction", "intelligence", "architecture", "patrimoine", "dev"] },
-  { id: "p1", label: "P1 Gouvernance", to: "/p1", own: /^\/(p1|governance|gouvernance|governed|decisions|heritage|organization|organigramme|fiches|workflows|agents|pilotage|improve|build|qualification|vue|obsidure)(\/|$)/, tops: ["gouvernance", "qualif"] },
-  { id: "parametres", label: "Paramètres", to: "/preferences", own: /^\/preferences/ },
+/** Espaces à navigation interne. On reste dans l'espace tant qu'on n'ouvre pas un objet qui appartient à un autre. */
+export type Space = { id: string; title: string; home: string; groups: Array<{ label: string; items: Node[] }> };
+export const spaces: Space[] = [
+  { id: "stack", title: "Stack Obsidia", home: "/stack", groups: [
+    { label: "Comprendre", items: [n("st-vue", "Vue d’ensemble", "/stack"), n("st-archi", "Architecture native", "/stack/architecture", undefined, "couches trajet étapes"), n("st-os", "Couches OS0–OS4", "/stack/couches"), n("st-org", "Organes et moteurs", "/stack/organes", undefined, "moteurs natifs sens cognition linguistique apprentissage"), n("st-rel", "Relations et dépendances", "/stack/relations")] },
+    { label: "Penser", items: [n("st-int", "Intelligence", "/stack/intelligence", undefined, "cognition modules continuum ghostlogic era"), n("st-brody", "Brody", "/stack/brody", undefined, "conversation atelier"), n("st-con", "Connaissance", "/stack/connaissance", undefined, "oracles graphe"), n("st-arb", "34 arbres cognitifs", "/stack/arbres"), n("st-uwg", "Graphe universel", "/stack/graphe", undefined, "Universal World Graph UWG"), n("st-mem", "Mémoire", "/stack/memoire", undefined, "fractale épisodique sémantique procédurielle oubli")] },
+    { label: "Faire", items: [n("st-cons", "Construire et traduire", "/stack/construire", undefined, "translator reverse langage"), n("st-obs", "Obsidure", "/stack/obsidure", undefined, "atelier réparer code"), n("st-tra", "Translator", "/stack/moteur/translator"), n("st-rev", "Reverse", "/stack/moteur/reverse"), n("st-cap", "Capacités natives", "/stack/capacites", undefined, "CAP fonctions registres")] },
+    { label: "Décider", items: [n("st-kx", "KX108", "/stack/kx108", undefined, "autorité décision noyau"), n("st-sig", "Sigma", "/stack/sigma", undefined, "avis consultatif")] },
+    { label: "Vérifier", items: [n("st-etat", "États de raccordement", "/stack/etats", undefined, "raccordé candidat testé")] },
+  ] },
+  { id: "patrimoine", title: "Patrimoine", home: "/patrimoine", groups: [
+    { label: "", items: [n("pa-vue", "Vue d’ensemble", "/patrimoine")] },
+    { label: "Retrouver", items: [n("pa-src", "Sources et dépôts", "/patrimoine/sources"), n("pa-arc", "Archives", "/patrimoine/archives"), n("pa-tra", "Travaux historiques", "/patrimoine/travaux"), n("pa-cor", "Corpus", "/patrimoine/corpus")] },
+    { label: "Savoir", items: [n("pa-sci", "Patrimoine scientifique", "/patrimoine/scientifique", undefined, "world physique"), n("pa-math", "Mathématiques", "/patrimoine/mathematiques", undefined, "théorèmes axiomes lean calcul symbolique"), n("pa-mon", "Mondes et simulations", "/patrimoine/mondes"), n("pa-pre", "Preuves", "/patrimoine/preuves", undefined, "démonstrations validations")] },
+    { label: "Reprendre", items: [n("pa-reu", "Réunifications", "/patrimoine/reunifications", undefined, "conservation matrice"), n("pa-non", "Composants non intégrés", "/patrimoine/composants"), n("pa-can", "Capacités candidates", "/patrimoine/candidates"), n("pa-int", "Interfaces historiques", "/patrimoine/interfaces", undefined, "V1 V12 console surfaces"), n("pa-dem", "Démonstrateurs", "/patrimoine/demonstrateurs", undefined, "jarjar démonstration")] },
+  ] },
+  { id: "p1", title: "P1 Gouvernance", home: "/p1", groups: [
+    { label: "", items: [n("p1-vue", "Vue d’ensemble", "/p1")] },
+    { label: "Gouverner", items: [n("p1-op", "Contrôler une opération", "/p1/operation"), n("p1-app", "Approbations", "/p1/approbations"), n("p1-dec", "Décisions", "/p1/decisions"), n("p1-exe", "Exécution gouvernée", "/p1/execution"), n("p1-his", "Historique et preuves", "/p1/historique", undefined, "reçus audit relecture"), n("p1-con", "Constitution", "/p1/constitution", undefined, "dispositions applicabilité"), n("p1-sec", "Sécurité et sauvegardes", "/p1/securite")] },
+    { label: "Organiser", items: [n("p1-org", "Organisation", "/p1/organisation", undefined, "organigramme fiches services personnes"), n("p1-man", "Mandats et délégations", "/p1/mandats"), n("p1-mis", "Missions", "/p1/missions")] },
+    { label: "Optimiser", items: [n("p1-opt", "Améliorer un fonctionnement", "/p1/optimiser")] },
+    { label: "Construire", items: [n("p1-bat", "Construire et réparer", "/p1/construire"), n("p1-pro", "Processus", "/p1/processus", undefined, "workflows"), n("p1-ass", "Assistants métier", "/p1/assistants"), n("p1-con2", "Convergence", "/p1/convergence", undefined, "chantiers techniques piloter")] },
+    { label: "Qualifier", items: [n("p1-fon", "État des fonctions", "/p1/fonctions"), n("p1-qua", "Centre de qualification", "/p1/qualification", undefined, "freeze blocages manifestes traçabilité"), n("p1-reg", "Registres", "/p1/registres")] },
+  ] },
 ];
-export const navOf = (path: string) => founderNav.find((n) => n.own.test(path.split("?")[0]))?.id || "obsidia";
+export const spaceOf = (path: string) => { const id = path.split("?")[0].split("/")[1]; return spaces.find((s) => s.id === id); };
+
+/** Rubriques propres aux objets de l'ordinateur et des ressources : trouvées par la recherche et par leur page. */
+const inside: Node[] = [
+  n("i-projets", "Projets et chantiers", undefined, [n("ranger", "À ranger", "/ranger", undefined, "trier sessions dépôts dossiers"), n("git", "Dépôts Git", "/git"), n("git-wt", "Copies de travail", "/git?vue=worktrees", undefined, "worktrees branches"), n("git-mod", "Modifications en cours", "/git?vue=modifications", undefined, "diff"), n("tests", "Tests et compilations", "/tests"), n("tests-ko", "Tests en échec", "/tests?vue=echecs", undefined, "régressions")]),
+  n("i-agents", "Agents", undefined, [n("activite", "Activité", "/activite", undefined, "historique général"), n("discussion", "Demander à Obsidia", "/discussion", undefined, "assistant conversation question")]),
+  n("i-ordi", "Explorateur", undefined, [["personnel", "Dossier personnel"], ["documents", "Documents"], ["telechargements", "Téléchargements"], ["images", "Images"], ["videos", "Vidéos"], ["musique", "Musique"]].map(([k, l]) => n(`f-${k}`, l, `/fichiers?lieu=${k}`)).concat([n("f-arch", "Archives compressées", "/fichiers?genre=archive"), n("corbeille", "Corbeille", "/corbeille"), n("favoris", "Favoris", "/favoris"), n("tags", "Étiquettes", "/tags"), n("empl", "Emplacements locaux", "/emplacements"), n("empld", "Emplacements distants", "/emplacements?vue=distants"), n("transf", "Transformations", "/transformations")])),
+  n("i-res", "Ressources", undefined, [["application", "Applications"], ["agent", "Agents externes"], ["model_remote", "Fournisseurs IA"], ["model_local", "Modèles locaux"], ["mcp", "Serveurs MCP"], ["api", "API"], ["cli", "Outils en ligne de commande"], ["skill", "Skills"], ["hook", "Hooks"], ["runtime", "Environnements d’exécution"], ["connexion", "Connexions et identifiants"]].map(([k, l]) => n(`r-${k}`, l, `/ressources?famille=${k}`)).concat([n("r-gest", "Gestionnaire de connexions", "/ressources/connexions", undefined, "connecteurs github oauth"), n("coffre", "Coffre", "/coffre", undefined, "secrets")])),
+  n("i-mach", "Machines", undefined, [n("m-loc", "Machine locale", "/infra/locale"), n("m-dist", "Machines distantes", "/infra/machines?vue=distantes"), n("m-app", "Appareils", "/infra/machines"), n("m-srv", "Serveurs", "/infra/serveurs"), n("m-res", "Réseau", "/infra/reseau"), n("m-ssh", "SSH", "/infra/ssh"), n("m-vpn", "VPN", "/infra/vpn"), n("m-svc", "Services", "/infra/services"), n("m-doc", "Docker et conteneurs", "/infra/docker"), n("m-vm", "Machines virtuelles", "/infra/vms"), n("s-perf", "Performances", "/systeme/performances"), n("s-prog", "Programmes", "/systeme/programmes"), n("s-proc", "Processus Windows", "/systeme/processus"), n("s-maj", "Mises à jour", "/systeme/mises-a-jour"), n("s-sto", "Stockage", "/systeme/stockage"), n("s-esp", "Libérer de l’espace", "/systeme/espace"), n("s-sauv", "Maintenance et sauvegardes", "/systeme/sauvegardes")]),
+];
+/** Tout ce qui s'ouvre par une adresse, pour la recherche, le fil d'Ariane et les titres d'onglets. */
+export const founderTree: Node[] = [
+  ...founderGroups.filter((g) => g.label !== "").map((g) => n(`g-${g.label}`, g.label, undefined, g.items.map((i) => n(i.id, i.label, i.to)))), n("parametres", "Paramètres", "/preferences"),
+  ...spaces.map((s) => n(`sp-${s.id}`, s.title, undefined, s.groups.flatMap((g) => g.items.filter((i) => i.to !== s.home)))), ...inside,
+];
