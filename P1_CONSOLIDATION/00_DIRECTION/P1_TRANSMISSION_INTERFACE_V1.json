@@ -1,0 +1,266 @@
+{
+ "schema": "P1_INTERFACE_TRANSMISSION_V1",
+ "date": "2026-12-24",
+ "objet": "Dossier UNIQUE de transmission au chantier interface : permet à un autre agent de raccorder l'interface au produit natif P1 sans réimplémenter sa logique métier.",
+ "references_git": {
+  "depot_canonique": "C:\\Users\\User\\obsidia-convergence",
+  "reference_de_cloture": {
+   "commit": "f68677980b586e49cae798db3acf86da6f7d24d5",
+   "tag": "p1-cloture-socle-natif-20261224",
+   "branche": "main (promu par le Fondateur)"
+  },
+  "etapes_precedentes": {
+   "3fc0a88e09fc6de310db7850ff75cab54e93df4e": "p1-achevement-fonctionnel-20261224",
+   "3fb3dccee2a200de2910c01895b4de3490b790ce": "p1-coherence-canonique-20261224",
+   "163c82dc6791cc2c35a0704ab346e491de47f76e": "p1-skips-closed-20261224"
+  },
+  "cette_passe": "tag p1-transmission-exploitation-20261224 (résoudre le commit par `git rev-parse p1-transmission-exploitation-20261224^{commit}` ; la sauvegarde est ObsidiaP1Backups\\consolidation_20261222\\p1-transmission-exploitation-20261224.bundle)",
+  "origin_main": "inchangé (8215e4d…) : rien n'a été poussé",
+  "obtenir_un_dossier_de_lecture": "git -C C:\\Users\\User\\obsidia-convergence worktree add --detach C:\\Users\\User\\OBSIDIA_P1_INTERFACE_REF p1-cloture-socle-natif-20261224   (ne rien modifier dans ce dossier ; ne pas toucher aux autres worktrees)"
+ },
+ "chemins_exacts": {
+  "point_d_entree_unique": "assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py",
+  "runtime": "assembly\\g1_g2_runtime_v1",
+  "console_et_serveur": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console",
+  "serveur": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\backend\\server.py (application : backend\\api.py)",
+  "reference_json": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference",
+  "documents_canoniques": "P1_CONSOLIDATION\\00_DIRECTION",
+  "scripts_de_demarrage": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\scripts (START_P1_CONSOLE.ps1, STOP_P1_CONSOLE.ps1, CHECK_P1_CONSOLE.ps1, START_P1_PRODUCT.ps1)",
+  "sauvegardes": "C:\\Users\\User\\ObsidiaP1Backups\\consolidation_20261222 (ne jamais supprimer)"
+ },
+ "environnement_observe": {
+  "systeme": "Windows 11 Pro",
+  "python": "3.13.3",
+  "fastapi_uvicorn": [
+   "0.115.14",
+   "0.46.0"
+  ],
+  "wsl": "Ubuntu (nécessaire seulement pour exécuter des tests de candidats en confinement)"
+ },
+ "demarrage": {
+  "cli": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py <zone> <commande> [options]  ·  `zones` liste les zones, `commandes` les commandes, `demo [--pause]` la démonstration",
+  "serveur_local": "cd assembly\\g1_g2_runtime_v1\\apps ; python p1_governance_console\\backend\\server.py --host 127.0.0.1 --port 8410   (port d'essai utilisé le 24/12 : 8499) ; arrêt : arrêter le processus que VOUS avez lancé (ou STOP_P1_CONSOLE.ps1)",
+  "isolation_pour_les_essais": "LOCALAPPDATA et APPDATA vers un dossier vide, variables OBSIDIA_* retirées, PYTHONUTF8=1, PYTHONDONTWRITEBYTECODE=1 (voir P1_FINAL_QUALIFICATION_PROCEDURE_FR.md §2)",
+  "sondage_reproductible_des_routes": "python -c \"import urllib.request,json;b='http://127.0.0.1:8499';s=json.loads(urllib.request.urlopen(b+'/openapi.json').read());print(sorted(f'{m.upper()} {p}' for p,v in s['paths'].items() for m in v if m=='get' and '{' not in p))\"  puis appeler UNIQUEMENT ces GET, en excluant les chemins contenant oauth, gmail, github, mcp, api-client, provider, connect, secret, terminal, agents/, orchestr, execute, run, start, stop ; ne JAMAIS appeler POST, PUT, PATCH ni DELETE"
+ },
+ "preconditions": [
+  "Lire les avertissements du dossier de raccordement : inventaire statique ≠ enregistrement ≠ sondage ≠ qualification.",
+  "Les zones natives (admin, gouvernance, organisation…) s'exécutent depuis le dossier du runtime : TOUT chemin passé en argument doit être ABSOLU (un chemin relatif donne un HOLD « fichier introuvable », vérifié le 24/12).",
+  "Codes de sortie : 0 succès, 2 refus légitime (HOLD, REJECTED, BLOCK), 1 erreur, 3 refus d'export natif ; l'interface affiche le refus tel quel.",
+  "La zone `produit` de la CLI exige le serveur local démarré.",
+  "Exécuter un candidat de construction exige WSL ; sans WSL : refus. `--sans-confinement` n'accepte que du calcul pur.",
+  "Une seule copie de 2 Go à la fois ; vérifier l'espace disque (≈99 % utilisé le 24/12)."
+ ],
+ "interdits_pour_l_interface": [
+  "Ne jamais réimplémenter la logique métier : appeler la CLI ou les routes.",
+  "Ne jamais décider (FRONTEND_AUTHORITY = NONE) ni contourner un HOLD.",
+  "Ne jamais appeler une route d'écriture ou de connecteur externe sans décision explicite de l'utilisateur.",
+  "Ne jamais afficher « disponible » pour une route non sondée ou non qualifiée.",
+  "Ne jamais lire, copier ou exposer la clé K1 ; ne jamais lancer le test K1.",
+  "Ne jamais exécuter un candidat non confiné ; ne jamais présenter le confinement WSL comme complet.",
+  "Ne pas toucher à OBSIDIA_UNIFIED ni à KX108, Sigma, Obsidure."
+ ],
+ "limites_connues": [
+  "Confinement des candidats PARTIEL (P1_OBSIDURE_CONFINEMENT_FR.md).",
+  "Anti-rollback NON prouvé ; client de témoin non construit ; indépendance du témoin non établie.",
+  "Constitution non ratifiée ; identité civile non attestée ; G4Q = HOLD.",
+  "Les 124 SKIP natifs sont des SKIP ; 16 tests historiques conservés en échec (pont documenté).",
+  "/product et /product/ répondent 404 : l'interface produit n'est pas servie dans cet état du dépôt.",
+  "Les routes d'écriture (109) et 28 routes à paramètre ou connecteur n'ont pas été sondées."
+ ],
+ "index_des_documents": [
+  {
+   "section": "B. Contrat des commandes",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_FUNCTION_REFERENCE_FR.md",
+   "role": "Référence lisible : 62 commandes de la zone fonctions + 8 zones natives (110 commandes)",
+   "sha256": "3551f660cbbab29f9936d87a430403abd69c9e3d46fe8f98539fd48cf4f670d2",
+   "octets": 96639
+  },
+  {
+   "section": "B. Contrat des commandes",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_FUNCTION_REFERENCE_V1.json",
+   "role": "Même référence, exploitable par programme (paramètres, résultats, préconditions, erreurs, preuves, effets, limites)",
+   "sha256": "47c059a14f2e34ebf14eed986862bdf0bf3f2c2987fb28c2c64893a01d9967b4",
+   "octets": 214052
+  },
+  {
+   "section": "B. Contrat des commandes",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\P1_FUNCTION_METADATA_V1.json",
+   "role": "Métadonnées rédigées de la zone fonctions",
+   "sha256": "f977d6f074bf53594f0a576dbcb017b3200a146c176593c13fbd9b0e876dedc9",
+   "octets": 40131
+  },
+  {
+   "section": "B. Contrat des commandes",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\P1_ZONES_METADATA_V1.json",
+   "role": "Contrats rédigés des zones natives",
+   "sha256": "a0c9ea835ea7f3af38dd02b5eb63b7ffe582f58b315de1fa8d2dcd62e7817265",
+   "octets": 12700
+  },
+  {
+   "section": "C. Dossier de raccordement : fonctionnalités, fonctions, dispositions, routes, adaptateurs",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_INTERFACE_CONNECTION_DOSSIER_FR.md",
+   "role": "15 fonctionnalités, 27 fonctions, 105 dispositions, 222 routes (avec niveau de preuve), 52 adaptateurs",
+   "sha256": "556e3a03ed180b699822abf290e04521da1fb1b590f1875b82acc2b6ce0fd7c9",
+   "octets": 44301
+  },
+  {
+   "section": "C. Dossier de raccordement : fonctionnalités, fonctions, dispositions, routes, adaptateurs",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_INTERFACE_CONNECTION_DOSSIER_V1.json",
+   "role": "Même dossier, exploitable par programme",
+   "sha256": "569cd03c660859fbf7f3acb124d3c16b10218990e8961d75fbc622e63a0f2000",
+   "octets": 170816
+  },
+  {
+   "section": "C. Dossier de raccordement : fonctionnalités, fonctions, dispositions, routes, adaptateurs",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\P1_API_INVENTORY_V1.json",
+   "role": "Inventaire statique des interfaces existantes",
+   "sha256": "95cdb758d48622f59a4a84bb17c0294e2719771425d668ec7a3108726ed161aa",
+   "octets": 21062
+  },
+  {
+   "section": "C. Dossier de raccordement : fonctionnalités, fonctions, dispositions, routes, adaptateurs",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\P1_CLI_ENTRYPOINTS.json",
+   "role": "Les 15 fonctionnalités et leurs commandes",
+   "sha256": "95a38624a7d7944d9f2674188d2ebb02539b854c08093365f75cce3aaaecb028",
+   "octets": 22248
+  },
+  {
+   "section": "C. Dossier de raccordement : fonctionnalités, fonctions, dispositions, routes, adaptateurs",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\CAPABILITY_MATURITY_MATRIX.csv",
+   "role": "Les 27 fonctions : maturité, preuves, limites",
+   "sha256": "1d054a0950db41f0db70008decc9b4ac2fa3bbbd059f75f36e9f4cb91a5b1439",
+   "octets": 12287
+  },
+  {
+   "section": "C. Dossier de raccordement : fonctionnalités, fonctions, dispositions, routes, adaptateurs",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\P1_CLI_ACTIVATION.json",
+   "role": "Tests reliés à chaque fonction",
+   "sha256": "6bfad1a143b2304d39bebbfe7dad4e3fb65ee6f82378a6b7a19589c1288ba8c2",
+   "octets": 8145
+  },
+  {
+   "section": "D. Sécurité, noyau et limites",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_OBSIDURE_CONFINEMENT_FR.md",
+   "role": "Confinement des candidats : mécanismes, limites (PARTIEL)",
+   "sha256": "097dbd9372094f143a271ffd79d5279e67756c0d90c9b2a231f0ada9c0110681",
+   "octets": 5725
+  },
+  {
+   "section": "D. Sécurité, noyau et limites",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_KERNEL_DEPENDENCIES_FR.md",
+   "role": "Noyau : travaux annoncés confrontés aux acquisitions, dépendances de P1",
+   "sha256": "020ce5c900c57c545c77dc60845228763a876f5d0e93e17f82ae192dd91ee368",
+   "octets": 7856
+  },
+  {
+   "section": "D. Sécurité, noyau et limites",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\P1_GUARANTEE_BRIDGE_16_V1.json",
+   "role": "Pont des 16 garanties historiques",
+   "sha256": "061ffe4274fb1e669adc3a533b137938c7756c3f1f8d5976e6312753451d5ade",
+   "octets": 20232
+  },
+  {
+   "section": "D. Sécurité, noyau et limites",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\P1_HISTORICAL_QUALIFICATION_RECOVERY_V1.json",
+   "role": "PASS d'origine des 16 tests",
+   "sha256": "e76dd22498d2c33eb1a31b4dd2aeb6e218e806185f31e7c1f5811165b3dc99bd",
+   "octets": 5306
+  },
+  {
+   "section": "D. Sécurité, noyau et limites",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\P1_REMAINING_WORK_V1.json",
+   "role": "Ce qui reste : construction, décision, infrastructure",
+   "sha256": "91c9cf0e88035723cf8270b5d84eaad307224efc5b7333a59f96b9956d726f35",
+   "octets": 7893
+  },
+  {
+   "section": "E. Dossiers de décision du Fondateur",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_DECISION_C22_COMMERCIAL_FR.md",
+   "role": "C22 : offres (trois niveaux du livre blanc, sans prix)",
+   "sha256": "17725bbe7a5ad36aac21d5698ba31922168500fe13d217e93856d9b60676d093",
+   "octets": 6227
+  },
+  {
+   "section": "E. Dossiers de décision du Fondateur",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_DECISION_C26_PORTABILITY_FR.md",
+   "role": "C26 : portabilité entre vos machines",
+   "sha256": "003d50e0565766acf095b0aa5c3c557cdfcff13ce5d1641be4138ce45fd64b19",
+   "octets": 6356
+  },
+  {
+   "section": "E. Dossiers de décision du Fondateur",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_C26_ASSURANCE_MODELS_FR.md",
+   "role": "C26 : fiches des modèles M1 à M4",
+   "sha256": "0ac691d48a8365681e1ddf54a5c4edf6428ebf0e5781e8fae3751de0b9fac753",
+   "octets": 6765
+  },
+  {
+   "section": "E. Dossiers de décision du Fondateur",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_DECISION_IDENTITY_FR.md",
+   "role": "Identité : quatre notions distinctes",
+   "sha256": "9989fb8a3f08bb64b3cf22be3e389e3427d5de3164b56e557f29c2a02bde7e59",
+   "octets": 4720
+  },
+  {
+   "section": "E. Dossiers de décision du Fondateur",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_DECISION_RATIFICATION_PROCEDURE_FR.md",
+   "role": "Ratification : procédure préparée, non exécutée",
+   "sha256": "c704be85351c4cb14e62c8efe78cfa8c9790cdbb772d03aef54833c9ebe20dbc",
+   "octets": 5613
+  },
+  {
+   "section": "E. Dossiers de décision du Fondateur",
+   "chemin": "assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\reference\\P1_FOUNDER_QUALIFICATIONS_V1.json",
+   "role": "K1 : qualification réussie, provenance et limites",
+   "sha256": "1f92a1d0674943d682e100d88cf70d59a226139346fc20ffbe57d7ea2c0f1148",
+   "octets": 2657
+  },
+  {
+   "section": "F. Qualification et reçu",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_FINAL_QUALIFICATION_PROCEDURE_FR.md",
+   "role": "Procédure unique de qualification finale (non lancée)",
+   "sha256": "6069ccc598d59287b68ed9df8f7af1d2b008109c19b5cca9b239e038be942a7b",
+   "octets": 10657
+  },
+  {
+   "section": "F. Qualification et reçu",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_FINAL_QUALIFICATION_PROCEDURE_V1.json",
+   "role": "Mêmes étapes, exploitables par programme",
+   "sha256": "fd8b613d8203c4627f8cc52be39f5639897202f251fc4c74f6fdc979fbb6e82e",
+   "octets": 10765
+  },
+  {
+   "section": "F. Qualification et reçu",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_FINAL_RECEIPT.json",
+   "role": "Reçu canonique (V13)",
+   "sha256": "a56dce86ce5f156d04adeda68e40c526f294cf27e674405c3edacbfd38aa156d",
+   "octets": 24454
+  },
+  {
+   "section": "F. Qualification et reçu",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_CLI_GUIDE_FR.md",
+   "role": "Guide d'usage de la porte unique",
+   "sha256": "44936b47868a9afc109c542ca334babfb3e24976b6dbed7fd2daaed44ca66872",
+   "octets": 15687
+  },
+  {
+   "section": "F. Qualification et reçu",
+   "chemin": "P1_CONSOLIDATION\\00_DIRECTION\\P1_FOUNDER_REPLAY_COMMANDS.md",
+   "role": "Procédure K1 (réservée au Fondateur)",
+   "sha256": "35619867ef72785971fb238fb7477043f985e544b26f5bb5ad47fc5bb1d54549",
+   "octets": 4305
+  }
+ ],
+ "verification_de_l_index": "python -c \"import json,hashlib,pathlib;d=json.loads(pathlib.Path('P1_CONSOLIDATION/00_DIRECTION/P1_TRANSMISSION_INTERFACE_V1.json').read_text(encoding='utf-8'));print([x['chemin'] for x in d['index_des_documents'] if hashlib.sha256(pathlib.Path(x['chemin'].replace('\\\\','/')).read_bytes()).hexdigest()!=x['sha256']])\"  → liste vide attendue",
+ "invariants": {
+  "K1_FOUNDER_REPLAY": "PASS",
+  "KX108_ONLY": true,
+  "KX108_AUTHORITY": "UNCHANGED",
+  "FRONTEND_AUTHORITY": "NONE",
+  "CLI_AUTHORITY": "NONE",
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "VOIE_B": "HOLD"
+ }
+}

@@ -1,5 +1,5 @@
 {
- "schema": "P1_FINAL_RECEIPT_V12",
+ "schema": "P1_FINAL_RECEIPT_V13",
  "date": "2026-12-23",
  "candidat_mesure": "672646b24475f5e47c3bea1f83869a52cfd7690c (qualification finale A à F) ; c83c301 (correctif CLI) ; 2fe5fb0 = base canonique promue",
  "correctif_ulterieur": "c83c301 (organisation modele crée le dossier de destination ; 1 fichier de CLI + 1 test)",
@@ -289,7 +289,7 @@
   },
   "E_interface": {
    "fichier": "P1_INTERFACE_CONNECTION_DOSSIER_FR.md / .json",
-   "contenu": "15 fonctionnalités, 27 fonctions, 105 dispositions (R07E), 62 commandes + 8 zones natives (110 commandes), 222 routes, 52 adaptateurs, contrats, démarrage et qualification",
+   "contenu": "15 fonctionnalités, 27 fonctions, 105 dispositions (état courant S31 : 105/105 démontrées en laboratoire, preuve formelle 0, non ratifiées ; statuts R08 conservés comme historique), 62 commandes + 8 zones natives (110 commandes), 222 routes, 52 adaptateurs, contrats, démarrage et qualification",
    "routes": "222 dans les sources = 222 enregistrées (215 dans openapi + 7 pages cachées) ; sondage réel d'un serveur local lancé puis arrêté par l'assistant : 80 GET accessibles, 5 répondent 4xx (3 paramètres de requête manquants, 2 pages /product absentes), 109 écritures et 28 routes à paramètre ou connecteur NON appelées ; 177 des 215 chemins sont cités par un test (mention textuelle, pas une qualification)",
    "distinction": "inventaire statique, enregistrement, sondage et qualification sont quatre niveaux séparés"
   },
@@ -304,6 +304,44 @@
    "mécanisme d'un confinement complet avant tout candidat arbitraire (H9)"
   ],
   "tests_rejoues": "voir ci-dessous (zone fonctions, projets F9, binder, console)",
+  "invariants": {
+   "K1_FOUNDER_REPLAY": "PASS",
+   "KX108_ONLY": true,
+   "KX108_AUTHORITY": "UNCHANGED",
+   "FREEZE": "HOLD",
+   "RELEASE": "HOLD",
+   "VOIE_B": "HOLD"
+  }
+ },
+ "PASSAGE_A_L_EXPLOITATION_24_12": {
+  "reference_de_cloture": "f686779 (promu dans main par le Fondateur ; tag p1-cloture-socle-natif-20261224)",
+  "correction_d_une_incoherence": "le dossier de raccordement affichait les statuts R08 (25 dispositions démontrées) comme état courant ; l'état courant est S31 (105/105 démontrées en laboratoire, preuve formelle 0, constitution non ratifiée) ; le dossier est corrigé et R08 est marqué historique",
+  "securite": {
+   "defaut": "aucun candidat n'est exécuté sans confinement ; refus si WSL absent",
+   "option_sans_confinement": "--sans-confinement n'exécute plus QUE du calcul pur (liste blanche stricte : ni import, ni while, ni classe, ni open, ni eval, ni attribut caché ; fonctions intégrées restreintes ; expressions de test filtrées) : un candidat arbitraire est refusé même avec cette option",
+   "wsl": "confinement PARTIEL, documenté (pas de seccomp, système Linux lisible, noyau WSL2 partagé, Python seulement) ; jamais présenté comme un confinement complet",
+   "tests": "test d'acceptation du calcul pur, 13 refus, filtrage des expressions, refus sans WSL"
+  },
+  "transmission": {
+   "dossier_unique": "P1_TRANSMISSION_INTERFACE_FR.md / P1_TRANSMISSION_INTERFACE_V1.json (index avec empreintes, références Git, chemins exacts, démarrage, sondage reproductible, préconditions)",
+   "point_d_attention": "les zones natives s'exécutent depuis le dossier du runtime : tout chemin passé en argument doit être ABSOLU (un chemin relatif donne un HOLD fichier introuvable, vérifié)"
+  },
+  "dossiers_de_decision": {
+   "C22": "P1_DECISION_C22_COMMERCIAL_FR.md : les trois niveaux du livre blanc, la matrice de 16 domaines, les métriques ; aucun prix, segment, condition ni date inventé",
+   "C26": "P1_DECISION_C26_PORTABILITY_FR.md : portabilité entre portable et fixe, scénarios de restauration, récupération (complète P1_C26_ASSURANCE_MODELS_FR.md)",
+   "identite": "P1_DECISION_IDENTITY_FR.md : possession cryptographique locale (établie), identité civile (non), reconnaissance fondatrice (non), autorité constitutionnelle (non)",
+   "ratification": "P1_DECISION_RATIFICATION_PROCEDURE_FR.md : procédure R0-R9 préparée, NON exécutée ; aucune commande de P1 ne ratifie"
+  },
+  "qualification_finale": "P1_FINAL_QUALIFICATION_PROCEDURE_FR.md / _V1.json : étapes Q0-Q11 et rejeux conditionnels ; NON lancée ; à rejouer une seule fois quand les décisions seront réunies",
+  "ce_qui_n_a_pas_ete_fait": [
+   "aucune campagne générale relancée",
+   "124 SKIP non rouverts",
+   "qualifications historiques non reconstruites",
+   "K1 non relancé",
+   "KX108, Sigma, Obsidure non reconstruits",
+   "aucune nouvelle CLI, aucune interface, OBSIDIA_UNIFIED non touché",
+   "aucun push, aucune promotion"
+  ],
   "invariants": {
    "K1_FOUNDER_REPLAY": "PASS",
    "KX108_ONLY": true,

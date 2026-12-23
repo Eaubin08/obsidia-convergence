@@ -16,7 +16,7 @@ Un processus dans un dossier temporaire n'est PAS un confinement complet. Aucun 
 - **Confinement WSL** : `wsl.exe --exec unshare --user --map-root-user --mount --pid --net --fork sh -c « tmpfs sur /mnt /tmp /var/tmp /home /root ; prlimit --cpu=<limite> --as=1 Go --fsize=1 Mo --nofile=64 -- python3 -I - »`
   - Isolé : réseau (espace de noms réseau vide : tentative de connexion refusée, vérifié) ; disques Windows (/mnt vide, vérifié) ; écritures dans /tmp, /var/tmp, /home, /root (disparaissent, vérifié par sonde le 24/12 ; une première version laissait survivre /tmp : corrigée) ; PID (le candidat voit un espace de PID propre, vérifié) ; entrée : programme et données par l'entrée standard, aucun fichier Windows lu ou écrit
   - Ressources : CPU = limite demandée (120 s par défaut) ; mémoire virtuelle 1 Go ; taille de fichier 1 Mo ; 64 descripteurs
-- **Sans confinement** : uniquement avec --sans-confinement (décision explicite de l'utilisateur) ; filtre statique obligatoire (imports et appels dangereux refusés) ; le filtre n'est PAS un confinement ; processus Python -I, dossier jetable supprimé, environnement minimal.
+- **Sans confinement** : uniquement avec --sans-confinement (décision explicite) ET uniquement pour du CALCUL PUR : liste blanche stricte (fonctions, retours, affectations, conditions, boucles for, compréhensions, appels aux fonctions intégrées abs, all, any, bool, dict, enumerate, float, int, isinstance, len, list, max, min, range, reversed, round, set, sorted, str, sum, tuple, zip et à des méthodes de données) ; sont REFUSÉS : import, while, classe, with, try, global, décorateur, lambda imbriqué hors liste, tout nom ou attribut commençant par un souligné, open, eval, exec, getattr, tout autre attribut ; les expressions de test sont filtrées de la même façon ; fonctions intégrées restreintes à l'exécution ; un candidat arbitraire reste donc REFUSÉ même avec cette option ; la liste blanche n'est PAS un confinement.
 
 ## Limites précises (à lire avant toute décision)
 
@@ -31,6 +31,7 @@ Un processus dans un dossier temporaire n'est PAS un confinement complet. Aucun 
 
 **Permet** : Exécuter les cas de test d'un candidat de confiance moyenne issu de vos propres sources, sans réseau, sans accès à vos disques, sans écriture persistante.
 **Ne permet pas** : Exécuter du code hostile ou inconnu sans risque : cela reste interdit par défaut.
+- Le mode sans confinement ne se substitue pas au confinement : il n'exécute que du calcul pur (liste blanche) ; il ne prouve rien contre un contournement inconnu de l'analyseur Python ; boucles for et compréhensions peuvent consommer du temps jusqu'au délai maximal.
 
 ## Pour un confinement complet
 

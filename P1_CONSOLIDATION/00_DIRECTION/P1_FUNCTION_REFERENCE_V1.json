@@ -2001,7 +2001,7 @@
     "qualify_candidate",
     "compare_conservation"
    ],
-   "limites": "Aucun candidat n'est exécuté sans confinement par défaut : sans WSL, refus (REFUSED_NO_CONFINEMENT) et qualification TECHNICAL_HOLD. Le confinement WSL n'est PAS complet (pas de seccomp, système Linux lisible, noyau WSL2 partagé, Python seulement) : voir P1_OBSIDURE_CONFINEMENT_FR.md. --sans-confinement est une décision explicite de l'utilisateur (filtre statique obligatoire, qui n'est pas un confinement). Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.",
+   "limites": "Aucun candidat n'est exécuté sans confinement par défaut : sans WSL, refus (REFUSED_NO_CONFINEMENT) et qualification TECHNICAL_HOLD. Le confinement WSL n'est PAS complet (pas de seccomp, système Linux lisible, noyau WSL2 partagé, Python seulement) : voir P1_OBSIDURE_CONFINEMENT_FR.md. --sans-confinement est une décision explicite de l'utilisateur MAIS n'exécute que du CALCUL PUR (liste blanche stricte, fonctions intégrées restreintes) : un candidat arbitraire est refusé même avec cette option, et la liste blanche n'est pas un confinement. Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.",
    "parametres": [
     {
      "aide": "",
@@ -2090,7 +2090,7 @@
    ],
    "preconditions": "--cible ∈ sources autorisées, --source-fichier Python valide",
    "preuves": "preparation_NNN.json (candidat + qualification), candidate_sha256",
-   "refus_et_erreurs": "CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED ; REFUSED_NO_CONFINEMENT ; REFUSED_STATIC_SCREEN (uniquement avec --sans-confinement) ; SANDBOX_TIME_LIMIT ; SANDBOX_NO_RESULT",
+   "refus_et_erreurs": "CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED ; REFUSED_NO_CONFINEMENT ; REFUSED_STATIC_SCREEN (avec --sans-confinement : tout ce qui n'est pas du calcul pur) ; SANDBOX_TIME_LIMIT ; SANDBOX_NO_RESULT",
    "resume": "Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (creer), ajout (ajouter-fonction) ou réparation (modifier-fonction) ; vérifie le patch ; exécute les tests fonctionnels fournis (--tests) UNIQUEMENT dans un confinement (WSL : espaces de noms utilisateur, montage, PID, réseau, limites de ressources, tmpfs sur /mnt /tmp /var/tmp /home /root) ; qualifie. N'écrit rien dans le dépôt.",
    "sortie": "préparation N : Obsidure, patch, qualification ; code 0 si prêt pour revue"
   },

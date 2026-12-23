@@ -206,7 +206,7 @@ _RUNNER_BODY = r'''
 import json
 res = []
 try:
-    ns = {"__name__": "candidate"}
+    ns = {"__name__": "candidate", "__builtins__": ({k: getattr(__import__("builtins"), k) for k in PURE} if PURE is not None else __import__("builtins").__dict__)}
     exec(compile(SRC, "candidate.py", "exec"), ns)
     load_error = None
 except BaseException as exc:
@@ -236,22 +236,34 @@ print("RESULT:" + json.dumps({"load_error": load_error, "results": res}))
 # Ici : en plus, un tmpfs est monté sur /mnt (les disques Windows deviennent invisibles) ; le programme et ses données arrivent par l'entrée standard (aucun fichier Windows lu ou écrit).
 _WSL_CONFINED_CMD = ["--exec", "unshare", "--user", "--map-root-user", "--mount", "--pid", "--net", "--fork", "sh", "-c",
                      "for d in /mnt /tmp /var/tmp /home /root; do mount -t tmpfs tmpfs $d || exit 97; done; exec prlimit --cpu={cpu} --as=1073741824 --fsize=1048576 --nofile=64 -- python3 -I -"]
-_FORBIDDEN_IMPORTS = {"os", "sys", "subprocess", "socket", "ctypes", "shutil", "pathlib", "importlib", "urllib", "http", "ftplib", "smtplib", "multiprocessing", "signal", "threading", "builtins", "io", "tempfile", "glob", "pickle", "marshal"}
-_FORBIDDEN_CALLS = {"exec", "eval", "compile", "open", "__import__", "input", "breakpoint", "getattr", "setattr", "globals", "locals", "vars"}
+# SANS CONFINEMENT : uniquement du CALCUL PUR. Liste blanche stricte (pas de liste noire) : tout ce qui n'est pas explicitement admis est refusé.
+_PURE_NODES = (ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Expr, ast.If, ast.For, ast.Pass, ast.Break, ast.Continue,
+               ast.BinOp, ast.BoolOp, ast.UnaryOp, ast.Compare, ast.IfExp, ast.Call, ast.Name, ast.Constant, ast.List, ast.Tuple, ast.Dict, ast.Set, ast.Subscript, ast.Slice,
+               ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp, ast.comprehension, ast.Attribute, ast.Load, ast.Store, ast.keyword, ast.JoinedStr, ast.FormattedValue,
+               ast.operator, ast.boolop, ast.unaryop, ast.cmpop, ast.expr_context, ast.Lambda)
+_PURE_BUILTINS = ("abs", "all", "any", "bool", "dict", "enumerate", "float", "int", "isinstance", "len", "list", "max", "min", "range", "reversed", "round", "set", "sorted", "str", "sum", "tuple", "zip", "True", "False", "None")
+_PURE_METHODS = {"append", "extend", "get", "items", "keys", "values", "join", "split", "strip", "lower", "upper", "startswith", "endswith", "format", "replace", "count", "index", "sort", "pop", "add", "update", "copy"}
 
 
-def static_screen(content: str) -> list:
-    """FILTRE STATIQUE, PAS UN CONFINEMENT : liste les constructions interdites en exécution sans confinement."""
+def static_screen(content: str, *, is_expression: bool = False, known: tuple = ()) -> list:
+    """LISTE BLANCHE de calcul pur, PAS UN CONFINEMENT : ni import, ni boucle while, ni classe, ni accès fichier, réseau ou processus, ni attribut caché ; seuls des appels aux fonctions intégrées de la liste et à des méthodes de données sont admis."""
+    try:
+        tree = ast.parse(content, mode="eval" if is_expression else "exec")
+    except SyntaxError as exc:
+        return [f"syntaxe invalide : {exc.msg}"]
+    defined = set(known) | {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)} | {a.arg for n in ast.walk(tree) if isinstance(n, ast.arguments) for a in n.args + n.kwonlyargs + n.posonlyargs}
     problems = []
-    for n in ast.walk(ast.parse(content)):
-        if isinstance(n, ast.Import):
-            problems += [f"import {a.name}" for a in n.names if a.name.split(".")[0] in _FORBIDDEN_IMPORTS]
-        elif isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] in _FORBIDDEN_IMPORTS:
-            problems.append(f"from {n.module} import …")
-        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FORBIDDEN_CALLS:
-            problems.append(f"appel {n.func.id}()")
-        elif isinstance(n, ast.Attribute) and n.attr.startswith("__") and n.attr.endswith("__") and n.attr not in ("__name__", "__doc__", "__len__", "__init__"):
-            problems.append(f"attribut {n.attr}")
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Expression):
+            continue
+        if not isinstance(n, _PURE_NODES):
+            problems.append(f"construction non admise : {type(n).__name__}")
+        elif isinstance(n, ast.Attribute) and (n.attr.startswith("_") or n.attr not in _PURE_METHODS):
+            problems.append(f"attribut non admis : {n.attr}")
+        elif isinstance(n, ast.Name) and (n.id.startswith("_") or (isinstance(n.ctx, ast.Load) and n.id not in _PURE_BUILTINS and n.id not in defined and n.id not in {t.id for t in ast.walk(tree) if isinstance(t, ast.Name) and isinstance(t.ctx, ast.Store)})):
+            problems.append(f"nom non admis : {n.id}")
+        elif isinstance(n, ast.FunctionDef) and (n.decorator_list or n.name.startswith("_")):
+            problems.append(f"fonction non admise : {n.name}")
     return sorted(set(problems))
 
 
@@ -259,7 +271,7 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
     """Exécute des cas de test sur un candidat.
     confinement="wsl" (défaut) : espaces de noms Linux sous WSL (utilisateur, montage, PID, RÉSEAU) + limites prlimit (CPU, mémoire, taille de fichier, descripteurs) ; /mnt, /tmp, /var/tmp, /home et /root remplacés par des tmpfs (les écritures disparaissent) ; entrée standard seulement.
       Refus (REFUSED_NO_CONFINEMENT) si WSL est absent : un candidat n'est JAMAIS exécuté sans confinement par défaut.
-    confinement="aucun" : DÉCISION EXPLICITE de l'utilisateur ; filtre statique obligatoire (ce n'est pas un confinement) ; processus Python -I dans un dossier jetable."""
+    confinement="aucun" : DÉCISION EXPLICITE de l'utilisateur, MAIS limitée au CALCUL PUR (liste blanche stricte, fonctions intégrées restreintes) : un candidat arbitraire est refusé même avec cette option."""
     import base64, os, shutil, subprocess, sys, tempfile
     if not isinstance(cases, list) or not cases:
         return {"status": "NO_CASES", "results": [], "isolation": "AUCUN_TEST_FOURNI"}
@@ -272,7 +284,7 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
         wsl = shutil.which("wsl.exe")
         if not wsl:
             return {"status": "REFUSED_NO_CONFINEMENT", "results": [], "reason": "WSL absent : aucun candidat n'est exécuté sans confinement (utilisez --sans-confinement sous votre seule responsabilité)"}
-        payload = "import json,base64\nD=json.loads(base64.b64decode(%r))\nSRC=D['src']\nCASES=D['cases']\n" % base64.b64encode(json.dumps({"src": content, "cases": cases}).encode()).decode() + _RUNNER_BODY
+        payload = "import json,base64\nPURE=None\nD=json.loads(base64.b64decode(%r))\nSRC=D['src']\nCASES=D['cases']\n" % base64.b64encode(json.dumps({"src": content, "cases": cases}).encode()).decode() + _RUNNER_BODY
         try:
             p = subprocess.run([wsl, *[x.format(cpu=limite_s) for x in _WSL_CONFINED_CMD]], input=payload.encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, timeout=limite_s + 15)
         except subprocess.TimeoutExpired:
@@ -285,11 +297,15 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
         return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet", "limite_s": limite_s}
     problems = static_screen(content)
+    if not problems:
+        funcs = tuple(n.name for n in ast.walk(ast.parse(content)) if isinstance(n, ast.FunctionDef))
+        for c in cases:
+            problems += [f"expression « {c['nom']} » : {x}" for x in static_screen(c["expression"], is_expression=True, known=funcs)]
     if problems:
-        return {"status": "REFUSED_STATIC_SCREEN", "results": [], "reason": "constructions interdites sans confinement : " + ", ".join(problems)}
+        return {"status": "REFUSED_STATIC_SCREEN", "results": [], "reason": "sans confinement, seul le calcul pur est exécuté ; refusé : " + ", ".join(sorted(set(problems))[:8])}
     tmp = Path(tempfile.mkdtemp(prefix="p1sbx_"))
     try:
-        (tmp / "runner.py").write_text("import json\nSRC=open('candidate.py',encoding='utf-8').read()\nCASES=json.load(open('cases.json',encoding='utf-8'))\n" + _RUNNER_BODY, encoding="utf-8")
+        (tmp / "runner.py").write_text("import json\nPURE=%r\nSRC=open('candidate.py',encoding='utf-8').read()\nCASES=json.load(open('cases.json',encoding='utf-8'))\n" % list(_PURE_BUILTINS) + _RUNNER_BODY, encoding="utf-8")
         (tmp / "candidate.py").write_text(content, encoding="utf-8")
         (tmp / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "PATH", "TEMP", "TMP")}
@@ -303,7 +319,7 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
             return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr[-300:], "exit": p.returncode}
         data = json.loads(ligne[7:])
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
-        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "AUCUN_CONFINEMENT (filtre statique + processus -I + dossier jetable) : décision explicite de l'utilisateur", "limite_s": limite_s}
+        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "AUCUN_CONFINEMENT : calcul pur uniquement (liste blanche statique + fonctions intégrées restreintes + processus -I + dossier jetable) ; code arbitraire REFUSÉ", "limite_s": limite_s}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

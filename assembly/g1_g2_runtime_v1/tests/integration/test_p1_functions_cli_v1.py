@@ -547,7 +547,10 @@ def test_closure_documents_are_consistent_with_their_sources():
     assert [x["id"] for x in k["travaux_annonces_confrontes"]] == ["N1", "N2", "N3", "N4", "N5"] and k["synthese"]["aucune_construction_dans_le_noyau"] is True
     dos = json.loads((d / "P1_INTERFACE_CONNECTION_DOSSIER_V1.json").read_text(encoding="utf-8"))
     assert dos["A_fonctionnalites_commerciales"]["nombre"] == 15 and dos["B_fonctions_techniques"]["nombre"] == 27 and dos["C_dispositions_constitutionnelles"]["nombre"] == 105
-    assert sum(dos["C_dispositions_constitutionnelles"]["statuts_R07E"].values()) == 105
+    cc = dos["C_dispositions_constitutionnelles"]
+    assert cc["etat_courant_S31_12_12"]["fonctionnellement_demontrees_en_laboratoire"] == 105 and cc["etat_courant_S31_12_12"]["preuve_formelle"] == 0
+    assert cc["etat_courant_S31_12_12"]["constitution_ratifiee"] is False and not any(x["ratifiee"] or x["activation_operationnelle"] for x in cc["elements"])
+    assert sum(cc["historique_R08_a_ne_pas_utiliser_comme_etat_courant"]["statuts"].values()) == 105
     assert dos["D_commandes"]["zone_fonctions"]["nombre"] == len(F.build_reference()["zone_fonctions"])
     inv = json.loads((ref / "P1_API_INVENTORY_V1.json").read_text(encoding="utf-8"))
     routes = dos["E_routes_du_serveur_local"]["routes"]
@@ -555,3 +558,29 @@ def test_closure_documents_are_consistent_with_their_sources():
     assert sum(dos["E_routes_du_serveur_local"]["par_niveau_de_sondage"].values()) == 222
     assert all(r["sondage_du_24_12"] == "NON_SONDEE_ECRITURE" for r in routes if r["methode"] != "GET")             # aucune route d'écriture n'a été appelée
     assert dos["invariants"]["K1_FOUNDER_REPLAY"] == "PASS" and dos["invariants"]["FRONTEND_AUTHORITY"] == "NONE"
+
+
+def test_transmission_dossier_decision_dossiers_and_final_procedure_are_consistent():
+    import hashlib
+    d = F.REPO / "P1_CONSOLIDATION" / "00_DIRECTION"
+    t = json.loads((d / "P1_TRANSMISSION_INTERFACE_V1.json").read_text(encoding="utf-8"))
+    assert t["references_git"]["reference_de_cloture"]["commit"] == "f68677980b586e49cae798db3acf86da6f7d24d5"
+    assert len(t["index_des_documents"]) >= 25
+    for x in t["index_des_documents"]:                                                                          # chaque document listé existe et n'a pas changé depuis l'index
+        p = F.REPO / x["chemin"].replace("\\", "/")
+        assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == x["sha256"], x["chemin"]
+    assert any("ABSOLU" in x for x in t["preconditions"]) and any("exécuter un candidat non confiné" in x.lower() for x in t["interdits_pour_l_interface"])
+    q = json.loads((d / "P1_FINAL_QUALIFICATION_PROCEDURE_V1.json").read_text(encoding="utf-8"))
+    assert [s["id"] for s in q["etapes"]] == [f"Q{i}" for i in range(12)]
+    assert next(s for s in q["etapes"] if s["id"] == "Q10")["acteur"] == "FONDATEUR SEUL"                         # K1 : jamais lancé par l'assistant
+    assert {c["id"] for c in q["rejeux_conditionnels"]} >= {"C-C26", "C-IDENTITE", "C-C132", "C-CONFINEMENT", "C-RATIFICATION"}
+    for nom in ("P1_DECISION_C22_COMMERCIAL_FR.md", "P1_DECISION_C26_PORTABILITY_FR.md", "P1_DECISION_IDENTITY_FR.md", "P1_DECISION_RATIFICATION_PROCEDURE_FR.md"):
+        assert (d / nom).is_file()
+    c22 = (d / "P1_DECISION_C22_COMMERCIAL_FR.md").read_text(encoding="utf-8")
+    assert "Aucun prix" in c22 and "| 1 | gouverner |" in c22 and c22.count("| CRM |") == 1                           # trois niveaux du livre blanc repris, sans prix
+    assert not any(ch in c22 for ch in ("€", "$", "EUR")), "aucun prix ne doit apparaître"
+    rat = (d / "P1_DECISION_RATIFICATION_PROCEDURE_FR.md").read_text(encoding="utf-8")
+    assert "NON exécutée" in rat and "CONSTITUTION_RATIFIED = FALSE" in rat and "ne ratifie pas à votre place" in rat
+    ident = (d / "P1_DECISION_IDENTITY_FR.md").read_text(encoding="utf-8")
+    for notion in ("Possession cryptographique locale", "Identité civile", "Reconnaissance fondatrice", "Autorité constitutionnelle"):
+        assert notion in ident

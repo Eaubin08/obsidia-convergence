@@ -653,10 +653,10 @@ Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (c
 - **Fonctions natives réutilisées** : periphery.agents.obsidure_native_plan / obsidure_native_repair_proposal / obsidure_repair_contract, check_patch_candidate, qualify_candidate, compare_conservation
 - **Résultat** : préparation N : Obsidure, patch, qualification ; code 0 si prêt pour revue
 - **Préconditions** : --cible ∈ sources autorisées, --source-fichier Python valide
-- **Refus et erreurs** : CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED ; REFUSED_NO_CONFINEMENT ; REFUSED_STATIC_SCREEN (uniquement avec --sans-confinement) ; SANDBOX_TIME_LIMIT ; SANDBOX_NO_RESULT
+- **Refus et erreurs** : CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED ; REFUSED_NO_CONFINEMENT ; REFUSED_STATIC_SCREEN (avec --sans-confinement : tout ce qui n'est pas du calcul pur) ; SANDBOX_TIME_LIMIT ; SANDBOX_NO_RESULT
 - **Preuves** : preparation_NNN.json (candidat + qualification), candidate_sha256
 - **Effet** : CANDIDAT (aucun effet réel) ; ÉCRIT dans --base (laboratoire)
-- **Limites** : Aucun candidat n'est exécuté sans confinement par défaut : sans WSL, refus (REFUSED_NO_CONFINEMENT) et qualification TECHNICAL_HOLD. Le confinement WSL n'est PAS complet (pas de seccomp, système Linux lisible, noyau WSL2 partagé, Python seulement) : voir P1_OBSIDURE_CONFINEMENT_FR.md. --sans-confinement est une décision explicite de l'utilisateur (filtre statique obligatoire, qui n'est pas un confinement). Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.
+- **Limites** : Aucun candidat n'est exécuté sans confinement par défaut : sans WSL, refus (REFUSED_NO_CONFINEMENT) et qualification TECHNICAL_HOLD. Le confinement WSL n'est PAS complet (pas de seccomp, système Linux lisible, noyau WSL2 partagé, Python seulement) : voir P1_OBSIDURE_CONFINEMENT_FR.md. --sans-confinement est une décision explicite de l'utilisateur MAIS n'exécute que du CALCUL PUR (liste blanche stricte, fonctions intégrées restreintes) : un candidat arbitraire est refusé même avec cette option, et la liste blanche n'est pas un confinement. Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.
 
 ### `fonctions projet resultats`
 

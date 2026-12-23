@@ -114,3 +114,10 @@ La démonstration compte 66 étapes. Chaque étape est étiquetée **EXÉCUTÉ**
 - **16 tests historiques** : `P1_GUARANTEE_BRIDGE_16_V1.json` relie chaque ancienne garantie à l'actuelle (14 renforcements, 2 incompatibilités, aucune régression identifiée).
 - **C26** : `P1_C26_ASSURANCE_MODELS_FR.md` compare les modèles ; rien n'est installé avant votre décision.
 - **Interface** : `P1_INTERFACE_CONNECTION_DOSSIER_FR.md` (inventaire, niveaux de preuve, démarrage).
+
+## Passage à l'exploitation (24/12) : où trouver quoi
+- **Transmettre à l'interface** : `P1_TRANSMISSION_INTERFACE_FR.md` (références Git, chemins exacts, démarrage, index avec empreintes).
+- **Décisions à prendre** : `P1_DECISION_C22_COMMERCIAL_FR.md`, `P1_DECISION_C26_PORTABILITY_FR.md`, `P1_DECISION_IDENTITY_FR.md`, `P1_DECISION_RATIFICATION_PROCEDURE_FR.md`.
+- **Qualification finale** : `P1_FINAL_QUALIFICATION_PROCEDURE_FR.md` (une seule fois, quand les décisions seront réunies).
+- **Sécurité** : `--sans-confinement` n'exécute plus que du calcul pur ; le confinement WSL reste partiel.
+- **Chemins absolus** : les zones natives (`admin`, `gouvernance`…) s'exécutent depuis le dossier du runtime ; donnez-leur des chemins absolus.

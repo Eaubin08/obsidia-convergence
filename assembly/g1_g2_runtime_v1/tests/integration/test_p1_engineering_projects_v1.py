@@ -166,12 +166,20 @@ def test_sandbox_is_confined_by_default_hides_windows_drives_and_network_and_ref
     assert EP.run_sandbox_tests("def f():\n    return 1\n", [{"nom": "x", "expression": "f()", "attendu": 1}])["status"] == "REFUSED_NO_CONFINEMENT"
 
 
-def test_without_confinement_is_an_explicit_choice_with_a_static_screen_and_no_residue(tmp_path):
-    ok = EP.run_sandbox_tests("def f():\n    return 1\n", [{"nom": "x", "expression": "f()", "attendu": 1}], confinement="aucun")
-    assert ok["status"] == "ALL_PASS" and ok["isolation"].startswith("AUCUN_CONFINEMENT")
-    for dangereux in ("import os\ndef f():\n    return os.listdir('.')\n", "def f():\n    return open('x').read()\n", "import subprocess\n", "def f():\n    return ().__class__.__bases__\n"):
-        r = EP.run_sandbox_tests(dangereux, [{"nom": "x", "expression": "1", "attendu": 1}], confinement="aucun")
-        assert r["status"] == "REFUSED_STATIC_SCREEN", dangereux                                                  # le filtre refuse AVANT toute exécution
+def test_without_confinement_executes_pure_computation_only_and_refuses_any_arbitrary_candidate(tmp_path):
+    """--sans-confinement n'ouvre PAS l'exécution de candidats arbitraires : liste blanche de calcul pur, fonctions intégrées restreintes, refus de tout le reste."""
+    pur = "def resume(items):\n    return {'count': len(items), 'somme': sum([x * 2 for x in items if x > 0])}\n"
+    ok = EP.run_sandbox_tests(pur, [{"nom": "a", "expression": "resume([1, -2, 3])", "attendu": {"count": 3, "somme": 8}}, {"nom": "b", "expression": "resume(None)", "leve": "TypeError"}], confinement="aucun")
+    assert ok["status"] == "ALL_PASS" and "code arbitraire REFUSÉ" in ok["isolation"]
+    interdits = {"import": "import os\ndef f():\n    return 1\n", "open": "def f():\n    return open('x').read()\n", "dunder": "def f():\n    return ().__class__\n",
+                 "while": "def f():\n    while True:\n        pass\n", "classe": "class A:\n    pass\n", "eval": "def f():\n    return eval('1')\n", "getattr": "def f():\n    return getattr(1, 'real')\n",
+                 "methode": "def f(x):\n    return x.system('dir')\n", "decorateur": "@property\ndef f():\n    return 1\n", "with": "def f(x):\n    with x:\n        pass\n",
+                 "try": "def f():\n    try:\n        return 1\n    except Exception:\n        return 2\n", "global": "def f():\n    global g\n", "souligne": "def _f():\n    return 1\n"}
+    for nom, code in interdits.items():
+        r = EP.run_sandbox_tests(code, [{"nom": "x", "expression": "1", "attendu": 1}], confinement="aucun")
+        assert r["status"] == "REFUSED_STATIC_SCREEN", nom                                                         # refusé AVANT toute exécution
+    r = EP.run_sandbox_tests("def f():\n    return 1\n", [{"nom": "x", "expression": "__import__('os').getcwd()", "attendu": 1}], confinement="aucun")
+    assert r["status"] == "REFUSED_STATIC_SCREEN"                                                                   # les expressions de test sont filtrées aussi
     assert EP.run_sandbox_tests("x=1", [{"nom": "x", "expression": "1", "attendu": 1}], confinement="inconnu")["status"] == "REFUSED"
     assert not list(Path(__import__("tempfile").gettempdir()).glob("p1sbx_*"))                                    # dossier jetable supprimé
 
