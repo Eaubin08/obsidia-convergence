@@ -1,0 +1,109 @@
+
+=== Fonctionnalité 1 ===
+  ✔ gouvernance product-intake --stdin → code 0 (ok) · déterministe | {"action_ticket_issued":false,"canonical_operation":{"caller_refs":{"actor_ref":"client:lab:1","capability_ref
+  Critères : 6 démontrés · 2 non applicables · 2 non démontrés (persistance, reprise)
+
+=== Fonctionnalité 2 ===
+  ✔ fonctions traducteurs traduire --format JSON_TEXT --texte {"demande":"inspection → code 0 (ok) | Statut : STRUCTURAL_TRANSLATION_CANDIDATE
+  ✔ gouvernance product-translate --stdin → code 2 (refus légitime attendu) | {"action_ticket_issued":false,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"
+  Critères : 6 démontrés · 2 non applicables · 2 non démontrés (persistance, reprise)
+
+=== Fonctionnalité 3 ===
+  ✔ fonctions traducteurs catalogue → code 0 (ok) | Formats d'entrée acceptés par les traducteurs (liste blanche native, lecture seule) :
+  ✔ fonctions traducteurs traduire --format PYTHON_SOURCE --texte x = 1
+print(x)
+ -- → code 0 (ok) | Statut : STRUCTURAL_TRANSLATION_CANDIDATE
+  ✔ fonctions traducteurs traduire --format SQL_SELECT --texte select a from t → code 2 (refus légitime attendu) | Statut : HOLD
+  Critères : 7 démontrés · 2 non applicables · 1 non démontrés (reprise)
+
+=== Fonctionnalité 4 ===
+  ✔ fonctions organisation modele --sortie <TEMP> → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans <TEMP>
+  ✔ fonctions organisation ajouter service unit:lab-compta --entree C:\Users\User\Ap → code 0 (ok) | service « unit:lab-compta » ajouté (4 au total) ; empreintes recalculées en cascade ; déclaré, NON authentifié
+  ✔ organisation overview --input <TEMP> → code 0 (ok) | P1 administration — overview
+  ✔ organisation completeness --input <TEMP> → code 0 (ok) | P1 administration — completeness
+  ✔ organisation structure --input <TEMP> → code 0 (ok) | P1 administration — structure
+  ✔ fonctions diagnostic --entree <TEMP> → code 0 (ok) | OBSERVER / COMPRENDRE : overview=READ_ONLY_RESULT, completeness=READ_ONLY_RESULT, structure=READ_ONLY_RESULT, 
+  Critères : 10 démontrés · 0 non applicables · 0 non démontrés
+
+=== Fonctionnalité 5 ===
+  ✔ fonctions organisation modele --sortie <TEMP> → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans <TEMP>
+  ✔ fonctions organisation ajouter acteur actor:lab-nouveau --entree C:\Users\User\A → code 0 (ok) | acteur « actor:lab-nouveau » ajouté (4 au total) ; empreintes recalculées en cascade ; déclaré, NON authentifi
+  ✔ fonctions organisation affecter --acteur actor:lab-nouveau --fonction function:l → code 0 (ok) | Affectation assignment:lab-nouveau-lab-comptable déclarée ; elle ne confère AUCUN pouvoir : l'habilitation se 
+  ✔ organisation actors --input <TEMP> → code 0 (ok) | P1 administration — actors
+  ✔ organisation roles --input <TEMP> → code 0 (ok) | P1 administration — roles
+  ✔ organisation assignments --input <TEMP> → code 0 (ok) | P1 administration — assignments
+  ✔ organisation responsibilities --input <TEMP> → code 0 (ok) | P1 administration — responsibilities
+  ✔ organisation eligibility --input <TEMP> → code 0 (ok) | P1 administration — eligibility
+  Critères : 9 démontrés · 0 non applicables · 1 non démontrés (reprise)
+
+=== Fonctionnalité 6 ===
+  ✔ fonctions organisation modele --sortie <TEMP> → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans <TEMP>
+  ✔ fonctions organisation ajouter acteur actor:lab-exec --entree C:\Users\User\AppD → code 0 (ok) | acteur « actor:lab-exec » ajouté (4 au total) ; empreintes recalculées en cascade ; déclaré, NON authentifié.
+  ✔ fonctions mission declarer mission:lab-inspection --objectif Inspecter le site - → code 0 (ok) | Mission « mission:lab-inspection » déclarée (3 au total) · objectif : Inspecter le site · responsable : actor:
+  ✔ fonctions mission declarer mission:lab-inspection --objectif doublon --responsab → code 2 (refus légitime attendu) | Refus : la mission mission:lab-inspection existe déjà.
+  ✔ organisation mission --input <TEMP> → code 0 (ok) | P1 administration — mission
+  ✔ organisation tasks --input <TEMP> → code 0 (ok) | P1 administration — tasks
+  ✔ organisation delegations --input <TEMP> → code 0 (ok) | P1 administration — delegations
+  ✔ fonctions mission creer parcours-C6194D --objectif Inspecter le site --chemins n → code 0 (ok) | Mission bornée créée : msn-d203c1ce17a0016146b8f0b873ba1237 · état WORKTREE_BOUND · périmètre notes.txt · 1 ac
+  ✔ fonctions mission etat parcours-C6194D → code 0 (ok) | Mission parcours-C6194D (msn-d203c1ce17a0016146b8f0b873ba1237) : état WORKTREE_BOUND · révision 2 · statut de 
+  Critères : 9 démontrés · 0 non applicables · 1 non démontrés (modification)
+
+=== Fonctionnalité 7 ===
+  ✔ fonctions workflow creer --nom Parcours F7 --etapes demande,revue,approbation -- → code 0 (ok) | Workflow candidat enregistré : WF-C6194D (3 étapes) · empreinte fa7819c88e0ca617…
+  ✔ fonctions workflow modifier WF-C6194D --ajouter cloture --apres approbation → code 0 (ok) | Modifié : WF-C6194D · 4 étapes · nouvelle empreinte 307d080fccf469c2…
+  ✔ fonctions workflow valider WF-C6194D → code 0 (ok) | {
+  ✔ fonctions workflow lister → code 0 (ok) |   WF-P1-GOVERNED-PIPELINE       6 étapes  Chaîne Gouvernée P1 (Planifié vs Exécuté)
+  ✔ fonctions workflow executer WF-C6194D → code 2 (refus légitime attendu) | {"action_ticket_issued":false,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"
+  Critères : 9 démontrés · 0 non applicables · 1 non démontrés (affectations)
+
+=== Fonctionnalité 8 ===
+  ✔ admin sigma review → code 0 (ok) | {
+  Critères : 5 démontrés · 1 non applicables · 4 non démontrés (modification, affectations, persistance, reprise)
+
+=== Fonctionnalité 9 ===
+  · script RUN_BUILD09_DEMOS.py : non rejoué ici (voir la démonstration, étape correspondante)
+  ✔ fonctions construire --besoin <TEMP> → code 2 (refus légitime attendu) | BESOIN : Suivi de prospects (laboratoire)
+  Critères : 6 démontrés · 0 non applicables · 4 non démontrés (modification, affectations, persistance, reprise)
+
+=== Fonctionnalité 10 ===
+  ✔ fonctions capacites liste → code 0 (ok) | 17 capacités natives (liste blanche) ; santé sondée à l'appel :
+  ✔ fonctions capacites resoudre --format CSV_BYTES --mandat C:\Users\User\AppData\L → code 0 (ok) | {
+  ✔ fonctions capacites resoudre --format PDF_BYTES --mandat C:\Users\User\AppData\L → code 2 (refus légitime attendu) | {
+  ✔ fonctions capacites resoudre --format CSV_BYTES → code 2 (refus légitime attendu) | {
+  ✔ fonctions capacites resoudre --format CSV_BYTES --mandat C:\Users\User\AppData\L → code 2 (refus légitime attendu) | {
+  Critères : 6 démontrés · 1 non applicables · 3 non démontrés (modification, affectations, reprise)
+
+=== Fonctionnalité 11 ===
+  ✔ gouvernance execute --operation WORLD_ACTION → code 2 (refus légitime attendu) | {"action_ticket_issued":false,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"
+  Critères : 4 démontrés · 0 non applicables · 6 non démontrés (creation, modification, affectations, preparation, persistance, reprise)
+
+=== Fonctionnalité 12 ===
+  ✔ zones  → code 0 (ok) | admin            Administration native : fondateur, confiance, vérificateurs, Sigma, writer, build, PRE/POST, 
+  ✔ commandes  → code 0 (ok) |  1. Product Intake, IR L2, adaptateurs structurels
+  ✔ qualification liste → code 0 (ok) | ID   tests  statut                                   fonction
+  Critères : 5 démontrés · 0 non applicables · 5 non démontrés (creation, modification, affectations, persistance, reprise)
+
+=== Fonctionnalité 13 ===
+  ✔ fonctions mission creer reprise-C6194D --objectif Mission à reprendre --chemins  → code 0 (ok) | Mission bornée créée : msn-92cfee6bf0040024cd87c2ffb9e36495 · état WORKTREE_BOUND · périmètre notes.txt · 1 ac
+  ✔ fonctions mission reprendre reprise-C6194D → code 2 (refus légitime attendu) | Refus : reprise impossible sans HOLD ouvert ET décision humaine enregistrée (aucune reprise sans preuve).
+  ✔ fonctions mission suspendre reprise-C6194D --raison à confirmer --question Confi → code 0 (ok) | HOLD_OPENED · 
+  ✔ fonctions mission reprendre reprise-C6194D → code 2 (refus légitime attendu) | Refus : reprise impossible sans HOLD ouvert ET décision humaine enregistrée (aucune reprise sans preuve).
+  ✔ fonctions mission decision reprise-C6194D --option CONFIRMER --ref-humaine fonda → code 0 (ok) | DECISION_RECORDED · 
+  ✔ fonctions mission reprendre reprise-C6194D → code 0 (ok) | HOLD_RESOLVED · 
+  ✔ fonctions mission verifier-reprise reprise-C6194D → code 0 (ok) | {
+  ✔ fonctions mission etat reprise-C6194D → code 0 (ok) | Mission reprise-C6194D (msn-92cfee6bf0040024cd87c2ffb9e36495) : état WORKTREE_BOUND · révision 4 · statut de p
+  Critères : 9 démontrés · 0 non applicables · 1 non démontrés (affectations)
+
+=== Fonctionnalité 14 ===
+  ✔ fonctions organisation modele --sortie <TEMP> → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans <TEMP>
+  ✔ organisation overview --input <TEMP> → code 0 (ok) | {"status": "EXPORTED_NEW_FILE", "format": "markdown", "file_name": "restitution_C6194D.md", "bytes": 2515}
+  ✔ organisation overview --input <TEMP> → code 3 (refus légitime attendu) | {"error": {"code": "EXPORT_TARGET_EXISTS", "detail": "Export refuses to overwrite an existing file."}, "author
+  Critères : 4 démontrés · 0 non applicables · 6 non démontrés (creation, modification, affectations, preparation, controles, reprise)
+
+=== Fonctionnalité 15 ===
+  ✔ fonctions organisation modele --sortie <TEMP> → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans <TEMP>
+  ✔ organisation replay --input <TEMP> → code 0 (ok) | P1 administration — replay
+  ✔ gouvernance merkle --sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa → code 0 (ok) | {"count":2,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"release_authorized"
+  Critères : 5 démontrés · 0 non applicables · 5 non démontrés (creation, modification, affectations, preparation, persistance)
+
+Parcours exécutés : 15 conformes, 0 en écart. Aucun effet réel ; les refus légitimes sont des résultats attendus.

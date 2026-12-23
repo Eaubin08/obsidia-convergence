@@ -1,75 +1,15 @@
 {
- "schema": "P1_FINAL_RECEIPT_V4",
+ "schema": "P1_FINAL_RECEIPT_V5",
  "date": "2026-12-23",
- "statut": "CANDIDAT DE CONSOLIDATION PRÊT ; main NON modifié ; publication NON faite",
- "base_candidat": "3c28bca4db54053b7a982af32ff1b4dbf8d368df (tag p1-consolidation-candidate-20261222d)",
- "main_local_avant": "74cc2a46dfbf05b00776b8597cb4a2951b26d0ac",
- "origin_main": "8215e4d475df5c70e7715f655bfb14eaf7d861c4",
- "avance_rapide_possible": true,
- "sauvegardes": "C:\\Users\\User\\ObsidiaP1Backups\\consolidation_20261222 (fichier Git de toutes les références, patchs et fichiers non suivis de 3 worktrees, SHA256_MANIFEST.txt)",
- "tests_noyau": {
-  "livraison_44d073c": {
-   "reussis": 578,
-   "echecs_erreurs": 130
-  },
-  "candidat_A_cb1769b": {
-   "reussis": 881,
-   "echecs": 58,
-   "erreurs": 75
-  },
-  "version_reparee_13_12_B": {
-   "reussis": 1178,
-   "echecs": 54,
-   "skips": 135
-  },
-  "candidat_D": {
-   "reussis": 979,
-   "echecs": 22,
-   "erreurs": 0,
-   "skips": 124
-  },
-  "candidat_final": {
-   "reussis": 1538,
-   "echecs": 20,
-   "erreurs": 0,
-   "skips": 124,
-   "identifiants_historiques_perdus": 0,
-   "mesure": "25 min 05 s, 23/12/2026, copie isolée, clé du Fondateur absente"
-  }
- },
- "tests_console": {
-  "reussis": 153,
-  "echecs": 0
- },
- "echecs_restants_D": {
-  "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12": 16,
-  "DIVERGENCE_DE_VERSION": 3,
-  "ECHEC_HISTORIQUE_DANS_LA_VERSION_REPAREE_DU_13_12": 3,
-  "detail": "P1_REGRESSION_CLOSURE_MATRIX.json"
- },
- "demonstration": {
-  "etapes": 42,
-  "sans_refus": 37,
-  "refus_legitimes_rapportes": 4,
-  "non_demontrees": 1,
-  "rapport": "P1_DEMO_REPORT_RUN_20261223.txt"
- },
- "blocages_restants": [
-  "Promotion locale dans main : bloquée par le garde-fou ; commande dans P1_FINAL_RECEIPT (promotion) à exécuter par le Fondateur.",
-  "124 SKIP officiels conservés (qualification de remplacement vérifiée sur S32 et sur le runtime consolidé) ; correspondance nœud par nœud non établie : journal S32 introuvable ; 77 identifiants confirmés, 45 en groupe, 124e identifié.",
-  "14 tests G4E/G4H/G4I d'origine toujours en échec (doubles) ; équivalents en monde réel verts.",
-  "2 divergences du binder : décision de contrat du Fondateur (reçu de succès + binder reconstructible incompatibles avec le contrat natif actuel).",
-  "1 test relisant le PRE et la clé K1 du Fondateur : commande préparée.",
-  "2 échecs d'environnement en suite complète (Playwright, WSL GTK4) : verts isolément.",
-  "C22 non établie (décision commerciale) ; C26 anti-rollback indépendant non démontré ; C27 acte humain ; C16 raccordée par la CLI, pas à une session produit automatique.",
-  "Fonctionnalité 6 : pas de commande de création de mission ; 13 : reprise en projection seulement.",
-  "Approbation humaine PRE non rejouée ; DOCUMENT_MAITRE P1 introuvable ; LFS dépliés ≈ 2 Go à décider avant toute publication."
- ],
+ "candidat_mesure": "672646b24475f5e47c3bea1f83869a52cfd7690c",
+ "correctif_ulterieur": "c83c301 (organisation modele crée le dossier de destination ; 1 fichier de CLI + 1 test)",
+ "depot_canonique": "C:\\Users\\User\\obsidia-convergence",
  "invariants": {
   "KX108_ONLY": true,
   "KX108_AUTHORITY": "UNCHANGED",
   "SIGMA_AUTHORITY": "CONSULTATIVE_ONLY",
-  "FRONTEND_AUTHORITY": "NONE",
+  "BRODY_SOVEREIGNTY": "NONE",
+  "OBSIDURE_SOVEREIGNTY": "NONE",
   "CLI_AUTHORITY": "NONE",
   "CONSTITUTION_MUTATION": false,
   "NO_CLIENT_REAL_EFFECT": true,
@@ -77,27 +17,81 @@
   "RELEASE": "HOLD",
   "VOIE_B": "HOLD"
  },
- "modifications_des_moteurs": "Aucune modification de KX108, Sigma ou Obsidure par cette session ; seules ont été intégrées des réparations historiques existantes (G3–G4O, 13/12) avec preuves.",
- "qualification_s34": {
-  "runtime_s32_reconstitue": "56/56 empreintes ; D5 63, D6 16, D7 30 verts",
-  "runtime_consolide": "56/56 empreintes du candidat ; D7 30/30, D5 pilote 16, réconciliation 9, liaison 11, tickets 12, historiques 15, D6 16, G4O monde réel 14/14",
-  "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py rejeu-consolide",
-  "g4o_monde_reel": "16/16 (14 portés + restauration effective + STORE_NOT_NEW)"
+ "CONSOLIDATION_CANONIQUE": {
+  "statut": "PRÊTE POUR LA PROMOTION LOCALE",
+  "contenu": "origin/main + livraison P1 + G1-G2…G4O + réparations du 13/12 + doctrines + campagnes codex1/codex2 + CLI unique + qualifications S34",
+  "moteurs_souverains_modifies": false,
+  "empreintes_runtime_qualifie": "56/56 conformes",
+  "identifiants_de_tests_historiques_perdus": 0,
+  "caches_secrets_dans_l_arbre_final": "aucun (4 caches pytest retirés ; motifs de secrets = chaînes de scanners/tests négatifs)",
+  "historique": "des .pyc ont été ajoutés puis retirés dans les commits c08d0f2, 6325a58, ab43d77, 56d175e ; ils restent dans l'historique (non réécrit sans autorisation)"
  },
- "fonctionnalites_commerciales": {
-  "parcours_reels_conformes": "15/15 (fonctions parcours)",
-  "criteres": "P1_FEATURE_JOURNEYS.json",
-  "accès_client_officiel": "1/15",
-  "bout_en_bout_officiel": "0/15",
-  "nouvelles_commandes": [
-   "fonctions traducteurs",
-   "fonctions capacites (résolveur F10)",
-   "fonctions workflow",
-   "fonctions organisation",
-   "fonctions diagnostic (C19)",
-   "fonctions construire (C20)",
-   "fonctions memoire (C16)",
-   "fonctions parcours"
-  ]
+ "QUALIFICATION_SANDBOX": {
+  "suite_native": "1556 réussis / 19 échecs / 124 SKIP (1682 identifiants historiques)",
+  "s34_consolide": "D7 30, D5 63, D6 16, G4O réel 17",
+  "profils": "Playwright 1/1 ; WSL 30/30",
+  "cumul_dedupliquee": "1541 réussis historiques / 124 SKIP / 17 échecs conservés et qualifiés ailleurs ou à rejouer par le Fondateur",
+  "detail": "P1_REGRESSION_CLOSURE_MATRIX.json ; journaux : P1_FINAL_QUALIFICATION_LOGS/"
+ },
+ "UTILISATION_CLI": {
+  "point_d_entree": "assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py",
+  "zones": [
+   "admin",
+   "organisation",
+   "gouvernance",
+   "approbation-pre",
+   "produit",
+   "qualification",
+   "fonctions",
+   "rejeu-consolide",
+   "rejeu-s34"
+  ],
+  "nouveautes": [
+   "traducteurs",
+   "capacites",
+   "workflow",
+   "organisation (modele, ajouter, affecter)",
+   "mission (declarer, creer, etat, suspendre, decision, reprendre, verifier-reprise)",
+   "diagnostic",
+   "construire",
+   "memoire",
+   "offres",
+   "parcours"
+  ],
+  "parcours_reels": "15/15 conformes",
+  "demonstration": "52 étapes : 46 sans refus, 5 refus légitimes, 1 non démontrée",
+  "guide": "P1_CLI_GUIDE_FR.md"
+ },
+ "COUVERTURE_COMMERCIALE": {
+  "fonctionnalites": 15,
+  "parcours_conformes": 15,
+  "detail_par_fonctionnalite_et_critere": "P1_FEATURE_JOURNEYS.json",
+  "categories": "construite / directement utilisable / qualifiée en laboratoire / nécessite une autorisation / nécessite une infrastructure externe / manquante",
+  "manques_declares": [
+   "F6 : pas de modification d'une mission déjà déclarée",
+   "F9 : construction réelle = autorisation",
+   "F11 : exécution = HOLD",
+   "C22 : aucune offre définie (structure vide fournie)"
+  ],
+  "compteurs_officiels": {
+   "acces_client": "1/15",
+   "bout_en_bout": "0/15"
+  }
+ },
+ "BLOCAGES_EXTERNES": [
+  "Test K1 du Fondateur (P1_FOUNDER_REPLAY_COMMANDS.md)",
+  "Identité fondatrice authentifiée et approbation humaine PRE",
+  "Mesures C132 indépendantes et attestation externe pour tout PRE ALLOW réel",
+  "C26 : témoin monotone indépendant / ancrage anti-rollback (contrat et préconditions dans P1_SIX_CAPABILITIES_RESEARCH.md)",
+  "C22 : décision commerciale du Fondateur",
+  "Journal de base S32 (06b95919…) introuvable : rattachement nœud par nœud des 124 SKIP non établi",
+  "14 tests G4E/G4H/G4I d'origine (doubles) et 2 tests binder d'origine : conservés en échec"
+ ],
+ "AUTORISATION_PRODUCTION": {
+  "accordee": false,
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "VOIE_B": "HOLD",
+  "note": "La promotion locale du code dans main n'est ni une qualification de production ni une levée de HOLD ; aucun push distant."
  }
 }
