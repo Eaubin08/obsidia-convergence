@@ -1,22 +1,18 @@
 {
- "schema": "P1_REGRESSION_CLOSURE_MATRIX_V5",
+ "schema": "P1_REGRESSION_CLOSURE_MATRIX_V6",
  "date": "2026-12-22",
  "regle": "Aucun FAIL transformé en SKIP ; aucune protection retirée ; KX108, Sigma et Obsidure non modifiés.",
  "resultats_suite_noyau_candidat_final": {
   "date": "2026-12-23",
-  "commit_mesure": "672646b24475f5e47c3bea1f83869a52cfd7690c (profils A à F) ; c83c301 = 672646b + 1 correctif de la CLI (organisation modele crée le dossier) rejoué : tests de la zone fonctions 16/16 et démonstration complète",
-  "profil_A_suite_native_complete": {
-   "reussis": 1556,
-   "echecs": 19,
+  "commit_mesure": "5bc83d9c044b24af1b99f20b4eefe6c607ae8e56",
+  "profil_A": {
+   "reussis": 1573,
+   "echecs": 18,
    "skips": 124,
-   "sous_tests": 150,
-   "duree": "18 min 24 s",
-   "collectes": 1699,
-   "dont_historiques": 1682,
-   "dont_nouveaux_tests": 17
+   "collectes": 1715
   },
   "identifiants_historiques_perdus": 0,
-  "identifiants_collectes_commit_final": 1700
+  "detail": "P1_FINAL_RECEIPT.json > QUALIFICATION_SANDBOX ; journaux : P1_FINAL_QUALIFICATION_LOGS/F9_PASSE/"
  },
  "evolution": {
   "livraison_44d073c": {
@@ -56,23 +52,22 @@
   "limite_ouverte": "rattachement nœud par nœud à un test de remplacement non établi ; recherche du journal S32 close"
  },
  "echecs": {
-  "total_profil_A": 19,
+  "total_profil_A": 18,
   "G4E_G4H_G4I_anciens_tests": {
    "nombre": 14,
-   "statut": "conservés en échec ; qualifiés par 17 tests en monde réel (G4O_ON_S34_WORLD 17/17)",
-   "preuves_originales": "conservées"
+   "statut": "conservés en échec ; équivalents en monde réel 17/17"
   },
   "binder_historiques": {
    "nombre": 2,
-   "statut": "conservés en échec ; décision du Fondateur du 23/12 : contrat natif actuel conservé ; qualifications complémentaires : 3 tests verts (test_p1_binder_current_contract_v1 ×2 + test_g4o_on_s34_world authentic_pre_with_c132)"
+   "statut": "conservés ; qualifications complémentaires vertes"
   },
   "precondition_fondateur": {
    "nombre": 1,
-   "statut": "à rejouer par le Fondateur (P1_FOUNDER_REPLAY_COMMANDS.md)"
+   "statut": "à rejouer par le Fondateur"
   },
   "environnement": {
-   "nombre": 2,
-   "statut": "Playwright : 1/1 profil B ; WSL GTK4 : réussi dans le profil C (30/30 tests WSL)"
+   "nombre": 1,
+   "statut": "Playwright : instable sous interaction réelle ; 3/3 en rejeu"
   }
  },
  "environnement_de_test_corrige": "3 tests (s13, r07c, admin_cli partiellement) échouaient faute de dépôt Git dans la copie jetable (« GIT_READ_FAILED ») ; avec un dépôt Git de laboratoire, 2 passent.",
@@ -96,10 +91,8 @@
  "couverture_cumulee_dedupliquee_historique": {
   "identifiants": 1682,
   "reussis": 1541,
-  "detail": "1539 réussis dans le profil A + Playwright (profil B) + WSL GTK4 (profil C)",
   "skips_officiels": 124,
-  "echecs_restants": 17,
-  "detail_echecs": "14 G4E/G4H/G4I + 2 binder + 1 précondition Fondateur"
+  "echecs_restants": 17
  },
  "non_comptabilises_comme_tests_historiques": "G4O monde réel, S34 consolidé (D5/D6/D7), tests complémentaires du binder, tests de la zone fonctions, parcours et démonstration : ce sont des qualifications complémentaires, jamais additionnées aux 1682 identifiants historiques."
 }
