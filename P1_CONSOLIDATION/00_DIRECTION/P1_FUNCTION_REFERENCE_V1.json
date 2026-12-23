@@ -1,0 +1,2384 @@
+{
+ "autres_zones": {
+  "admin": "14 zones d'administration native (status, founder, trust, verifier, sigma, writer, build, pre, post, transaction, c132, contextual-rule, constitution, create) : consultation et préparation non souveraines ; `admin founder review` et `admin pre status` rapportent l'état réel (HOLD).",
+  "demo": "[--pause] : démonstration (66 étapes) dans une copie jetable ; chaque étape est étiquetée EXÉCUTÉ ou CONSULTÉ ; `--pause` ne bloque jamais hors terminal.",
+  "gouvernance": "status, sigma-domains, sigma-tooling, product-intake, product-translate, os4-evaluate, os4-registry-evaluate, c875-jurisdiction-pair, merkle, execute, r8-inspect : lecture seule, KX108_ONLY, `execute` répond HOLD (G1_G2_EXECUTION_NOT_RELEASED) ; entrées JSON sur STDIN avec --stdin.",
+  "organisation": "opérations de lecture/projection du parcours d'administration (24) : `obsidia_p1_cli_v1.py organisation <opération> --input ENVELOPPE --at ISO [--actor --unit --mission --resource --assignment --transition …] [--format json|text|markdown] [--output NOUVEAU_FICHIER]` ; résultat READ_ONLY_RESULT avec result_hash ; aucune autorité ; --output refuse d'écraser (code 3) ; détail : `organisation --help`.",
+  "qualification": "liste | fiche CNN | verifier CNN : fiches des 27 fonctions et rejeu isolé de leurs tests.",
+  "rejeu-consolide": "--suites d7,d6,g4o,s35 [--conserver-rapports DOSSIER] : requalification S34/S35 contre le runtime consolidé (Windows)."
+ },
+ "conventions": {
+  "codes_de_sortie": {
+   "0": "succès (ou parcours conforme)",
+   "1": "erreur d'usage ou d'exécution (argument invalide, fichier illisible, exception)",
+   "2": "REFUS LÉGITIME ou précondition non remplie : un résultat attendu, pas une panne (HOLD, mandat absent, reprise sans preuve, etc.)",
+   "3": "refus d'export natif (zone organisation : cible existante)"
+  },
+  "drapeaux_d_autorite_presents_dans_les_sorties_JSON": [
+   "decision_authority = KX108_ONLY",
+   "execution_authorized = false",
+   "action_ticket_issued = false",
+   "authority = NON_SOVEREIGN",
+   "applied = false"
+  ],
+  "effets": {
+   "CANDIDAT (aucun effet réel)": "produit un candidat non autorisant ; rien n'est appliqué",
+   "LECTURE": "aucune écriture",
+   "ÉCRIT dans --base (laboratoire)": "écriture limitée au dossier de laboratoire ou à un fichier explicitement nommé, jamais écrasé"
+  },
+  "formats_des_fichiers_d_entree": {
+   "besoin (construire)": {
+    "domaine": "str",
+    "formats": "[str]",
+    "titre": "str"
+   },
+   "demande produit (intake)": "OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)",
+   "mandat (capacites resoudre, construire, projet verifier)": {
+    "allowed_formats": "[str]",
+    "allowed_operations": "[str] (projet)",
+    "domains": "[str] optionnel",
+    "expires_at": "ISO-8601 avec fuseau, optionnel",
+    "mandate_id": "str",
+    "resources": "[str] optionnel",
+    "rights": "[READ|WRITE|BUILD_CANDIDATE] optionnel (défaut [READ])"
+   },
+   "offre (offres verifier)": "P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)",
+   "organisation (--entree)": "enveloppe versionnée C1 + BUILD02-04 (copie de laboratoire par `organisation modele`)",
+   "temoin (ancrage)": {
+    "counter": "int",
+    "issued_at_utc": "str",
+    "schema": "P1_C26_MONOTONIC_WITNESS_V1",
+    "signature_b64": "Ed25519 sur le JSON canonique des 5 premiers champs",
+    "state_head_sha256": "str",
+    "witness_id": "str"
+   }
+  },
+  "invariants": {
+   "CLI_AUTHORITY": "NONE",
+   "FREEZE": "HOLD",
+   "KX108_ONLY": true,
+   "NO_CLIENT_REAL_EFFECT": true,
+   "RELEASE": "HOLD",
+   "SIGMA_AUTHORITY": "CONSULTATIVE_ONLY",
+   "VOIE_B": "HOLD"
+  },
+  "option_commune": "--base DOSSIER (avant la zone) : dossier de laboratoire (défaut ~/.obsidia_p1_lab ou $OBSIDIA_P1_LAB). Rien n'est écrit ailleurs que dans --base et les fichiers explicitement nommés.",
+  "vocabulaire_des_statuts": {
+   "CANDIDAT": "proposition non autorisante",
+   "CANDIDAT_DECLARE_NON_AUTORISANT": "déclaration (affectation, mission) sans pouvoir",
+   "HOLD": "suspension : preuve ou autorité manquante ; pas une panne",
+   "MISSING_INFORMATION": "preuves absentes : jamais interprété comme un accord",
+   "NON_SOVEREIGN": "aucune autorité propre ; KX108 seul décide"
+  }
+ },
+ "date": "2026-12-24",
+ "point_d_entree": "assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py",
+ "schema": "P1_FUNCTION_REFERENCE_V1",
+ "usage_pour_une_interface": "Une interface appelle ces commandes comme des fonctions non souveraines : elle transmet les paramètres, affiche les statuts et les refus (code 2) tels quels, n'invente aucune autorisation et ne contourne aucun HOLD. Elle ne décide rien (FRONTEND_AUTHORITY = NONE).",
+ "zone_fonctions": {
+  "ancrage contrat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ancrage contrat",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "(texte du contrat)"
+   ],
+   "limites": "Informatif.",
+   "parametres": [],
+   "preconditions": "aucune",
+   "preuves": "—",
+   "refus_et_erreurs": "aucune",
+   "resume": "Affiche le contrat C26 (témoin monotone externe) et ses préconditions.",
+   "sortie": "texte"
+  },
+  "ancrage enregistrer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ancrage enregistrer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "verify_witness (Ed25519)"
+   ],
+   "limites": "Indépendance NON démontrée.",
+   "parametres": [
+    {
+     "aide": "fichier d'état (organisation versionnée) dont la tête est ancrée",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--etat",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--temoin",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--cle-publique-b64",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--etat (fichier versionné), --temoin JSON P1_C26_MONOTONIC_WITNESS_V1, --cle-publique-b64",
+   "preuves": "ancrage/hwm.json",
+   "refus_et_erreurs": "WITNESS_SHAPE_INVALID ; WITNESS_SIGNATURE_INVALID ; STATE_HEAD_MISMATCH_POSSIBLE_ROLLBACK_OR_FORK ; COUNTER_NOT_INCREASING_ROLLBACK_SUSPECTED",
+   "resume": "Vérifie une déclaration de témoin signée et enregistre le compteur.",
+   "sortie": "ACCEPTÉ/REFUSÉ + raison ; code 0/2"
+  },
+  "ancrage etat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ancrage etat",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "(hwm.json local)"
+   ],
+   "limites": "État LOCAL : non indépendant.",
+   "parametres": [],
+   "preconditions": "aucune",
+   "preuves": "—",
+   "refus_et_erreurs": "—",
+   "resume": "Affiche le plus haut compteur de témoin accepté localement.",
+   "sortie": "compteur et nombre d'ancrages"
+  },
+  "ancrage fraicheur": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ancrage fraicheur",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "freshness (Ed25519)"
+   ],
+   "limites": "Vaut seulement si le témoin est exploité hors du poste.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--etat",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--temoin-courant",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--cle-publique-b64",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--temoin-courant signé par la clé reconnue",
+   "preuves": "verdict",
+   "refus_et_erreurs": "signature invalide → INDETERMINE",
+   "resume": "Compare l'état local à une déclaration FRAÎCHE du témoin : détecte restauration et fork.",
+   "sortie": "A_JOUR, ROLLBACK_SUSPECTE, FORK_SUSPECT, TEMOIN_EN_RETARD ou INDETERMINE ; code 0 seulement si A_JOUR"
+  },
+  "capacites liste": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] capacites liste",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_capability_resolver_v1.list_capabilities/probe_health"
+   ],
+   "limites": "Santé locale seulement.",
+   "parametres": [],
+   "preconditions": "aucune",
+   "preuves": "santé sondée à l'appel",
+   "refus_et_erreurs": "aucune",
+   "resume": "Liste les 17 capacités natives (liste blanche) avec leur santé réelle (dépendances importables).",
+   "sortie": "une ligne par capacité : format, santé, adaptateur ; code 0"
+  },
+  "capacites resoudre": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] capacites resoudre",
+   "effet": "LECTURE ; ÉCRIT dans --base (laboratoire) si --journal",
+   "fonctions_natives": [
+    "obsidia_p1_capability_resolver_v1.resolve_capability"
+   ],
+   "limites": "--ecriture est une DEMANDE : elle n'accorde jamais de droit ; aucun exécutant n'est invoqué.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--format",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--mandat",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--domaine",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--cible",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "DEMANDE d'écriture (critère) : n'accorde aucun droit",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--ecriture",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ressource",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--journal",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "mandat JSON : mandate_id, allowed_formats, domains?, rights?, resources?, expires_at (avec fuseau)",
+   "preuves": "journal --journal (une ligne par décision)",
+   "refus_et_erreurs": "MANDATE_REQUIRED_NO_SELECTION_WITHOUT_MANDATE ; MANDATE_EXPIRED ; DOMAIN_OUTSIDE_MANDATE ; FORMAT_OUTSIDE_MANDATE ; INSUFFICIENT_RIGHTS_READ_REQUIRED ; INSUFFICIENT_RIGHTS_WRITE_NOT_GRANTED_BY_MANDATE ; NO_WRITE_CAPABILITY_INSTALLED_FOR_FORMAT ; RESOURCE_UNAVAILABLE_OR_NOT_COVERED_BY_MANDATE ; ADAPTER_EXCLUDED_BY_RESTRICTION ; RESTRICTION_BYPASS_REFUSED_READ_ONLY_CANNOT_BE_RELAXED ; CAPABILITY_NOT_INSTALLED_OR_UNHEALTHY",
+   "resume": "Sélectionne la capacité d'un format dans les limites d'un mandat (candidat, jamais autorisation).",
+   "sortie": "JSON : status CAPABILITY_SELECTION_CANDIDATE ou HOLD + reason ; drapeaux d'autorité faux ; code 0/2"
+  },
+  "construire": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] construire",
+   "effet": "CANDIDAT (aucun effet réel) ; ÉCRIT dans --base (laboratoire) si --sortie",
+   "fonctions_natives": [
+    "obsidia_p1_capability_resolver_v1.resolve_capability"
+   ],
+   "limites": "Aucune construction ni test réel.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--besoin",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--mandat",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--besoin JSON {titre, domaine, formats[]}, --mandat",
+   "preuves": "plan scellé avec --sortie",
+   "refus_et_erreurs": "formats hors mandat listés comme manques",
+   "resume": "Plan d'assemblage candidat : capacités existantes sous mandat, manques, étapes ; peut sceller le plan.",
+   "sortie": "capacités existantes, manques, plan ; code 0 si aucun manque sinon 2"
+  },
+  "criteres": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] criteres",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "P1_FEATURE_JOURNEYS.json"
+   ],
+   "limites": "Contrôle de structure : n'exécute pas les parcours.",
+   "parametres": [],
+   "preconditions": "aucune",
+   "preuves": "—",
+   "refus_et_erreurs": "critère sans preuve ; jeu de critères incomplet",
+   "resume": "Audite les 150 critères de couverture (statut valide, preuve écrite).",
+   "sortie": "comptes ; code 0/2"
+  },
+  "diagnostic": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] diagnostic",
+   "effet": "LECTURE ; ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_product_admin_cli_v1 : overview, completeness, structure, responsibilities, delegations, resources"
+   ],
+   "limites": "Amélioration chiffrée non démontrée ; ne décide ni n'applique.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\P1_CONSOLIDATION\\07_VALIDATION\\P1_PRODUCT_BUILD05\\BUILD05_DEMO_INPUT.json",
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "2026-12-15T10:00:00Z",
+     "drapeau": false,
+     "nom": "--at",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--entree : enveloppe d'organisation (C1 + BUILD02-04) ; --at ISO avec fuseau",
+   "preuves": "result_hash par opération ; diagnostics/<empreinte>.json",
+   "refus_et_erreurs": "enveloppe invalide (statut REFUSED d'une opération)",
+   "resume": "Boucle du niveau 2 : observer, comprendre, diagnostiquer, proposer ; mesurer et réexaminer par comparaison ; décider/appliquer réservés.",
+   "sortie": "constats (inconnus, preuves externes requises), propositions, comparaison au diagnostic précédent ; code 0"
+  },
+  "fondateur k1-etat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur k1-etat",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "(existence de fichiers)"
+   ],
+   "limites": "Ne lit ni ne déchiffre la clé.",
+   "parametres": [],
+   "preconditions": "aucune",
+   "preuves": "—",
+   "refus_et_erreurs": "éléments absents (code 2)",
+   "resume": "Vérifie l'existence des 4 éléments K1 sur ce poste, sans lire la clé.",
+   "sortie": "4 lignes ✔/✘ ; code 0 si prêt"
+  },
+  "fondateur k1-procedure": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur k1-procedure",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "P1_FOUNDER_REPLAY_COMMANDS.md"
+   ],
+   "limites": "N'exécute rien ; ne lit pas la clé.",
+   "parametres": [],
+   "preconditions": "aucune",
+   "preuves": "—",
+   "refus_et_erreurs": "procédure introuvable (code 2)",
+   "resume": "Affiche la procédure française de la qualification fondatrice K1 (ce que k1-rejouer lit, vérifie et modifie).",
+   "sortie": "texte de la procédure ; code 0"
+  },
+  "fondateur k1-rejouer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur k1-rejouer",
+   "effet": "LECTURE (clé déchiffrée en mémoire)",
+   "fonctions_natives": [
+    "tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_…"
+   ],
+   "limites": "Voir P1_FOUNDER_REPLAY_COMMANDS.md.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--confirmer",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "LOCALAPPDATA réel ; --confirmer ; à lancer par le Fondateur seul",
+   "preuves": "aucune écriture disque ; clé en mémoire seulement",
+   "refus_et_erreurs": "sans --confirmer : refus ; échec : enregistrement/clé/authenticité",
+   "resume": "Rejoue le test K1 avec la clé locale du Fondateur ; exige --confirmer.",
+   "sortie": "6 dernières lignes du test + verdict ; code 0/2"
+  },
+  "intake": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] intake",
+   "effet": "LECTURE ; ÉCRIT dans --base (laboratoire) si --sortie",
+   "fonctions_natives": [
+    "obsidia_domain_translator_v0.canonicalize_product_request"
+   ],
+   "limites": "Une demande n'est jamais une autorisation.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--fichier",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--fichier : JSON OBSIDIA_PRODUCT_REQUEST_V1 (schema, request_id, domain, intent, operation + champs optionnels)",
+   "preuves": "candidate_sha256",
+   "refus_et_erreurs": "PRODUCT_REQUEST_FIELDS_INVALID ; _SCHEMA_UNSUPPORTED ; _<CHAMP>_INVALID",
+   "resume": "Canonicalise une demande produit (candidat non autorisant) ; peut la sceller.",
+   "sortie": "statut, raison, drapeaux ; fichier scellé avec --sortie"
+  },
+  "memoire creer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] memoire creer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "persistent_fractal_memory.build_fractal_checkpoint/validate_checkpoint/persist_fractal_checkpoint"
+   ],
+   "limites": "Aucune admission de connaissance ni promotion de méthode (KX108).",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--session",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--relation",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    }
+   ],
+   "preconditions": "--session ; --relation src,cible,TYPE,FORCE,preuve (TYPE ∈ DIRECT, INDIRECT, HYPOTHETICAL, CONFLICT, TEMPORAL, HIERARCHICAL, ANALOGICAL ; FORCE ∈ STRONG, MEDIUM, WEAK, UNCERTAIN)",
+   "preuves": "data/native_memory/fractal_checkpoints/<id>.json",
+   "refus_et_erreurs": "LIVE_GRAPH_UNAVAILABLE ; liens sans preuve élagués",
+   "resume": "Crée et persiste un checkpoint de mémoire fractale à partir d'une session de laboratoire.",
+   "sortie": "checkpoint_id, liens retenus"
+  },
+  "memoire lister": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] memoire lister",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "(magasin)"
+   ],
+   "limites": "—",
+   "parametres": [],
+   "preconditions": "aucune",
+   "preuves": "—",
+   "refus_et_erreurs": "—",
+   "resume": "Liste les checkpoints.",
+   "sortie": "identifiants"
+  },
+  "memoire reprendre": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] memoire reprendre",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "project_checkpoint_continuity",
+    "associate_checkpoint"
+   ],
+   "limites": "Sans admission de connaissance.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "id",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--session",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--session ; checkpoint existant",
+   "preuves": "session_ledger_mutated false",
+   "refus_et_erreurs": "identifiant inconnu",
+   "resume": "Projette la continuité et associe le checkpoint à une nouvelle session.",
+   "sortie": "CONTINUITY_CANDIDATES_AVAILABLE ; SESSION_CHECKPOINT_ASSOCIATED"
+  },
+  "memoire voir": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] memoire voir",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "reload_fractal_checkpoint"
+   ],
+   "limites": "—",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "id",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "identifiant connu",
+   "preuves": "checkpoint_id (SHA-256 du contenu)",
+   "refus_et_erreurs": "identifiant invalide ou inconnu",
+   "resume": "Recharge un checkpoint.",
+   "sortie": "statut CHECKPOINT_RELOADED ; code 0/2"
+  },
+  "mission creer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission creer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_bounded_mission_v0.create_bounded_mission/bind_work_unit",
+    "obsidia_isolated_work_unit_v0"
+   ],
+   "limites": "Jamais le dépôt de l'utilisateur ; contrat candidat non autorisant.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--objectif",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--chemins",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": 1,
+     "drapeau": false,
+     "nom": "--max-actions",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--mandat-ref",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--responsable",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--executant",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ressources",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "git installé ; --objectif, --chemins, --mandat-ref",
+   "preuves": "store/ (révisions immuables) ; mission.json",
+   "refus_et_erreurs": "mission existante ; unité de travail non créée",
+   "resume": "Crée une mission bornée native persistante dans un dépôt de LABORATOIRE et lie son unité de travail isolée.",
+   "sortie": "mission_id, état WORKTREE_BOUND"
+  },
+  "mission decision": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission decision",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "record_human_mission_decision"
+   ],
+   "limites": "La CLI ne décide pas : l'option et la référence sont celles de l'opérateur.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--option",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ref-humaine",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "HOLD actif ; --option dans les options bornées ; --ref-humaine",
+   "preuves": "decisions/<id>.json",
+   "refus_et_erreurs": "HOLD_NOT_ACTIVE ; DECISION_OPTION_OUT_OF_BOUNDS",
+   "resume": "Enregistre la décision HUMAINE du HOLD (option bornée + référence humaine).",
+   "sortie": "DECISION_RECORDED"
+  },
+  "mission declarer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission declarer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "canonical_hash (cascade) ; mission_extension"
+   ],
+   "limites": "Déclaration : aucune affectation validée.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "ref",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--objectif",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--responsable",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--candidats",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ressources",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--unite",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--capacites",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--responsable et --candidats déclarés dans l'organisation",
+   "preuves": "journal chaîné ; objectifs.json",
+   "refus_et_erreurs": "acteur non déclaré ; mission déjà déclarée",
+   "resume": "Déclare une mission dans l'organisation : objectif, responsable, candidats, ressources.",
+   "sortie": "[version N] confirmation"
+  },
+  "mission etat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission etat",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_bounded_mission_v0.project_mission"
+   ],
+   "limites": "—",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "mission créée",
+   "preuves": "hash de révision",
+   "refus_et_erreurs": "projection invalide (code 2)",
+   "resume": "Projette l'état courant de la mission par rejeu de la chaîne de révisions.",
+   "sortie": "état, révision, HOLD actif, checkpoint"
+  },
+  "mission modifier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission modifier",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "canonical_hash (cascade)"
+   ],
+   "limites": "Ancienne version conservée ; comparaison via organisation comparer.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "ref",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--objectif",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--responsable",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ajouter-candidat",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--retirer-candidat",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ajouter-ressource",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--retirer-ressource",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--echeance",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "au moins une option ; acteurs déclarés",
+   "preuves": "journal chaîné",
+   "refus_et_erreurs": "acteur non déclaré ; responsable non retirable des candidats ; mission inconnue ; rien à modifier",
+   "resume": "Modifie une mission déclarée : responsable, candidats, ressources, échéance, objectif.",
+   "sortie": "[version N] changements"
+  },
+  "mission reprendre": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission reprendre",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "resolve_mission_hold",
+    "build_resume_reference"
+   ],
+   "limites": "Aucun ticket ni EAH créé.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "HOLD ouvert ET décision enregistrée",
+   "preuves": "reprise.json (resume_reference_hash)",
+   "refus_et_erreurs": "reprise impossible sans HOLD et décision ; dépôt non propre (dérive) ; HOLD_NOT_ACTIVE",
+   "resume": "Reprend la mission : exige HOLD + décision humaine + dépôt propre ; persiste le checkpoint de reprise.",
+   "sortie": "HOLD_RESOLVED, état, révision ; reprise.json"
+  },
+  "mission suspendre": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission suspendre",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "open_mission_hold"
+   ],
+   "limites": "—",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "SECURITY_OR_PROTECTED_BOUNDARY",
+     "drapeau": false,
+     "nom": "--type",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--raison",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--question",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--option",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--preuve",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    }
+   ],
+   "preconditions": "état WORKTREE_BOUND ou ACTION_PREPARED ; --raison, --question",
+   "preuves": "holds/<id>.json",
+   "refus_et_erreurs": "MISSION_NOT_HOLDABLE_FROM_STATE ; UNKNOWN_HOLD_TYPE",
+   "resume": "Ouvre un HOLD borné : la mission attend une décision humaine.",
+   "sortie": "HOLD_OPENED + hold_id"
+  },
+  "mission verifier-reprise": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission verifier-reprise",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "check_resume_preconditions"
+   ],
+   "limites": "Peut être lancée dans un nouveau processus.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "reprise.json présent",
+   "preuves": "revalidation",
+   "refus_et_erreurs": "aucun checkpoint ; dérive du dépôt",
+   "resume": "Revalide le checkpoint de reprise contre l'état courant (dérive, dépôt, décision).",
+   "sortie": "resumable true/false + raison ; code 0/2"
+  },
+  "offres modele": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] offres modele",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "(structure P1_COMMERCIAL_OFFER_DECLARATION_V1)"
+   ],
+   "limites": "Aucun prix, aucune condition.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": [
+      "B2B",
+      "B2C",
+      "B2G"
+     ],
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--segment",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--segment ; --sortie nouvelle",
+   "preuves": "—",
+   "refus_et_erreurs": "sortie existante refusée",
+   "resume": "Écrit une déclaration d'offre VIDE (B2B, B2C ou B2G).",
+   "sortie": "fichier JSON"
+  },
+  "offres perimetre": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] offres perimetre",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "P1_COMMERCIAL_SCOPE_V1.json"
+   ],
+   "limites": "CONSULTE un référentiel : aucune offre, aucun prix.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--domaine",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "aucune",
+   "preuves": "source : livre blanc E.2/E.3",
+   "refus_et_erreurs": "—",
+   "resume": "Affiche le périmètre commercial du livre blanc : 3 niveaux, 16 domaines, 10 mesures.",
+   "sortie": "texte"
+  },
+  "offres verifier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] offres verifier",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "P1_COMMERCIAL_SCOPE_V1.json"
+   ],
+   "limites": "Conforme ≠ validé commercialement.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "fichier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "fichier d'offre",
+   "preuves": "—",
+   "refus_et_erreurs": "NIVEAU_INCONNU ; DOMAINES_HORS_CATALOGUE ; MESURES_HORS_CATALOGUE ; CHAMPS_DU_FONDATEUR_RENSEIGNES_SANS_DECISION_FONDATEUR_REF ; VALIDATION_COMMERCIALE_NON_PORTEE_PAR_LA_CLI",
+   "resume": "Vérifie une déclaration d'offre : catalogue (niveaux, domaines, mesures) et champs réservés au Fondateur.",
+   "sortie": "structure conforme ou REFUSÉE + motifs"
+  },
+  "organisation affecter": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation affecter",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "canonical_hash (cascade)"
+   ],
+   "limites": "L'habilitation se vérifie avec organisation eligibility (zone organisation).",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--acteur",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--fonction",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "acteur déjà déclaré",
+   "preuves": "journal chaîné",
+   "refus_et_erreurs": "acteur inconnu",
+   "resume": "Déclare l'affectation d'un acteur à une fonction (aucun pouvoir conféré).",
+   "sortie": "[version N] confirmation"
+  },
+  "organisation ajouter": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation ajouter",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_product_mission_delegation_review_v1.canonical_hash (cascade)"
+   ],
+   "limites": "Déclaré, jamais authentifié.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": [
+      "acteur",
+      "service",
+      "ressource",
+      "responsabilite"
+     ],
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nature",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "ref",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--entree ; nature ∈ {acteur, service, ressource, responsabilite} ; ref",
+   "preuves": "journal chaîné + instantané vNNN.json",
+   "refus_et_erreurs": "référence déjà existante",
+   "resume": "Ajoute un acteur, un service, une ressource ou une responsabilité (déclaration non authentifiée) ; recalcule les empreintes en cascade.",
+   "sortie": "[version N] confirmation"
+  },
+  "organisation comparer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation comparer",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_product_mission_delegation_review_v1.compare_mission_review_dossiers"
+   ],
+   "limites": "Ne compare que les missions.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--v1",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--v2",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "2026-12-15T10:00:00Z",
+     "drapeau": false,
+     "nom": "--at",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--v1 et --v2 existantes",
+   "preuves": "comparaison native",
+   "refus_et_erreurs": "version inconnue",
+   "resume": "Compare deux versions avec le comparateur natif des missions.",
+   "sortie": "missions ajoutées / retirées / modifiées ; authorization_inferred false"
+  },
+  "organisation historique": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation historique",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "(journal P1)"
+   ],
+   "limites": "—",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "fichier versionné par la CLI",
+   "preuves": "entry_sha256 recalculées",
+   "refus_et_erreurs": "chaînage rompu ; entrée falsifiée ; instantané absent ou altéré",
+   "resume": "Vérifie l'historique : chaînage, entrées recalculées, instantanés.",
+   "sortie": "nombre de versions, INTACTE ou ROMPUE + problèmes ; code 0/2"
+  },
+  "organisation modele": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation modele",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "BUILD05_DEMO_INPUT.json"
+   ],
+   "limites": "Organisation synthétique, pas une organisation cliente.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--sortie nouvelle",
+   "preuves": "journal chaîné v001",
+   "refus_et_erreurs": "sortie existante refusée",
+   "resume": "Copie l'organisation de laboratoire synthétique (org:synthetic) et ouvre son historique.",
+   "sortie": "fichier JSON + dossier .versions ; code 0"
+  },
+  "organisation restaurer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation restaurer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "(journal P1)"
+   ],
+   "limites": "Rien n'est supprimé.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--version",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--version existante",
+   "preuves": "nouvelle entrée chaînée",
+   "refus_et_erreurs": "version inconnue",
+   "resume": "Rétablit une version antérieure comme NOUVELLE version.",
+   "sortie": "confirmation ; code 0/2"
+  },
+  "parcours": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] parcours",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "la CLI P1 elle-même (sous-processus)"
+   ],
+   "limites": "Organisations de laboratoire uniquement.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "numero",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "aucune",
+   "preuves": "P1_FEATURE_JOURNEYS.json",
+   "refus_et_erreurs": "commande hors résultat attendu",
+   "resume": "Rejoue les parcours réels des 15 fonctionnalités et affiche leurs critères.",
+   "sortie": "✔/✘ par commande ; code 0 si tous conformes"
+  },
+  "projet affecter": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet affecter",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "(journal d'affectations)"
+   ],
+   "limites": "Jamais une autorisation d'exécuter.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--executant",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--organisation",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--executant déclaré dans --organisation",
+   "preuves": "affectations.jsonl chaîné",
+   "refus_et_erreurs": "ACTOR_NOT_DECLARED_IN_ORGANIZATION ; PROJECT_UNKNOWN",
+   "resume": "Déclare un exécutant candidat lié à la version courante du contrat.",
+   "sortie": "ASSIGNED_CANDIDATE"
+  },
+  "projet comparer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet comparer",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "(contrats versionnés)"
+   ],
+   "limites": "authorization_inferred toujours false.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--v1",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--v2",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--v1 --v2 existantes",
+   "preuves": "contract_sha256",
+   "refus_et_erreurs": "VERSION_UNKNOWN",
+   "resume": "Compare deux versions du contrat et vérifie le lignage par hash parent.",
+   "sortie": "champs modifiés ; lignage vérifié"
+  },
+  "projet creer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet creer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_product_engineering_governance_v1.make_engineering_contract/validate_engineering_contract"
+   ],
+   "limites": "Effets interdits imposés par le contrat (AUTO_APPLY, AUTO_COMMIT, AUTO_PUSH, AUTO_MERGE, CLIENT_REAL_EFFECT, SOVEREIGN_ACT).",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--objectif",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": [
+      "CONSTRUCT",
+      "ADAPT",
+      "REPAIR",
+      "EXTEND",
+      "INTEGRATE",
+      "TRANSFORM",
+      "MIGRATE",
+      "OPTIMIZE",
+      "REUNIFY"
+     ],
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--operation",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "chemins autorisés (séparés par des virgules)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sources",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--protegees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "python",
+     "drapeau": false,
+     "nom": "--langage",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--fonctions",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--preserver",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--objectif, --operation ∈ {CONSTRUCT, ADAPT, REPAIR, EXTEND, INTEGRATE, TRANSFORM, MIGRATE, OPTIMIZE, REUNIFY}, --sources",
+   "preuves": "contrat_v001.json + journal chaîné",
+   "refus_et_erreurs": "PROJECT_EXISTS ; ENGINEERING_*",
+   "resume": "Crée un projet de construction/réparation avec son contrat d'ingénierie natif (v1).",
+   "sortie": "empreinte du contrat"
+  },
+  "projet modifier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet modifier",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "revise_engineering_contract"
+   ],
+   "limites": "Les affectations deviennent « à revalider ».",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--objectif",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--operation",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ajouter-source",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--retirer-source",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ajouter-effet",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
+    }
+   ],
+   "preconditions": "au moins une option",
+   "preuves": "parent_contract_sha256",
+   "refus_et_erreurs": "ENGINEERING_EFFECT_POLICY_NOT_FAIL_CLOSED (ex. AUTO_APPLY) ; ENGINEERING_OPERATION_UNSUPPORTED ; rien à modifier",
+   "resume": "Révise le contrat (nouvelle version liée par hash parent) : objectif, opération, sources, effets.",
+   "sortie": "nouvelle révision ; nombre d'affectations à revalider"
+  },
+  "projet preparer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet preparer",
+   "effet": "CANDIDAT (aucun effet réel) ; ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "periphery.agents.obsidure_native_plan / obsidure_native_repair_proposal / obsidure_repair_contract",
+    "check_patch_candidate",
+    "qualify_candidate",
+    "compare_conservation"
+   ],
+   "limites": "Rien n'est écrit dans le dépôt ; appliqué=false ; validation indépendante NOT_DEMONSTRATED.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--cible",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--source-fichier",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--cible ∈ sources autorisées, --source-fichier Python valide",
+   "preuves": "preparation_NNN.json (candidat + qualification), candidate_sha256",
+   "refus_et_erreurs": "CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED",
+   "resume": "Prépare un candidat par le plan Obsidure natif, en mémoire ; vérifie le patch (check-only) et qualifie.",
+   "sortie": "préparation N : Obsidure, patch, qualification ; code 0 si prêt pour revue"
+  },
+  "projet resultats": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet resultats",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "verify_history"
+   ],
+   "limites": "—",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "projet existant",
+   "preuves": "journaux chaînés",
+   "refus_et_erreurs": "altération détectée",
+   "resume": "Résultats et preuves : versions, affectations, préparations, intégrité de l'historique.",
+   "sortie": "synthèse ; code 2 si historique altéré"
+  },
+  "projet verifier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet verifier",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_product_engineering_governance_v1.precondition_status",
+    "obsidia_p1_capability_resolver_v1.resolve_capability"
+   ],
+   "limites": "Compatible ≠ autorisé : C132, EAH, binder en HOLD.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--mandat",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--mandat JSON (allowed_operations, allowed_formats, rights incl. BUILD_CANDIDATE, resources, expires_at)",
+   "preuves": "—",
+   "refus_et_erreurs": "MANDAT_ABSENT ; MANDAT_EXPIRE ; OPERATION_HORS_MANDAT ; CAPACITE:* ; DEPENDANCES_NON_COUVERTES ; DROITS_INSUFFISANTS ; CONTRAT_INVALIDE",
+   "resume": "Vérifie mandat, capacités, dépendances ; rappelle C132/EAH/binder.",
+   "sortie": "MANDAT_ET_CAPACITES_COMPATIBLES_NON_AUTORISANT ou REFUSED + problèmes ; code 0/2"
+  },
+  "projet voir": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet voir",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "(journal du projet)"
+   ],
+   "limites": "—",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--version",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "projet existant",
+   "preuves": "empreintes",
+   "refus_et_erreurs": "projet ou version inconnu",
+   "resume": "Affiche une version du contrat et l'historique.",
+   "sortie": "champs principaux, versions"
+  },
+  "reference": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reference",
+   "effet": "LECTURE ; ÉCRIT dans le dossier nommé avec --ecrire",
+   "fonctions_natives": [
+    "(introspection argparse)"
+   ],
+   "limites": "Décrit la zone fonctions ; les autres zones sont résumées.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ecrire",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--remplacer",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--json",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "aucune",
+   "preuves": "la référence est recalculée et comparée aux fichiers versionnés par un test",
+   "refus_et_erreurs": "fichier de sortie existant sans --remplacer ; métadonnées manquantes pour une commande",
+   "resume": "Génère la référence canonique des fonctions (ce document) à partir de l'analyseur d'arguments réel et des métadonnées.",
+   "sortie": "Markdown, ou JSON avec --json ; deux fichiers avec --ecrire DOSSIER (jamais écrasés sans --remplacer) ; code 2 si des métadonnées manquent"
+  },
+  "relire": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] relire",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "(contrôle local)"
+   ],
+   "limites": "—",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "fichier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "fichier scellé",
+   "preuves": "candidate_sha256",
+   "refus_et_erreurs": "voir traducteurs relire",
+   "resume": "Relit un candidat scellé (alias de traducteurs relire).",
+   "sortie": "CONFORME ou REFUSÉ ; code 0/2"
+  },
+  "reste": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reste",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "P1_REMAINING_WORK_V1.json"
+   ],
+   "limites": "Référentiel rédigé : à tenir à jour avec les reçus.",
+   "parametres": [
+    {
+     "aide": "CONSTRUCTION | DECISION | INFRASTRUCTURE | MIXTE",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--nature",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "aucune",
+   "preuves": "source de chaque élément indiquée",
+   "refus_et_erreurs": "aucune",
+   "resume": "Liste ce qui reste à faire, classé : construction technique, décision humaine seule, infrastructure externe.",
+   "sortie": "liste par nature ; code 0"
+  },
+  "skips": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] skips",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "P1_SKIP_QUALIFICATION_MATRIX.json"
+   ],
+   "limites": "CONSULTE des résultats enregistrés : rien n'est rejoué (voir rejeu-consolide --suites s35).",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--fichier",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--scenario",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "aucune",
+   "preuves": "résultats S32 13/12 et runtime consolidé 23/12 (enregistrés)",
+   "refus_et_erreurs": "aucun scénario trouvé (code 2)",
+   "resume": "Consulte les 124 SKIP historiques : nœud de laboratoire, classification, résultats, cinq dimensions.",
+   "sortie": "synthèse ou détail ; code 0/2"
+  },
+  "traducteurs catalogue": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] traducteurs catalogue",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_product_structural_router_v1.CAPABILITIES",
+    "obsidia_translation_composition_v1.discover_transformation_edges"
+   ],
+   "limites": "Le catalogue dépend des moteurs installés sur la machine.",
+   "parametres": [],
+   "preconditions": "aucune",
+   "preuves": "aucune",
+   "refus_et_erreurs": "aucune",
+   "resume": "Liste les formats acceptés par les traducteurs et les arêtes de transformation découvertes.",
+   "sortie": "texte ; code 0"
+  },
+  "traducteurs relire": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] traducteurs relire",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "(contrôle local P1_PERSISTED_CANDIDATE_V1)"
+   ],
+   "limites": "Prouve l'intégrité du fichier, pas la qualité du contenu.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "fichier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "fichier produit par traduire, intake ou construire --sortie",
+   "preuves": "candidate_sha256 recalculée",
+   "refus_et_erreurs": "FICHIER_ILLISIBLE ; EMPREINTE_NON_CONFORME_CANDIDAT_ALTERE ; AUTORITE_REVENDIQUEE:*",
+   "resume": "Relit un candidat scellé et revérifie son empreinte et l'absence d'autorité.",
+   "sortie": "CONFORME ou REFUSÉ + statut ; code 0/2"
+  },
+  "traducteurs traduire": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] traducteurs traduire",
+   "effet": "LECTURE ; ÉCRIT dans --base (laboratoire) si --sortie",
+   "fonctions_natives": [
+    "obsidia_product_structural_router_v1.translate_product_input",
+    "obsidia_translation_composition_v1.compose_translation"
+   ],
+   "limites": "Aucune sémantique métier affirmée ; le code fourni n'est jamais exécuté.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--format",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--texte",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--fichier",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--cible",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "format de la liste blanche ; contenu valide pour ce format",
+   "preuves": "candidate_sha256 du fichier scellé",
+   "refus_et_erreurs": "TRANSLATION_CAPABILITY_UNAVAILABLE ; INDUSTRIAL_TRANSLATION_REFUSED:* (ex. SQL sans table) ; sortie existante refusée (jamais écrasée)",
+   "resume": "Traduit une entrée (texte ou fichier) vers la structure vérifiée, en lecture seule ; peut sceller la sortie.",
+   "sortie": "statut, raison, drapeaux d'autorité ; fichier scellé P1_PERSISTED_CANDIDATE_V1 avec --sortie ; code 0 si STRUCTURAL_TRANSLATION_CANDIDATE sinon 2"
+  },
+  "workflow affecter": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] workflow affecter",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "ConsoleRegistry.save_workflow"
+   ],
+   "limites": "Aucune autorité accordée.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "id",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--etape",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--acteur",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--organisation",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "operator:cli-fondateur",
+     "drapeau": false,
+     "nom": "--acteur-operateur",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--etape, --acteur, --organisation (enveloppe)",
+   "preuves": "fingerprint_sha256 ; assignment_state CANDIDATE_DECLARED_NO_AUTHORITY",
+   "refus_et_erreurs": "acteur non déclaré ; étape inconnue ; workflow introuvable",
+   "resume": "Déclare un acteur candidat pour une étape ; l'acteur doit exister dans l'organisation fournie.",
+   "sortie": "nouvelle empreinte"
+  },
+  "workflow creer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] workflow creer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "registry.store.ConsoleRegistry.save_workflow"
+   ],
+   "limites": "Graphe candidat : n'exécute rien.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--nom",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--etapes",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--id",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "operator:cli-fondateur",
+     "drapeau": false,
+     "nom": "--acteur",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--nom, --etapes a,b,c",
+   "preuves": "fingerprint_sha256 ; journal d'opérations du registre",
+   "refus_et_erreurs": "—",
+   "resume": "Crée un graphe de workflow candidat.",
+   "sortie": "workflow_id, nombre d'étapes, empreinte"
+  },
+  "workflow executer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] workflow executer",
+   "effet": "LECTURE (demande refusée par le noyau)",
+   "fonctions_natives": [
+    "obsidia_governance_cli_v1 execute --operation WORLD_ACTION"
+   ],
+   "limites": "Aucune exécution réelle tant que le noyau n'est pas libéré.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "id",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "workflow existant",
+   "preuves": "release_authorized false, action_ticket_issued false",
+   "refus_et_erreurs": "exécution non libérée (HOLD)",
+   "resume": "Présente une demande d'exécution au noyau : HOLD attendu.",
+   "sortie": "réponse native G1_G2_EXECUTION_NOT_RELEASED ; code 2"
+  },
+  "workflow lister": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] workflow lister",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "ConsoleRegistry.list_workflows"
+   ],
+   "limites": "Inclut 2 workflows de démonstration du registre.",
+   "parametres": [],
+   "preconditions": "aucune",
+   "preuves": "—",
+   "refus_et_erreurs": "—",
+   "resume": "Liste les workflows du registre de laboratoire.",
+   "sortie": "une ligne par workflow"
+  },
+  "workflow modifier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] workflow modifier",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "ConsoleRegistry.save_workflow"
+   ],
+   "limites": "—",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "id",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ajouter",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--apres",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "operator:cli-fondateur",
+     "drapeau": false,
+     "nom": "--acteur",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--ajouter, --apres",
+   "preuves": "fingerprint_sha256",
+   "refus_et_erreurs": "workflow introuvable",
+   "resume": "Ajoute une étape (et un lien) à un workflow candidat.",
+   "sortie": "nouvelle empreinte"
+  },
+  "workflow valider": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] workflow valider",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "adapters.workflow_validator.validate_candidate_workflow_graph"
+   ],
+   "limites": "Un graphe valide n'est pas une autorisation.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "id",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "workflow existant",
+   "preuves": "résultat de validation",
+   "refus_et_erreurs": "EMPTY_WORKFLOW ; MISSING_REFERENCE ; cycles non autorisés",
+   "resume": "Valide le graphe : références, dépendances, cycles.",
+   "sortie": "JSON {valid, errors} ; code 0/2"
+  },
+  "workflow voir": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] workflow voir",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "ConsoleRegistry.get_workflow"
+   ],
+   "limites": "—",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "id",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "identifiant connu",
+   "preuves": "fingerprint_sha256",
+   "refus_et_erreurs": "Workflow introuvable",
+   "resume": "Affiche un workflow (JSON).",
+   "sortie": "JSON du workflow ; code 2 si introuvable"
+  }
+ }
+}

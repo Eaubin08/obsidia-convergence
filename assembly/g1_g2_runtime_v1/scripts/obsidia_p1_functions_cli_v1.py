@@ -10,6 +10,8 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   capacites   liste | resoudre --format F --mandat M.json [--domaine D] [--ressource R] [--ecriture : simple demande, n'accorde rien]
   workflow    affecter ID --etape E --acteur A --organisation org.json | creer --nom N --etapes a,b,c | lister | voir ID | modifier ID --ajouter X --apres Y | valider ID | executer ID
   skips       [--fichier F | --scenario S]  les 124 SKIP historiques : nœud de laboratoire, classification, résultats, cinq dimensions
+  reference   [--json | --ecrire DOSSIER [--remplacer]]   référence canonique des fonctions (paramètres, résultats, préconditions, erreurs, preuves, limites)
+  reste       [--nature CONSTRUCTION|DECISION|INFRASTRUCTURE]  ce qui reste : construction technique, décision humaine seule, infrastructure externe
   criteres    audit des 150 critères (statut valide, preuve écrite)
   parcours    [N …]   rejoue les parcours réels des 15 fonctionnalités et affiche les critères de contrat
   diagnostic  [--entree enveloppe.json] [--at ISO]      (C19, niveau 2)
@@ -19,7 +21,7 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   organisation modele --sortie f.json | ajouter acteur|service|ressource|responsabilite REF --entree f.json | affecter --acteur A --fonction F --entree f.json
   ancrage     contrat | etat | fraicheur --temoin-courant t.json (détecte une restauration) | enregistrer --etat f.json --temoin t.json --cle-publique-b64 K   (C26 : témoin externe ; indépendance non démontrée)
   projet      creer|voir|modifier|comparer|affecter|verifier|preparer|resultats NOM …   (F9 : contrat d'ingénierie BUILD09 + Obsidure natif, candidats seulement)
-  fondateur   k1-etat | k1-rejouer --confirmer      (qualification K1 : la clé n'est jamais lue par la CLI hors test natif)
+  fondateur   k1-procedure | k1-etat | k1-rejouer --confirmer      (qualification K1 : la clé n'est jamais lue par la CLI hors test natif)
   mission     declarer REF … --entree org.json | creer NOM … | etat|suspendre|decision|reprendre|verifier-reprise NOM
   offres      perimetre [--domaine D] | modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
@@ -1300,8 +1302,121 @@ def cmd_skips(a) -> int:
     out("Les SKIP restent des SKIP dans la suite native : c'est une qualification de REMPLACEMENT en laboratoire, jamais une levée. Rejeu : `rejeu-consolide --suites s35`.")
     return 0
 
+# ───────────────────────── Référence canonique des fonctions (pour le futur chantier interface) ─────────────────────────
+FUNC_META = RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_FUNCTION_METADATA_V1.json"
+CONVENTIONS = {
+    "codes_de_sortie": {"0": "succès (ou parcours conforme)", "2": "REFUS LÉGITIME ou précondition non remplie : un résultat attendu, pas une panne (HOLD, mandat absent, reprise sans preuve, etc.)", "1": "erreur d'usage ou d'exécution (argument invalide, fichier illisible, exception)", "3": "refus d'export natif (zone organisation : cible existante)"},
+    "invariants": {"KX108_ONLY": True, "CLI_AUTHORITY": "NONE", "SIGMA_AUTHORITY": "CONSULTATIVE_ONLY", "NO_CLIENT_REAL_EFFECT": True, "FREEZE": "HOLD", "RELEASE": "HOLD", "VOIE_B": "HOLD"},
+    "option_commune": "--base DOSSIER (avant la zone) : dossier de laboratoire (défaut ~/.obsidia_p1_lab ou $OBSIDIA_P1_LAB). Rien n'est écrit ailleurs que dans --base et les fichiers explicitement nommés.",
+    "effets": {"LECTURE": "aucune écriture", "ÉCRIT dans --base (laboratoire)": "écriture limitée au dossier de laboratoire ou à un fichier explicitement nommé, jamais écrasé", "CANDIDAT (aucun effet réel)": "produit un candidat non autorisant ; rien n'est appliqué"},
+    "vocabulaire_des_statuts": {"HOLD": "suspension : preuve ou autorité manquante ; pas une panne", "CANDIDAT": "proposition non autorisante", "CANDIDAT_DECLARE_NON_AUTORISANT": "déclaration (affectation, mission) sans pouvoir", "NON_SOVEREIGN": "aucune autorité propre ; KX108 seul décide", "MISSING_INFORMATION": "preuves absentes : jamais interprété comme un accord"},
+    "drapeaux_d_autorite_presents_dans_les_sorties_JSON": ["decision_authority = KX108_ONLY", "execution_authorized = false", "action_ticket_issued = false", "authority = NON_SOVEREIGN", "applied = false"],
+    "formats_des_fichiers_d_entree": {
+        "mandat (capacites resoudre, construire, projet verifier)": {"mandate_id": "str", "allowed_formats": "[str]", "allowed_operations": "[str] (projet)", "domains": "[str] optionnel", "rights": "[READ|WRITE|BUILD_CANDIDATE] optionnel (défaut [READ])", "resources": "[str] optionnel", "expires_at": "ISO-8601 avec fuseau, optionnel"},
+        "besoin (construire)": {"titre": "str", "domaine": "str", "formats": "[str]"},
+        "organisation (--entree)": "enveloppe versionnée C1 + BUILD02-04 (copie de laboratoire par `organisation modele`)",
+        "temoin (ancrage)": {"schema": "P1_C26_MONOTONIC_WITNESS_V1", "witness_id": "str", "counter": "int", "state_head_sha256": "str", "issued_at_utc": "str", "signature_b64": "Ed25519 sur le JSON canonique des 5 premiers champs"},
+        "demande produit (intake)": "OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)",
+        "offre (offres verifier)": "P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)"},
+}
 
-def main(argv=None) -> int:
+
+def _param(act) -> dict:
+    return {"nom": (act.option_strings[-1] if act.option_strings else act.dest), "positionnel": not act.option_strings, "obligatoire": bool(act.required or not act.option_strings),
+            "repetable": act.__class__.__name__ == "_AppendAction", "drapeau": act.__class__.__name__ in ("_StoreTrueAction", "_StoreFalseAction"),
+            "choix": list(act.choices) if act.choices else None, "defaut": (None if act.default in (None, argparse.SUPPRESS) else act.default), "aide": act.help or ""}
+
+
+def build_reference() -> dict:
+    meta = json.loads(FUNC_META.read_text(encoding="utf-8"))["commandes"]
+    ap = build_parser()
+    cmds = {}
+    top = next(x for x in ap._actions if isinstance(x, argparse._SubParsersAction))
+    for zone, zp in top.choices.items():
+        subs = [x for x in zp._actions if isinstance(x, argparse._SubParsersAction)]
+        entries = ([(f"{zone} {c}", cp) for c, cp in subs[0].choices.items()] if subs else [(zone, zp)])
+        for key, cp in entries:
+            params = [_param(x) for x in cp._actions if not isinstance(x, (argparse._HelpAction, argparse._SubParsersAction))]
+            cmds[key] = {"commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] " + key, "parametres": params, **meta.get(key, {"resume": "MÉTADONNÉES MANQUANTES"})}
+    n_demo = len(json.loads((RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_DEMO_SCENARIO.json").read_text(encoding="utf-8"))["etapes"])
+    autres = {"organisation": "opérations de lecture/projection du parcours d'administration (24) : `obsidia_p1_cli_v1.py organisation <opération> --input ENVELOPPE --at ISO [--actor --unit --mission --resource --assignment --transition …] [--format json|text|markdown] [--output NOUVEAU_FICHIER]` ; résultat READ_ONLY_RESULT avec result_hash ; aucune autorité ; --output refuse d'écraser (code 3) ; détail : `organisation --help`.",
+              "gouvernance": "status, sigma-domains, sigma-tooling, product-intake, product-translate, os4-evaluate, os4-registry-evaluate, c875-jurisdiction-pair, merkle, execute, r8-inspect : lecture seule, KX108_ONLY, `execute` répond HOLD (G1_G2_EXECUTION_NOT_RELEASED) ; entrées JSON sur STDIN avec --stdin.",
+              "admin": "14 zones d'administration native (status, founder, trust, verifier, sigma, writer, build, pre, post, transaction, c132, contextual-rule, constitution, create) : consultation et préparation non souveraines ; `admin founder review` et `admin pre status` rapportent l'état réel (HOLD).",
+              "qualification": "liste | fiche CNN | verifier CNN : fiches des 27 fonctions et rejeu isolé de leurs tests.",
+              "rejeu-consolide": "--suites d7,d6,g4o,s35 [--conserver-rapports DOSSIER] : requalification S34/S35 contre le runtime consolidé (Windows).",
+              "demo": f"[--pause] : démonstration ({n_demo} étapes) dans une copie jetable ; chaque étape est étiquetée EXÉCUTÉ ou CONSULTÉ ; `--pause` ne bloque jamais hors terminal."}
+    return {"schema": "P1_FUNCTION_REFERENCE_V1", "date": "2026-12-24", "point_d_entree": "assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py", "conventions": CONVENTIONS, "zone_fonctions": cmds, "autres_zones": autres,
+            "usage_pour_une_interface": "Une interface appelle ces commandes comme des fonctions non souveraines : elle transmet les paramètres, affiche les statuts et les refus (code 2) tels quels, n'invente aucune autorisation et ne contourne aucun HOLD. Elle ne décide rien (FRONTEND_AUTHORITY = NONE)."}
+
+
+def render_markdown(ref: dict) -> str:
+    L = ["# P1 — Référence canonique des fonctions (pour le futur chantier interface)", "", f"Généré le {ref['date']} par `fonctions reference` à partir de l'analyseur d'arguments réel et de `P1_FUNCTION_METADATA_V1.json`. **Ne pas modifier à la main** : modifier les métadonnées puis régénérer.", "",
+         ref["usage_pour_une_interface"], "", "## Conventions", ""]
+    c = ref["conventions"]
+    L += ["**Codes de sortie**", ""] + [f"- `{k}` : {v}" for k, v in c["codes_de_sortie"].items()] + ["", f"**Option commune** : {c['option_commune']}", "", "**Effets**", ""]
+    L += [f"- {k} : {v}" for k, v in c["effets"].items()] + ["", "**Vocabulaire des statuts**", ""] + [f"- `{k}` : {v}" for k, v in c["vocabulaire_des_statuts"].items()]
+    L += ["", "**Drapeaux d'autorité des sorties JSON** : " + " · ".join(c["drapeaux_d_autorite_presents_dans_les_sorties_JSON"]), "", "**Formats des fichiers d'entrée**", ""]
+    for k, v in c["formats_des_fichiers_d_entree"].items():
+        L.append(f"- *{k}* : `{json.dumps(v, ensure_ascii=False)}`" if isinstance(v, dict) else f"- *{k}* : {v}")
+    L += ["", "## Zone `fonctions` (" + str(len(ref["zone_fonctions"])) + " commandes)", ""]
+    for key, v in ref["zone_fonctions"].items():
+        L += [f"### `fonctions {key}`", "", v["resume"], "", f"- **Commande** : `{v['commande']}`"]
+        ps = v["parametres"]
+        L.append("- **Paramètres** : " + ("; ".join(f"`{p['nom']}`{' (obligatoire)' if p['obligatoire'] else ''}{' (répétable)' if p['repetable'] else ''}{' [' + '|'.join(map(str, p['choix'])) + ']' if p['choix'] else ''}" for p in ps) or "aucun"))
+        L += [f"- **Fonctions natives réutilisées** : {', '.join(v['fonctions_natives'])}", f"- **Résultat** : {v['sortie']}", f"- **Préconditions** : {v['preconditions']}", f"- **Refus et erreurs** : {v['refus_et_erreurs']}",
+              f"- **Preuves** : {v['preuves']}", f"- **Effet** : {v['effet']}", f"- **Limites** : {v['limites']}", ""]
+    L += ["## Autres zones", ""] + [f"- **{k}** : {v}" for k, v in ref["autres_zones"].items()]
+    return "\n".join(L) + "\n"
+
+
+def cmd_reference(a) -> int:
+    ref = build_reference()
+    manquants = [k for k, v in ref["zone_fonctions"].items() if v["resume"].startswith("MÉTADONNÉES MANQUANTES")]
+    if a.ecrire:
+        d = Path(a.ecrire)
+        d.mkdir(parents=True, exist_ok=True)
+        for nom, contenu in (("P1_FUNCTION_REFERENCE_V1.json", _json(ref)), ("P1_FUNCTION_REFERENCE_FR.md", render_markdown(ref))):
+            if (d / nom).exists() and not a.remplacer:
+                out(f"Refus : {d / nom} existe déjà (utilisez --remplacer pour régénérer).")
+                return 2
+            (d / nom).write_text(contenu, encoding="utf-8")
+        out(f"Référence écrite dans {d} (2 fichiers).")
+    else:
+        out(render_markdown(ref) if not a.json else _json(ref))
+    if manquants:
+        out("MÉTADONNÉES MANQUANTES : " + ", ".join(manquants))
+        return 2
+    return 0
+
+REMAINING = RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_REMAINING_WORK_V1.json"
+K1_DOC = REPO / "P1_CONSOLIDATION" / "00_DIRECTION" / "P1_FOUNDER_REPLAY_COMMANDS.md"
+
+
+def cmd_reste(a) -> int:
+    d = json.loads(REMAINING.read_text(encoding="utf-8"))
+    out("Ce qui reste, par nature :")
+    for nat, lab in d["legende"].items():
+        items = [x for x in d["elements"] if x["nature"] == nat]
+        if a.nature and a.nature.upper() not in nat:
+            continue
+        if not items:
+            continue
+        out(f"\n== {nat} ({len(items)}) — {lab}")
+        for x in items:
+            out(f"  {x['id']:<3} [{x['objet']}] {x['quoi']}\n       condition : {x['condition']}")
+    out("\n" + d["note"])
+    return 0
+
+
+def cmd_fond_procedure(a) -> int:
+    if not K1_DOC.is_file():
+        out("Procédure introuvable : " + str(K1_DOC))
+        return 2
+    out(K1_DOC.read_text(encoding="utf-8"))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default=str(DEFAULT_BASE), help="dossier de laboratoire (par défaut ~/.obsidia_p1_lab)")
     top = ap.add_subparsers(dest="zone", required=True)
@@ -1339,6 +1454,8 @@ def main(argv=None) -> int:
     x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_org_affecter)
 
     top.add_parser("criteres").set_defaults(fn=cmd_criteres)
+    x = top.add_parser("reste"); x.add_argument("--nature", help="CONSTRUCTION | DECISION | INFRASTRUCTURE | MIXTE"); x.set_defaults(fn=cmd_reste)
+    x = top.add_parser("reference"); x.add_argument("--ecrire"); x.add_argument("--remplacer", action="store_true"); x.add_argument("--json", action="store_true"); x.set_defaults(fn=cmd_reference)
     x = top.add_parser("skips"); x.add_argument("--fichier"); x.add_argument("--scenario"); x.set_defaults(fn=cmd_skips)
     x = top.add_parser("parcours"); x.add_argument("numero", nargs="*"); x.set_defaults(fn=cmd_parcours)
 
@@ -1349,6 +1466,7 @@ def main(argv=None) -> int:
 
     fd = top.add_parser("fondateur").add_subparsers(dest="cmd", required=True)
     fd.add_parser("k1-etat").set_defaults(fn=cmd_fond_etat)
+    fd.add_parser("k1-procedure").set_defaults(fn=cmd_fond_procedure)
     x = fd.add_parser("k1-rejouer"); x.add_argument("--confirmer", action="store_true"); x.set_defaults(fn=cmd_fond_rejouer)
 
     an = top.add_parser("ancrage").add_subparsers(dest="cmd", required=True)
@@ -1406,7 +1524,11 @@ def main(argv=None) -> int:
     x = m.add_parser("voir"); x.add_argument("id"); x.set_defaults(fn=cmd_mem_voir)
     x = m.add_parser("reprendre"); x.add_argument("id"); x.add_argument("--session", required=True); x.set_defaults(fn=cmd_mem_reprendre)
 
-    a = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None) -> int:
+    a = build_parser().parse_args(argv)
     return a.fn(a)
 
 

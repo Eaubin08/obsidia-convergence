@@ -377,3 +377,45 @@ def test_s35_consolidated_pack_is_wired_and_hashes_match():
     assert [k for k, v in man["pack_sha256"].items() if hashlib.sha256((d / k).read_bytes()).hexdigest() != v] == []
     rep = json.loads((d / "QUALIFICATION_REPORT_RUNTIME_CONSOLIDE_20261223.json").read_text(encoding="utf-8"))
     assert rep["passed"] == rep["expected"] == 223 and rep["all_selected_pass"] is True and rep["native_historical_skip_lifted"] == 0
+
+
+def test_function_reference_is_complete_and_in_sync_with_the_real_parser(tmp_path):
+    ref = F.build_reference()
+    manquants = [k for k, v in ref["zone_fonctions"].items() if v["resume"].startswith("MÉTADONNÉES MANQUANTES")]
+    assert manquants == []
+    meta = json.loads(F.FUNC_META.read_text(encoding="utf-8"))["commandes"]
+    assert set(meta) == set(ref["zone_fonctions"])                                     # aucune métadonnée orpheline ni commande non documentée
+    for k, v in ref["zone_fonctions"].items():
+        for champ in ("resume", "fonctions_natives", "sortie", "preconditions", "refus_et_erreurs", "preuves", "effet", "limites"):
+            assert v[champ] not in ("", None, []), (k, champ)
+        assert all(p["nom"] for p in v["parametres"])
+    d = F.REPO / "P1_CONSOLIDATION" / "00_DIRECTION"
+    assert json.loads((d / "P1_FUNCTION_REFERENCE_V1.json").read_text(encoding="utf-8")) == json.loads(F._json(ref)), "référence versionnée périmée : `fonctions reference --ecrire … --remplacer`"
+    assert (d / "P1_FUNCTION_REFERENCE_FR.md").read_text(encoding="utf-8") == F.render_markdown(ref)
+    assert run(tmp_path, "reference", "--ecrire", str(tmp_path / "ref")) == 0
+    assert run(tmp_path, "reference", "--ecrire", str(tmp_path / "ref")) == 2          # jamais écrasé sans --remplacer
+
+
+def test_capability_registry_is_synchronised_with_the_integrated_sources():
+    import csv, io
+    ref = F.RUNTIME / "apps" / "p1_governance_console" / "reference"
+    reg = json.loads((F.REPO / "P1_CONSOLIDATION" / "00_DIRECTION" / "P1_CAPABILITY_REGISTRY.json").read_text(encoding="utf-8"))
+    rows = {r["id"]: r for r in csv.DictReader(io.StringIO((ref / "CAPABILITY_MATURITY_MATRIX.csv").read_text(encoding="utf-8-sig")))}
+    act = json.loads((ref / "P1_CLI_ACTIVATION.json").read_text(encoding="utf-8"))
+    assert {x["id"]: x["statut_P1"] for x in reg["fonctions_matrice"]} == {k: v["status_in_P1"] for k, v in rows.items()}
+    assert {x["id"]: x["tests_relies"] for x in reg["fonctions_matrice"]} == {k: act["fonctions"][k] for k in rows}
+    ent = json.loads((ref / "P1_CLI_ENTRYPOINTS.json").read_text(encoding="utf-8"))
+    assert [x["etats"] for x in reg["fonctionnalites_commerciales"]] == [x["etats"] for x in ent["fonctionnalites"]]
+    # C16, C19, C20, C26 : plus « envisagée » ni « producteur absent »
+    for c in ("C16", "C19", "C20"):
+        assert rows[c]["status_in_P1"] == "Construite, qualification partielle" and rows[c]["client_access"].startswith("CLI")
+    assert "NON démontrée" in rows["C26"]["limit"] and rows["C26"]["status_in_P1"] == "Non établie"       # composant construit, garantie indépendante non établie
+
+
+def test_remaining_work_is_classified_and_every_item_has_a_condition_and_a_source(capsys, tmp_path):
+    d = json.loads(F.REMAINING.read_text(encoding="utf-8"))
+    assert {x["nature"] for x in d["elements"]} <= set(d["legende"])
+    assert all(x["condition"] and x["source"] and x["quoi"] for x in d["elements"])
+    assert d["decomptes"] == {n: sum(1 for x in d["elements"] if x["nature"] == n) for n in d["decomptes"]}
+    assert run(tmp_path, "reste") == 0 and "DECISION_HUMAINE_SEULE" in capsys.readouterr().out
+    assert run(tmp_path, "fondateur", "k1-procedure") == 0

@@ -31,3 +31,9 @@ Sans `--confirmer`, la commande refuse.
 
 ## 5. Ce qu'il ne faut pas faire
 Ne copiez pas la clé, ne la placez pas dans une variable d'environnement, ne la collez nulle part. Ne lancez pas la commande depuis un environnement dont `LOCALAPPDATA` a été vidé : elle ne trouverait pas vos fichiers.
+
+## 6. Après le rejeu
+- **Ce que vous pouvez me transmettre** : uniquement le verdict affiché (« RÉUSSIE » ou « NON RÉUSSIE ») et les 6 lignes de sortie du test. Elles ne contiennent ni clé ni secret.
+- **Ce que le résultat change** : une réussite ferme le dernier test historique qui exigeait votre clé (`test_current_pre_status_revalidates_the_persisted_hold_and_build_approval`). Elle ne lève aucun HOLD et n'autorise rien.
+- **Si votre machine n'est pas celle qui porte le magasin PRE** (fixe ou portable) : `k1-etat` le dit (✘) ; lancez alors la procédure sur la machine qui porte `%LOCALAPPDATA%\Obsidia\p1_native_pre\…`.
+- **Consulter cette procédure au terminal** : `python assembly\g1_g2_runtime_v1\obsidia_p1_cli_v1.py fonctions fondateur k1-procedure`.

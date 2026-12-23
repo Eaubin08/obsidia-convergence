@@ -1,0 +1,162 @@
+{
+ "schema": "P1_REMAINING_WORK_V1",
+ "date": "2026-12-24",
+ "legende": {
+  "CONSTRUCTION_TECHNIQUE": "à construire techniquement, sans attendre une décision humaine",
+  "DECISION_HUMAINE_SEULE": "ne demande qu'une décision ou un acte humain : rien à construire",
+  "INFRASTRUCTURE_EXTERNE": "dépend d'une infrastructure ou d'un acteur externe",
+  "MIXTE": "construction ET décision"
+ },
+ "elements": [
+  {
+   "id": "T1",
+   "nature": "CONSTRUCTION_TECHNIQUE",
+   "objet": "F9 / C20",
+   "quoi": "Test réel d'un candidat de construction dans un bac à sable isolé (exécution des tests du contrat) ; aujourd'hui seule la syntaxe est qualifiée",
+   "condition": "Aucune décision humaine requise pour construire ; l'application réelle d'un candidat reste soumise à KX108 et à un humain",
+   "source": "P1_SIX_CAPABILITIES_RESEARCH.md ; qualify_candidate (tests=syntaxe seulement)"
+  },
+  {
+   "id": "T2",
+   "nature": "CONSTRUCTION_TECHNIQUE",
+   "objet": "C19",
+   "quoi": "Mesure d'amélioration : comparer des conditions initiales et finales documentées selon les 10 dimensions du livre blanc (E.3) ; aujourd'hui seules des empreintes sont comparées",
+   "condition": "Aucune décision humaine pour la mesure ; le choix des indicateurs d'un client est, lui, humain",
+   "source": "P1_COMMERCIAL_SCOPE_V1.json (mesures_de_valeur)"
+  },
+  {
+   "id": "T3",
+   "nature": "CONSTRUCTION_TECHNIQUE",
+   "objet": "C16",
+   "quoi": "Raccordement automatique d'un checkpoint de mémoire fractale à une session produit réelle (hors CLI de laboratoire)",
+   "condition": "Requiert qu'une session produit existe ; aucune admission de connaissance sans KX108",
+   "source": "persistent_fractal_memory.py ; fonctions memoire"
+  },
+  {
+   "id": "T4",
+   "nature": "CONSTRUCTION_TECHNIQUE",
+   "objet": "F6 / F13",
+   "quoi": "Modifier le contrat d'une mission bornée native après création (aujourd'hui : création, HOLD, décision, reprise ; la modification passe par la déclaration d'organisation versionnée)",
+   "condition": "Optionnel",
+   "source": "obsidia_bounded_mission_v0"
+  },
+  {
+   "id": "T5",
+   "nature": "CONSTRUCTION_TECHNIQUE",
+   "objet": "C26 (client)",
+   "quoi": "Client de témoin : interroger un témoin externe (réseau ou matériel) et alimenter `ancrage fraicheur` ; aujourd'hui le témoin est fourni sous forme de fichier signé",
+   "condition": "La construction du client est technique ; le choix du témoin est humain (H3)",
+   "source": "P1_C26_WITNESS_PROTOCOL.md"
+  },
+  {
+   "id": "T6",
+   "nature": "CONSTRUCTION_TECHNIQUE",
+   "objet": "Noyau (S35-A)",
+   "quoi": "Réconciliation terminale autonome après redémarrage ; protection des registres contre restauration ; confinement complet ; raccordement Writer V1",
+   "condition": "Chantiers du noyau listés comme « reste à construire » par S35-A ; sous réserve de n'altérer ni KX108, ni Sigma, ni Obsidure",
+   "source": "LIRE_MOI_S35_A.md (« Reste à construire »)"
+  },
+  {
+   "id": "T7",
+   "nature": "CONSTRUCTION_TECHNIQUE",
+   "objet": "F12",
+   "quoi": "Exposition des fonctions `fonctions …` par une API non graphique pour le futur chantier interface",
+   "condition": "Chantier interface : hors de la présente passe ; la référence canonique en fixe le contrat",
+   "source": "P1_FUNCTION_REFERENCE_FR.md"
+  },
+  {
+   "id": "H1",
+   "nature": "DECISION_HUMAINE_SEULE",
+   "objet": "K1",
+   "quoi": "Rejeu du test K1 avec votre clé locale (`fonctions fondateur k1-rejouer --confirmer`)",
+   "condition": "Seul le Fondateur peut le lancer ; procédure : P1_FOUNDER_REPLAY_COMMANDS.md",
+   "source": "fondateur k1-etat : préconditions présentes sur ce poste"
+  },
+  {
+   "id": "H2",
+   "nature": "DECISION_HUMAINE_SEULE",
+   "objet": "C22",
+   "quoi": "Définir les offres : segments B2B/B2C/B2G, prix, conditions, durée, support, dates",
+   "condition": "Rien n'est défini dans les sources ; la structure et le périmètre sont prêts",
+   "source": "P1_COMMERCIAL_SCOPE_V1.json"
+  },
+  {
+   "id": "H3",
+   "nature": "DECISION_HUMAINE_SEULE",
+   "objet": "C26",
+   "quoi": "Choisir le modèle d'assurance anti-rollback (A à E), l'exploitant et la clé publique du témoin",
+   "condition": "Aucune installation sans décision fondatrice",
+   "source": "P1_C26_WITNESS_PROTOCOL.md §6"
+  },
+  {
+   "id": "H4",
+   "nature": "DECISION_HUMAINE_SEULE",
+   "objet": "C27",
+   "quoi": "Ratification constitutionnelle, validation juridique, autorisation de production",
+   "condition": "Actes humains et externes ; non automatisables",
+   "source": "PLAN_DIRECTEUR_P1.md"
+  },
+  {
+   "id": "H5",
+   "nature": "DECISION_HUMAINE_SEULE",
+   "objet": "Identité",
+   "quoi": "Authentifier l'identité fondatrice (signature, fournisseur d'identité)",
+   "condition": "Aucune identité de substitution",
+   "source": "ETAT_REEL_P1.json"
+  },
+  {
+   "id": "H6",
+   "nature": "DECISION_HUMAINE_SEULE",
+   "objet": "Étape 20 de la démo",
+   "quoi": "Approbation humaine d'une demande PRE (confirmation interactive)",
+   "condition": "Confirmation du Fondateur",
+   "source": "approbation-pre"
+  },
+  {
+   "id": "H7",
+   "nature": "DECISION_HUMAINE_SEULE",
+   "objet": "HOLD",
+   "quoi": "Levée de FREEZE, RELEASE, VOIE_B",
+   "condition": "Décision souveraine",
+   "source": "invariants"
+  },
+  {
+   "id": "H8",
+   "nature": "DECISION_HUMAINE_SEULE",
+   "objet": "Dépôt",
+   "quoi": "Promotion des commits dans main ; publication éventuelle",
+   "condition": "Garde-fou : à exécuter par le Fondateur",
+   "source": "P1_FINAL_RECEIPT.json"
+  },
+  {
+   "id": "X1",
+   "nature": "INFRASTRUCTURE_EXTERNE",
+   "objet": "C26",
+   "quoi": "Témoin monotone exploité HORS de ce poste et de son stockage",
+   "condition": "Dépend de H3",
+   "source": "P1_C26_WITNESS_PROTOCOL.md"
+  },
+  {
+   "id": "X2",
+   "nature": "INFRASTRUCTURE_EXTERNE",
+   "objet": "PRE ALLOW réel",
+   "quoi": "Mesures C132 indépendantes (vérificateurs externes reconnus) : sans elles le PRE authentique reste HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE",
+   "condition": "Condition des 124 SKIP natifs : ils restent SKIP tant que ces mesures n'existent pas",
+   "source": "P1_SKIP_QUALIFICATION_MATRIX.json"
+  },
+  {
+   "id": "X3",
+   "nature": "INFRASTRUCTURE_EXTERNE",
+   "objet": "Identité",
+   "quoi": "Ancrage d'identité par un fournisseur externe",
+   "condition": "Dépend de H5",
+   "source": "—"
+  }
+ ],
+ "decomptes": {
+  "CONSTRUCTION_TECHNIQUE": 7,
+  "DECISION_HUMAINE_SEULE": 8,
+  "INFRASTRUCTURE_EXTERNE": 3
+ },
+ "note": "Hors de cette liste : le périmètre est construit et qualifié en laboratoire. Les 14 tests G4E/G4H/G4I et les 2 tests binder d'origine restent conservés en échec par décision (qualifications complémentaires vertes) : aucun travail attendu."
+}

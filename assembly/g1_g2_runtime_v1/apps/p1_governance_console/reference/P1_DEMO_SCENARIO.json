@@ -15,7 +15,8 @@
    ],
    "lignes": 14,
    "sens": "Le runtime natif de gouvernance répond : qui décide (KX108 seul), ce qui est disponible en lecture seule et ce qui reste suspendu. C'est la porte d'entrée de P1.",
-   "limite": "Le noyau est joignable mais l'exécution reste suspendue (HOLD)."
+   "limite": "Le noyau est joignable mais l'exécution reste suspendue (HOLD).",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "La constitution : 105 dispositions vérifiées",
@@ -23,7 +24,8 @@
    "native": "adapters.constitutional_universe_v8.load_constitutional_universe",
    "code": "import sys;sys.path[:0]=['assembly/g1_g2_runtime_v1','assembly/g1_g2_runtime_v1/apps'];from p1_governance_console.adapters.constitutional_universe_v8 import load_constitutional_universe as L;u=L();[print(k,':',u[k]) for k in ('schema','source_status','manifest_verified','constitution_mutation_allowed','entries_count','source_docx_sha256')];print('exemples :',[e.get('title') or e.get('id') or list(e)[:2] for e in u['entries'][:3]])",
    "sens": "La constitution est chargée depuis sa source officielle dont l'empreinte est vérifiée ; 105 dispositions sont inventoriées. La mutation de la constitution est interdite (constitution_mutation_allowed = False).",
-   "limite": "Texte non ratifié ; 0 preuve formelle de l'ensemble (matrice de maturité C01)."
+   "limite": "Texte non ratifié ; 0 preuve formelle de l'ensemble (matrice de maturité C01).",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Lois, règles, invariants et carte des organes",
@@ -31,7 +33,8 @@
    "native": "adapters.constitutional_universe_v8 (laws_rules_invariants, architectural_map)",
    "code": "import sys;sys.path[:0]=['assembly/g1_g2_runtime_v1','assembly/g1_g2_runtime_v1/apps'];from p1_governance_console.adapters.constitutional_universe_v8 import load_constitutional_universe as L;u=L();[print(k,':',{a:(len(b) if isinstance(b,(list,dict)) else b) for a,b in u[k].items()}) for k in ('laws_rules_invariants','architectural_map')]",
    "sens": "Le produit regroupe les lois structurelles, règles et invariants, et la carte architecturale (organes et couches OS0–OS4) : c'est ce qui rend les décisions contrôlables.",
-   "limite": "Classification de la séparation des pouvoirs : qualifiée en bac à sable seulement (C02)."
+   "limite": "Classification de la séparation des pouvoirs : qualifiée en bac à sable seulement (C02).",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Identité fondatrice et autorités (état réel)",
@@ -44,7 +47,8 @@
    ],
    "lignes": 24,
    "sens": "La CLI montre l'état réel des preuves d'identité du Fondateur : un certificat historique existe, mais l'attestation de l'identité humaine par un fournisseur d'identité manque. Aucune signature n'est fabriquée.",
-   "limite": "human_identity_authenticated = false ; attestation IdP absente : c'est la précondition qui garde l'autorité fermée."
+   "limite": "human_identity_authenticated = false ; attestation IdP absente : c'est la précondition qui garde l'autorité fermée.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -62,7 +66,8 @@
    "role": "Company Model : entités, services, acteurs, ressources, missions déclarés.",
    "lignes": 12,
    "sens": "P1 consolide une organisation de démonstration (org:synthetic) : 3 acteurs, 3 unités, 2 missions, 2 ressources… C'est un état DÉCLARÉ, non reconnu : l'identité de l'organisation reste « DECLARED_NOT_RECOGNIZED ».",
-   "limite": "Données de démonstration synthétiques."
+   "limite": "Données de démonstration synthétiques.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -80,7 +85,8 @@
    "role": "Détection des informations manquantes (BUILD01–03).",
    "lignes": 14,
    "sens": "P1 dit ce qui manque pour que l'organisation soit gouvernable : preuves externes requises, informations inconnues.",
-   "limite": "« EXTERNAL_PROOF_REQUIRED » = preuve externe attendue, non simulée."
+   "limite": "« EXTERNAL_PROOF_REQUIRED » = preuve externe attendue, non simulée.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -98,7 +104,8 @@
    "role": "Représentation de la hiérarchie.",
    "lignes": 14,
    "sens": "Les unités et leurs relations sont projetées en lecture seule.",
-   "limite": "Lecture seule ; aucun changement n'est appliqué."
+   "limite": "Lecture seule ; aucun changement n'est appliqué.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -118,7 +125,8 @@
    "role": "Acteurs : personnes, agents, exécutants.",
    "lignes": 8,
    "sens": "Les acteurs du service sont listés avec leur état de déclaration. « Autorité accordée : false » : être listé ne donne aucun droit.",
-   "limite": "Identités déclarées, non authentifiées."
+   "limite": "Identités déclarées, non authentifiées.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -136,7 +144,8 @@
    "role": "Fonctions et responsabilités multiples.",
    "lignes": 10,
    "sens": "Les fonctions déclarées de l'organisation.",
-   "limite": "Déclaratif."
+   "limite": "Déclaratif.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -156,7 +165,8 @@
    "role": "Qui fait quoi, dans quel service, depuis quand.",
    "lignes": 10,
    "sens": "Les affectations de l'acteur « ada », avec leurs périodes.",
-   "limite": "Déclaratif."
+   "limite": "Déclaratif.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -176,7 +186,8 @@
    "role": "Responsabilités, droits et devoirs rattachés aux affectations.",
    "lignes": 10,
    "sens": "Les responsabilités déclarées d'un acteur : base des droits et devoirs.",
-   "limite": "Les droits et devoirs constitutionnels (articles 91–99) ne sont pas encore exercés par un mécanisme natif de sanction."
+   "limite": "Les droits et devoirs constitutionnels (articles 91–99) ne sont pas encore exercés par un mécanisme natif de sanction.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -194,7 +205,8 @@
    "role": "Mandats, délégations, révocations.",
    "lignes": 10,
    "sens": "Les délégations déclarées. Aucune délégation n'est déduite d'un rôle : elle doit être explicite.",
-   "limite": "Délégation = déclaration à vérifier, pas une autorisation."
+   "limite": "Délégation = déclaration à vérifier, pas une autorisation.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -216,7 +228,8 @@
    "role": "Habilitations et autorisations contextuelles.",
    "lignes": 14,
    "sens": "P1 répond honnêtement : MISSING_INFORMATION — il manque des références de preuve. Il ne dit pas « oui » faute de preuves : c'est la prudence voulue.",
-   "limite": "Réponse « informations manquantes » : refus légitime, pas une panne."
+   "limite": "Réponse « informations manquantes » : refus légitime, pas une panne.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -234,7 +247,8 @@
    "role": "Outils, API, ressources de l'organisation.",
    "lignes": 8,
    "sens": "Les ressources déclarées (outil de bureau, etc.). Déclarer n'est pas connecter : la connexion réelle suppose configuration, authentification et test.",
-   "limite": "Un catalogue n'est pas une connexion."
+   "limite": "Un catalogue n'est pas une connexion.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -254,7 +268,8 @@
    "role": "Contrat de mission : objectif, tâches, acteurs, ressources.",
    "lignes": 14,
    "sens": "Le dossier de la mission « revue administrative » : ce que l'on veut faire, avec qui, avec quoi.",
-   "limite": "Dossier de démonstration."
+   "limite": "Dossier de démonstration.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -274,7 +289,8 @@
    "role": "Workflows gouvernés : ordre et dépendances.",
    "lignes": 10,
    "sens": "Les tâches de la mission et leurs dépendances : le processus à gouverner.",
-   "limite": "Aucun exécuteur n'est lancé par cette commande."
+   "limite": "Aucun exécuteur n'est lancé par cette commande.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -298,7 +314,8 @@
    "role": "Vérification contextuelle avant toute soumission.",
    "lignes": 16,
    "sens": "La revue combine acteur, mission et affectation et rapporte les conditions remplies ou manquantes : c'est le « contrat de mission » vérifié avant d'aller plus loin.",
-   "limite": "Revue seulement ; elle ne soumet rien."
+   "limite": "Revue seulement ; elle ne soumet rien.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Avis Sigma (consultatif)",
@@ -311,7 +328,8 @@
    ],
    "lignes": 22,
    "sens": "Sigma expose son dossier candidat : règles atomiques, exigences d'approbation (identité du propriétaire de politique, signature, attestataire indépendant). Sigma éclaire, il n'autorise pas.",
-   "limite": "Vérification C132 : mesures indépendantes absentes ; état « CONTRACT_UNRESOLVED » pour certaines règles."
+   "limite": "Vérification C132 : mesures indépendantes absentes ; état « CONTRACT_UNRESOLVED » pour certaines règles.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Décision du noyau KX108 : agir dans le monde ?",
@@ -325,7 +343,8 @@
    ],
    "lignes": 16,
    "sens": "Le noyau répond HOLD : exécution non libérée. Aucun ticket émis, aucune cible modifiée. C'est le comportement attendu aujourd'hui, pas un échec.",
-   "limite": "La levée de HOLD exige la signature du Fondateur et l'attestation indépendante (C07 non établie)."
+   "limite": "La levée de HOLD exige la signature du Fondateur et l'attestation indépendante (C07 non établie).",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Approbation humaine d'une demande PRE",
@@ -349,7 +368,8 @@
    ],
    "lignes": 12,
    "sens": "Deux empreintes sont réunies dans une racine : modifier une pièce changerait la racine. C'est la brique de toute chaîne de preuves.",
-   "limite": "Empreintes de démonstration."
+   "limite": "Empreintes de démonstration.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Fautes et sanctions : état réel inscrit dans la matrice",
@@ -357,7 +377,8 @@
    "native": "lecture de la matrice d'implémentation constitutionnelle",
    "code": "import re;t=open('P1_CONSOLIDATION/01_CONSTITUTION/CONSTITUTION_IMPLEMENTATION_MATRIX.md',encoding='utf-8',errors='replace').read();ls=[l for l in t.splitlines() if '91-99' in l and 'sanction' in l.lower()];print(ls[0][:420] if ls else 'ligne introuvable')",
    "sens": "La constitution distingue erreur, faute et violation (articles 91 à 99). Côté natif, les producteurs conservent les faits et la causalité séparés mais n'attribuent ni faute juridique, ni responsabilité, ni sanction.",
-   "limite": "Pas de mécanisme de sanction implémenté : état réel annoncé tel quel."
+   "limite": "Pas de mécanisme de sanction implémenté : état réel annoncé tel quel.",
+   "nature": "CONSULTÉ"
   },
   {
    "titre": "Articles 91 et 92 : distinguer erreur, faute et violation",
@@ -366,7 +387,8 @@
    "code": "import sys;sys.path[:0]=['assembly/g1_g2_runtime_v1','assembly/g1_g2_runtime_v1/scripts'];from scripts.obsidia_constitutional_jurisdiction_v1 import classify_incident_candidate as C;r1=C(incident_ref='incident:demo',reported_class='TECHNICAL_ERROR',evidence_state='VERIFIED',competent_review_state='REVIEWED');r2=C(incident_ref='incident:demo2',reported_class='CORRUPTION',evidence_state='PARTIAL',competent_review_state='REVIEWED');[print(k,':',{a:r[a] for a in ('status','reported_class_is_finding','fault_assigned','reason') if a in r}) for k,r in (('Erreur technique, preuves vérifiées',r1),('Allégation grave, preuves partielles',r2))]",
    "lignes": 6,
    "sens": "Le classifieur natif accepte les huit catégories d'incidents mais ne les transforme jamais en constat : « reported_class_is_finding = False » et « fault_assigned = False ». Avec des preuves partielles, une allégation grave reste « inconnue, en attente de preuves ». C'est le droit à l'erreur (art. 92) et la prudence de l'art. 91.",
-   "limite": "Candidat de classification : aucune faute juridique n'est attribuée."
+   "limite": "Candidat de classification : aucune faute juridique n'est attribuée.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Articles 97 et 99 : revue contextuelle sans sanction",
@@ -375,7 +397,8 @@
    "code": "import sys;sys.path[:0]=['assembly/g1_g2_runtime_v1','assembly/g1_g2_runtime_v1/scripts'];from scripts.obsidia_constitutional_jurisdiction_v1 import build_context_envelope as B,prepare_contextual_review as P;ctx=B(context_ref='context:demo',referents={'time':['time:demo'],'jurisdiction':['jurisdiction:demo']},required_axes=['time','jurisdiction']);h=P(context_envelope=ctx,applicable_jurisdiction_ref='jurisdiction:demo',competent_authority_ref=None,policy_version_ref='policy:candidate');r=P(context_envelope=ctx,applicable_jurisdiction_ref='jurisdiction:demo',competent_authority_ref='authority:candidate',policy_version_ref='policy:candidate');print('Sans autorité compétente :',h['status'],h.get('reason'));print('Avec autorité (candidate) :',r['status'],'; sanction choisie :',r['sanction_selected'],'; exécution autorisée :',r['execution_authorized'])",
    "lignes": 6,
    "sens": "Sans autorité compétente ni politique, la revue reste en HOLD. Avec elles, elle devient une revue candidate liée au contexte : aucune sanction n'est choisie et aucune exécution n'est autorisée.",
-   "limite": "Aucune sanction n'est implémentée côté natif (états des articles 91 à 99 : voir le rapport P1_CONSTITUTION_ARTICLES_91_99_REPORT.md)."
+   "limite": "Aucune sanction n'est implémentée côté natif (états des articles 91 à 99 : voir le rapport P1_CONSTITUTION_ARTICLES_91_99_REPORT.md).",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -395,7 +418,8 @@
    "role": "Gestion des changements organisationnels et de la continuité.",
    "lignes": 12,
    "sens": "P1 projette l'effet du remplacement temporaire d'un acteur sans rien modifier.",
-   "limite": "Projection ; aucun changement n'est appliqué."
+   "limite": "Projection ; aucun changement n'est appliqué.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -417,7 +441,8 @@
    "role": "Analyse d'impact.",
    "lignes": 12,
    "sens": "Les missions, tâches et délégations touchées par le départ de l'acteur.",
-   "limite": "Projection documentaire."
+   "limite": "Projection documentaire.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "zone": "organisation",
@@ -437,7 +462,8 @@
    "role": "Historique, replay, vérification.",
    "lignes": 10,
    "sens": "Le rejeu recalcule une opération de lecture et compare : c'est le principe d'audit de P1.",
-   "limite": "Rejeu documentaire, pas une attestation indépendante."
+   "limite": "Rejeu documentaire, pas une attestation indépendante.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Analyse et optimisation organisationnelles (BUILD08)",
@@ -447,7 +473,8 @@
    "argv": [],
    "lignes": 6,
    "sens": "Le démonstrateur exécute les vraies fonctions d'analyse sur trois scénarios synthétiques : organisationnel, technique (appels économisés mesurés) et conservation (une proposition qui supprime une fonction protégée est refusée).",
-   "limite": "Scénarios synthétiques ; les effets réels ne sont pas mesurés."
+   "limite": "Scénarios synthétiques ; les effets réels ne sont pas mesurés.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Résumé BUILD08 : ce que les fonctions natives ont produit",
@@ -455,7 +482,8 @@
    "native": "DEMO_A_ORGANIZATIONAL / DEMO_B_TECHNICAL / DEMO_C_CONSERVATION (JSON produits à l'instant, dans la copie)",
    "code": "import json,glob;d='P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD08/';[print(n,':',list(json.load(open(d+n,encoding='utf-8')))[:6]) for n in ('DEMO_A_ORGANIZATIONAL.json','DEMO_B_TECHNICAL.json','DEMO_C_CONSERVATION.json')];b=json.load(open(d+'DEMO_B_TECHNICAL.json',encoding='utf-8'));print('appels économisés :',b.get('measured_calls_saved'),'; sortie fonctionnelle identique :',b.get('functional_output_equal'))",
    "sens": "Les fichiers JSON viennent d'être générés par les vraies fonctions (copie jetable) : on y lit les mesures (appels économisés, sortie identique).",
-   "limite": "Mesures sur flux synthétique."
+   "limite": "Mesures sur flux synthétique.",
+   "nature": "CONSULTÉ"
   },
   {
    "titre": "Ingénierie gouvernée : construire et réparer (BUILD09)",
@@ -465,7 +493,8 @@
    "argv": [],
    "lignes": 6,
    "sens": "Obsidure natif construit et répare un composant en mémoire ; le correctif est vérifié comme patch candidat. L'intégration réelle ne peut passer que par les rails gouvernés (PRE, KX108).",
-   "limite": "En mémoire, sur données synthétiques ; aucune intégration autorisée."
+   "limite": "En mémoire, sur données synthétiques ; aucune intégration autorisée.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Qualification : rejeu des tests de deux fonctions",
@@ -478,7 +507,8 @@
    ],
    "lignes": 8,
    "sens": "Les tests de la fonction C01 (constitution) sont rejoués dans une copie isolée, clé du Fondateur isolée : succès = comportement démontré en bac à sable.",
-   "limite": "Les fonctions K1 (C04/C05) ont des échecs documentés : voir la matrice de clôture des régressions."
+   "limite": "Les fonctions K1 (C04/C05) ont des échecs documentés : voir la matrice de clôture des régressions.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Qualification historique S34 (D5/D6/D7) : rejeu du 22/12",
@@ -487,7 +517,8 @@
    "code": "import re;[print(l) for f in ('run_d6.txt','run_d7.txt') for l in open('P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/REPLAY_20261222/'+f,encoding='utf-8',errors='replace').read().splitlines() if re.search(r' passed in |^D[567]_(NEW_TESTS_PASS|SELECTED_PASS|D5_REGRESSION_PASS|C2_HISTORICAL_PRESERVED_PASS|C2_RECONCILIATION_PASS)|^CHECKED_RUNTIME',l)]",
    "lignes": 24,
    "sens": "Les résultats enregistrés du rejeu du 22/12 sur Windows : D5 (pilote, réconciliation, liaison, tickets, historiques conservés), D6 (16 tests) et D7 (30 tests) sont verts, sources du runtime inchangées. Les 124 SKIP officiels restent des SKIP : ces packs sont une qualification de REMPLACEMENT du runtime S32.",
-   "limite": "Les 124 SKIP officiels restent des SKIP (qualification de remplacement). La requalification du runtime CONSOLIDÉ est l'étape suivante."
+   "limite": "Les 124 SKIP officiels restent des SKIP (qualification de remplacement). La requalification du runtime CONSOLIDÉ est l'étape suivante.",
+   "nature": "CONSULTÉ"
   },
   {
    "titre": "Qualification S34 contre le runtime consolidé : D5, D6, D7 et scénarios G4O",
@@ -496,7 +527,8 @@
    "code": "import re,glob;[print(l) for f in sorted(glob.glob('P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/logs/*.log')) for l in open(f,encoding='utf-8',errors='replace').read().splitlines() if re.search(r' passed in |^D7_SELECTED_PASS|^D7_D5_REGRESSION_PASS|^D6_NEW_TESTS_PASS|^G4O_ON_S34_WORLD_PASS=True|^S32_RUNTIME_HASHES_VERIFIED|^CHECKED_RUNTIME_SOURCES_UNCHANGED',l)]",
    "lignes": 40,
    "sens": "Résultats enregistrés du 23/12 : D7 30/30 + régression D5 (pilote 16, réconciliation 9, liaison 11, tickets 12, historiques conservés 15) ; D6 16/16 ; 14 scénarios G4E/G4H/G4I rejoués dans le monde réel S34. Pour rejouer vous-même : obsidia_p1_cli_v1.py rejeu-consolide (≈ 10 minutes, Windows).",
-   "limite": "Qualification de laboratoire : aucune autorité, aucun effet chez un client. Les tests G4E/G4H/G4I d'origine (doubles de test) restent en échec : ils sont remplacés par leurs équivalents en monde réel, voir P1_G4O_AND_FAILURE_CLOSURE.md."
+   "limite": "Qualification de laboratoire : aucune autorité, aucun effet chez un client. Les tests G4E/G4H/G4I d'origine (doubles de test) restent en échec : ils sont remplacés par leurs équivalents en monde réel, voir P1_G4O_AND_FAILURE_CLOSURE.md.",
+   "nature": "CONSULTÉ"
   },
   {
    "titre": "Créer et modifier une organisation de laboratoire",
@@ -513,7 +545,8 @@
    ],
    "lignes": 14,
    "sens": "L'organisation de laboratoire (synthétique) est copiée ; on peut ensuite l'enrichir puis la consulter avec la zone organisation.",
-   "limite": "Déclaration seulement : identité non authentifiée, aucun pouvoir conféré."
+   "limite": "Déclaration seulement : identité non authentifiée, aucun pouvoir conféré.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Traducteurs industriels (F3)",
@@ -532,7 +565,8 @@
    ],
    "lignes": 14,
    "sens": "La structure du code est traduite et vérifiée par les adaptateurs natifs ; aucune sémantique métier n'est affirmée.",
-   "limite": "Aucune exécution du code fourni."
+   "limite": "Aucune exécution du code fourni.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Sélection des capacités par mandat (F10)",
@@ -549,7 +583,8 @@
    ],
    "lignes": 14,
    "sens": "Sans mandat, le résolveur refuse : aucune sélection sans autorité reconnue.",
-   "limite": "Avec un mandat JSON valide la capacité est retenue comme candidat, jamais exécutée."
+   "limite": "Avec un mandat JSON valide la capacité est retenue comme candidat, jamais exécutée.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Workflow gouverné (F7) : créer, valider, demander l'exécution",
@@ -570,7 +605,8 @@
    ],
    "lignes": 14,
    "sens": "Le workflow est enregistré comme candidat ; `workflow executer` le présenterait au noyau, qui répond HOLD.",
-   "limite": "Aucun workflow client réel n'est exécuté."
+   "limite": "Aucun workflow client réel n'est exécuté.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Diagnostic organisationnel, niveau 2 (C19)",
@@ -584,7 +620,8 @@
    ],
    "lignes": 14,
    "sens": "Les manques et preuves externes requises sont listés comme propositions ; rien n'est décidé ni appliqué.",
-   "limite": "Optimisation mesurée : comparaison avec le diagnostic précédent."
+   "limite": "Optimisation mesurée : comparaison avec le diagnostic précédent.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Mémoire fractale : checkpoint créé puis repris (C16)",
@@ -603,7 +640,8 @@
    ],
    "lignes": 14,
    "sens": "Le checkpoint est persisté localement (sauvegarde explicite) ; aucune connaissance n'est admise sans KX108.",
-   "limite": "Raccordement automatique à une session produit non démontré."
+   "limite": "Raccordement automatique à une session produit non démontré.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Ajouter un acteur candidat à l'organisation de laboratoire",
@@ -622,7 +660,8 @@
    ],
    "lignes": 10,
    "sens": "L'acteur est déclaré (non authentifié) ; recalcul des empreintes en cascade.",
-   "limite": "Déclaration seulement."
+   "limite": "Déclaration seulement.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Missions (F6) : déclarer objectif, responsable, candidats, ressources",
@@ -650,7 +689,8 @@
    ],
    "lignes": 10,
    "sens": "La mission est déclarée ; `organisation mission` en donne le dossier (compatibilité des candidats, ressources, tâches).",
-   "limite": "Aucune affectation validée, aucun pouvoir conféré."
+   "limite": "Aucune affectation validée, aucun pouvoir conféré.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Mission bornée native : création, contrat candidat et suivi",
@@ -676,7 +716,8 @@
    ],
    "lignes": 6,
    "sens": "La mission native est créée, son unité de travail isolée liée ; son état se relit à tout moment (`mission etat`).",
-   "limite": "Le contrat est un candidat non autorisant."
+   "limite": "Le contrat est un candidat non autorisant.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Reprise refusée sans preuves (F13)",
@@ -692,7 +733,8 @@
    ],
    "lignes": 10,
    "sens": "Refus constitutionnel : aucune reprise sans HOLD ouvert et décision humaine enregistrée.",
-   "limite": "Refus légitime."
+   "limite": "Refus légitime.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Suspendre la mission : HOLD et question à l'humain",
@@ -715,7 +757,8 @@
     "MAINTAIN_HOLD"
    ],
    "lignes": 10,
-   "sens": "Le HOLD est enregistré avec ses options bornées."
+   "sens": "Le HOLD est enregistré avec ses options bornées.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Décision humaine puis reprise effective avec checkpoint",
@@ -734,7 +777,8 @@
     "fondateur:decision-demo"
    ],
    "lignes": 10,
-   "sens": "Décision enregistrée ; la CLI ne décide rien à votre place."
+   "sens": "Décision enregistrée ; la CLI ne décide rien à votre place.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Reprise effective et revalidation par un nouveau processus",
@@ -750,7 +794,8 @@
    ],
    "lignes": 10,
    "sens": "HOLD résolu, checkpoint de reprise persisté.",
-   "limite": "Aucun ticket, aucun effet réel."
+   "limite": "Aucun ticket, aucun effet réel.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Revalider le checkpoint de reprise",
@@ -765,7 +810,8 @@
     "demo-inspection"
    ],
    "lignes": 10,
-   "sens": "`resumable: true` tant que le dépôt et la chaîne n'ont pas dérivé."
+   "sens": "`resumable: true` tant que le dépôt et la chaîne n'ont pas dérivé.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Missions (F6) : modifier une mission déclarée, version précédente conservée",
@@ -786,7 +832,8 @@
     "actor:ada"
    ],
    "lignes": 8,
-   "sens": "Nouvelle version enregistrée ; le responsable est protégé ; aucune autorité accordée."
+   "sens": "Nouvelle version enregistrée ; le responsable est protégé ; aucune autorité accordée.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Historique chaîné des versions et comparaison native",
@@ -803,7 +850,8 @@
    ],
    "lignes": 8,
    "sens": "La chaîne de hachage est contrôlée (entrées et instantanés) ; `organisation comparer` utilise le comparateur natif des missions.",
-   "limite": "Une altération du journal est détectée et refusée."
+   "limite": "Une altération du journal est détectée et refusée.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Ancrage anti-rollback (C26) : le contrat d'un témoin externe",
@@ -818,7 +866,8 @@
    ],
    "lignes": 8,
    "sens": "Le vérificateur refuse tout compteur non croissant, toute tête d'état périmée, toute signature inconnue.",
-   "limite": "Indépendance NON démontrée : le témoin doit vivre hors de ce poste."
+   "limite": "Indépendance NON démontrée : le témoin doit vivre hors de ce poste.",
+   "nature": "CONSULTÉ"
   },
   {
    "titre": "Qualification fondatrice K1 : préconditions (sans toucher à la clé)",
@@ -833,7 +882,8 @@
    ],
    "lignes": 8,
    "sens": "Seule l'existence de fichiers est testée ; la clé n'est ni lue ni affichée ; le rejeu exige `--confirmer` et vous seul le lancez.",
-   "limite": "Refus si la machine n'a pas votre magasin PRE."
+   "limite": "Refus si la machine n'a pas votre magasin PRE.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Construction (F9) : créer un projet avec son contrat d'ingénierie",
@@ -859,7 +909,8 @@
    ],
    "lignes": 8,
    "sens": "Le projet est créé en version 1 ; AUTO_APPLY, AUTO_COMMIT, AUTO_PUSH sont interdits par le contrat.",
-   "limite": "Aucun effet réel."
+   "limite": "Aucun effet réel.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Construction : modifier l'objectif (nouvelle version) et comparer",
@@ -877,7 +928,8 @@
    ],
    "lignes": 8,
    "sens": "La version 1 est conservée ; `projet comparer` montre le champ modifié.",
-   "limite": "Un effet interdit (AUTO_APPLY) serait refusé."
+   "limite": "Un effet interdit (AUTO_APPLY) serait refusé.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Construction : affecter un exécutant candidat",
@@ -897,7 +949,8 @@
    ],
    "lignes": 8,
    "sens": "L'affectation est une déclaration, jamais une autorisation d'exécuter.",
-   "limite": "Elle devient « à revalider » si le contrat change."
+   "limite": "Elle devient « à revalider » si le contrat change.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Construction : vérifier le mandat et les capacités (refus sans mandat)",
@@ -913,7 +966,8 @@
    ],
    "lignes": 8,
    "sens": "Refus : mandat absent. Avec un mandat valide, le résultat reste « compatible, non autorisant » et C132, EAH, binder restent en HOLD.",
-   "limite": "Refus légitime."
+   "limite": "Refus légitime.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Construction : consulter versions, affectations et preuves",
@@ -928,7 +982,8 @@
     "demo-resume"
    ],
    "lignes": 8,
-   "sens": "Historique INTACT ; aucune préparation encore (elle exige un mandat et un fichier candidat)."
+   "sens": "Historique INTACT ; aucune préparation encore (elle exige un mandat et un fichier candidat).",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Périmètre commercial (C22) : trois niveaux, seize domaines, aucune offre",
@@ -944,7 +999,8 @@
     "CRM"
    ],
    "lignes": 10,
-   "sens": "Niveaux 1, 2, 3 reliés aux fonctionnalités P1 ; segments B2B/B2C/B2G, prix et conditions restent au Fondateur."
+   "sens": "Niveaux 1, 2, 3 reliés aux fonctionnalités P1 ; segments B2B/B2C/B2G, prix et conditions restent au Fondateur.",
+   "nature": "CONSULTÉ"
   },
   {
    "titre": "Audit des 150 critères de couverture",
@@ -957,7 +1013,8 @@
     "criteres"
    ],
    "lignes": 8,
-   "sens": "150 critères : statut et preuve vérifiés par une commande, pas par déclaration."
+   "sens": "150 critères : statut et preuve vérifiés par une commande, pas par déclaration.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Les 124 SKIP historiques : un par un, avec leur nœud de laboratoire",
@@ -971,7 +1028,39 @@
    ],
    "lignes": 16,
    "sens": "114 rejoués à l'identique, 6 assertions adaptées, 2 queues d'assertions rejouées, 2 partiels (07 et 08, conflit de garanties documenté). Les cinq dimensions sont séparées : l'identité fondatrice et l'autorisation réelle n'empêchent pas la qualification de laboratoire.",
-   "limite": "Les SKIP natifs sont conservés : qualification de remplacement, pas une levée."
+   "limite": "Les SKIP natifs sont conservés : qualification de remplacement, pas une levée.",
+   "nature": "CONSULTÉ"
+  },
+  {
+   "titre": "Ce qui reste : construction technique, décision humaine seule, infrastructure externe",
+   "role": "Séparer ce qu'il faut construire de ce qui ne demande qu'une décision.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "reste"
+   ],
+   "lignes": 22,
+   "sens": "7 éléments à construire, 8 qui ne demandent qu'une décision ou un acte humain, 3 qui dépendent d'une infrastructure externe.",
+   "nature": "CONSULTÉ",
+   "limite": "Référentiel rédigé (P1_REMAINING_WORK_V1.json), tenu à jour avec les reçus."
+  },
+  {
+   "titre": "Référence canonique des fonctions (pour le futur chantier interface)",
+   "role": "Les 55 commandes de la zone fonctions : paramètres, résultats, préconditions, erreurs, preuves, limites.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "reference",
+    "--json"
+   ],
+   "lignes": 6,
+   "sens": "La référence est générée à partir de l'analyseur d'arguments réel : elle ne peut pas diverger du code.",
+   "nature": "EXÉCUTÉ",
+   "limite": "Une interface appelle ces fonctions sans jamais décider."
   },
   {
    "titre": "Capacités : une demande d'écriture n'accorde rien (F10)",
@@ -989,7 +1078,8 @@
    ],
    "lignes": 10,
    "sens": "Sans mandat, aucune sélection ; avec mandat sans droit WRITE, refus ; aucune capacité d'écriture n'est installée.",
-   "limite": "Refus légitime."
+   "limite": "Refus légitime.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Offres commerciales (C22) : structure vide, rien d'inventé",
@@ -1008,7 +1098,8 @@
    ],
    "lignes": 4,
    "sens": "Une structure vide est écrite : prix, conditions, périmètre juridique et validation restent au Fondateur.",
-   "limite": "Aucune offre validée."
+   "limite": "Aucune offre validée.",
+   "nature": "EXÉCUTÉ"
   },
   {
    "titre": "Les 15 fonctionnalités commerciales : commande, préconditions, limites",
@@ -1021,7 +1112,8 @@
    ],
    "lignes": 170,
    "sens": "Pour chacune des 15 fonctionnalités : la fonction native, la commande qui l'appelle, ses paramètres, ses préconditions, son résultat, ses limites et ses preuves. « rejouée = oui » indique les commandes réellement exécutées dans cette démonstration.",
-   "limite": "Compteurs officiels de la matrice : définitions 15/15, accès client 1/15, parcours client de bout en bout 0/15."
+   "limite": "Compteurs officiels de la matrice : définitions 15/15, accès client 1/15, parcours client de bout en bout 0/15.",
+   "nature": "CONSULTÉ"
   },
   {
    "titre": "Les 27 fonctions techniques et leurs tests reliés",
@@ -1033,7 +1125,8 @@
    ],
    "lignes": 40,
    "sens": "Les 27 fonctions avec leur statut et le nombre de fichiers de tests reliés. Les fonctions sans test relié sont celles que la matrice déclare « non établies » ou « envisagées » : on ne les présente pas comme validées.",
-   "limite": "Production : HOLD ; aucune fonction n'est autorisée en réel."
+   "limite": "Production : HOLD ; aucune fonction n'est autorisée en réel.",
+   "nature": "CONSULTÉ"
   },
   {
    "titre": "Correspondances constitutionnelles : articles → fonctions natives",
@@ -1042,7 +1135,8 @@
    "code": "import json,collections;m=json.load(open('assembly/g1_g2_runtime_v1/apps/p1_governance_console/docs/CONSTITUTION_ARTICLE_NATIVE_MAPPING.json',encoding='utf-8'))['mappings'];print(len(m),'dispositions rattachées à une fonction native');c=collections.Counter(x['native_function'] for x in m);[print(f'  {n:>3}  {f}') for f,n in c.most_common(5)];print('Articles 91 à 99 :');[print('  ',x['canonical_id'],'|',x['layer'],'|',x['native_function'],'| obstacles :',', '.join(x['blockers'])[:90]) for x in m if x['canonical_id'] in {f'ART-{i}' for i in range(91,100)}]",
    "lignes": 22,
    "sens": "Chaque disposition est rattachée à une fonction native, une couche et des obstacles restants (ratification constitutionnelle, preuves externes). Les articles 91 à 99 (fautes, droit à l'erreur, contexte, sanctions) y figurent avec leurs obstacles.",
-   "limite": "Un rattachement n'est pas une ratification : « Ratification constitutionnelle V0.3 » reste un obstacle."
+   "limite": "Un rattachement n'est pas une ratification : « Ratification constitutionnelle V0.3 » reste un obstacle.",
+   "nature": "CONSULTÉ"
   }
  ]
 }

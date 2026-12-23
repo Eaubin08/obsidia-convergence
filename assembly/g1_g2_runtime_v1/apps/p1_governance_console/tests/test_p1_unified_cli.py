@@ -37,3 +37,34 @@ def test_commandes_et_zones(capsys):
     assert cli.main(["zones"]) == 0
     assert cli.main(["commandes", "--fonction", "8"]) == 0
     assert "sigma" in capsys.readouterr().out.lower()
+
+
+def test_pause_ne_bloque_jamais_hors_terminal_et_permet_d_arreter(monkeypatch, capsys):
+    """Correction du blocage de `demo --pause` : hors terminal la pause est ignorée ; au terminal, Entrée continue, q ou Ctrl+C arrête proprement."""
+    assert cli._pause(1, 5, interactif=False) is True                       # aucune lecture du clavier : pas de blocage
+    monkeypatch.setattr("builtins.input", lambda *_: "")
+    assert cli._pause(1, 5, interactif=True) is True
+    monkeypatch.setattr("builtins.input", lambda *_: "q")
+    assert cli._pause(1, 5, interactif=True) is False
+    def eof(*_):
+        raise EOFError
+    monkeypatch.setattr("builtins.input", eof)
+    assert cli._pause(1, 5, interactif=True) is False
+    def ctrl_c(*_):
+        raise KeyboardInterrupt
+    monkeypatch.setattr("builtins.input", ctrl_c)
+    assert cli._pause(1, 5, interactif=True) is False
+    assert "pause ignorée" in capsys.readouterr().out
+
+
+def test_les_processus_de_la_demonstration_n_heritent_pas_du_clavier():
+    src = (RUNTIME / "obsidia_p1_cli_v1.py").read_text(encoding="utf-8")
+    assert "stdin=subprocess.DEVNULL" in src                                 # sinon Windows peut consommer la touche Entrée de la pause
+
+
+def test_chaque_etape_de_la_demonstration_est_etiquetee_executee_ou_consultee():
+    sc = json.loads((CONSOLE / "reference" / "P1_DEMO_SCENARIO.json").read_text(encoding="utf-8"))
+    for e in sc["etapes"]:
+        assert e.get("indisponible") or e.get("nature") in ("EXÉCUTÉ", "CONSULTÉ"), e["titre"]
+    consultees = [e["titre"] for e in sc["etapes"] if e.get("nature") == "CONSULTÉ"]
+    assert len(consultees) == 11 and any("S34" in t for t in consultees) and any("SKIP" in t for t in consultees)

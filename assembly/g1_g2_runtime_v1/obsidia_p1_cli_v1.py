@@ -94,6 +94,21 @@ def _copie_jetable(dest: Path) -> Path:
     return dest
 
 
+def _pause(i: int, total: int, *, interactif: bool | None = None) -> bool:
+    """Pause entre deux étapes. Retourne False si l'opérateur veut s'arrêter ('q' ou Ctrl+C). Ne bloque jamais sans terminal."""
+    if interactif is None:
+        interactif = sys.stdin is not None and sys.stdin.isatty()
+    if not interactif:
+        out(f"\n   [pause ignorée : l'entrée n'est pas un terminal ; étape {i}/{total} suivante]")
+        return True
+    try:
+        rep = input("\n   [Entrée = étape suivante · q = arrêter la démonstration] ")
+    except (EOFError, KeyboardInterrupt):
+        out("\n   [interruption : arrêt propre de la démonstration]")
+        return False
+    return rep.strip().lower() not in {"q", "quit", "stop", "arreter", "arrêter"}
+
+
 def cmd_demo(a) -> int:
     scen = json.loads((CONSOLE / "reference" / "P1_DEMO_SCENARIO.json").read_text(encoding="utf-8"))
     out("=" * 76 + f"\n{scen['titre']}\n" + "=" * 76)
@@ -106,11 +121,14 @@ def cmd_demo(a) -> int:
         vide = Path(t) / "_vide"
         vide.mkdir()
         env.update(LOCALAPPDATA=str(vide), APPDATA=str(vide), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
-        bilan = {"ok": 0, "refus_ou_limite": 0, "non_disponible": 0}
+        bilan = {"ok": 0, "refus_ou_limite": 0, "non_disponible": 0, "nature": {}}
         for i, e in enumerate(scen["etapes"], 1):
             out(f"\n── Étape {i}/{len(scen['etapes'])} — {e['titre']}")
             out(f"   Rôle dans P1 : {e['role']}")
+            nature = "NON DÉMONTRÉ" if e.get("indisponible") else e.get("nature", "EXÉCUTÉ")
+            out(f"   Nature : {nature}" + (" — fonction native appelée maintenant" if nature == "EXÉCUTÉ" else " — résultat historique ou référentiel LU, rien n'est rejoué ici" if nature == "CONSULTÉ" else ""))
             out(f"   Fonction native appelée : {e['native']}")
+            bilan["nature"][nature] = bilan["nature"].get(nature, 0) + 1
             if e.get("indisponible"):
                 out(f"   ⚠ Non démontrée ici : {e['indisponible']}")
                 bilan["non_disponible"] += 1
@@ -127,7 +145,7 @@ def cmd_demo(a) -> int:
                     cwd = runtime
                     out("   $ p1 " + e["zone"] + " " + " ".join(argv)[:200])
                 out()
-                p = subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+                p = subprocess.run(cmd, cwd=str(cwd), env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
                 text = (p.stdout or "") + (p.stderr or "")
                 lines = text.strip().splitlines()
                 for ln in lines[: e.get("lignes", 18)]:
@@ -136,16 +154,21 @@ def cmd_demo(a) -> int:
                     out(f"   | … ({len(lines) - e.get('lignes', 18)} lignes de plus)")
                 bilan["ok" if p.returncode == 0 else "refus_ou_limite"] += 1
                 if p.returncode != 0:
+                    bilan.setdefault("refus_par_nature", {})[nature] = bilan.get("refus_par_nature", {}).get(nature, 0) + 1
+                if p.returncode != 0:
                     out(f"   (code de sortie {p.returncode} : refus ou précondition non remplie, rapporté tel quel)")
             out(f"\n   → CE QUE CELA REPRÉSENTE : {e['sens']}")
             if e.get("limite"):
                 out(f"   → LIMITE / ÉTAT RÉEL : {e['limite']}")
-            if a.pause and i < len(scen["etapes"]):
-                try:
-                    input("\n   [Entrée pour continuer] ")
-                except EOFError:
-                    pass
-        out("\n" + "─" * 76 + f"\nBILAN — étapes exécutées sans refus : {bilan['ok']} ; refus ou limite rapportés : {bilan['refus_ou_limite']} ; non démontrées : {bilan['non_disponible']}.")
+            if a.pause and i < len(scen["etapes"]) and not _pause(i, len(scen["etapes"])):
+                bilan["arret_operateur"] = i
+                break
+        nat = bilan["nature"]
+        refus = bilan.get("refus_par_nature", {})
+        out("\n" + "─" * 76 + f"\nBILAN — étapes sans refus : {bilan['ok']} ; refus ou limite rapportés : {bilan['refus_ou_limite']} ; non démontrées : {bilan['non_disponible']}.")
+        out(f"NATURE DES ÉTAPES — exécutées maintenant : {nat.get('EXÉCUTÉ', 0)} (dont {refus.get('EXÉCUTÉ', 0)} refus légitimes) · consultées (résultats historiques ou référentiels lus, non rejoués) : {nat.get('CONSULTÉ', 0)} · non démontrées : {nat.get('NON DÉMONTRÉ', 0)}.")
+        if bilan.get("arret_operateur"):
+            out(f"Démonstration arrêtée par l'opérateur après l'étape {bilan['arret_operateur']}.")
         out(scen["bilan"])
     return 0
 

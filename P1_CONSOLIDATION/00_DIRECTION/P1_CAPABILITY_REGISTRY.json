@@ -1,7 +1,7 @@
 {
- "schema": "P1_CAPABILITY_REGISTRY_V0",
- "date": "2026-12-22",
- "statut": "Premier registre unique : rapproche les 15 fonctionnalités commerciales historiques, les 27 fonctions de la matrice de maturité, les tests reliés et les points d'entrée CLI. Rattachements par nom (à valider par le Fondateur). Les 78 capacités d'OBSIDIA_UNIFIED n'y sont PAS incorporées.",
+ "schema": "P1_CAPABILITY_REGISTRY_V1",
+ "date": "2026-12-24",
+ "statut": "Registre synchronisé avec ce qui est intégré dans main (24/12/2026) : états de la matrice de maturité (CAPABILITY_MATURITY_MATRIX.csv), tests reliés (P1_CLI_ACTIVATION.json), commandes et états des 15 fonctionnalités (P1_CLI_ENTRYPOINTS.json), parcours et critères (P1_FEATURE_JOURNEYS.json). Un test (test_p1_capability_registry_sync) vérifie cette cohérence. Les 78 capacités d'OBSIDIA_UNIFIED n'y sont PAS incorporées.",
  "fonctionnalites_commerciales": [
   {
    "n": 1,
@@ -13,7 +13,26 @@
    "resultat": "Observation IR→OS4 en lecture seule",
    "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : 63 tests sur 4 suites; PNG->JPEG demontre; DOCX/PDF/CSV/XLSX/Arrow vers IR; 22 adaptateurs de famille et 1176 paires image disponibles ; écart restant : Paires image autres que PNG->JPEG non qualifiees; pertes lexicales/layout declarees; formats IR par primitive non canoniques",
    "preuves": "Hash IR, traces candidates (C675)",
-   "rejouee_dans_la_demonstration_du_22_12": false
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "démontré": 8,
+    "non applicable": 2
+   }
   },
   {
    "n": 2,
@@ -25,67 +44,177 @@
    "resultat": "Représentation canonique sans autorité",
    "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Tests cibles; identite et references non authentifiees ; écart restant : Contrat, identite, juridiction, mandat",
    "preuves": "Empreintes de la requête et du résultat",
-   "rejouee_dans_la_demonstration_du_22_12": false
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "démontré": 8,
+    "non applicable": 2
+   }
   },
   {
    "n": 3,
    "nom": "Traducteurs industriels et transformations natives",
    "fonction_native": "Traducteurs industriels (moteurs introspectés)",
-   "commande": "non exposé en commande dédiée dans ce dépôt",
-   "parametres": "—",
+   "commande": "fonctions traducteurs catalogue | fonctions traducteurs traduire --format F (--texte T | --fichier P) [--cible C] [--sortie preuve.json]",
+   "parametres": "Format d'entrée, texte ou fichier",
    "preconditions": "Moteurs locaux disponibles",
-   "resultat": "—",
+   "resultat": "Traduction structurelle vérifiée, lecture seule ; refus des formats hors liste blanche",
    "limites": "Matrice P1 (14/12) — accès client : Aucun acces client distant ; qualification : 63 tests cibles passent; rejeu handler OS3 depuis la fermeture de dependances exportee: 1 passe supplementaire ; écart restant : FFmpeg ne transforme pas en runtime; OS3 reste une consommation structurelle locale, sans inverse causale ni endpoint production",
-   "preuves": "Rapports de campagne P1_TRANSLATOR (à indexer)",
-   "rejouee_dans_la_demonstration_du_22_12": false
+   "preuves": "P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 3`)",
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "démontré": 8,
+    "non applicable": 2
+   }
   },
   {
    "n": 4,
    "nom": "Administration des organisations",
    "fonction_native": "obsidia_product_admin_journey_v1 (BUILD01–05)",
-   "commande": "p1 organisation overview|completeness|structure|units --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau>",
+   "commande": "p1 organisation overview|completeness|structure|units --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | création/modification de déclarations : fonctions organisation modele|ajouter|affecter",
    "parametres": "--input --at [--unit --organization]",
    "preconditions": "Enveloppe JSON versionnée (C1 + BUILD02–04) ; date avec fuseau",
    "resultat": "Vue consolidée de l'organisation, complétude, structure",
    "limites": "Matrice P1 (14/12) — accès client : CLI administrative locale ; qualification : 63 tests cibles passent, dont Company Model et consommateur constitutionnel ; écart restant : Identite/affectation authentifiees; aucun enregistrement souverain",
    "preuves": "Hash du snapshot C1, identifiant de demande",
-   "rejouee_dans_la_demonstration_du_22_12": true
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "démontré": 10
+   }
   },
   {
    "n": 5,
    "nom": "Utilisateurs, fonctions, responsabilités, permissions",
    "fonction_native": "obsidia_product_admin_journey_v1 + contextual review",
-   "commande": "p1 organisation actors|actor|roles|assignments|responsibilities|eligibility --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau>",
+   "commande": "p1 organisation actors|actor|roles|assignments|responsibilities|eligibility --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | création/modification de déclarations : fonctions organisation modele|ajouter|affecter",
    "parametres": "--actor --unit --mission --assignment",
    "preconditions": "Enveloppe + références d'acteur",
    "resultat": "Acteurs, fonctions, affectations, éligibilité déclarée (MISSING_INFORMATION si preuves absentes)",
    "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Tests de mandats, expiration/revocation et refus conserves ; écart restant : Preuves d identite, mandat parent reconnu et cycle natif qualifie",
    "preuves": "Références de preuve exigées ; aucune autorité accordée",
-   "rejouee_dans_la_demonstration_du_22_12": true
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": true,
+    "manquante": false
+   },
+   "criteres": {
+    "démontré": 10
+   }
   },
   {
    "n": 6,
    "nom": "Délégation de tâches et missions",
    "fonction_native": "obsidia_product_admin_journey_v1 + mission_delegation_review",
-   "commande": "p1 organisation delegations|missions|mission|tasks|dependencies|review --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau>",
+   "commande": "p1 organisation delegations|missions|mission|tasks|dependencies|review --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | fonctions mission declarer REF --objectif O --responsable R [--candidats …] [--ressources …] --entree org.json ; fonctions mission creer|etat NOM",
    "parametres": "--mission --actor --assignment",
    "preconditions": "Enveloppe ; délégation explicite requise",
    "resultat": "Dossier de mission, tâches, dépendances, revue gouvernée",
    "limites": "Matrice P1 (14/12) — accès client : CLI administrative locale ; qualification : Expiration/revocation/limites testees dans les suites natives ciblees ; écart restant : Consommateur produit authentifie et resolution C875 avant usage",
    "preuves": "Revue sans soumission ; hash de demande",
-   "rejouee_dans_la_demonstration_du_22_12": true
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "démontré": 10
+   }
   },
   {
    "n": 7,
    "nom": "Automatisation gouvernée des workflows",
    "fonction_native": "Workflows gouvernés du produit (serveur P1)",
-   "commande": "p1 produit processus liste|lancer \"…\"",
-   "parametres": "nom du processus",
+   "commande": "fonctions workflow creer|modifier|valider|lister|voir|executer (graphe candidat, sans serveur ni interface)",
+   "parametres": "--nom, --etapes, --id",
    "preconditions": "Serveur local P1 démarré ; lecture seule",
-   "resultat": "Résultats par étape",
+   "resultat": "Graphe candidat enregistré (SQLite), validé (références, dépendances, cycles) ; exécution soumise au noyau = HOLD",
    "limites": "Matrice P1 (14/12) — accès client : Aucun workflow client ; qualification : Pas de workflow client requalifie ; écart restant : Orchestration produit et contrat d action",
-   "preuves": "Historique du produit (nécessite le serveur)",
-   "rejouee_dans_la_demonstration_du_22_12": false
+   "preuves": "P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 7`)",
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": true,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "démontré": 10
+   }
   },
   {
    "n": 8,
@@ -97,7 +226,26 @@
    "resultat": "Avis et dossiers consultatifs",
    "limites": "Matrice P1 (14/12) — accès client : CLI technique locale ; qualification : Tests OS4 et traduction IR cibles conserves ; écart restant : Aucun lien du signal readonly vers contrat d action etabli",
    "preuves": "Hash des dossiers de mesures",
-   "rejouee_dans_la_demonstration_du_22_12": true
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "non applicable": 5,
+    "démontré": 5
+   }
   },
   {
    "n": 9,
@@ -109,19 +257,56 @@
    "resultat": "Proposition de construction/réparation en mémoire",
    "limites": "Matrice P1 (14/12) — accès client : CLI developpeur ; qualification : Qualification historique de propositions ; écart restant : Liaison intake->audit/proposition",
    "preuves": "CandidatePatchSpec, rapports BUILD09",
-   "rejouee_dans_la_demonstration_du_22_12": true
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": true,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": false,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "démontré": 10
+   }
   },
   {
    "n": 10,
    "nom": "Sélection des capacités et exécuteurs",
    "fonction_native": "obsidia_capability_graph_v0 (branches JarJar g3–g7, hors périmètre P1 actuel)",
-   "commande": "à qualifier",
-   "parametres": "—",
+   "commande": "fonctions capacites liste | fonctions capacites resoudre --format F --mandat M.json [--domaine D] [--journal J] [--ecriture = simple demande, n'accorde aucun droit] [--ressource R]",
+   "parametres": "Mandat JSON (formats, domaines, expiration)",
    "preconditions": "—",
-   "resultat": "—",
+   "resultat": "Capacité sélectionnée comme CANDIDAT dans le mandat et en bonne santé ; sinon refus motivé (pas de mandat, hors mandat, expiré, indisponible)",
    "limites": "Matrice P1 (14/12) — accès client : Interne, pas d API client ; qualification : Route/refus et graphe verifies ; écart restant : Pas de resolution operationnelle par capacite ou sante",
-   "preuves": "—",
-   "rejouee_dans_la_demonstration_du_22_12": false
+   "preuves": "P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 10`)",
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "non applicable": 3,
+    "démontré": 7
+   }
   },
   {
    "n": 11,
@@ -133,7 +318,26 @@
    "resultat": "États PRE/POST, plans writer en lecture seule",
    "limites": "Matrice P1 (14/12) — accès client : CLI technique ; qualification : Compilation Lean stricte; vecteurs formels compares au Python ; écart restant : Correspondance runtime et contrat natif d action non etablis",
    "preuves": "Fiches de décision K1 (HMAC)",
-   "rejouee_dans_la_demonstration_du_22_12": false
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": true,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "non applicable": 6,
+    "démontré": 4
+   }
   },
   {
    "n": 12,
@@ -145,19 +349,56 @@
    "resultat": "Accès terminal aux fonctions P1",
    "limites": "Matrice P1 (14/12) — accès client : CLI locale; API authentifiee absente ; qualification : CLI historique, pas de deploiement client ; écart restant : API versionnee, quotas, isolation",
    "preuves": "—",
-   "rejouee_dans_la_demonstration_du_22_12": false
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "non applicable": 7,
+    "démontré": 3
+   }
   },
   {
    "n": 13,
    "nom": "Attentes, refus et reprise",
    "fonction_native": "obsidia_governance_cli_v1 (HOLD/refus) + replay",
-   "commande": "p1 gouvernance execute --operation WORLD_ACTION|CREATE_TARGET_FROM_SOURCE|UPDATE_TARGET_FROM_SOURCE ; p1 organisation project-change|impacts|compare",
+   "commande": "fonctions mission suspendre|decision|reprendre|verifier-reprise NOM (reprise effective après redémarrage, checkpoint persisté) ; organisation project-change (projection)",
    "parametres": "--operation",
    "preconditions": "Aucune",
-   "resultat": "HOLD avec raison (G1_G2_EXECUTION_NOT_RELEASED)",
+   "resultat": "Mission reprise avec checkpoint persisté, ou refus constitutionnel (sans HOLD, sans décision humaine, dépôt dérivé)",
    "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Refus cibles, reprise non qualifiee ; écart restant : Suivi d etat et reprise idempotente",
    "preuves": "Hash de la réponse",
-   "rejouee_dans_la_demonstration_du_22_12": true
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "démontré": 10
+   }
   },
   {
    "n": 14,
@@ -169,7 +410,26 @@
    "resultat": "Rapport lisible (json, texte, markdown)",
    "limites": "Matrice P1 (14/12) — accès client : Outils locaux seulement ; qualification : Demo locale, restitution client non qualifiee ; écart restant : Schema client et politique confidentialite",
    "preuves": "Hash du rapport",
-   "rejouee_dans_la_demonstration_du_22_12": false
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   },
+   "criteres": {
+    "non applicable": 5,
+    "démontré": 5
+   }
   },
   {
    "n": 15,
@@ -181,7 +441,26 @@
    "resultat": "Racine Merkle ; inspection de reçu R8 ; rejeu documentaire",
    "limites": "Matrice P1 (14/12) — accès client : CLI technique ; qualification : Integrite structurelle; anti-rollback externe non requalifie ; écart restant : Journal intake->PRE->POST->replay, temoin externe",
    "preuves": "Racine Merkle, reçus R8",
-   "rejouee_dans_la_demonstration_du_22_12": true
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": true,
+    "manquante": false
+   },
+   "criteres": {
+    "non applicable": 3,
+    "démontré": 7
+   }
   }
  ],
  "fonctions_matrice": [
@@ -190,6 +469,7 @@
    "domaine": "Constitution",
    "capacite": "Constitution : 105 dispositions inventoriées",
    "statut_P1": "Construite et qualifiée (sandbox)",
+   "acces_client": "Sans objet",
    "observe": "105/105 dispositions fonctionnellement démontrées (rapport S31, 12/12/2026) sur données synthétiques",
    "limite": "0 preuve formelle; texte non ratifié; démonstration fonctionnelle seulement",
    "sources": "CONSTITUTION_IMPLEMENTATION_MATRIX.md; ETAT_REEL_P1.json",
@@ -198,16 +478,20 @@
     "integration/test_p1_constitutional_volume.py",
     "integration/test_p1_r07a_constitution_connections_v1.py",
     "integration/test_p1_r07b_constitution_connections_v1.py",
-    "integration/test_p1_product_constitutional_convergence_v1.py"
+    "integration/test_p1_product_constitutional_convergence_v1.py",
+    "integration/test_p1_constitutional_native_admin_consumer.py",
+    "integration/test_p1_s8_normative_contracts.py",
+    "integration/test_p1_constituent_decisions_d5_d7_d8.py",
+    "integration/test_p1_r07e_disposition_closure.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C02",
    "domaine": "Constitution",
    "capacite": "Séparation des pouvoirs (article 33)",
    "statut_P1": "Construite et qualifiée (sandbox)",
+   "acces_client": "Sans objet",
    "observe": "Statut FUNCTIONALLY_DEMONSTRATED; qualification synthétique de laboratoire; blocage entre familles de droits",
    "limite": "L'activation exige ratification et preuves reconnues",
    "sources": "CONSTITUTION_IMPLEMENTATION_MATRIX.md",
@@ -215,16 +499,17 @@
    "tests_relies": [
     "integration/test_p1_c275_authority_boundaries_stdlib_v1.py",
     "integration/test_p1_c297_authority_preflight_v1.py",
-    "integration/test_p1_s12_authority_jurisdiction_convergence.py"
+    "integration/test_p1_s12_authority_jurisdiction_convergence.py",
+    "integration/test_p1_s4_authority_chain_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C03",
    "domaine": "Constitution",
    "capacite": "Universalité des relations d'autorité (article 53) : classification des 15 familles d'acteurs",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "Sans objet",
    "observe": "Statut courant FUNCTIONALLY_DEMONSTRATED (S24 le 11/12/2026, repris à S29 le 12/12/2026) pour la classification complète des 15 familles, comme étiquettes descriptives. La table initiale R08 du même fichier conserve CONNECTED_NOT_DEMONSTRATED (statut historique, non mis à jour)",
    "limite": "La relation d'autorité universelle n'est pas exercée en totalité (S23 : PARTIAL); aucune autorité ne découle d'une étiquette. Incohérence documentaire résiduelle déclarée (document 11)",
    "sources": "CONSTITUTION_IMPLEMENTATION_MATRIX.md (sections R08, S23, S24, S29)",
@@ -232,14 +517,14 @@
    "tests_relies": [
     "integration/test_p1_s12_authority_jurisdiction_convergence.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C04",
    "domaine": "Noyau",
    "capacite": "KX108 : décision PRE (ALLOW, HOLD, BLOCK)",
    "statut_P1": "Construite et qualifiée (sandbox)",
+   "acces_client": "Aucun",
    "observe": "Refus d'un PRE falsifié, HOLD d'un PRE authentique, refus avant le noyau en sandbox",
    "limite": "BLOCK authentique non établi; ALLOW authentique exige une attestation indépendante",
    "sources": "CHAINE_CAUSALE_ET_PREUVES_P1.md; rapports S35-A",
@@ -255,16 +540,17 @@
     "integration/test_p1_c371_signed_producer_reload_authenticity_v1.py",
     "integration/test_p1_c374_signed_producer_dynamic_denial_v1.py",
     "integration/test_p1_c381_sovereign_ticket_producer_isolation_v1.py",
-    "test_kx108_k1_ticket_decision_binding.py"
+    "test_kx108_k1_ticket_decision_binding.py",
+    "integration/test_p1_kx108_standalone_admissibility.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C05",
    "domaine": "Noyau",
    "capacite": "Séparation PRE / ACT / POST / récupération",
    "statut_P1": "Construite et qualifiée (sandbox)",
+   "acces_client": "Aucun",
    "observe": "S35-A 223/223 et campagnes B 187/187, 62/62 en sandbox; restauration sous POST négatif authentifié",
    "limite": "Qualification physique Windows, concurrence et reprise sous PRE authentique non démontrées. La restauration dépend de l'autorité et de l'état transactionnel (document 10)",
    "sources": "BLOCAGES_REELS_RESTANTS.md; PLAN_DIRECTEUR_P1.md",
@@ -282,14 +568,14 @@
     "integration/test_p1_sealed_evidence_and_disposition_stdlib_v1.py",
     "integration/test_recover_c2_portable_v4_stdlib_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C06",
    "domaine": "Périphérie",
    "capacite": "Sigma : mesures et avis consultatifs",
    "statut_P1": "Construite et qualifiée (sandbox)",
+   "acces_client": "CLI locale",
    "observe": "Avis tooling_build candidat; aucun verdict ne donne autorisation",
    "limite": "Pas d'adaptateur générique vers les domaines clients arbitraires",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md",
@@ -305,45 +591,49 @@
     "integration/test_os4_registry_sigma_bridge_recompute_v1.py",
     "integration/test_os4_registry_sigma_bridge_secondary_guard_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C07",
    "domaine": "Périphérie",
    "capacite": "Attestation indépendante opérationnelle (C132)",
    "statut_P1": "Non établie",
+   "acces_client": "Aucun",
    "observe": "Aucune attestation indépendante opérationnelle n'est établie dans les preuves P1 examinées",
    "limite": "Condition préalable à tout ALLOW authentique",
    "sources": "CHAINE_CAUSALE_ET_PREUVES_P1.md",
    "autorisation_operationnelle": "HOLD",
    "tests_relies": [
-    "integration/test_sigma_guard_independent_attestation_v1.py"
+    "integration/test_sigma_guard_independent_attestation_v1.py",
+    "integration/test_p1_t97_constituent_signature.py",
+    "integration/test_p1_g4q_challenge_lifecycle.py",
+    "integration/test_founder_genesis_candidate_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C08",
    "domaine": "Identités",
    "capacite": "Identités, fonctions, casquettes et mandats (candidats)",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "CLI administrative locale",
    "observe": "Mandats, expiration, révocation et refus testés en laboratoire; non souverains",
    "limite": "Identités non authentifiées; mandat parent et émetteurs à reconnaître",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md; INTERFACES_NATIVES.md",
    "autorisation_operationnelle": "HOLD",
    "tests_relies": [
     "integration/test_p1_s11_native_mandate_lifecycle.py",
-    "integration/test_p1_s22_c655_contextual_mandate_controls.py"
+    "integration/test_p1_s22_c655_contextual_mandate_controls.py",
+    "integration/test_p1_d10_d12_constructed_candidates.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C09",
    "domaine": "Identités",
    "capacite": "Délégations bornées et révocation",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "CLI administrative locale",
    "observe": "Limites, expiration et révocation exercées dans des suites ciblées",
    "limite": "Mission client bout en bout non démontrée",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md",
@@ -354,14 +644,14 @@
     "integration/test_p1_g4q_policy_succession_consumers.py",
     "integration/test_p1_genesis_g4q_convergence_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C10",
    "domaine": "Identités",
    "capacite": "Juridictions et qualification contextuelle",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "Aucun",
    "observe": "Résolution candidate des droits effectifs; origine non reconnue produit HOLD",
    "limite": "Reconnaissance des émetteurs et du registre non établie",
    "sources": "INTERFACES_NATIVES.md",
@@ -370,59 +660,67 @@
     "integration/test_p1_s12_authority_jurisdiction_convergence.py",
     "integration/test_p1_s22_c655_contextual_mandate_controls.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C11",
    "domaine": "Organisations",
    "capacite": "Administration d'organisations (modèle d'organisation, intake administratif)",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "CLI locale",
    "observe": "Intake organisationnel en lecture seule raccordé; suites ciblées passées",
    "limite": "Pas de service multi-client; affectations non authentifiées",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md",
    "autorisation_operationnelle": "HOLD",
    "tests_relies": [
     "integration/test_p1_product_authenticated_admin_v1.py",
-    "integration/test_p1_product_engineering_governance_v1.py"
+    "integration/test_p1_product_engineering_governance_v1.py",
+    "integration/test_p1_organization_admin_intake_v1.py",
+    "integration/test_p1_product_organization_completeness_v1.py",
+    "integration/test_p1_product_organization_lifecycle_v1.py",
+    "integration/test_p1_product_admin_journey_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C12",
    "domaine": "Organisations",
    "capacite": "Utilisateurs, fonctions, responsabilités, permissions",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "CLI locale",
    "observe": "Qualification contextuelle en laboratoire; aucune permission hôte modifiée",
    "limite": "Source authentique de l'organisation non reliée",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md",
    "autorisation_operationnelle": "HOLD",
    "tests_relies": [
     "integration/test_p1_product_adversarial_controls_v1.py",
-    "integration/test_p1_product_authenticated_admin_v1.py"
+    "integration/test_p1_product_authenticated_admin_v1.py",
+    "integration/test_p1_product_organization_assignments_v1.py",
+    "integration/test_p1_product_admin_journey_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C13",
    "domaine": "Agents",
    "capacite": "Gouvernance multi-agents (agents non souverains)",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "Aucun workflow client",
    "observe": "Rails PRE/POST, avis Sigma et propositions existent; refus et HOLD exercés en laboratoire",
    "limite": "Workflow client complet non démontré; agents du client non raccordés",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md; PLAN_DIRECTEUR_P1.md",
    "autorisation_operationnelle": "HOLD",
-   "tests_relies": [],
-   "niveau_de_preuve": "aucune vérification automatique reliée",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "tests_relies": [
+    "integration/test_p1_product_mission_delegation_review_v1.py"
+   ],
+   "verification_automatique": true
   },
   {
    "id": "C14",
    "domaine": "Agents",
    "capacite": "Obsidure : propositions de construction et de réparation",
    "statut_P1": "Construite et qualifiée (sandbox)",
+   "acces_client": "CLI développeur",
    "observe": "Production candidate de propositions qualifiée historiquement",
    "limite": "Aucune écriture sans approbation gouvernée; liaison intake vers proposition à construire",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md",
@@ -436,40 +734,45 @@
     "integration/test_obsidure_r9_prepare_provenance_stdlib_v1.py",
     "integration/test_inspect_obsidure_effects_stdlib_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C15",
    "domaine": "Cognition",
    "capacite": "Brody : revue sémantique de neutralité (article 11)",
    "statut_P1": "Construite et qualifiée (sandbox)",
+   "acces_client": "Aucun",
    "observe": "Jalon S31 : corpus synthétique borné, sens ouverts conservés",
    "limite": "Aucune vérité, absence universelle de biais ni qualification d'émetteur n'est inférée",
    "sources": "ETAT_REEL_P1.json (S31)",
    "autorisation_operationnelle": "HOLD",
-   "tests_relies": [],
-   "niveau_de_preuve": "aucune vérification automatique reliée",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "tests_relies": [
+    "integration/test_p1_s31_article11_semantic_neutrality.py",
+    "integration/test_p1_s30_last_dispositions.py"
+   ],
+   "verification_automatique": true
   },
   {
    "id": "C16",
    "domaine": "Cognition",
    "capacite": "Raccordement de la mémoire fractale persistante à P1",
-   "statut_P1": "Envisagée",
-   "observe": "Les documents P1 décrivent le composant (famille Brody/F10) comme un chantier distinct, dont le producteur est localisé hors de l'environnement P1. P1 définit seulement un contrat de consommation",
-   "limite": "Le module producteur est absent de l'environnement P1 : l'état de construction du composant hors P1 n'est pas évalué ici. Aucun substitut dans P1; raccordement non réalisé",
-   "sources": "INTERFACES_NATIVES.md",
+   "statut_P1": "Construite, qualification partielle",
+   "acces_client": "CLI de laboratoire (fonctions memoire)",
+   "observe": "Producteur retrouvé (persistent_fractal_memory.py, 6 fonctions de checkpoint), versé au candidat. Cycle démontré en CLI de laboratoire : création, persistance par sauvegarde explicite, rechargement, projection de continuité, association et reprise dans un nouveau processus ; testé (zone fonctions).",
+   "limite": "Raccordement à une session produit réelle non démontré ; aucune admission de connaissance sans KX108 ; le magasin vit dans une copie de travail.",
+   "sources": "P1_SIX_CAPABILITIES_RESEARCH.md; test_p1_functions_cli_v1.py",
    "autorisation_operationnelle": "HOLD",
-   "tests_relies": [],
-   "niveau_de_preuve": "aucune vérification automatique reliée",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "tests_relies": [
+    "integration/test_p1_functions_cli_v1.py"
+   ],
+   "verification_automatique": true
   },
   {
    "id": "C17",
    "domaine": "Systémique",
    "capacite": "Couches OS0 à OS4",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "CLI technique",
    "observe": "Chaque parcours conserve le contexte d'autorité ou s'arrête en HOLD; OS3 sans repli local si contexte non reconnu",
    "limite": "OS3 de production non connecté à P1; la source canonique d'OS3 est une dépendance externe à P1, documentée et non évaluée ici",
    "sources": "INTERFACES_NATIVES.md; PRODUCT_1_CAPABILITY_MATRIX.md",
@@ -477,16 +780,18 @@
    "tests_relies": [
     "integration/test_unified_runtime_stdlib_v1.py",
     "integration/test_os4_mapping_registry_v1.py",
-    "integration/test_os4_dimension_binding_v1.py"
+    "integration/test_os4_dimension_binding_v1.py",
+    "integration/test_p1_r07d_native_consumers_v1.py",
+    "integration/test_p1_r08_vertical_convergence.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C18",
    "domaine": "Produit",
    "capacite": "Niveau 1 : gouvernance universelle des infrastructures, logiciels, agents et processus",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "1/15 fonctionnalités avec accès client",
    "observe": "Définitions 15/15; parcours client bout en bout 0/15 (14/12/2026)",
    "limite": "Orchestration, API authentifiée, reprise client à construire",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md",
@@ -494,68 +799,78 @@
    "tests_relies": [
     "integration/test_governance_cli_readonly_stdlib_v1.py",
     "integration/test_p1_product_governed_execution_v1.py",
-    "integration/test_p1_priority_closure_contracts.py"
+    "integration/test_p1_priority_closure_contracts.py",
+    "integration/test_p1_governed_interface_evidence_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C19",
    "domaine": "Produit",
    "capacite": "Niveau 2 : intelligence organisationnelle et optimisation métier",
-   "statut_P1": "Envisagée",
-   "observe": "Cadré pour la première sortie avec profondeur de démonstration progressive",
-   "limite": "Qualification sémantique non qualifiée",
-   "sources": "PRODUCT_1_CAPABILITY_MATRIX.md; PLAN_DIRECTEUR_P1.md",
+   "statut_P1": "Construite, qualification partielle",
+   "acces_client": "CLI (fonctions diagnostic)",
+   "observe": "fonctions diagnostic compose les opérations natives de lecture (vue, complétude, structure, responsabilités, délégations, ressources) ; manques et preuves externes listés comme propositions ; diagnostics enregistrés et comparés. Décider et appliquer sont absents par conception.",
+   "limite": "Amélioration métier chiffrée non démontrée (conditions initiales et finales à documenter) ; ne décide ni n'applique rien.",
+   "sources": "P1_SIX_CAPABILITIES_RESEARCH.md; test_p1_functions_cli_v1.py",
    "autorisation_operationnelle": "HOLD",
-   "tests_relies": [],
-   "niveau_de_preuve": "aucune vérification automatique reliée",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "tests_relies": [
+    "integration/test_p1_functions_cli_v1.py"
+   ],
+   "verification_automatique": true
   },
   {
    "id": "C20",
    "domaine": "Produit",
    "capacite": "Niveau 3 : autonomie infrastructurelle progressive",
-   "statut_P1": "Envisagée",
-   "observe": "Construction initiale bornée envisagée",
-   "limite": "L'autonomie totale n'est pas un préalable de sortie",
-   "sources": "PRODUCT_1_CAPABILITY_MATRIX.md; PLAN_DIRECTEUR_P1.md",
+   "statut_P1": "Construite, qualification partielle",
+   "acces_client": "CLI (fonctions construire, fonctions projet)",
+   "observe": "Plan d'assemblage candidat par résolution de capacités sous mandat ; projets F9 : contrat d'ingénierie BUILD09 natif versionné (hash parent), affectation d'exécutant candidat, vérification du mandat, préparation par Obsidure natif en mémoire, qualification technique, historique chaîné vérifiable.",
+   "limite": "Test réel en bac à sable et application d'un candidat non faits (autorisation humaine et KX108, HOLD) ; l'autonomie totale n'est pas un prérequis.",
+   "sources": "P1_SIX_CAPABILITIES_RESEARCH.md; test_p1_engineering_projects_v1.py",
    "autorisation_operationnelle": "HOLD",
-   "tests_relies": [],
-   "niveau_de_preuve": "aucune vérification automatique reliée",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "tests_relies": [
+    "integration/test_p1_functions_cli_v1.py",
+    "integration/test_p1_engineering_projects_v1.py"
+   ],
+   "verification_automatique": true
   },
   {
    "id": "C21",
    "domaine": "Externe",
    "capacite": "Traitement des remontées externes B2B et B2C (articles 55 quater et quinquies)",
    "statut_P1": "Construite et qualifiée (sandbox)",
+   "acces_client": "Sans objet",
    "observe": "FUNCTIONALLY_DEMONSTRATED : signalement reçu en HOLD passif, qualification interne, aucune instruction implicite",
    "limite": "Disposition constitutionnelle; ne vaut pas offre commerciale",
    "sources": "CONSTITUTION_IMPLEMENTATION_MATRIX.md",
    "autorisation_operationnelle": "HOLD",
-   "tests_relies": [],
-   "niveau_de_preuve": "aucune vérification automatique reliée",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "tests_relies": [
+    "integration/test_p1_s33_external_intake_v1.py"
+   ],
+   "verification_automatique": true
   },
   {
    "id": "C22",
    "domaine": "Marché",
    "capacite": "Offres commerciales B2B, B2C et B2G",
    "statut_P1": "Non établie",
-   "observe": "Aucune offre décrite dans les documents de consolidation P1 examinés",
-   "limite": "B2G : seule la famille constitutionnelle « institutionnelle » existe; ne pas confondre avec les campagnes de test B1 à B2H",
-   "sources": "PLAN_DIRECTEUR_P1.md; CONSTITUTION_IMPLEMENTATION_MATRIX.md",
+   "acces_client": "CLI (fonctions offres) : structure vide",
+   "observe": "Périmètre fonctionnel défini d'après le livre blanc (3 niveaux, 16 domaines, 10 mesures de valeur) ; structure d'offre vide, vérifiée par `fonctions offres modele|verifier|perimetre`. Aucune offre, aucun prix.",
+   "limite": "Segments B2B/B2C/B2G, prix, conditions, durée, support : décision du Fondateur ; rien n'est inventé.",
+   "sources": "P1_COMMERCIAL_SCOPE_V1.json; P1_SIX_CAPABILITIES_RESEARCH.md",
    "autorisation_operationnelle": "HOLD",
-   "tests_relies": [],
-   "niveau_de_preuve": "aucune vérification automatique reliée",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "tests_relies": [
+    "integration/test_p1_functions_cli_v1.py"
+   ],
+   "verification_automatique": true
   },
   {
    "id": "C23",
    "domaine": "Projets",
    "capacite": "Gouvernance de projets complexes et réunification massive",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "Aucun",
    "observe": "Pratique interne : 42 archives et reçus conservés avec SHA-256, 2 617 fichiers comparés, 1 358 artefacts inventoriés, réunification fonctionnelle 472/472",
    "limite": "Démontrée comme pratique de consolidation, non établie comme capacité produit",
    "sources": "RECONCILIATION.md; BLOCAGES_REELS_RESTANTS.md",
@@ -563,29 +878,31 @@
    "tests_relies": [
     "integration/test_p1_product_structural_optimization_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C24",
    "domaine": "Formel",
    "capacite": "Modèle formel candidat d'une frontière de langage",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "Aucun",
    "observe": "Compilation stricte d'un binding candidat; vecteurs formels comparés aux sorties du moteur",
    "limite": "Conformité du runtime et admission KX108 non établies",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md",
    "autorisation_operationnelle": "HOLD",
    "tests_relies": [
-    "integration/test_os4_cli_input_boundary_v1.py"
+    "integration/test_os4_cli_input_boundary_v1.py",
+    "integration/test_kernel_language_binding_candidate_v1.py",
+    "integration/test_ir_sufficiency_research_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C25",
    "domaine": "Produit",
    "capacite": "Traducteur et adaptateurs structurels (composant produit)",
    "statut_P1": "Construite, qualification partielle",
+   "acces_client": "CLI locale",
    "observe": "Plusieurs familles d'adaptateurs qualifiées localement; hors périmètre de cette vitrine scientifique",
    "limite": "Paires hors celles qualifiées non qualifiées; aucun accès client distant",
    "sources": "PRODUCT_1_CAPABILITY_MATRIX.md",
@@ -594,36 +911,51 @@
     "integration/test_domain_translator_v0.py",
     "integration/test_os4_mapping_registry_v1.py",
     "integration/test_os4_registry_binding_v1.py",
-    "integration/test_os4_registry_cli_v1.py"
+    "integration/test_os4_registry_cli_v1.py",
+    "integration/test_product_translator_v1.py",
+    "integration/test_product_structural_router_v1.py",
+    "integration/test_translation_composition_v1.py",
+    "integration/test_ir_l2_structural_v1.py",
+    "integration/test_ir_candidate_grammar_v1.py",
+    "integration/test_ir_operation_graph_v1.py",
+    "integration/test_ir_trace_and_os3_binding_v1.py",
+    "integration/test_ir_structural_reverse_v1.py",
+    "integration/test_ir_native_formation_laws_v1.py",
+    "integration/test_application_model_discovery_v1.py",
+    "integration/test_active_grammar_acquisition_v1.py",
+    "integration/test_openapi_lab_ir_transition_v1.py",
+    "integration/test_windows_ui_dom_adapter_v1.py",
+    "integration/test_kx108_readonly_context_bridge_v1.py"
    ],
-   "niveau_de_preuve": "testee (tests reliés rejoués)",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": true
   },
   {
    "id": "C26",
    "domaine": "Preuve",
    "capacite": "Anti-retour-arrière indépendant (anti-rollback)",
    "statut_P1": "Non établie",
-   "observe": "Non démontré",
-   "limite": "Exige un témoin monotone indépendant ou un matériel qualifié",
-   "sources": "CHAINE_CAUSALE_ET_PREUVES_P1.md; PLAN_DIRECTEUR_P1.md",
+   "acces_client": "CLI (fonctions ancrage)",
+   "observe": "Anti-rejeu local qualifié ; vérificateur de témoin externe construit (signature Ed25519, tête d'état liée, compteur strictement croissant) et détection de restauration par comparaison à une déclaration fraîche (ancrage fraicheur), testés avec une clé de laboratoire ; protocole de déploiement préparé.",
+   "limite": "Indépendance NON démontrée : aucun témoin hors poste ; modèle d'assurance, exploitant et clé publique à choisir par le Fondateur.",
+   "sources": "P1_C26_WITNESS_PROTOCOL.md; test_p1_functions_cli_v1.py",
    "autorisation_operationnelle": "HOLD",
-   "tests_relies": [],
-   "niveau_de_preuve": "aucune vérification automatique reliée",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "tests_relies": [
+    "integration/test_p1_functions_cli_v1.py"
+   ],
+   "verification_automatique": true
   },
   {
    "id": "C27",
    "domaine": "Autorité",
    "capacite": "Ratification constitutionnelle, validation juridique, autorisation de production",
    "statut_P1": "Non établie",
+   "acces_client": "Aucun",
    "observe": "HOLD / PENDING",
    "limite": "Actes humains et externes distincts de la qualification technique",
    "sources": "PLAN_DIRECTEUR_P1.md; CHAINE_CAUSALE_ET_PREUVES_P1.md",
    "autorisation_operationnelle": "HOLD",
    "tests_relies": [],
-   "niveau_de_preuve": "aucune vérification automatique reliée",
-   "etat_integration_dans_main": "présent dans le candidat C (tag p1-consolidation-candidate-20261222c) ; main inchangé tant que la promotion n'est pas faite par le Fondateur"
+   "verification_automatique": false
   }
  ]
 }

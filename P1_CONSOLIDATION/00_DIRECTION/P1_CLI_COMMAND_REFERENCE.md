@@ -1,5 +1,7 @@
 # P1 — Référence des commandes CLI (22/12/2026)
 
+> **SUPERSEDÉ le 24/12/2026 pour l'usage** par `P1_FUNCTION_REFERENCE_FR.md` / `P1_FUNCTION_REFERENCE_V1.json` (fonctions, paramètres, résultats, préconditions, erreurs, preuves, limites) et par `P1_CLI_GUIDE_FR.md`. Ce document est conservé comme historique du 22/12.
+
 Point d'entrée unique : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py <zone> …` (alias `p1`). Il lance les CLI P1 EXISTANTES sans les copier ; il ne décide rien.
 
 ## Zones

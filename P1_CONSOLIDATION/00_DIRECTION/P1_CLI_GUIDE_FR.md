@@ -63,6 +63,9 @@ Toutes les commandes s'écrivent `python obsidia_p1_cli_v1.py fonctions …`. Le
 | Voir le périmètre commercial (3 niveaux, 16 domaines) | `fonctions offres perimetre [--domaine CRM]` |
 | Voir les 124 SKIP historiques, un par un, et leur qualification | `fonctions skips` · `fonctions skips --fichier test_k1_governed_singlewrite_v1.py` · `fonctions skips --scenario test_07` |
 | Rejouer les campagnes S35-A (corps d'origine des 124) sur le runtime consolidé | `obsidia_p1_cli_v1.py rejeu-consolide --suites s35` (≈ 8 min, Windows) |
+| Voir ce qui reste (construction / décision humaine / infrastructure externe) | `fonctions reste [--nature DECISION]` |
+| Lire la procédure K1 en français | `fonctions fondateur k1-procedure` |
+| Obtenir la référence canonique des fonctions (pour l'interface) | `fonctions reference [--json | --ecrire DOSSIER]` · fichiers : `P1_FUNCTION_REFERENCE_FR.md` et `_V1.json` |
 | Vérifier les 150 critères de couverture | `fonctions criteres` |
 | Détecter une restauration (témoin externe) | `fonctions ancrage fraicheur --etat org.json --temoin-courant t.json --cle-publique-b64 K` |
 | Préparer la structure d'une offre | `fonctions offres modele --segment B2B --sortie offre.json` puis `offres verifier offre.json` (aucun prix inventé) |
@@ -89,3 +92,7 @@ Construite · directement utilisable · qualifiée en laboratoire · nécessite 
 4. **Authentification de votre identité fondatrice** : non requise en laboratoire (clés de laboratoire) ; requise en conditions réelles : ouverte.
 5. **Autorisation souveraine réelle** : non accordée (mesures C132 indépendantes, décision du noyau ; HOLD).
 Les SKIP restent des SKIP dans la suite native par construction ; leur clôture est une qualification de remplacement. `fonctions skips` donne, pour chacun, le nœud de laboratoire exécuté.
+
+## Démonstration : `demo` et `demo --pause`
+La démonstration compte 66 étapes. Chaque étape est étiquetée **EXÉCUTÉ** (une fonction native est appelée maintenant) ou **CONSULTÉ** (un résultat historique ou un référentiel est lu, rien n'est rejoué) ; le bilan donne les deux comptes.
+`demo --pause` s'arrête après chaque étape : **Entrée** continue, **q** (ou Ctrl+C) arrête proprement avec le bilan. Hors terminal (entrée redirigée), la pause est ignorée au lieu de bloquer. Les programmes lancés par la démonstration n'héritent plus du clavier (sous Windows ils pouvaient consommer la touche Entrée, d'où le blocage).
