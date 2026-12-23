@@ -44,7 +44,7 @@ def main() -> int:
             (runtime / "audit").mkdir()
             pack_name, cmd = LAUNCH[suite]
             pack = work / f"pack_{suite}"
-            shutil.copytree(PACKS / pack_name, pack, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.log"))
+            shutil.copytree(PACKS / pack_name, pack, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("OBSIDIA_", "P1_LAB_", "S34_"))}
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             env["PYTHONUTF8"] = "1"

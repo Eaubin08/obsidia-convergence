@@ -487,7 +487,16 @@
    "code": "import re;[print(l) for f in ('run_d6.txt','run_d7.txt') for l in open('P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/REPLAY_20261222/'+f,encoding='utf-8',errors='replace').read().splitlines() if re.search(r' passed in |^D[567]_(NEW_TESTS_PASS|SELECTED_PASS|D5_REGRESSION_PASS|C2_HISTORICAL_PRESERVED_PASS|C2_RECONCILIATION_PASS)|^CHECKED_RUNTIME',l)]",
    "lignes": 24,
    "sens": "Les résultats enregistrés du rejeu du 22/12 sur Windows : D5 (pilote, réconciliation, liaison, tickets, historiques conservés), D6 (16 tests) et D7 (30 tests) sont verts, sources du runtime inchangées. Les 124 SKIP officiels restent des SKIP : ces packs sont une qualification de REMPLACEMENT du runtime S32.",
-   "limite": "Requalification du runtime consolidé : tentée ; elle échoue sur PROPOSAL_CHILD_ID_MISMATCH (identifiant d'enfant canonique exigé par la liaison PRE du 13/12). Voir P1_S32_S34_QUALIFICATION_REPORT.md."
+   "limite": "Les 124 SKIP officiels restent des SKIP (qualification de remplacement). La requalification du runtime CONSOLIDÉ est l'étape suivante."
+  },
+  {
+   "titre": "Qualification S34 contre le runtime consolidé : D5, D6, D7 et scénarios G4O",
+   "role": "Les mêmes garanties (PRE authentique de laboratoire, liaison canonique, ticket souverain, WAL authentifié, réservation C2, POST, reprise, anti-rejeu, double effet) vérifiées contre le runtime du candidat.",
+   "native": "rejeu-consolide (packs consolidés, 56 empreintes du runtime vérifiées, aucune modification des moteurs souverains)",
+   "code": "import re,glob;[print(l) for f in sorted(glob.glob('P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/logs/*.log')) for l in open(f,encoding='utf-8',errors='replace').read().splitlines() if re.search(r' passed in |^D7_SELECTED_PASS|^D7_D5_REGRESSION_PASS|^D6_NEW_TESTS_PASS|^G4O_ON_S34_WORLD_PASS=True|^S32_RUNTIME_HASHES_VERIFIED|^CHECKED_RUNTIME_SOURCES_UNCHANGED',l)]",
+   "lignes": 40,
+   "sens": "Résultats enregistrés du 23/12 : D7 30/30 + régression D5 (pilote 16, réconciliation 9, liaison 11, tickets 12, historiques conservés 15) ; D6 16/16 ; 14 scénarios G4E/G4H/G4I rejoués dans le monde réel S34. Pour rejouer vous-même : obsidia_p1_cli_v1.py rejeu-consolide (≈ 10 minutes, Windows).",
+   "limite": "Qualification de laboratoire : aucune autorité, aucun effet chez un client. Les tests G4E/G4H/G4I d'origine (doubles de test) restent en échec : ils sont remplacés par leurs équivalents en monde réel, voir P1_G4O_AND_FAILURE_CLOSURE.md."
   },
   {
    "titre": "Les 15 fonctionnalités commerciales : commande, préconditions, limites",

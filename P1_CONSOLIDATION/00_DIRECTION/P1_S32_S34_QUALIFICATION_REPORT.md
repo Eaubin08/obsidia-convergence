@@ -26,7 +26,7 @@ Modifications listées dans `MANIFEST.json` (`_adaptation_fixtures`), avec nouve
 Voir `P1_G4O_AND_FAILURE_CLOSURE.md` : G4C fermé ; G4E/G4H/G4I (14) conservés tels quels et requalifiés par 14 tests équivalents en monde réel.
 
 ## 6. Dépendance Playwright : levée
-Un Chromium compatible est déjà installé (`%LOCALAPPDATA%\ms-playwright\chromium-1255|1259`). L'échec venait de l'isolation de `LOCALAPPDATA` : avec une jonction vers ce dossier (sans copie ni clé), le test passe (1/1). `p1 qualification verifier` crée désormais cette jonction.
+Un Chromium compatible est déjà installé (`%LOCALAPPDATA%\ms-playwright\chromium-1255|1259`). L'échec venait de l'isolation de `LOCALAPPDATA` : avec une jonction vers ce dossier (sans copie ni clé), le test passe (1/1). `p1 qualification verifier` crée cette jonction **uniquement** pour le test navigateur : placée dans l'environnement de toute la suite, elle ralentit les tests WSL/ETW qui parcourent `LOCALAPPDATA` (constaté le 23/12).
 
 ## 7. Sources manquantes
 Le journal de base S32 (SHA-256 06b95919bba5…) est introuvable sous forme de fichier ; la correspondance 124 ↔ lab ne peut donc pas être établie au niveau du nœud (voir `P1_SKIP_QUALIFICATION_MATRIX.json`, 123 scénarios individualisés, 1 écart documenté).

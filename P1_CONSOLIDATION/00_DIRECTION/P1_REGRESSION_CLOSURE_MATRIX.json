@@ -1,16 +1,19 @@
 {
- "schema": "P1_REGRESSION_CLOSURE_MATRIX_V2",
+ "schema": "P1_REGRESSION_CLOSURE_MATRIX_V3",
  "date": "2026-12-22",
  "regle": "Aucun FAIL transformé en SKIP ; aucune protection retirée ; KX108, Sigma et Obsidure non modifiés.",
  "resultats_suite_noyau_candidat_final": {
-  "reussis": 1522,
-  "echecs": 25,
+  "date": "2026-12-23",
+  "commit_mesure": "9c8301ba42408505c446601bf92601e4c4de07c1 (copie isolée avec dépôt Git de laboratoire, LOCALAPPDATA/APPDATA vides, clé du Fondateur absente)",
+  "duree": "25 min 05 s (machine chargée)",
+  "reussis": 1538,
+  "echecs": 20,
   "erreurs": 0,
-  "skips": 135,
-  "duree": "8 min 48 s",
-  "tests_collectes": 1682,
-  "environnement": "copie jetable avec dépôt Git de laboratoire, LOCALAPPDATA/APPDATA vides, clé du Fondateur isolée",
-  "note": "26 échecs à la mesure du 22/12 (8 min 48 s) ; le test Playwright passe avec la jonction vers le Chromium installé (mesuré isolément) : 25 échecs, 1522 réussis. Les 11 SKIP « profil non préparé » sont résolus (19 tests passent, 0 skip) : 124 SKIP restants."
+  "skips": 124,
+  "sous_tests": 150,
+  "identifiants_collectes": 1682,
+  "identifiants_historiques_perdus": 0,
+  "note": "26 échecs le 22/12 → 20. Parmi les 20, 2 réussissent isolément : Playwright (1/1 avec la jonction vers le Chromium installé, condition d'environnement) et wsl_gtk4_atspi (1/1, instabilité WSL sous charge). Les 124 SKIP restants sont exactement les 124 officiels S32/S34 ; les 11 SKIP « profil non préparé » sont résolus."
  },
  "evolution": {
   "livraison_44d073c": {
@@ -44,72 +47,53 @@
  },
  "skips": {
   "total": 124,
-  "officiels_baseline_S32": {
-   "total": 124,
-   "test_k1_governed_singlewrite_v1": 56,
-   "test_governed_content_apply_c2_v0": 45,
-   "test_kx108_post_pre_binding_v0": 21,
-   "test_kx108_pre_execution_gate_v0": 2,
-   "raison_exacte": "La fiche PRE authentique est HOLD / RULELESS_VOTE_CANNOT_AUTHORIZE et n'a pas de mesures C132 indépendantes : le scénario ALLOW historique n'est plus exécutable dans la suite officielle.",
-   "campagne_historique": "S34 D5/D6/D7 (P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE) : scénarios de REMPLACEMENT en laboratoire Windows, WAL authentifié, mesures C132 de laboratoire",
-   "runtime_natif_utilise": "runtime S32 épinglé par 56 empreintes SHA-256, reconstitué le 22/12 à 56/56 depuis des sources historiques (dont BEFORE.zip de la promotion B2H2A du 13/12)",
-   "rejeu_du_22_12": {
-    "D5": "63 tests réussis (pilote 16, réconciliation 9, liaison 11, tickets 12, historiques conservés 15)",
-    "D6": "16 tests réussis + régression D5",
-    "D7": "30 tests réussis (15 D6 conservés + 15 nouveaux) + régression D5",
-    "sources_runtime_inchangees": true,
-    "preuves": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/REPLAY_20261222/"
-   },
-   "statut": "Les 124 SKIP officiels ne sont PAS levés (« zéro SKIP officiel levé » selon LIRE_MOI_D7) ; leurs scénarios sont qualifiés par des tests de remplacement. Correspondance exacte des identifiants de nœud non vérifiée (D6_BASELINE_NODE_ID_MAPPING_RUNTIME_VERIFIED=False) ; le journal de base S32 (sha256 06b95919…) est introuvable sous forme de fichier.",
-   "limite_demontree": "Les packs vérifient l'empreinte du runtime : ils qualifient le runtime S32, pas le runtime du candidat (13 fichiers diffèrent, dont decision_store, guard et protocols de KX108/Sigma). Requalifier le candidat suppose de réintégrer les profils S34 (qualification_guard, s34_measurements) : décision du Fondateur, rien n'a été forcé."
-  },
-  "autres": {
-   "total": 11,
-   "nature": "profils de campagne du Traducteur non préparés (« structural transformation profile not staged », etc.) : préconditions d'environnement WSL"
-  }
+  "officiels_S32_S34": 124,
+  "resolus_depuis_le_22_12": 11,
+  "matrice_individuelle": "P1_SKIP_QUALIFICATION_MATRIX.json",
+  "identification_du_124e": "test_canonical_pre_cannot_authorize_unrelated_action (test_k1_pre_action_binding_red_v1.py)"
  },
  "echecs": {
-  "total": 25,
-  "CONFLIT_DE_GARANTIES_G4O_VS_RESERVATION_C2_13_12": {
-   "nombre": 15,
+  "total": 20,
+  "REQUALIFIES_EN_MONDE_REEL_G4E_G4H_G4I": {
+   "nombre": 14,
    "fichiers": {
     "test_kx108_g4e_post_mutation_exception_stdlib_v1.py": 10,
     "test_c2_write_intent_g4h_prewrite_stdlib_v1.py": 3,
-    "test_kx108_g4c_k1_auth_consumer_stdlib_v1.py": 1,
     "test_c2_wal_outcome_g4i_stdlib_v1.py": 1
    },
-   "explication": "Les tests G4O (19/11) exercent le chemin d'écriture avec des fiches PRE synthétiques ; le chemin du 13/12 exige un ticket souverain issu d'un PRE authentique (C2_SHARED_RESERVATION_REFUSED). Les garanties WAL G4H et la réservation C2 coexistent dans le code ; une clé de test jetable ne change rien. Condition authentique historique : WAL authentifié et PRE de laboratoire du pack S34 D6, rejoués 100 % verts. Ces 15 tests sont donc supplantés par S34 D6/D7 sans être levés officiellement."
+   "explication": "Tests d'origine conservés (doubles de test incompatibles avec la réservation C2 du 13/12 qui exige un PRE canonique et un ticket souverain). 14 tests équivalents en monde réel S34 : 14/14 verts (CONSOLIDATED_QUALIFICATION_20261223)."
   },
-  "DIVERGENCE_DE_VERSION": {
+  "DIVERGENCE_DE_VERSION_BINDER": {
    "nombre": 3,
    "fichiers": {
     "test_r12_r8_apply_patch_binder_stdlib_v1.py": 2,
     "test_obsidure_r12_r8_canonical_stdlib_v1.py": 1
    },
-   "explication": "Attentes G4O du 19/11 antérieures au durcissement des consommateurs de rejeu du 25/11 (c21203a) ; 2 sur 3 repassent avec les scripts d'origine G4O."
-  },
-  "ECHEC_HISTORIQUE_PRESENT_AUSSI_DANS_LA_VERSION_DU_13_12": {
-   "nombre": 6,
-   "fichiers": {
-    "test_p1_s31_article11_semantic_neutrality.py": 4,
-    "test_p1_s30_last_dispositions.py": 1,
-    "test_p1_constituent_decisions_d5_d7_d8.py": 1
-   },
-   "explication": "Échouent aussi dans le worktree d'origine. Article 11 (neutralité sémantique, C15) : le vérificateur répond HOLD au lieu de la revue complète attendue ; cause non déterminée à ce stade."
+   "explication": "Le replay durci exige un PRE authentifié (HMAC) cohérent avec son enveloppe canonique ; la fixture r8_b3_fixture_upstream.py écrit le PRE à la main. Reste à produire le PRE de la fixture par le pipeline natif."
   },
   "PRECONDITION_CLE_OU_DONNEE_LOCALE_DU_FONDATEUR": {
    "nombre": 1,
    "fichiers": {
     "test_p1_admin_cli_v1.py": 1
    },
-   "explication": "Le test relit l'enregistrement PRE persisté kxpre-37ca3e8f… dans %LOCALAPPDATA%\\Obsidia\\p1_native_pre du Fondateur et en revalide l'authenticité avec la clé K1 locale. Copié sans la clé, il échoue (assert False is True). À rejouer par le Fondateur sur sa machine ; la clé n'est jamais exposée.",
    "commande": "voir P1_FOUNDER_REPLAY_COMMANDS.md"
   },
-  "DEPENDANCE_ABSENTE": {
-   "nombre": 0,
-   "fichiers": {},
-   "explication": "Levée : Chromium Playwright déjà installé ; l'isolation de LOCALAPPDATA le masquait ; test passant (1/1) avec une jonction."
+  "CONDITION_D_ENVIRONNEMENT_PASSE_ISOLEMENT": {
+   "nombre": 2,
+   "fichiers": {
+    "test_windows_ui_dom_adapter_v1.py": 1,
+    "test_ir_native_formation_laws_v1.py (wsl_gtk4_atspi)": 1
+   },
+   "explication": "Playwright : réussit avec la jonction vers le Chromium installé ; WSL GTK4 : réussit isolément (instabilité sous charge). Non masqués."
   }
  },
- "environnement_de_test_corrige": "3 tests (s13, r07c, admin_cli partiellement) échouaient faute de dépôt Git dans la copie jetable (« GIT_READ_FAILED ») ; avec un dépôt Git de laboratoire, 2 passent."
+ "environnement_de_test_corrige": "3 tests (s13, r07c, admin_cli partiellement) échouaient faute de dépôt Git dans la copie jetable (« GIT_READ_FAILED ») ; avec un dépôt Git de laboratoire, 2 passent.",
+ "fermes_depuis_le_22_12": {
+  "G4C": 1,
+  "article_11": 4,
+  "dispositions_S30": 1,
+  "decisions_constituantes": 1,
+  "total": 7,
+  "causes": "fixture de contrat de test (G4C) ; dépendance QUARANTAINE Brody manquante (article 11 et S30) ; expiration codée en dur au 20/12/2026 (constituantes)"
+ }
 }
