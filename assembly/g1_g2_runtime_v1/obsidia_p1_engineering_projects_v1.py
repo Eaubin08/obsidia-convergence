@@ -202,8 +202,76 @@ def verify(base: Path, nom: str, mandate: dict | None, now: datetime | None = No
             "note": "Compatible ne veut pas dire autorisé : C132, EAH et binder restent en HOLD tant que les preuves indépendantes manquent.", **_AUTH}
 
 
-def prepare(base: Path, nom: str, *, cible: str, source: str) -> dict:
-    """Prépare un candidat par le plan Obsidure NATIF, en mémoire ; vérifie le patch (check-only) ; qualifie. N'écrit rien dans le dépôt."""
+SANDBOX_RUNNER = r'''
+import json, sys
+src = open("candidate.py", encoding="utf-8").read()
+cases = json.load(open("cases.json", encoding="utf-8"))
+res = []
+try:
+    ns = {"__name__": "candidate"}
+    exec(compile(src, "candidate.py", "exec"), ns)
+    load_error = None
+except BaseException as exc:
+    ns, load_error = None, type(exc).__name__ + ": " + str(exc)[:160]
+for c in cases:
+    r = {"name": c["nom"], "status": "FAIL", "detail": ""}
+    if ns is None:
+        r["detail"] = "CHARGEMENT_IMPOSSIBLE " + str(load_error)
+    else:
+        try:
+            val = eval(c["expression"], dict(ns))
+            if "leve" in c:
+                r["detail"] = "AUCUNE_EXCEPTION (attendu " + c["leve"] + ")"
+            elif val == c["attendu"]:
+                r["status"] = "PASS"
+            else:
+                r["detail"] = "ATTENDU " + json.dumps(c["attendu"]) + " OBTENU " + json.dumps(val, default=str)
+        except BaseException as exc:
+            if "leve" in c and type(exc).__name__ == c["leve"]:
+                r["status"] = "PASS"
+            else:
+                r["detail"] = "EXCEPTION " + type(exc).__name__ + ": " + str(exc)[:120]
+    res.append(r)
+print("RESULT:" + json.dumps({"load_error": load_error, "results": res}))
+'''
+
+
+def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120) -> dict:
+    """Exécute des cas de test sur un candidat dans un processus Python isolé (-I), dossier jetable, environnement minimal, entrée fermée.
+    ISOLATION PARTIELLE ET ANNONCÉE : pas de confinement réseau ni système de fichiers (chantier S35 « confinement complet »)."""
+    import os, shutil, subprocess, sys, tempfile
+    if not isinstance(cases, list) or not cases:
+        return {"status": "NO_CASES", "results": [], "isolation": "AUCUN_TEST_FOURNI"}
+    for c in cases:
+        if not isinstance(c, dict) or not c.get("nom") or not c.get("expression") or ("attendu" not in c and "leve" not in c):
+            return {"status": "CASES_INVALID", "results": [], "reason": "chaque cas : nom, expression, et attendu OU leve"}
+    tmp = Path(tempfile.mkdtemp(prefix="p1sbx_"))
+    try:
+        (tmp / "candidate.py").write_text(content, encoding="utf-8")
+        (tmp / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+        (tmp / "runner.py").write_text(SANDBOX_RUNNER, encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "PATH", "TEMP", "TMP")}
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        try:
+            p = subprocess.run([sys.executable, "-I", "runner.py"], cwd=str(tmp), env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=limite_s)
+        except subprocess.TimeoutExpired:
+            return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "PROCESSUS_ISOLE_DOSSIER_JETABLE", "limite_s": limite_s}
+        line = next((l for l in p.stdout.splitlines() if l.startswith("RESULT:")), None)
+        if line is None:
+            return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr[-300:], "exit": p.returncode}
+        data = json.loads(line[7:])
+        ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
+        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "PROCESSUS_ISOLE_DOSSIER_JETABLE_SANS_CONFINEMENT_RESEAU", "limite_s": limite_s}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def prepare(base: Path, nom: str, *, cible: str, source: str, tests: list | None = None, operation: str = "creer",
+            fonction: str | None = None, actuelle: str | None = None) -> dict:
+    """Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire ; vérifie le patch (check-only) ; exécute les tests fournis dans un bac à sable ; qualifie.
+    operation : creer (CREATE_FILE) | ajouter-fonction (ADD_FUNCTION) | modifier-fonction (MODIFY_FUNCTION, exige `fonction`) ; les deux dernières partent de `actuelle`.
+    N'écrit rien dans le dépôt."""
     cur = load(base, nom)
     if cur is None:
         return {"status": "REFUSED", "reason": "PROJECT_UNKNOWN"}
@@ -221,28 +289,55 @@ def prepare(base: Path, nom: str, *, cible: str, source: str) -> dict:
     from periphery.agents.obsidure_native_repair_proposal import build_native_repair_proposal
     from periphery.agents.obsidure_repair_contract import RepairRequest, validate_repair_proposal
     from scripts.obsidia_candidate_patch_v1 import CandidatePatchSpec
-    plan = NativePlan("p1-" + nom, "spec-" + nom, cur["objective"], steps=[NativePlanStep("create", "CREATE_FILE", cible, "création bornée candidate", {"source": source})])
-    res = build_native_repair_proposal(plan, request=RepairRequest(request_id="p1-" + nom, objective=cur["objective"], repo_targets=[cible]), repo_root=RUNTIME)
-    errors = validate_repair_proposal(res.proposal) if res.proposal else [{"type": "NO_PROPOSAL"}]
-    content = res.proposal.candidate_files[0].full_content if res.proposal and res.proposal.candidate_files else ""
-    lines = content.rstrip().splitlines()
-    patch_rel = cible
-    patch = (f"diff --git a/{patch_rel} b/{patch_rel}\nnew file mode 100644\nindex 0000000..0000000\n--- /dev/null\n+++ b/{patch_rel}\n@@ -0,0 +1,{len(lines)} @@\n"
-             + "\n".join("+" + l for l in lines) + "\n")
-    patch_check = G.check_patch_candidate(CandidatePatchSpec("p1-" + nom, patch, hashlib.sha256(patch.encode()).hexdigest(), (patch_rel,)), REPO)
+    from types import SimpleNamespace
+    if operation not in ("creer", "ajouter-fonction", "modifier-fonction"):
+        return {"status": "REFUSED", "reason": "OPERATION_INCONNUE"}
+    if operation != "creer" and actuelle is None:
+        return {"status": "REFUSED", "reason": "SOURCE_ACTUELLE_REQUISE"}
+    if operation == "modifier-fonction" and not fonction:
+        return {"status": "REFUSED", "reason": "FONCTION_REQUISE"}
+    if operation == "creer":
+        plan = NativePlan("p1-" + nom, "spec-" + nom, cur["objective"], steps=[NativePlanStep("create", "CREATE_FILE", cible, "création bornée candidate", {"source": source})])
+        res = build_native_repair_proposal(plan, request=RepairRequest(request_id="p1-" + nom, objective=cur["objective"], repo_targets=[cible]), repo_root=RUNTIME)
+        errors = validate_repair_proposal(res.proposal) if res.proposal else [{"type": "NO_PROPOSAL"}]
+        content = res.proposal.candidate_files[0].full_content if res.proposal and res.proposal.candidate_files else ""
+        lines = content.rstrip().splitlines()
+        patch = (f"diff --git a/{cible} b/{cible}\nnew file mode 100644\nindex 0000000..0000000\n--- /dev/null\n+++ b/{cible}\n@@ -0,0 +1,{len(lines)} @@\n"
+                 + "\n".join("+" + l for l in lines) + "\n")
+        patch_check = G.check_patch_candidate(CandidatePatchSpec("p1-" + nom, patch, hashlib.sha256(patch.encode()).hexdigest(), (cible,)), REPO)
+    else:
+        from periphery.agents.obsidure_native_executor import execute_native_step
+        import difflib
+        payload = {"source": source} if operation == "ajouter-fonction" else {"name": fonction, "source": source}
+        step = NativePlanStep("op", "ADD_FUNCTION" if operation == "ajouter-fonction" else "MODIFY_FUNCTION", cible, "adaptation/réparation candidate", payload)
+        r0 = execute_native_step(step, actuelle)
+        res = SimpleNamespace(status=str(getattr(r0, "status", "UNKNOWN")), proposal=None)
+        errors = [] if res.status == "PASS" else [{"type": "EXECUTEUR_" + res.status, "detail": str(getattr(r0, "reason", ""))[:160]}]
+        content = getattr(r0, "generated_source", None) or actuelle
+        diff = "\n".join(difflib.unified_diff(actuelle.splitlines(), content.splitlines(), f"a/{cible}", f"b/{cible}", lineterm=""))
+        if (REPO / cible).is_file() and (REPO / cible).read_text(encoding="utf-8", errors="replace") == actuelle:
+            pt = f"diff --git a/{cible} b/{cible}\n{diff}\n"
+            patch_check = G.check_patch_candidate(CandidatePatchSpec("p1-" + nom, pt, hashlib.sha256(pt.encode()).hexdigest(), (cible,)), REPO)
+        else:
+            patch_check = {"status": "PATCH_CHECK_NOT_RUN", "detail": "la cible n'existe pas à l'identique dans le dépôt : le candidat est comparé à la source actuelle fournie, sans contrôle git"}
+        tree = ast.parse(content)
     funcs = {n.name: "present" for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
     reference = cur["reference_heritage"]
     conservation = G.compare_conservation(reference, {"features": funcs}, protected=cur["preserve_features"])   # le candidat n'est jugé que sur SES fonctions
-    qual = G.qualify_candidate(contract=cur, candidate_files={cible: content}, tests=[{"name": "syntaxe", "status": "PASS"}],
+    sandbox = run_sandbox_tests(content, tests) if tests else {"status": "NO_CASES", "results": [], "isolation": "AUCUN_TEST_FOURNI"}
+    tests_q = [{"name": "syntaxe", "status": "PASS"}] + [{"name": r["name"], "status": r["status"]} for r in sandbox["results"]]
+    if sandbox["status"] in ("FAILED", "CASES_INVALID", "SANDBOX_TIME_LIMIT", "SANDBOX_NO_RESULT"):
+        tests_q.append({"name": "bac_a_sable:" + sandbox["status"], "status": "FAIL"})
+    qual = G.qualify_candidate(contract=cur, candidate_files={cible: content}, tests=tests_q,
                                dependency_status={x: "AVAILABLE" for x in cur["dependencies"]}, conservation=conservation, expected_scope=cur["authorized_sources"])
     d = _dir(base, nom)
     prep = {"schema": "P1_ENGINEERING_PREPARATION_V1", "contract_sha256": cur["contract_sha256"], "revision": cur["revision"], "cible": cible,
             "candidate_sha256": _sha(content.encode("utf-8")), "obsidure_proposal_status": res.status, "proposal_validation_errors": errors,
-            "patch_check": patch_check, "conservation": conservation, "qualification": qual, "candidate_content": content, **_AUTH}
+            "operation": operation, "patch_check": patch_check, "conservation": conservation, "bac_a_sable": sandbox, "qualification": qual, "candidate_content": content, **_AUTH}
     n = len(_journal(d, "preparations.jsonl")) + 1
     (d / f"preparation_{n:03d}.json").write_text(json.dumps(prep, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     e = _append(d, "preparations.jsonl", {"preparation": n, "contract_sha256": cur["contract_sha256"], "candidate_sha256": prep["candidate_sha256"], "qualification": qual["status"]})
-    return {"status": "PREPARED_CANDIDATE_ONLY", "preparation": n, "obsidure": res.status, "patch_check": patch_check["status"], "qualification": qual["status"],
+    return {"status": "PREPARED_CANDIDATE_ONLY", "preparation": n, "obsidure": res.status, "patch_check": patch_check["status"], "qualification": qual["status"], "bac_a_sable": sandbox["status"],
             "reasons": qual["reasons"], "candidate_sha256": prep["candidate_sha256"], "entry": e, **_AUTH}
 
 

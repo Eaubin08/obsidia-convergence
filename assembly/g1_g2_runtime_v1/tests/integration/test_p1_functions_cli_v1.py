@@ -419,3 +419,110 @@ def test_remaining_work_is_classified_and_every_item_has_a_condition_and_a_sourc
     assert d["decomptes"] == {n: sum(1 for x in d["elements"] if x["nature"] == n) for n in d["decomptes"]}
     assert run(tmp_path, "reste") == 0 and "DECISION_HUMAINE_SEULE" in capsys.readouterr().out
     assert run(tmp_path, "fondateur", "k1-procedure") == 0
+
+
+# ── C19 : BUILD08 raccordé (module natif réutilisé, aucune logique nouvelle) ──
+def _ecrire(tmp_path, nom, obj):
+    p = tmp_path / nom
+    p.write_text(json.dumps(obj), encoding="utf-8")
+    return str(p)
+
+
+def test_c19_structural_analysis_mesure_and_comparison_are_wired_and_non_authorizing(tmp_path, capsys):
+    modele = {"scope": "lab", "entities": [{"id": "t1", "kind": "task", "status": "BLOCKED", "source_refs": ["fixture:q"]},
+                                           {"id": "r1", "kind": "resource", "availability": "UNAVAILABLE", "source_refs": ["fixture:r"]},
+                                           {"id": "t2", "kind": "task", "status": "READY"}],
+              "relations": [{"source": "t1", "target": "t2", "kind": "DEPENDS_ON", "source_ref": "x"}, {"source": "t2", "target": "t1", "kind": "DEPENDS_ON", "source_ref": "y"}],
+              "similarity_groups": [{"entities": ["t1", "t2"], "sources": ["s"]}], "facts": [{"subject": "a", "epistemic_state": "UNKNOWN"}]}
+    sortie = tmp_path / "analyse.json"
+    assert run(tmp_path, "optimisation", "analyser", _ecrire(tmp_path, "m.json", modele), "--sortie", str(sortie)) == 0
+    txt = capsys.readouterr().out
+    assert "DEPENDENCY_CYCLE" in txt and "TASK_BLOCKED" in txt and "SUSPECTED_NOT_VERIFIED" in txt and "PROVENANCE_MISSING" in txt
+    assert run(tmp_path, "optimisation", "analyser", _ecrire(tmp_path, "m.json", modele), "--sortie", str(sortie)) == 2           # jamais écrasé
+    assert run(tmp_path, "optimisation", "analyser", _ecrire(tmp_path, "mauvais.json", {"entities": [{"id": "a"}, {"id": "a"}]})) == 2
+    mesure = {"baseline": {"metrics": {"appels": 5}}, "projected": {"metrics": {"appels": 4}}, "measured": {"metrics": {"appels": 4}, "preserved": ["valider", "stocker"]}, "required_preserve": ["valider", "stocker"]}
+    assert run(tmp_path, "optimisation", "mesurer", _ecrire(tmp_path, "me.json", mesure)) == 0
+    assert '"appels": -1' in capsys.readouterr().out.replace("'", '"')
+    mesure["measured"]["preserved"] = ["valider"]
+    assert run(tmp_path, "optimisation", "mesurer", _ecrire(tmp_path, "me2.json", mesure)) == 2                                    # fonction protégée perdue : intégration refusée
+    assert "REJECTED_CONSERVATION_VIOLATION" in capsys.readouterr().out
+    cands = {"candidats": [dict(candidate_id="a", objective="o", baseline={}, transformation={}, resources=[], dependencies=[], constraints=[{"id": "k", "non_negotiable": True, "satisfied": False}],
+                                preserve=[], expected_effects={"duree": 9}, adverse_effects=[], validation_method="m"),
+                           dict(candidate_id="b", objective="o", baseline={}, transformation={}, resources=[], dependencies=[], constraints=[], preserve=[], expected_effects={"duree": 5}, adverse_effects=[], validation_method="m")],
+             "criteres": [{"id": "duree", "origin": "fixture"}, {"id": "cout", "origin": "inconnue"}]}
+    assert run(tmp_path, "optimisation", "comparer", _ecrire(tmp_path, "c.json", cands)) == 0
+    txt = capsys.readouterr().out
+    assert "INCOMPATIBLE avec k" in txt and "cout=None(UNKNOWN)" in txt and "NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION" in txt and "Classement : None" in txt
+    assert run(tmp_path, "optimisation", "comparer", _ecrire(tmp_path, "vide.json", {"candidats": []})) == 2
+
+
+def test_f6_bounded_mission_is_replaced_by_a_linked_successor_never_edited_in_place(tmp_path, capsys):
+    """Le contrat natif fige le périmètre d'une mission bornée : la « modification » est un successeur lié, l'ancienne étant close par l'abandon natif."""
+    assert run(tmp_path, "mission", "creer", "m1", "--objectif", "Premier objectif", "--chemins", "a.py", "--mandat-ref", "H-1", "--responsable", "actor:lin") == 0
+    assert run(tmp_path, "mission", "remplacer", "inconnue", "--nouveau", "m2", "--raison", "x") == 2
+    assert run(tmp_path, "mission", "remplacer", "m1", "--nouveau", "m1", "--raison", "x") == 2                         # le nouveau nom existe déjà
+    assert run(tmp_path, "mission", "remplacer", "m1", "--nouveau", "m2", "--raison", "périmètre élargi", "--chemins", "a.py,b.py", "--objectif", "Second objectif") == 0
+    old = json.loads((tmp_path / "missions" / "m1" / "mission.json").read_text(encoding="utf-8")) if (tmp_path / "missions" / "m1" / "mission.json").exists() else None
+    capsys.readouterr()
+    assert run(tmp_path, "mission", "etat", "m1") == 0
+    assert "ABORTED" in capsys.readouterr().out.upper()                                                                   # l'ancienne est close, pas supprimée
+    assert run(tmp_path, "mission", "etat", "m2") == 0
+    txt = capsys.readouterr().out
+    assert "a.py" in txt and "b.py" in txt and "Second objectif" in txt and "WORKTREE_BOUND" in txt
+    assert run(tmp_path, "mission", "remplacer", "m1", "--nouveau", "m3", "--raison", "x") == 2                           # déjà remplacée
+    assert run(tmp_path, "mission", "remplacer", "m2", "--nouveau", "m3", "--raison", "encore") == 0                      # chaîne de remplacements
+
+
+def test_c16_session_association_is_persisted_and_found_again_after_a_restart(tmp_path):
+    """Raccordement aux sessions persistantes : l'association est enregistrée (chaînée), puis retrouvée par un NOUVEAU processus ; aucune autorité n'est restaurée.
+    Un processus neuf par étape (le module natif met son magasin en cache dans le processus)."""
+    import subprocess
+
+    def cli(*args):
+        return subprocess.run([sys.executable, "-X", "utf8", str(Path(F.__file__)), "--base", str(tmp_path), *args], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", cwd=str(F.RUNTIME))
+    assert cli("memoire", "session-retrouver", "--session", "sess-A").returncode == 2                 # rien de persisté : refus
+    r = cli("memoire", "creer", "--session", "sess-A", "--relation", "actor-a,mission-m,DIRECT,STRONG,proof:1", "--persister")
+    assert r.returncode == 0, r.stdout + r.stderr
+    cid = next((tmp_path / "memoire" / "data" / "native_memory" / "fractal_checkpoints").glob("*.json")).stem
+    r = cli("memoire", "session-retrouver", "--session", "sess-A")                                      # nouveau processus = redémarrage
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert cid in r.stdout and "Registre cognitif restauré : False" in r.stdout and "autorité des preuves restaurée : False" in r.stdout and "exécution autorisée : False" in r.stdout
+    assert cli("memoire", "session-retrouver", "--session", "sess-B").returncode == 2                   # autre session : rien à retrouver
+    assert cli("memoire", "creer", "--session", "sess-A", "--relation", "actor-a,mission-m,DIRECT,STRONG,proof:1", "--persister").returncode == 0   # rejeu identique : idempotent
+
+
+def test_historical_qualification_recovery_lists_exactly_the_16_kept_failures_and_they_exist():
+    d = json.loads((F.RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_HISTORICAL_QUALIFICATION_RECOVERY_V1.json").read_text(encoding="utf-8"))
+    noms = [(c["fichier"], t) for c in d["campagnes"] for t in c["tests_conserves_en_echec_aujourd_hui"]]
+    assert len(noms) == 16 == sum(d["decompte"][k] for k in ("G4E", "G4H", "G4I", "binder"))
+    assert len({t for _, t in noms}) == 16                                                                      # aucun doublon
+    for fichier, nom in noms:
+        assert ("def " + nom) in (F.RUNTIME / fichier).read_text(encoding="utf-8"), (fichier, nom)            # le test d'origine est CONSERVÉ (jamais supprimé)
+        assert "skip" not in "".join(l for l in (F.RUNTIME / fichier).read_text(encoding="utf-8").splitlines() if nom in l).lower()   # ni transformé en SKIP
+    assert d["invariants"]["SKIP_124_REOUVERTS"] is False and d["invariants"]["KX108_AUTHORITY"] == "UNCHANGED"
+    k = json.loads((F.RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_FOUNDER_QUALIFICATIONS_V1.json").read_text(encoding="utf-8"))["qualifications"][0]
+    assert k["resultat"] == "PASS" and k["pass"] == 1 and "DÉCLARATION du Fondateur" in k["nature_de_la_preuve"] and len(k["n_etablit_pas"]) >= 4   # K1 : provenance et limites conservées
+
+
+def test_api_inventory_matches_the_real_sources():
+    import ast, re
+    c = F.RUNTIME / "apps" / "p1_governance_console"
+    inv = json.loads((c / "reference" / "P1_API_INVENTORY_V1.json").read_text(encoding="utf-8"))
+    src = (c / "backend" / "api.py").read_text(encoding="utf-8-sig")
+    routes = sorted({f"{m.group(1).upper()} {m.group(2)}" for m in re.finditer(r'@(?:app|router)\.(get|post|put|delete|patch)\(\s*"([^"]+)"', src)})
+    assert inv["serveur_local"]["routes"] == routes and inv["serveur_local"]["nombre_de_routes_declarees"] == len(routes)
+    assert [a["module"] for a in inv["adaptateurs_natifs"]] == [f"apps/p1_governance_console/adapters/{p.name}" for p in sorted((c / "adapters").glob("*.py"))]
+    assert "aucune API n'a été créée" in inv["avertissement"] and "FRONTEND_AUTHORITY = NONE" in inv["avertissement"]
+
+
+def test_every_zone_of_the_single_door_has_a_documented_contract_and_commands():
+    ref = F.build_reference()
+    import obsidia_p1_cli_v1 as U
+    assert set(ref["zones_natives"]) == set(U.ZONES) - {"fonctions"}                                            # toutes les autres zones sont documentées
+    for zone, z in ref["zones_natives"].items():
+        for champ in ("source", "role", "entrees", "sorties", "codes_de_sortie", "preconditions", "erreurs", "preuves", "effet", "limites_d_autorite"):
+            assert z[champ], (zone, champ)
+        assert z["commandes"] and all(c["effet_d_apres_les_parametres"] for c in z["commandes"])
+    assert len(ref["zones_natives"]["admin"]["commandes"]) == 80 and set(ref["zones_natives"]["admin"]["groupes"]) >= {"founder", "trust", "writer", "pre", "post"}
+    assert "n'invoque pas le writer gouverné" in ref["zones_natives"]["admin"]["limites_d_autorite"]

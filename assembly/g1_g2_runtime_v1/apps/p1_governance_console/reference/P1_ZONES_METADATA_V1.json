@@ -1,0 +1,143 @@
+{
+ "schema": "P1_ZONES_METADATA_V1",
+ "zones": {
+  "admin": {
+   "source": "scripts/obsidia_p1_admin_cli_v1.py (module natif ; 80 commandes, 14 groupes)",
+   "role": "Surface d'administration NON souveraine : revue, préparation et vérification. Les opérations de registre G4Q ne s'exécutent que contre le registre de LABORATOIRE (C655) explicitement fourni et des preuves signées de laboratoire.",
+   "entrees": "Arguments en ligne de commande ; fichiers JSON de déclaration, de demande ou de réponse ; bases de laboratoire (--db, --replay-db, --config) ; certaines commandes lisent des dossiers de dépendances G4P/G4Q situés dans le dossier Téléchargements de l'utilisateur.",
+   "sorties": "JSON sur la sortie standard (un schéma par commande, par exemple P1_ADMIN_STATUS_V1) ; les commandes à --output écrivent en plus le fichier demandé.",
+   "codes_de_sortie": {
+    "0": "opération aboutie",
+    "2": "statut HOLD, REJECTED ou BLOCK, ou exception interceptée (refus légitime ou entrée invalide)"
+   },
+   "preconditions": "Dossiers de dépendances G4P/G4Q présents dans Téléchargements pour founder review, g4p/g4q et trust ; fichiers d'entrée valides ; base de laboratoire initialisée (trust lab-init) avant register, read, suspend, revoke, verify.",
+   "erreurs": "Entrée absente ou invalide, hachage non conforme, rejeu détecté (base de rejeu), registre non initialisé : réponse HOLD ou REJECTED avec le motif, code 2.",
+   "preuves": "Reçus et dossiers JSON chaînés par hachage ; journal d'historique du registre de laboratoire (trust history) ; la section physical_witness de `status` est une DÉCLARATION fournie par l'utilisateur (USER_SUPPLIED_DECLARATION_NOT_REVALIDATED), pas une mesure.",
+   "effet": "LECTURE, ou ÉCRITURE d'un fichier candidat (--output), ou écriture dans une base de LABORATOIRE fournie (--db, --replay-db). Jamais d'effet sur le monde réel.",
+   "limites_d_autorite": "Ne modifie jamais RULE_CONTRACT_REGISTRY, ne crée ni compte, ni service, ni ACL Windows, ne démarre aucun IPC, n'invoque pas le writer gouverné, n'émet aucune décision KX108, ne synthétise aucune approbation du Fondateur. FREEZE et RELEASE restent HOLD.",
+   "groupes": {
+    "status": "Instantané d'état (P1_ADMIN_STATUS_V1) : règles de registre TOOLING_BUILD actives, indicateurs d'autorité, liste des commandes.",
+    "founder": "Préparation, vérification et revue des artefacts d'identité et de mandat du Fondateur (genèse, déclarations constituantes, challenges et signatures G4P/G4Q, mandats). Prépare des dossiers à signer ailleurs ; ne signe rien.",
+    "trust": "Registre de confiance : demandes d'ancrage, validation, et registre de LABORATOIRE (lab-init, register, suspend, revoke, verify, history).",
+    "verifier": "Demandes de vérificateur, défi et revue d'attestation de mesure ; préparation uniquement.",
+    "sigma": "Revue, demande, dossiers de qualification, validation d'approbation et collecte de mesures natives de Sigma (consultatif).",
+    "writer": "Plans et contrôles préalables du writer gouverné (preflight, isolation, comptes, déploiement, IPC, ACL, restauration) : PLANS seulement, le writer n'est jamais invoqué.",
+    "build": "Revue des demandes de construction (build review).",
+    "pre": "Statut des décisions PRE et soumission d'un PRE depuis une transaction.",
+    "post": "Statut des décisions POST.",
+    "transaction": "Colonne vertébrale de preuve d'une transaction (spine).",
+    "c132": "Export de point de contrôle et demandes/revues de témoin C132.",
+    "contextual-rule": "Déclaration, consommation et cycle de vie d'une règle contextuelle candidate.",
+    "constitution": "Évaluation constitutionnelle d'une opération native (lecture ; le fichier de sortie doit être nouveau).",
+    "create": "Préparation et revue d'une création."
+   }
+  },
+  "organisation": {
+   "source": "obsidia_product_admin_cli_v1.py (BUILD05, parcours d'administration produit)",
+   "role": "Opérations de lecture et de projection d'une organisation déclarée (acteurs, rôles, affectations, responsabilités, délégations, ressources) à partir d'une enveloppe JSON.",
+   "entrees": "Une opération (argument positionnel à choix), --input ENVELOPPE.json, --at HORODATAGE ISO, filtres optionnels (acteur, unité, mission…), --format.",
+   "sorties": "Rapport de l'opération au format demandé (JSON ou texte) avec le statut d'opération (operation_status).",
+   "codes_de_sortie": {
+    "0": "opération aboutie",
+    "2": "opération refusée ou entrée invalide"
+   },
+   "preconditions": "Enveloppe JSON conforme au schéma du parcours produit ; un modèle s'obtient avec `fonctions organisation modele`.",
+   "erreurs": "Opération inconnue, enveloppe invalide, acteur ou unité inconnus : statut REFUSED avec motif.",
+   "preuves": "Chaque rapport cite les couches et empreintes de l'enveloppe lue.",
+   "effet": "LECTURE SEULE : aucune écriture. La création et la modification passent par `fonctions organisation …` (déclarations versionnées).",
+   "limites_d_autorite": "Une projection ne décide rien et n'accorde aucun droit ; elle décrit ce qui est déclaré."
+  },
+  "gouvernance": {
+   "source": "obsidia_governance_cli_v1.py (CLI native de gouvernance)",
+   "role": "Démonstration technique en lecture seule de la gouvernance : état du noyau, domaines et outillage Sigma (consultatif), arbre de Merkle, évaluations OS4, inspection R8, simulation d'exécution.",
+   "entrees": "Sous-commande ; options propres à chacune (--operation, --sha256 répétable, --stdin pour un avis Sigma JSON limité à 64 Kio).",
+   "sorties": "JSON (schema OBSIDIA_GOVERNANCE_CLI_V1) avec status, decision_authority = KX108_ONLY et readonly.",
+   "codes_de_sortie": {
+    "0": "réponse obtenue",
+    "2": "statut HOLD (refus légitime : le doute donne HOLD)"
+   },
+   "preconditions": "Aucune connexion réseau ni serveur requis ; --stdin attend un JSON de schéma OBSIDIA_GOVERNANCE_SIGMA_TOOLING_ADVISORY_INPUT_V1 (champs agent_id, domain, claim, proposed_verdict, confidence).",
+   "erreurs": "Entrée trop grande ou hors schéma, opération hors liste (CREATE_TARGET_FROM_SOURCE, UPDATE_TARGET_FROM_SOURCE, WORLD_ACTION) : HOLD avec motif.",
+   "preuves": "Empreintes calculées (Merkle) ; réponses du runtime natif ; aucun enregistrement de preuve n'est écrit.",
+   "effet": "LECTURE SEULE. Aucun réseau, aucun agent lancé, aucun serveur, aucune écriture.",
+   "limites_d_autorite": "Sigma reste consultatif ; KX108 garde seul l'autorité ; toute mutation reste HOLD. `execute --operation X` soumet l'opération au runtime natif, qui répond HOLD (motif G1_G2_EXECUTION_NOT_RELEASED:X, action_ticket_issued faux, target_mutated faux) : il n'exécute rien."
+  },
+  "approbation-pre": {
+   "source": "scripts/obsidia_build_pre_approval_cli_v1.py",
+   "role": "Confirmation humaine INTERACTIVE d'une demande PRE de construction déjà enregistrée, par le schéma HumanApproval et un magasin en ajout seul.",
+   "entrees": "--request FICHIER_DE_DEMANDE et --execution-dir DOSSIER (obligatoires) ; un terminal interactif ; la saisie exacte « APPROVE <nonce> » au clavier.",
+   "sorties": "Résumé de la confirmation ; approval_created vrai ou faux.",
+   "codes_de_sortie": {
+    "0": "approbation bornée enregistrée",
+    "1": "non approuvé (confirmation absente ou inexacte)",
+    "2": "hors terminal ou demande invalide (HOLD)"
+   },
+   "preconditions": "Entrée standard = vrai terminal (sinon HOLD_INTERACTIVE_TERMINAL_REQUIRED) ; demande PRE persistée valide dans le dossier d'exécution ; le diff exact du candidat est affiché avant la confirmation.",
+   "erreurs": "Hors terminal : HOLD_INTERACTIVE_TERMINAL_REQUIRED (code 2) ; demande invalide : HOLD_APPROVAL_REQUEST_INVALID (code 2) ; fin d'entrée, Ctrl+C ou confirmation différente : NOT_APPROVED ou approval_created faux (code 1).",
+   "preuves": "Enregistrement HumanApproval lié par hachage natif à la demande ; la CLI précise que la signature cryptographique d'identité humaine ne fait pas partie du schéma d'approbation BUILD actif.",
+   "effet": "ÉCRITURE en ajout seul dans le magasin d'approbations (uniquement si l'humain confirme).",
+   "limites_d_autorite": "Le contrat actif ne contient ni signature cryptographique humaine ni signataire de confiance configuré : la CLI enregistre honnêtement une confirmation de terminal et ne prétend à aucune identité cryptographique ni autorisation souveraine."
+  },
+  "produit": {
+   "source": "apps/p1_governance_console/cli/obsidia_p1.py (CLI du produit)",
+   "role": "Consultation en lecture du produit P1 local par ses points d'accès : santé, état, connexions, organisation, processus, noyau, etc.",
+   "entrees": "Sous-commande ; un serveur local du produit doit tourner (START_P1_PRODUCT.ps1).",
+   "sorties": "Réponse du serveur local (JSON ou texte).",
+   "codes_de_sortie": {
+    "0": "réponse obtenue",
+    "1": "serveur injoignable ou erreur"
+   },
+   "preconditions": "Serveur local du produit démarré ; sans lui toutes les commandes échouent (code 1).",
+   "erreurs": "Serveur absent, route inconnue : code 1 avec message.",
+   "preuves": "Celles que le serveur renvoie.",
+   "effet": "LECTURE vers un serveur LOCAL ; aucun effet client réel.",
+   "limites_d_autorite": "FRONTEND_AUTHORITY = NONE : la CLI du produit n'autorise rien."
+  },
+  "qualification": {
+   "source": "apps/p1_governance_console/cli/p1_capacites.py",
+   "role": "Fiches des 27 fonctions du produit et rejeu isolé des tests qui les prouvent.",
+   "entrees": "liste ; fiche IDENTIFIANT ; verifier IDENTIFIANT.",
+   "sorties": "Fiche lisible ou résultat de rejeu avec décompte des tests.",
+   "codes_de_sortie": {
+    "0": "tests tous verts ou fiche affichée",
+    "1": "fonction inconnue ou erreur",
+    "2": "au moins un test de la fonction échoue"
+   },
+   "preconditions": "Aucune pour liste et fiche ; verifier lance les tests de la fonction dans un environnement isolé.",
+   "erreurs": "Identifiant inconnu (code 1) ; test en échec (code 2, avec le décompte).",
+   "preuves": "Les tests rejoués eux-mêmes ; leur décompte est affiché.",
+   "effet": "LECTURE (liste, fiche) ; verifier exécute des tests dans une copie isolée sans toucher aux données réelles.",
+   "limites_d_autorite": "Le rejeu d'un test vert n'autorise ni ne libère rien."
+  },
+  "rejeu-consolide": {
+   "source": "scripts/p1_s34_consolidated_replay_v1.py",
+   "role": "Requalification S34 (D5, D6, D7), scénarios G4O et pack S35-A contre le runtime consolidé (rejeu-consolide) ou le runtime S32 reconstitué par empreintes (rejeu-s34).",
+   "entrees": "--suites d7,d6,g4o,s35 ; --conserver-rapports DOSSIER (option) ; Windows requis.",
+   "sorties": "Décompte par suite (réussis, échecs, SKIP) ; rapports JSON conservés si demandé.",
+   "codes_de_sortie": {
+    "0": "toutes les suites choisies sont vertes",
+    "2": "échec ou environnement non conforme"
+   },
+   "preconditions": "Windows ; espace disque suffisant pour une copie de laboratoire ; aucune clé du Fondateur n'est utilisée.",
+   "erreurs": "Suite inconnue, runtime non conforme aux empreintes, test en échec : code 2 avec le détail.",
+   "preuves": "Résultats chiffrés et empreintes des 56 fichiers du runtime ; rapports si conservés.",
+   "effet": "LECTURE du dépôt ; ÉCRITURE dans un dossier de laboratoire jetable ; rapports dans le dossier demandé.",
+   "limites_d_autorite": "La qualification de laboratoire ne prouve ni indépendance C132 réelle, ni D8 ; elle ne lève aucun SKIP natif ni aucun HOLD."
+  },
+  "rejeu-s34": {
+   "source": "scripts/p1_s34_replay_v1.py",
+   "role": "Rejeu de la qualification historique S34 (D5, D6, D7) : reconstitue le runtime S32 épinglé par empreintes puis rejoue les campagnes.",
+   "entrees": "Options propres au script (voir les paramètres) ; Windows requis.",
+   "sorties": "Décompte par suite ; rapports.",
+   "codes_de_sortie": {
+    "0": "campagnes vertes",
+    "2": "échec ou environnement non conforme"
+   },
+   "preconditions": "Sources S32 épinglées retrouvables ; espace disque pour la reconstitution ; aucune clé du Fondateur n'est utilisée.",
+   "erreurs": "Empreinte non conforme ou test en échec : code 2 avec le détail.",
+   "preuves": "Empreintes des sources épinglées ; décomptes.",
+   "effet": "LECTURE ; ÉCRITURE dans un dossier de laboratoire jetable.",
+   "limites_d_autorite": "Qualification de laboratoire : elle ne lève aucun SKIP ni aucun HOLD."
+  }
+ }
+}

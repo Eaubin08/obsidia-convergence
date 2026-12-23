@@ -5,72 +5,24 @@
   "CONSTRUCTION_TECHNIQUE": "à construire techniquement, sans attendre une décision humaine",
   "DECISION_HUMAINE_SEULE": "ne demande qu'une décision ou un acte humain : rien à construire",
   "INFRASTRUCTURE_EXTERNE": "dépend d'une infrastructure ou d'un acteur externe",
-  "MIXTE": "construction ET décision"
+  "MIXTE": "construction ET décision : la décision précède la construction"
  },
  "elements": [
-  {
-   "id": "T1",
-   "nature": "CONSTRUCTION_TECHNIQUE",
-   "objet": "F9 / C20",
-   "quoi": "Test réel d'un candidat de construction dans un bac à sable isolé (exécution des tests du contrat) ; aujourd'hui seule la syntaxe est qualifiée",
-   "condition": "Aucune décision humaine requise pour construire ; l'application réelle d'un candidat reste soumise à KX108 et à un humain",
-   "source": "P1_SIX_CAPABILITIES_RESEARCH.md ; qualify_candidate (tests=syntaxe seulement)"
-  },
-  {
-   "id": "T2",
-   "nature": "CONSTRUCTION_TECHNIQUE",
-   "objet": "C19",
-   "quoi": "Mesure d'amélioration : comparer des conditions initiales et finales documentées selon les 10 dimensions du livre blanc (E.3) ; aujourd'hui seules des empreintes sont comparées",
-   "condition": "Aucune décision humaine pour la mesure ; le choix des indicateurs d'un client est, lui, humain",
-   "source": "P1_COMMERCIAL_SCOPE_V1.json (mesures_de_valeur)"
-  },
-  {
-   "id": "T3",
-   "nature": "CONSTRUCTION_TECHNIQUE",
-   "objet": "C16",
-   "quoi": "Raccordement automatique d'un checkpoint de mémoire fractale à une session produit réelle (hors CLI de laboratoire)",
-   "condition": "Requiert qu'une session produit existe ; aucune admission de connaissance sans KX108",
-   "source": "persistent_fractal_memory.py ; fonctions memoire"
-  },
-  {
-   "id": "T4",
-   "nature": "CONSTRUCTION_TECHNIQUE",
-   "objet": "F6 / F13",
-   "quoi": "Modifier le contrat d'une mission bornée native après création (aujourd'hui : création, HOLD, décision, reprise ; la modification passe par la déclaration d'organisation versionnée)",
-   "condition": "Optionnel",
-   "source": "obsidia_bounded_mission_v0"
-  },
-  {
-   "id": "T5",
-   "nature": "CONSTRUCTION_TECHNIQUE",
-   "objet": "C26 (client)",
-   "quoi": "Client de témoin : interroger un témoin externe (réseau ou matériel) et alimenter `ancrage fraicheur` ; aujourd'hui le témoin est fourni sous forme de fichier signé",
-   "condition": "La construction du client est technique ; le choix du témoin est humain (H3)",
-   "source": "P1_C26_WITNESS_PROTOCOL.md"
-  },
   {
    "id": "T6",
    "nature": "CONSTRUCTION_TECHNIQUE",
    "objet": "Noyau (S35-A)",
-   "quoi": "Réconciliation terminale autonome après redémarrage ; protection des registres contre restauration ; confinement complet ; raccordement Writer V1",
-   "condition": "Chantiers du noyau listés comme « reste à construire » par S35-A ; sous réserve de n'altérer ni KX108, ni Sigma, ni Obsidure",
-   "source": "LIRE_MOI_S35_A.md (« Reste à construire »)"
+   "quoi": "Chantiers du noyau listés « reste à construire » par S35-A : consolidation dans un runtime candidat réel, réconciliation terminale autonome après redémarrage, protection des registres contre la restauration (anti-rollback non prouvé), confinement complet. Raccordement Writer V1 : module présent (obsidia_governed_writer_v1), jamais invoqué par la CLI d'administration par conception.",
+   "condition": "Relève du noyau KX108 : hors de cette passe (ne pas réparer ni reconstruire KX108) ; aucun de ces éléments n'est atteignable par un raccordement.",
+   "source": "LIRE_MOI_S35_A.md ; obsidia_p1_admin_cli_v1.py (anti_rollback_status = ANTI_ROLLBACK_NOT_PROVEN)"
   },
   {
-   "id": "T7",
-   "nature": "CONSTRUCTION_TECHNIQUE",
-   "objet": "F12",
-   "quoi": "Exposition des fonctions `fonctions …` par une API non graphique pour le futur chantier interface",
-   "condition": "Chantier interface : hors de la présente passe ; la référence canonique en fixe le contrat",
-   "source": "P1_FUNCTION_REFERENCE_FR.md"
-  },
-  {
-   "id": "H1",
-   "nature": "DECISION_HUMAINE_SEULE",
-   "objet": "K1",
-   "quoi": "Rejeu du test K1 avec votre clé locale (`fonctions fondateur k1-rejouer --confirmer`)",
-   "condition": "Seul le Fondateur peut le lancer ; procédure : P1_FOUNDER_REPLAY_COMMANDS.md",
-   "source": "fondateur k1-etat : préconditions présentes sur ce poste"
+   "id": "T5",
+   "nature": "MIXTE",
+   "objet": "C26 (client)",
+   "quoi": "Client de témoin (réseau ou matériel) alimentant `ancrage fraicheur`. Le vérificateur de déclaration signée est construit ; aucun client n'existe. D8 (12/12, déclaré par le Fondateur) signale des primitives de compteur matériel TPM 2.0 (NV_Increment, NV_Read, NV_Certify) mais aucun emplacement n'est défini et l'autorisation propriétaire est absente.",
+   "condition": "Dépend de la décision H3 (modèle d'assurance et témoin) : définir un emplacement TPM modifie l'état matériel du poste et demande votre autorisation propriétaire ; la construction du client suit cette décision.",
+   "source": "P1_C26_WITNESS_PROTOCOL.md ; P1_D8_HARDWARE_QUALIFICATION_S32_20261212.json"
   },
   {
    "id": "H2",
@@ -100,8 +52,8 @@
    "id": "H5",
    "nature": "DECISION_HUMAINE_SEULE",
    "objet": "Identité",
-   "quoi": "Authentifier l'identité fondatrice (signature, fournisseur d'identité)",
-   "condition": "Aucune identité de substitution",
+   "quoi": "Attestation EXTERNE de l'identité civile du Fondateur (fournisseur d'identité) : distincte de la qualification K1, qui est réussie",
+   "condition": "La qualification cryptographique locale K1 est faite ; l'attestation civile externe reste à décider",
    "source": "ETAT_REEL_P1.json"
   },
   {
@@ -154,9 +106,50 @@
   }
  ],
  "decomptes": {
-  "CONSTRUCTION_TECHNIQUE": 7,
-  "DECISION_HUMAINE_SEULE": 8,
+  "CONSTRUCTION_TECHNIQUE": 1,
+  "MIXTE": 1,
+  "DECISION_HUMAINE_SEULE": 7,
   "INFRASTRUCTURE_EXTERNE": 3
  },
- "note": "Hors de cette liste : le périmètre est construit et qualifié en laboratoire. Les 14 tests G4E/G4H/G4I et les 2 tests binder d'origine restent conservés en échec par décision (qualifications complémentaires vertes) : aucun travail attendu."
+ "note": "Hors de cette liste : le périmètre est construit et qualifié en laboratoire. Les 14 tests G4E/G4H/G4I et les 2 tests binder d'origine restent conservés en échec par décision (qualifications complémentaires vertes) : aucun travail attendu.",
+ "qualifications_fondateur_reussies": [
+  "K1 : exécution personnelle du Fondateur, 1 PASS, 0,61 s (P1_FOUNDER_QUALIFICATIONS_V1.json)"
+ ],
+ "raccordees_le_24_12": [
+  {
+   "id": "T1",
+   "objet": "C20/F9 tests en bac à sable",
+   "source": "BUILD09 : cas exécutés par RUN_BUILD09_DEMOS.py (script de démonstration)",
+   "raccordement": "fonctions projet preparer --tests / --operation / --fonction / --source-actuelle",
+   "ecart_restant": "confinement réseau et système de fichiers absent"
+  },
+  {
+   "id": "T2",
+   "objet": "C19 mesure comparative",
+   "source": "BUILD08 : obsidia_product_structural_optimization_v1 + OPTIMIZATION_MEASUREMENT_REPORT.json",
+   "raccordement": "fonctions optimisation analyser | mesurer | comparer",
+   "ecart_restant": "gain métier chez un client non démontrable sans ses données"
+  },
+  {
+   "id": "T3",
+   "objet": "C16 sessions persistantes",
+   "source": "persistent_fractal_memory : persist_session_checkpoint_association / rehydrate_session_checkpoint_reference",
+   "raccordement": "fonctions memoire creer --persister ; memoire session-retrouver",
+   "ecart_restant": "aucune session produit réelle hors laboratoire"
+  },
+  {
+   "id": "T4",
+   "objet": "F6 modification d'une mission bornée",
+   "source": "obsidia_bounded_mission_v0 : périmètre figé dans la genèse chaînée ; abort_bounded_mission",
+   "raccordement": "fonctions mission remplacer",
+   "ecart_restant": "aucun : la modification en place est interdite par le contrat natif"
+  },
+  {
+   "id": "T7",
+   "objet": "F12 API non graphique",
+   "source": "CLI unique + serveur local FastAPI (222 routes) + 52 adaptateurs",
+   "raccordement": "inventaire P1_API_INVENTORY_V1.json ; contrat P1_FUNCTION_REFERENCE_V1.json",
+   "ecart_restant": "aucune API supplémentaire nécessaire ; le chantier interface consomme le contrat"
+  }
+ ]
 }

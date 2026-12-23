@@ -1,5 +1,8 @@
 # Qualification fondatrice K1 — procédure simple
 
+> **ÉTAT AU 24/12/2026 : QUALIFICATION K1 RÉUSSIE.** Exécutée personnellement par le Fondateur sur sa machine réelle, clé locale protégée par DPAPI : `1 passed in 0.61s`. Provenance, portée et limites : `apps/p1_governance_console/reference/P1_FOUNDER_QUALIFICATIONS_V1.json`. Cette procédure reste valable pour la rejouer ; l'assistant ne la lance jamais. Elle établit l'authenticité cryptographique LOCALE de l'enregistrement PRE : elle n'est ni une attestation externe de l'identité civile, ni une ratification constitutionnelle.
+
+
 **Objectif.** Vérifier, avec VOTRE clé locale, que l'enregistrement de décision « PRE » conservé sur votre machine est authentique et reste bien en HOLD, et que l'approbation de build qui lui est liée est valide. C'est le seul test que l'assistant ne peut pas faire : il faut votre clé.
 
 ## 1. Avant de lancer (aucune clé touchée)

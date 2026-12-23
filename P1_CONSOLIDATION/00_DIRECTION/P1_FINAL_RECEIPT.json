@@ -1,5 +1,5 @@
 {
- "schema": "P1_FINAL_RECEIPT_V9",
+ "schema": "P1_FINAL_RECEIPT_V11",
  "date": "2026-12-23",
  "candidat_mesure": "672646b24475f5e47c3bea1f83869a52cfd7690c (qualification finale A à F) ; c83c301 (correctif CLI) ; 2fe5fb0 = base canonique promue",
  "correctif_ulterieur": "c83c301 (organisation modele crée le dossier de destination ; 1 fichier de CLI + 1 test)",
@@ -52,7 +52,8 @@
    "detail": "1540 dans le profil A + Playwright (profil B, rejoué)",
    "skips": 124,
    "echecs_restants": 17,
-   "detail_echecs": "14 G4E/G4H/G4I + 2 binder + 1 test K1 du Fondateur"
+   "detail_echecs": "14 G4E/G4H/G4I + 2 binder + 1 test K1 (ce dernier FERMÉ par l'exécution personnelle du Fondateur le 24/12 ; il échoue seulement dans la suite isolée, la clé y étant absente par conception)",
+   "ouverts_apres_k1": 16
   },
   "identifiants_historiques_perdus": 0,
   "decompte_des_30_du_rapport_precedent": "4 (CLI unifiée) + 3 (capacités) + 21 (zone fonctions à l'époque) + 2 (binder) = 30, sans doublon ; le « 7 » était les deux fichiers de la console réunis, mal étiqueté « 7 + 2 » dans mon message ; la zone fonctions compte 25 tests aujourd'hui.",
@@ -106,7 +107,6 @@
   }
  },
  "BLOCAGES_EXTERNES": [
-  "Test K1 du Fondateur : procédure P1_FOUNDER_REPLAY_COMMANDS.md (aucun effet d'écriture, clé en mémoire seulement) ; à lancer par le Fondateur",
   "C26 : choix du modèle d'assurance, exploitation d'un témoin hors poste, clé publique du témoin (protocole : P1_C26_WITNESS_PROTOCOL.md) ; indépendance NON démontrée",
   "C22 : segments, prix, conditions, dates : décision du Fondateur",
   "Identité fondatrice authentifiée, approbation humaine PRE, mesures C132 indépendantes pour tout PRE ALLOW réel",
@@ -193,5 +193,73 @@
     "62 demande d'écriture"
    ]
   }
+ },
+ "K1_FOUNDER_REPLAY": {
+  "resultat": "PASS",
+  "provenance": "exécution personnelle du Fondateur ; machine réelle ; clé locale protégée DPAPI ; 1 passed in 0.61s ; rapportée le 2026-12-24 (main = 3fb3dcc)",
+  "verification_par_assistant": "AUCUNE : non exécuté, non observé, non relancé ; la clé n'a été ni lue, ni copiée, ni déplacée, ni régénérée",
+  "test_ferme": "test_current_pre_status_revalidates_the_persisted_hold_and_build_approval",
+  "niveaux": {
+   "1_qualification_cryptographique_locale": "RÉUSSIE",
+   "2_attestation_externe_identite_civile": "NON FAITE",
+   "3_ratification_constitutionnelle": "NON FAITE"
+  },
+  "source": "apps/p1_governance_console/reference/P1_FOUNDER_QUALIFICATIONS_V1.json"
+ },
+ "ACHEVEMENT_FONCTIONNEL_24_12": {
+  "base": "main = 3fb3dcc (promu par le Fondateur) ; passe non promue",
+  "principe": "Vérifier d'abord si chaque chantier annoncé existait déjà ; raccorder ce qui existe ; ne construire que l'écart réel.",
+  "chantiers": {
+   "C19": {
+    "source": "BUILD08 : obsidia_product_structural_optimization_v1 (module + tests + 3 démonstrations mesurées)",
+    "avant": "module qualifié mais appelable seulement par un script de démonstration",
+    "action": "fonctions optimisation analyser|mesurer|comparer (aucune logique nouvelle)",
+    "ecart_restant": "gain métier chez un client non démontrable sans ses données"
+   },
+   "construction_Obsidure": {
+    "source": "BUILD09 : exécuteurs natifs, CandidatePatchSpec, constructions, adaptations, réparations ; tests exécutés par RUN_BUILD09_DEMOS.py",
+    "avant": "F9 ne qualifiait que la syntaxe",
+    "action": "projet preparer : opérations creer, ajouter-fonction, modifier-fonction par l'exécuteur natif + tests fonctionnels dans un bac à sable isolé",
+    "ecart_restant": "confinement réseau et système de fichiers absent (annoncé)"
+   },
+   "C16": {
+    "source": "persistent_fractal_memory : persist_session_checkpoint_association, rehydrate_session_checkpoint_reference",
+    "avant": "6 fonctions natives raccordées sur 8",
+    "action": "memoire creer --persister ; memoire session-retrouver ; marqueur de racine exigé par le module natif",
+    "ecart_restant": "aucune session produit réelle hors laboratoire"
+   },
+   "C26": {
+    "source": "vérificateur Ed25519 construit ; D8 (12/12) : primitives TPM déclarées par le Fondateur",
+    "distinction": {
+     "verificateur": "construit et qualifié",
+     "client": "NON construit",
+     "independance_du_temoin": "NON établie"
+    },
+    "action": "aucune construction : définir un emplacement TPM modifie l'état matériel et exige votre autorisation propriétaire ; classé MIXTE (décision H3 d'abord)"
+   },
+   "noyau": {
+    "source": "S35-A « reste à construire » ; G4O ; B2H",
+    "constat": "écart réel : consolidation en runtime candidat réel, réconciliation terminale autonome, anti-rollback non prouvé (ANTI_ROLLBACK_NOT_PROVEN), confinement complet ; Writer V1 présent mais jamais invoqué par la CLI d'administration par conception",
+    "action": "aucune : relève de KX108 (ne pas réparer ni reconstruire)"
+   },
+   "API": {
+    "source": "CLI unique ; serveur local FastAPI (222 routes) ; 52 adaptateurs",
+    "action": "inventaire P1_API_INVENTORY_V1.json (testé contre les sources) ; aucune API créée"
+   },
+   "F6": {
+    "source": "obsidia_bounded_mission_v0 : périmètre figé dans la genèse chaînée ; seule l'abandon est offert",
+    "distinction": "la modification de mission DÉCLARÉE (versionnée) existait ; la mission BORNÉE native ne se modifie pas en place par contrat",
+    "action": "mission remplacer : successeur lié + abandon natif de l'ancienne"
+   }
+  },
+  "reference_canonique": "P1_FUNCTION_REFERENCE_V1.json / _FR.md : 62 commandes de la zone fonctions + 8 zones natives (admin 80, organisation, gouvernance, approbation-pre, produit 13, qualification 3, rejeu-consolide, rejeu-s34) : entrées, sorties, codes, préconditions, erreurs, preuves, effet, limites d'autorité ; paramètres issus des analyseurs réels",
+  "ecarts_G4O_binder": {
+   "fichier": "apps/p1_governance_console/reference/P1_HISTORICAL_QUALIFICATION_RECOVERY_V1.json",
+   "resultat": "les 16 tests conservés en échec (14 G4E/G4H/G4I + 2 binder) passent TOUS à leur commit d'origine (30e9bb2, a20a6e2, 264cd34, a3c5ac3, 903c1ff) ; ils échouent aujourd'hui exactement (16/16) à cause de l'évolution du contrat natif ; qualifications actuelles équivalentes vertes",
+   "decision": "inchangée : tests conservés, contrat natif actuel conservé (Fondateur, 23/12)",
+   "regression_globale": "non relancée (modifications documentaires et raccordements ; les suites touchées ont été rejouées)"
+  },
+  "K1_FOUNDER_REPLAY_integre": true,
+  "tests_rejoues_apres_modifications": "58 passés (CLI unifiée, capacités, zone fonctions, projets F9, binder contrat actuel)"
  }
 }

@@ -11,6 +11,7 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   workflow    affecter ID --etape E --acteur A --organisation org.json | creer --nom N --etapes a,b,c | lister | voir ID | modifier ID --ajouter X --apres Y | valider ID | executer ID
   skips       [--fichier F | --scenario S]  les 124 SKIP historiques : nœud de laboratoire, classification, résultats, cinq dimensions
   reference   [--json | --ecrire DOSSIER [--remplacer]]   référence canonique des fonctions (paramètres, résultats, préconditions, erreurs, preuves, limites)
+  optimisation analyser MODELE | mesurer MESURE | comparer CANDIDATS   analyse structurelle et mesure comparative (C19, BUILD08)
   reste       [--nature CONSTRUCTION|DECISION|INFRASTRUCTURE]  ce qui reste : construction technique, décision humaine seule, infrastructure externe
   criteres    audit des 150 critères (statut valide, preuve écrite)
   parcours    [N …]   rejoue les parcours réels des 15 fonctionnalités et affiche les critères de contrat
@@ -214,6 +215,7 @@ def _memoire_racine(base: Path) -> Path:
     if not (racine / "brody").is_dir():
         racine.mkdir(parents=True, exist_ok=True)
         shutil.copytree(QUARANTAINE / "brody", racine / "brody", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    (racine / "periphery").mkdir(exist_ok=True)           # marqueur de racine exigé par le module natif des associations de session
     return racine
 
 
@@ -242,6 +244,14 @@ def cmd_mem_creer(a) -> int:
         out(f"Refus : {ck.get('status')} / {ck.get('reason')}")
         return 2
     P.validate_checkpoint(ck)
+    if a.persister:
+        r = P.persist_session_checkpoint_association(_session(a.session, a.relation or []), explicit_local_save=True)
+        out(f"Checkpoint + association de session : {r.get('status')}" + (f" — {r.get('reason')} {r.get('detail', '')}" if r.get("reason") else ""))
+        if r.get("status") not in ("SESSION_CHECKPOINT_ASSOCIATION_PERSISTED", "SESSION_CHECKPOINT_ALREADY_ASSOCIATED"):
+            return 2
+        out(f"Checkpoint {r['checkpoint_id']} · séquence d'association {r['association']['body']['sequence']} · après un redémarrage : `fonctions memoire session-retrouver --session {a.session}`.")
+        out("Aucune admission de connaissance, aucune promotion de méthode (KX108 seul).")
+        return 0
     r = P.persist_fractal_checkpoint(ck, explicit_local_save=True)
     out(f"Checkpoint {r['status']} : {ck['checkpoint_id']}\nLiens retenus : {len(ck['body']['links'])} · preuves : {len(ck['body'].get('proof_references', []))}")
     out("Aucune admission de connaissance, aucune promotion de méthode (KX108 seul). Reprise : `fonctions memoire reprendre <id> --session <S>`.")
@@ -268,7 +278,65 @@ def cmd_mem_reprendre(a) -> int:
     ass = P.associate_checkpoint(s, a.id)
     out(f"Continuité : {ctx.get('status')} · association : {ass.get('status')}")
     out(f"Mutation du registre de session : {ass.get('session_ledger_mutated')} · admission de connaissance : {ass.get('knowledge_admission')}")
-    return 0 if ass.get("status") == "SESSION_CHECKPOINT_ASSOCIATED" else 2
+    if ass.get("status") != "SESSION_CHECKPOINT_ASSOCIATED":
+        return 2
+    return 0
+
+
+def cmd_mem_retrouver(a) -> int:
+    """Après redémarrage : retrouve la référence persistée d'une session et la ré-associe. Ne restaure NI le registre cognitif NI l'autorité des preuves."""
+    P = _pfm(Path(a.base))
+    s = _session(a.session, [])
+    r = P.rehydrate_session_checkpoint_reference(s)
+    if r.get("status") != "SESSION_CHECKPOINT_REFERENCE_REHYDRATED":
+        out(f"Refus : {r.get('status')} / {r.get('reason')}")
+        return 2
+    out(f"Session {a.session} : checkpoint {r['checkpoint_id']} retrouvé ({r['continuity_projection'].get('status')}).")
+    out(f"Registre cognitif restauré : {r['cognitive_ledger_restored']} · autorité des preuves restaurée : {r['proof_authority_restored']} · admission automatique de connaissance : {r['automatic_knowledge_admission']} · exécution autorisée : {r['execution_authorized']}")
+    return 0
+
+def cmd_mission_remplacer(a) -> int:
+    """Modifier une mission BORNÉE déjà créée : le contrat natif fige son périmètre à la création (genèse chaînée par hachage), donc la modification est une
+    mission SUCCESSEUR liée à l'ancienne, l'ancienne étant close par la fonction native d'abandon (historique conservé, rien n'est supprimé)."""
+    M = _mod()
+    ancienne = _charge_meta(a)
+    if not ancienne:
+        return 2
+    d_old = _mdir(Path(a.base), a.nom)
+    if ancienne.get("remplacee_par"):
+        out(f"Refus : la mission « {a.nom} » a déjà été remplacée par « {ancienne['remplacee_par']['nom']} ».")
+        return 2
+    if (_mdir(Path(a.base), a.nouveau) / "mission.json").exists():
+        out(f"Refus : la mission « {a.nouveau} » existe déjà.")
+        return 2
+    pr = M.project_mission(mission_id=ancienne["mission_id"], mission_store_dir=d_old / "store", hold_store_dir=d_old / "holds")
+    if pr.get("status") != M.STATUS_PROJECTION_OK or pr.get("current_state") not in M._ABORT_ELIGIBLE_STATES:
+        out(f"Refus : la mission « {a.nom} » ne peut pas être remplacée depuis l'état {pr.get('current_state')} (états admis : {', '.join(M._ABORT_ELIGIBLE_STATES)}).")
+        return 2
+    decl = ancienne["declaration_candidate"]
+    ns = SimpleNamespace(base=a.base, nom=a.nouveau, objectif=a.objectif or decl["objectif"], chemins=a.chemins or ",".join(decl["perimetre_chemins"]),
+                         max_actions=a.max_actions or decl["max_actions"], mandat_ref=a.mandat_ref or decl["mandat_ref"], responsable=a.responsable or decl.get("responsable"),
+                         executant=a.executant or decl.get("executant_candidat"), ressources=a.ressources or ",".join(decl.get("ressources", [])))
+    if cmd_mission_creer(ns) != 0:
+        out("Refus : la mission successeur n'a pas été créée ; l'ancienne reste inchangée.")
+        return 2
+    d_new = _mdir(Path(a.base), a.nouveau)
+    nouvelle = json.loads((d_new / "mission.json").read_text(encoding="utf-8"))
+    ab = M.abort_bounded_mission(mission_id=ancienne["mission_id"], abort_class=("ABORT_WHILE_HOLD" if pr.get("current_state") == M.S_HELD else "ABORT_BEFORE_MUTATION"
+                                 if pr.get("current_state") in (M.S_CREATED, M.S_WORKTREE_BOUND, M.S_ACTION_PREPARED) else "ABORT_AFTER_EXECUTION_KEPT_BEFORE_GIT_DISPOSITION"),
+                                 abort_reference=f"remplacée par {a.nouveau} : {a.raison}", mission_store_dir=d_old / "store")
+    nouvelle["remplace"] = {"nom": a.nom, "mission_id": ancienne["mission_id"], "raison": a.raison, "etat_de_l_ancienne_avant": pr.get("current_state"),
+                            "revision_ancienne_avant": pr.get("revision")}
+    (d_new / "mission.json").write_text(_json(nouvelle), encoding="utf-8")
+    if ab["status"] != M.STATUS_MISSION_ABORTED:
+        out(f"ATTENTION : successeur créé mais l'abandon natif de l'ancienne a été refusé ({ab.get('reason')}). Les deux missions existent ; aucune n'est supprimée.")
+        return 2
+    ancienne["remplacee_par"] = {"nom": a.nouveau, "mission_id": nouvelle["mission_id"], "raison": a.raison, "abandon_revision": ab["revision"]}
+    (d_old / "mission.json").write_text(_json(ancienne), encoding="utf-8")
+    out(f"Mission « {a.nom} » close par abandon natif ({ab['abort_class']}, révision {ab['revision']}) ; successeur « {a.nouveau} » créé. Les deux historiques sont conservés ; le nettoyage automatique est désactivé.")
+    out("Le périmètre et le mandat du successeur sont de NOUVELLES déclarations : aucune autorité n'est héritée de l'ancienne mission.")
+    return 0
+
 
 # ───────────────────────── C19 : niveau 2 (comprendre et optimiser) ─────────────────────────
 ADMIN = RUNTIME / "obsidia_product_admin_cli_v1.py"
@@ -938,8 +1006,15 @@ K1_RECORD = "kxpre-37ca3e8f8137f0d0ce3508f8f420c361"
 K1_TEST = "tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval"
 
 
+FOUNDER_QUALIF = RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_FOUNDER_QUALIFICATIONS_V1.json"
+
+
 def cmd_fond_etat(a) -> int:
     """État des préconditions sur CETTE machine : existence de fichiers seulement. La clé K1 n'est ni lue, ni déchiffrée, ni affichée."""
+    if FOUNDER_QUALIF.is_file():
+        k = json.loads(FOUNDER_QUALIF.read_text(encoding="utf-8"))["qualifications"][0]
+        out(f"Qualification K1 du Fondateur : {k['resultat']} — exécution personnelle du Fondateur (déclaration conservée telle que rapportée : {k['pass']} PASS, {k['duree_secondes']} s, clé DPAPI locale non lue par la CLI).")
+        out("  Elle établit l'authenticité cryptographique LOCALE de l'enregistrement PRE ; elle n'est NI une attestation externe de l'identité civile, NI une ratification constitutionnelle.\n")
     local = os.environ.get("LOCALAPPDATA", "")
     blob = Path(local) / "Obsidia" / "KX108" / "kernel-hmac-v1.dpapi" if local else None
     rec = next(iter((K1_PRE_ROOT / "decisions").glob(K1_RECORD + ".json")), None) if (K1_PRE_ROOT / "decisions").is_dir() else None
@@ -1198,13 +1273,17 @@ def cmd_proj_verifier(a) -> int:
 
 def cmd_proj_preparer(a) -> int:
     src = Path(a.source_fichier).read_text(encoding="utf-8")
-    r = _EP().prepare(Path(a.base), a.nom, cible=a.cible, source=src)
+    tests = json.loads(Path(a.tests).read_text(encoding="utf-8")) if a.tests else None
+    actuelle = Path(a.source_actuelle).read_text(encoding="utf-8") if a.source_actuelle else None
+    r = _EP().prepare(Path(a.base), a.nom, cible=a.cible, source=src, tests=tests, operation=a.operation, fonction=a.fonction, actuelle=actuelle)
     if r["status"] != "PREPARED_CANDIDATE_ONLY":
         out(f"Refus : {r['reason']} {r.get('detail', '')}")
         return 2
-    out(f"Préparation {r['preparation']} (candidat seulement, rien n'est écrit dans le dépôt) : Obsidure {r['obsidure']} · patch {r['patch_check']} · qualification {r['qualification']}")
+    out(f"Préparation {r['preparation']} (candidat seulement, rien n'est écrit dans le dépôt) : Obsidure {r['obsidure']} · patch {r['patch_check']} · bac à sable {r['bac_a_sable']} · qualification {r['qualification']}")
     if r["reasons"]:
         out("  motifs : " + ", ".join(r["reasons"]))
+    if r["bac_a_sable"] == "NO_CASES":
+        out("  Aucun test fonctionnel fourni (--tests) : seule la syntaxe est qualifiée.")
     out(f"Candidat sha256 {r['candidate_sha256'][:16]}… · appliqué : {r['applied']} · exécution autorisée : {r['execution_authorized']}. L'application réelle exige KX108 et une décision humaine.")
     return 0 if r["qualification"] == "TECHNICAL_CANDIDATE_READY_FOR_REVIEW" else 2
 
@@ -1327,6 +1406,86 @@ def _param(act) -> dict:
             "choix": list(act.choices) if act.choices else None, "defaut": (None if act.default in (None, argparse.SUPPRESS) else act.default), "aide": act.help or ""}
 
 
+ZONES_META = RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_ZONES_METADATA_V1.json"
+_INTROSPECT = r'''
+import argparse, importlib.util, json, sys
+from pathlib import Path
+path = Path(sys.argv[1]).resolve()
+class _Cap(Exception):
+    pass
+cap = {}
+def _grab(self, *a, **k):
+    cap["p"] = self
+    raise _Cap()
+argparse.ArgumentParser.parse_args = _grab
+argparse.ArgumentParser.parse_known_args = _grab
+sys.path[:0] = [str(path.parent), str(path.parent.parent)]
+spec = importlib.util.spec_from_file_location("zone_mod", str(path))
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+try:
+    try:
+        m.main([])
+    except TypeError:
+        sys.argv = [str(path)]
+        m.main()
+except (_Cap, SystemExit):
+    pass
+p = cap.get("p")
+def prm(a):
+    return {"nom": (a.option_strings[-1] if a.option_strings else a.dest), "positionnel": not a.option_strings, "obligatoire": bool(a.required or not a.option_strings),
+            "repetable": a.__class__.__name__ == "_AppendAction", "drapeau": a.__class__.__name__ in ("_StoreTrueAction", "_StoreFalseAction"),
+            "choix": list(a.choices) if a.choices else None, "defaut": (None if a.default in (None, argparse.SUPPRESS) else "<valeur par défaut>"), "aide": a.help or ""}
+def walk(par, prefix):
+    subs = [x for x in par._actions if isinstance(x, argparse._SubParsersAction)]
+    own = [prm(x) for x in par._actions if not isinstance(x, (argparse._HelpAction, argparse._SubParsersAction))]
+    if not subs:
+        return [{"commande": prefix.strip(), "parametres": own}]
+    res = []
+    for name, sp in subs[0].choices.items():
+        res += walk(sp, prefix + " " + name)
+    return res
+print("JSON:" + json.dumps({"commandes": (walk(p, "") if p else [])}, ensure_ascii=False))
+'''
+_ZONE_SCRIPTS = {"admin": "scripts/obsidia_p1_admin_cli_v1.py", "organisation": "obsidia_product_admin_cli_v1.py", "gouvernance": "obsidia_governance_cli_v1.py",
+                 "approbation-pre": "scripts/obsidia_build_pre_approval_cli_v1.py", "produit": "apps/p1_governance_console/cli/obsidia_p1.py",
+                 "qualification": "apps/p1_governance_console/cli/p1_capacites.py", "rejeu-consolide": "scripts/p1_s34_consolidated_replay_v1.py",
+                 "rejeu-s34": "scripts/p1_s34_replay_v1.py"}
+
+
+def _effet_d_apres_les_parametres(params: list) -> str:
+    noms = " ".join(p["nom"] for p in params)
+    if "--db" in noms or "--replay-db" in noms or "--registry-db" in noms:
+        return "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native"
+    if "--output" in noms or "--sortie" in noms:
+        return "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native"
+    return "LECTURE (aucun paramètre de sortie ou de base)"
+
+
+def _introspecter_zone(zone: str) -> list:
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("OBSIDIA_")}
+    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", _INTROSPECT, str(RUNTIME / _ZONE_SCRIPTS[zone])], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", cwd=str(RUNTIME), env={**env, "PYTHONPATH": str(RUNTIME)})
+    ligne = next((l for l in p.stdout.splitlines() if l.startswith("JSON:")), None)
+    if ligne is None:
+        raise RuntimeError(f"introspection impossible pour la zone {zone}: {p.stderr[-300:]}")
+    cmds = json.loads(ligne[5:])["commandes"]
+    for c in cmds:
+        c["commande"] = c["commande"] or "(sans sous-commande)"
+        c["effet_d_apres_les_parametres"] = _effet_d_apres_les_parametres(c["parametres"])
+    return cmds
+
+
+def _zones_natives() -> dict:
+    meta = json.loads(ZONES_META.read_text(encoding="utf-8"))["zones"]
+    res = {}
+    for zone, m in meta.items():
+        z = dict(m)
+        z["commandes"] = _introspecter_zone(zone)
+        res[zone] = z
+    return res
+
+
 def build_reference() -> dict:
     meta = json.loads(FUNC_META.read_text(encoding="utf-8"))["commandes"]
     ap = build_parser()
@@ -1339,13 +1498,8 @@ def build_reference() -> dict:
             params = [_param(x) for x in cp._actions if not isinstance(x, (argparse._HelpAction, argparse._SubParsersAction))]
             cmds[key] = {"commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] " + key, "parametres": params, **meta.get(key, {"resume": "MÉTADONNÉES MANQUANTES"})}
     n_demo = len(json.loads((RUNTIME / "apps" / "p1_governance_console" / "reference" / "P1_DEMO_SCENARIO.json").read_text(encoding="utf-8"))["etapes"])
-    autres = {"organisation": "opérations de lecture/projection du parcours d'administration (24) : `obsidia_p1_cli_v1.py organisation <opération> --input ENVELOPPE --at ISO [--actor --unit --mission --resource --assignment --transition …] [--format json|text|markdown] [--output NOUVEAU_FICHIER]` ; résultat READ_ONLY_RESULT avec result_hash ; aucune autorité ; --output refuse d'écraser (code 3) ; détail : `organisation --help`.",
-              "gouvernance": "status, sigma-domains, sigma-tooling, product-intake, product-translate, os4-evaluate, os4-registry-evaluate, c875-jurisdiction-pair, merkle, execute, r8-inspect : lecture seule, KX108_ONLY, `execute` répond HOLD (G1_G2_EXECUTION_NOT_RELEASED) ; entrées JSON sur STDIN avec --stdin.",
-              "admin": "14 zones d'administration native (status, founder, trust, verifier, sigma, writer, build, pre, post, transaction, c132, contextual-rule, constitution, create) : consultation et préparation non souveraines ; `admin founder review` et `admin pre status` rapportent l'état réel (HOLD).",
-              "qualification": "liste | fiche CNN | verifier CNN : fiches des 27 fonctions et rejeu isolé de leurs tests.",
-              "rejeu-consolide": "--suites d7,d6,g4o,s35 [--conserver-rapports DOSSIER] : requalification S34/S35 contre le runtime consolidé (Windows).",
-              "demo": f"[--pause] : démonstration ({n_demo} étapes) dans une copie jetable ; chaque étape est étiquetée EXÉCUTÉ ou CONSULTÉ ; `--pause` ne bloque jamais hors terminal."}
-    return {"schema": "P1_FUNCTION_REFERENCE_V1", "date": "2026-12-24", "point_d_entree": "assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py", "conventions": CONVENTIONS, "zone_fonctions": cmds, "autres_zones": autres,
+    autres = {"demo": f"[--pause] : démonstration ({n_demo} étapes) dans une copie jetable ; chaque étape est étiquetée EXÉCUTÉ ou CONSULTÉ ; `--pause` ne bloque jamais hors terminal."}
+    return {"schema": "P1_FUNCTION_REFERENCE_V1", "date": "2026-12-24", "point_d_entree": "assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py", "conventions": CONVENTIONS, "zone_fonctions": cmds, "zones_natives": _zones_natives(), "autres_commandes": autres,
             "usage_pour_une_interface": "Une interface appelle ces commandes comme des fonctions non souveraines : elle transmet les paramètres, affiche les statuts et les refus (code 2) tels quels, n'invente aucune autorisation et ne contourne aucun HOLD. Elle ne décide rien (FRONTEND_AUTHORITY = NONE)."}
 
 
@@ -1365,7 +1519,20 @@ def render_markdown(ref: dict) -> str:
         L.append("- **Paramètres** : " + ("; ".join(f"`{p['nom']}`{' (obligatoire)' if p['obligatoire'] else ''}{' (répétable)' if p['repetable'] else ''}{' [' + '|'.join(map(str, p['choix'])) + ']' if p['choix'] else ''}" for p in ps) or "aucun"))
         L += [f"- **Fonctions natives réutilisées** : {', '.join(v['fonctions_natives'])}", f"- **Résultat** : {v['sortie']}", f"- **Préconditions** : {v['preconditions']}", f"- **Refus et erreurs** : {v['refus_et_erreurs']}",
               f"- **Preuves** : {v['preuves']}", f"- **Effet** : {v['effet']}", f"- **Limites** : {v['limites']}", ""]
-    L += ["## Autres zones", ""] + [f"- **{k}** : {v}" for k, v in ref["autres_zones"].items()]
+    L += ["## Zones natives (introspection de leurs analyseurs réels)", "",
+          "Appelables par la même porte unique : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py <zone> <commande> [options]`. Chaque zone garde son contrat natif ; la CLI unique ne les réécrit pas.", ""]
+    for zone, z in ref["zones_natives"].items():
+        L += [f"### Zone `{zone}`", "", z["role"], "", f"- **Source native** : {z['source']}", f"- **Entrées** : {z['entrees']}", f"- **Sorties** : {z['sorties']}",
+              "- **Codes de sortie** : " + " ; ".join(f"`{k}` = {v}" for k, v in z["codes_de_sortie"].items()), f"- **Préconditions** : {z['preconditions']}",
+              f"- **Refus et erreurs** : {z['erreurs']}", f"- **Preuves** : {z['preuves']}", f"- **Effet** : {z['effet']}", f"- **Limites d'autorité** : {z['limites_d_autorite']}", ""]
+        if z.get("groupes"):
+            L += ["**Groupes**", ""] + [f"- `{g}` : {t}" for g, t in z["groupes"].items()] + [""]
+        L += [f"**Commandes de la zone `{zone}` ({len(z['commandes'])})**", ""]
+        for c in z["commandes"]:
+            ps = c["parametres"]
+            L.append(f"- `{zone} {c['commande']}`" + (" — " + "; ".join(f"`{q['nom']}`{' (obligatoire)' if q['obligatoire'] else ''}{' (répétable)' if q['repetable'] else ''}{' [' + '|'.join(map(str, q['choix'])) + ']' if q['choix'] else ''}" for q in ps) if ps else " — aucun paramètre") + f" · effet d'après les paramètres : {c['effet_d_apres_les_parametres']}")
+        L.append("")
+    L += ["## Autres commandes de la porte unique", ""] + [f"- **{k}** : {v}" for k, v in ref["autres_commandes"].items()]
     return "\n".join(L) + "\n"
 
 
@@ -1414,6 +1581,75 @@ def cmd_fond_procedure(a) -> int:
         return 2
     out(K1_DOC.read_text(encoding="utf-8"))
     return 0
+
+
+# ───────────────────────── C19 : analyse structurelle et optimisation gouvernée (BUILD08, module natif réutilisé tel quel) ─────────────────────────
+def _OPT():
+    import obsidia_product_structural_optimization_v1 as O
+    return O
+
+
+def _sortie_scellee(a, corps: dict) -> int:
+    if not getattr(a, "sortie", None):
+        return 0
+    pth = Path(a.sortie)
+    if pth.exists():
+        out("Refus : la sortie existe déjà.")
+        return 2
+    pth.parent.mkdir(parents=True, exist_ok=True)
+    pth.write_text(_json(_sceller(corps)), encoding="utf-8")
+    out(f"Résultat scellé : {pth} (relecture : `fonctions relire {pth}`)")
+    return 0
+
+
+def cmd_opt_analyser(a) -> int:
+    """Analyse structurelle d'un modèle (entités, relations, faits) : cycles, tâches bloquées, ressources indisponibles, responsabilités sans titulaire, redondances SUSPECTÉES."""
+    r = _OPT().analyze_structure(json.loads(Path(a.modele).read_text(encoding="utf-8")))
+    if r["status"] != "ANALYZED":
+        out(f"Refus : modèle invalide ({r.get('reason')}).")
+        return 2
+    out(f"Analyse structurelle (non autorisante) : {len(r['findings'])} constat(s), {len(r['unknowns'])} inconnue(s). Empreinte du modèle {r['model_sha256'][:16]}…")
+    for f in r["findings"]:
+        cible = f.get("entity") or f.get("entities") or f.get("subject")
+        out(f"  [{f['status']}] {f['kind']} — {cible}")
+    out("Un constat n'est une preuve que s'il est VERIFIED (sources fournies). SUSPECTED_NOT_VERIFIED = similarité seulement.")
+    return _sortie_scellee(a, {"status": "STRUCTURAL_ANALYSIS", "analyse": r, "authorizing": False})
+
+
+def cmd_opt_mesurer(a) -> int:
+    """Compare une situation initiale et une situation mesurée EN LABORATOIRE ; refuse l'intégration si une fonction à préserver est perdue."""
+    d = json.loads(Path(a.mesure).read_text(encoding="utf-8"))
+    manque = [k for k in ("baseline", "projected", "measured", "required_preserve") if k not in d]
+    if manque:
+        out("Refus : clés manquantes : " + ", ".join(manque))
+        return 2
+    r = _OPT().evaluate_synthetic_effects(baseline=d["baseline"], projected=d["projected"], measured=d["measured"], required_preserve=d["required_preserve"])
+    out(f"Mesure comparative (classe de preuve {r['evidence_class']}) : écarts {json.dumps(r['delta'], ensure_ascii=False)} · fonctions à préserver perdues : {r['lost_preserved'] or 'aucune'}")
+    out(f"Statut d'intégration : {r['integration_status']}")
+    out("Cette mesure vaut pour VOS conditions initiales et finales documentées ; elle ne prouve aucun gain métier général.")
+    rc = _sortie_scellee(a, {"status": "OPTIMIZATION_MEASUREMENT", "mesure": r, "authorizing": False})
+    return rc or (2 if r["lost_preserved"] else 0)
+
+
+def cmd_opt_comparer(a) -> int:
+    """Compare des candidats d'optimisation selon des critères SANS pondération universelle : aucun classement n'est produit."""
+    O = _OPT()
+    d = json.loads(Path(a.candidats).read_text(encoding="utf-8"))
+    cands = []
+    for c in d.get("candidats", []):
+        cands.append(c if "candidate_sha256" in c else O.make_candidate(**c))
+        if "candidate_sha256" in c and not O.verify_candidate(c)["valid"]:
+            out(f"Refus : candidat {c.get('candidate_id')} altéré (empreinte invalide).")
+            return 2
+    if not cands:
+        out("Refus : aucun candidat.")
+        return 2
+    r = O.compare_candidates(cands, criteria=d.get("criteres", []))
+    for row in r["candidates"]:
+        inc = row["incompatible_constraints"]
+        out(f"  {row['candidate_id']} : " + ("recevable pour relecture" if row["admissible_for_review"] else "INCOMPATIBLE avec " + ", ".join(inc)) + " · " + ", ".join(f"{k}={v['value']}({v['status']})" for k, v in row["criteria"].items()))
+    out(f"Classement : {r['ranking']} — {r['ranking_reason']}")
+    return _sortie_scellee(a, {"status": "OPTIMIZATION_COMPARISON", "comparaison": r, "authorizing": False})
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1480,6 +1716,10 @@ def build_parser() -> argparse.ArgumentParser:
     x = top.add_parser("intake"); x.add_argument("--fichier", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_intake)
     x = top.add_parser("relire"); x.add_argument("fichier"); x.set_defaults(fn=cmd_relire)
 
+    op = top.add_parser("optimisation").add_subparsers(dest="cmd", required=True)
+    x = op.add_parser("analyser"); x.add_argument("modele"); x.add_argument("--sortie"); x.set_defaults(fn=cmd_opt_analyser)
+    x = op.add_parser("mesurer"); x.add_argument("mesure"); x.add_argument("--sortie"); x.set_defaults(fn=cmd_opt_mesurer)
+    x = op.add_parser("comparer"); x.add_argument("candidats"); x.add_argument("--sortie"); x.set_defaults(fn=cmd_opt_comparer)
     pj = top.add_parser("projet").add_subparsers(dest="cmd", required=True)
     x = pj.add_parser("creer"); x.add_argument("nom"); x.add_argument("--objectif", required=True)
     x.add_argument("--operation", required=True, choices=["CONSTRUCT", "ADAPT", "REPAIR", "EXTEND", "INTEGRATE", "TRANSFORM", "MIGRATE", "OPTIMIZE", "REUNIFY"])
@@ -1492,7 +1732,9 @@ def build_parser() -> argparse.ArgumentParser:
     x = pj.add_parser("comparer"); x.add_argument("nom"); x.add_argument("--v1", type=int, required=True); x.add_argument("--v2", type=int, required=True); x.set_defaults(fn=cmd_proj_comparer)
     x = pj.add_parser("affecter"); x.add_argument("nom"); x.add_argument("--executant", required=True); x.add_argument("--organisation", required=True); x.set_defaults(fn=cmd_proj_affecter)
     x = pj.add_parser("verifier"); x.add_argument("nom"); x.add_argument("--mandat"); x.set_defaults(fn=cmd_proj_verifier)
-    x = pj.add_parser("preparer"); x.add_argument("nom"); x.add_argument("--cible", required=True); x.add_argument("--source-fichier", dest="source_fichier", required=True); x.set_defaults(fn=cmd_proj_preparer)
+    x = pj.add_parser("preparer"); x.add_argument("nom"); x.add_argument("--cible", required=True); x.add_argument("--source-fichier", dest="source_fichier", required=True)
+    x.add_argument("--tests", help="JSON : liste de cas {nom, expression, attendu | leve} exécutés dans un bac à sable isolé"); x.add_argument("--operation", choices=["creer", "ajouter-fonction", "modifier-fonction"], default="creer")
+    x.add_argument("--fonction", help="nom de la fonction à modifier (modifier-fonction)"); x.add_argument("--source-actuelle", dest="source_actuelle", help="source existante à adapter ou réparer (ajouter-fonction, modifier-fonction)"); x.set_defaults(fn=cmd_proj_preparer)
     x = pj.add_parser("resultats"); x.add_argument("nom"); x.set_defaults(fn=cmd_proj_resultats)
 
     ms = top.add_parser("mission").add_subparsers(dest="cmd", required=True)
@@ -1506,6 +1748,9 @@ def build_parser() -> argparse.ArgumentParser:
     x = ms.add_parser("creer"); x.add_argument("nom"); x.add_argument("--objectif", required=True); x.add_argument("--chemins", required=True)
     x.add_argument("--max-actions", dest="max_actions", type=int, default=1); x.add_argument("--mandat-ref", dest="mandat_ref", required=True)
     x.add_argument("--responsable"); x.add_argument("--executant"); x.add_argument("--ressources"); x.set_defaults(fn=cmd_mission_creer)
+    x = ms.add_parser("remplacer"); x.add_argument("nom"); x.add_argument("--nouveau", required=True); x.add_argument("--raison", required=True)
+    x.add_argument("--objectif"); x.add_argument("--chemins"); x.add_argument("--max-actions", dest="max_actions", type=int); x.add_argument("--mandat-ref", dest="mandat_ref")
+    x.add_argument("--responsable"); x.add_argument("--executant"); x.add_argument("--ressources"); x.set_defaults(fn=cmd_mission_remplacer)
     for n, f in (("etat", cmd_mission_etat), ("reprendre", cmd_mission_reprendre), ("verifier-reprise", cmd_mission_verifier_reprise)):
         x = ms.add_parser(n); x.add_argument("nom"); x.set_defaults(fn=f)
     x = ms.add_parser("suspendre"); x.add_argument("nom"); x.add_argument("--type", default="SECURITY_OR_PROTECTED_BOUNDARY"); x.add_argument("--raison", required=True)
@@ -1519,10 +1764,11 @@ def build_parser() -> argparse.ArgumentParser:
     x = of.add_parser("perimetre"); x.add_argument("--domaine"); x.set_defaults(fn=cmd_offre_perimetre)
 
     m = top.add_parser("memoire").add_subparsers(dest="cmd", required=True)
-    x = m.add_parser("creer"); x.add_argument("--session", required=True); x.add_argument("--relation", action="append"); x.set_defaults(fn=cmd_mem_creer)
+    x = m.add_parser("creer"); x.add_argument("--session", required=True); x.add_argument("--relation", action="append"); x.add_argument("--persister", action="store_true", help="enregistre aussi l\'association de session (chaînée) pour la retrouver après un redémarrage"); x.set_defaults(fn=cmd_mem_creer)
     m.add_parser("lister").set_defaults(fn=cmd_mem_lister)
     x = m.add_parser("voir"); x.add_argument("id"); x.set_defaults(fn=cmd_mem_voir)
     x = m.add_parser("reprendre"); x.add_argument("id"); x.add_argument("--session", required=True); x.set_defaults(fn=cmd_mem_reprendre)
+    x = m.add_parser("session-retrouver"); x.add_argument("--session", required=True); x.set_defaults(fn=cmd_mem_retrouver)
 
     return ap
 

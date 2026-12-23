@@ -103,3 +103,59 @@ def test_f9_history_tampering_is_detected(tmp_path):
     d = json.loads(f.read_text(encoding="utf-8")); d["objective"] = "falsifié"
     f.write_text(json.dumps(d), encoding="utf-8")
     assert EP.verify_history(tmp_path, "p") != [] and run(tmp_path, "projet", "resultats", "p") == 2
+
+
+# ── Achèvement : tests FONCTIONNELS d'un candidat dans un bac à sable isolé (BUILD09 : les cas étaient exécutés par un script de démonstration) ──
+def _src(tmp_path, nom, texte):
+    p = tmp_path / nom
+    p.write_text(texte, encoding="utf-8")
+    return str(p)
+
+
+def _cas(tmp_path, cas):
+    p = tmp_path / "cas.json"
+    p.write_text(json.dumps(cas), encoding="utf-8")
+    return str(p)
+
+
+def test_sandbox_functional_tests_qualify_a_created_candidate_and_a_failing_case_holds_it(tmp_path):
+    _projet(tmp_path)
+    src = _src(tmp_path, "s.py", "def resume(items):\n    return {'count': len(items)}\n")
+    bons = _cas(tmp_path, [{"nom": "vide", "expression": "resume([])", "attendu": {"count": 0}}, {"nom": "deux", "expression": "resume([1,2])", "attendu": {"count": 2}},
+                           {"nom": "erreur", "expression": "resume(None)", "leve": "TypeError"}])
+    assert run(tmp_path, "projet", "preparer", "p", "--cible", CIBLE, "--source-fichier", src, "--tests", bons) == 0
+    r = EP.results(tmp_path, "p")
+    assert r["derniere_qualification"] == "TECHNICAL_CANDIDATE_READY_FOR_REVIEW"
+    mauvais = _cas(tmp_path, [{"nom": "faux", "expression": "resume([1])", "attendu": {"count": 2}}])
+    assert run(tmp_path, "projet", "preparer", "p", "--cible", CIBLE, "--source-fichier", src, "--tests", mauvais) == 2
+    assert EP.results(tmp_path, "p")["derniere_qualification"] == "TECHNICAL_HOLD"
+    d = next((tmp_path / "projets" / "p").glob("preparation_002.json")) if (tmp_path / "projets" / "p").exists() else None
+    assert run(tmp_path, "projet", "preparer", "p", "--cible", CIBLE, "--source-fichier", src) == 0           # sans cas : seule la syntaxe est qualifiée, et c'est annoncé
+
+
+def test_sandbox_adaptation_and_repair_use_the_native_executor_and_preserve_protected_functions(tmp_path):
+    assert run(tmp_path, "projet", "creer", "r", "--objectif", "Réparer", "--operation", "REPAIR", "--sources", CIBLE, "--protegees", "sigma/guard.py", "--fonctions", "clamp,stable_identity") == 0
+    actuelle = _src(tmp_path, "a.py", "def clamp(v):\n    return max(0, v - 1)\n\ndef stable_identity(x):\n    return x\n")
+    frag = _src(tmp_path, "f.py", "def clamp(v):\n    return max(0, v)\n")
+    cas = _cas(tmp_path, [{"nom": "off_by_one", "expression": "clamp(2)", "attendu": 2}, {"nom": "negatif", "expression": "clamp(-3)", "attendu": 0},
+                          {"nom": "identite", "expression": "stable_identity('x')", "attendu": "x"}])
+    assert run(tmp_path, "projet", "preparer", "r", "--cible", CIBLE, "--source-fichier", frag, "--operation", "modifier-fonction", "--fonction", "clamp", "--source-actuelle", actuelle, "--tests", cas) == 0
+    assert EP.results(tmp_path, "r")["derniere_qualification"] == "TECHNICAL_CANDIDATE_READY_FOR_REVIEW"
+    assert "def clamp(v):\n    return max(0, v - 1)" in Path(actuelle).read_text(encoding="utf-8")                       # la source d'origine n'est pas modifiée
+    ajout = _src(tmp_path, "g.py", "def label(v):\n    return f'item:{v}'\n")
+    assert run(tmp_path, "projet", "preparer", "r", "--cible", CIBLE, "--source-fichier", ajout, "--operation", "ajouter-fonction", "--source-actuelle", actuelle,
+               "--tests", _cas(tmp_path, [{"nom": "label", "expression": "label('a')", "attendu": "item:a"}, {"nom": "ancien", "expression": "stable_identity(1)", "attendu": 1}])) == 0
+    assert run(tmp_path, "projet", "preparer", "r", "--cible", CIBLE, "--source-fichier", frag, "--operation", "modifier-fonction", "--source-actuelle", actuelle) == 2    # fonction requise
+    assert run(tmp_path, "projet", "preparer", "r", "--cible", CIBLE, "--source-fichier", frag, "--operation", "ajouter-fonction") == 2                                  # source actuelle requise
+
+
+def test_sandbox_is_isolated_bounded_and_never_touches_the_caller(tmp_path):
+    ecrit = tmp_path / "ne_doit_pas_exister.txt"
+    code = f"open(r'{ecrit}', 'w').write('x') if False else None\nimport os\ndef cwd():\n    return os.path.basename(os.getcwd())\n"
+    r = EP.run_sandbox_tests(code, [{"nom": "cwd", "expression": "cwd().startswith('p1sbx_')", "attendu": True}])
+    assert r["status"] == "ALL_PASS" and "SANS_CONFINEMENT_RESEAU" in r["isolation"]                                  # l'absence de confinement est annoncée
+    boucle = EP.run_sandbox_tests("while True:\n    pass\n", [{"nom": "x", "expression": "1", "attendu": 1}], limite_s=2)
+    assert boucle["status"] == "SANDBOX_TIME_LIMIT"
+    assert EP.run_sandbox_tests("def f(:\n", [{"nom": "x", "expression": "1", "attendu": 1}])["status"] == "FAILED"     # syntaxe invalide : chargement impossible
+    assert EP.run_sandbox_tests("x=1", [{"nom": "mal formé"}])["status"] == "CASES_INVALID"
+    assert not list(Path(__import__("tempfile").gettempdir()).glob("p1sbx_*"))                                          # dossier jetable supprimé

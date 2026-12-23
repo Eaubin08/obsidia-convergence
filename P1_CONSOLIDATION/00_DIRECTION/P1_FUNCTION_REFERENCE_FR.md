@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (57 commandes)
+## Zone `fonctions` (62 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -394,7 +394,7 @@ Rejoue les parcours réels des 15 fonctionnalités et affiche leurs critères.
 
 ### `fonctions fondateur k1-etat`
 
-Vérifie l'existence des 4 éléments K1 sur ce poste, sans lire la clé.
+Affiche la qualification K1 déjà réussie par le Fondateur (provenance conservée) et vérifie l'existence des 4 éléments K1 sur ce poste, sans lire la clé.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur k1-etat`
 - **Paramètres** : aucun
@@ -404,7 +404,7 @@ Vérifie l'existence des 4 éléments K1 sur ce poste, sans lire la clé.
 - **Refus et erreurs** : éléments absents (code 2)
 - **Preuves** : —
 - **Effet** : LECTURE
-- **Limites** : Ne lit ni ne déchiffre la clé.
+- **Limites** : Ne lit ni ne déchiffre la clé. La qualification affichée est une déclaration du Fondateur ; elle n'est pas une attestation externe d'identité ni une ratification.
 
 ### `fonctions fondateur k1-procedure`
 
@@ -432,7 +432,7 @@ Rejoue le test K1 avec la clé locale du Fondateur ; exige --confirmer.
 - **Refus et erreurs** : sans --confirmer : refus ; échec : enregistrement/clé/authenticité
 - **Preuves** : aucune écriture disque ; clé en mémoire seulement
 - **Effet** : LECTURE (clé déchiffrée en mémoire)
-- **Limites** : Voir P1_FOUNDER_REPLAY_COMMANDS.md.
+- **Limites** : Rejeu à la seule initiative du Fondateur ; déjà réussi le 24/12/2026 (P1_FOUNDER_QUALIFICATIONS_V1.json). L'assistant ne la relance jamais.
 
 ### `fonctions ancrage contrat`
 
@@ -517,6 +517,48 @@ Relit un candidat scellé (alias de traducteurs relire).
 - **Preuves** : candidate_sha256
 - **Effet** : LECTURE
 - **Limites** : —
+
+### `fonctions optimisation analyser`
+
+Analyse structurelle d'un modèle (entités, relations, faits) : cycles de dépendance, tâches bloquées, ressources indisponibles, responsabilités sans titulaire, redondances SUSPECTÉES, informations contradictoires ou inconnues.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] optimisation analyser`
+- **Paramètres** : `modele` (obligatoire); `--sortie`
+- **Fonctions natives réutilisées** : obsidia_product_structural_optimization_v1.analyze_structure, validate_model
+- **Résultat** : Liste de constats avec statut (VERIFIED, SUSPECTED_NOT_VERIFIED, UNVERIFIED_INSUFFICIENT_PROVENANCE, CONTRADICTORY) et empreinte du modèle ; code 0.
+- **Préconditions** : Fichier JSON du modèle : entities (id uniques), relations (source, target existants), facts (état épistémique valide, sources si non inconnu).
+- **Refus et erreurs** : Modèle invalide (identifiants dupliqués, relation vers une entité inconnue, état épistémique invalide, source manquante) : refus, code 2 ; --sortie existante : refus.
+- **Preuves** : Chaque constat cite ses sources ; sans source il reste UNVERIFIED ; la similarité seule reste SUSPECTED_NOT_VERIFIED.
+- **Effet** : LECTURE (+ écriture scellée d'un fichier neuf avec --sortie).
+- **Limites** : Analyse non autorisante ; ne décide rien, ne propose aucun effet réel ; ne remplace ni un graphe du monde ni un moteur cognitif.
+
+### `fonctions optimisation mesurer`
+
+Compare une situation initiale et une situation MESURÉE EN LABORATOIRE ; refuse l'intégration si une fonction à préserver est perdue.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] optimisation mesurer`
+- **Paramètres** : `mesure` (obligatoire); `--sortie`
+- **Fonctions natives réutilisées** : obsidia_product_structural_optimization_v1.evaluate_synthetic_effects
+- **Résultat** : Écarts par indicateur, fonctions préservées perdues, statut d'intégration (ELIGIBLE_FOR_GOVERNED_REVIEW ou REJECTED_CONSERVATION_VIOLATION), classe de preuve LAB_MEASURED ; code 0, ou 2 si une fonction à préserver est perdue.
+- **Préconditions** : Fichier JSON avec baseline, projected, measured (metrics, preserved) et required_preserve.
+- **Refus et erreurs** : Clé manquante : refus, code 2 ; conservation violée : code 2.
+- **Preuves** : Valeurs de base et mesurées fournies par l'utilisateur, écart calculé ; classe de preuve LAB_MEASURED.
+- **Effet** : LECTURE (+ écriture scellée avec --sortie).
+- **Limites** : Vaut pour VOS conditions initiales et finales documentées : ne prouve aucun gain métier général (BUILD08 : une mesure déterministe, pas d'inférence de population).
+
+### `fonctions optimisation comparer`
+
+Compare des candidats d'optimisation selon des critères SANS pondération universelle : signale les contraintes non négociables violées et les critères inconnus ; ne produit aucun classement.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] optimisation comparer`
+- **Paramètres** : `candidats` (obligatoire); `--sortie`
+- **Fonctions natives réutilisées** : obsidia_product_structural_optimization_v1.make_candidate, verify_candidate, compare_candidates
+- **Résultat** : Par candidat : recevable pour relecture ou INCOMPATIBLE avec telle contrainte ; valeurs par critère (KNOWN ou UNKNOWN) ; classement = None avec motif NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION ; code 0.
+- **Préconditions** : Fichier JSON : candidats (paramètres de make_candidate, ou candidats déjà scellés avec candidate_sha256) et criteres.
+- **Refus et erreurs** : Aucun candidat : refus, code 2 ; candidat scellé altéré (empreinte invalide) : refus, code 2.
+- **Preuves** : Empreinte candidate_sha256 vérifiée pour les candidats déjà scellés.
+- **Effet** : LECTURE (+ écriture scellée avec --sortie).
+- **Limites** : Ne désigne pas de meilleur candidat et n'autorise aucune intégration ; le choix reste humain, l'application KX108.
 
 ### `fonctions projet creer`
 
@@ -604,17 +646,17 @@ Vérifie mandat, capacités, dépendances ; rappelle C132/EAH/binder.
 
 ### `fonctions projet preparer`
 
-Prépare un candidat par le plan Obsidure natif, en mémoire ; vérifie le patch (check-only) et qualifie.
+Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (creer), ajout (ajouter-fonction) ou réparation (modifier-fonction) ; vérifie le patch ; exécute les tests fonctionnels fournis (--tests) dans un bac à sable isolé ; qualifie. N'écrit rien dans le dépôt.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet preparer`
-- **Paramètres** : `nom` (obligatoire); `--cible` (obligatoire); `--source-fichier` (obligatoire)
+- **Paramètres** : `nom` (obligatoire); `--cible` (obligatoire); `--source-fichier` (obligatoire); `--tests`; `--operation` [creer|ajouter-fonction|modifier-fonction]; `--fonction`; `--source-actuelle`
 - **Fonctions natives réutilisées** : periphery.agents.obsidure_native_plan / obsidure_native_repair_proposal / obsidure_repair_contract, check_patch_candidate, qualify_candidate, compare_conservation
 - **Résultat** : préparation N : Obsidure, patch, qualification ; code 0 si prêt pour revue
 - **Préconditions** : --cible ∈ sources autorisées, --source-fichier Python valide
 - **Refus et erreurs** : CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED
 - **Preuves** : preparation_NNN.json (candidat + qualification), candidate_sha256
 - **Effet** : CANDIDAT (aucun effet réel) ; ÉCRIT dans --base (laboratoire)
-- **Limites** : Rien n'est écrit dans le dépôt ; appliqué=false ; validation indépendante NOT_DEMONSTRATED.
+- **Limites** : Rien n'est écrit dans le dépôt ; appliqué=false ; validation indépendante NOT_DEMONSTRATED. Bac à sable : processus Python isolé (-I), dossier jetable supprimé, environnement minimal, entrée fermée, durée limitée (120 s par défaut) ; PAS de confinement réseau ni système de fichiers. Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Pour une opération sur une source existante, le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.
 
 ### `fonctions projet resultats`
 
@@ -671,6 +713,20 @@ Crée une mission bornée native persistante dans un dépôt de LABORATOIRE et l
 - **Preuves** : store/ (révisions immuables) ; mission.json
 - **Effet** : ÉCRIT dans --base (laboratoire)
 - **Limites** : Jamais le dépôt de l'utilisateur ; contrat candidat non autorisant.
+
+### `fonctions mission remplacer`
+
+Modifie une mission BORNÉE déjà créée : le contrat natif fige son périmètre à la création, donc la modification est une mission SUCCESSEUR liée à l'ancienne, l'ancienne étant close par l'abandon natif.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission remplacer`
+- **Paramètres** : `nom` (obligatoire); `--nouveau` (obligatoire); `--raison` (obligatoire); `--objectif`; `--chemins`; `--max-actions`; `--mandat-ref`; `--responsable`; `--executant`; `--ressources`
+- **Fonctions natives réutilisées** : obsidia_bounded_mission_v0.project_mission, create_bounded_mission, bind_work_unit, abort_bounded_mission
+- **Résultat** : Mission successeur créée (nouveau nom, nouvelle genèse), mission d'origine close (révision d'abandon), liens remplace/remplacee_par enregistrés ; code 0.
+- **Préconditions** : Mission d'origine connue, jamais remplacée, dans un état admis à l'abandon (CREATED, WORKTREE_BOUND, ACTION_PREPARED, HELD, ACTION_EXECUTED_KEPT) ; nouveau nom libre ; --raison obligatoire.
+- **Refus et erreurs** : Mission inconnue, déjà remplacée, nom existant, état non admis : refus, code 2 ; abandon natif refusé après création du successeur : avertissement explicite, code 2, aucune mission supprimée.
+- **Preuves** : Historiques append-only des deux missions ; classe d'abandon et révision citées ; liens croisés dans mission.json.
+- **Effet** : ÉCRITURE dans le dossier de laboratoire des missions (jamais votre dépôt) ; nettoyage destructeur automatique désactivé.
+- **Limites** : Aucune autorité n'est héritée : périmètre et mandat du successeur sont de nouvelles déclarations non autorisantes.
 
 ### `fonctions mission etat`
 
@@ -786,10 +842,10 @@ Affiche le périmètre commercial du livre blanc : 3 niveaux, 16 domaines, 10 me
 
 ### `fonctions memoire creer`
 
-Crée et persiste un checkpoint de mémoire fractale à partir d'une session de laboratoire.
+Crée et persiste un checkpoint de mémoire fractale à partir d'une session de laboratoire. Avec --persister : enregistre aussi l'association de session (chaînée) pour la retrouver après un redémarrage (`memoire session-retrouver`).
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] memoire creer`
-- **Paramètres** : `--session` (obligatoire); `--relation` (répétable)
+- **Paramètres** : `--session` (obligatoire); `--relation` (répétable); `--persister`
 - **Fonctions natives réutilisées** : persistent_fractal_memory.build_fractal_checkpoint/validate_checkpoint/persist_fractal_checkpoint
 - **Résultat** : checkpoint_id, liens retenus
 - **Préconditions** : --session ; --relation src,cible,TYPE,FORCE,preuve (TYPE ∈ DIRECT, INDIRECT, HYPOTHETICAL, CONFLICT, TEMPORAL, HIERARCHICAL, ANALOGICAL ; FORCE ∈ STRONG, MEDIUM, WEAK, UNCERTAIN)
@@ -840,11 +896,288 @@ Projette la continuité et associe le checkpoint à une nouvelle session.
 - **Effet** : LECTURE
 - **Limites** : Sans admission de connaissance.
 
-## Autres zones
+### `fonctions memoire session-retrouver`
 
-- **organisation** : opérations de lecture/projection du parcours d'administration (24) : `obsidia_p1_cli_v1.py organisation <opération> --input ENVELOPPE --at ISO [--actor --unit --mission --resource --assignment --transition …] [--format json|text|markdown] [--output NOUVEAU_FICHIER]` ; résultat READ_ONLY_RESULT avec result_hash ; aucune autorité ; --output refuse d'écraser (code 3) ; détail : `organisation --help`.
-- **gouvernance** : status, sigma-domains, sigma-tooling, product-intake, product-translate, os4-evaluate, os4-registry-evaluate, c875-jurisdiction-pair, merkle, execute, r8-inspect : lecture seule, KX108_ONLY, `execute` répond HOLD (G1_G2_EXECUTION_NOT_RELEASED) ; entrées JSON sur STDIN avec --stdin.
-- **admin** : 14 zones d'administration native (status, founder, trust, verifier, sigma, writer, build, pre, post, transaction, c132, contextual-rule, constitution, create) : consultation et préparation non souveraines ; `admin founder review` et `admin pre status` rapportent l'état réel (HOLD).
-- **qualification** : liste | fiche CNN | verifier CNN : fiches des 27 fonctions et rejeu isolé de leurs tests.
-- **rejeu-consolide** : --suites d7,d6,g4o,s35 [--conserver-rapports DOSSIER] : requalification S34/S35 contre le runtime consolidé (Windows).
+Après un redémarrage : retrouve la référence persistée d'une session et la ré-associe à son checkpoint.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] memoire session-retrouver`
+- **Paramètres** : `--session` (obligatoire)
+- **Fonctions natives réutilisées** : persistent_fractal_memory.rehydrate_session_checkpoint_reference
+- **Résultat** : Checkpoint retrouvé et projection de continuité ; indicateurs : registre cognitif restauré faux, autorité des preuves restaurée fausse, admission de connaissance fausse, exécution autorisée fausse ; code 0.
+- **Préconditions** : Une association de session persistée avec `memoire creer --persister`.
+- **Refus et erreurs** : Aucune association pour cette session, divergence de référence ou checkpoint altéré : HOLD natif, code 2.
+- **Preuves** : Chaîne d'associations (séquence, parent) et checkpoint rechargé et validé par hachage.
+- **Effet** : LECTURE du magasin de laboratoire.
+- **Limites** : Ne restaure ni le registre cognitif ni l'autorité des preuves ; KX108 seul admet une connaissance.
+
+## Zones natives (introspection de leurs analyseurs réels)
+
+Appelables par la même porte unique : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py <zone> <commande> [options]`. Chaque zone garde son contrat natif ; la CLI unique ne les réécrit pas.
+
+### Zone `admin`
+
+Surface d'administration NON souveraine : revue, préparation et vérification. Les opérations de registre G4Q ne s'exécutent que contre le registre de LABORATOIRE (C655) explicitement fourni et des preuves signées de laboratoire.
+
+- **Source native** : scripts/obsidia_p1_admin_cli_v1.py (module natif ; 80 commandes, 14 groupes)
+- **Entrées** : Arguments en ligne de commande ; fichiers JSON de déclaration, de demande ou de réponse ; bases de laboratoire (--db, --replay-db, --config) ; certaines commandes lisent des dossiers de dépendances G4P/G4Q situés dans le dossier Téléchargements de l'utilisateur.
+- **Sorties** : JSON sur la sortie standard (un schéma par commande, par exemple P1_ADMIN_STATUS_V1) ; les commandes à --output écrivent en plus le fichier demandé.
+- **Codes de sortie** : `0` = opération aboutie ; `2` = statut HOLD, REJECTED ou BLOCK, ou exception interceptée (refus légitime ou entrée invalide)
+- **Préconditions** : Dossiers de dépendances G4P/G4Q présents dans Téléchargements pour founder review, g4p/g4q et trust ; fichiers d'entrée valides ; base de laboratoire initialisée (trust lab-init) avant register, read, suspend, revoke, verify.
+- **Refus et erreurs** : Entrée absente ou invalide, hachage non conforme, rejeu détecté (base de rejeu), registre non initialisé : réponse HOLD ou REJECTED avec le motif, code 2.
+- **Preuves** : Reçus et dossiers JSON chaînés par hachage ; journal d'historique du registre de laboratoire (trust history) ; la section physical_witness de `status` est une DÉCLARATION fournie par l'utilisateur (USER_SUPPLIED_DECLARATION_NOT_REVALIDATED), pas une mesure.
+- **Effet** : LECTURE, ou ÉCRITURE d'un fichier candidat (--output), ou écriture dans une base de LABORATOIRE fournie (--db, --replay-db). Jamais d'effet sur le monde réel.
+- **Limites d'autorité** : Ne modifie jamais RULE_CONTRACT_REGISTRY, ne crée ni compte, ni service, ni ACL Windows, ne démarre aucun IPC, n'invoque pas le writer gouverné, n'émet aucune décision KX108, ne synthétise aucune approbation du Fondateur. FREEZE et RELEASE restent HOLD.
+
+**Groupes**
+
+- `status` : Instantané d'état (P1_ADMIN_STATUS_V1) : règles de registre TOOLING_BUILD actives, indicateurs d'autorité, liste des commandes.
+- `founder` : Préparation, vérification et revue des artefacts d'identité et de mandat du Fondateur (genèse, déclarations constituantes, challenges et signatures G4P/G4Q, mandats). Prépare des dossiers à signer ailleurs ; ne signe rien.
+- `trust` : Registre de confiance : demandes d'ancrage, validation, et registre de LABORATOIRE (lab-init, register, suspend, revoke, verify, history).
+- `verifier` : Demandes de vérificateur, défi et revue d'attestation de mesure ; préparation uniquement.
+- `sigma` : Revue, demande, dossiers de qualification, validation d'approbation et collecte de mesures natives de Sigma (consultatif).
+- `writer` : Plans et contrôles préalables du writer gouverné (preflight, isolation, comptes, déploiement, IPC, ACL, restauration) : PLANS seulement, le writer n'est jamais invoqué.
+- `build` : Revue des demandes de construction (build review).
+- `pre` : Statut des décisions PRE et soumission d'un PRE depuis une transaction.
+- `post` : Statut des décisions POST.
+- `transaction` : Colonne vertébrale de preuve d'une transaction (spine).
+- `c132` : Export de point de contrôle et demandes/revues de témoin C132.
+- `contextual-rule` : Déclaration, consommation et cycle de vie d'une règle contextuelle candidate.
+- `constitution` : Évaluation constitutionnelle d'une opération native (lecture ; le fichier de sortie doit être nouveau).
+- `create` : Préparation et revue d'une création.
+
+**Commandes de la zone `admin` (80)**
+
+- `admin status` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin founder review` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin founder genesis` — `--registry-db` · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder prepare` — `--identity` (obligatoire); `--constitution-ref` (obligatoire); `--key-id` (obligatoire); `--scope` (obligatoire); `--contract-version` (obligatoire); `--source-ref`; `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder g4p-prepare` — `--output` (obligatoire); `--ttl-seconds` · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder g4p-verify` — `--challenge` (obligatoire); `--response` (obligatoire); `--replay-db` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder g4p-import` — `--receipt` (obligatoire); `--receipt-sha256` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder g4q-prepare` — `--declaration` (obligatoire); `--mandate`; `--g4p-dir`; `--output` (obligatoire); `--fresh-challenge`; `--fresh-response`; `--replay-db`; `--g4p-receipt`; `--g4p-receipt-sha256` · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder signature-prepare` — `--declaration` (obligatoire); `--constitution` (obligatoire); `--output` (obligatoire); `--lifetime-seconds` · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder signature-import` — `--dossier` (obligatoire); `--response` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder signature-verify` — `--declaration` (obligatoire); `--constitution` (obligatoire); `--package` (obligatoire); `--replay-db` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder signature-consume-g4q` — `--declaration` (obligatoire); `--package` (obligatoire); `--receipt` (obligatoire); `--constitution` (obligatoire); `--replay-db` (obligatoire); `--g4p-dir`; `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder g4q-policy-prepare` — `--policy-body` (obligatoire); `--root-certificate-der` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder g4q-policy-import` — `--dossier` (obligatoire); `--response` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder g4q-policy-verify-candidate` — `--policy` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin founder g4q-challenge-prepare` — `--issuer-id` (obligatoire); `--issuer-jurisdiction-ref` (obligatoire); `--issuer-certificate-chain` (obligatoire); `--policy` (obligatoire); `--policy-predecessors` (obligatoire); `--replay-db` (obligatoire); `--ttl-seconds`; `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder g4q-verify` — `--binding`; `--revocation`; `--issuer-public-key`; `--expected-nonce` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin founder g4q-admit` — `--evidence-package` (obligatoire); `--policy` (obligatoire); `--policy-predecessors` (obligatoire); `--challenge` (obligatoire); `--expected-nonce` (obligatoire); `--replay-db` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder c875-review` — `--config` (obligatoire); `--machine-id` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin founder mandate-prepare` — `--mandate-id` (obligatoire); `--holder` (obligatoire); `--function` (obligatoire); `--jurisdiction` (obligatoire); `--origin-authority-ref` (obligatoire); `--declaration` (obligatoire); `--right` (obligatoire) (répétable); `--duty` (obligatoire) (répétable); `--limit` (obligatoire) (répétable); `--delegable-right` (répétable); `--delegation-condition` (répétable); `--delegable-function` (répétable); `--require-delegated-organization-relationship`; `--delegated-relationship-kind` (répétable); `--delegated-organization-ref`; `--authority-family`; `--principal-kind`; `--parent-mandate`; `--valid-from-utc`; `--expires-utc`; `--validity-kind` [FIXED_TERM|INDEFINITE]; `--organization-binding`; `--temporal-basis-ref` (répétable); `--evidence-ref` (répétable); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder mandate-resolve` — `--mandate` (obligatoire); `--identity` (obligatoire); `--function` (obligatoire); `--jurisdiction` (obligatoire); `--operation` (obligatoire); `--parent-mandate`; `--proof-state` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin founder mandate-stage` — `--db` (obligatoire); `--mandate` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder mandate-registration-request` — `--mandate` (obligatoire); `--genesis-transition`; `--g4q-evidence`; `--origin-authority`; `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder mandate-origin-grant-prepare` — `--mandate` (obligatoire); `--constitution-ref` (obligatoire); `--g4p-public-key-id` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder mandate-registration-receipt-review` — `--receipt` (obligatoire); `--mandate` (obligatoire); `--registry-id` (obligatoire); `--signer-public-key` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin founder mandate-registration-receipt-lab-emit` — `--config` (obligatoire); `--db` (obligatoire); `--mandate-id` (obligatoire); `--registration-request` (obligatoire); `--approval` (obligatoire); `--nonce` (obligatoire); `--output` (obligatoire); `--signer-public-key-output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder mandate-inspect` — `--db` (obligatoire); `--mandate-id` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder mandate-context-review` — `--db` (obligatoire); `--mandate-id` (obligatoire); `--identity` (obligatoire); `--function` (obligatoire); `--jurisdiction` (obligatoire); `--operation` (obligatoire); `--context` (obligatoire); `--required-scope` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder mandate-lifecycle-request` — `--db` (obligatoire); `--mandate-id` (obligatoire); `--admin-id` (obligatoire); `--operation` (obligatoire) [SUSPEND|RESTRICT|REVOKE]; `--nonce` (obligatoire); `--payload`; `--expires-utc`; `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder mandate-qualification-request` — `--db` (obligatoire); `--mandate-id` (obligatoire); `--admin-id` (obligatoire); `--bundle` (obligatoire); `--nonce` (obligatoire); `--expires-utc`; `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder mandate-anchor-request` — `--db` (obligatoire); `--registry-id` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder mandate-anchor-verify` — `--request` (obligatoire); `--receipt` (obligatoire); `--signer-public-key` (obligatoire); `--output` (obligatoire); `--config`; `--db` · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder mandate-chain-resolve` — `--db` (obligatoire); `--mandate-id` (obligatoire); `--anchor-request` (obligatoire); `--anchor-verification` (obligatoire); `--c655-registration-receipt-review`; `--g4q-evidence` (obligatoire); `--genesis-transition` (obligatoire); `--origin-authority` (obligatoire); `--identity` (obligatoire); `--function` (obligatoire); `--jurisdiction` (obligatoire); `--operation` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin founder mandate-consume` — `--c875-config` (obligatoire); `--machine-id` (obligatoire); `--db` (obligatoire); `--mandate-id` (obligatoire); `--identity` (obligatoire); `--function` (obligatoire); `--jurisdiction` (obligatoire); `--operation` (obligatoire); `--parent-mandate`; `--proof-state` · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin trust review` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin trust inspect` — `--db` · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin trust history` — `--db` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin trust prepare` — `--request` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin trust validate` — `--request` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin trust lab-init` — `--config` (obligatoire); `--db` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin trust lab-prepare` — `--config` (obligatoire); `--db` (obligatoire); `--request` (obligatoire); `--certificate` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin trust register` — `--config` (obligatoire); `--db` (obligatoire); `--request` (obligatoire); `--certificate` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin trust read` — `--config` (obligatoire); `--db` (obligatoire); `--anchor-id` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin trust suspend` — `--config` (obligatoire); `--db` (obligatoire); `--anchor-id` (obligatoire); `--approval` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin trust revoke` — `--config` (obligatoire); `--db` (obligatoire); `--anchor-id` (obligatoire); `--approval` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin trust verify` — `--config` (obligatoire); `--db` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin verifier review` — `--bundle` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin verifier prepare` — `--verifier-id` (obligatoire); `--machine-id` (obligatoire); `--scope`; `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin verifier measurement-challenge` — `--measurement` (obligatoire); `--execution-authority-hash` (obligatoire); `--pre-context-id` (obligatoire); `--pre-context-record-hash` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin verifier measurement-review` — `--measurement` (obligatoire); `--challenge` (obligatoire); `--bundle` (obligatoire); `--replay-db`; `--lab-policy` · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin verifier register` — `--request-id` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin verifier suspend` — `--request-id` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin verifier revoke` — `--request-id` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin sigma review` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin sigma prepare` — `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin sigma qualification-dossiers` — `--output-dir` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin sigma validate` — `--approval` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin sigma collect` — `--context-id` (obligatoire); `--context-record-hash` (obligatoire); `--batch-execution-id` (obligatoire); `--child-execution-id` (obligatoire); `--proposal-id` (obligatoire); `--proposal-hash` (obligatoire); `--execution-dir` (obligatoire); `--pre-context-dir` (obligatoire); `--test-results-dir` (obligatoire); `--output` (obligatoire); `--approval-id`; `--test-result-id`; `--approved-scope` (obligatoire) (répétable); `--approval-request` · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin sigma register` — `--request-id` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin sigma revoke` — `--request-id` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin writer preflight` — `--target`; `--repo-root`; `--system-observation` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin writer isolation-candidate` — `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin writer account-plan` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin writer deploy-plan` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin writer ipc-plan` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin writer acl-verify` — `--initial`; `--observed` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin writer restore-plan` — `--manifest`; `--backup-file` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin build review` — `--request` (obligatoire); `--execution-dir` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin pre` — `action` (obligatoire) [status|submit]; `--store`; `--request`; `--execution-dir`; `--pre-context-dir`; `--repo-root`; `--approval-id`; `--sigma-bundle`; `--c132-host-config`; `--c132-host-config-sha256` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin post` — `action` (obligatoire) [status]; `--store` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `admin transaction spine` — `--events` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin c132 checkpoint-export` — `--db` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin c132 witness-request` — `--db` (obligatoire); `--output` (obligatoire); `--previous-receipt`; `--c675-request`; `--c675-receipt` · effet d'après les paramètres : ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native
+- `admin c132 witness-review` — `--checkpoint` (obligatoire); `--receipt` (obligatoire); `--witness-public-key` (obligatoire); `--previous-receipt`; `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin contextual-rule declare` — `--rule` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin contextual-rule consume` — `--rule` (obligatoire); `--context` (obligatoire); `--mode` [production|laboratory]; `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin contextual-rule lifecycle` — `--rule` (obligatoire); `--event-action` (obligatoire) [SUSPEND|REVOKE|CONTEST]; `--event-ref` (obligatoire); `--authority-ref` (obligatoire); `--evidence` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin constitution evaluate` — `--operation` (obligatoire) [information-flow|charter-acceptance|individual-rights|charter-compatibility|serious-harm|c875-review-route|enhanced-traceability|minimal-context|contextual-scope|jurisdiction-exit|jurisdiction-exit-lifecycle|organization-jurisdiction|organization-decision|organization-mandate|organization-role-mandate|organization-action-review|causal-responsibility|transaction-causal-trace|action-effect-build|action-effect-verify|passive-signal|active-hold-request|scoped-active-hold|external-report-receive|external-report-qualify|external-report-route|external-report-dispose|external-report-verify|error-correction|contextual-review|representation-classify|context-envelope|preserve-referent-boundaries|typed-indicator|article5-prohibition-review|article19-dimension-vector|article44-economic-right|timestamped-document|timestamp-request-prepare|c675-timestamp-request-prepare|timestamped-c675-seal|doctrine-boundary|governance-transition-prepare|governance-transition-verify]; `--request` (obligatoire); `--output` (obligatoire) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin create prepare` — `--root` (obligatoire); `--target` (obligatoire); `--content` (obligatoire); `--patch` (obligatoire); `--proposal-file` (obligatoire); `--proposal-id` (obligatoire); `--proposal-sha256` (obligatoire); `--batch-id` (obligatoire); `--child-id` (obligatoire); `--execution-dir` (obligatoire); `--pre-context-dir` (obligatoire); `--policy-id` (obligatoire); `--output` · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+- `admin create review` — `--bundle` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+
+### Zone `organisation`
+
+Opérations de lecture et de projection d'une organisation déclarée (acteurs, rôles, affectations, responsabilités, délégations, ressources) à partir d'une enveloppe JSON.
+
+- **Source native** : obsidia_product_admin_cli_v1.py (BUILD05, parcours d'administration produit)
+- **Entrées** : Une opération (argument positionnel à choix), --input ENVELOPPE.json, --at HORODATAGE ISO, filtres optionnels (acteur, unité, mission…), --format.
+- **Sorties** : Rapport de l'opération au format demandé (JSON ou texte) avec le statut d'opération (operation_status).
+- **Codes de sortie** : `0` = opération aboutie ; `2` = opération refusée ou entrée invalide
+- **Préconditions** : Enveloppe JSON conforme au schéma du parcours produit ; un modèle s'obtient avec `fonctions organisation modele`.
+- **Refus et erreurs** : Opération inconnue, enveloppe invalide, acteur ou unité inconnus : statut REFUSED avec motif.
+- **Preuves** : Chaque rapport cite les couches et empreintes de l'enveloppe lue.
+- **Effet** : LECTURE SEULE : aucune écriture. La création et la modification passent par `fonctions organisation …` (déclarations versionnées).
+- **Limites d'autorité** : Une projection ne décide rien et n'accorde aucun droit ; elle décrit ce qui est déclaré.
+
+**Commandes de la zone `organisation` (1)**
+
+- `organisation (sans sous-commande)` — `operation` (obligatoire) [overview|completeness|structure|units|actors|actor|roles|assignments|responsibilities|resources|missions|mission|tasks|delegations|dependencies|impacts|project-change|compare|eligibility|review|explain|evidence|replay|export]; `--input` (obligatoire); `--request`; `--organization`; `--actor`; `--unit`; `--mission`; `--resource`; `--at`; `--format` [json|text|markdown]; `--output`; `--transition` (répétable); `--changed-actor` (répétable); `--changed-assignment` (répétable); `--changed-resource` (répétable); `--changed-unit` (répétable); `--assignment`; `--prepare-native-mandate-candidate`; `--target-operation` [overview|completeness|structure|units|actors|actor|roles|assignments|responsibilities|resources|missions|mission|tasks|delegations|dependencies|impacts|project-change|compare|eligibility|review|explain|evidence]; `--request-id`; `--requester`; `--evidence-ref` (répétable); `--mandate-ref` (répétable) · effet d'après les paramètres : ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native
+
+### Zone `gouvernance`
+
+Démonstration technique en lecture seule de la gouvernance : état du noyau, domaines et outillage Sigma (consultatif), arbre de Merkle, évaluations OS4, inspection R8, simulation d'exécution.
+
+- **Source native** : obsidia_governance_cli_v1.py (CLI native de gouvernance)
+- **Entrées** : Sous-commande ; options propres à chacune (--operation, --sha256 répétable, --stdin pour un avis Sigma JSON limité à 64 Kio).
+- **Sorties** : JSON (schema OBSIDIA_GOVERNANCE_CLI_V1) avec status, decision_authority = KX108_ONLY et readonly.
+- **Codes de sortie** : `0` = réponse obtenue ; `2` = statut HOLD (refus légitime : le doute donne HOLD)
+- **Préconditions** : Aucune connexion réseau ni serveur requis ; --stdin attend un JSON de schéma OBSIDIA_GOVERNANCE_SIGMA_TOOLING_ADVISORY_INPUT_V1 (champs agent_id, domain, claim, proposed_verdict, confidence).
+- **Refus et erreurs** : Entrée trop grande ou hors schéma, opération hors liste (CREATE_TARGET_FROM_SOURCE, UPDATE_TARGET_FROM_SOURCE, WORLD_ACTION) : HOLD avec motif.
+- **Preuves** : Empreintes calculées (Merkle) ; réponses du runtime natif ; aucun enregistrement de preuve n'est écrit.
+- **Effet** : LECTURE SEULE. Aucun réseau, aucun agent lancé, aucun serveur, aucune écriture.
+- **Limites d'autorité** : Sigma reste consultatif ; KX108 garde seul l'autorité ; toute mutation reste HOLD. `execute --operation X` soumet l'opération au runtime natif, qui répond HOLD (motif G1_G2_EXECUTION_NOT_RELEASED:X, action_ticket_issued faux, target_mutated faux) : il n'exécute rien.
+
+**Commandes de la zone `gouvernance` (11)**
+
+- `gouvernance status` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance sigma-domains` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance sigma-tooling` — `--stdin` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance product-intake` — `--stdin` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance product-translate` — `--stdin` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance os4-evaluate` — `--stdin` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance os4-registry-evaluate` — `--stdin` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance c875-jurisdiction-pair` — `--stdin` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance merkle` — `--sha256` (obligatoire) (répétable) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance execute` — `--operation` (obligatoire) [CREATE_TARGET_FROM_SOURCE|UPDATE_TARGET_FROM_SOURCE|WORLD_ACTION] · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `gouvernance r8-inspect` — `--action-evidence-id` (obligatoire); `--stores-dir` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+
+### Zone `approbation-pre`
+
+Confirmation humaine INTERACTIVE d'une demande PRE de construction déjà enregistrée, par le schéma HumanApproval et un magasin en ajout seul.
+
+- **Source native** : scripts/obsidia_build_pre_approval_cli_v1.py
+- **Entrées** : --request FICHIER_DE_DEMANDE et --execution-dir DOSSIER (obligatoires) ; un terminal interactif ; la saisie exacte « APPROVE <nonce> » au clavier.
+- **Sorties** : Résumé de la confirmation ; approval_created vrai ou faux.
+- **Codes de sortie** : `0` = approbation bornée enregistrée ; `1` = non approuvé (confirmation absente ou inexacte) ; `2` = hors terminal ou demande invalide (HOLD)
+- **Préconditions** : Entrée standard = vrai terminal (sinon HOLD_INTERACTIVE_TERMINAL_REQUIRED) ; demande PRE persistée valide dans le dossier d'exécution ; le diff exact du candidat est affiché avant la confirmation.
+- **Refus et erreurs** : Hors terminal : HOLD_INTERACTIVE_TERMINAL_REQUIRED (code 2) ; demande invalide : HOLD_APPROVAL_REQUEST_INVALID (code 2) ; fin d'entrée, Ctrl+C ou confirmation différente : NOT_APPROVED ou approval_created faux (code 1).
+- **Preuves** : Enregistrement HumanApproval lié par hachage natif à la demande ; la CLI précise que la signature cryptographique d'identité humaine ne fait pas partie du schéma d'approbation BUILD actif.
+- **Effet** : ÉCRITURE en ajout seul dans le magasin d'approbations (uniquement si l'humain confirme).
+- **Limites d'autorité** : Le contrat actif ne contient ni signature cryptographique humaine ni signataire de confiance configuré : la CLI enregistre honnêtement une confirmation de terminal et ne prétend à aucune identité cryptographique ni autorisation souveraine.
+
+**Commandes de la zone `approbation-pre` (1)**
+
+- `approbation-pre (sans sous-commande)` — `--request` (obligatoire); `--execution-dir` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+
+### Zone `produit`
+
+Consultation en lecture du produit P1 local par ses points d'accès : santé, état, connexions, organisation, processus, noyau, etc.
+
+- **Source native** : apps/p1_governance_console/cli/obsidia_p1.py (CLI du produit)
+- **Entrées** : Sous-commande ; un serveur local du produit doit tourner (START_P1_PRODUCT.ps1).
+- **Sorties** : Réponse du serveur local (JSON ou texte).
+- **Codes de sortie** : `0` = réponse obtenue ; `1` = serveur injoignable ou erreur
+- **Préconditions** : Serveur local du produit démarré ; sans lui toutes les commandes échouent (code 1).
+- **Refus et erreurs** : Serveur absent, route inconnue : code 1 avec message.
+- **Preuves** : Celles que le serveur renvoie.
+- **Effet** : LECTURE vers un serveur LOCAL ; aucun effet client réel.
+- **Limites d'autorité** : FRONTEND_AUTHORITY = NONE : la CLI du produit n'autorise rien.
+
+**Commandes de la zone `produit` (13)**
+
+- `produit sante` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit etat` — `--statut`; `--detail` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit connexions` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit organisation` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit processus` — `action` (obligatoire) [liste|lancer]; `ref` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit noyau` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit demande` — `operation` (obligatoire) [CREATE_TARGET_FROM_SOURCE|UPDATE_TARGET_FROM_SOURCE|WORLD_ACTION] · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit preuves` — `action` (obligatoire) [racine]; `digests` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit github` — `action` (obligatoire) [depots]; `--max` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit gmail` — `action` (obligatoire) [messages]; `--max`; `--recherche` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit approbations` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit approuver` — `id` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `produit refuser` — `id` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+
+### Zone `qualification`
+
+Fiches des 27 fonctions du produit et rejeu isolé des tests qui les prouvent.
+
+- **Source native** : apps/p1_governance_console/cli/p1_capacites.py
+- **Entrées** : liste ; fiche IDENTIFIANT ; verifier IDENTIFIANT.
+- **Sorties** : Fiche lisible ou résultat de rejeu avec décompte des tests.
+- **Codes de sortie** : `0` = tests tous verts ou fiche affichée ; `1` = fonction inconnue ou erreur ; `2` = au moins un test de la fonction échoue
+- **Préconditions** : Aucune pour liste et fiche ; verifier lance les tests de la fonction dans un environnement isolé.
+- **Refus et erreurs** : Identifiant inconnu (code 1) ; test en échec (code 2, avec le décompte).
+- **Preuves** : Les tests rejoués eux-mêmes ; leur décompte est affiché.
+- **Effet** : LECTURE (liste, fiche) ; verifier exécute des tests dans une copie isolée sans toucher aux données réelles.
+- **Limites d'autorité** : Le rejeu d'un test vert n'autorise ni ne libère rien.
+
+**Commandes de la zone `qualification` (3)**
+
+- `qualification liste` — aucun paramètre · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `qualification fiche` — `id` (obligatoire) · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+- `qualification verifier` — `id` (obligatoire); `--tout` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+
+### Zone `rejeu-consolide`
+
+Requalification S34 (D5, D6, D7), scénarios G4O et pack S35-A contre le runtime consolidé (rejeu-consolide) ou le runtime S32 reconstitué par empreintes (rejeu-s34).
+
+- **Source native** : scripts/p1_s34_consolidated_replay_v1.py
+- **Entrées** : --suites d7,d6,g4o,s35 ; --conserver-rapports DOSSIER (option) ; Windows requis.
+- **Sorties** : Décompte par suite (réussis, échecs, SKIP) ; rapports JSON conservés si demandé.
+- **Codes de sortie** : `0` = toutes les suites choisies sont vertes ; `2` = échec ou environnement non conforme
+- **Préconditions** : Windows ; espace disque suffisant pour une copie de laboratoire ; aucune clé du Fondateur n'est utilisée.
+- **Refus et erreurs** : Suite inconnue, runtime non conforme aux empreintes, test en échec : code 2 avec le détail.
+- **Preuves** : Résultats chiffrés et empreintes des 56 fichiers du runtime ; rapports si conservés.
+- **Effet** : LECTURE du dépôt ; ÉCRITURE dans un dossier de laboratoire jetable ; rapports dans le dossier demandé.
+- **Limites d'autorité** : La qualification de laboratoire ne prouve ni indépendance C132 réelle, ni D8 ; elle ne lève aucun SKIP natif ni aucun HOLD.
+
+**Commandes de la zone `rejeu-consolide` (1)**
+
+- `rejeu-consolide (sans sous-commande)` — `--suites`; `--conserver-rapports` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+
+### Zone `rejeu-s34`
+
+Rejeu de la qualification historique S34 (D5, D6, D7) : reconstitue le runtime S32 épinglé par empreintes puis rejoue les campagnes.
+
+- **Source native** : scripts/p1_s34_replay_v1.py
+- **Entrées** : Options propres au script (voir les paramètres) ; Windows requis.
+- **Sorties** : Décompte par suite ; rapports.
+- **Codes de sortie** : `0` = campagnes vertes ; `2` = échec ou environnement non conforme
+- **Préconditions** : Sources S32 épinglées retrouvables ; espace disque pour la reconstitution ; aucune clé du Fondateur n'est utilisée.
+- **Refus et erreurs** : Empreinte non conforme ou test en échec : code 2 avec le détail.
+- **Preuves** : Empreintes des sources épinglées ; décomptes.
+- **Effet** : LECTURE ; ÉCRITURE dans un dossier de laboratoire jetable.
+- **Limites d'autorité** : Qualification de laboratoire : elle ne lève aucun SKIP ni aucun HOLD.
+
+**Commandes de la zone `rejeu-s34` (1)**
+
+- `rejeu-s34 (sans sous-commande)` — `--sources` (répétable); `--reconstruire-seulement` · effet d'après les paramètres : LECTURE (aucun paramètre de sortie ou de base)
+
+## Autres commandes de la porte unique
+
 - **demo** : [--pause] : démonstration (66 étapes) dans une copie jetable ; chaque étape est étiquetée EXÉCUTÉ ou CONSULTÉ ; `--pause` ne bloque jamais hors terminal.

@@ -282,7 +282,7 @@
    "limites": "Organisations de laboratoire uniquement."
   },
   "fondateur k1-etat": {
-   "resume": "Vérifie l'existence des 4 éléments K1 sur ce poste, sans lire la clé.",
+   "resume": "Affiche la qualification K1 déjà réussie par le Fondateur (provenance conservée) et vérifie l'existence des 4 éléments K1 sur ce poste, sans lire la clé.",
    "fonctions_natives": [
     "(existence de fichiers)"
    ],
@@ -291,7 +291,7 @@
    "refus_et_erreurs": "éléments absents (code 2)",
    "preuves": "—",
    "effet": "LECTURE",
-   "limites": "Ne lit ni ne déchiffre la clé."
+   "limites": "Ne lit ni ne déchiffre la clé. La qualification affichée est une déclaration du Fondateur ; elle n'est pas une attestation externe d'identité ni une ratification."
   },
   "fondateur k1-rejouer": {
    "resume": "Rejoue le test K1 avec la clé locale du Fondateur ; exige --confirmer.",
@@ -303,7 +303,7 @@
    "refus_et_erreurs": "sans --confirmer : refus ; échec : enregistrement/clé/authenticité",
    "preuves": "aucune écriture disque ; clé en mémoire seulement",
    "effet": "LECTURE (clé déchiffrée en mémoire)",
-   "limites": "Voir P1_FOUNDER_REPLAY_COMMANDS.md."
+   "limites": "Rejeu à la seule initiative du Fondateur ; déjà réussi le 24/12/2026 (P1_FOUNDER_QUALIFICATIONS_V1.json). L'assistant ne la relance jamais."
   },
   "ancrage contrat": {
    "resume": "Affiche le contrat C26 (témoin monotone externe) et ses préconditions.",
@@ -451,7 +451,7 @@
    "limites": "Compatible ≠ autorisé : C132, EAH, binder en HOLD."
   },
   "projet preparer": {
-   "resume": "Prépare un candidat par le plan Obsidure natif, en mémoire ; vérifie le patch (check-only) et qualifie.",
+   "resume": "Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (creer), ajout (ajouter-fonction) ou réparation (modifier-fonction) ; vérifie le patch ; exécute les tests fonctionnels fournis (--tests) dans un bac à sable isolé ; qualifie. N'écrit rien dans le dépôt.",
    "fonctions_natives": [
     "periphery.agents.obsidure_native_plan / obsidure_native_repair_proposal / obsidure_repair_contract",
     "check_patch_candidate",
@@ -463,7 +463,7 @@
    "refus_et_erreurs": "CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED",
    "preuves": "preparation_NNN.json (candidat + qualification), candidate_sha256",
    "effet": "CANDIDAT (aucun effet réel) ; ÉCRIT dans --base (laboratoire)",
-   "limites": "Rien n'est écrit dans le dépôt ; appliqué=false ; validation indépendante NOT_DEMONSTRATED."
+   "limites": "Rien n'est écrit dans le dépôt ; appliqué=false ; validation indépendante NOT_DEMONSTRATED. Bac à sable : processus Python isolé (-I), dossier jetable supprimé, environnement minimal, entrée fermée, durée limitée (120 s par défaut) ; PAS de confinement réseau ni système de fichiers. Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Pour une opération sur une source existante, le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt."
   },
   "projet resultats": {
    "resume": "Résultats et preuves : versions, affectations, préparations, intégrité de l'historique.",
@@ -612,7 +612,7 @@
    "limites": "CONSULTE un référentiel : aucune offre, aucun prix."
   },
   "memoire creer": {
-   "resume": "Crée et persiste un checkpoint de mémoire fractale à partir d'une session de laboratoire.",
+   "resume": "Crée et persiste un checkpoint de mémoire fractale à partir d'une session de laboratoire. Avec --persister : enregistre aussi l'association de session (chaînée) pour la retrouver après un redémarrage (`memoire session-retrouver`).",
    "fonctions_natives": [
     "persistent_fractal_memory.build_fractal_checkpoint/validate_checkpoint/persist_fractal_checkpoint"
    ],
@@ -695,6 +695,72 @@
    "preuves": "—",
    "effet": "LECTURE",
    "limites": "N'exécute rien ; ne lit pas la clé."
+  },
+  "optimisation analyser": {
+   "resume": "Analyse structurelle d'un modèle (entités, relations, faits) : cycles de dépendance, tâches bloquées, ressources indisponibles, responsabilités sans titulaire, redondances SUSPECTÉES, informations contradictoires ou inconnues.",
+   "fonctions_natives": [
+    "obsidia_product_structural_optimization_v1.analyze_structure",
+    "validate_model"
+   ],
+   "sortie": "Liste de constats avec statut (VERIFIED, SUSPECTED_NOT_VERIFIED, UNVERIFIED_INSUFFICIENT_PROVENANCE, CONTRADICTORY) et empreinte du modèle ; code 0.",
+   "preconditions": "Fichier JSON du modèle : entities (id uniques), relations (source, target existants), facts (état épistémique valide, sources si non inconnu).",
+   "refus_et_erreurs": "Modèle invalide (identifiants dupliqués, relation vers une entité inconnue, état épistémique invalide, source manquante) : refus, code 2 ; --sortie existante : refus.",
+   "preuves": "Chaque constat cite ses sources ; sans source il reste UNVERIFIED ; la similarité seule reste SUSPECTED_NOT_VERIFIED.",
+   "effet": "LECTURE (+ écriture scellée d'un fichier neuf avec --sortie).",
+   "limites": "Analyse non autorisante ; ne décide rien, ne propose aucun effet réel ; ne remplace ni un graphe du monde ni un moteur cognitif."
+  },
+  "optimisation mesurer": {
+   "resume": "Compare une situation initiale et une situation MESURÉE EN LABORATOIRE ; refuse l'intégration si une fonction à préserver est perdue.",
+   "fonctions_natives": [
+    "obsidia_product_structural_optimization_v1.evaluate_synthetic_effects"
+   ],
+   "sortie": "Écarts par indicateur, fonctions préservées perdues, statut d'intégration (ELIGIBLE_FOR_GOVERNED_REVIEW ou REJECTED_CONSERVATION_VIOLATION), classe de preuve LAB_MEASURED ; code 0, ou 2 si une fonction à préserver est perdue.",
+   "preconditions": "Fichier JSON avec baseline, projected, measured (metrics, preserved) et required_preserve.",
+   "refus_et_erreurs": "Clé manquante : refus, code 2 ; conservation violée : code 2.",
+   "preuves": "Valeurs de base et mesurées fournies par l'utilisateur, écart calculé ; classe de preuve LAB_MEASURED.",
+   "effet": "LECTURE (+ écriture scellée avec --sortie).",
+   "limites": "Vaut pour VOS conditions initiales et finales documentées : ne prouve aucun gain métier général (BUILD08 : une mesure déterministe, pas d'inférence de population)."
+  },
+  "optimisation comparer": {
+   "resume": "Compare des candidats d'optimisation selon des critères SANS pondération universelle : signale les contraintes non négociables violées et les critères inconnus ; ne produit aucun classement.",
+   "fonctions_natives": [
+    "obsidia_product_structural_optimization_v1.make_candidate",
+    "verify_candidate",
+    "compare_candidates"
+   ],
+   "sortie": "Par candidat : recevable pour relecture ou INCOMPATIBLE avec telle contrainte ; valeurs par critère (KNOWN ou UNKNOWN) ; classement = None avec motif NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION ; code 0.",
+   "preconditions": "Fichier JSON : candidats (paramètres de make_candidate, ou candidats déjà scellés avec candidate_sha256) et criteres.",
+   "refus_et_erreurs": "Aucun candidat : refus, code 2 ; candidat scellé altéré (empreinte invalide) : refus, code 2.",
+   "preuves": "Empreinte candidate_sha256 vérifiée pour les candidats déjà scellés.",
+   "effet": "LECTURE (+ écriture scellée avec --sortie).",
+   "limites": "Ne désigne pas de meilleur candidat et n'autorise aucune intégration ; le choix reste humain, l'application KX108."
+  },
+  "mission remplacer": {
+   "resume": "Modifie une mission BORNÉE déjà créée : le contrat natif fige son périmètre à la création, donc la modification est une mission SUCCESSEUR liée à l'ancienne, l'ancienne étant close par l'abandon natif.",
+   "fonctions_natives": [
+    "obsidia_bounded_mission_v0.project_mission",
+    "create_bounded_mission",
+    "bind_work_unit",
+    "abort_bounded_mission"
+   ],
+   "sortie": "Mission successeur créée (nouveau nom, nouvelle genèse), mission d'origine close (révision d'abandon), liens remplace/remplacee_par enregistrés ; code 0.",
+   "preconditions": "Mission d'origine connue, jamais remplacée, dans un état admis à l'abandon (CREATED, WORKTREE_BOUND, ACTION_PREPARED, HELD, ACTION_EXECUTED_KEPT) ; nouveau nom libre ; --raison obligatoire.",
+   "refus_et_erreurs": "Mission inconnue, déjà remplacée, nom existant, état non admis : refus, code 2 ; abandon natif refusé après création du successeur : avertissement explicite, code 2, aucune mission supprimée.",
+   "preuves": "Historiques append-only des deux missions ; classe d'abandon et révision citées ; liens croisés dans mission.json.",
+   "effet": "ÉCRITURE dans le dossier de laboratoire des missions (jamais votre dépôt) ; nettoyage destructeur automatique désactivé.",
+   "limites": "Aucune autorité n'est héritée : périmètre et mandat du successeur sont de nouvelles déclarations non autorisantes."
+  },
+  "memoire session-retrouver": {
+   "resume": "Après un redémarrage : retrouve la référence persistée d'une session et la ré-associe à son checkpoint.",
+   "fonctions_natives": [
+    "persistent_fractal_memory.rehydrate_session_checkpoint_reference"
+   ],
+   "sortie": "Checkpoint retrouvé et projection de continuité ; indicateurs : registre cognitif restauré faux, autorité des preuves restaurée fausse, admission de connaissance fausse, exécution autorisée fausse ; code 0.",
+   "preconditions": "Une association de session persistée avec `memoire creer --persister`.",
+   "refus_et_erreurs": "Aucune association pour cette session, divergence de référence ou checkpoint altéré : HOLD natif, code 2.",
+   "preuves": "Chaîne d'associations (séquence, parent) et checkpoint rechargé et validé par hachage.",
+   "effet": "LECTURE du magasin de laboratoire.",
+   "limites": "Ne restaure ni le registre cognitif ni l'autorité des preuves ; KX108 seul admet une connaissance."
   }
  }
 }

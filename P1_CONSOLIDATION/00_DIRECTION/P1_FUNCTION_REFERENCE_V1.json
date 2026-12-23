@@ -1,11 +1,6 @@
 {
- "autres_zones": {
-  "admin": "14 zones d'administration native (status, founder, trust, verifier, sigma, writer, build, pre, post, transaction, c132, contextual-rule, constitution, create) : consultation et préparation non souveraines ; `admin founder review` et `admin pre status` rapportent l'état réel (HOLD).",
-  "demo": "[--pause] : démonstration (66 étapes) dans une copie jetable ; chaque étape est étiquetée EXÉCUTÉ ou CONSULTÉ ; `--pause` ne bloque jamais hors terminal.",
-  "gouvernance": "status, sigma-domains, sigma-tooling, product-intake, product-translate, os4-evaluate, os4-registry-evaluate, c875-jurisdiction-pair, merkle, execute, r8-inspect : lecture seule, KX108_ONLY, `execute` répond HOLD (G1_G2_EXECUTION_NOT_RELEASED) ; entrées JSON sur STDIN avec --stdin.",
-  "organisation": "opérations de lecture/projection du parcours d'administration (24) : `obsidia_p1_cli_v1.py organisation <opération> --input ENVELOPPE --at ISO [--actor --unit --mission --resource --assignment --transition …] [--format json|text|markdown] [--output NOUVEAU_FICHIER]` ; résultat READ_ONLY_RESULT avec result_hash ; aucune autorité ; --output refuse d'écraser (code 3) ; détail : `organisation --help`.",
-  "qualification": "liste | fiche CNN | verifier CNN : fiches des 27 fonctions et rejeu isolé de leurs tests.",
-  "rejeu-consolide": "--suites d7,d6,g4o,s35 [--conserver-rapports DOSSIER] : requalification S34/S35 contre le runtime consolidé (Windows)."
+ "autres_commandes": {
+  "demo": "[--pause] : démonstration (66 étapes) dans une copie jetable ; chaque étape est étiquetée EXÉCUTÉ ou CONSULTÉ ; `--pause` ne bloque jamais hors terminal."
  },
  "conventions": {
   "codes_de_sortie": {
@@ -393,12 +388,12 @@
    "fonctions_natives": [
     "(existence de fichiers)"
    ],
-   "limites": "Ne lit ni ne déchiffre la clé.",
+   "limites": "Ne lit ni ne déchiffre la clé. La qualification affichée est une déclaration du Fondateur ; elle n'est pas une attestation externe d'identité ni une ratification.",
    "parametres": [],
    "preconditions": "aucune",
    "preuves": "—",
    "refus_et_erreurs": "éléments absents (code 2)",
-   "resume": "Vérifie l'existence des 4 éléments K1 sur ce poste, sans lire la clé.",
+   "resume": "Affiche la qualification K1 déjà réussie par le Fondateur (provenance conservée) et vérifie l'existence des 4 éléments K1 sur ce poste, sans lire la clé.",
    "sortie": "4 lignes ✔/✘ ; code 0 si prêt"
   },
   "fondateur k1-procedure": {
@@ -421,7 +416,7 @@
    "fonctions_natives": [
     "tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_…"
    ],
-   "limites": "Voir P1_FOUNDER_REPLAY_COMMANDS.md.",
+   "limites": "Rejeu à la seule initiative du Fondateur ; déjà réussi le 24/12/2026 (P1_FOUNDER_QUALIFICATIONS_V1.json). L'assistant ne la relance jamais.",
    "parametres": [
     {
      "aide": "",
@@ -502,12 +497,22 @@
      "obligatoire": false,
      "positionnel": false,
      "repetable": true
+    },
+    {
+     "aide": "enregistre aussi l'association de session (chaînée) pour la retrouver après un redémarrage",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--persister",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
     }
    ],
    "preconditions": "--session ; --relation src,cible,TYPE,FORCE,preuve (TYPE ∈ DIRECT, INDIRECT, HYPOTHETICAL, CONFLICT, TEMPORAL, HIERARCHICAL, ANALOGICAL ; FORCE ∈ STRONG, MEDIUM, WEAK, UNCERTAIN)",
    "preuves": "data/native_memory/fractal_checkpoints/<id>.json",
    "refus_et_erreurs": "LIVE_GRAPH_UNAVAILABLE ; liens sans preuve élagués",
-   "resume": "Crée et persiste un checkpoint de mémoire fractale à partir d'une session de laboratoire.",
+   "resume": "Crée et persiste un checkpoint de mémoire fractale à partir d'une session de laboratoire. Avec --persister : enregistre aussi l'association de session (chaînée) pour la retrouver après un redémarrage (`memoire session-retrouver`).",
    "sortie": "checkpoint_id, liens retenus"
   },
   "memoire lister": {
@@ -559,6 +564,31 @@
    "refus_et_erreurs": "identifiant inconnu",
    "resume": "Projette la continuité et associe le checkpoint à une nouvelle session.",
    "sortie": "CONTINUITY_CANDIDATES_AVAILABLE ; SESSION_CHECKPOINT_ASSOCIATED"
+  },
+  "memoire session-retrouver": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] memoire session-retrouver",
+   "effet": "LECTURE du magasin de laboratoire.",
+   "fonctions_natives": [
+    "persistent_fractal_memory.rehydrate_session_checkpoint_reference"
+   ],
+   "limites": "Ne restaure ni le registre cognitif ni l'autorité des preuves ; KX108 seul admet une connaissance.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--session",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Une association de session persistée avec `memoire creer --persister`.",
+   "preuves": "Chaîne d'associations (séquence, parent) et checkpoint rechargé et validé par hachage.",
+   "refus_et_erreurs": "Aucune association pour cette session, divergence de référence ou checkpoint altéré : HOLD natif, code 2.",
+   "resume": "Après un redémarrage : retrouve la référence persistée d'une session et la ré-associe à son checkpoint.",
+   "sortie": "Checkpoint retrouvé et projection de continuité ; indicateurs : registre cognitif restauré faux, autorité des preuves restaurée fausse, admission de connaissance fausse, exécution autorisée fausse ; code 0."
   },
   "memoire voir": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] memoire voir",
@@ -971,6 +1001,124 @@
    "resume": "Modifie une mission déclarée : responsable, candidats, ressources, échéance, objectif.",
    "sortie": "[version N] changements"
   },
+  "mission remplacer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission remplacer",
+   "effet": "ÉCRITURE dans le dossier de laboratoire des missions (jamais votre dépôt) ; nettoyage destructeur automatique désactivé.",
+   "fonctions_natives": [
+    "obsidia_bounded_mission_v0.project_mission",
+    "create_bounded_mission",
+    "bind_work_unit",
+    "abort_bounded_mission"
+   ],
+   "limites": "Aucune autorité n'est héritée : périmètre et mandat du successeur sont de nouvelles déclarations non autorisantes.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--nouveau",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--raison",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--objectif",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--chemins",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--max-actions",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--mandat-ref",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--responsable",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--executant",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--ressources",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Mission d'origine connue, jamais remplacée, dans un état admis à l'abandon (CREATED, WORKTREE_BOUND, ACTION_PREPARED, HELD, ACTION_EXECUTED_KEPT) ; nouveau nom libre ; --raison obligatoire.",
+   "preuves": "Historiques append-only des deux missions ; classe d'abandon et révision citées ; liens croisés dans mission.json.",
+   "refus_et_erreurs": "Mission inconnue, déjà remplacée, nom existant, état non admis : refus, code 2 ; abandon natif refusé après création du successeur : avertissement explicite, code 2, aucune mission supprimée.",
+   "resume": "Modifie une mission BORNÉE déjà créée : le contrat natif fige son périmètre à la création, donc la modification est une mission SUCCESSEUR liée à l'ancienne, l'ancienne étant close par l'abandon natif.",
+   "sortie": "Mission successeur créée (nouveau nom, nouvelle genèse), mission d'origine close (révision d'abandon), liens remplace/remplacee_par enregistrés ; code 0."
+  },
   "mission reprendre": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission reprendre",
    "effet": "ÉCRIT dans --base (laboratoire)",
@@ -1185,6 +1333,114 @@
    "refus_et_erreurs": "NIVEAU_INCONNU ; DOMAINES_HORS_CATALOGUE ; MESURES_HORS_CATALOGUE ; CHAMPS_DU_FONDATEUR_RENSEIGNES_SANS_DECISION_FONDATEUR_REF ; VALIDATION_COMMERCIALE_NON_PORTEE_PAR_LA_CLI",
    "resume": "Vérifie une déclaration d'offre : catalogue (niveaux, domaines, mesures) et champs réservés au Fondateur.",
    "sortie": "structure conforme ou REFUSÉE + motifs"
+  },
+  "optimisation analyser": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] optimisation analyser",
+   "effet": "LECTURE (+ écriture scellée d'un fichier neuf avec --sortie).",
+   "fonctions_natives": [
+    "obsidia_product_structural_optimization_v1.analyze_structure",
+    "validate_model"
+   ],
+   "limites": "Analyse non autorisante ; ne décide rien, ne propose aucun effet réel ; ne remplace ni un graphe du monde ni un moteur cognitif.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "modele",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier JSON du modèle : entities (id uniques), relations (source, target existants), facts (état épistémique valide, sources si non inconnu).",
+   "preuves": "Chaque constat cite ses sources ; sans source il reste UNVERIFIED ; la similarité seule reste SUSPECTED_NOT_VERIFIED.",
+   "refus_et_erreurs": "Modèle invalide (identifiants dupliqués, relation vers une entité inconnue, état épistémique invalide, source manquante) : refus, code 2 ; --sortie existante : refus.",
+   "resume": "Analyse structurelle d'un modèle (entités, relations, faits) : cycles de dépendance, tâches bloquées, ressources indisponibles, responsabilités sans titulaire, redondances SUSPECTÉES, informations contradictoires ou inconnues.",
+   "sortie": "Liste de constats avec statut (VERIFIED, SUSPECTED_NOT_VERIFIED, UNVERIFIED_INSUFFICIENT_PROVENANCE, CONTRADICTORY) et empreinte du modèle ; code 0."
+  },
+  "optimisation comparer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] optimisation comparer",
+   "effet": "LECTURE (+ écriture scellée avec --sortie).",
+   "fonctions_natives": [
+    "obsidia_product_structural_optimization_v1.make_candidate",
+    "verify_candidate",
+    "compare_candidates"
+   ],
+   "limites": "Ne désigne pas de meilleur candidat et n'autorise aucune intégration ; le choix reste humain, l'application KX108.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "candidats",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier JSON : candidats (paramètres de make_candidate, ou candidats déjà scellés avec candidate_sha256) et criteres.",
+   "preuves": "Empreinte candidate_sha256 vérifiée pour les candidats déjà scellés.",
+   "refus_et_erreurs": "Aucun candidat : refus, code 2 ; candidat scellé altéré (empreinte invalide) : refus, code 2.",
+   "resume": "Compare des candidats d'optimisation selon des critères SANS pondération universelle : signale les contraintes non négociables violées et les critères inconnus ; ne produit aucun classement.",
+   "sortie": "Par candidat : recevable pour relecture ou INCOMPATIBLE avec telle contrainte ; valeurs par critère (KNOWN ou UNKNOWN) ; classement = None avec motif NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION ; code 0."
+  },
+  "optimisation mesurer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] optimisation mesurer",
+   "effet": "LECTURE (+ écriture scellée avec --sortie).",
+   "fonctions_natives": [
+    "obsidia_product_structural_optimization_v1.evaluate_synthetic_effects"
+   ],
+   "limites": "Vaut pour VOS conditions initiales et finales documentées : ne prouve aucun gain métier général (BUILD08 : une mesure déterministe, pas d'inférence de population).",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "mesure",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier JSON avec baseline, projected, measured (metrics, preserved) et required_preserve.",
+   "preuves": "Valeurs de base et mesurées fournies par l'utilisateur, écart calculé ; classe de preuve LAB_MEASURED.",
+   "refus_et_erreurs": "Clé manquante : refus, code 2 ; conservation violée : code 2.",
+   "resume": "Compare une situation initiale et une situation MESURÉE EN LABORATOIRE ; refuse l'intégration si une fonction à préserver est perdue.",
+   "sortie": "Écarts par indicateur, fonctions préservées perdues, statut d'intégration (ELIGIBLE_FOR_GOVERNED_REVIEW ou REJECTED_CONSERVATION_VIOLATION), classe de preuve LAB_MEASURED ; code 0, ou 2 si une fonction à préserver est perdue."
   },
   "organisation affecter": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation affecter",
@@ -1745,7 +2001,7 @@
     "qualify_candidate",
     "compare_conservation"
    ],
-   "limites": "Rien n'est écrit dans le dépôt ; appliqué=false ; validation indépendante NOT_DEMONSTRATED.",
+   "limites": "Rien n'est écrit dans le dépôt ; appliqué=false ; validation indépendante NOT_DEMONSTRATED. Bac à sable : processus Python isolé (-I), dossier jetable supprimé, environnement minimal, entrée fermée, durée limitée (120 s par défaut) ; PAS de confinement réseau ni système de fichiers. Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Pour une opération sur une source existante, le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.",
    "parametres": [
     {
      "aide": "",
@@ -1776,12 +2032,56 @@
      "obligatoire": true,
      "positionnel": false,
      "repetable": false
+    },
+    {
+     "aide": "JSON : liste de cas {nom, expression, attendu | leve} exécutés dans un bac à sable isolé",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--tests",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": [
+      "creer",
+      "ajouter-fonction",
+      "modifier-fonction"
+     ],
+     "defaut": "creer",
+     "drapeau": false,
+     "nom": "--operation",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "nom de la fonction à modifier (modifier-fonction)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--fonction",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "source existante à adapter ou réparer (ajouter-fonction, modifier-fonction)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--source-actuelle",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
     }
    ],
    "preconditions": "--cible ∈ sources autorisées, --source-fichier Python valide",
    "preuves": "preparation_NNN.json (candidat + qualification), candidate_sha256",
    "refus_et_erreurs": "CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED",
-   "resume": "Prépare un candidat par le plan Obsidure natif, en mémoire ; vérifie le patch (check-only) et qualifie.",
+   "resume": "Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (creer), ajout (ajouter-fonction) ou réparation (modifier-fonction) ; vérifie le patch ; exécute les tests fonctionnels fournis (--tests) dans un bac à sable isolé ; qualifie. N'écrit rien dans le dépôt.",
    "sortie": "préparation N : Obsidure, patch, qualification ; code 0 si prêt pour revue"
   },
   "projet resultats": {
@@ -2379,6 +2679,4666 @@
    "refus_et_erreurs": "Workflow introuvable",
    "resume": "Affiche un workflow (JSON).",
    "sortie": "JSON du workflow ; code 2 si introuvable"
+  }
+ },
+ "zones_natives": {
+  "admin": {
+   "codes_de_sortie": {
+    "0": "opération aboutie",
+    "2": "statut HOLD, REJECTED ou BLOCK, ou exception interceptée (refus légitime ou entrée invalide)"
+   },
+   "commandes": [
+    {
+     "commande": "status",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "founder review",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "founder genesis",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--registry-db",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--identity",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--constitution-ref",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--key-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--scope",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--contract-version",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--source-ref",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4p-prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--ttl-seconds",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4p-verify",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--challenge",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--response",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--replay-db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4p-import",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--receipt",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--receipt-sha256",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4q-prepare",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--declaration",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--g4p-dir",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--fresh-challenge",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--fresh-response",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--replay-db",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--g4p-receipt",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--g4p-receipt-sha256",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder signature-prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--declaration",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--constitution",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--lifetime-seconds",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder signature-import",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--dossier",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--response",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder signature-verify",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--declaration",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--constitution",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--package",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--replay-db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder signature-consume-g4q",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--declaration",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--package",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--receipt",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--constitution",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--replay-db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--g4p-dir",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4q-policy-prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--policy-body",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--root-certificate-der",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4q-policy-import",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--dossier",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--response",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4q-policy-verify-candidate",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--policy",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4q-challenge-prepare",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--issuer-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--issuer-jurisdiction-ref",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--issuer-certificate-chain",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--policy",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--policy-predecessors",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--replay-db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--ttl-seconds",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4q-verify",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--binding",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--revocation",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--issuer-public-key",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--expected-nonce",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder g4q-admit",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--evidence-package",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--policy",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--policy-predecessors",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--challenge",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--expected-nonce",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--replay-db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder c875-review",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--machine-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--holder",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--function",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--jurisdiction",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--origin-authority-ref",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--declaration",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--right",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--duty",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--limit",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--delegable-right",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--delegation-condition",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--delegable-function",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--require-delegated-organization-relationship",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--delegated-relationship-kind",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--delegated-organization-ref",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--authority-family",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--principal-kind",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--parent-mandate",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--valid-from-utc",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--expires-utc",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": [
+        "FIXED_TERM",
+        "INDEFINITE"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--validity-kind",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--organization-binding",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--temporal-basis-ref",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--evidence-ref",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-resolve",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--identity",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--function",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--jurisdiction",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--operation",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--parent-mandate",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--proof-state",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-stage",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-registration-request",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--genesis-transition",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--g4q-evidence",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--origin-authority",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-origin-grant-prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--constitution-ref",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--g4p-public-key-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-registration-receipt-review",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--receipt",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--registry-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--signer-public-key",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-registration-receipt-lab-emit",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--registration-request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--approval",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--nonce",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--signer-public-key-output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-inspect",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-context-review",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--identity",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--function",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--jurisdiction",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--operation",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--context",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--required-scope",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-lifecycle-request",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--admin-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": [
+        "SUSPEND",
+        "RESTRICT",
+        "REVOKE"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--operation",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--nonce",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--payload",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--expires-utc",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-qualification-request",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--admin-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--bundle",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--nonce",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--expires-utc",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-anchor-request",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--registry-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-anchor-verify",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--receipt",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--signer-public-key",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-chain-resolve",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--anchor-request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--anchor-verification",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--c655-registration-receipt-review",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--g4q-evidence",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--genesis-transition",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--origin-authority",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--identity",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--function",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--jurisdiction",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--operation",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "founder mandate-consume",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--c875-config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--machine-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mandate-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--identity",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--function",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--jurisdiction",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--operation",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--parent-mandate",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--proof-state",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust review",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "trust inspect",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust history",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust validate",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust lab-init",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust lab-prepare",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--certificate",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust register",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--certificate",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust read",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--anchor-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust suspend",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--anchor-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--approval",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust revoke",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--anchor-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--approval",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "trust verify",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--config",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "verifier review",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--bundle",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "verifier prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--verifier-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--machine-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--scope",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "verifier measurement-challenge",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--measurement",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--execution-authority-hash",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--pre-context-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--pre-context-record-hash",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "verifier measurement-review",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--measurement",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--challenge",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--bundle",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--replay-db",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "Synthetic lab-only policy; cannot establish production trust",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--lab-policy",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "verifier register",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "verifier suspend",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "verifier revoke",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "sigma review",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "sigma prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "sigma qualification-dossiers",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output-dir",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "sigma validate",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--approval",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "sigma collect",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--context-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--context-record-hash",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--batch-execution-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--child-execution-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--proposal-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--proposal-hash",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--execution-dir",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--pre-context-dir",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--test-results-dir",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--approval-id",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--test-result-id",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--approved-scope",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--approval-request",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "sigma register",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "sigma revoke",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "writer preflight",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--target",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--repo-root",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--system-observation",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "writer isolation-candidate",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "writer account-plan",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "writer deploy-plan",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "writer ipc-plan",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "writer acl-verify",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--initial",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--observed",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "writer restore-plan",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--manifest",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--backup-file",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "build review",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--execution-dir",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "pre",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": [
+        "status",
+        "submit"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "action",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--store",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--execution-dir",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--pre-context-dir",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--repo-root",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--approval-id",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--sigma-bundle",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--c132-host-config",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--c132-host-config-sha256",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "post",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": [
+        "status"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "action",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--store",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "transaction spine",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "JSON array of authentic events; absent stages remain absent",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--events",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "c132 checkpoint-export",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "c132 witness-request",
+     "effet_d_apres_les_parametres": "ÉCRITURE possible dans une base de LABORATOIRE fournie (paramètre --db / --replay-db) — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--db",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--previous-receipt",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--c675-request",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--c675-receipt",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "c132 witness-review",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--checkpoint",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--receipt",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--witness-public-key",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--previous-receipt",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "contextual-rule declare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "Closed-schema contextual rule JSON",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--rule",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "contextual-rule consume",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--rule",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--context",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": [
+        "production",
+        "laboratory"
+       ],
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--mode",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "contextual-rule lifecycle",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--rule",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": [
+        "SUSPEND",
+        "REVOKE",
+        "CONTEST"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--event-action",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--event-ref",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--authority-ref",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "JSON array of evidence references",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--evidence",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "constitution evaluate",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": [
+        "information-flow",
+        "charter-acceptance",
+        "individual-rights",
+        "charter-compatibility",
+        "serious-harm",
+        "c875-review-route",
+        "enhanced-traceability",
+        "minimal-context",
+        "contextual-scope",
+        "jurisdiction-exit",
+        "jurisdiction-exit-lifecycle",
+        "organization-jurisdiction",
+        "organization-decision",
+        "organization-mandate",
+        "organization-role-mandate",
+        "organization-action-review",
+        "causal-responsibility",
+        "transaction-causal-trace",
+        "action-effect-build",
+        "action-effect-verify",
+        "passive-signal",
+        "active-hold-request",
+        "scoped-active-hold",
+        "external-report-receive",
+        "external-report-qualify",
+        "external-report-route",
+        "external-report-dispose",
+        "external-report-verify",
+        "error-correction",
+        "contextual-review",
+        "representation-classify",
+        "context-envelope",
+        "preserve-referent-boundaries",
+        "typed-indicator",
+        "article5-prohibition-review",
+        "article19-dimension-vector",
+        "article44-economic-right",
+        "timestamped-document",
+        "timestamp-request-prepare",
+        "c675-timestamp-request-prepare",
+        "timestamped-c675-seal",
+        "doctrine-boundary",
+        "governance-transition-prepare",
+        "governance-transition-verify"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--operation",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "JSON object passed to the selected native contract",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "New output path; existing files are never overwritten",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "create prepare",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--root",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--target",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--content",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--patch",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--proposal-file",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--proposal-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--proposal-sha256",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--batch-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--child-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--execution-dir",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--pre-context-dir",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--policy-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "create review",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--bundle",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    }
+   ],
+   "effet": "LECTURE, ou ÉCRITURE d'un fichier candidat (--output), ou écriture dans une base de LABORATOIRE fournie (--db, --replay-db). Jamais d'effet sur le monde réel.",
+   "entrees": "Arguments en ligne de commande ; fichiers JSON de déclaration, de demande ou de réponse ; bases de laboratoire (--db, --replay-db, --config) ; certaines commandes lisent des dossiers de dépendances G4P/G4Q situés dans le dossier Téléchargements de l'utilisateur.",
+   "erreurs": "Entrée absente ou invalide, hachage non conforme, rejeu détecté (base de rejeu), registre non initialisé : réponse HOLD ou REJECTED avec le motif, code 2.",
+   "groupes": {
+    "build": "Revue des demandes de construction (build review).",
+    "c132": "Export de point de contrôle et demandes/revues de témoin C132.",
+    "constitution": "Évaluation constitutionnelle d'une opération native (lecture ; le fichier de sortie doit être nouveau).",
+    "contextual-rule": "Déclaration, consommation et cycle de vie d'une règle contextuelle candidate.",
+    "create": "Préparation et revue d'une création.",
+    "founder": "Préparation, vérification et revue des artefacts d'identité et de mandat du Fondateur (genèse, déclarations constituantes, challenges et signatures G4P/G4Q, mandats). Prépare des dossiers à signer ailleurs ; ne signe rien.",
+    "post": "Statut des décisions POST.",
+    "pre": "Statut des décisions PRE et soumission d'un PRE depuis une transaction.",
+    "sigma": "Revue, demande, dossiers de qualification, validation d'approbation et collecte de mesures natives de Sigma (consultatif).",
+    "status": "Instantané d'état (P1_ADMIN_STATUS_V1) : règles de registre TOOLING_BUILD actives, indicateurs d'autorité, liste des commandes.",
+    "transaction": "Colonne vertébrale de preuve d'une transaction (spine).",
+    "trust": "Registre de confiance : demandes d'ancrage, validation, et registre de LABORATOIRE (lab-init, register, suspend, revoke, verify, history).",
+    "verifier": "Demandes de vérificateur, défi et revue d'attestation de mesure ; préparation uniquement.",
+    "writer": "Plans et contrôles préalables du writer gouverné (preflight, isolation, comptes, déploiement, IPC, ACL, restauration) : PLANS seulement, le writer n'est jamais invoqué."
+   },
+   "limites_d_autorite": "Ne modifie jamais RULE_CONTRACT_REGISTRY, ne crée ni compte, ni service, ni ACL Windows, ne démarre aucun IPC, n'invoque pas le writer gouverné, n'émet aucune décision KX108, ne synthétise aucune approbation du Fondateur. FREEZE et RELEASE restent HOLD.",
+   "preconditions": "Dossiers de dépendances G4P/G4Q présents dans Téléchargements pour founder review, g4p/g4q et trust ; fichiers d'entrée valides ; base de laboratoire initialisée (trust lab-init) avant register, read, suspend, revoke, verify.",
+   "preuves": "Reçus et dossiers JSON chaînés par hachage ; journal d'historique du registre de laboratoire (trust history) ; la section physical_witness de `status` est une DÉCLARATION fournie par l'utilisateur (USER_SUPPLIED_DECLARATION_NOT_REVALIDATED), pas une mesure.",
+   "role": "Surface d'administration NON souveraine : revue, préparation et vérification. Les opérations de registre G4Q ne s'exécutent que contre le registre de LABORATOIRE (C655) explicitement fourni et des preuves signées de laboratoire.",
+   "sorties": "JSON sur la sortie standard (un schéma par commande, par exemple P1_ADMIN_STATUS_V1) ; les commandes à --output écrivent en plus le fichier demandé.",
+   "source": "scripts/obsidia_p1_admin_cli_v1.py (module natif ; 80 commandes, 14 groupes)"
+  },
+  "approbation-pre": {
+   "codes_de_sortie": {
+    "0": "approbation bornée enregistrée",
+    "1": "non approuvé (confirmation absente ou inexacte)",
+    "2": "hors terminal ou demande invalide (HOLD)"
+   },
+   "commandes": [
+    {
+     "commande": "(sans sous-commande)",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--execution-dir",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    }
+   ],
+   "effet": "ÉCRITURE en ajout seul dans le magasin d'approbations (uniquement si l'humain confirme).",
+   "entrees": "--request FICHIER_DE_DEMANDE et --execution-dir DOSSIER (obligatoires) ; un terminal interactif ; la saisie exacte « APPROVE <nonce> » au clavier.",
+   "erreurs": "Hors terminal : HOLD_INTERACTIVE_TERMINAL_REQUIRED (code 2) ; demande invalide : HOLD_APPROVAL_REQUEST_INVALID (code 2) ; fin d'entrée, Ctrl+C ou confirmation différente : NOT_APPROVED ou approval_created faux (code 1).",
+   "limites_d_autorite": "Le contrat actif ne contient ni signature cryptographique humaine ni signataire de confiance configuré : la CLI enregistre honnêtement une confirmation de terminal et ne prétend à aucune identité cryptographique ni autorisation souveraine.",
+   "preconditions": "Entrée standard = vrai terminal (sinon HOLD_INTERACTIVE_TERMINAL_REQUIRED) ; demande PRE persistée valide dans le dossier d'exécution ; le diff exact du candidat est affiché avant la confirmation.",
+   "preuves": "Enregistrement HumanApproval lié par hachage natif à la demande ; la CLI précise que la signature cryptographique d'identité humaine ne fait pas partie du schéma d'approbation BUILD actif.",
+   "role": "Confirmation humaine INTERACTIVE d'une demande PRE de construction déjà enregistrée, par le schéma HumanApproval et un magasin en ajout seul.",
+   "sorties": "Résumé de la confirmation ; approval_created vrai ou faux.",
+   "source": "scripts/obsidia_build_pre_approval_cli_v1.py"
+  },
+  "gouvernance": {
+   "codes_de_sortie": {
+    "0": "réponse obtenue",
+    "2": "statut HOLD (refus légitime : le doute donne HOLD)"
+   },
+   "commandes": [
+    {
+     "commande": "status",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "sigma-domains",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "sigma-tooling",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "Lire un JSON strict depuis STDIN",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--stdin",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "product-intake",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "Lire une demande Product 1 en JSON strict depuis STDIN",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--stdin",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "product-translate",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "Lire demande, contrat et contexte Product 1 en JSON strict",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--stdin",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "os4-evaluate",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "Lire une observation JSON stricte depuis STDIN",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--stdin",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "os4-registry-evaluate",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "Lire {observation, registry} en JSON strict depuis STDIN",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--stdin",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "c875-jurisdiction-pair",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "Lire source_request et destination_request en JSON strict",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--stdin",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "merkle",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--sha256",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": true
+      }
+     ]
+    },
+    {
+     "commande": "execute",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": [
+        "CREATE_TARGET_FROM_SOURCE",
+        "UPDATE_TARGET_FROM_SOURCE",
+        "WORLD_ACTION"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--operation",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "r8-inspect",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--action-evidence-id",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--stores-dir",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    }
+   ],
+   "effet": "LECTURE SEULE. Aucun réseau, aucun agent lancé, aucun serveur, aucune écriture.",
+   "entrees": "Sous-commande ; options propres à chacune (--operation, --sha256 répétable, --stdin pour un avis Sigma JSON limité à 64 Kio).",
+   "erreurs": "Entrée trop grande ou hors schéma, opération hors liste (CREATE_TARGET_FROM_SOURCE, UPDATE_TARGET_FROM_SOURCE, WORLD_ACTION) : HOLD avec motif.",
+   "limites_d_autorite": "Sigma reste consultatif ; KX108 garde seul l'autorité ; toute mutation reste HOLD. `execute --operation X` soumet l'opération au runtime natif, qui répond HOLD (motif G1_G2_EXECUTION_NOT_RELEASED:X, action_ticket_issued faux, target_mutated faux) : il n'exécute rien.",
+   "preconditions": "Aucune connexion réseau ni serveur requis ; --stdin attend un JSON de schéma OBSIDIA_GOVERNANCE_SIGMA_TOOLING_ADVISORY_INPUT_V1 (champs agent_id, domain, claim, proposed_verdict, confidence).",
+   "preuves": "Empreintes calculées (Merkle) ; réponses du runtime natif ; aucun enregistrement de preuve n'est écrit.",
+   "role": "Démonstration technique en lecture seule de la gouvernance : état du noyau, domaines et outillage Sigma (consultatif), arbre de Merkle, évaluations OS4, inspection R8, simulation d'exécution.",
+   "sorties": "JSON (schema OBSIDIA_GOVERNANCE_CLI_V1) avec status, decision_authority = KX108_ONLY et readonly.",
+   "source": "obsidia_governance_cli_v1.py (CLI native de gouvernance)"
+  },
+  "organisation": {
+   "codes_de_sortie": {
+    "0": "opération aboutie",
+    "2": "opération refusée ou entrée invalide"
+   },
+   "commandes": [
+    {
+     "commande": "(sans sous-commande)",
+     "effet_d_apres_les_parametres": "ÉCRIT le fichier candidat demandé (--output) ; sans autre effet connu — à confirmer dans la source native",
+     "parametres": [
+      {
+       "aide": "Read-only query, projection, review preparation or explicit export",
+       "choix": [
+        "overview",
+        "completeness",
+        "structure",
+        "units",
+        "actors",
+        "actor",
+        "roles",
+        "assignments",
+        "responsibilities",
+        "resources",
+        "missions",
+        "mission",
+        "tasks",
+        "delegations",
+        "dependencies",
+        "impacts",
+        "project-change",
+        "compare",
+        "eligibility",
+        "review",
+        "explain",
+        "evidence",
+        "replay",
+        "export"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "operation",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      },
+      {
+       "aide": "Versioned JSON envelope containing C1 and BUILD02-04 extensions",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--input",
+       "obligatoire": true,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "Optional JSON administrative request object",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "Must equal the organization in the C1 snapshot",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--organization",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--actor",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--unit",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--mission",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--resource",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "Required explicit timezone-aware ISO-8601 reference time",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--at",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": [
+        "json",
+        "text",
+        "markdown"
+       ],
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--format",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "Explicit new output file; existing targets are never overwritten",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--output",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "Transition reference for project-change/compare/impacts",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--transition",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--changed-actor",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--changed-assignment",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--changed-resource",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--changed-unit",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "BUILD02 assignment reference for contextual mandate review",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--assignment",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "Call existing BUILD02 candidate preparer with the supplied native request, if any; no registration or activation",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--prepare-native-mandate-candidate",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "Read-only operation to replay",
+       "choix": [
+        "overview",
+        "completeness",
+        "structure",
+        "units",
+        "actors",
+        "actor",
+        "roles",
+        "assignments",
+        "responsibilities",
+        "resources",
+        "missions",
+        "mission",
+        "tasks",
+        "delegations",
+        "dependencies",
+        "impacts",
+        "project-change",
+        "compare",
+        "eligibility",
+        "review",
+        "explain",
+        "evidence"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--target-operation",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--request-id",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--requester",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--evidence-ref",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--mandate-ref",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      }
+     ]
+    }
+   ],
+   "effet": "LECTURE SEULE : aucune écriture. La création et la modification passent par `fonctions organisation …` (déclarations versionnées).",
+   "entrees": "Une opération (argument positionnel à choix), --input ENVELOPPE.json, --at HORODATAGE ISO, filtres optionnels (acteur, unité, mission…), --format.",
+   "erreurs": "Opération inconnue, enveloppe invalide, acteur ou unité inconnus : statut REFUSED avec motif.",
+   "limites_d_autorite": "Une projection ne décide rien et n'accorde aucun droit ; elle décrit ce qui est déclaré.",
+   "preconditions": "Enveloppe JSON conforme au schéma du parcours produit ; un modèle s'obtient avec `fonctions organisation modele`.",
+   "preuves": "Chaque rapport cite les couches et empreintes de l'enveloppe lue.",
+   "role": "Opérations de lecture et de projection d'une organisation déclarée (acteurs, rôles, affectations, responsabilités, délégations, ressources) à partir d'une enveloppe JSON.",
+   "sorties": "Rapport de l'opération au format demandé (JSON ou texte) avec le statut d'opération (operation_status).",
+   "source": "obsidia_product_admin_cli_v1.py (BUILD05, parcours d'administration produit)"
+  },
+  "produit": {
+   "codes_de_sortie": {
+    "0": "réponse obtenue",
+    "1": "serveur injoignable ou erreur"
+   },
+   "commandes": [
+    {
+     "commande": "sante",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "etat",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "filtre sur le statut (ex. partielle, qualifiée, envisagée)",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--statut",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "détail d'une fonction (ex. C04)",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--detail",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "connexions",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "organisation",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "processus",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": [
+        "liste",
+        "lancer"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "action",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      },
+      {
+       "aide": "nom ou identifiant du processus",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "ref",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "noyau",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "demande",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": [
+        "CREATE_TARGET_FROM_SOURCE",
+        "UPDATE_TARGET_FROM_SOURCE",
+        "WORLD_ACTION"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "operation",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "preuves",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": [
+        "racine"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "action",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "digests",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "github",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": [
+        "depots"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "action",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--max",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "gmail",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": [
+        "messages"
+       ],
+       "defaut": null,
+       "drapeau": false,
+       "nom": "action",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--max",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--recherche",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "approbations",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "approuver",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "identifiant de la demande, ex. APR-1A2B3C4D",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "id",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "refuser",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "identifiant de la demande, ex. APR-1A2B3C4D",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "id",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      }
+     ]
+    }
+   ],
+   "effet": "LECTURE vers un serveur LOCAL ; aucun effet client réel.",
+   "entrees": "Sous-commande ; un serveur local du produit doit tourner (START_P1_PRODUCT.ps1).",
+   "erreurs": "Serveur absent, route inconnue : code 1 avec message.",
+   "limites_d_autorite": "FRONTEND_AUTHORITY = NONE : la CLI du produit n'autorise rien.",
+   "preconditions": "Serveur local du produit démarré ; sans lui toutes les commandes échouent (code 1).",
+   "preuves": "Celles que le serveur renvoie.",
+   "role": "Consultation en lecture du produit P1 local par ses points d'accès : santé, état, connexions, organisation, processus, noyau, etc.",
+   "sorties": "Réponse du serveur local (JSON ou texte).",
+   "source": "apps/p1_governance_console/cli/obsidia_p1.py (CLI du produit)"
+  },
+  "qualification": {
+   "codes_de_sortie": {
+    "0": "tests tous verts ou fiche affichée",
+    "1": "fonction inconnue ou erreur",
+    "2": "au moins un test de la fonction échoue"
+   },
+   "commandes": [
+    {
+     "commande": "liste",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": []
+    },
+    {
+     "commande": "fiche",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "id",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      }
+     ]
+    },
+    {
+     "commande": "verifier",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "id",
+       "obligatoire": true,
+       "positionnel": true,
+       "repetable": false
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--tout",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    }
+   ],
+   "effet": "LECTURE (liste, fiche) ; verifier exécute des tests dans une copie isolée sans toucher aux données réelles.",
+   "entrees": "liste ; fiche IDENTIFIANT ; verifier IDENTIFIANT.",
+   "erreurs": "Identifiant inconnu (code 1) ; test en échec (code 2, avec le décompte).",
+   "limites_d_autorite": "Le rejeu d'un test vert n'autorise ni ne libère rien.",
+   "preconditions": "Aucune pour liste et fiche ; verifier lance les tests de la fonction dans un environnement isolé.",
+   "preuves": "Les tests rejoués eux-mêmes ; leur décompte est affiché.",
+   "role": "Fiches des 27 fonctions du produit et rejeu isolé des tests qui les prouvent.",
+   "sorties": "Fiche lisible ou résultat de rejeu avec décompte des tests.",
+   "source": "apps/p1_governance_console/cli/p1_capacites.py"
+  },
+  "rejeu-consolide": {
+   "codes_de_sortie": {
+    "0": "toutes les suites choisies sont vertes",
+    "2": "échec ou environnement non conforme"
+   },
+   "commandes": [
+    {
+     "commande": "(sans sous-commande)",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--suites",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      },
+      {
+       "aide": "dossier (nouveau) où copier les rapports JSON des suites qui en produisent (s35)",
+       "choix": null,
+       "defaut": null,
+       "drapeau": false,
+       "nom": "--conserver-rapports",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    }
+   ],
+   "effet": "LECTURE du dépôt ; ÉCRITURE dans un dossier de laboratoire jetable ; rapports dans le dossier demandé.",
+   "entrees": "--suites d7,d6,g4o,s35 ; --conserver-rapports DOSSIER (option) ; Windows requis.",
+   "erreurs": "Suite inconnue, runtime non conforme aux empreintes, test en échec : code 2 avec le détail.",
+   "limites_d_autorite": "La qualification de laboratoire ne prouve ni indépendance C132 réelle, ni D8 ; elle ne lève aucun SKIP natif ni aucun HOLD.",
+   "preconditions": "Windows ; espace disque suffisant pour une copie de laboratoire ; aucune clé du Fondateur n'est utilisée.",
+   "preuves": "Résultats chiffrés et empreintes des 56 fichiers du runtime ; rapports si conservés.",
+   "role": "Requalification S34 (D5, D6, D7), scénarios G4O et pack S35-A contre le runtime consolidé (rejeu-consolide) ou le runtime S32 reconstitué par empreintes (rejeu-s34).",
+   "sorties": "Décompte par suite (réussis, échecs, SKIP) ; rapports JSON conservés si demandé.",
+   "source": "scripts/p1_s34_consolidated_replay_v1.py"
+  },
+  "rejeu-s34": {
+   "codes_de_sortie": {
+    "0": "campagnes vertes",
+    "2": "échec ou environnement non conforme"
+   },
+   "commandes": [
+    {
+     "commande": "(sans sous-commande)",
+     "effet_d_apres_les_parametres": "LECTURE (aucun paramètre de sortie ou de base)",
+     "parametres": [
+      {
+       "aide": "dossier supplémentaire où chercher les versions historiques (sauvegardes, worktrees…)",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": false,
+       "nom": "--sources",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": true
+      },
+      {
+       "aide": "",
+       "choix": null,
+       "defaut": "<valeur par défaut>",
+       "drapeau": true,
+       "nom": "--reconstruire-seulement",
+       "obligatoire": false,
+       "positionnel": false,
+       "repetable": false
+      }
+     ]
+    }
+   ],
+   "effet": "LECTURE ; ÉCRITURE dans un dossier de laboratoire jetable.",
+   "entrees": "Options propres au script (voir les paramètres) ; Windows requis.",
+   "erreurs": "Empreinte non conforme ou test en échec : code 2 avec le détail.",
+   "limites_d_autorite": "Qualification de laboratoire : elle ne lève aucun SKIP ni aucun HOLD.",
+   "preconditions": "Sources S32 épinglées retrouvables ; espace disque pour la reconstitution ; aucune clé du Fondateur n'est utilisée.",
+   "preuves": "Empreintes des sources épinglées ; décomptes.",
+   "role": "Rejeu de la qualification historique S34 (D5, D6, D7) : reconstitue le runtime S32 épinglé par empreintes puis rejoue les campagnes.",
+   "sorties": "Décompte par suite ; rapports.",
+   "source": "scripts/p1_s34_replay_v1.py"
   }
  }
 }

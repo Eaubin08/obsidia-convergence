@@ -63,6 +63,10 @@ Toutes les commandes s'écrivent `python obsidia_p1_cli_v1.py fonctions …`. Le
 | Voir le périmètre commercial (3 niveaux, 16 domaines) | `fonctions offres perimetre [--domaine CRM]` |
 | Voir les 124 SKIP historiques, un par un, et leur qualification | `fonctions skips` · `fonctions skips --fichier test_k1_governed_singlewrite_v1.py` · `fonctions skips --scenario test_07` |
 | Rejouer les campagnes S35-A (corps d'origine des 124) sur le runtime consolidé | `obsidia_p1_cli_v1.py rejeu-consolide --suites s35` (≈ 8 min, Windows) |
+| Analyser une structure, mesurer un gain en laboratoire, comparer des candidats (C19, BUILD08) | `fonctions optimisation analyser MODELE.json` · `mesurer MESURE.json` · `comparer CANDIDATS.json` |
+| Préparer un candidat de construction/réparation et le TESTER dans un bac à sable (C20, BUILD09) | `fonctions projet preparer NOM --cible C --source-fichier F [--operation creer\|ajouter-fonction\|modifier-fonction] [--fonction N] [--source-actuelle A] [--tests CAS.json]` |
+| Modifier une mission bornée déjà créée (F6) | `fonctions mission remplacer NOM --nouveau NOM2 --raison R [options]` (successeur lié ; l'ancienne est close par l'abandon natif) |
+| Garder une session de mémoire après un redémarrage (C16) | `fonctions memoire creer --session S --relation … --persister` puis `fonctions memoire session-retrouver --session S` |
 | Voir ce qui reste (construction / décision humaine / infrastructure externe) | `fonctions reste [--nature DECISION]` |
 | Lire la procédure K1 en français | `fonctions fondateur k1-procedure` |
 | Obtenir la référence canonique des fonctions (pour l'interface) | `fonctions reference [--json | --ecrire DOSSIER]` · fichiers : `P1_FUNCTION_REFERENCE_FR.md` et `_V1.json` |
@@ -96,3 +100,11 @@ Les SKIP restent des SKIP dans la suite native par construction ; leur clôture 
 ## Démonstration : `demo` et `demo --pause`
 La démonstration compte 66 étapes. Chaque étape est étiquetée **EXÉCUTÉ** (une fonction native est appelée maintenant) ou **CONSULTÉ** (un résultat historique ou un référentiel est lu, rien n'est rejoué) ; le bilan donne les deux comptes.
 `demo --pause` s'arrête après chaque étape : **Entrée** continue, **q** (ou Ctrl+C) arrête proprement avec le bilan. Hors terminal (entrée redirigée), la pause est ignorée au lieu de bloquer. Les programmes lancés par la démonstration n'héritent plus du clavier (sous Windows ils pouvaient consommer la touche Entrée, d'où le blocage).
+
+## Ce qui a été raccordé le 24/12 (acquis déjà construits, sans nouveau moteur)
+- **C19** : BUILD08 (analyse structurelle, mesure comparative, comparaison sans pondération universelle) est appelable par `fonctions optimisation`.
+- **C20 / F9** : les tests fonctionnels d'un candidat s'exécutent dans un bac à sable (processus isolé, dossier jetable) ; création, ajout et réparation de fonction passent par l'exécuteur Obsidure natif. **Limite annoncée** : pas de confinement réseau ni système de fichiers.
+- **C16** : l'association de session est persistée puis retrouvée après un redémarrage (rien n'est restauré en autorité).
+- **F6** : une mission bornée ne se modifie pas en place (périmètre figé par le contrat natif) ; `mission remplacer` crée un successeur lié et clôt l'ancienne.
+- **F12** : l'inventaire des interfaces existantes est dans `P1_API_INVENTORY_V1.json` ; le contrat complet est `P1_FUNCTION_REFERENCE_FR.md` (zone `fonctions` + 8 zones natives).
+- **K1** : qualification réussie par le Fondateur (24/12) ; voir `fonctions fondateur k1-etat`.

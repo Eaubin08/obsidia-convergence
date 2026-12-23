@@ -1,0 +1,105 @@
+{
+ "schema": "P1_HISTORICAL_QUALIFICATION_RECOVERY_V1",
+ "date": "2026-12-24",
+ "objet": "Récupération de la qualification HISTORIQUE des 16 tests conservés en échec (14 G4E/G4H/G4I + 2 binder) : chaque fichier de test d'origine a été rejoué À SON COMMIT D'ORIGINE.",
+ "methode": "git archive du dossier assembly/g1_g2_runtime_v1 du commit d'origine dans un dossier jetable ; dépôt Git de laboratoire vide ; LOCALAPPDATA et APPDATA vides ; variables OBSIDIA_* retirées ; aucune clé du Fondateur ; pytest sur le seul fichier de test d'origine ; dossier supprimé ensuite. Exécuté par l'assistant le 24/12/2026 sur le poste portable.",
+ "campagnes": [
+  {
+   "famille": "G4E",
+   "commit_d_origine": "30e9bb2",
+   "date_du_commit": "2026-11-19",
+   "fichier": "tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "resultat_au_commit_d_origine": "10 passed",
+   "tests_conserves_en_echec_aujourd_hui": [
+    "test_receipt_builder_exception_routes_rollback",
+    "test_receipt_store_exception_routes_rollback",
+    "test_translation_exception_routes_rollback",
+    "test_translation_incomplete_result_routes_rollback",
+    "test_post_kernel_exception_routes_rollback",
+    "test_post_missing_record_id_routes_rollback",
+    "test_disposition_exception_routes_rollback",
+    "test_disposition_malformed_return_routes_rollback",
+    "test_rollback_exception_quarantines_unknown_target",
+    "test_rollback_invalid_result_forces_quarantine"
+   ],
+   "cle": "G4E_GENERIC_POST_MUTATION_EXCEPTIONS"
+  },
+  {
+   "famille": "G4H",
+   "commit_d_origine": "a20a6e2",
+   "date_du_commit": "2026-11-19",
+   "fichier": "tests/integration/test_c2_write_intent_g4h_prewrite_stdlib_v1.py",
+   "resultat_au_commit_d_origine": "6 passed",
+   "tests_conserves_en_echec_aujourd_hui": [
+    "test_intent_is_stored_and_reloaded_before_first_write",
+    "test_replay_of_identical_intent_is_denied_before_any_second_write",
+    "test_without_opt_in_historical_test_path_keeps_no_wal"
+   ],
+   "cle": "G4H_WAL_PREWRITE"
+  },
+  {
+   "famille": "G4I",
+   "commit_d_origine": "264cd34",
+   "date_du_commit": "2026-11-19",
+   "fichier": "tests/integration/test_c2_wal_outcome_g4i_stdlib_v1.py",
+   "resultat_au_commit_d_origine": "15 passed",
+   "tests_conserves_en_echec_aujourd_hui": [
+    "test_g4h_synthetic_rollback_can_be_reported_without_authority"
+   ],
+   "cle": "G4I_OUTCOME_REPORT"
+  },
+  {
+   "famille": "BINDER",
+   "commit_d_origine": "a3c5ac3",
+   "date_du_commit": "2026-11-19",
+   "fichier": "tests/integration/test_r12_r8_apply_patch_binder_stdlib_v1.py",
+   "resultat_au_commit_d_origine": "4 passed",
+   "tests_conserves_en_echec_aujourd_hui": [
+    "test_real_binder_reconstructs_but_policy_coverage_stays_limited"
+   ],
+   "cle": "BINDER_APPLY_PATCH"
+  },
+  {
+   "famille": "BINDER",
+   "commit_d_origine": "903c1ff",
+   "date_du_commit": "2026-11-19",
+   "fichier": "tests/integration/test_obsidure_r12_r8_canonical_stdlib_v1.py",
+   "resultat_au_commit_d_origine": "13 passed, 4 subtests passed",
+   "tests_conserves_en_echec_aujourd_hui": [
+    "test_real_r8_complete_fixture_with_binder_limits_stays_on_hold"
+   ],
+   "cle": "BINDER_R8_CANONICAL"
+  }
+ ],
+ "decompte": {
+  "G4E": 10,
+  "G4H": 3,
+  "G4I": 1,
+  "binder": 2,
+  "total": 16
+ },
+ "ce_que_cela_etablit": "Les 16 tests étaient VERTS à leur époque, sur le runtime de leur époque : ils ne sont pas des tests défectueux. Leur échec actuel provient de l'évolution du contrat natif depuis (PRE canonique authentique exigé, rollback natif refusant sans décision POST valide, PRE ALLOW exigeant des mesures C132 indépendantes), conformément au diagnostic déjà documenté dans P1_G4O_AND_FAILURE_CLOSURE.md.",
+ "ce_que_cela_n_etablit_pas": [
+  "que le contrat actuel soit revenu en arrière (il ne l'est pas : décision du Fondateur du 23/12 pour le binder)",
+  "une levée de HOLD ou de SKIP",
+  "une qualification en production",
+  "que ces tests passeront à nouveau tels quels : ils restent CONSERVÉS EN ÉCHEC, jamais supprimés ni transformés en SKIP"
+ ],
+ "qualifications_actuelles_complementaires": {
+  "G4E_G4H_G4I": "test_g4o_on_s34_world.py : 17/17 en monde réel S34 (même faute, même lieu d'injection, PRE/ticket/WAL réels)",
+  "binder": "test_p1_binder_current_contract_v1.py (2) + test_g4o_on_s34_world.py (1) : le même reçu synthétique est qualifié selon chacune des deux préconditions actuelles"
+ },
+ "ecart_residuel": "Aucun écart technique à construire. Les 16 restent des échecs historiques assumés, expliqués et recoupés par une qualification d'époque verte et une qualification actuelle verte. Rien ne reste à décider pour G4E/G4H/G4I ; le binder reste régi par la décision du Fondateur du 23/12 (contrat natif actuel conservé).",
+ "invariants": {
+  "KX108_AUTHORITY": "UNCHANGED",
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "VOIE_B": "HOLD",
+  "SKIP_124_REOUVERTS": false
+ },
+ "rejeu_actuel_du_24_12": {
+  "commande": "pytest sur les 5 fichiers d'origine dans l'arbre consolidé, environnement isolé (LOCALAPPDATA/APPDATA vides, sans clé)",
+  "resultat": "16 échecs, 32 réussis, 4 sous-tests réussis",
+  "les_16_echecs_sont_exactement_ceux_listes": true
+ }
+}
