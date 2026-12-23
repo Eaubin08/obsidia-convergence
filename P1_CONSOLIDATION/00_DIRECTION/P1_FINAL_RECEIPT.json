@@ -1,5 +1,5 @@
 {
- "schema": "P1_FINAL_RECEIPT_V7",
+ "schema": "P1_FINAL_RECEIPT_V8",
  "date": "2026-12-23",
  "candidat_mesure": "672646b24475f5e47c3bea1f83869a52cfd7690c (qualification finale A à F) ; c83c301 (correctif CLI) ; 2fe5fb0 = base canonique promue",
  "correctif_ulterieur": "c83c301 (organisation modele crée le dossier de destination ; 1 fichier de CLI + 1 test)",
@@ -111,8 +111,8 @@
   "C22 : segments, prix, conditions, dates : décision du Fondateur",
   "Identité fondatrice authentifiée, approbation humaine PRE, mesures C132 indépendantes pour tout PRE ALLOW réel",
   "14 tests G4E/G4H/G4I et 2 tests binder d'origine conservés en échec (qualifiés par des équivalents)",
-  "Journal de base S32 introuvable : rattachement nœud par nœud des 124 SKIP non établi",
-  "Application réelle d'un candidat de construction : KX108 + décision humaine"
+  "Application réelle d'un candidat de construction : KX108 + décision humaine",
+  "Les 124 SKIP natifs ne sont pas levés dans la suite native : ils exigent un PRE ALLOW réel (mesures C132 indépendantes + décision du noyau) ; leur qualification de laboratoire est close"
  ],
  "AUTORISATION_PRODUCTION": {
   "accordee": false,
@@ -145,5 +145,26 @@
   "reutilise": "make/validate/revise_engineering_contract, check_patch_candidate, qualify_candidate, compare_conservation, precondition_status (BUILD09) ; NativePlan, build_native_repair_proposal, validate_repair_proposal (Obsidure)",
   "garanties": "contrat versionné par hash parent natif ; effet interdit (AUTO_APPLY…) refusé ; cible protégée / préfixe souverain / hors sources refusés ; conservation vérifiée ; affectation = déclaration liée à une version, jamais une autorisation ; C132, EAH, binder en HOLD ; rien n'est écrit dans le dépôt ; historique chaîné vérifiable (altération détectée)",
   "bug_trouve_et_corrige": "la conservation faisait l'union référence ∪ candidat (une fonction à préserver n'était jamais « manquante ») : corrigé et testé"
+ },
+ "SKIP_124_CLOTURE": {
+  "correction": "L'affirmation « aucune correspondance par nom » était fausse : les packs injectent dynamiquement les corps d'origine.",
+  "matrice": "P1_SKIP_QUALIFICATION_MATRIX.json (V3) ; commande `fonctions skips`",
+  "classification": {
+   "rejoues_a_l_identique": 114,
+   "assertions_adaptees": 6,
+   "queues_d_assertions_rejouees": 2,
+   "partiellement_couverts": 2
+  },
+  "resultats": "124/124 nœuds de laboratoire PASS sur le runtime S32 (13/12) et sur le runtime consolidé (23/12) ; S35-A consolidé 223/223",
+  "partiels": "test_07 et test_08 : le signal d'échec nu ne peut plus restaurer après un POST ALLOW authentique (garantie plus stricte) ; garantie utile démontrée par test_windows_negative_terminal[deleted|changed]",
+  "adaptation_unique": "libellé de quarantaine du pilote : APPLY_STATE_UNKNOWN_QUARANTINE (S32) → ROLLBACK_FAILED_QUARANTINE (runtime consolidé)",
+  "cinq_dimensions": {
+   "construction_technique": "FAITE",
+   "qualification_laboratoire": "FAITE",
+   "integration_versions_qualifiees": "FAITE",
+   "identite_fondatrice": "non requise en laboratoire ; requise en réel : OUVERTE",
+   "autorisation_souveraine_reelle": "NON ACCORDÉE"
+  },
+  "skips_natifs": "conservés (124) : qualification de remplacement, jamais une levée"
  }
 }

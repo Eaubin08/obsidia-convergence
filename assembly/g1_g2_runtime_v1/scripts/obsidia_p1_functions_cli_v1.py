@@ -9,6 +9,7 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   traducteurs catalogue | relire f.json | traduire --format F (--texte T | --fichier P) [--cible C]
   capacites   liste | resoudre --format F --mandat M.json [--domaine D] [--ressource R] [--ecriture : simple demande, n'accorde rien]
   workflow    affecter ID --etape E --acteur A --organisation org.json | creer --nom N --etapes a,b,c | lister | voir ID | modifier ID --ajouter X --apres Y | valider ID | executer ID
+  skips       [--fichier F | --scenario S]  les 124 SKIP historiques : nœud de laboratoire, classification, résultats, cinq dimensions
   criteres    audit des 150 critères (statut valide, preuve écrite)
   parcours    [N …]   rejoue les parcours réels des 15 fonctionnalités et affiche les critères de contrat
   diagnostic  [--entree enveloppe.json] [--at ISO]      (C19, niveau 2)
@@ -1272,6 +1273,33 @@ def cmd_anc_fraicheur(a) -> int:
     out("La comparaison n'a de valeur que si la déclaration fraîche vient d'un témoin exploité HORS de ce poste et de ce stockage (indépendance non démontrée ici).")
     return 0 if verdict == "A_JOUR" else 2
 
+# ───────────────────────── Les 124 SKIP historiques : matrice individuelle et cinq dimensions séparées ─────────────────────────
+SKIP_MATRIX = REPO / "P1_CONSOLIDATION" / "00_DIRECTION" / "P1_SKIP_QUALIFICATION_MATRIX.json"
+
+
+def cmd_skips(a) -> int:
+    m = json.loads(SKIP_MATRIX.read_text(encoding="utf-8"))
+    sc = m["officiels_S32_S34"]["scenarios"]
+    if a.scenario or a.fichier:
+        sel = [x for x in sc if (not a.fichier or x["fichier"] == a.fichier) and (not a.scenario or a.scenario in x["id"])]
+        for x in sel:
+            out(f"- {x['id'].split('::')[-1]}  ({x['fichier']})\n    nœud de laboratoire : {x['noeud_laboratoire']}\n    classification      : {x['classification'][:70]}…\n"
+                f"    S32 13/12 : {x['resultat_runtime_S32_13_12']} · runtime consolidé 23/12 : {x['resultat_runtime_consolide_23_12']}")
+        out(f"\n{len(sel)} scénario(s).")
+        return 0 if sel else 2
+    out(f"Les {len(sc)} SKIP historiques : correspondance individuelle (cinq dimensions SÉPARÉES)")
+    for k, v in m["cinq_dimensions"].items():
+        out(f"  {k.replace('_', ' ', 1)} : {v}")
+    import collections
+    cl = collections.Counter(x["classification"].split(":")[0] for x in sc)
+    out("\nClassification :")
+    for k, v in cl.most_common():
+        out(f"  {v:>4}  {k}")
+    ok = sum(1 for x in sc if x["resultat_runtime_consolide_23_12"] == "PASS")
+    out(f"\nRésultats : {ok}/{len(sc)} scénarios PASS sur le runtime consolidé (les autres : voir `--scenario test_07`).")
+    out("Les SKIP restent des SKIP dans la suite native : c'est une qualification de REMPLACEMENT en laboratoire, jamais une levée. Rejeu : `rejeu-consolide --suites s35`.")
+    return 0
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1311,6 +1339,7 @@ def main(argv=None) -> int:
     x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_org_affecter)
 
     top.add_parser("criteres").set_defaults(fn=cmd_criteres)
+    x = top.add_parser("skips"); x.add_argument("--fichier"); x.add_argument("--scenario"); x.set_defaults(fn=cmd_skips)
     x = top.add_parser("parcours"); x.add_argument("numero", nargs="*"); x.set_defaults(fn=cmd_parcours)
 
     x = o.add_parser("historique"); x.add_argument("--entree", required=True); x.set_defaults(fn=cmd_org_historique)

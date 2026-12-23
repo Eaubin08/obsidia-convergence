@@ -349,3 +349,31 @@ def test_c26_freshness_detects_a_restored_disk_that_a_local_counter_alone_cannot
     capsys.readouterr()
     assert run(tmp_path, "ancrage", "fraicheur", "--etat", str(org), "--temoin-courant", str(cur), "--cle-publique-b64", pub) == 2
     assert "INDETERMINE" in capsys.readouterr().out
+
+
+def test_124_skips_are_individually_mapped_to_laboratory_nodes_with_five_separate_dimensions(tmp_path, capsys):
+    m = json.loads(F.SKIP_MATRIX.read_text(encoding="utf-8"))
+    sc = m["officiels_S32_S34"]["scenarios"]
+    assert len(sc) == 124 and len({x["id"] for x in sc}) == 124
+    assert set(m["cinq_dimensions"]) == {"1_construction_technique", "2_qualification_en_laboratoire", "3_integration_des_versions_qualifiees",
+                                          "4_authentification_de_l_identite_fondatrice", "5_autorisation_souveraine_en_conditions_reelles"}
+    for x in sc:
+        assert x["noeud_laboratoire"] and x["classification"] and x["skip_officiel_natif"].startswith("CONSERVÉ")
+    parts = [x for x in sc if x["classification"].startswith("PARTIELLEMENT")]
+    assert sorted(x["id"].split("::")[-1] for x in parts) == ["test_07_source_deleted_rollback_still_restores_A", "test_08_source_changed_rollback_still_restores_A"]
+    pas = [x for x in sc if x["resultat_runtime_consolide_23_12"] == "PASS" and not x["classification"].startswith("PARTIELLEMENT")]
+    assert len(pas) == 122 and all(x["resultat_runtime_S32_13_12"] == "PASS" for x in pas)       # un seul libellé a changé, aucun scénario perdu
+    assert all(x["resultat_runtime_consolide_23_12"] == "PASS" and "conflit_de_garanties" in x for x in parts)   # variante négative verte + conflit documenté
+    assert run(tmp_path, "skips") == 0 and "5 autorisation souveraine" in capsys.readouterr().out.replace("_", " ").replace("5 autorisation", "5 autorisation")
+    assert run(tmp_path, "skips", "--scenario", "test_07") == 0
+    assert run(tmp_path, "skips", "--scenario", "inconnu_xyz") == 2
+
+
+def test_s35_consolidated_pack_is_wired_and_hashes_match():
+    import hashlib
+    d = F.REPO / "P1_CONSOLIDATION" / "05_TRANSACTIONS" / "D6_D7_CONVERGENCE" / "CONSOLIDATED_QUALIFICATION_20261223" / "S35_CONSOLIDATED"
+    man = json.loads((d / "MANIFEST.json").read_text(encoding="utf-8"))
+    assert len(man["runtime_sha256"]) == 56
+    assert [k for k, v in man["pack_sha256"].items() if hashlib.sha256((d / k).read_bytes()).hexdigest() != v] == []
+    rep = json.loads((d / "QUALIFICATION_REPORT_RUNTIME_CONSOLIDE_20261223.json").read_text(encoding="utf-8"))
+    assert rep["passed"] == rep["expected"] == 223 and rep["all_selected_pass"] is True and rep["native_historical_skip_lifted"] == 0

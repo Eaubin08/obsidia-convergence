@@ -61,6 +61,8 @@ Toutes les commandes s'écrivent `python obsidia_p1_cli_v1.py fonctions …`. Le
 | Vérifier le mandat et les capacités | `projet verifier NOM --mandat m.json` (opération, format, droits, expiration ; C132, EAH et binder restent en HOLD) |
 | Préparer le candidat par Obsidure, puis consulter | `projet preparer NOM --cible chemin/cible.py --source-fichier candidat.py` · `projet resultats NOM` (rien n'est écrit dans le dépôt) |
 | Voir le périmètre commercial (3 niveaux, 16 domaines) | `fonctions offres perimetre [--domaine CRM]` |
+| Voir les 124 SKIP historiques, un par un, et leur qualification | `fonctions skips` · `fonctions skips --fichier test_k1_governed_singlewrite_v1.py` · `fonctions skips --scenario test_07` |
+| Rejouer les campagnes S35-A (corps d'origine des 124) sur le runtime consolidé | `obsidia_p1_cli_v1.py rejeu-consolide --suites s35` (≈ 8 min, Windows) |
 | Vérifier les 150 critères de couverture | `fonctions criteres` |
 | Détecter une restauration (témoin externe) | `fonctions ancrage fraicheur --etat org.json --temoin-courant t.json --cle-publique-b64 K` |
 | Préparer la structure d'une offre | `fonctions offres modele --segment B2B --sortie offre.json` puis `offres verifier offre.json` (aucun prix inventé) |
@@ -79,3 +81,11 @@ Correspondance des trois niveaux : niveau 1 gouverner = 4, 5, 6, 11, 13, 15 ; ni
 
 ## Six catégories (ne pas les confondre)
 Construite · directement utilisable · qualifiée en laboratoire · nécessite une autorisation · nécessite une infrastructure externe · manquante. Elles sont dans `P1_FEATURE_JOURNEYS.json` (`categories`) et `commandes`. Aucune fonctionnalité n'est qualifiée en production : les parcours utilisent des organisations de laboratoire (`org:synthetic`), jamais une opération cliente réelle.
+
+## Les 124 SKIP historiques : à ne plus confondre (cinq dimensions)
+1. **Construction technique** : faite (tests natifs d'origine + mondes de laboratoire S34/S35-A).
+2. **Qualification en laboratoire** : faite (S35-A 223/223 sur le runtime S32 ; 223/223 sur le runtime consolidé).
+3. **Intégration des versions qualifiées** : faite (pack `S35_CONSOLIDATED`, 56 empreintes vérifiées, commande `rejeu-consolide --suites s35`).
+4. **Authentification de votre identité fondatrice** : non requise en laboratoire (clés de laboratoire) ; requise en conditions réelles : ouverte.
+5. **Autorisation souveraine réelle** : non accordée (mesures C132 indépendantes, décision du noyau ; HOLD).
+Les SKIP restent des SKIP dans la suite native par construction ; leur clôture est une qualification de remplacement. `fonctions skips` donne, pour chacun, le nœud de laboratoire exécuté.

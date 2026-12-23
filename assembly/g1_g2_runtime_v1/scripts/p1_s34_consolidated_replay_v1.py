@@ -6,10 +6,11 @@ et WAL authentifié : préconditions historiques), détache les packs consolidé
   d7   : D7 + régression D5 (pilote, réconciliation, liaison, tickets, historiques conservés)   ~6 min
   d6   : D6 (WAL authentifié)                                                                    ~3 min
   g4o  : scénarios G4E/G4H/G4I rejoués dans le monde réel S34                                    ~1,5 min
+  s35  : campagnes S35-A (223 tests) : corps d'origine des 124 scénarios SKIP rejoués en laboratoire ~8 min
 Chaque lanceur vérifie les 56 empreintes du runtime consolidé et celles du pack. Le runtime du candidat n'est jamais modifié.
 Les packs d'origine (runtime S32) restent intacts : voir `rejeu-s34`.
 
-  python p1_s34_consolidated_replay_v1.py [--suites d7,d6,g4o]
+  python p1_s34_consolidated_replay_v1.py [--suites d7,d6,g4o,s35]
 """
 from __future__ import annotations
 
@@ -25,13 +26,15 @@ REPO = Path(__file__).resolve().parents[3]
 RUNTIME = REPO / "assembly" / "g1_g2_runtime_v1"
 PACKS = REPO / "P1_CONSOLIDATION" / "05_TRANSACTIONS" / "D6_D7_CONVERGENCE" / "CONSOLIDATED_QUALIFICATION_20261223"
 LAUNCH = {"d7": ("D7_CONSOLIDATED", ["run_d7.py", "--regression"]), "d6": ("D6_CONSOLIDATED", ["run_d6.py"]),
-          "g4o": ("D7_CONSOLIDATED", ["run_g4o.py"])}
+          "g4o": ("D7_CONSOLIDATED", ["run_g4o.py"]), "s35": ("S35_CONSOLIDATED", ["run_s35.py", "--output", "{OUT}"])}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--suites", default="d7,d6,g4o")
-    suites = [s for s in ap.parse_args().suites.split(",") if s in LAUNCH]
+    ap.add_argument("--suites", default="d7,d6,g4o,s35")
+    ap.add_argument("--conserver-rapports", dest="conserver", help="dossier (nouveau) où copier les rapports JSON des suites qui en produisent (s35)")
+    ns = ap.parse_args()
+    suites = [s for s in ns.suites.split(",") if s in LAUNCH]
     if os.name != "nt":
         print("HOLD : la qualification physique de reprise exige Windows.")
         return 2
@@ -49,7 +52,10 @@ def main() -> int:
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             env["PYTHONUTF8"] = "1"
             print(f"=== {suite.upper()} contre le runtime consolidé ===", flush=True)
-            rc = subprocess.run([sys.executable, "-B", cmd[0], "--runtime", str(runtime), *cmd[1:]], cwd=pack, env=env).returncode
+            args = [x.replace("{OUT}", str(work / f"rapport_{suite}")) for x in cmd[1:]]
+            rc = subprocess.run([sys.executable, "-B", cmd[0], "--runtime", str(runtime), *args], cwd=pack, env=env).returncode
+            if ns.conserver and (work / f"rapport_{suite}").is_dir():
+                shutil.copytree(work / f"rapport_{suite}", Path(ns.conserver) / suite, dirs_exist_ok=False)
             print(f"=== {suite.upper()} : code {rc} ===", flush=True)
             code = code or rc
     return code
