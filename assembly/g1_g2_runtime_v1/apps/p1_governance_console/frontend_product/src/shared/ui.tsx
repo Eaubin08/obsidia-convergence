@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Star, Tag as TagIcon } from "lucide-react";
 import { type Any, post, q, useViewState, why } from "./api";
@@ -20,8 +20,12 @@ export function Tabs({ items, value, onChange }: { items: Array<[string, string,
 }
 export function Props({ rows }: { rows: Array<[string, React.ReactNode]> }) { return <dl className="ob-props">{rows.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>; }
 export function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="ob-field"><span>{label}</span>{children}</label>; }
+const OPEN: object[] = [];
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
-  return <div className="ob-modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === "Escape" && onClose()}><section className={`ob-modal ${wide ? "wide" : ""}`} role="dialog" aria-modal="true" aria-label={title}><header><h2>{title}</h2><Btn kind="quiet" onClick={onClose}>Fermer</Btn></header>{children}</section></div>;
+  // Échap ferme la boîte du dessus, même quand le bouton cliqué vient de disparaître et que le clavier n'est plus dedans.
+  const box = useRef<HTMLElement>(null); const close = useRef(onClose); close.current = onClose;
+  useEffect(() => { const me = {}; OPEN.push(me); const from = document.activeElement as HTMLElement | null; if (!box.current?.contains(from)) box.current?.focus(); const key = (e: KeyboardEvent) => { if (e.key !== "Escape" || OPEN[OPEN.length - 1] !== me) return; e.preventDefault(); e.stopImmediatePropagation(); close.current(); }; window.addEventListener("keydown", key, true); return () => { window.removeEventListener("keydown", key, true); OPEN.splice(OPEN.indexOf(me), 1); if (from?.isConnected) from.focus(); }; }, []);
+  return <div className="ob-modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><section ref={box} tabIndex={-1} className={`ob-modal ${wide ? "wide" : ""}`} role="dialog" aria-modal="true" aria-label={title}><header><h2>{title}</h2><Btn kind="quiet" onClick={onClose}>Fermer</Btn></header>{children}</section></div>;
 }
 
 export type Col = { key: string; label: string; render?: (r: Any) => React.ReactNode; value?: (r: Any) => string | number; num?: boolean };
