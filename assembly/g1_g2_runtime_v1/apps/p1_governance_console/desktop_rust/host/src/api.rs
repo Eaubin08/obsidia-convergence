@@ -1,5 +1,5 @@
 //! Adresses locales de l'hôte. Mêmes contrats que `backend/workstation/routes.py` ; tout ce qui n'est pas ici est relayé au service P1.
-use crate::{access::{same_origin, Access}, files, logs::Logs, p1::P1, sys, term::{Manager, Out}, util::{cut, fail, now, random_hex, read_json, s, write_atomic, Fail, Lock, Res}};
+use crate::{access::{same_origin, Access}, files, logs::Logs, organisation::{self, Org, View}, p1::P1, sys, term::{Manager, Out}, util::{cut, fail, now, random_hex, read_json, s, write_atomic, Fail, Lock, Res}};
 use axum::{body::Body, extract::{ws::{Message, WebSocket}, Path as At, Query, Request, State, WebSocketUpgrade}, http::{header, HeaderMap, HeaderValue}, middleware::{self, Next}, response::{IntoResponse, Redirect, Response}, routing::{get, post}, Json, Router};
 use futures_util::{SinkExt, StreamExt};
 use notify::Watcher;
@@ -8,7 +8,7 @@ use std::{collections::{HashMap, HashSet}, path::{Path, PathBuf}, sync::{atomic:
 use tower::ServiceExt;
 use tower_http::services::{ServeDir, ServeFile};
 
-pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub quit: tokio::sync::Notify }
+pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub org: Org, pub quit: tokio::sync::Notify }
 type App = Arc<Host>;
 type Q = Query<HashMap<String, String>>;
 type R = Res<Json<Value>>;
@@ -24,7 +24,7 @@ fn qs<'a>(q: &'a HashMap<String, String>, k: &str) -> &'a str { q.get(k).map(Str
 impl Host {
     pub fn new(access: Access, terms: Arc<Manager>, p1: Arc<P1>, data: PathBuf, dist: PathBuf, port: u16) -> App {
         let l = read_json(&data.join("prefs.json"))["legacy"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect(); let w = read_json(&data.join("p1_waiting.json")).as_array().cloned().unwrap_or_default();
-        Arc::new(Self { access, terms, logs: Logs::default(), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
+        Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
     }
     fn interventions(&self) -> Vec<Value> {
         let seen = read_json(&self.data.join("seen.json")); let mut v: Vec<Value> = vec![]; let list = self.terms.list();
@@ -35,8 +35,8 @@ impl Host {
             else if w.is_object() { add(format!("term:{id}:msg:{at:.0}"), "REPONSE_ATTENDUE", "info", format!("{label} a terminé son tour et attend votre message"), label, w["at"].clone(), go.clone(), "Aucune", ctx.clone()); }
             if t["state"] == "FAILED" && now() - t["ended_at"].as_f64().unwrap_or(0.0) < 86400.0 { add(format!("term:{id}:fail"), "ECHEC_SESSION", "alert", format!("Session terminée en erreur (code {})", t["exit_code"]), label, t["ended_at"].clone(), go, "Aucune", ctx); }
         }
-        let here: HashSet<&str> = list.iter().filter(|t| t["alive"] == true).map(|t| s(t, "native_id")).collect();
-        for c in self.logs.sessions().iter() { let st = s(c, "live_state"); if s(c, "tool") == "claude" && !here.contains(s(c, "id")) && ["blocked", "waiting", "needs_input"].contains(&st) { add(format!("claude:{}:{st}", s(c, "id")), "AGENT_EN_ATTENTE", "action", "Session Claude Code en attente d’une réponse".into(), "Claude Code", c["updated_at"].clone(), format!("/session/claude/{}", s(c, "id")), TOOL_ONLY, json!({"session": c["title"], "actor": "Claude Code", "detail": format!("État rendu par l’outil : {st}"), "cwd": c["cwd"]})); } }
+        let alias = self.org.read()["alias"].take(); let here: HashSet<&str> = list.iter().filter(|t| t["alive"] == true).map(|t| s(t, "native_id")).collect();
+        for c in self.logs.sessions().iter() { let st = s(c, "live_state"); if s(c, "tool") == "claude" && !here.contains(s(c, "id")) && ["blocked", "waiting", "needs_input"].contains(&st) { add(format!("claude:{}:{st}", s(c, "id")), "AGENT_EN_ATTENTE", "action", "Session Claude Code en attente d’une réponse".into(), "Claude Code", c["updated_at"].clone(), format!("/session/claude/{}", s(c, "id")), TOOL_ONLY, json!({"session": organisation::name_of(alias[format!("session:claude:{}", s(c, "id"))]["name"].as_str(), "claude", s(c, "title"), s(c, "cwd"), s(c, "id")).0, "session_id": c["id"], "actor": "Claude Code", "detail": format!("État rendu par l’outil : {st}"), "cwd": c["cwd"]})); } }
         if let Value::Object(m) = read_json(&PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default()).join(".claude").join("mcp-needs-auth-cache.json")) { for n in m.keys() { add(format!("auth:{n}"), "AUTHENTIFICATION", "info", format!("Connexion à refaire dans Claude Code : {n}"), "Claude Code", Value::Null, "/ressources?kind=mcp".into(), "Aucune", json!({"actor": n})); } }
         for d in files::disks() { if d["kind"] == "fixed" && d["percent"].as_f64().unwrap_or(0.0) >= 95.0 { add(format!("disk:{}", s(&d, "mount")), "STOCKAGE", "alert", format!("Disque {} occupé à {} %", s(&d, "mount"), d["percent"].to_string().replace('.', ",")), "Machine locale", Value::Null, "/systeme/stockage".into(), "Aucune", json!({})); } }
         v.extend(self.waiting.get().1.iter().cloned());
@@ -48,6 +48,13 @@ impl Host {
         self.terms.link(&self.logs); let r = self.interventions(); let n = |l: &str| r.iter().filter(|i| i["level"] == l && i["seen"] != true).count();
         json!({"telemetry": sys::telemetry(), "sessions": self.terms.recent(), "interventions": {"action": n("action"), "alert": n("alert"), "info": n("info"), "latest": r.iter().filter(|i| i["seen"] != true).take(6).collect::<Vec<_>>()}, "p1": self.p1.state()["state"]})
     }
+    /// Vue commune aux agents, aux chantiers et au rangement. Elle ne réveille pas le service P1 : ses projets viennent du dernier relevé.
+    fn view<T>(&self, fresh: bool, f: impl FnOnce(&View) -> T) -> T {
+        self.terms.link(&self.logs); let sessions = self.logs.sessions(); let extra: Vec<String> = sessions.iter().map(|c| s(c, "cwd").to_string()).filter(|c| !c.is_empty()).collect::<HashSet<_>>().into_iter().collect();
+        let names: Vec<String> = sys::snapshot().values().map(|p| p.name.to_lowercase()).collect(); let alive = ["codex", "agy"].into_iter().filter(|t| names.iter().any(|n| n.trim_end_matches(".exe") == *t || n.starts_with(&format!("{t}-")))).map(String::from).collect();
+        f(&View { state: self.org.read(), projects: self.projects(), sessions: &sessions, terminals: self.terms.list(), repos: self.org.repos(&extra, fresh), alive })
+    }
+    fn projects(&self) -> Vec<Value> { read_json(&self.data.join("p1_projects.json"))["items"].as_array().cloned().unwrap_or_default() }
     fn marks(&self) -> Value { let v = read_json(&self.data.join("marks.json")); if v.is_array() { v } else { json!([]) } }
 }
 
@@ -63,6 +70,16 @@ pub fn router(app: App) -> Router {
         .route("/files/roots", get(|| async { work(|| Json(files::roots(&places()))).await })).route("/files/list", get(list_dir)).route("/files/info", get(|Query(q): Q| async move { work(move || files::info(qs(&q, "path"))).await?.map(Json) })).route("/files/text", get(|Query(q): Q| async move { work(move || files::text(qs(&q, "path"))).await?.map(Json) }))
         .route("/files/raw", get(raw)).route("/files/thumb", get(thumb)).route("/files/search", get(search_files)).route("/files/search/stream", get(search_stream)).route("/files/open", post(open)).route("/files/{op}", post(file_op)).route("/files/job/{id}", get(job).post(job_stop)).route("/trash", get(|| async { work(|| Json(files::trash_list())).await })).route("/trash/restore", post(|Json(b): Json<Value>| async move { work(move || files::restore(s(&b, "id"))).await?.map(Json) }))
         .route("/projects", get(projects).post(projects_edit)).route("/projects/{id}/links", post(projects_edit)).route("/marks", get(|State(a): State<App>| async move { Json(json!({"items": a.marks()})) }).post(mark)).route("/search", get(search)).route("/system/processes", get(|| async { work(|| Json(sys::processes(80))).await }))
+        .route("/agents", get(|State(a): State<App>| async move { work(move || a.view(false, |v| Json(json!({"items": v.agents(), "claude_live_observable": a.logs.claude_live().is_some()})))).await }))
+        .route("/organisation", get(|State(a): State<App>| async move { work(move || a.view(false, |v| { let g = v.agents(); let n = v.sort_out(&g); Json(json!({"chantiers": v.chantiers(&g), "history": organisation::history(&v.state), "to_sort": {"families": n["families"].as_array().map(Vec::len), "sessions": n["sessions"].as_array().map(Vec::len), "folders": n["folders"].as_array().map(Vec::len)}, "projects_known": a.data.join("p1_projects.json").exists()})) })).await })
+            .post(|State(a): State<App>, Json(b): Json<Value>| async move { work(move || { let known = a.projects().iter().map(|p| s(p, "id").to_string()).collect(); a.org.apply(&b, &known).map(Json) }).await? }))
+        .route("/organisation/undo", post(|State(a): State<App>, Json(b): Json<Value>| async move { work(move || a.org.undo(s(&b, "id")).map(Json)).await? }))
+        .route("/organisation/ranger", get(|State(a): State<App>, Query(q): Q| async move { work(move || a.view(qs(&q, "frais") == "1", |v| { let g = v.agents(); let mut r = v.sort_out(&g); r["chantiers"] = v.chantiers(&g).iter().filter(|c| c["archived"] != true).map(|c| json!({"id": c["id"], "name": c["name"], "parent": c["parent"]})).collect(); r["history"] = json!(organisation::history(&v.state)); Json(r) })).await }))
+        .route("/organisation/chantier/{id}", get(|State(a): State<App>, At(id): At<String>| async move { work(move || a.view(false, |v| -> R { let g = v.agents(); let all = v.chantiers(&g); let c = all.iter().find(|c| s(c, "id") == id).cloned().ok_or(Fail(404, "CHANTIER_UNKNOWN".into()))?; let has = |x: &Value| x["chantiers"].as_array().into_iter().flatten().any(|y| s(y, "id") == id); let up = all.iter().find(|x| s(x, "id") == s(&c, "parent")).map(|x| json!({"id": x["id"], "name": x["name"]}));
+            Ok(Json(json!({"chantier": c, "parent": up, "children": all.iter().filter(|x| s(x, "parent") == id).collect::<Vec<_>>(), "agents": g.iter().filter(|x| has(x)).collect::<Vec<_>>()}))) })).await? }))
+        .route("/repos", get(|State(a): State<App>, Query(q): Q| async move { work(move || a.view(qs(&q, "frais") == "1", |v| Json(json!({"items": &*v.repos})))).await }))
+        .route("/search/content", get(search_content)).route("/sessions/native/{tool}/{id}/at/{pos}", get(|State(a): State<App>, At((t, i, p)): At<(String, String, u64)>| async move { native(a, t, i, move |a, c| json!({"i": a.logs.at(&c, p)})).await }))
+        .route("/stack/native", get(|| async { work(|| Json(stack())).await }))
         .route("/host", get(|State(a): State<App>| async move { Json(host(&a)) })).route("/host/p1", post(p1_action)).route("/compute", get(|State(a): State<App>| async move { work(move || crate::compute::ask(&a.data, &["devices", "profile"], 25)).await?.map(|v| Json(json!({"devices": v[0], "profile": v[1]}))).map_err(|e| Fail(503, e)) }).post(|State(a): State<App>| async move { work(move || crate::compute::ask(&a.data, &["calibrate"], 90)).await?.map(|v| Json(v[0].clone())).map_err(|e| Fail(503, e)) })).route("/host/legacy", post(legacy)).route("/host/stop", post(stop))
         .fallback(relay).layer(middleware::from_fn_with_state(app.clone(), founder_only));
     let dist = app.dist.clone(); let index = dist.join("index.html");
@@ -80,7 +97,29 @@ async fn founder_only(State(a): State<App>, r: Request, n: Next) -> Response {
 /// `nest` retire le préfixe ; le service P1 attend l'adresse complète.
 fn restore_path(r: &mut Request) { if let Some(o) = r.extensions().get::<axum::extract::OriginalUri>().cloned() { *r.uri_mut() = o.0; } }
 async fn relay(State(a): State<App>, mut r: Request) -> Response { restore_path(&mut r); a.p1.clone().relay(&a.access, r).await }
-async fn outside(State(a): State<App>, r: Request) -> Response { if r.uri().path().starts_with("/api/") { a.p1.clone().relay(&a.access, r).await } else { Fail(404, "NOT_FOUND".into()).into_response() } }
+async fn outside(State(a): State<App>, r: Request) -> Response { let p = r.uri().path().to_string(); if p.starts_with("/api/") { return a.p1.clone().relay(&a.access, r).await; } if OLD.iter().any(|x| p == *x || p.starts_with(&format!("{x}/"))) { return old_console(a, r, &p).await; } Fail(404, "NOT_FOUND".into()).into_response() }
+/// Consoles historiques V1 et V12 : pages et fichiers d'origine, servis tels quels par le service P1, pour le seul Fondateur identifié.
+const OLD: &[&str] = &["/v1", "/v12", "/static", "/static_v12"];
+async fn old_console(a: App, mut r: Request, p: &str) -> Response {
+    if !a.access.founder(r.headers()) { return Fail(403, "FOUNDER_SPACE_ONLY".into()).into_response(); } if r.method() != axum::http::Method::GET { return Fail(405, "METHOD_NOT_ALLOWED".into()).into_response(); }
+    if p.trim_end_matches('/') == "/v1" { *r.uri_mut() = "/".parse().unwrap(); } let page = !p.starts_with("/static"); let x = a.p1.clone().relay(&a.access, r).await; if !page || x.status() != 200 { return x; }
+    // Seule retouche : le lien de la V12 vers la V1, dont l'adresse « / » est celle de l'application.
+    let (mut h, b) = x.into_parts(); let Ok(b) = axum::body::to_bytes(b, 8 << 20).await else { return Fail(502, "P1_SERVICE_NOT_REACHABLE".into()).into_response() }; h.headers.remove(header::CONTENT_LENGTH); h.headers.remove(header::ETAG); h.headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache")); Response::from_parts(h, Body::from(String::from_utf8_lossy(&b).replace("href=\"/\"", "href=\"/v1\"")))
+}
+/// Relevé de la Stack compris dans le programme, avec l'état actuel de chaque source : inchangée, modifiée depuis, ou absente.
+fn stack() -> Value {
+    static DATA: std::sync::LazyLock<Value> = std::sync::LazyLock::new(|| serde_json::from_str(include_str!("stack_native.json")).unwrap_or_default()); let mut v = DATA.clone(); let home = PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default());
+    if let Some(o) = v["sources"].as_object_mut() { for (_, x) in o.iter_mut() { let st = match std::fs::metadata(home.join(s(x, "path"))) { Err(_) => "ABSENTE", Ok(m) if Some(m.len()) != x["size"].as_u64() => "MODIFIEE", Ok(_) => "MEME_TAILLE" }; x["state"] = json!(st); } }
+    if let Some(l) = v["capabilities"].as_array_mut() { for c in l { let p = home.join(s(c, "folder")); c["present"] = json!(p.is_dir()); c["adapter"] = json!(p.join("adapter_p1.py").is_file()); let t = read_json(&p.join("STATUS.json")); if t.is_object() { for (k, j) in [("tested_at", "when"), ("passed", "passed"), ("failed", "failed")] { c[k] = t[j].clone(); } } } }
+    v["home"] = json!(home); v
+}
+async fn search_content(State(a): State<App>, Query(q): Q) -> Response {
+    let (tx, rx) = tokio::sync::mpsc::channel::<Result<String, std::io::Error>>(64); let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    // Fermer la page ferme le canal, et arrête la lecture des journaux.
+    { let (g, st) = (tx.clone(), Arc::downgrade(&stop)); tokio::spawn(async move { tokio::select! { _ = g.closed() => {}, _ = async { while st.strong_count() > 0 { tokio::time::sleep(Duration::from_millis(200)).await; } } => {} } if let Some(s) = st.upgrade() { s.store(true, Ordering::Relaxed); } }); }
+    tokio::task::spawn_blocking(move || { let names = a.org.read(); let r = a.logs.content(qs(&q, "q"), qs(&q, "outil"), qs(&q, "tout") == "1", &stop, |mut f| { let n = organisation::name_of(names["alias"][s(&f, "key")]["name"].as_str(), s(&f, "tool"), s(&f, "title"), s(&f, "cwd"), s(&f, "id")); f["name"] = json!(n.0); f["name_kind"] = json!(n.1); tx.blocking_send(Ok(format!("{}\n", json!({"f": f})))).is_ok() }); drop(stop); let _ = tx.blocking_send(Ok(format!("{}\n", json!({"done": r})))); });
+    ([(header::CONTENT_TYPE, "application/x-ndjson")], Body::from_stream(futures_util::stream::unfold(rx, |mut r| async move { r.recv().await.map(|x| (x, r)) }))).into_response()
+}
 
 async fn access_open(State(a): State<App>, Json(b): Json<Value>) -> Response {
     match a.access.open(s(&b, "key")) { Some(w) => ([(header::SET_COOKIE, format!("{}={w}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000", a.access.cookie))], Json(json!({"founder": true}))).into_response(), None => { tokio::time::sleep(Duration::from_millis(600)).await; Fail(403, "FOUNDER_KEY_REFUSED".into()).into_response() } }
@@ -219,12 +258,15 @@ async fn mark(State(a): State<App>, Json(b): Json<Value>) -> R {
     let mut tags: Vec<String> = b.get("tags").filter(|t| t.is_array()).unwrap_or(&old["tags"]).as_array().into_iter().flatten().filter_map(Value::as_str).map(|t| cut(t.trim(), 40)).filter(|t| !t.is_empty()).collect(); tags.sort(); tags.dedup(); tags.truncate(20); let pick = |k: &str, n: usize| cut([s(&b, k), s(&old, k)].into_iter().find(|x| !x.is_empty()).unwrap_or(""), n);
     let label = pick("label", 200); let fav = b["favorite"].as_bool().unwrap_or(old["favorite"] == true); if fav || !tags.is_empty() { v.insert(0, json!({"ref": r, "label": if label.is_empty() { cut(&r, 200) } else { label }, "path": pick("path", 900), "favorite": fav, "tags": tags, "at": now()})); } v.truncate(1000); write_atomic(&a.data.join("marks.json"), &serde_json::to_vec(&v).unwrap_or_default()).map_err(|_| Fail(500, "NOT_SAVED".into()))?; Ok(Json(json!({"items": v})))
 }
+fn enc(t: &str) -> String { t.bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect() }
 async fn search(State(a): State<App>, Query(q): Q) -> R {
     let raw = qs(&q, "q").trim().to_string(); let n = raw.to_lowercase(); if n.chars().count() < 2 { return Ok(Json(json!({"items": []}))); } let x = a.clone();
     let mut out = work(move || { let mut o = vec![]; let has = |v: &Value, k: &[&str]| k.iter().map(|k| s(v, k)).collect::<Vec<_>>().join(" ").to_lowercase().contains(&n); let mut add = |k: &str, l: &str, d: &str, t: String| o.push(json!({"kind": k, "label": cut(l, 160), "detail": cut(d, 200), "target": t}));
         for t in x.terms.list() { if has(&t, &["title", "label", "cwd"]) { add("Session ouverte ici", s(&t, "title"), s(&t, "cwd"), format!("/session/obsidia/{}", s(&t, "id"))); } }
-        for c in x.logs.sessions().iter() { if has(c, &["title", "objective", "cwd", "id"]) { add("Session", if s(c, "title").is_empty() { s(c, "id") } else { s(c, "title") }, &format!("{} · {}", s(c, "tool"), s(c, "cwd")), format!("/session/{}/{}", s(c, "tool"), s(c, "id"))); } }
+        let st = x.org.read(); for (id, c) in st["chantiers"].as_object().into_iter().flatten() { if has(c, &["name", "description", "notes"]) { add("Chantier", s(c, "name"), s(c, "description"), format!("/chantier/{id}")); } }
+        for r in x.org.repos(&[], false).iter() { if has(r, &["name", "branch", "remote"]) { add("Dépôt", s(r, "name"), &format!("{} · {}", s(r, "branch"), s(r, "path")), format!("/git?repo={}", enc(s(r, "path")))); } }
+        for c in x.logs.sessions().iter() { let al = st["alias"][format!("session:{}:{}", s(c, "tool"), s(c, "id"))]["name"].as_str(); if has(c, &["title", "objective", "cwd", "id"]) || al.is_some_and(|l| l.to_lowercase().contains(&n)) { add("Session", &organisation::name_of(al, s(c, "tool"), s(c, "title"), s(c, "cwd"), s(c, "id")).0, &format!("{} · {}", s(c, "tool"), s(c, "cwd")), format!("/session/{}/{}", s(c, "tool"), s(c, "id"))); } }
         for m in x.marks().as_array().into_iter().flatten() { let t = m["tags"].as_array().into_iter().flatten().filter_map(Value::as_str).collect::<Vec<_>>().join(", "); if format!("{} {t}", s(m, "label")).to_lowercase().contains(&n) { add("Favori ou tag", s(m, "label"), &t, s(m, "path").into()); } } o.truncate(120); o }).await?;
-    let p1 = a.p1.running(); if p1 { let e: String = raw.bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect(); if let Some(v) = a.p1.get(&format!("/api/ws/search?q={e}"), None).await { out.extend(v["items"].as_array().into_iter().flatten().filter(|i| !["Session ouverte ici", "Session", "Favori ou tag"].contains(&s(i, "kind"))).cloned()); } } else { let b = a.clone(); tokio::spawn(async move { let _ = b.p1.ensure().await; }); }
+    let p1 = a.p1.running(); if p1 { let e = enc(&raw); if let Some(v) = a.p1.get(&format!("/api/ws/search?q={e}"), None).await { out.extend(v["items"].as_array().into_iter().flatten().filter(|i| !["Session ouverte ici", "Session", "Favori ou tag"].contains(&s(i, "kind"))).cloned()); } } else { let b = a.clone(); tokio::spawn(async move { let _ = b.p1.ensure().await; }); }
     Ok(Json(json!({"items": out, "partial": !p1})))
 }

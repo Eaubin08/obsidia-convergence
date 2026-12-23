@@ -3,7 +3,7 @@
 use crate::util::{cut, now, read_json, run, s, secs, Lock};
 use regex::Regex;
 use serde_json::{json, Map, Value};
-use std::{collections::{HashMap, HashSet}, fs, io::{BufRead, BufReader, Read, Seek, SeekFrom}, path::{Path, PathBuf}, sync::{Arc, LazyLock, Mutex}, time::Duration};
+use std::{collections::{HashMap, HashSet}, fs, io::{BufRead, BufReader, Read, Seek, SeekFrom}, path::{Path, PathBuf}, sync::{atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed}, Arc, LazyLock, Mutex}, time::Duration};
 
 const MAX_TEXT: usize = 6000;
 macro_rules! rx { ($n:ident, $r:expr) => { static $n: LazyLock<Regex> = LazyLock::new(|| Regex::new($r).unwrap()); } }
@@ -188,9 +188,39 @@ fn walk(d: &Path, depth: u8, out: &mut Vec<PathBuf>) { for e in fs::read_dir(d).
 type Stamp = (u64, u64);
 #[derive(Default)] struct LiveAgents { at: f64, rows: Option<Vec<Value>>, busy: bool }
 #[derive(Default)]
-pub struct Logs { cards: Mutex<HashMap<PathBuf, (Stamp, Option<Value>)>>, live: Arc<Mutex<LiveAgents>>, list: Mutex<(f64, Arc<Vec<Value>>)>, open: Mutex<HashMap<PathBuf, Arc<Mutex<Log>>>> }
+pub struct Logs { cards: Mutex<HashMap<PathBuf, (Stamp, Option<Value>)>>, live: Arc<Mutex<LiveAgents>>, list: Mutex<(f64, Arc<Vec<Value>>)>, open: Mutex<HashMap<PathBuf, Arc<Mutex<Log>>>>, store: Option<PathBuf>, saved: Mutex<f64>, build: Mutex<()> }
+/// Fait `n` tâches indépendantes sur quelques fils : la première lecture des journaux est faite de petites lectures dispersées.
+fn spread(n: usize, threads: usize, job: impl Fn(usize) + Sync) { let next = AtomicUsize::new(0); std::thread::scope(|s| { for _ in 0..threads.min(n) { s.spawn(|| loop { let i = next.fetch_add(1, Relaxed); if i >= n { break; } job(i); }); } }); }
+struct Hunt { rx: regex::bytes::Regex, words: Regex }
+/// Accents, casse et retours à la ligne ne comptent pas. Le texte cherché reste une suite de caractères, jamais une expression.
+fn hunt(q: &str) -> Option<Hunt> {
+    let q = q.trim(); if q.chars().count() < 3 || q.chars().count() > 200 { return None; }
+    let make = |raw: bool| { let mut p = String::from("(?i)"); let mut gap = false; for c in q.to_lowercase().chars() { if c.is_whitespace() { if !gap { p.push_str(if raw { r"(?:\s|\\n|\\r|\\t)+" } else { r"\s+" }); } gap = true; continue; } gap = false; if raw { if let Some(x) = match c { 'a' | 'à' | 'â' | 'ä' => Some(r"(?:[aàâä]|\\u00e[024])"), 'e' | 'é' | 'è' | 'ê' | 'ë' => Some(r"(?:[eéèêë]|\\u00e[89ab])"), 'c' | 'ç' => Some(r"(?:[cç]|\\u00e7)"), _ => None } { p.push_str(x); continue; } } p.push_str(match c { 'a' | 'à' | 'â' | 'ä' => "[aàâä]", 'e' | 'é' | 'è' | 'ê' | 'ë' => "[eéèêë]", 'i' | 'î' | 'ï' => "[iîï]", 'o' | 'ô' | 'ö' => "[oôö]", 'u' | 'ù' | 'û' | 'ü' => "[uùûü]", 'c' | 'ç' => "[cç]", '\'' | '’' => "['’]", '"' if raw => r#"\\""#, '\\' if raw => r"\\\\", _ => { p.push_str(&regex::escape(&c.to_string())); continue; } }); } p };
+    Some(Hunt { rx: regex::bytes::Regex::new(&make(true)).ok()?, words: Regex::new(&make(false)).ok()? })
+}
+fn around(t: &str, m: regex::Match) -> String { let a = t[..m.start()].char_indices().rev().take(90).last().map(|x| x.0).unwrap_or(m.start()); let b = t[m.end()..].char_indices().take(150).last().map(|x| m.end() + x.0 + x.1.len_utf8()).unwrap_or(m.end()); format!("{}{}{}", if a > 0 { "… " } else { "" }, SPACES.replace_all(&t[a..b], " ").trim(), if b < t.len() { " …" } else { "" }) }
 
 impl Logs {
+    /// Les fiches déjà lues sont gardées d'un démarrage à l'autre, avec la date et la taille du journal : un journal inchangé n'est pas relu.
+    pub fn stored(file: PathBuf) -> Self { let mut m = HashMap::new(); if let Value::Object(o) = read_json(&file) { for (k, v) in o { if let (Some(a), Some(b)) = (v[0].as_u64(), v[1].as_u64()) { m.insert(PathBuf::from(k), ((a, b), Some(v[2].clone()).filter(|c| c.is_object()))); } } } Self { cards: Mutex::new(m), store: Some(file), ..Self::default() } }
+    fn persist(&self) { let Some(f) = &self.store else { return }; { let mut g = self.saved.get(); if now() - *g < 20.0 { return; } *g = now(); } let v: Map<String, Value> = self.cards.get().iter().map(|(k, (s, c))| (k.to_string_lossy().into_owned(), json!([s.0, s.1, c]))).collect(); let _ = crate::util::write_atomic(f, &serde_json::to_vec(&v).unwrap_or_default()); }
+    /// Cherche dans le texte des conversations, sur cette machine, sans index ni copie : les résultats sortent au fil de la lecture, les plus récentes d'abord.
+    pub fn content(&self, q: &str, tool: &str, all: bool, stop: &AtomicBool, found: impl Fn(Value) -> bool + Sync) -> Value {
+        let Some(h) = hunt(q) else { return json!({"reason": "QUERY_TOO_SHORT", "files": 0, "hits": 0}) }; let cards = self.sessions(); let list: Vec<&Value> = cards.iter().filter(|c| !s(c, "path").is_empty() && (tool.is_empty() || s(c, "tool") == tool)).collect();
+        let (hits, files, skipped) = (AtomicUsize::new(0), AtomicUsize::new(0), AtomicUsize::new(0)); let quit = AtomicBool::new(false);
+        spread(list.len(), 4, |i| {
+            if stop.load(Relaxed) || quit.load(Relaxed) { return; } let c = list[i]; let t = s(c, "tool"); let Ok(f) = fs::File::open(s(c, "path")) else { skipped.fetch_add(1, Relaxed); return }; let mut r = BufReader::with_capacity(1 << 20, f); let (mut line, mut pos, mut mine) = (vec![], 0u64, 0);
+            loop {
+                line.clear(); let n = match r.read_until(b'\n', &mut line) { Ok(0) | Err(_) => break, Ok(n) => n as u64 }; if stop.load(Relaxed) || quit.load(Relaxed) { return; }
+                if h.rx.is_match(&line) { for e in parse(t, &line) { let k = text_of(e.get("kind")); if !(all || ["user", "assistant"].contains(&k.as_str())) { continue; } let x = text_of(e.get("text")); if let Some(m) = h.words.find(&x) { mine += 1; hits.fetch_add(1, Relaxed); if !found(json!({"key": format!("session:{t}:{}", s(c, "id")), "tool": t, "id": c["id"], "title": c["title"], "cwd": c["cwd"], "parent_id": c["parent_id"], "kind": k, "at": e.get("at"), "pos": pos, "excerpt": around(&x, m)})) || hits.load(Relaxed) >= 400 { quit.store(true, Relaxed); return; } } } }
+                pos += n; if mine >= 5 { break; }
+            }
+            files.fetch_add(1, Relaxed);
+        });
+        json!({"files": files.load(Relaxed), "total": list.len(), "unreadable": skipped.load(Relaxed), "hits": hits.load(Relaxed), "complete": !quit.load(Relaxed) && !stop.load(Relaxed)})
+    }
+    /// Rang de l'événement écrit à cette position du journal, pour ouvrir la conversation au bon endroit.
+    pub fn at(&self, card: &Value, pos: u64) -> Option<u32> { let l = self.log(card, "")?; let g = l.get(); let i = g.index.partition_point(|x| x.0 < pos); g.index.get(i).or(g.index.last()).map(|x| x.1) }
     fn cached(&self, t: &str, p: &Path) -> Option<Value> {
         let m = fs::metadata(p).ok()?; let st = ((m.modified().map(secs).unwrap_or(0.0) * 1e6) as u64, m.len());
         if let Some((a, c)) = self.cards.get().get(p) { if *a == st { return c.clone(); } }
@@ -209,12 +239,15 @@ impl Logs {
     }
     pub fn sessions(&self) -> Arc<Vec<Value>> {
         { let g = self.list.get(); if now() - g.0 < 2.5 { return g.1.clone(); } }
+        // Deux demandes simultanées au démarrage partagent la même lecture.
+        let _b = self.build.get(); { let g = self.list.get(); if now() - g.0 < 2.5 { return g.1.clone(); } }
         let v = Arc::new(self.build()); *self.list.get() = (now(), v.clone()); v
     }
     fn build(&self) -> Vec<Value> {
         let (mut a, mut b) = (vec![], vec![]); let root = home().join(".claude").join("projects");
         for d in fs::read_dir(root).into_iter().flatten().flatten() { walk(&d.path(), 0, &mut a); } walk(&home().join(".codex").join("sessions"), 8, &mut b);
-        let keep: HashSet<&PathBuf> = a.iter().chain(&b).collect(); self.cards.get().retain(|k, _| keep.contains(k));
+        let keep: HashSet<&PathBuf> = a.iter().chain(&b).collect(); { let mut g = self.cards.get(); g.retain(|k, _| keep.contains(k)); }
+        let work: Vec<(&str, &PathBuf)> = a.iter().map(|p| ("claude", p)).chain(b.iter().map(|p| ("codex", p))).collect(); let fresh = AtomicBool::new(false); let stamp = |p: &Path| self.cards.get().get(p).map(|x| x.0); spread(work.len(), 6, |i| { let (t, p) = work[i]; let old = stamp(p); self.cached(t, p); if stamp(p) != old { fresh.store(true, Relaxed); } }); if fresh.load(Relaxed) { self.persist(); }
         let mut cl: Vec<Value> = a.iter().filter_map(|p| self.cached("claude", p)).collect(); let mut cx: Vec<Value> = b.iter().filter_map(|p| self.cached("codex", p)).collect();
         let live = self.claude_live(); let state = |x: &Value| text_of(first(x, &["status", "state"])); let mut known = HashSet::new();
         for c in &mut cl {
@@ -338,5 +371,13 @@ mod tests {
         write!(f, "{{\"type\":\"user\",\"message\":").unwrap(); assert_eq!(logs.page(&c, "", -1, -1, 1)["total"], 400); // ligne inachevée ignorée
         writeln!(f, "{}", "{\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"c1\",\"is_error\":true,\"content\":\"échec\"}]}}").unwrap();
         let d = logs.digest(&c, ""); assert_eq!((d["events"].as_u64(), d["errors"].as_u64(), d["tools"][0]["errors"].as_i64(), d["usage"]["output_tokens"].as_i64()), (Some(401), Some(1), Some(1), Some(600))); fs::remove_file(p).unwrap();
+    }
+    #[test]
+    fn recherche_dans_le_texte_sans_accents_ni_index() {
+        let p = std::env::temp_dir().join(format!("obsidia-cherche-{}.jsonl", crate::util::random_hex(4))); let mut f = fs::File::create(&p).unwrap(); let say = |t: &str, x: &str| json!({"type": t, "timestamp": "2026-12-22T00:00:00Z", "message": {"content": [{"type": "text", "text": x}]}});
+        writeln!(f, "{}", say("user", "première ligne")).unwrap(); writeln!(f, "{}", say("assistant", "La « Clé »\nétait\n\nPRÉVUE ici")).unwrap(); writeln!(f, "{}", json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "a", "name": "Bash", "input": {"command": "echo prevue"}}]}})).unwrap();
+        let logs = Logs::default(); *logs.list.get() = (now() + 1e6, Arc::new(vec![json!({"tool": "claude", "id": "essai-1", "title": "T", "path": p.to_string_lossy()})])); let run = |q: &str, all: bool| { let v = Mutex::new(vec![]); let d = logs.content(q, "", all, &AtomicBool::new(false), |x| { v.get().push(x); true }); (v.into_inner().unwrap(), d) };
+        let (v, d) = run("ETAIT prevue", false); assert_eq!((v.len(), d["files"].as_u64(), d["complete"].as_bool()), (1, Some(1), Some(true))); assert!(v[0]["excerpt"].as_str().unwrap().contains("était PRÉVUE")); assert_eq!(logs.at(&json!({"tool": "claude", "path": p.to_string_lossy()}), v[0]["pos"].as_u64().unwrap()), Some(1));
+        assert_eq!(run("echo prevue", false).0.len(), 0); assert_eq!(run("echo prevue", true).0.len(), 1); assert_eq!(run("a.b|c(", false).0.len(), 0); assert_eq!(run("ab", false).1["reason"], "QUERY_TOO_SHORT"); fs::remove_file(p).unwrap();
     }
 }
