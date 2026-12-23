@@ -108,3 +108,9 @@ La démonstration compte 66 étapes. Chaque étape est étiquetée **EXÉCUTÉ**
 - **F6** : une mission bornée ne se modifie pas en place (périmètre figé par le contrat natif) ; `mission remplacer` crée un successeur lié et clôt l'ancienne.
 - **F12** : l'inventaire des interfaces existantes est dans `P1_API_INVENTORY_V1.json` ; le contrat complet est `P1_FUNCTION_REFERENCE_FR.md` (zone `fonctions` + 8 zones natives).
 - **K1** : qualification réussie par le Fondateur (24/12) ; voir `fonctions fondateur k1-etat`.
+
+## Clôture du socle natif (24/12) : à retenir
+- **Confinement** : `projet preparer --tests` n'exécute plus rien sans confinement. Sans WSL : refus. `--sans-confinement` est votre décision explicite (filtre statique, qui n'est pas un confinement). Le confinement WSL est PARTIEL : lisez `P1_OBSIDURE_CONFINEMENT_FR.md`.
+- **16 tests historiques** : `P1_GUARANTEE_BRIDGE_16_V1.json` relie chaque ancienne garantie à l'actuelle (14 renforcements, 2 incompatibilités, aucune régression identifiée).
+- **C26** : `P1_C26_ASSURANCE_MODELS_FR.md` compare les modèles ; rien n'est installé avant votre décision.
+- **Interface** : `P1_INTERFACE_CONNECTION_DOSSIER_FR.md` (inventaire, niveaux de preuve, démarrage).

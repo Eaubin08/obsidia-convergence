@@ -202,18 +202,16 @@ def verify(base: Path, nom: str, mandate: dict | None, now: datetime | None = No
             "note": "Compatible ne veut pas dire autorisé : C132, EAH et binder restent en HOLD tant que les preuves indépendantes manquent.", **_AUTH}
 
 
-SANDBOX_RUNNER = r'''
-import json, sys
-src = open("candidate.py", encoding="utf-8").read()
-cases = json.load(open("cases.json", encoding="utf-8"))
+_RUNNER_BODY = r'''
+import json
 res = []
 try:
     ns = {"__name__": "candidate"}
-    exec(compile(src, "candidate.py", "exec"), ns)
+    exec(compile(SRC, "candidate.py", "exec"), ns)
     load_error = None
 except BaseException as exc:
     ns, load_error = None, type(exc).__name__ + ": " + str(exc)[:160]
-for c in cases:
+for c in CASES:
     r = {"name": c["nom"], "status": "FAIL", "detail": ""}
     if ns is None:
         r["detail"] = "CHARGEMENT_IMPOSSIBLE " + str(load_error)
@@ -234,41 +232,84 @@ for c in cases:
     res.append(r)
 print("RESULT:" + json.dumps({"load_error": load_error, "results": res}))
 '''
+# Mécanisme de confinement DÉJÀ présent dans le patrimoine (obsidia_translation_composition_v1.qualify_wsl_gdb_strace_lab_profile) : unshare --user --map-root-user --mount --pid --net --fork + prlimit.
+# Ici : en plus, un tmpfs est monté sur /mnt (les disques Windows deviennent invisibles) ; le programme et ses données arrivent par l'entrée standard (aucun fichier Windows lu ou écrit).
+_WSL_CONFINED_CMD = ["--exec", "unshare", "--user", "--map-root-user", "--mount", "--pid", "--net", "--fork", "sh", "-c",
+                     "for d in /mnt /tmp /var/tmp /home /root; do mount -t tmpfs tmpfs $d || exit 97; done; exec prlimit --cpu={cpu} --as=1073741824 --fsize=1048576 --nofile=64 -- python3 -I -"]
+_FORBIDDEN_IMPORTS = {"os", "sys", "subprocess", "socket", "ctypes", "shutil", "pathlib", "importlib", "urllib", "http", "ftplib", "smtplib", "multiprocessing", "signal", "threading", "builtins", "io", "tempfile", "glob", "pickle", "marshal"}
+_FORBIDDEN_CALLS = {"exec", "eval", "compile", "open", "__import__", "input", "breakpoint", "getattr", "setattr", "globals", "locals", "vars"}
 
 
-def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120) -> dict:
-    """Exécute des cas de test sur un candidat dans un processus Python isolé (-I), dossier jetable, environnement minimal, entrée fermée.
-    ISOLATION PARTIELLE ET ANNONCÉE : pas de confinement réseau ni système de fichiers (chantier S35 « confinement complet »)."""
-    import os, shutil, subprocess, sys, tempfile
+def static_screen(content: str) -> list:
+    """FILTRE STATIQUE, PAS UN CONFINEMENT : liste les constructions interdites en exécution sans confinement."""
+    problems = []
+    for n in ast.walk(ast.parse(content)):
+        if isinstance(n, ast.Import):
+            problems += [f"import {a.name}" for a in n.names if a.name.split(".")[0] in _FORBIDDEN_IMPORTS]
+        elif isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] in _FORBIDDEN_IMPORTS:
+            problems.append(f"from {n.module} import …")
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FORBIDDEN_CALLS:
+            problems.append(f"appel {n.func.id}()")
+        elif isinstance(n, ast.Attribute) and n.attr.startswith("__") and n.attr.endswith("__") and n.attr not in ("__name__", "__doc__", "__len__", "__init__"):
+            problems.append(f"attribut {n.attr}")
+    return sorted(set(problems))
+
+
+def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confinement: str = "wsl") -> dict:
+    """Exécute des cas de test sur un candidat.
+    confinement="wsl" (défaut) : espaces de noms Linux sous WSL (utilisateur, montage, PID, RÉSEAU) + limites prlimit (CPU, mémoire, taille de fichier, descripteurs) ; /mnt, /tmp, /var/tmp, /home et /root remplacés par des tmpfs (les écritures disparaissent) ; entrée standard seulement.
+      Refus (REFUSED_NO_CONFINEMENT) si WSL est absent : un candidat n'est JAMAIS exécuté sans confinement par défaut.
+    confinement="aucun" : DÉCISION EXPLICITE de l'utilisateur ; filtre statique obligatoire (ce n'est pas un confinement) ; processus Python -I dans un dossier jetable."""
+    import base64, os, shutil, subprocess, sys, tempfile
     if not isinstance(cases, list) or not cases:
         return {"status": "NO_CASES", "results": [], "isolation": "AUCUN_TEST_FOURNI"}
     for c in cases:
         if not isinstance(c, dict) or not c.get("nom") or not c.get("expression") or ("attendu" not in c and "leve" not in c):
             return {"status": "CASES_INVALID", "results": [], "reason": "chaque cas : nom, expression, et attendu OU leve"}
+    if confinement not in ("wsl", "aucun"):
+        return {"status": "REFUSED", "results": [], "reason": "CONFINEMENT_INCONNU"}
+    if confinement == "wsl":
+        wsl = shutil.which("wsl.exe")
+        if not wsl:
+            return {"status": "REFUSED_NO_CONFINEMENT", "results": [], "reason": "WSL absent : aucun candidat n'est exécuté sans confinement (utilisez --sans-confinement sous votre seule responsabilité)"}
+        payload = "import json,base64\nD=json.loads(base64.b64decode(%r))\nSRC=D['src']\nCASES=D['cases']\n" % base64.b64encode(json.dumps({"src": content, "cases": cases}).encode()).decode() + _RUNNER_BODY
+        try:
+            p = subprocess.run([wsl, *[x.format(cpu=limite_s) for x in _WSL_CONFINED_CMD]], input=payload.encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, timeout=limite_s + 15)
+        except subprocess.TimeoutExpired:
+            return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU", "limite_s": limite_s}
+        out_text = p.stdout.decode("utf-8", "replace")
+        ligne = next((l for l in out_text.splitlines() if l.startswith("RESULT:")), None)
+        if ligne is None:
+            return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr.decode("utf-8", "replace")[-300:], "exit": p.returncode}
+        data = json.loads(ligne[7:])
+        ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
+        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet", "limite_s": limite_s}
+    problems = static_screen(content)
+    if problems:
+        return {"status": "REFUSED_STATIC_SCREEN", "results": [], "reason": "constructions interdites sans confinement : " + ", ".join(problems)}
     tmp = Path(tempfile.mkdtemp(prefix="p1sbx_"))
     try:
+        (tmp / "runner.py").write_text("import json\nSRC=open('candidate.py',encoding='utf-8').read()\nCASES=json.load(open('cases.json',encoding='utf-8'))\n" + _RUNNER_BODY, encoding="utf-8")
         (tmp / "candidate.py").write_text(content, encoding="utf-8")
         (tmp / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
-        (tmp / "runner.py").write_text(SANDBOX_RUNNER, encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "PATH", "TEMP", "TMP")}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         try:
-            p = subprocess.run([sys.executable, "-I", "runner.py"], cwd=str(tmp), env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", timeout=limite_s)
+            p = subprocess.run([sys.executable, "-I", "runner.py"], cwd=str(tmp), env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=limite_s)
         except subprocess.TimeoutExpired:
-            return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "PROCESSUS_ISOLE_DOSSIER_JETABLE", "limite_s": limite_s}
-        line = next((l for l in p.stdout.splitlines() if l.startswith("RESULT:")), None)
-        if line is None:
+            return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "AUCUN_CONFINEMENT", "limite_s": limite_s}
+        ligne = next((l for l in p.stdout.splitlines() if l.startswith("RESULT:")), None)
+        if ligne is None:
             return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr[-300:], "exit": p.returncode}
-        data = json.loads(line[7:])
+        data = json.loads(ligne[7:])
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
-        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "PROCESSUS_ISOLE_DOSSIER_JETABLE_SANS_CONFINEMENT_RESEAU", "limite_s": limite_s}
+        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "AUCUN_CONFINEMENT (filtre statique + processus -I + dossier jetable) : décision explicite de l'utilisateur", "limite_s": limite_s}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 def prepare(base: Path, nom: str, *, cible: str, source: str, tests: list | None = None, operation: str = "creer",
-            fonction: str | None = None, actuelle: str | None = None) -> dict:
+            fonction: str | None = None, actuelle: str | None = None, confinement: str = "wsl") -> dict:
     """Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire ; vérifie le patch (check-only) ; exécute les tests fournis dans un bac à sable ; qualifie.
     operation : creer (CREATE_FILE) | ajouter-fonction (ADD_FUNCTION) | modifier-fonction (MODIFY_FUNCTION, exige `fonction`) ; les deux dernières partent de `actuelle`.
     N'écrit rien dans le dépôt."""
@@ -324,9 +365,9 @@ def prepare(base: Path, nom: str, *, cible: str, source: str, tests: list | None
     funcs = {n.name: "present" for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
     reference = cur["reference_heritage"]
     conservation = G.compare_conservation(reference, {"features": funcs}, protected=cur["preserve_features"])   # le candidat n'est jugé que sur SES fonctions
-    sandbox = run_sandbox_tests(content, tests) if tests else {"status": "NO_CASES", "results": [], "isolation": "AUCUN_TEST_FOURNI"}
+    sandbox = run_sandbox_tests(content, tests, confinement=confinement) if tests else {"status": "NO_CASES", "results": [], "isolation": "AUCUN_TEST_FOURNI"}
     tests_q = [{"name": "syntaxe", "status": "PASS"}] + [{"name": r["name"], "status": r["status"]} for r in sandbox["results"]]
-    if sandbox["status"] in ("FAILED", "CASES_INVALID", "SANDBOX_TIME_LIMIT", "SANDBOX_NO_RESULT"):
+    if sandbox["status"] in ("FAILED", "CASES_INVALID", "SANDBOX_TIME_LIMIT", "SANDBOX_NO_RESULT", "REFUSED_NO_CONFINEMENT", "REFUSED_STATIC_SCREEN", "REFUSED"):
         tests_q.append({"name": "bac_a_sable:" + sandbox["status"], "status": "FAIL"})
     qual = G.qualify_candidate(contract=cur, candidate_files={cible: content}, tests=tests_q,
                                dependency_status={x: "AVAILABLE" for x in cur["dependencies"]}, conservation=conservation, expected_scope=cur["authorized_sources"])

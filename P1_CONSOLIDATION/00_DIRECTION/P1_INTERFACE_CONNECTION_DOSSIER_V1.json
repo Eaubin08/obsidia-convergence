@@ -1,0 +1,4472 @@
+{
+ "schema": "P1_INTERFACE_CONNECTION_DOSSIER_V1",
+ "date": "2026-12-24",
+ "objet": "Dossier canonique de raccordement du futur chantier interface : tout ce que P1 expose, avec son niveau de preuve. L'interface réutilise P1 sans en reconstruire la logique métier.",
+ "avertissements": [
+  "Inventaire STATIQUE (présent dans les sources) ≠ enregistrement dans l'application ≠ sondage opérationnel ≠ qualification par test : chaque niveau est séparé ci-dessous.",
+  "FRONTEND_AUTHORITY = NONE : une interface transmet, affiche et ne décide rien ; HOLD et refus (code 2) s'affichent tels quels.",
+  "Aucune interface n'est développée ici ; aucune nouvelle CLI ; OBSIDIA_UNIFIED non touché."
+ ],
+ "niveaux_de_preuve": {
+  "N0_present_dans_les_sources": "route, adaptateur ou commande trouvé dans le code",
+  "N1_enregistre_dans_l_application": "route listée par l'application FastAPI en marche (openapi.json, plus 7 pages cachées sondées directement)",
+  "N2_sondage_operationnel": "route GET sans paramètre réellement appelée le 24/12 sur un serveur local (127.0.0.1:8499) lancé puis arrêté par l'assistant : statut HTTP observé",
+  "N3_cite_par_un_test": "le chemin littéral apparaît dans un fichier de test de la console (mention textuelle, ne prouve pas que le test réussisse)",
+  "N4_qualification": "tests exécutés et verts (voir reçu canonique) : jamais déduit des niveaux précédents"
+ },
+ "A_fonctionnalites_commerciales": {
+  "nombre": 15,
+  "elements": [
+   {
+    "n": 1,
+    "nom": "Product Intake, IR L2, adaptateurs structurels",
+    "fonction_native": "obsidia_product_translator_v1 (Product Intake, IR L2) + adaptateurs structurels",
+    "commande": "p1 gouvernance os4-evaluate … | p1 gouvernance os4-registry-evaluate …",
+    "parametres": "voir `p1 gouvernance os4-evaluate --help`",
+    "preconditions": "Entrée structurée ; adaptateurs allowlistés ; lecture seule",
+    "resultat": "Observation IR→OS4 en lecture seule",
+    "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : 63 tests sur 4 suites; PNG->JPEG demontre; DOCX/PDF/CSV/XLSX/Arrow vers IR; 22 adaptateurs de famille et 1176 paires image disponibles ; écart restant : Paires image autres que PNG->JPEG non qualifiees; pertes lexicales/layout declarees; formats IR par primitive non canoniques",
+    "preuves": "Hash IR, traces candidates (C675)",
+    "rejouee_dans_la_demonstration_du_22_12": false,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 2,
+    "nom": "Traduction d'intentions/opérations en contrats canoniques",
+    "fonction_native": "obsidia_product_translator_v1 / OS4 readonly",
+    "commande": "p1 gouvernance os4-evaluate",
+    "parametres": "contrat explicite JSON",
+    "preconditions": "Contrat explicite fourni",
+    "resultat": "Représentation canonique sans autorité",
+    "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Tests cibles; identite et references non authentifiees ; écart restant : Contrat, identite, juridiction, mandat",
+    "preuves": "Empreintes de la requête et du résultat",
+    "rejouee_dans_la_demonstration_du_22_12": false,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 3,
+    "nom": "Traducteurs industriels et transformations natives",
+    "fonction_native": "Traducteurs industriels (moteurs introspectés)",
+    "commande": "fonctions traducteurs catalogue | fonctions traducteurs traduire --format F (--texte T | --fichier P) [--cible C] [--sortie preuve.json]",
+    "parametres": "Format d'entrée, texte ou fichier",
+    "preconditions": "Moteurs locaux disponibles",
+    "resultat": "Traduction structurelle vérifiée, lecture seule ; refus des formats hors liste blanche",
+    "limites": "Matrice P1 (14/12) — accès client : Aucun acces client distant ; qualification : 63 tests cibles passent; rejeu handler OS3 depuis la fermeture de dependances exportee: 1 passe supplementaire ; écart restant : FFmpeg ne transforme pas en runtime; OS3 reste une consommation structurelle locale, sans inverse causale ni endpoint production",
+    "preuves": "P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 3`)",
+    "rejouee_dans_la_demonstration_du_22_12": false,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 4,
+    "nom": "Administration des organisations",
+    "fonction_native": "obsidia_product_admin_journey_v1 (BUILD01–05)",
+    "commande": "p1 organisation overview|completeness|structure|units --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | création/modification de déclarations : fonctions organisation modele|ajouter|affecter",
+    "parametres": "--input --at [--unit --organization]",
+    "preconditions": "Enveloppe JSON versionnée (C1 + BUILD02–04) ; date avec fuseau",
+    "resultat": "Vue consolidée de l'organisation, complétude, structure",
+    "limites": "Matrice P1 (14/12) — accès client : CLI administrative locale ; qualification : 63 tests cibles passent, dont Company Model et consommateur constitutionnel ; écart restant : Identite/affectation authentifiees; aucun enregistrement souverain",
+    "preuves": "Hash du snapshot C1, identifiant de demande",
+    "rejouee_dans_la_demonstration_du_22_12": true,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 5,
+    "nom": "Utilisateurs, fonctions, responsabilités, permissions",
+    "fonction_native": "obsidia_product_admin_journey_v1 + contextual review",
+    "commande": "p1 organisation actors|actor|roles|assignments|responsibilities|eligibility --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | création/modification de déclarations : fonctions organisation modele|ajouter|affecter",
+    "parametres": "--actor --unit --mission --assignment",
+    "preconditions": "Enveloppe + références d'acteur",
+    "resultat": "Acteurs, fonctions, affectations, éligibilité déclarée (MISSING_INFORMATION si preuves absentes)",
+    "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Tests de mandats, expiration/revocation et refus conserves ; écart restant : Preuves d identite, mandat parent reconnu et cycle natif qualifie",
+    "preuves": "Références de preuve exigées ; aucune autorité accordée",
+    "rejouee_dans_la_demonstration_du_22_12": true,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": true,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": true,
+     "manquante": false
+    }
+   },
+   {
+    "n": 6,
+    "nom": "Délégation de tâches et missions",
+    "fonction_native": "obsidia_product_admin_journey_v1 + mission_delegation_review",
+    "commande": "p1 organisation delegations|missions|mission|tasks|dependencies|review --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | fonctions mission declarer REF --objectif O --responsable R [--candidats …] [--ressources …] --entree org.json ; fonctions mission creer|etat NOM | fonctions mission declarer|modifier|remplacer (mission bornée : successeur lié, ancienne close par l'abandon natif)",
+    "parametres": "--mission --actor --assignment",
+    "preconditions": "Enveloppe ; délégation explicite requise",
+    "resultat": "Dossier de mission, tâches, dépendances, revue gouvernée",
+    "limites": "Matrice P1 (14/12) — accès client : CLI administrative locale ; qualification : Expiration/revocation/limites testees dans les suites natives ciblees ; écart restant : Consommateur produit authentifie et resolution C875 avant usage ; 24/12 : une mission bornée native ne se modifie pas en place (périmètre figé dans la genèse chaînée) : `mission remplacer` crée un successeur lié et clôt l'ancienne par la fonction native d'abandon.",
+    "preuves": "Revue sans soumission ; hash de demande",
+    "rejouee_dans_la_demonstration_du_22_12": true,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 7,
+    "nom": "Automatisation gouvernée des workflows",
+    "fonction_native": "Workflows gouvernés du produit (serveur P1)",
+    "commande": "fonctions workflow creer|modifier|valider|lister|voir|executer (graphe candidat, sans serveur ni interface)",
+    "parametres": "--nom, --etapes, --id",
+    "preconditions": "Serveur local P1 démarré ; lecture seule",
+    "resultat": "Graphe candidat enregistré (SQLite), validé (références, dépendances, cycles) ; exécution soumise au noyau = HOLD",
+    "limites": "Matrice P1 (14/12) — accès client : Aucun workflow client ; qualification : Pas de workflow client requalifie ; écart restant : Orchestration produit et contrat d action",
+    "preuves": "P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 7`)",
+    "rejouee_dans_la_demonstration_du_22_12": false,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": true,
+     "refus_legitime_observe": true,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": true,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 8,
+    "nom": "Évaluation des propositions par Sigma",
+    "fonction_native": "sigma (GuardX108) + sigma_rule_measurements_v1 + OS4/Sigma",
+    "commande": "p1 admin sigma review|prepare|qualification-dossiers|validate|collect ; p1 gouvernance sigma-domains|sigma-tooling",
+    "parametres": "--help de chaque sous-commande",
+    "preconditions": "Dossiers C132/mesures indépendantes pour toute qualification",
+    "resultat": "Avis et dossiers consultatifs",
+    "limites": "Matrice P1 (14/12) — accès client : CLI technique locale ; qualification : Tests OS4 et traduction IR cibles conserves ; écart restant : Aucun lien du signal readonly vers contrat d action etabli",
+    "preuves": "Hash des dossiers de mesures",
+    "rejouee_dans_la_demonstration_du_22_12": true,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 9,
+    "nom": "Construction/réparation via Obsidure",
+    "fonction_native": "periphery.agents.obsidure_native_* + obsidia_candidate_patch_v1 (BUILD09)",
+    "commande": "fonctions projet creer|voir|modifier|comparer|affecter|verifier|preparer|resultats (contrat BUILD09 versionné ; préparation par l'exécuteur Obsidure natif : création, ajout ou réparation de fonction ; tests fonctionnels --tests en bac à sable) ; p1 admin build review --request … --execution-dir … (autorisation requise pour tout effet réel)",
+    "parametres": "--request --execution-dir",
+    "preconditions": "Candidat uniquement ; intégration par les rails gouvernés",
+    "resultat": "Proposition de construction/réparation en mémoire",
+    "limites": "Matrice P1 (14/12) — accès client : CLI developpeur ; qualification : Qualification historique de propositions ; écart restant : Liaison intake->audit/proposition ; 24/12 : bac à sable = processus isolé et dossier jetable, SANS confinement réseau ni système de fichiers ; application réelle toujours exclue (KX108 et décision humaine).",
+    "preuves": "CandidatePatchSpec, rapports BUILD09",
+    "rejouee_dans_la_demonstration_du_22_12": true,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": true,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": false,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": true,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 10,
+    "nom": "Sélection des capacités et exécuteurs",
+    "fonction_native": "obsidia_capability_graph_v0 (branches JarJar g3–g7, hors périmètre P1 actuel)",
+    "commande": "fonctions capacites liste | fonctions capacites resoudre --format F --mandat M.json [--domaine D] [--journal J] [--ecriture = simple demande, n'accorde aucun droit] [--ressource R]",
+    "parametres": "Mandat JSON (formats, domaines, expiration)",
+    "preconditions": "—",
+    "resultat": "Capacité sélectionnée comme CANDIDAT dans le mandat et en bonne santé ; sinon refus motivé (pas de mandat, hors mandat, expiré, indisponible)",
+    "limites": "Matrice P1 (14/12) — accès client : Interne, pas d API client ; qualification : Route/refus et graphe verifies ; écart restant : Pas de resolution operationnelle par capacite ou sante",
+    "preuves": "P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 10`)",
+    "rejouee_dans_la_demonstration_du_22_12": false,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": true,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 11,
+    "nom": "Binder et permissions d'exécution",
+    "fonction_native": "obsidia_p1_admin_cli_v1 pre|post|transaction|writer|c132",
+    "commande": "p1 admin pre status|submit ; post … ; transaction spine ; writer preflight|…",
+    "parametres": "--help de chaque sous-commande",
+    "preconditions": "Demande PRE persistée ; clés/attestations selon la commande",
+    "resultat": "États PRE/POST, plans writer en lecture seule",
+    "limites": "Matrice P1 (14/12) — accès client : CLI technique ; qualification : Compilation Lean stricte; vecteurs formels compares au Python ; écart restant : Correspondance runtime et contrat natif d action non etablis",
+    "preuves": "Fiches de décision K1 (HMAC)",
+    "rejouee_dans_la_demonstration_du_22_12": false,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": true,
+     "refus_legitime_observe": true,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": true,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 12,
+    "nom": "CLI et API client",
+    "fonction_native": "obsidia_p1_cli_v1 (ce point d'entrée) + CLI du produit",
+    "commande": "p1 zones | p1 commandes | p1 produit …",
+    "parametres": "—",
+    "preconditions": "Serveur local pour la zone « produit »",
+    "resultat": "Accès terminal aux fonctions P1",
+    "limites": "Matrice P1 (14/12) — accès client : CLI locale; API authentifiee absente ; qualification : CLI historique, pas de deploiement client ; écart restant : API versionnee, quotas, isolation ; 24/12 : contrat complet livré (P1_FUNCTION_REFERENCE_V1.json : 62 commandes de la zone fonctions + 8 zones natives) et inventaire P1_API_INVENTORY_V1.json (serveur local : 222 routes, 52 adaptateurs) ; aucune API supplémentaire construite.",
+    "preuves": "—",
+    "rejouee_dans_la_demonstration_du_22_12": false,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 13,
+    "nom": "Attentes, refus et reprise",
+    "fonction_native": "obsidia_governance_cli_v1 (HOLD/refus) + replay",
+    "commande": "fonctions mission suspendre|decision|reprendre|verifier-reprise NOM (reprise effective après redémarrage, checkpoint persisté) ; organisation project-change (projection)",
+    "parametres": "--operation",
+    "preconditions": "Aucune",
+    "resultat": "Mission reprise avec checkpoint persisté, ou refus constitutionnel (sans HOLD, sans décision humaine, dépôt dérivé)",
+    "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Refus cibles, reprise non qualifiee ; écart restant : Suivi d etat et reprise idempotente",
+    "preuves": "Hash de la réponse",
+    "rejouee_dans_la_demonstration_du_22_12": true,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": true,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": true,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 14,
+    "nom": "Restitution des résultats",
+    "fonction_native": "obsidia_product_admin_journey_v1 (export, explain, evidence)",
+    "commande": "p1 organisation export|explain|evidence --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> [--output <nouveau fichier>]",
+    "parametres": "--output (jamais d'écrasement)",
+    "preconditions": "Fichier de sortie inexistant",
+    "resultat": "Rapport lisible (json, texte, markdown)",
+    "limites": "Matrice P1 (14/12) — accès client : Outils locaux seulement ; qualification : Demo locale, restitution client non qualifiee ; écart restant : Schema client et politique confidentialite",
+    "preuves": "Hash du rapport",
+    "rejouee_dans_la_demonstration_du_22_12": false,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": false,
+     "manquante": false
+    }
+   },
+   {
+    "n": 15,
+    "nom": "Audit, preuves et replay",
+    "fonction_native": "obsidia_governance_cli_v1 merkle|r8-inspect ; organisation replay|evidence",
+    "commande": "p1 gouvernance merkle --sha256 … ; p1 gouvernance r8-inspect … ; p1 organisation replay --target-operation overview",
+    "parametres": "--sha256 (≥2) ; --target-operation",
+    "preconditions": "Empreintes SHA-256 valides",
+    "resultat": "Racine Merkle ; inspection de reçu R8 ; rejeu documentaire",
+    "limites": "Matrice P1 (14/12) — accès client : CLI technique ; qualification : Integrite structurelle; anti-rollback externe non requalifie ; écart restant : Journal intake->PRE->POST->replay, temoin externe",
+    "preuves": "Racine Merkle, reçus R8",
+    "rejouee_dans_la_demonstration_du_22_12": true,
+    "etats": {
+     "disponible": true,
+     "qualifie_en_sandbox": true,
+     "appelable_en_cli": true,
+     "autorisation_requise": false,
+     "refus_legitime_observe": false,
+     "non_construit": false
+    },
+    "categories_finales": {
+     "construite": true,
+     "directement_utilisable": true,
+     "qualifiee_en_laboratoire": true,
+     "necessite_autorisation": false,
+     "necessite_infrastructure_externe": true,
+     "manquante": false
+    }
+   }
+  ],
+  "lecture_des_etats": "Disponible = module présent ; qualifié en sandbox = tests ou démonstrateurs verts ; appelable en CLI = commande listée et jouable ; autorisation requise = l'effet réel exige une décision KX108/approbation ; refus légitime observé = le système refuse faute de preuves (HOLD, MISSING_INFORMATION) ; non construit = pas de composant P1 (fonction 10 : graphe de capacités hors périmètre P1 actuel ; fonction 7 : workflows via le serveur du produit seulement). Attribution prudente par le rédacteur, à valider."
+ },
+ "B_fonctions_techniques": {
+  "nombre": 27,
+  "elements": [
+   {
+    "id": "C01",
+    "domaine": "Constitution",
+    "capacite": "Constitution : 105 dispositions inventoriées",
+    "statut_P1": "Construite et qualifiée (sandbox)",
+    "acces_client": "Sans objet",
+    "preuves_observees": "105/105 dispositions fonctionnellement démontrées (rapport S31, 12/12/2026) sur données synthétiques",
+    "limite": "0 preuve formelle; texte non ratifié; démonstration fonctionnelle seulement",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_constitutional_volume.py",
+     "integration/test_p1_r07a_constitution_connections_v1.py",
+     "integration/test_p1_r07b_constitution_connections_v1.py",
+     "integration/test_p1_product_constitutional_convergence_v1.py",
+     "integration/test_p1_constitutional_native_admin_consumer.py",
+     "integration/test_p1_s8_normative_contracts.py",
+     "integration/test_p1_constituent_decisions_d5_d7_d8.py",
+     "integration/test_p1_r07e_disposition_closure.py"
+    ]
+   },
+   {
+    "id": "C02",
+    "domaine": "Constitution",
+    "capacite": "Séparation des pouvoirs (article 33)",
+    "statut_P1": "Construite et qualifiée (sandbox)",
+    "acces_client": "Sans objet",
+    "preuves_observees": "Statut FUNCTIONALLY_DEMONSTRATED; qualification synthétique de laboratoire; blocage entre familles de droits",
+    "limite": "L'activation exige ratification et preuves reconnues",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_c275_authority_boundaries_stdlib_v1.py",
+     "integration/test_p1_c297_authority_preflight_v1.py",
+     "integration/test_p1_s12_authority_jurisdiction_convergence.py",
+     "integration/test_p1_s4_authority_chain_v1.py"
+    ]
+   },
+   {
+    "id": "C03",
+    "domaine": "Constitution",
+    "capacite": "Universalité des relations d'autorité (article 53) : classification des 15 familles d'acteurs",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "Sans objet",
+    "preuves_observees": "Statut courant FUNCTIONALLY_DEMONSTRATED (S24 le 11/12/2026, repris à S29 le 12/12/2026) pour la classification complète des 15 familles, comme étiquettes descriptives. La table initiale R08 du même fichier conserve CONNECTED_NOT_DEMONSTRATED (statut historique, non mis à jour)",
+    "limite": "La relation d'autorité universelle n'est pas exercée en totalité (S23 : PARTIAL); aucune autorité ne découle d'une étiquette. Incohérence documentaire résiduelle déclarée (document 11)",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_s12_authority_jurisdiction_convergence.py"
+    ]
+   },
+   {
+    "id": "C04",
+    "domaine": "Noyau",
+    "capacite": "KX108 : décision PRE (ALLOW, HOLD, BLOCK)",
+    "statut_P1": "Construite et qualifiée (sandbox)",
+    "acces_client": "Aucun",
+    "preuves_observees": "Refus d'un PRE falsifié, HOLD d'un PRE authentique, refus avant le noyau en sandbox",
+    "limite": "BLOCK authentique non établi; ALLOW authentique exige une attestation indépendante",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "cli/test_kx108_pre_execution_gate_v0.py",
+     "cli/test_k1_pre_action_binding_positive_v1.py",
+     "cli/test_k1_pre_action_binding_red_v1.py",
+     "integration/test_create_pre_contract_v0.py",
+     "integration/test_kx108_world_action_additive_v0.py",
+     "integration/test_p1_c309_envelope_adversarial_v1.py",
+     "integration/test_p1_c318_kx108_pre_authenticity_v1.py",
+     "integration/test_p1_c371_signed_producer_reload_authenticity_v1.py",
+     "integration/test_p1_c374_signed_producer_dynamic_denial_v1.py",
+     "integration/test_p1_c381_sovereign_ticket_producer_isolation_v1.py",
+     "test_kx108_k1_ticket_decision_binding.py",
+     "integration/test_p1_kx108_standalone_admissibility.py"
+    ]
+   },
+   {
+    "id": "C05",
+    "domaine": "Noyau",
+    "capacite": "Séparation PRE / ACT / POST / récupération",
+    "statut_P1": "Construite et qualifiée (sandbox)",
+    "acces_client": "Aucun",
+    "preuves_observees": "S35-A 223/223 et campagnes B 187/187, 62/62 en sandbox; restauration sous POST négatif authentifié",
+    "limite": "Qualification physique Windows, concurrence et reprise sous PRE authentique non démontrées. La restauration dépend de l'autorité et de l'état transactionnel (document 10)",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "cli/test_kx108_post_pre_binding_v0.py",
+     "cli/test_k1_governed_singlewrite_v1.py",
+     "cli/test_governed_content_apply_c2_v0.py",
+     "integration/test_p1_c301_toctou_guard_v1.py",
+     "integration/test_p1_c307_runtime_denial_v1.py",
+     "integration/test_p1_c326_d1_post_authenticity_v1.py",
+     "integration/test_p1_c332_rollback_authenticity_v1.py",
+     "integration/test_p1_c346_kx108_consumers_authenticity_v1.py",
+     "integration/test_p1_c357_kx108_post_authenticity_v1.py",
+     "integration/test_p1_sealed_evidence_and_disposition_stdlib_v1.py",
+     "integration/test_recover_c2_portable_v4_stdlib_v1.py"
+    ]
+   },
+   {
+    "id": "C06",
+    "domaine": "Périphérie",
+    "capacite": "Sigma : mesures et avis consultatifs",
+    "statut_P1": "Construite et qualifiée (sandbox)",
+    "acces_client": "CLI locale",
+    "preuves_observees": "Avis tooling_build candidat; aucun verdict ne donne autorisation",
+    "limite": "Pas d'adaptateur générique vers les domaines clients arbitraires",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_sigma_advisory_boundary_stdlib_v1.py",
+     "integration/test_sigma_f62_boundary_stdlib_v1.py",
+     "integration/test_sigma_rule_measurements_candidate_v1.py",
+     "integration/test_os4_sigma_adapter_v1.py",
+     "integration/test_os4_sigma_guard_boundary_v1.py",
+     "integration/test_os4_registry_sigma_bridge_v1.py",
+     "integration/test_os4_registry_sigma_bridge_canonical_guard_v1.py",
+     "integration/test_os4_registry_sigma_bridge_recompute_v1.py",
+     "integration/test_os4_registry_sigma_bridge_secondary_guard_v1.py"
+    ]
+   },
+   {
+    "id": "C07",
+    "domaine": "Périphérie",
+    "capacite": "Attestation indépendante opérationnelle (C132)",
+    "statut_P1": "Non établie",
+    "acces_client": "Aucun",
+    "preuves_observees": "Aucune attestation indépendante opérationnelle n'est établie dans les preuves P1 examinées",
+    "limite": "Condition préalable à tout ALLOW authentique",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_sigma_guard_independent_attestation_v1.py",
+     "integration/test_p1_t97_constituent_signature.py",
+     "integration/test_p1_g4q_challenge_lifecycle.py",
+     "integration/test_founder_genesis_candidate_v1.py"
+    ]
+   },
+   {
+    "id": "C08",
+    "domaine": "Identités",
+    "capacite": "Identités, fonctions, casquettes et mandats (candidats)",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "CLI administrative locale",
+    "preuves_observees": "Mandats, expiration, révocation et refus testés en laboratoire; non souverains",
+    "limite": "Identités non authentifiées; mandat parent et émetteurs à reconnaître",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_s11_native_mandate_lifecycle.py",
+     "integration/test_p1_s22_c655_contextual_mandate_controls.py",
+     "integration/test_p1_d10_d12_constructed_candidates.py"
+    ]
+   },
+   {
+    "id": "C09",
+    "domaine": "Identités",
+    "capacite": "Délégations bornées et révocation",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "CLI administrative locale",
+    "preuves_observees": "Limites, expiration et révocation exercées dans des suites ciblées",
+    "limite": "Mission client bout en bout non démontrée",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_hma_revocation_fail_closed_v1.py",
+     "test_hma_revocation_checkpoint_floor_v1.py",
+     "integration/test_p1_g4q_policy_succession_consumers.py",
+     "integration/test_p1_genesis_g4q_convergence_v1.py"
+    ]
+   },
+   {
+    "id": "C10",
+    "domaine": "Identités",
+    "capacite": "Juridictions et qualification contextuelle",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "Aucun",
+    "preuves_observees": "Résolution candidate des droits effectifs; origine non reconnue produit HOLD",
+    "limite": "Reconnaissance des émetteurs et du registre non établie",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_s12_authority_jurisdiction_convergence.py",
+     "integration/test_p1_s22_c655_contextual_mandate_controls.py"
+    ]
+   },
+   {
+    "id": "C11",
+    "domaine": "Organisations",
+    "capacite": "Administration d'organisations (modèle d'organisation, intake administratif)",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "CLI locale",
+    "preuves_observees": "Intake organisationnel en lecture seule raccordé; suites ciblées passées",
+    "limite": "Pas de service multi-client; affectations non authentifiées",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_product_authenticated_admin_v1.py",
+     "integration/test_p1_product_engineering_governance_v1.py",
+     "integration/test_p1_organization_admin_intake_v1.py",
+     "integration/test_p1_product_organization_completeness_v1.py",
+     "integration/test_p1_product_organization_lifecycle_v1.py",
+     "integration/test_p1_product_admin_journey_v1.py"
+    ]
+   },
+   {
+    "id": "C12",
+    "domaine": "Organisations",
+    "capacite": "Utilisateurs, fonctions, responsabilités, permissions",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "CLI locale",
+    "preuves_observees": "Qualification contextuelle en laboratoire; aucune permission hôte modifiée",
+    "limite": "Source authentique de l'organisation non reliée",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_product_adversarial_controls_v1.py",
+     "integration/test_p1_product_authenticated_admin_v1.py",
+     "integration/test_p1_product_organization_assignments_v1.py",
+     "integration/test_p1_product_admin_journey_v1.py"
+    ]
+   },
+   {
+    "id": "C13",
+    "domaine": "Agents",
+    "capacite": "Gouvernance multi-agents (agents non souverains)",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "Aucun workflow client",
+    "preuves_observees": "Rails PRE/POST, avis Sigma et propositions existent; refus et HOLD exercés en laboratoire",
+    "limite": "Workflow client complet non démontré; agents du client non raccordés",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_product_mission_delegation_review_v1.py"
+    ]
+   },
+   {
+    "id": "C14",
+    "domaine": "Agents",
+    "capacite": "Obsidure : propositions de construction et de réparation",
+    "statut_P1": "Construite et qualifiée (sandbox)",
+    "acces_client": "CLI développeur",
+    "preuves_observees": "Production candidate de propositions qualifiée historiquement",
+    "limite": "Aucune écriture sans approbation gouvernée; liaison intake vers proposition à construire",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_obsidure_c278_provenance_separation_stdlib_v1.py",
+     "integration/test_obsidure_governed_boundary_stdlib_v1.py",
+     "integration/test_obsidure_p1_c257_c260_chain_stdlib_v1.py",
+     "integration/test_obsidure_p1_c263_c267_stdlib_v1.py",
+     "integration/test_obsidure_r10_repair_intake_stdlib_v1.py",
+     "integration/test_obsidure_r9_prepare_provenance_stdlib_v1.py",
+     "integration/test_inspect_obsidure_effects_stdlib_v1.py"
+    ]
+   },
+   {
+    "id": "C15",
+    "domaine": "Cognition",
+    "capacite": "Brody : revue sémantique de neutralité (article 11)",
+    "statut_P1": "Construite et qualifiée (sandbox)",
+    "acces_client": "Aucun",
+    "preuves_observees": "Jalon S31 : corpus synthétique borné, sens ouverts conservés",
+    "limite": "Aucune vérité, absence universelle de biais ni qualification d'émetteur n'est inférée",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_s31_article11_semantic_neutrality.py",
+     "integration/test_p1_s30_last_dispositions.py"
+    ]
+   },
+   {
+    "id": "C16",
+    "domaine": "Cognition",
+    "capacite": "Raccordement de la mémoire fractale persistante à P1",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "CLI (fonctions memoire creer [--persister] | voir | lister | reprendre | session-retrouver)",
+    "preuves_observees": "Producteur retrouvé (persistent_fractal_memory.py, 6 fonctions de checkpoint), versé au candidat. Cycle démontré en CLI de laboratoire : création, persistance par sauvegarde explicite, rechargement, projection de continuité, association et reprise dans un nouveau processus ; testé (zone fonctions). ; 24/12 : association de session persistée (chaînée) puis retrouvée par un NOUVEAU processus (test c16_session_association_is_persisted_and_found_again_after_a_restart) : registre cognitif, autorité des preuves et admission de connaissance NON restaurés.",
+    "limite": "Raccordement à une session produit réelle non démontré ; aucune admission de connaissance sans KX108 ; le magasin vit dans une copie de travail ; raccordement à une session produit réelle hors CLI non établi (aucune session produit réelle n'existe en dehors du laboratoire).",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_functions_cli_v1.py"
+    ]
+   },
+   {
+    "id": "C17",
+    "domaine": "Systémique",
+    "capacite": "Couches OS0 à OS4",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "CLI technique",
+    "preuves_observees": "Chaque parcours conserve le contexte d'autorité ou s'arrête en HOLD; OS3 sans repli local si contexte non reconnu",
+    "limite": "OS3 de production non connecté à P1; la source canonique d'OS3 est une dépendance externe à P1, documentée et non évaluée ici",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_unified_runtime_stdlib_v1.py",
+     "integration/test_os4_mapping_registry_v1.py",
+     "integration/test_os4_dimension_binding_v1.py",
+     "integration/test_p1_r07d_native_consumers_v1.py",
+     "integration/test_p1_r08_vertical_convergence.py"
+    ]
+   },
+   {
+    "id": "C18",
+    "domaine": "Produit",
+    "capacite": "Niveau 1 : gouvernance universelle des infrastructures, logiciels, agents et processus",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "1/15 fonctionnalités avec accès client",
+    "preuves_observees": "Définitions 15/15; parcours client bout en bout 0/15 (14/12/2026)",
+    "limite": "Orchestration, API authentifiée, reprise client à construire",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_governance_cli_readonly_stdlib_v1.py",
+     "integration/test_p1_product_governed_execution_v1.py",
+     "integration/test_p1_priority_closure_contracts.py",
+     "integration/test_p1_governed_interface_evidence_v1.py"
+    ]
+   },
+   {
+    "id": "C19",
+    "domaine": "Produit",
+    "capacite": "Niveau 2 : intelligence organisationnelle et optimisation métier",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "CLI (fonctions diagnostic ; fonctions optimisation analyser | mesurer | comparer)",
+    "preuves_observees": "fonctions diagnostic compose les opérations natives de lecture (vue, complétude, structure, responsabilités, délégations, ressources) ; manques et preuves externes listés comme propositions ; diagnostics enregistrés et comparés. Décider et appliquer sont absents par conception. ; 24/12 : BUILD08 raccordé (analyse structurelle, mesure comparative LAB_MEASURED avec refus si une fonction à préserver est perdue, comparaison de candidats sans pondération universelle) ; démonstrations d'origine : 5→4 appels, sortie identique ; variante dangereuse refusée.",
+    "limite": "Amélioration métier chiffrée CHEZ UN CLIENT non démontrée : la mesure vaut pour des conditions initiales et finales documentées par l'utilisateur (une fixture déterministe, pas d'inférence de population) ; ne décide ni n'applique rien.",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_functions_cli_v1.py"
+    ]
+   },
+   {
+    "id": "C20",
+    "domaine": "Produit",
+    "capacite": "Niveau 3 : autonomie infrastructurelle progressive",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "CLI (fonctions construire, fonctions projet)",
+    "preuves_observees": "Plan d'assemblage candidat par résolution de capacités sous mandat ; projets F9 : contrat d'ingénierie BUILD09 natif versionné (hash parent), affectation d'exécutant candidat, vérification du mandat, préparation par Obsidure natif en mémoire, qualification technique, historique chaîné vérifiable. ; 24/12 : tests fonctionnels exécutés dans un bac à sable isolé (processus Python -I, dossier jetable) ; opérations création, ajout de fonction et réparation de fonction par l'exécuteur Obsidure natif ; source d'origine jamais modifiée.",
+    "limite": "Aucun candidat n'est appliqué (KX108 et décision humaine) ; bac à sable SANS confinement réseau ni système de fichiers (chantier S35 « confinement complet ») ; contrôle git seulement si la cible existe à l'identique dans le dépôt.",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_functions_cli_v1.py",
+     "integration/test_p1_engineering_projects_v1.py"
+    ]
+   },
+   {
+    "id": "C21",
+    "domaine": "Externe",
+    "capacite": "Traitement des remontées externes B2B et B2C (articles 55 quater et quinquies)",
+    "statut_P1": "Construite et qualifiée (sandbox)",
+    "acces_client": "Sans objet",
+    "preuves_observees": "FUNCTIONALLY_DEMONSTRATED : signalement reçu en HOLD passif, qualification interne, aucune instruction implicite",
+    "limite": "Disposition constitutionnelle; ne vaut pas offre commerciale",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_s33_external_intake_v1.py"
+    ]
+   },
+   {
+    "id": "C22",
+    "domaine": "Marché",
+    "capacite": "Offres commerciales B2B, B2C et B2G",
+    "statut_P1": "Non établie",
+    "acces_client": "CLI (fonctions offres) : structure vide",
+    "preuves_observees": "Périmètre fonctionnel défini d'après le livre blanc (3 niveaux, 16 domaines, 10 mesures de valeur) ; structure d'offre vide, vérifiée par `fonctions offres modele|verifier|perimetre`. Aucune offre, aucun prix.",
+    "limite": "Segments B2B/B2C/B2G, prix, conditions, durée, support : décision du Fondateur ; rien n'est inventé.",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_functions_cli_v1.py"
+    ]
+   },
+   {
+    "id": "C23",
+    "domaine": "Projets",
+    "capacite": "Gouvernance de projets complexes et réunification massive",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "Aucun",
+    "preuves_observees": "Pratique interne : 42 archives et reçus conservés avec SHA-256, 2 617 fichiers comparés, 1 358 artefacts inventoriés, réunification fonctionnelle 472/472",
+    "limite": "Démontrée comme pratique de consolidation, non établie comme capacité produit",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_product_structural_optimization_v1.py"
+    ]
+   },
+   {
+    "id": "C24",
+    "domaine": "Formel",
+    "capacite": "Modèle formel candidat d'une frontière de langage",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "Aucun",
+    "preuves_observees": "Compilation stricte d'un binding candidat; vecteurs formels comparés aux sorties du moteur",
+    "limite": "Conformité du runtime et admission KX108 non établies",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_os4_cli_input_boundary_v1.py",
+     "integration/test_kernel_language_binding_candidate_v1.py",
+     "integration/test_ir_sufficiency_research_v1.py"
+    ]
+   },
+   {
+    "id": "C25",
+    "domaine": "Produit",
+    "capacite": "Traducteur et adaptateurs structurels (composant produit)",
+    "statut_P1": "Construite, qualification partielle",
+    "acces_client": "CLI locale",
+    "preuves_observees": "Plusieurs familles d'adaptateurs qualifiées localement; hors périmètre de cette vitrine scientifique",
+    "limite": "Paires hors celles qualifiées non qualifiées; aucun accès client distant",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_domain_translator_v0.py",
+     "integration/test_os4_mapping_registry_v1.py",
+     "integration/test_os4_registry_binding_v1.py",
+     "integration/test_os4_registry_cli_v1.py",
+     "integration/test_product_translator_v1.py",
+     "integration/test_product_structural_router_v1.py",
+     "integration/test_translation_composition_v1.py",
+     "integration/test_ir_l2_structural_v1.py",
+     "integration/test_ir_candidate_grammar_v1.py",
+     "integration/test_ir_operation_graph_v1.py",
+     "integration/test_ir_trace_and_os3_binding_v1.py",
+     "integration/test_ir_structural_reverse_v1.py",
+     "integration/test_ir_native_formation_laws_v1.py",
+     "integration/test_application_model_discovery_v1.py",
+     "integration/test_active_grammar_acquisition_v1.py",
+     "integration/test_openapi_lab_ir_transition_v1.py",
+     "integration/test_windows_ui_dom_adapter_v1.py",
+     "integration/test_kx108_readonly_context_bridge_v1.py"
+    ]
+   },
+   {
+    "id": "C26",
+    "domaine": "Preuve",
+    "capacite": "Anti-retour-arrière indépendant (anti-rollback)",
+    "statut_P1": "Non établie",
+    "acces_client": "CLI (fonctions ancrage)",
+    "preuves_observees": "Anti-rejeu local qualifié ; vérificateur de témoin externe construit (signature Ed25519, tête d'état liée, compteur strictement croissant) et détection de restauration par comparaison à une déclaration fraîche (ancrage fraicheur), testés avec une clé de laboratoire ; protocole de déploiement préparé.",
+    "limite": "Indépendance NON démontrée : aucun témoin hors poste ; modèle d'assurance, exploitant et clé publique à choisir par le Fondateur ; 24/12 : le client de témoin n'est pas construit ; D8 (rapport du 12/12, déclaré par le Fondateur, non revérifié) signale des primitives de compteur matériel TPM 2.0 mais aucun emplacement n'est défini, l'autorisation propriétaire est absente et l'indépendance du témoin reste NON établie.",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": [
+     "integration/test_p1_functions_cli_v1.py"
+    ]
+   },
+   {
+    "id": "C27",
+    "domaine": "Autorité",
+    "capacite": "Ratification constitutionnelle, validation juridique, autorisation de production",
+    "statut_P1": "Non établie",
+    "acces_client": "Aucun",
+    "preuves_observees": "HOLD / PENDING",
+    "limite": "Actes humains et externes distincts de la qualification technique",
+    "autorisation_operationnelle": "HOLD",
+    "tests_relies": []
+   }
+  ]
+ },
+ "C_dispositions_constitutionnelles": {
+  "nombre": 105,
+  "statuts_R07E": {
+   "DOCUMENTED_ONLY": 10,
+   "CONNECTED_NOT_DEMONSTRATED": 36,
+   "FUNCTIONALLY_DEMONSTRATED": 25,
+   "CONTRACT_DEFINED": 1,
+   "IMPLEMENTED_NOT_CONNECTED": 2,
+   "CONSTITUENT_DECISION_REQUIRED": 22,
+   "EXTERNAL_DEPENDENCY": 9
+  },
+  "avertissement": "Constitution V0.3 CANDIDATE, non ratifiée ; FUNCTIONALLY_DEMONSTRATED = comportement candidat défini, jamais ratification ni activation ; FORMALLY_PROVEN = 0.",
+  "detail_par_disposition": "P1_R08_CONSTITUTION_IMPLEMENTATION_MATRIX.md (formulations, mécanismes, preuves, résiduels)",
+  "elements": [
+   {
+    "disposition": "Article 1",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 2",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 3",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 4",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 6",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 7",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 8",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 10",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 11",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 12",
+    "statut_R07C": "CONTRACT_DEFINED",
+    "statut_R07E": "CONTRACT_DEFINED"
+   },
+   {
+    "disposition": "Article 13",
+    "statut_R07C": "CONTRACT_DEFINED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 14",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 15",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 16",
+    "statut_R07C": "CONTRACT_DEFINED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 28",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 29",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 30",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 31",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 32",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 35",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 39",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 43",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 46",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 47",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 49",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 53",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 54",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 55",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 55 sexies",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 55 septies",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 64",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 65",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "IMPLEMENTED_NOT_CONNECTED"
+   },
+   {
+    "disposition": "Article 71",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 72",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 73",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "IMPLEMENTED_NOT_CONNECTED"
+   },
+   {
+    "disposition": "Article 74",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 75",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 77",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 78",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 79",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 80",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 82",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 83",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 84",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 89",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 90",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 91",
+    "statut_R07C": "CONNECTED_NOT_DEMONSTRATED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 92",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 94",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 96",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 97",
+    "statut_R07C": "IMPLEMENTED_NOT_CONNECTED",
+    "statut_R07E": "CONNECTED_NOT_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 99",
+    "statut_R07C": "DOCUMENTED_ONLY",
+    "statut_R07E": "DOCUMENTED_ONLY"
+   },
+   {
+    "disposition": "Article 5",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 9",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 17",
+    "statut_R07C": "EXTERNAL_DEPENDENCY",
+    "statut_R07E": "EXTERNAL_DEPENDENCY"
+   },
+   {
+    "disposition": "Article 18",
+    "statut_R07C": "EXTERNAL_DEPENDENCY",
+    "statut_R07E": "EXTERNAL_DEPENDENCY"
+   },
+   {
+    "disposition": "Article 19",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 20",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 21",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 22",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 23",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 24",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 25",
+    "statut_R07C": "EXTERNAL_DEPENDENCY",
+    "statut_R07E": "EXTERNAL_DEPENDENCY"
+   },
+   {
+    "disposition": "Article 26",
+    "statut_R07C": "EXTERNAL_DEPENDENCY",
+    "statut_R07E": "EXTERNAL_DEPENDENCY"
+   },
+   {
+    "disposition": "Article 27",
+    "statut_R07C": "EXTERNAL_DEPENDENCY",
+    "statut_R07E": "EXTERNAL_DEPENDENCY"
+   },
+   {
+    "disposition": "Article 33",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 34",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 36",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 37",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 38",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 40",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 41",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 42",
+    "statut_R07C": "EXTERNAL_DEPENDENCY",
+    "statut_R07E": "EXTERNAL_DEPENDENCY"
+   },
+   {
+    "disposition": "Article 44",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 45",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 48",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 50",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 51",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 52",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 55 bis",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 55 ter",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 55 quater",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 55 quinquies",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 56",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 57",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 58",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 59",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 60",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 61",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 62",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 63",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 66",
+    "statut_R07C": "EXTERNAL_DEPENDENCY",
+    "statut_R07E": "EXTERNAL_DEPENDENCY"
+   },
+   {
+    "disposition": "Article 67",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 68",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 69",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 70",
+    "statut_R07C": "EXTERNAL_DEPENDENCY",
+    "statut_R07E": "EXTERNAL_DEPENDENCY"
+   },
+   {
+    "disposition": "Article 76",
+    "statut_R07C": "EXTERNAL_DEPENDENCY",
+    "statut_R07E": "EXTERNAL_DEPENDENCY"
+   },
+   {
+    "disposition": "Article 81",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 85",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 86",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 87",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 88",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   },
+   {
+    "disposition": "Article 93",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 95",
+    "statut_R07C": "CONSTITUENT_DECISION_REQUIRED",
+    "statut_R07E": "CONSTITUENT_DECISION_REQUIRED"
+   },
+   {
+    "disposition": "Article 98",
+    "statut_R07C": "FUNCTIONALLY_DEMONSTRATED",
+    "statut_R07E": "FUNCTIONALLY_DEMONSTRATED"
+   }
+  ]
+ },
+ "D_commandes": {
+  "zone_fonctions": {
+   "nombre": 62,
+   "commandes": [
+    "ancrage contrat",
+    "ancrage enregistrer",
+    "ancrage etat",
+    "ancrage fraicheur",
+    "capacites liste",
+    "capacites resoudre",
+    "construire",
+    "criteres",
+    "diagnostic",
+    "fondateur k1-etat",
+    "fondateur k1-procedure",
+    "fondateur k1-rejouer",
+    "intake",
+    "memoire creer",
+    "memoire lister",
+    "memoire reprendre",
+    "memoire session-retrouver",
+    "memoire voir",
+    "mission creer",
+    "mission decision",
+    "mission declarer",
+    "mission etat",
+    "mission modifier",
+    "mission remplacer",
+    "mission reprendre",
+    "mission suspendre",
+    "mission verifier-reprise",
+    "offres modele",
+    "offres perimetre",
+    "offres verifier",
+    "optimisation analyser",
+    "optimisation comparer",
+    "optimisation mesurer",
+    "organisation affecter",
+    "organisation ajouter",
+    "organisation comparer",
+    "organisation historique",
+    "organisation modele",
+    "organisation restaurer",
+    "parcours",
+    "projet affecter",
+    "projet comparer",
+    "projet creer",
+    "projet modifier",
+    "projet preparer",
+    "projet resultats",
+    "projet verifier",
+    "projet voir",
+    "reference",
+    "relire",
+    "reste",
+    "skips",
+    "traducteurs catalogue",
+    "traducteurs relire",
+    "traducteurs traduire",
+    "workflow affecter",
+    "workflow creer",
+    "workflow executer",
+    "workflow lister",
+    "workflow modifier",
+    "workflow valider",
+    "workflow voir"
+   ],
+   "contrat": "P1_FUNCTION_REFERENCE_V1.json (paramètres, résultats, préconditions, erreurs, preuves, effets, limites)"
+  },
+  "zones_natives": {
+   "admin": 80,
+   "organisation": 1,
+   "gouvernance": 11,
+   "approbation-pre": 1,
+   "produit": 13,
+   "qualification": 3,
+   "rejeu-consolide": 1,
+   "rejeu-s34": 1
+  },
+  "autres_commandes_de_la_porte_unique": [
+   "zones",
+   "commandes",
+   "demo"
+  ],
+  "point_d_entree_unique": "assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py",
+  "codes_de_sortie": {
+   "0": "succès (ou parcours conforme)",
+   "2": "REFUS LÉGITIME ou précondition non remplie : un résultat attendu, pas une panne (HOLD, mandat absent, reprise sans preuve, etc.)",
+   "1": "erreur d'usage ou d'exécution (argument invalide, fichier illisible, exception)",
+   "3": "refus d'export natif (zone organisation : cible existante)"
+  }
+ },
+ "E_routes_du_serveur_local": {
+  "nombre_dans_les_sources": 222,
+  "par_niveau_de_sondage": {
+   "NON_SONDEE_ECRITURE": 109,
+   "ACCESSIBLE": 80,
+   "NON_SONDEE_PARAMETRE": 16,
+   "NON_SONDEE_EXTERNE_OU_ACTION": 12,
+   "REPOND_ERREUR_CLIENT": 5
+  },
+  "lecture": {
+   "ACCESSIBLE": "GET sans paramètre appelée : réponse 2xx observée",
+   "REPOND_ERREUR_CLIENT": "appelée : 4xx observé (paramètre de requête manquant ou page absente)",
+   "NON_SONDEE_ECRITURE": "POST/PUT/DELETE/PATCH : jamais appelées par l'assistant (effets possibles) : présentes et enregistrées, NON qualifiées opérationnellement ici",
+   "NON_SONDEE_PARAMETRE": "chemin à paramètre : non appelée faute d'identifiant valide",
+   "NON_SONDEE_EXTERNE_OU_ACTION": "connecteur externe, secret ou action possible : volontairement non appelée"
+  },
+  "serveur": {
+   "module": "apps/p1_governance_console/backend/api.py (FastAPI) lancé par backend/server.py",
+   "adresse": "127.0.0.1 uniquement",
+   "port_par_defaut": 8410,
+   "observation": "215 opérations listées par openapi.json + 7 pages cachées (/, /favicon.ico, /product, /product/, /product/{product_path:path}, /v12, /v12/) = 222 ; /product et /product/ répondent 404 dans cet état du dépôt (interface produit non servie)."
+  },
+  "routes": [
+   {
+    "methode": "DELETE",
+    "chemin": "/api/v15/api-client/services/{service_id}",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "DELETE",
+    "chemin": "/api/v15/mcp/servers/{server_id}",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "DELETE",
+    "chemin": "/api/v16/build/records/{kind}/{ref}",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "DELETE",
+    "chemin": "/api/v16/composition/relations/{relation_id}",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "DELETE",
+    "chemin": "/api/v16/github/connection",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "DELETE",
+    "chemin": "/api/v16/gmail/connection",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/",
+    "groupe": "pages",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": true
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/admin/overview",
+    "groupe": "admin",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/agents",
+    "groupe": "agents",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/audit",
+    "groupe": "audit",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/audit/replay/{op_id}",
+    "groupe": "audit",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/brody",
+    "groupe": "brody",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/brody/real-receipts",
+    "groupe": "brody",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/build07/authority-chain",
+    "groupe": "build07",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/build07/status",
+    "groupe": "build07",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/build08/slots",
+    "groupe": "build08",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/build08/status",
+    "groupe": "build08",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/campaigns",
+    "groupe": "campaigns",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/capabilities",
+    "groupe": "capabilities",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/codex3/build07",
+    "groupe": "codex3",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/codex3/registry",
+    "groupe": "codex3",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/commands",
+    "groupe": "commands",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/config",
+    "groupe": "config",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/constitutional",
+    "groupe": "constitutional",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/dashboard",
+    "groupe": "dashboard",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/dependencies/closure",
+    "groupe": "dependencies",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/diagnostic/local",
+    "groupe": "diagnostic",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/exceptions",
+    "groupe": "exceptions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/executions",
+    "groupe": "executions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/export",
+    "groupe": "export",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/gateway/handoffs",
+    "groupe": "gateway",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/health",
+    "groupe": "health",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/heritage",
+    "groupe": "heritage",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/heritage/benchmark-150k",
+    "groupe": "heritage",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/heritage/benchmark-150k-detailed",
+    "groupe": "heritage",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/lab/smoke-matrix",
+    "groupe": "lab",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/missions",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/missions/{mission_id}",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/missions/{mission_id}/checkpoints",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/missions/{mission_id}/contract-diff",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/missions/{mission_id}/contracts",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/orchestrator/interfaces",
+    "groupe": "orchestrator",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/organs",
+    "groupe": "organs",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/portability/level",
+    "groupe": "portability",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/portable/export",
+    "groupe": "portable",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/projects",
+    "groupe": "projects",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/projects/{project_id}",
+    "groupe": "projects",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/resources/local",
+    "groupe": "resources",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/reunification/sample-corpus",
+    "groupe": "reunification",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/search",
+    "groupe": "search",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/telemetry",
+    "groupe": "telemetry",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/translator/capabilities",
+    "groupe": "translator",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v10/backup/export",
+    "groupe": "v10",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v10/constitution/applicability",
+    "groupe": "v10",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "REPOND_ERREUR_CLIENT",
+    "statut_http": 422,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v10/constitution/reconciliation",
+    "groupe": "v10",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v10/preferences",
+    "groupe": "v10",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v10/security/boundary",
+    "groupe": "v10",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v11/build11/status",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v11/client/connectors",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v11/client/onboarding",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v11/demonstrators",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v11/environment",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v11/founder/ecosystem",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v11/white-paper/mapping",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v12/traceability",
+    "groupe": "v12",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v13/connectors/catalog",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v13/founder/populated",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v13/nova",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v14/apps/{app_id}/governance",
+    "groupe": "v14",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v15/api-client/services",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v15/mcp/servers",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v15/ollama/probe",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/approvals",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/approvals/{approval_id}/challenge",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/backup/export",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/build/records",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/build09/preconditions",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/build10/dispositions",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/capability-matrix",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/composition",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/github/connection",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/github/project-links",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/github/repositories",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/github/repositories/{owner}/{repo}/branches",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/github/repositories/{owner}/{repo}/contents",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/github/repositories/{owner}/{repo}/tree",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/gmail/capabilities",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/gmail/connection",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/gmail/messages",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/gmail/messages/{message_id}/text",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/kx108/status",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/organization/assignments",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/organization/completeness",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/projects",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/resources",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v16/workflows/{workflow_id}/runs",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v8/blockers",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v8/build09/status",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v8/constitution/entries",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v8/constitution/entries/{entry_id}",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v8/constitution/map",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v8/constitution/overview",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v8/executors",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v8/mcp/discover",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_EXTERNE_OU_ACTION",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v9/build10/status",
+    "groupe": "v9",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v9/constitution/applicability",
+    "groupe": "v9",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "REPOND_ERREUR_CLIENT",
+    "statut_http": 422,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v9/constitution/corpus-closure",
+    "groupe": "v9",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/v9/qualification/center",
+    "groupe": "v9",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/validations",
+    "groupe": "validations",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/validations/compare",
+    "groupe": "validations",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "REPOND_ERREUR_CLIENT",
+    "statut_http": 422,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/workflows",
+    "groupe": "workflows",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/workflows/{workflow_id}/export",
+    "groupe": "workflows",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/api/workspace/resume-summary",
+    "groupe": "workspace",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": true,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/favicon.ico",
+    "groupe": "pages",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 204,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/product",
+    "groupe": "pages",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "REPOND_ERREUR_CLIENT",
+    "statut_http": 404,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/product/",
+    "groupe": "pages",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "REPOND_ERREUR_CLIENT",
+    "statut_http": 404,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/product/{product_path:path}",
+    "groupe": "pages",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_PARAMETRE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "GET",
+    "chemin": "/v12",
+    "groupe": "pages",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": true
+   },
+   {
+    "methode": "GET",
+    "chemin": "/v12/",
+    "groupe": "pages",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "ACCESSIBLE",
+    "statut_http": 200,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": true
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/agents/prepare-handoff",
+    "groupe": "agents",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/audit/merkle",
+    "groupe": "audit",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/brody/ast-inspect",
+    "groupe": "brody",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/brody/compare",
+    "groupe": "brody",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/brody/decision",
+    "groupe": "brody",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/brody/import",
+    "groupe": "brody",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/brody/real-receipts/import",
+    "groupe": "brody",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/build07/checkpoint",
+    "groupe": "build07",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/build07/evaluate-operation",
+    "groupe": "build07",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/build07/invoke-native",
+    "groupe": "build07",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/build07/substitute",
+    "groupe": "build07",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/build07/validate-contract",
+    "groupe": "build07",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/build08/analyze",
+    "groupe": "build08",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/build08/compare",
+    "groupe": "build08",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/build08/to-mission",
+    "groupe": "build08",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/campaigns",
+    "groupe": "campaigns",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/campaigns/import-report",
+    "groupe": "campaigns",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/commands/prepare",
+    "groupe": "commands",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/config",
+    "groupe": "config",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/diagnostic/import",
+    "groupe": "diagnostic",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/executions/event",
+    "groupe": "executions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/executions/verify-return",
+    "groupe": "executions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/gateway/prepare",
+    "groupe": "gateway",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/gateway/{handoff_id}/declare-transmission",
+    "groupe": "gateway",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/gateway/{handoff_id}/export",
+    "groupe": "gateway",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/gateway/{handoff_id}/import-return",
+    "groupe": "gateway",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/governed/execute-attempt",
+    "groupe": "governed",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/heritage/inspect",
+    "groupe": "heritage",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/missions/create",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/missions/import",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/missions/{mission_id}/checkpoint",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/missions/{mission_id}/propose-method",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/missions/{mission_id}/resume",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/missions/{mission_id}/tasks/{task_id}/contract",
+    "groupe": "missions",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/orchestrator/execute-isolated",
+    "groupe": "orchestrator",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/portable/import",
+    "groupe": "portable",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/projects",
+    "groupe": "projects",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/reunification/run",
+    "groupe": "reunification",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/translator/ir-inspect",
+    "groupe": "translator",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v10/backup/restore",
+    "groupe": "v10",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v10/preferences",
+    "groupe": "v10",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v10/security/guard-check",
+    "groupe": "v10",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v11/client/autonomy/prepare",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v11/client/connectors/configure",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v11/client/goal-intake",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v11/client/intelligence/analyze",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v11/client/onboarding",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v11/demonstrators/run",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v11/environment",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v11/founder/ecosystem/add",
+    "groupe": "v11",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v12/compare-strategies",
+    "groupe": "v12",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/build10/link-operation",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/connectors/custom",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/connectors/test-lab",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova/agents",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova/agents/{agent_id}",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova/collaborators",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova/collaborators/{col_id}",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova/organizations",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova/organizations/{organization_id}/select",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova/reset",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova/workflows",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v13/nova/workflows/{workflow_id}",
+    "groupe": "v13",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v14/apps/{app_id}/governance",
+    "groupe": "v14",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v15/api-client/parse-openapi",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v15/api-client/request",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v15/api-client/save",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v15/mcp/call-tool",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v15/mcp/connect",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v15/mcp/servers/{server_id}/selection",
+    "groupe": "v15",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/approvals",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/approvals/{approval_id}/confirm",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/backup/restore",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/build/delegations",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/build/journey",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/build/missions",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/build/transitions",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/build06/lab-demo",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/build09/contract",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/build09/contract/revise",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/build10/link",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/build11/resource-admission",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/composition/relations",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/github/associate",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/github/connect",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/gmail/authorize",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/gmail/config",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/gmail/oauth/callback",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/gmail/verify",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/projects",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/resources",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/sigma/tooling-advisory",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/workflows/{workflow_id}/analysis",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v16/workflows/{workflow_id}/run",
+    "groupe": "v16",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": false,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v8/commands/governed-classify",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v8/executors/route-candidate",
+    "groupe": "v8",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v9/build09/engineering-run",
+    "groupe": "v9",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/v9/product-loop/run",
+    "groupe": "v9",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/validations/import",
+    "groupe": "validations",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/workflows/save",
+    "groupe": "workflows",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/workflows/validate",
+    "groupe": "workflows",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   },
+   {
+    "methode": "POST",
+    "chemin": "/api/workspace/select-project",
+    "groupe": "workspace",
+    "presente_dans_les_sources": true,
+    "enregistree_dans_l_application": true,
+    "sondage_du_24_12": "NON_SONDEE_ECRITURE",
+    "statut_http": null,
+    "reponse_json_valide": null,
+    "chemin_cite_par_un_test": true,
+    "pages_html": false
+   }
+  ]
+ },
+ "F_adaptateurs": {
+  "nombre": 52,
+  "elements": [
+   {
+    "module": "apps/p1_governance_console/adapters/admin_universe_adapter.py",
+    "role": "Layer 3: Read-Only Administrative Universe Adapter (BUILD01-BUILD06, V7 Section 3)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/agent_adapters.py",
+    "role": "Layer 3: Multi-provider, provider-agnostic Agent Orchestration & Qualification (Priorité 3)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/api_client_v15.py",
+    "role": "Layer 3: Real Universal HTTP / OpenAPI Client Adapter V15 (Sections 9 & 10)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/blockers_v8.py",
+    "role": "Layer 3: Corrected 7-Category Blockers Matrix from BUILD08 (V8 Section 3)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/brody_explorer.py",
+    "role": "Layer 3: Read-only Brody Corpus & AST Explorer (Priorité 5)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/brody_importer.py",
+    "role": "Layer 3: Read-only importer for Brody PC2 manifests (JSON, JSONL, CSV, SQLite, logs/checkpoints)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/brody_real_receipts.py",
+    "role": "Layer 3: Read-only Adapter for Real Brody Receipts & Inventories (V4 Section 10)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/build07_adapter.py",
+    "role": "Layer 3: Real Read-Only Adapter to Codex 3 BUILD07 (V6 Sections 4, 5, 6)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/build08_adapter.py",
+    "role": "Layer 3: Real Read-Only Adapter to Codex 3 BUILD08 (V7 Section 5)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/build08_placeholder.py",
+    "role": "Layer 3: Extensible Placeholder for Future Codex 3 BUILD08 (V6 Section 14)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/build09_obsidure_adapter.py",
+    "role": "Layer 3: Obsidure Engineering & BUILD09 Workshop Adapter (V9 Section 7)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/build10_adapter.py",
+    "role": "Layer 3: Codex 3 BUILD10 Convergence Probe (V9 Section 5)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/build11_adapter.py",
+    "role": "Read and verify the published BUILD11 receipt without granting authority."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/build_journey_v16.py",
+    "role": "BUILD03/04/05 : dossier administratif et parcours en lecture seule, bâtis sur ce que l'utilisateur déclare."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/build_misc_v16.py",
+    "role": "BUILD06 (démonstration de laboratoire), BUILD09 (contrat d'ingénierie) et BUILD10 (liaison constitutionnelle)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/build_profiles_v16.py",
+    "role": "Projections BUILD02/03 en lecture seule sur l'instantané Company Model C1 de l'organisation active."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/campaign_reports.py",
+    "role": "Layer 3: Real Campaign Report Importer & Extractor (V6 Section 7)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/codex3_convergence.py",
+    "role": "Layer 3: Codex 3 Interoperability & Native Capability Registry (V4 Section 12)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/command_center_v7.py",
+    "role": "Layer 3: Cross-Cutting Search, Command Center & Validation Tracker (V7 Sections 7, 8, 10)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/command_center_v8.py",
+    "role": "Layer 3: Governed Command Center V8 (Section 11)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/constitutional_adapter.py",
+    "role": "Layer 3: Read-only adapter to Constitutional & Organizational native mechanisms."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/constitutional_closure_v9.py",
+    "role": "Layer 3: Full Constitutional Corpus Closure & Cross-Universe Applicability (V9 Sections 3, 4, 6, 9, 10)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/constitutional_reconciliation_v10.py",
+    "role": "Layer 3: Constitutional Reconciliation & Cross-Universe Applicability V10 (Sections 4 & 5)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/constitutional_universe_v8.py",
+    "role": "Layer 3: Comprehensive Constitutional Universe Adapter (V8 Complement)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/dependency_closure.py",
+    "role": "Layer 3: Dependency closure & uncommitted native module inspector (V3)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/executors_v8.py",
+    "role": "Layer 3: Operational Executor Registry, MCP Discovery & Candidate Task Routing (V8 Sections 4-10)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/founder_workspace_v13.py",
+    "role": "Layer 3: Founder Workspace Populator from Real Local Sources (V13 Sections 14–16)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/github_connector_v16.py",
+    "role": "Read-only GitHub connector backed by the official GitHub REST API."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/gmail_connector_v16.py",
+    "role": "Google OAuth and Gmail read-only connector primitives for P1."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/heritage_explorer.py",
+    "role": "Layer 3: Heritage Explorer & 150k Synthetic Inventory Benchmark (V5 Section 4)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/local_orchestrator.py",
+    "role": "Layer 3: Effective Local Orchestrator V3 (Section 2)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/local_resources_v5.py",
+    "role": "Layer 3: Local Resource Connection Registry (V5 Section 8)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/mcp_client_v15.py",
+    "role": "Layer 3: Real MCP Client Adapter V15 (Sections 7 & 8)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/native_organs_probe.py",
+    "role": "Layer 3: Live read-only probe of all native Obsidia P1 organs (Section 3)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/native_runtime_adapter.py",
+    "role": "Layer 3: Read-only adapter to native Obsidia G1/G2 Governance Runtime."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/nova_commerce_v13.py",
+    "role": "Layer 3: NOVA Commerce Synthetic Demo Enterprise Adapter (V13 Sections 3–8)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/nova_composition_v16.py",
+    "role": "Candidate relation composition projected through the native Company Model C1."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/pc2_diagnostic.py",
+    "role": "Layer 3: Non-Destructive Bounded Machine Diagnostic & Receipt Importer (V6 Section 11)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/product_realignment_v11.py",
+    "role": "Layer 3: V11 Product Realignment Adapter (White Paper First, Client & Founder Workspaces)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/provider_auth_v15.py",
+    "role": "Layer 3: Official Provider Auth Readiness & Authentic Scopes V15 (Sections 11 & 12)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/qualification_center_v10.py",
+    "role": "Receipt-driven, non-authorizing view of native P1 build evidence."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/qualification_center_v9.py",
+    "role": "Layer 3: Product Qualification Center & Full Integrated Product Loop (V9 Sections 8 & 13)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/return_verifier.py",
+    "role": "Layer 3: Structured Agent Return Verifier (V4 Section 11)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/reunification_engine.py",
+    "role": "Layer 3: Generic Governed Reunification & Conservation Matrix Engine (Sections 3 & 4)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/secret_store_v16.py",
+    "role": "Per-user Windows DPAPI secret storage for the local P1 console."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/security_boundary_v10.py",
+    "role": "Layer 3: API Security Boundary & Guardrail Verifier V10 (Section 13)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/telemetry_adapter.py",
+    "role": "Layer 3: Real local system & process telemetry adapter (Priorité 4)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/terminal_gateway.py",
+    "role": "Layer 3: Documentary Gateway for External Terminals & Agents (V5 Section 7)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/traceability_v12.py",
+    "role": "Layer 3: V12 Internal Traceability Matrix & 4-Way Strategy Comparison (Sections 4 & 6)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/translator_adapter.py",
+    "role": "Layer 3: Read-only adapter to Universal Translator (OS Trad, IR L2, OS Reverse, Kernel Language)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/universal_connector_v13.py",
+    "role": "Layer 3: Universal Connection Center & App Governance Adapter (V13 Sections 9–13)."
+   },
+   {
+    "module": "apps/p1_governance_console/adapters/workflow_validator.py",
+    "role": "Layer 3: Candidate Workflow Graph Validator (V5 Section 6)."
+   }
+  ],
+  "niveau": "N0 (inventaire de modules) ; leur usage opérationnel passe par les routes et la CLI"
+ },
+ "G_contrats_reellement_utilisables": {
+  "CLI": [
+   "P1_FUNCTION_REFERENCE_V1.json",
+   "P1_FUNCTION_REFERENCE_FR.md",
+   "P1_ZONES_METADATA_V1.json",
+   "P1_FUNCTION_METADATA_V1.json"
+  ],
+  "routes": [
+   "ce dossier, section E (chemins, méthodes, niveaux de preuve)",
+   "/openapi.json du serveur local en marche (entrées par route)"
+  ],
+  "missions": "apps/p1_governance_console/contracts/mission_contract_v4.py",
+  "fichiers_d_entree": "voir `conventions.formats_des_fichiers_d_entree` dans la référence",
+  "statut_de_la_reference": "générée depuis les analyseurs d'arguments réels ; test de synchronisation"
+ },
+ "H_entrees_sorties_preconditions_effets_limites": "Pour les commandes : dans P1_FUNCTION_REFERENCE_V1.json (une fiche par commande de la zone fonctions, un contrat par zone native). Pour les routes : entrées dans /openapi.json du serveur en marche ; sorties : schéma non déclaré par la plupart des routes (réponses JSON libres) ; effets : lecture seule sauf méthodes POST/PUT/DELETE/PATCH non sondées ; limites : FRONTEND_AUTHORITY = NONE, NO_CLIENT_REAL_EFFECT = TRUE.",
+ "I_demarrage_et_qualification": {
+  "demarrage": {
+   "serveur_local_console": "powershell -File assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\scripts\\START_P1_CONSOLE.ps1 (arrêt : STOP_P1_CONSOLE.ps1 ; contrôle : CHECK_P1_CONSOLE.ps1)",
+   "serveur_local_produit": "…\\scripts\\START_P1_PRODUCT.ps1",
+   "serveur_direct": "python assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\backend\\server.py --host 127.0.0.1 --port 8410",
+   "cli": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py <zone> <commande>"
+  },
+  "qualification": {
+   "fonctions_P1": "obsidia_p1_cli_v1.py qualification liste | fiche CNN | verifier CNN",
+   "guides_et_criteres": "obsidia_p1_cli_v1.py fonctions parcours | criteres | skips | reste",
+   "rejeu_S34_S35": "obsidia_p1_cli_v1.py rejeu-consolide --suites d7,d6,g4o,s35",
+   "demonstration": "obsidia_p1_cli_v1.py demo [--pause]",
+   "tests_cibles": "python -m pytest -p no:cacheprovider assembly/g1_g2_runtime_v1/tests/integration/test_p1_functions_cli_v1.py (environnement isolé : LOCALAPPDATA et APPDATA vides, variables OBSIDIA_* retirées)",
+   "reference": "obsidia_p1_cli_v1.py fonctions reference --ecrire DOSSIER --remplacer"
+  }
+ },
+ "J_regles_pour_l_interface": [
+  "Appeler les commandes comme des fonctions non souveraines ; ne jamais réimplémenter la logique métier.",
+  "Afficher statut, motif et refus (code 2) tels quels ; ne jamais contourner un HOLD.",
+  "Ne jamais appeler les routes d'écriture ou de connecteur externe sans décision explicite de l'utilisateur.",
+  "Ne jamais afficher une route non sondée ou non qualifiée comme « disponible » : afficher son niveau de preuve.",
+  "Ne jamais lire ni exposer la clé K1, ni lancer le test K1 : réservé au Fondateur."
+ ],
+ "invariants": {
+  "KX108_ONLY": true,
+  "KX108_AUTHORITY": "UNCHANGED",
+  "FRONTEND_AUTHORITY": "NONE",
+  "CLI_AUTHORITY": "NONE",
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "VOIE_B": "HOLD",
+  "K1_FOUNDER_REPLAY": "PASS"
+ }
+}

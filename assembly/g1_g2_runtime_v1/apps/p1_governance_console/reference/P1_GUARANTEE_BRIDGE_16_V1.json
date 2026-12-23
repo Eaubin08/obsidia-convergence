@@ -1,0 +1,209 @@
+{
+ "schema": "P1_GUARANTEE_BRIDGE_16_V1",
+ "date": "2026-12-24",
+ "regle": "Aucun contrat souverain modifié pour obtenir un PASS ; les 16 tests restent conservés en échec ; PASS d'origine (commits d'époque) et résultats actuels conservés tels quels.",
+ "sources": {
+  "pass_d_origine": "P1_HISTORICAL_QUALIFICATION_RECOVERY_V1.json",
+  "resultats_actuels": "rejeu du 24/12 : 16 échecs, 32 réussis",
+  "cause_commune_des_14_G4E_G4H_G4I": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError)."
+ },
+ "tests": [
+  {
+   "famille": "G4E",
+   "test": "test_receipt_builder_exception_routes_rollback",
+   "ancienne_garantie": "Une exception du constructeur de reçu après mutation route vers le rollback (raison SEALED_APPLY_RECEIPT_SEAL_FAILED:EXCEPTION:RuntimeError)",
+   "echec_actuel_observe": "raison obtenue : C2_SHARED_RESERVATION_REFUSED:PermissionError",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_receipt_builder_exception_routes_rollback (même faute, même lieu d'injection, PRE/ticket/WAL réels)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4E",
+   "test": "test_receipt_store_exception_routes_rollback",
+   "ancienne_garantie": "Une exception du magasin de reçu après mutation route vers le rollback (…:OSError)",
+   "echec_actuel_observe": "raison obtenue : C2_SHARED_RESERVATION_REFUSED:PermissionError",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_receipt_store_exception_routes_rollback (même faute, même lieu d'injection, PRE/ticket/WAL réels)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4E",
+   "test": "test_translation_exception_routes_rollback",
+   "ancienne_garantie": "Une exception de traduction de la preuve POST route vers le rollback (POST_EVIDENCE_TRANSLATION_FAILED:RuntimeError)",
+   "echec_actuel_observe": "raison obtenue : C2_SHARED_RESERVATION_REFUSED:PermissionError",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_translation_exception_routes_rollback (même faute, même lieu d'injection, PRE/ticket/WAL réels)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4E",
+   "test": "test_translation_incomplete_result_routes_rollback",
+   "ancienne_garantie": "Un résultat de traduction incomplet route vers le rollback (POST_EVIDENCE_TRANSLATION_FAILED)",
+   "echec_actuel_observe": "raison obtenue : C2_SHARED_RESERVATION_REFUSED:PermissionError",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_translation_incomplete_result_routes_rollback (même faute, même lieu d'injection, PRE/ticket/WAL réels)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4E",
+   "test": "test_post_kernel_exception_routes_rollback",
+   "ancienne_garantie": "Une exception du noyau POST route vers le rollback (KX108_POST_STORE_OR_VERIFY_FAILED:RuntimeError)",
+   "echec_actuel_observe": "raison obtenue : C2_SHARED_RESERVATION_REFUSED:PermissionError",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_post_kernel_exception_routes_rollback (même faute, même lieu d'injection, PRE/ticket/WAL réels)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4E",
+   "test": "test_post_missing_record_id_routes_rollback",
+   "ancienne_garantie": "Un identifiant d'enregistrement POST manquant route vers le rollback (KX108_POST_STORE_OR_VERIFY_FAILED)",
+   "echec_actuel_observe": "raison obtenue : C2_SHARED_RESERVATION_REFUSED:PermissionError",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_post_missing_record_id_routes_rollback (même faute, même lieu d'injection, PRE/ticket/WAL réels)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4E",
+   "test": "test_disposition_exception_routes_rollback",
+   "ancienne_garantie": "Une exception de disposition route vers le rollback (KX108_POST_DISPOSITION_None, déclencheur POST_EVIDENCE_UNAVAILABLE)",
+   "echec_actuel_observe": "raison obtenue : C2_SHARED_RESERVATION_REFUSED:PermissionError",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_disposition_exception_routes_rollback (même faute, même lieu d'injection, PRE/ticket/WAL réels)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4E",
+   "test": "test_disposition_malformed_return_routes_rollback",
+   "ancienne_garantie": "Un retour de disposition mal formé route vers le rollback",
+   "echec_actuel_observe": "AttributeError : l'attribut rollback_trigger du test n'est jamais renseigné, la branche post-mutation n'étant pas atteinte",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_disposition_malformed_return_routes_rollback (même faute, même lieu d'injection, PRE/ticket/WAL réels)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4E",
+   "test": "test_rollback_exception_quarantines_unknown_target",
+   "ancienne_garantie": "Un rollback qui lève une exception met la cible en quarantaine (cible inconnue, non éligible au commit)",
+   "echec_actuel_observe": "compteur : 0 mutation attendue 1 (AssertionError 0 != 1)",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_rollback_exception_quarantines_unknown_target (assertions conservées intégralement)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4E",
+   "test": "test_rollback_invalid_result_forces_quarantine",
+   "ancienne_garantie": "Un résultat de rollback invalide force la quarantaine",
+   "echec_actuel_observe": "compteur : 0 mutation attendue 1 (AssertionError 0 != 1)",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_rollback_invalid_result_forces_quarantine (assertions conservées intégralement)",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4H",
+   "test": "test_intent_is_stored_and_reloaded_before_first_write",
+   "ancienne_garantie": "L'intention d'écriture est enregistrée et rechargée AVANT la première écriture (UNRESOLVED_INTENT, release_authorized faux)",
+   "echec_actuel_observe": "_assert_safe_rollback : 0 mutation / 0 appel de rollback attendu 1 (AssertionError 0 != 1)",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_g4h_intent_is_stored_and_reloaded_before_first_write",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4H",
+   "test": "test_replay_of_identical_intent_is_denied_before_any_second_write",
+   "ancienne_garantie": "Le rejeu d'une intention identique est refusé avant toute seconde écriture (G4H_WAL_PREWRITE_HOLD:STORE_NOT_NEW)",
+   "echec_actuel_observe": "_assert_safe_rollback : 0 mutation / 0 appel de rollback attendu 1 (AssertionError 0 != 1)",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_g4h_replay_of_identical_intent_is_denied_before_any_second_write",
+   "note": "La raison STORE_NOT_NEW exacte n'est plus affirmée dans le chemin complet ; la publication exclusive reste démontrée par test_store_not_new_is_denied_before_a_second_write.",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4H",
+   "test": "test_without_opt_in_historical_test_path_keeps_no_wal",
+   "ancienne_garantie": "Sans adhésion explicite, aucun WAL n'est créé",
+   "echec_actuel_observe": "_assert_safe_rollback : 0 mutation / 0 appel de rollback attendu 1 (AssertionError 0 != 1)",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_g4h_without_opt_in_keeps_no_wal",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "G4I",
+   "test": "test_g4h_synthetic_rollback_can_be_reported_without_authority",
+   "ancienne_garantie": "Un rapport « ROLLBACK » synthétique peut être enregistré sans autorité",
+   "echec_actuel_observe": "_assert_safe_rollback : 0 attendu 1 (AssertionError 0 != 1) ; en monde réel un rapport ROLLBACK incohérent avec les octets observés est refusé (G4I_REPORT_INCONSISTENT_WITH_OBSERVATION)",
+   "cause_contractuelle": "La réservation C2 partagée de l'application gouvernée (obsidia_governed_apply_v0, ligne 1145/1190) exige un PRE canonique authentique et un ticket émis ; les doubles du test ne les fournissent pas : l'application est REFUSÉE AVANT TOUTE MUTATION (C2_SHARED_RESERVATION_REFUSED:PermissionError).",
+   "classification": "INCOMPATIBILITÉ DE SCÉNARIO + RENFORCEMENT : le natif refuse le rapport ROLLBACK incohérent ; seul le rapport QUARANTINE cohérent est enregistré, toujours HOLD",
+   "garantie_actuelle_equivalente": "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_g4i_outcome_reports_are_observation_only ; test_effective_restoration_is_distinct_from_quarantine",
+   "note": "",
+   "categorie": "INCOMPATIBILITE"
+  },
+  {
+   "famille": "BINDER",
+   "test": "test_real_binder_reconstructs_but_policy_coverage_stays_limited",
+   "ancienne_garantie": "Un PRE reconstructible suffit à classer le reçu de succès comme EVIDENCE_INCOMPLETE (binder reconstruit, couverture de politique limitée)",
+   "echec_actuel_observe": "classification obtenue PRE_DISPATCH_FAILURE au lieu de EVIDENCE_INCOMPLETE",
+   "cause_contractuelle": "Contrat actuel : un PRE ALLOW exige des mesures C132 indépendantes ; sans elles le PRE est HOLD et le reçu de succès ne peut pas être traité comme une preuve partielle.",
+   "classification": "RENFORCEMENT (classification plus précise et toujours non autorisante) : reconstructible ⇒ PRE sans mesures C132 ⇒ HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE ⇒ reçu classé en échec avant envoi",
+   "garantie_actuelle_equivalente": "tests/integration/test_p1_binder_current_contract_v1.py::test_reconstructible_pre_without_c132_measurements_is_hold_and_receipt_is_pre_dispatch_failure",
+   "note": "",
+   "categorie": "RENFORCEMENT"
+  },
+  {
+   "famille": "BINDER",
+   "test": "test_real_r8_complete_fixture_with_binder_limits_stays_on_hold",
+   "ancienne_garantie": "Le rejeu d'une fixture R8 complète donne VERIFIED_WITH_LIMITS (et R12 reste HOLD)",
+   "echec_actuel_observe": "statut de rejeu obtenu CONFLICTING au lieu de VERIFIED_WITH_LIMITS",
+   "cause_contractuelle": "Même contrat : PRE sans mesures C132 ⇒ HOLD ; le replay durci exige un PRE authentifié cohérent avec son enveloppe canonique.",
+   "classification": "INCOMPATIBILITÉ DE CONTRAT, plus restrictive : le rejeu ne peut plus être « vérifié avec limites » quand le PRE sous-jacent est HOLD ; il déclare le conflit (jamais de reconstruction prétendue)",
+   "garantie_actuelle_equivalente": "tests/integration/test_p1_binder_current_contract_v1.py::test_pre_with_c132_measurements_declares_binder_reconstruction_not_available ; P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_QUALIFICATION_20261223/D7_CONSOLIDATED/test_g4o_on_s34_world.py::test_authentic_pre_with_c132_measurements_binds_receipt_and_makes_binder_reconstruction_unavailable",
+   "note": "",
+   "categorie": "INCOMPATIBILITE"
+  }
+ ],
+ "synthese": {
+  "total": 16,
+  "par_classification": {
+   "RENFORCEMENT": 14,
+   "INCOMPATIBILITE": 2,
+   "EQUIVALENCE": 0,
+   "REGRESSION_REELLE": 0
+  },
+  "regression_reelle_identifiee": 0,
+  "lecture": "Aucun des 16 échecs ne montre un affaiblissement d'une garantie de sécurité : dans les 14 tests post-mutation, l'application est refusée AVANT toute mutation (plus strict) ; dans les 2 tests binder, la décision est plus restrictive. Réserve : dans le monde simulé, la branche post-mutation de ces 14 tests n'est plus atteinte, donc la garantie d'origine (routage vers rollback/quarantaine) n'y est plus réexercée ; elle l'est dans le monde réel S34 (17/17 à la dernière qualification, 23/12).",
+  "limites": [
+   "Une « régression réelle » ne pourrait être exclue que pour ces 16 scénarios ; aucune affirmation n'est faite sur le reste du noyau.",
+   "Les 17 tests du monde réel n'ont pas été rejoués dans cette passe (qualification du 23/12 conservée)."
+  ],
+  "precision": "Dans la classification d'origine du fichier, G4I (1) et binder R8 (1) sont des INCOMPATIBILITÉS (scénario ou verdict qui n'existe plus tel quel) ; les 14 autres sont des RENFORCEMENTS (refus plus tôt ou classification plus précise). Les critères : « renforcement » = le contrat actuel refuse plus tôt ou plus précisément ; « équivalence » = même comportement observable (aucun cas) ; « incompatibilité » = l'ancien scénario ou l'ancien verdict n'existe plus ; « régression réelle » = une garantie affaiblie (aucun cas identifié)."
+ },
+ "invariants": {
+  "KX108_AUTHORITY": "UNCHANGED",
+  "CONTRATS_SOUVERAINS_MODIFIES": false,
+  "SKIP_124_REOUVERTS": false
+ }
+}

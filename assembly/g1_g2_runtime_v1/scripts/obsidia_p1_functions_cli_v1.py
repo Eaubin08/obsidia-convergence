@@ -1275,13 +1275,15 @@ def cmd_proj_preparer(a) -> int:
     src = Path(a.source_fichier).read_text(encoding="utf-8")
     tests = json.loads(Path(a.tests).read_text(encoding="utf-8")) if a.tests else None
     actuelle = Path(a.source_actuelle).read_text(encoding="utf-8") if a.source_actuelle else None
-    r = _EP().prepare(Path(a.base), a.nom, cible=a.cible, source=src, tests=tests, operation=a.operation, fonction=a.fonction, actuelle=actuelle)
+    r = _EP().prepare(Path(a.base), a.nom, cible=a.cible, source=src, tests=tests, operation=a.operation, fonction=a.fonction, actuelle=actuelle, confinement=("aucun" if a.sans_confinement else "wsl"))
     if r["status"] != "PREPARED_CANDIDATE_ONLY":
         out(f"Refus : {r['reason']} {r.get('detail', '')}")
         return 2
     out(f"Préparation {r['preparation']} (candidat seulement, rien n'est écrit dans le dépôt) : Obsidure {r['obsidure']} · patch {r['patch_check']} · bac à sable {r['bac_a_sable']} · qualification {r['qualification']}")
     if r["reasons"]:
         out("  motifs : " + ", ".join(r["reasons"]))
+    if r["bac_a_sable"].startswith("REFUSED"):
+        out("  Aucun candidat n'a été exécuté : confinement indisponible ou construction interdite hors confinement (voir `projet resultats`).")
     if r["bac_a_sable"] == "NO_CASES":
         out("  Aucun test fonctionnel fourni (--tests) : seule la syntaxe est qualifiée.")
     out(f"Candidat sha256 {r['candidate_sha256'][:16]}… · appliqué : {r['applied']} · exécution autorisée : {r['execution_authorized']}. L'application réelle exige KX108 et une décision humaine.")
@@ -1734,7 +1736,8 @@ def build_parser() -> argparse.ArgumentParser:
     x = pj.add_parser("verifier"); x.add_argument("nom"); x.add_argument("--mandat"); x.set_defaults(fn=cmd_proj_verifier)
     x = pj.add_parser("preparer"); x.add_argument("nom"); x.add_argument("--cible", required=True); x.add_argument("--source-fichier", dest="source_fichier", required=True)
     x.add_argument("--tests", help="JSON : liste de cas {nom, expression, attendu | leve} exécutés dans un bac à sable isolé"); x.add_argument("--operation", choices=["creer", "ajouter-fonction", "modifier-fonction"], default="creer")
-    x.add_argument("--fonction", help="nom de la fonction à modifier (modifier-fonction)"); x.add_argument("--source-actuelle", dest="source_actuelle", help="source existante à adapter ou réparer (ajouter-fonction, modifier-fonction)"); x.set_defaults(fn=cmd_proj_preparer)
+    x.add_argument("--fonction", help="nom de la fonction à modifier (modifier-fonction)"); x.add_argument("--source-actuelle", dest="source_actuelle", help="source existante à adapter ou réparer (ajouter-fonction, modifier-fonction)")
+    x.add_argument("--sans-confinement", dest="sans_confinement", action="store_true", help="DÉCISION EXPLICITE : exécute les tests hors confinement WSL (filtre statique + processus isolé) ; par défaut aucun candidat n'est exécuté sans confinement"); x.set_defaults(fn=cmd_proj_preparer)
     x = pj.add_parser("resultats"); x.add_argument("nom"); x.set_defaults(fn=cmd_proj_resultats)
 
     ms = top.add_parser("mission").add_subparsers(dest="cmd", required=True)

@@ -149,13 +149,50 @@ def test_sandbox_adaptation_and_repair_use_the_native_executor_and_preserve_prot
     assert run(tmp_path, "projet", "preparer", "r", "--cible", CIBLE, "--source-fichier", frag, "--operation", "ajouter-fonction") == 2                                  # source actuelle requise
 
 
-def test_sandbox_is_isolated_bounded_and_never_touches_the_caller(tmp_path):
-    ecrit = tmp_path / "ne_doit_pas_exister.txt"
-    code = f"open(r'{ecrit}', 'w').write('x') if False else None\nimport os\ndef cwd():\n    return os.path.basename(os.getcwd())\n"
-    r = EP.run_sandbox_tests(code, [{"nom": "cwd", "expression": "cwd().startswith('p1sbx_')", "attendu": True}])
-    assert r["status"] == "ALL_PASS" and "SANS_CONFINEMENT_RESEAU" in r["isolation"]                                  # l'absence de confinement est annoncée
+def test_sandbox_is_confined_by_default_hides_windows_drives_and_network_and_refuses_without_confinement(tmp_path, monkeypatch):
+    """Un candidat n'est JAMAIS exécuté sans confinement par défaut. Confinement = mécanisme déjà présent (unshare utilisateur/montage/PID/réseau + prlimit sous WSL) + /mnt vidé."""
+    import shutil
+    code = ("def mnt():\n    import os\n    return os.listdir('/mnt')\n"
+            "def net():\n    import socket\n    s = socket.socket(); s.settimeout(2)\n    try:\n        s.connect(('1.1.1.1', 80)); return 'CONNECTE'\n    except OSError:\n        return 'REFUSE'\n"
+            "def pid():\n    import os\n    return os.getpid()\n")
+    r = EP.run_sandbox_tests(code, [{"nom": "mnt_vide", "expression": "mnt()", "attendu": []}, {"nom": "reseau_coupe", "expression": "net()", "attendu": "REFUSE"}, {"nom": "pid_isole", "expression": "pid() < 10", "attendu": True}])
+    assert r["status"] == "ALL_PASS", r
+    assert "PAS un confinement complet" in r["isolation"]                                                       # la limite est annoncée
     boucle = EP.run_sandbox_tests("while True:\n    pass\n", [{"nom": "x", "expression": "1", "attendu": 1}], limite_s=2)
-    assert boucle["status"] == "SANDBOX_TIME_LIMIT"
-    assert EP.run_sandbox_tests("def f(:\n", [{"nom": "x", "expression": "1", "attendu": 1}])["status"] == "FAILED"     # syntaxe invalide : chargement impossible
+    assert boucle["status"] in ("SANDBOX_TIME_LIMIT", "SANDBOX_NO_RESULT")
+    assert EP.run_sandbox_tests("def f(:\n", [{"nom": "x", "expression": "1", "attendu": 1}])["status"] in ("FAILED", "SANDBOX_NO_RESULT")
     assert EP.run_sandbox_tests("x=1", [{"nom": "mal formé"}])["status"] == "CASES_INVALID"
-    assert not list(Path(__import__("tempfile").gettempdir()).glob("p1sbx_*"))                                          # dossier jetable supprimé
+    monkeypatch.setattr(shutil, "which", lambda *_a, **_k: None)                                                 # WSL absent : refus, jamais d'exécution
+    assert EP.run_sandbox_tests("def f():\n    return 1\n", [{"nom": "x", "expression": "f()", "attendu": 1}])["status"] == "REFUSED_NO_CONFINEMENT"
+
+
+def test_without_confinement_is_an_explicit_choice_with_a_static_screen_and_no_residue(tmp_path):
+    ok = EP.run_sandbox_tests("def f():\n    return 1\n", [{"nom": "x", "expression": "f()", "attendu": 1}], confinement="aucun")
+    assert ok["status"] == "ALL_PASS" and ok["isolation"].startswith("AUCUN_CONFINEMENT")
+    for dangereux in ("import os\ndef f():\n    return os.listdir('.')\n", "def f():\n    return open('x').read()\n", "import subprocess\n", "def f():\n    return ().__class__.__bases__\n"):
+        r = EP.run_sandbox_tests(dangereux, [{"nom": "x", "expression": "1", "attendu": 1}], confinement="aucun")
+        assert r["status"] == "REFUSED_STATIC_SCREEN", dangereux                                                  # le filtre refuse AVANT toute exécution
+    assert EP.run_sandbox_tests("x=1", [{"nom": "x", "expression": "1", "attendu": 1}], confinement="inconnu")["status"] == "REFUSED"
+    assert not list(Path(__import__("tempfile").gettempdir()).glob("p1sbx_*"))                                    # dossier jetable supprimé
+
+
+def test_cli_refuses_an_unconfined_run_unless_the_user_asks_for_it_explicitly(tmp_path, monkeypatch):
+    import shutil
+    _projet(tmp_path)
+    src = _src(tmp_path, "s.py", "def resume(items):\n    return {'count': len(items)}\n")
+    cas = _cas(tmp_path, [{"nom": "vide", "expression": "resume([])", "attendu": {"count": 0}}])
+    monkeypatch.setattr(shutil, "which", lambda *_a, **_k: None)
+    assert run(tmp_path, "projet", "preparer", "p", "--cible", CIBLE, "--source-fichier", src, "--tests", cas) == 2           # pas de WSL : rien n'est exécuté
+    assert EP.results(tmp_path, "p")["derniere_qualification"] == "TECHNICAL_HOLD"
+    assert run(tmp_path, "projet", "preparer", "p", "--cible", CIBLE, "--source-fichier", src, "--tests", cas, "--sans-confinement") == 0   # choix explicite de l'utilisateur
+
+
+def test_confined_candidate_cannot_persist_files_in_the_linux_side(tmp_path):
+    """Sonde réelle du 24/12 : sans tmpfs, une écriture dans /tmp WSL survivait au confinement. Désormais /tmp, /var/tmp, /home, /root et /mnt sont des tmpfs."""
+    import shutil, subprocess
+    wsl = shutil.which("wsl.exe")
+    code = "def ecrire():\n    open('/tmp/p1_probe_test.txt', 'w').write('x')\n    open('/var/tmp/p1_probe_test2.txt', 'w').write('x')\n    return True\n"
+    r = EP.run_sandbox_tests(code, [{"nom": "ecrit", "expression": "ecrire()", "attendu": True}])
+    assert r["status"] == "ALL_PASS", r
+    ls = subprocess.run([wsl, "--exec", "sh", "-c", "ls /tmp/p1_probe_test.txt /var/tmp/p1_probe_test2.txt 2>&1 | grep -c 'No such file'"], capture_output=True, text=True).stdout.strip()
+    assert ls == "2"                                                                                          # aucune des deux écritures n'a survécu

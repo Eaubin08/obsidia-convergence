@@ -2001,7 +2001,7 @@
     "qualify_candidate",
     "compare_conservation"
    ],
-   "limites": "Rien n'est écrit dans le dépôt ; appliqué=false ; validation indépendante NOT_DEMONSTRATED. Bac à sable : processus Python isolé (-I), dossier jetable supprimé, environnement minimal, entrée fermée, durée limitée (120 s par défaut) ; PAS de confinement réseau ni système de fichiers. Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Pour une opération sur une source existante, le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.",
+   "limites": "Aucun candidat n'est exécuté sans confinement par défaut : sans WSL, refus (REFUSED_NO_CONFINEMENT) et qualification TECHNICAL_HOLD. Le confinement WSL n'est PAS complet (pas de seccomp, système Linux lisible, noyau WSL2 partagé, Python seulement) : voir P1_OBSIDURE_CONFINEMENT_FR.md. --sans-confinement est une décision explicite de l'utilisateur (filtre statique obligatoire, qui n'est pas un confinement). Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.",
    "parametres": [
     {
      "aide": "",
@@ -2076,12 +2076,22 @@
      "obligatoire": false,
      "positionnel": false,
      "repetable": false
+    },
+    {
+     "aide": "DÉCISION EXPLICITE : exécute les tests hors confinement WSL (filtre statique + processus isolé) ; par défaut aucun candidat n'est exécuté sans confinement",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--sans-confinement",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
     }
    ],
    "preconditions": "--cible ∈ sources autorisées, --source-fichier Python valide",
    "preuves": "preparation_NNN.json (candidat + qualification), candidate_sha256",
-   "refus_et_erreurs": "CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED",
-   "resume": "Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (creer), ajout (ajouter-fonction) ou réparation (modifier-fonction) ; vérifie le patch ; exécute les tests fonctionnels fournis (--tests) dans un bac à sable isolé ; qualifie. N'écrit rien dans le dépôt.",
+   "refus_et_erreurs": "CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED ; REFUSED_NO_CONFINEMENT ; REFUSED_STATIC_SCREEN (uniquement avec --sans-confinement) ; SANDBOX_TIME_LIMIT ; SANDBOX_NO_RESULT",
+   "resume": "Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (creer), ajout (ajouter-fonction) ou réparation (modifier-fonction) ; vérifie le patch ; exécute les tests fonctionnels fournis (--tests) UNIQUEMENT dans un confinement (WSL : espaces de noms utilisateur, montage, PID, réseau, limites de ressources, tmpfs sur /mnt /tmp /var/tmp /home /root) ; qualifie. N'écrit rien dans le dépôt.",
    "sortie": "préparation N : Obsidure, patch, qualification ; code 0 si prêt pour revue"
   },
   "projet resultats": {

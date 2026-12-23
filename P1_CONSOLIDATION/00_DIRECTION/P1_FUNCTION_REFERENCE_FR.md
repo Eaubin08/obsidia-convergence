@@ -646,17 +646,17 @@ Vérifie mandat, capacités, dépendances ; rappelle C132/EAH/binder.
 
 ### `fonctions projet preparer`
 
-Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (creer), ajout (ajouter-fonction) ou réparation (modifier-fonction) ; vérifie le patch ; exécute les tests fonctionnels fournis (--tests) dans un bac à sable isolé ; qualifie. N'écrit rien dans le dépôt.
+Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (creer), ajout (ajouter-fonction) ou réparation (modifier-fonction) ; vérifie le patch ; exécute les tests fonctionnels fournis (--tests) UNIQUEMENT dans un confinement (WSL : espaces de noms utilisateur, montage, PID, réseau, limites de ressources, tmpfs sur /mnt /tmp /var/tmp /home /root) ; qualifie. N'écrit rien dans le dépôt.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet preparer`
-- **Paramètres** : `nom` (obligatoire); `--cible` (obligatoire); `--source-fichier` (obligatoire); `--tests`; `--operation` [creer|ajouter-fonction|modifier-fonction]; `--fonction`; `--source-actuelle`
+- **Paramètres** : `nom` (obligatoire); `--cible` (obligatoire); `--source-fichier` (obligatoire); `--tests`; `--operation` [creer|ajouter-fonction|modifier-fonction]; `--fonction`; `--source-actuelle`; `--sans-confinement`
 - **Fonctions natives réutilisées** : periphery.agents.obsidure_native_plan / obsidure_native_repair_proposal / obsidure_repair_contract, check_patch_candidate, qualify_candidate, compare_conservation
 - **Résultat** : préparation N : Obsidure, patch, qualification ; code 0 si prêt pour revue
 - **Préconditions** : --cible ∈ sources autorisées, --source-fichier Python valide
-- **Refus et erreurs** : CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED
+- **Refus et erreurs** : CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED ; REFUSED_NO_CONFINEMENT ; REFUSED_STATIC_SCREEN (uniquement avec --sans-confinement) ; SANDBOX_TIME_LIMIT ; SANDBOX_NO_RESULT
 - **Preuves** : preparation_NNN.json (candidat + qualification), candidate_sha256
 - **Effet** : CANDIDAT (aucun effet réel) ; ÉCRIT dans --base (laboratoire)
-- **Limites** : Rien n'est écrit dans le dépôt ; appliqué=false ; validation indépendante NOT_DEMONSTRATED. Bac à sable : processus Python isolé (-I), dossier jetable supprimé, environnement minimal, entrée fermée, durée limitée (120 s par défaut) ; PAS de confinement réseau ni système de fichiers. Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Pour une opération sur une source existante, le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.
+- **Limites** : Aucun candidat n'est exécuté sans confinement par défaut : sans WSL, refus (REFUSED_NO_CONFINEMENT) et qualification TECHNICAL_HOLD. Le confinement WSL n'est PAS complet (pas de seccomp, système Linux lisible, noyau WSL2 partagé, Python seulement) : voir P1_OBSIDURE_CONFINEMENT_FR.md. --sans-confinement est une décision explicite de l'utilisateur (filtre statique obligatoire, qui n'est pas un confinement). Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt.
 
 ### `fonctions projet resultats`
 

@@ -1,5 +1,5 @@
 {
- "schema": "P1_FINAL_RECEIPT_V11",
+ "schema": "P1_FINAL_RECEIPT_V12",
  "date": "2026-12-23",
  "candidat_mesure": "672646b24475f5e47c3bea1f83869a52cfd7690c (qualification finale A à F) ; c83c301 (correctif CLI) ; 2fe5fb0 = base canonique promue",
  "correctif_ulterieur": "c83c301 (organisation modele crée le dossier de destination ; 1 fichier de CLI + 1 test)",
@@ -261,5 +261,56 @@
   },
   "K1_FOUNDER_REPLAY_integre": true,
   "tests_rejoues_apres_modifications": "58 passés (CLI unifiée, capacités, zone fonctions, projets F9, binder contrat actuel)"
+ },
+ "CLOTURE_SOCLE_NATIF_24_12": {
+  "base": "main = 3fb3dcc ; 3fc0a88 retenu par le Fondateur (acquisitions de la passe d'achèvement) ; cette passe est non promue",
+  "A_garanties_residuelles": {
+   "fichier": "P1_GUARANTEE_BRIDGE_16_V1.json",
+   "resultat": "16 tests : 14 RENFORCEMENTS (l'application est refusée avant toute mutation, ou la classification est plus précise) et 2 INCOMPATIBILITÉS (scénario G4I de rapport ROLLBACK incohérent ; verdict de rejeu R8 devenu CONFLICTING), 0 équivalence, 0 régression réelle identifiée",
+   "cause_commune": "C2_SHARED_RESERVATION_REFUSED:PermissionError : les doubles des anciens tests ne fournissent ni PRE canonique authentique ni ticket",
+   "reserve": "dans le monde simulé la branche post-mutation des 14 tests n'est plus atteinte ; elle est réexercée en monde réel S34 (17/17 à la dernière qualification du 23/12, non rejouée ici)",
+   "contrats_modifies": false,
+   "pass_d_origine_conserves": "P1_HISTORICAL_QUALIFICATION_RECOVERY_V1.json"
+  },
+  "B_noyau": {
+   "fichier": "P1_KERNEL_DEPENDENCIES_FR.md / .json",
+   "resultat": "N1 acquis en laboratoire ; N2 acquis (reprise du WAL K1 exécutée avant le PROCHAIN apply, sans déclencheur autonome au redémarrage) ; N4 partiel ; N3 anti-rollback et N5 writer réel hors P1",
+   "construction_dans_le_noyau": false
+  },
+  "C_obsidure": {
+   "fichier": "P1_OBSIDURE_CONFINEMENT_FR.md / .json",
+   "correctif": "par défaut aucun candidat n'est exécuté sans confinement : refus si WSL absent ; confinement WSL (utilisateur, montage, PID, réseau, prlimit) avec tmpfs sur /mnt /tmp /var/tmp /home /root ; --sans-confinement = décision explicite + filtre statique",
+   "sonde_reelle": "une première version laissait survivre une écriture dans /tmp de WSL : détectée par sonde puis corrigée (test de non-persistance)",
+   "limites": "pas de seccomp, système Linux lisible, noyau WSL2 partagé, Python seulement, pas de confinement Windows natif, qualifié sur ce portable seulement : CONFINEMENT NON COMPLET"
+  },
+  "D_C26": {
+   "fichier": "P1_C26_ASSURANCE_MODELS_FR.md / .json",
+   "resultat": "4 modèles présentés pour décision (autre machine, témoin distant, TPM, combinaisons) ; rien installé ; aucun matériel ni TPM modifié ; client de témoin non construit ; indépendance non établie"
+  },
+  "E_interface": {
+   "fichier": "P1_INTERFACE_CONNECTION_DOSSIER_FR.md / .json",
+   "contenu": "15 fonctionnalités, 27 fonctions, 105 dispositions (R07E), 62 commandes + 8 zones natives (110 commandes), 222 routes, 52 adaptateurs, contrats, démarrage et qualification",
+   "routes": "222 dans les sources = 222 enregistrées (215 dans openapi + 7 pages cachées) ; sondage réel d'un serveur local lancé puis arrêté par l'assistant : 80 GET accessibles, 5 répondent 4xx (3 paramètres de requête manquants, 2 pages /product absentes), 109 écritures et 28 routes à paramètre ou connecteur NON appelées ; 177 des 215 chemins sont cités par un test (mention textuelle, pas une qualification)",
+   "distinction": "inventaire statique, enregistrement, sondage et qualification sont quatre niveaux séparés"
+  },
+  "interventions_humaines_restantes": [
+   "modèle d'assurance C26 et exploitant du témoin (H3)",
+   "offres commerciales C22 (H2)",
+   "ratification constitutionnelle et autorisation de production (H4)",
+   "attestation externe de l'identité civile du Fondateur (H5)",
+   "approbation humaine d'une demande PRE (H6)",
+   "levée de FREEZE, RELEASE, VOIE_B (H7)",
+   "promotion dans main (H8)",
+   "mécanisme d'un confinement complet avant tout candidat arbitraire (H9)"
+  ],
+  "tests_rejoues": "voir ci-dessous (zone fonctions, projets F9, binder, console)",
+  "invariants": {
+   "K1_FOUNDER_REPLAY": "PASS",
+   "KX108_ONLY": true,
+   "KX108_AUTHORITY": "UNCHANGED",
+   "FREEZE": "HOLD",
+   "RELEASE": "HOLD",
+   "VOIE_B": "HOLD"
+  }
  }
 }

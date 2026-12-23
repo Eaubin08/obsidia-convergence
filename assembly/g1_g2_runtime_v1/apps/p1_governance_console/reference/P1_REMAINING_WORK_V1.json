@@ -13,7 +13,7 @@
    "nature": "CONSTRUCTION_TECHNIQUE",
    "objet": "Noyau (S35-A)",
    "quoi": "Chantiers du noyau listés « reste à construire » par S35-A : consolidation dans un runtime candidat réel, réconciliation terminale autonome après redémarrage, protection des registres contre la restauration (anti-rollback non prouvé), confinement complet. Raccordement Writer V1 : module présent (obsidia_governed_writer_v1), jamais invoqué par la CLI d'administration par conception.",
-   "condition": "Relève du noyau KX108 : hors de cette passe (ne pas réparer ni reconstruire KX108) ; aucun de ces éléments n'est atteignable par un raccordement.",
+   "condition": "Relève du noyau KX108 : hors de cette passe. Confrontation faite le 24/12 (P1_KERNEL_DEPENDENCIES_FR.md) : N1 et N2 acquis en laboratoire (reprise du WAL avant le prochain apply, sans déclencheur autonome), N4 partiel, N3 et N5 hors P1.",
    "source": "LIRE_MOI_S35_A.md ; obsidia_p1_admin_cli_v1.py (anti_rollback_status = ANTI_ROLLBACK_NOT_PROVEN)"
   },
   {
@@ -36,9 +36,9 @@
    "id": "H3",
    "nature": "DECISION_HUMAINE_SEULE",
    "objet": "C26",
-   "quoi": "Choisir le modèle d'assurance anti-rollback (A à E), l'exploitant et la clé publique du témoin",
+   "quoi": "Choisir le modèle d'assurance anti-rollback (M1 autre machine, M2 témoin distant, M3 TPM, M4 combinaison), l'exploitant et la clé publique du témoin",
    "condition": "Aucune installation sans décision fondatrice",
-   "source": "P1_C26_WITNESS_PROTOCOL.md §6"
+   "source": "P1_C26_ASSURANCE_MODELS_FR.md (présentation comparée, rien d'installé)"
   },
   {
    "id": "H4",
@@ -103,12 +103,20 @@
    "quoi": "Ancrage d'identité par un fournisseur externe",
    "condition": "Dépend de H5",
    "source": "—"
+  },
+  {
+   "id": "H9",
+   "nature": "DECISION_HUMAINE_SEULE",
+   "objet": "Confinement complet des candidats",
+   "quoi": "Choisir le mécanisme d'un confinement complet (machine virtuelle jetable, conteneur ou confinement Windows) avant d'exécuter tout candidat arbitraire",
+   "condition": "Aucun candidat arbitraire n'est exécuté d'ici là ; le confinement WSL actuel est partiel et documenté",
+   "source": "P1_OBSIDURE_CONFINEMENT_FR.md"
   }
  ],
  "decomptes": {
   "CONSTRUCTION_TECHNIQUE": 1,
   "MIXTE": 1,
-  "DECISION_HUMAINE_SEULE": 7,
+  "DECISION_HUMAINE_SEULE": 8,
   "INFRASTRUCTURE_EXTERNE": 3
  },
  "note": "Hors de cette liste : le périmètre est construit et qualifié en laboratoire. Les 14 tests G4E/G4H/G4I et les 2 tests binder d'origine restent conservés en échec par décision (qualifications complémentaires vertes) : aucun travail attendu.",

@@ -526,3 +526,32 @@ def test_every_zone_of_the_single_door_has_a_documented_contract_and_commands():
         assert z["commandes"] and all(c["effet_d_apres_les_parametres"] for c in z["commandes"])
     assert len(ref["zones_natives"]["admin"]["commandes"]) == 80 and set(ref["zones_natives"]["admin"]["groupes"]) >= {"founder", "trust", "writer", "pre", "post"}
     assert "n'invoque pas le writer gouverné" in ref["zones_natives"]["admin"]["limites_d_autorite"]
+
+
+def test_closure_documents_are_consistent_with_their_sources():
+    ref = F.RUNTIME / "apps" / "p1_governance_console" / "reference"
+    d = F.REPO / "P1_CONSOLIDATION" / "00_DIRECTION"
+    b = json.loads((ref / "P1_GUARANTEE_BRIDGE_16_V1.json").read_text(encoding="utf-8"))
+    assert len(b["tests"]) == 16 and b["synthese"]["par_classification"]["REGRESSION_REELLE"] == 0
+    assert sum(b["synthese"]["par_classification"].values()) == 16 and b["invariants"]["CONTRATS_SOUVERAINS_MODIFIES"] is False
+    noms = {t["test"] for t in b["tests"]}
+    rec = json.loads((ref / "P1_HISTORICAL_QUALIFICATION_RECOVERY_V1.json").read_text(encoding="utf-8"))
+    assert noms == {t for c in rec["campagnes"] for t in c["tests_conserves_en_echec_aujourd_hui"]}              # même ensemble de 16
+    conf = json.loads((ref / "P1_OBSIDURE_CONFINEMENT_V1.json").read_text(encoding="utf-8"))
+    assert "n'est PAS un confinement complet" in conf["principe"] and len(conf["limites_actuelles_precises"]) >= 6
+    m = json.loads((ref / "P1_C26_ASSURANCE_MODELS_V1.json").read_text(encoding="utf-8"))
+    assert [x["id"] for x in m["modeles"]] == ["M1", "M2", "M3", "M4"] and m["invariants"]["TPM_MODIFIE"] is False and m["invariants"]["INSTALLATION_EFFECTUEE"] is False
+    for x in m["modeles"]:
+        assert all(x[k] for k in ("independance", "anti_rollback", "portabilite", "recuperation", "cout", "dependances", "limites"))
+    k = json.loads((ref / "P1_KERNEL_DEPENDENCIES_V1.json").read_text(encoding="utf-8"))
+    assert [x["id"] for x in k["travaux_annonces_confrontes"]] == ["N1", "N2", "N3", "N4", "N5"] and k["synthese"]["aucune_construction_dans_le_noyau"] is True
+    dos = json.loads((d / "P1_INTERFACE_CONNECTION_DOSSIER_V1.json").read_text(encoding="utf-8"))
+    assert dos["A_fonctionnalites_commerciales"]["nombre"] == 15 and dos["B_fonctions_techniques"]["nombre"] == 27 and dos["C_dispositions_constitutionnelles"]["nombre"] == 105
+    assert sum(dos["C_dispositions_constitutionnelles"]["statuts_R07E"].values()) == 105
+    assert dos["D_commandes"]["zone_fonctions"]["nombre"] == len(F.build_reference()["zone_fonctions"])
+    inv = json.loads((ref / "P1_API_INVENTORY_V1.json").read_text(encoding="utf-8"))
+    routes = dos["E_routes_du_serveur_local"]["routes"]
+    assert len(routes) == inv["serveur_local"]["nombre_de_routes_declarees"] == 222 and dos["F_adaptateurs"]["nombre"] == len(inv["adaptateurs_natifs"]) == 52
+    assert sum(dos["E_routes_du_serveur_local"]["par_niveau_de_sondage"].values()) == 222
+    assert all(r["sondage_du_24_12"] == "NON_SONDEE_ECRITURE" for r in routes if r["methode"] != "GET")             # aucune route d'écriture n'a été appelée
+    assert dos["invariants"]["K1_FOUNDER_REPLAY"] == "PASS" and dos["invariants"]["FRONTEND_AUTHORITY"] == "NONE"
