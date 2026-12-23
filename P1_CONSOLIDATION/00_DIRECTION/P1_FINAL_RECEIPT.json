@@ -1,7 +1,7 @@
 {
- "schema": "P1_FINAL_RECEIPT_V5",
+ "schema": "P1_FINAL_RECEIPT_V6",
  "date": "2026-12-23",
- "candidat_mesure": "672646b24475f5e47c3bea1f83869a52cfd7690c",
+ "candidat_mesure": "672646b24475f5e47c3bea1f83869a52cfd7690c (qualification finale A à F) ; c83c301 (correctif CLI) ; 2fe5fb0 = base canonique promue",
  "correctif_ulterieur": "c83c301 (organisation modele crée le dossier de destination ; 1 fichier de CLI + 1 test)",
  "depot_canonique": "C:\\Users\\User\\obsidia-convergence",
  "invariants": {
@@ -93,5 +93,28 @@
   "RELEASE": "HOLD",
   "VOIE_B": "HOLD",
   "note": "La promotion locale du code dans main n'est ni une qualification de production ni une levée de HOLD ; aucun push distant."
+ },
+ "PROMOTION_OBSERVEE": {
+  "constat_du_fondateur": "main promu par avance rapide",
+  "depot": "C:\\\\Users\\\\User\\\\obsidia-convergence",
+  "branche": "main",
+  "commit": "2fe5fb0de7abcb57147dfb86518b222b2273f51d",
+  "tag": "p1-canonical-final-20261223",
+  "commits_integres": 213,
+  "worktrees_preserves": 15,
+  "origin_main_inchange": "8215e4d475df5c70e7715f655bfb14eaf7d861c4",
+  "push_distant": false,
+  "verifie_par_assistant": "main = 2fe5fb0, origin/main = 8215e4d, 15 worktrees listés"
+ },
+ "ACHEVEMENT_FONCTIONNEL_POST_PROMOTION": {
+  "base": "2fe5fb0 (main)",
+  "commit_de_travail": "voir P1_FINAL_RECEIPT.json > ACHEVEMENT_FONCTIONNEL_POST_PROMOTION.commit (worktree détaché, non promu)",
+  "F6": "mission modifiable (responsable, candidats, ressources, échéance, objectif), versionnée, comparée par le comparateur natif, restaurable ; journal chaîné vérifié (entrée falsifiée et instantané altéré détectés)",
+  "parcours": "15/15 conformes ; critères : 115 démontrés, 33 non applicables (justifiés), 2 non démontrés (F9 : modification et affectations)",
+  "C26": "vérificateur de témoin externe (Ed25519, tête d'état, compteur strictement croissant) testé avec clé de laboratoire ; indépendance NON démontrée",
+  "K1": "fondateur k1-etat (existence de fichiers) et k1-rejouer --confirmer (par le Fondateur seul) ; préconditions présentes sur ce poste ; rejeu NON lancé par l'assistant",
+  "C22": "structure vide ; décision commerciale du Fondateur",
+  "demonstration": "56 étapes : 49 sans refus, 6 refus légitimes, 1 non démontrée",
+  "tests_rejoues": "CLI unifiée 7, capacités 2.. 30 réussis au total (CLI, zone fonctions 21, binder contrat actuel 2) ; suite native complète NON relancée depuis la promotion (changements confinés à la CLI fonctions, ses tests et ses fichiers de référence)"
  }
 }
