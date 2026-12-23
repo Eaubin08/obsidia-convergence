@@ -9,8 +9,10 @@ $Donnees = if ($Conf.donnees) { $Conf.donnees } else { Join-Path $env:LOCALAPPDA
 function Get-Actif { $c = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $c) { return $null }; $p = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue; if (-not $p -or $p.ProcessName -ne "obsidia-host") { throw "Le port $Port est utilisé par un autre programme. Rien n'a été changé." }; Split-Path $p.Path }
 function Stop-Dossier($d) { $o = @("stop"); if ($Forcer) { $o += "--force" }; & (Join-Path $d "obsidia-host.exe") @o; if ($LASTEXITCODE -ne 0) { throw "Des terminaux sont ouverts dans Obsidia. Dans Obsidia, ouvrez Terminaux et arrêtez-les, puis relancez. Rien n'a été changé." }; $f = Join-Path $d "obsidia.exe"; Get-Process obsidia -ErrorAction SilentlyContinue | Where-Object Path -eq $f | ForEach-Object { [void]$_.CloseMainWindow() } }
 function Save-Donnees { if (Test-Path $Donnees) { $v = "$Donnees.sauvegarde-avant-r05"; if (-not (Test-Path $v)) { Copy-Item $Donnees $v -Recurse; Write-Host "Données copiées dans $v" } } }
-function Stop-Obsidia { if (Test-Path $HoteCible) { $o = @("stop"); if ($Forcer) { $o += "--force" }; & $HoteCible @o; if ($LASTEXITCODE -ne 0) { throw "Des terminaux sont ouverts dans Obsidia. Dans Obsidia, ouvrez Terminaux et arrêtez ceux dont vous n''avez plus besoin, puis relancez. Rien n''a été changé." } } }
-function Copy-Pieces($De, $Vers, [switch]$Sauvegarde) { New-Item -ItemType Directory -Force $Vers | Out-Null; foreach ($p in $Pieces) { $s = Join-Path $De $p; if (-not (Test-Path $s) -and -not $Sauvegarde) { throw "Pièce absente du paquet : $p" } }; foreach ($p in $Pieces) { if (-not (Test-Path (Join-Path $De $p))) { continue }; $d = Join-Path $Vers $p; if ((Test-Path $d) -and (Get-Item $d).PSIsContainer) { Remove-Item $d -Recurse -Force }; Copy-Item (Join-Path $De $p) $d -Recurse -Force } }
+function Stop-Obsidia { if (Test-Path $HoteCible) { $o = @("stop"); if ($Forcer) { $o += "--force" }; & $HoteCible @o; if ($LASTEXITCODE -ne 0) { throw "Des terminaux sont ouverts dans Obsidia. Dans Obsidia, ouvrez Terminaux et arrêtez ceux dont vous n'avez plus besoin, puis relancez. Rien n'a été changé." } } }
+# Juste après l'arrêt, Windows ou l'antivirus peut encore tenir un fichier : on réessaie pendant quinze secondes avant d'abandonner.
+function Copy-Piece($s, $d) { for ($n = 1; ; $n++) { try { if ((Test-Path $d) -and (Get-Item $d).PSIsContainer) { Remove-Item $d -Recurse -Force -ErrorAction Stop }; Copy-Item $s $d -Recurse -Force -ErrorAction Stop; return } catch { if ($n -ge 30) { throw }; Start-Sleep -Milliseconds 500 } } }
+function Copy-Pieces($De, $Vers, [switch]$Sauvegarde) { New-Item -ItemType Directory -Force $Vers | Out-Null; foreach ($p in $Pieces) { $s = Join-Path $De $p; if (-not (Test-Path $s) -and -not $Sauvegarde) { throw "Pièce absente du paquet : $p" } }; foreach ($p in $Pieces) { if (-not (Test-Path (Join-Path $De $p))) { continue }; Copy-Piece (Join-Path $De $p) (Join-Path $Vers $p) } }
 function New-Raccourcis { $sh = New-Object -ComObject WScript.Shell; foreach ($d in [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs")) { $l = $sh.CreateShortcut((Join-Path $d "Obsidia.lnk")); $l.TargetPath = Join-Path $Cible "obsidia.exe"; $l.WorkingDirectory = $Cible; $l.Description = "Obsidia"; $l.Save() } }
 if ($Action -eq "Automatique") { $Action = if (Test-Path $HoteCible) { "MettreAJour" } else { "Installer" } }
 switch ($Action) {
@@ -31,7 +33,9 @@ switch ($Action) {
         # Même paquet : rien à remplacer, et la vraie version précédente reste disponible.
         $e = { param($d) (Get-FileHash (Join-Path $d "obsidia-host.exe")).Hash + (Get-FileHash (Join-Path $d "interface\index.html")).Hash }
         if ((& $e $Paquet) -eq (& $e $Cible)) { & $HoteCible start; Write-Host "Obsidia est déjà à jour." -ForegroundColor Green; return }
-        Stop-Obsidia; Save-Donnees; Copy-Pieces $Cible $Sauve -Sauvegarde; Copy-Pieces $Paquet $Cible; & $HoteCible start
+        Stop-Obsidia; Save-Donnees; Copy-Pieces $Cible $Sauve -Sauvegarde
+        try { Copy-Pieces $Paquet $Cible; & $HoteCible start; if ($LASTEXITCODE -ne 0) { throw "Le gestionnaire local n'a pas démarré." } }
+        catch { $e = $_.Exception.Message; try { & $HoteCible stop --force | Out-Null } catch {}; Copy-Pieces $Sauve $Cible -Sauvegarde; & $HoteCible start; throw "La mise à jour a échoué : $e La version précédente a été remise en place." }
         Write-Host "Mise à jour faite. Version précédente gardée dans $Sauve" -ForegroundColor Green
     }
     "Restaurer" {
