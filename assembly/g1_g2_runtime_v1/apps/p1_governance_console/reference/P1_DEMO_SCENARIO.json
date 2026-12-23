@@ -499,6 +499,113 @@
    "limite": "Qualification de laboratoire : aucune autorité, aucun effet chez un client. Les tests G4E/G4H/G4I d'origine (doubles de test) restent en échec : ils sont remplacés par leurs équivalents en monde réel, voir P1_G4O_AND_FAILURE_CLOSURE.md."
   },
   {
+   "titre": "Créer et modifier une organisation de laboratoire",
+   "role": "Fonctionnalités 4, 5 : déclarer une organisation, y ajouter un acteur et une affectation (empreintes recalculées par la cascade native).",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "organisation",
+    "modele",
+    "--sortie",
+    "{LAB}/org.json"
+   ],
+   "lignes": 14,
+   "sens": "L'organisation de laboratoire (synthétique) est copiée ; on peut ensuite l'enrichir puis la consulter avec la zone organisation.",
+   "limite": "Déclaration seulement : identité non authentifiée, aucun pouvoir conféré."
+  },
+  {
+   "titre": "Traducteurs industriels (F3)",
+   "role": "Traduire un code source Python en structure vérifiée, lecture seule.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "traducteurs",
+    "traduire",
+    "--format",
+    "PYTHON_SOURCE",
+    "--texte",
+    "x = 1\nprint(x)\n"
+   ],
+   "lignes": 14,
+   "sens": "La structure du code est traduite et vérifiée par les adaptateurs natifs ; aucune sémantique métier n'est affirmée.",
+   "limite": "Aucune exécution du code fourni."
+  },
+  {
+   "titre": "Sélection des capacités par mandat (F10)",
+   "role": "Choisir la capacité d'un format uniquement dans les limites d'un mandat.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "capacites",
+    "resoudre",
+    "--format",
+    "CSV_BYTES"
+   ],
+   "lignes": 14,
+   "sens": "Sans mandat, le résolveur refuse : aucune sélection sans autorité reconnue.",
+   "limite": "Avec un mandat JSON valide la capacité est retenue comme candidat, jamais exécutée."
+  },
+  {
+   "titre": "Workflow gouverné (F7) : créer, valider, demander l'exécution",
+   "role": "Un graphe de workflow candidat, validé puis présenté au noyau.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "workflow",
+    "creer",
+    "--nom",
+    "Onboarding",
+    "--etapes",
+    "demande,revue,approbation",
+    "--id",
+    "WF-DEMO"
+   ],
+   "lignes": 14,
+   "sens": "Le workflow est enregistré comme candidat ; `workflow executer` le présenterait au noyau, qui répond HOLD.",
+   "limite": "Aucun workflow client réel n'est exécuté."
+  },
+  {
+   "titre": "Diagnostic organisationnel, niveau 2 (C19)",
+   "role": "Observer, comprendre, diagnostiquer, proposer ; décider et appliquer restent humains.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "diagnostic"
+   ],
+   "lignes": 14,
+   "sens": "Les manques et preuves externes requises sont listés comme propositions ; rien n'est décidé ni appliqué.",
+   "limite": "Optimisation mesurée : comparaison avec le diagnostic précédent."
+  },
+  {
+   "titre": "Mémoire fractale : checkpoint créé puis repris (C16)",
+   "role": "Créer, consulter et reprendre un checkpoint de mémoire persistante dans un dossier de laboratoire.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "memoire",
+    "creer",
+    "--session",
+    "demo",
+    "--relation",
+    "actor-a,mission-m,DIRECT,STRONG,proof:1"
+   ],
+   "lignes": 14,
+   "sens": "Le checkpoint est persisté localement (sauvegarde explicite) ; aucune connaissance n'est admise sans KX108.",
+   "limite": "Raccordement automatique à une session produit non démontré."
+  },
+  {
    "titre": "Les 15 fonctionnalités commerciales : commande, préconditions, limites",
    "role": "Produit : ce que le client doit pouvoir faire (matrice P1 du 14/12).",
    "native": "reference/P1_CLI_ENTRYPOINTS.json (rapprochement des 15 fonctionnalités et des CLI existantes)",

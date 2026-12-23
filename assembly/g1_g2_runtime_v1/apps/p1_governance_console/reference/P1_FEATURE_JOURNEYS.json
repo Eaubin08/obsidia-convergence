@@ -1,0 +1,1419 @@
+{
+ "schema": "P1_FEATURE_JOURNEYS_V1",
+ "date": "2026-12-23",
+ "criteres_ordre": [
+  "creation",
+  "consultation",
+  "modification",
+  "affectations",
+  "preparation",
+  "controles",
+  "resultat",
+  "persistance",
+  "reprise",
+  "preuves"
+ ],
+ "parcours": [
+  {
+   "n": 1,
+   "steps": [
+    {
+     "zone": "gouvernance",
+     "argv": [
+      "product-intake",
+      "--stdin"
+     ],
+     "stdin": "{\"schema\": \"OBSIDIA_PRODUCT_REQUEST_V1\", \"request_id\": \"lab-req-1\", \"domain\": \"lab_domain\", \"intent\": \"planifier une inspection\", \"operation\": \"create_work_item\", \"actor_ref\": \"client:lab:1\", \"organization_ref\": \"client:org:lab\", \"mandate_ref\": \"client:mandate:lab\", \"purpose\": \"laboratoire\", \"jurisdiction_ref\": \"client:lab:site\"}",
+     "attendu": [
+      0
+     ],
+     "stable": true
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "demande canonicalisée en candidat"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "sortie lisible et rejouable"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "une demande canonique est immuable ; une nouvelle demande = un nouveau candidat"
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "candidat non autorisant"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "schéma strict, refus des champs inconnus"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "JSON canonique + empreinte"
+    },
+    "persistance": {
+     "statut": "non démontré",
+     "preuve": "aucun magasin : déterminisme seulement (même entrée → même sortie, vérifié)"
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "empreinte déterministe"
+    }
+   }
+  },
+  {
+   "n": 2,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "traduire",
+      "--format",
+      "JSON_TEXT",
+      "--texte",
+      "{\"demande\":\"inspection\"}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "gouvernance",
+     "argv": [
+      "product-translate",
+      "--stdin"
+     ],
+     "stdin": "{\"request\": {\"schema\": \"OBSIDIA_PRODUCT_REQUEST_V1\", \"request_id\": \"lab-req-1\", \"domain\": \"lab_domain\", \"intent\": \"planifier une inspection\", \"operation\": \"create_work_item\", \"actor_ref\": \"client:lab:1\", \"organization_ref\": \"client:org:lab\", \"mandate_ref\": \"client:mandate:lab\", \"purpose\": \"laboratoire\", \"jurisdiction_ref\": \"client:lab:site\"}}",
+     "attendu": [
+      0,
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "traduction candidate"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "vers IR / OS4 lecture seule"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "contrat de domaine explicite exigé : refus sans contrat"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "statuts et raisons natives"
+    }
+   }
+  },
+  {
+   "n": 3,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "catalogue"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "traduire",
+      "--format",
+      "PYTHON_SOURCE",
+      "--texte",
+      "x = 1\nprint(x)\n",
+      "--sortie",
+      "{BASE}/f3/preuve_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "traduire",
+      "--format",
+      "SQL_SELECT",
+      "--texte",
+      "select a from t"
+     ],
+     "attendu": [
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "traduction industrielle (AST Python)"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "catalogue des formats et arêtes"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "liste blanche ; SQL sans table refusé"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "preuve JSON écrite, jamais écrasée"
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "empreinte de la preuve"
+    }
+   }
+  },
+  {
+   "n": 4,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "service",
+      "unit:lab-compta",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "overview",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "completeness",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "structure",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "diagnostic",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "modèle de laboratoire + ajout de service (déclaration, non authentifiée)"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "overview, completeness, structure"
+    },
+    "modification": {
+     "statut": "démontré",
+     "preuve": "ajout avec recalcul d'empreintes en cascade, accepté par le natif"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "voir fonctionnalité 5"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "diagnostic et revue"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "complétude, inconnus, preuves externes requises"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "fichier de déclaration + diagnostics horodatés"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "diagnostic comparé au précédent"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "result_hash par opération"
+    }
+   }
+  },
+  {
+   "n": 5,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:lab-nouveau",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "affecter",
+      "--acteur",
+      "actor:lab-nouveau",
+      "--fonction",
+      "function:lab-comptable",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "actors",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "roles",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "assignments",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--actor",
+      "actor:lab-nouveau"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "responsibilities",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--actor",
+      "actor:ada"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "eligibility",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--actor",
+      "actor:lab-nouveau",
+      "--mission",
+      "mission:admin-review"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "acteur déclaré"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "modification": {
+     "statut": "démontré",
+     "preuve": "ajout d'acteur et d'affectation"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "affectation déclarée sans pouvoir"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "éligibilité"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "habilitation MISSING_INFORMATION faute de preuves : refus légitime"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "déclaration"
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "références de preuve exigées"
+    }
+   }
+  },
+  {
+   "n": 6,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "tasks",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--mission",
+      "mission:admin-review"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "delegations",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "mission",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--mission",
+      "mission:admin-review"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "review",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--actor",
+      "actor:ada",
+      "--mission",
+      "mission:admin-review",
+      "--assignment",
+      "assignment:ada"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non démontré",
+     "preuve": "pas de commande de création de mission ni de tâche (déclarées dans l'enveloppe)"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "modification": {
+     "statut": "non démontré",
+     "preuve": "non offerte en CLI"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "délégations bornées"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "revue gouvernée"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "refus natif de délégation observé"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": ""
+    }
+   }
+  },
+  {
+   "n": 7,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "creer",
+      "--nom",
+      "Parcours F7",
+      "--etapes",
+      "demande,revue,approbation",
+      "--id",
+      "WF-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "modifier",
+      "WF-{RUN}",
+      "--ajouter",
+      "cloture",
+      "--apres",
+      "approbation"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "valider",
+      "WF-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "lister"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "executer",
+      "WF-{RUN}"
+     ],
+     "attendu": [
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "graphe candidat enregistré"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "lister, voir"
+    },
+    "modification": {
+     "statut": "démontré",
+     "preuve": "ajout d'étape, nouvelle empreinte"
+    },
+    "affectations": {
+     "statut": "non démontré",
+     "preuve": "pas d'affectation d'acteurs aux étapes"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "validation références, dépendances, cycles"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "graphe invalide refusé ; exécution = HOLD du noyau"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "base SQLite"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "relecture par nouvelle instance"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "empreinte + journal d'opérations"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "steps": [
+    {
+     "zone": "admin",
+     "argv": [
+      "sigma",
+      "review"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non applicable",
+     "preuve": ""
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "avis consultatif"
+    },
+    "modification": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "aucun verdict n'autorise"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": ""
+    }
+   }
+  },
+  {
+   "n": 9,
+   "steps": [
+    {
+     "script": "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD09/RUN_BUILD09_DEMOS.py",
+     "argv": [],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "construire",
+      "--besoin",
+      "{BASE}/f9_besoin.json",
+      "--mandat",
+      "{BASE}/f9_mandat.json"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "candidat de construction borné (Obsidure)"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "modification": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "plan d'assemblage candidat"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "autorisation requise ; HOLD"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": ""
+    }
+   }
+  },
+  {
+   "n": 10,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "liste"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "resoudre",
+      "--format",
+      "CSV_BYTES",
+      "--mandat",
+      "{BASE}/f9_mandat.json",
+      "--domaine",
+      "lab-org",
+      "--journal",
+      "{BASE}/f10_journal.jsonl"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "resoudre",
+      "--format",
+      "PDF_BYTES",
+      "--mandat",
+      "{BASE}/f9_mandat.json",
+      "--journal",
+      "{BASE}/f10_journal.jsonl"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "resoudre",
+      "--format",
+      "CSV_BYTES"
+     ],
+     "attendu": [
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non applicable",
+     "preuve": "registre natif, pas de création"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "liste + santé réelle"
+    },
+    "modification": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "sélection candidate"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "mandat, domaine, restrictions, expiration, santé"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "journal des décisions"
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": ""
+    }
+   }
+  },
+  {
+   "n": 11,
+   "steps": [
+    {
+     "zone": "gouvernance",
+     "argv": [
+      "execute",
+      "--operation",
+      "WORLD_ACTION"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "modification": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "exécution non libérée : HOLD"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "G1_G2_EXECUTION_NOT_RELEASED"
+    },
+    "persistance": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": ""
+    }
+   }
+  },
+  {
+   "n": 12,
+   "steps": [
+    {
+     "zone": "zones",
+     "argv": [],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "commandes",
+     "argv": [],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "qualification",
+     "argv": [
+      "liste"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "zones, commandes, fonctions"
+    },
+    "modification": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": ""
+    }
+   }
+  },
+  {
+   "n": 13,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "review",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--actor",
+      "actor:ada",
+      "--mission",
+      "mission:admin-review",
+      "--assignment",
+      "assignment:ada"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "project-change",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--transition",
+      "transition:replace-ada"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "modification": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "projection d'un remplacement"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "MISSING_INFORMATION / refus natif rapportés"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "persistance": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "projection de reprise après changement"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": ""
+    }
+   }
+  },
+  {
+   "n": 14,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "overview",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "markdown",
+      "--output",
+      "{BASE}/f14/restitution_{RUN}.md"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "overview",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "markdown",
+      "--output",
+      "{BASE}/f14/restitution_{RUN}.md"
+     ],
+     "attendu": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "texte, JSON, Markdown"
+    },
+    "modification": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "controles": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "export explicite"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "fichier, jamais écrasé (second export refusé)"
+    },
+    "reprise": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": ""
+    }
+   }
+  },
+  {
+   "n": 15,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "replay",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--target-operation",
+      "overview"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "gouvernance",
+     "argv": [
+      "merkle",
+      "--sha256",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "--sha256",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "modification": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "affectations": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "preparation": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": ""
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "rejeu documentaire"
+    },
+    "persistance": {
+     "statut": "non démontré",
+     "preuve": ""
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "rejeu"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "racine Merkle sans scellement"
+    }
+   }
+  }
+ ]
+}

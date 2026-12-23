@@ -247,3 +247,36 @@ def test_g4i_outcome_reports_are_observation_only(observed, monkeypatch):
     _no_authority(good)
     assert good["wal_outcome_recorded"] is True
     assert good["reason"] == "OUTCOME_REPORTED_NOT_ATTESTED"
+
+
+# ------------------------------------------------- distinctions de garanties (B)
+import json
+from c2_world import make_world
+
+
+def test_effective_restoration_is_distinct_from_quarantine(tmp_path, signed_candidate, monkeypatch):
+    """RESTAURATION EFFECTIVE démontrée dans le monde réel : un contrat de test en échec produit une décision POST valide
+    (HOLD/BLOCK) ; le rollback natif accepte alors et les octets d'origine sont rétablis (statut ROLLED_BACK). C'est la seule
+    voie qui prouve la restauration ; la quarantaine des autres tests n'en est jamais une preuve."""
+    w = make_world(tmp_path, signed_candidate, monkeypatch, failing_contract=True)
+    r = run_c2(w, monkeypatch, c2_write_intent_dir=w["root"] / "wal-restore")
+    ga = w["m"].GA
+    assert r["status"] == ga.GOVERNED_REMEDIATION_REJECTED_ROLLED_BACK, r
+    assert w["target_abs"].read_bytes() == w["old"]
+    assert r["kx108_post_gate"] in ("HOLD", "BLOCK")
+    assert r["commit_review_eligible"] is False
+
+
+def test_store_not_new_is_denied_before_a_second_write(observed, monkeypatch):
+    """STORE_NOT_NEW : une intention déjà publiée ne peut pas être republiée (publication exclusive du WAL d'intention)."""
+    w, s = observed
+    wal_dir = w["root"] / "wal-notnew"
+    monkeypatch.setattr(ADP, "translate_evidence_to_tooling_build_state", Mock(side_effect=RuntimeError("test")))
+    run_c2(w, monkeypatch, c2_write_intent_dir=wal_dir)
+    files = sorted(wal_dir.glob("*.intent.json"))
+    assert len(files) == 1
+    intent = json.loads(files[0].read_text(encoding="utf-8"))
+    again = WAL.store_intent(intent, wal_dir)
+    assert again["status"] != WAL.STORED, again          # jamais « nouvelle »
+    assert len(list(wal_dir.glob("*.intent.json"))) == 1
+    assert s["mutations"] == 1

@@ -11,6 +11,7 @@ Réunit les CLI P1 EXISTANTES sans copier leurs moteurs : chaque zone lance la C
   python obsidia_p1_cli_v1.py approbation-pre --request … --execution-dir …       # confirmation humaine d'une demande PRE
   python obsidia_p1_cli_v1.py produit etat                 # CLI du produit (serveur local requis)
   python obsidia_p1_cli_v1.py qualification liste|fiche C04|verifier C04          # rejeu des tests par fonction
+  python obsidia_p1_cli_v1.py fonctions traducteurs|capacites|workflow|memoire …     # parcours F3, F10, F7, C16
   python obsidia_p1_cli_v1.py rejeu-consolide [--suites d7,d6,g4o]                 # qualification S34 contre le runtime consolidé
   python obsidia_p1_cli_v1.py rejeu-s34 --sources <dossier historique>             # qualification historique S34 dans ses conditions d'origine
   python obsidia_p1_cli_v1.py demo [--pause] [--bac]        # démonstration complète de P1 (dans une copie jetable)
@@ -38,6 +39,7 @@ ZONES = {
     "approbation-pre": (RUNTIME / "scripts" / "obsidia_build_pre_approval_cli_v1.py", "Confirmation humaine interactive d'une demande PRE persistée (aucune signature cryptographique prétendue)"),
     "produit": (CONSOLE / "cli" / "obsidia_p1.py", "CLI du produit (serveur local requis : python …/START_P1_PRODUCT.ps1)"),
     "qualification": (CONSOLE / "cli" / "p1_capacites.py", "Fiches des 27 fonctions et rejeu de leurs tests"),
+    "fonctions": (RUNTIME / "scripts" / "obsidia_p1_functions_cli_v1.py", "Parcours complets : traducteurs industriels (F3), workflows gouvernés (F7), sélection des capacités (F10), mémoire fractale (C16)"),
     "rejeu-consolide": (RUNTIME / "scripts" / "p1_s34_consolidated_replay_v1.py", "Rejeu de la qualification S34 (D5/D6/D7) et des scénarios G4O contre le runtime CONSOLIDÉ du candidat (56 empreintes vérifiées)"),
     "rejeu-s34": (RUNTIME / "scripts" / "p1_s34_replay_v1.py", "Rejeu de la qualification historique S34 (D5/D6/D7) : reconstitue le runtime S32 épinglé par empreintes puis rejoue les packs (Windows)"),
 }
@@ -113,7 +115,7 @@ def cmd_demo(a) -> int:
                 out(f"   ⚠ Non démontrée ici : {e['indisponible']}")
                 bilan["non_disponible"] += 1
             else:
-                argv = [x.replace("{INPUT}", str(sandbox / scen["entree_synthetique"])) for x in e.get("argv", [])]
+                argv = [x.replace("{INPUT}", str(sandbox / scen["entree_synthetique"])).replace("{LAB}", str(Path(t) / "_lab")) for x in e.get("argv", [])]
                 if e.get("code"):
                     cmd, cwd = [sys.executable, "-X", "utf8", "-c", e["code"]], sandbox
                     out("   $ python (appel direct de la fonction native, voir ci-dessus)")

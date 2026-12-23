@@ -89,12 +89,18 @@ def _synthetic_patch_evidence(base: Path):
         kx[key] = getattr(actual_decision, key)
     for key in ("contradictions", "unknowns", "risk_flags"):
         kx[key] = list(getattr(actual_decision, key) or [])
-    kx["canonical_envelope"] = {
-        "synthetic_fixture": True,
-        "x108_gate": actual_decision.x108_gate,
-        "policy_identity": POLICY.build_tooling_build_policy_identity(),
-    }
+    # Contrat natif consolidé (S34/23-12) : la fiche PRE porte l'enveloppe canonique RÉELLE de la décision produite par le
+    # pipeline natif, puis est authentifiée par l'authentificateur natif du magasin (clé de laboratoire en mémoire, jamais
+    # la clé du Fondateur). Aucune valeur de gate n'est imposée : x108_gate vient de run_tooling_build_pipeline.
+    import dataclasses
+    kx["canonical_envelope"] = dataclasses.asdict(actual_decision)
+    # Les PRE produits aujourd'hui par le magasin n'embarquent pas l'identité de politique (constat 23/12) ; le replay la lit dans l'enveloppe.
+    # La fixture l'ajoute par la fonction native, avant le calcul du hash et l'authentification.
+    kx["canonical_envelope"]["policy_identity"] = POLICY.build_tooling_build_policy_identity()
+    for key in ("decision_id", "trace_id", "domain"):
+        kx[key] = kx["canonical_envelope"].get(key)
     kx["decision_record_hash"] = DS.compute_kx108_decision_record_hash(kx)
+    DS._authenticate_decision_record(kx, "run_and_persist_kx108_pre_execution_decision")
     kxfile = stores["kxpre"] / (kx["decision_record_id"] + ".json")
     kxfile.write_text(json.dumps(kx, sort_keys=True), encoding="utf-8")
 
