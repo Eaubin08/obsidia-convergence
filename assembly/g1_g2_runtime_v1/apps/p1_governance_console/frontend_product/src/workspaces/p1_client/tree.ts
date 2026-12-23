@@ -4,7 +4,7 @@ const f = (id: string, label: string) => n(`c-${id}`, label, `/fiches/${id}`);
 
 /** Douze entrées, dans les mots du métier. Les vues d'une entrée s'affichent en tête de page, pas dans le menu. */
 export const clientTree: Node[] = [
-  n("accueil", "Accueil", "/"),
+  n("accueil", "Accueil", "/", [n("c-accueil", "Accueil", "/"), n("c-capacites", "Ce que P1 sait faire", "/client/capacites")]),
   n("organisation", "Mon organisation", "/organization", [n("c-org", "Ensemble", "/organization"), n("c-orga", "Organigramme", "/organigramme"), n("c-carte", "Cartographie", "/organigramme?vue=carte"), f("services", "Services"), f("acteurs", "Acteurs"), f("personnes", "Personnes"), f("fonctions", "Fonctions"), f("responsabilites", "Responsabilités"), f("droits", "Droits"), f("identites", "Identités"), f("juridictions", "Juridictions"), f("fautes", "Fautes et sanctions"), n("c-coherence", "Cohérence", "/client/coherence")]),
   n("operations", "Mes opérations", "/client/operation", [n("c-operation", "Contrôler une opération", "/client/operation"), n("c-activites", "Suivi", "/client/activites")]),
   n("missions", "Mes missions", "/pilotage", [n("c-missions", "Missions et délégations", "/pilotage"), f("resultats", "Résultats")]),

@@ -6,12 +6,12 @@ use serde_json::{json, Value};
 use std::{fs, os::windows::{io::AsRawHandle, process::CommandExt}, path::PathBuf, process::{Command, Stdio}, sync::{atomic::{AtomicU16, AtomicU32, Ordering::Relaxed}, Arc, Mutex}, time::Duration};
 use windows_sys::Win32::System::JobObjects::*;
 
-pub struct P1 { pub root: PathBuf, pub python: PathBuf, pub data: PathBuf, pub db: PathBuf, pub key: PathBuf, pub port: AtomicU16, pid: AtomicU32, since: Mutex<f64>, job: Mutex<isize>, gate: tokio::sync::Mutex<()>, http: Client<HttpConnector, Body> }
+pub struct P1 { pub root: PathBuf, pub python: PathBuf, pub data: PathBuf, pub db: PathBuf, pub key: PathBuf, pub socle: Arc<crate::socle::Socle>, native: Mutex<Option<PathBuf>>, pub port: AtomicU16, pid: AtomicU32, since: Mutex<f64>, job: Mutex<isize>, gate: tokio::sync::Mutex<()>, http: Client<HttpConnector, Body> }
 
 impl P1 {
-    pub fn new(root: PathBuf, python: PathBuf, data: PathBuf, db: PathBuf, key: PathBuf) -> Self { Self { root, python, data, db, key, port: AtomicU16::new(0), pid: AtomicU32::new(0), since: Mutex::new(0.0), job: Mutex::new(0), gate: Default::default(), http: Client::builder(TokioExecutor::new()).build_http() } }
+    pub fn new(root: PathBuf, python: PathBuf, data: PathBuf, db: PathBuf, key: PathBuf, socle: Arc<crate::socle::Socle>) -> Self { Self { root, python, data, db, key, socle, native: Mutex::new(None), port: AtomicU16::new(0), pid: AtomicU32::new(0), since: Mutex::new(0.0), job: Mutex::new(0), gate: Default::default(), http: Client::builder(TokioExecutor::new()).build_http() } }
     pub fn running(&self) -> bool { let p = self.pid.load(Relaxed); p != 0 && self.port.load(Relaxed) != 0 && crate::sys::alive(p) }
-    pub fn state(&self) -> Value { let r = self.running(); json!({"state": if r { "RUNNING" } else { "STOPPED" }, "pid": if r { Some(self.pid.load(Relaxed)) } else { None }, "since": if r { Some(*self.since.get()) } else { None }}) }
+    pub fn state(&self) -> Value { let r = self.running(); json!({"state": if r { "RUNNING" } else { "STOPPED" }, "pid": if r { Some(self.pid.load(Relaxed)) } else { None }, "since": if r { Some(*self.since.get()) } else { None }, "modules_natifs": if r { json!(*self.native.get()) } else { Value::Null }}) }
     /// Le démarrage va toujours à son terme : une page quittée pendant ce temps abandonne sa demande, et ne doit pas faire oublier un service déjà lancé.
     pub async fn ensure(self: &Arc<Self>) -> Res<u16> {
         if self.running() { return Ok(self.port.load(Relaxed)); } let me = self.clone();
@@ -23,8 +23,10 @@ impl P1 {
         let port = std::net::TcpListener::bind("127.0.0.1:0").and_then(|l| l.local_addr()).map_err(|_| Fail(503, "P1_SERVICE_NO_PORT".into()))?.port();
         let cfg = self.data.join("p1_config.json"); let w = |e: std::io::Error| Fail(503, format!("P1_SERVICE_NOT_STARTED: {}", e.kind()));
         fs::write(&cfg, serde_json::to_vec_pretty(&json!({"port": port, "paths": {"database_path": self.db}})).unwrap()).map_err(w)?; let log = fs::File::create(self.data.join("p1_service.log")).map_err(w)?;
+        // Modules natifs du socle transmis, seulement si son dossier est conforme ; sinon ceux de ce dépôt, comme avant.
+        let native = { let k = self.socle.clone(); tokio::task::spawn_blocking(move || k.assembly()).await.unwrap_or(None) }; *self.native.get() = native.clone();
         let child = Command::new(&self.python).arg("-B").arg(self.root.join("backend").join("server.py")).args(["--host", "127.0.0.1", "--port", &port.to_string()]).current_dir(&self.root)
-            .env("OBSIDIA_P1_CONFIG", &cfg).env("OBSIDIA_FOUNDER_ACCESS_FILE", &self.key).env("OBSIDIA_HOST_SESSIONS", self.data.join("sessions.json")).env("PYTHONIOENCODING", "utf-8").env_remove("PYTHONUTF8")
+            .env("OBSIDIA_P1_CONFIG", &cfg).env("OBSIDIA_FOUNDER_ACCESS_FILE", &self.key).env("OBSIDIA_HOST_SESSIONS", self.data.join("sessions.json")).env("PYTHONIOENCODING", "utf-8").env_remove("PYTHONUTF8").env("OBSIDIA_P1_ASSEMBLY", native.unwrap_or_default())
             .stdin(Stdio::null()).stdout(log.try_clone().map_err(w)?).stderr(log).creation_flags(NO_WINDOW).spawn().map_err(w)?;
         // Le service P1 s'arrête avec l'hôte ; les terminaux, eux, ne dépendent pas de lui.
         unsafe { let mut j = self.job.get(); if *j == 0 { let h = CreateJobObjectW(std::ptr::null(), std::ptr::null()); let mut i: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed(); i.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; SetInformationJobObject(h, JobObjectExtendedLimitInformation, (&raw const i).cast(), size_of_val(&i) as u32); *j = h as isize; } AssignProcessToJobObject(*j as _, child.as_raw_handle() as _); }

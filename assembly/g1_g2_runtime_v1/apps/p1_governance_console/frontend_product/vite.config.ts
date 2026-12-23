@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 
 const git = (...a: string[]) => { try { return execFileSync("git", a, { encoding: "utf8" }).trim(); } catch { return ""; } };
 // Identité de l'interface, affichée dans Paramètres et comparée à celle de l'hôte.
-const ui = { release: "UI-R05", commit: (git("rev-parse", "--short=10", "HEAD") || "inconnu") + (git("status", "--porcelain", "--untracked-files=no", "--", ".") ? " (modifié)" : ""), built: new Date().toISOString() };
+const ui = { release: "UI-R06", commit: (git("rev-parse", "--short=10", "HEAD") || "inconnu") + (git("status", "--porcelain", "--untracked-files=no", "--", ".") ? " (modifié)" : ""), built: new Date().toISOString() };
 
 export default defineConfig({
   base: "/product-assets/",

@@ -6,6 +6,7 @@ pub mod launch;
 pub mod logs;
 pub mod organisation;
 pub mod p1;
+pub mod socle;
 pub mod sys;
 pub mod term;
 pub mod util;

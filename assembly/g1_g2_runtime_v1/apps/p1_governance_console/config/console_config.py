@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import Any
 
 CONSOLE_ROOT = Path(__file__).resolve().parents[1]
-ASSEMBLY_ROOT = CONSOLE_ROOT.parents[1]  # assembly/g1_g2_runtime_v1
+# Modules natifs : ceux de ce dépôt, ou ceux du socle P1 que l'hôte a vérifié et désigné (chemin absolu, lecture seule).
+_SOCLE = os.environ.get("OBSIDIA_P1_ASSEMBLY", "").strip()
+ASSEMBLY_ROOT = Path(_SOCLE) if _SOCLE and Path(_SOCLE).is_absolute() and Path(_SOCLE).is_dir() else CONSOLE_ROOT.parents[1]  # assembly/g1_g2_runtime_v1
 REPO_ROOT = ASSEMBLY_ROOT.parents[1]
 DEFAULT_CONFIG_PATH = CONSOLE_ROOT / "data" / "console_config.local.json"
 

@@ -3,7 +3,7 @@ use crate::util::{now, read_json, write_atomic};
 use serde_json::{json, Value};
 use std::{io::{Read, Write}, net::TcpStream, path::{Path, PathBuf}, time::Duration};
 
-pub struct Config { pub root: PathBuf, pub python: PathBuf, pub dist: PathBuf, pub data: PathBuf, pub db: PathBuf, pub key: PathBuf, pub port: u16 }
+pub struct Config { pub root: PathBuf, pub python: PathBuf, pub dist: PathBuf, pub data: PathBuf, pub db: PathBuf, pub key: PathBuf, pub port: u16, pub socle: Option<PathBuf>, pub commit: Option<String> }
 pub struct Ready { pub port: u16, pub key: String }
 
 /// Ordre : variables d'environnement, fichier `obsidia.json` à côté du programme, puis dossier de la console retrouvé en remontant.
@@ -13,7 +13,7 @@ pub fn config() -> Config {
     let root = get("OBSIDIA_HOST_ROOT", "racine").or_else(|| here.ancestors().find(|a| a.join("backend").join("server.py").is_file()).map(Path::to_path_buf)).unwrap_or(here.clone());
     let data = get("OBSIDIA_HOST_DATA", "donnees").unwrap_or_else(|| PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join("ObsidiaUiR03"));
     let python = get("OBSIDIA_HOST_PYTHON", "python").unwrap_or_else(|| root.join(".venv").join("Scripts").join("python.exe")); let port = std::env::var("OBSIDIA_HOST_PORT").ok().and_then(|p| p.parse().ok()).or(f["port"].as_u64().map(|p| p as u16)).unwrap_or(8440);
-    Config { dist: get("OBSIDIA_HOST_DIST", "interface").unwrap_or_else(|| root.join("frontend_product").join("dist")), key: data.join("founder_access.local"), db: data.join("registry.db"), root, python, data, port }
+    Config { dist: get("OBSIDIA_HOST_DIST", "interface").unwrap_or_else(|| root.join("frontend_product").join("dist")), key: data.join("founder_access.local"), db: data.join("registry.db"), root, python, data, port, socle: get("OBSIDIA_HOST_SOCLE", "socle"), commit: std::env::var("OBSIDIA_HOST_SOCLE_COMMIT").ok().or_else(|| f["socle_commit"].as_str().map(String::from)).filter(|x| !x.is_empty()) }
 }
 /// Reprise du registre de R02 par copie, une seule fois. L'original est ouvert en lecture seule et n'est jamais modifié.
 pub fn first_run(c: &Config) {

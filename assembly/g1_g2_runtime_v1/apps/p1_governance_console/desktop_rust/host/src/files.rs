@@ -36,6 +36,8 @@ fn lexical(raw: &str) -> Res<PathBuf> {
     Ok(p)
 }
 pub fn show(p: &Path) -> String { let t = dunce::simplified(p).to_string_lossy().into_owned(); t.strip_prefix(r"\\?\UNC\").map(|r| format!(r"\\{r}")).unwrap_or(t) }
+/// Écriture Windows habituelle du même chemin, sans toucher au disque.
+pub fn plain(p: &Path) -> PathBuf { p.components().collect() }
 pub fn resolve(raw: &str) -> Res<PathBuf> {
     let p = lexical(raw)?;
     let r = fs::canonicalize(&p).map_err(|e| if e.kind() == io::ErrorKind::PermissionDenied { Fail(403, "ACCESS_REFUSED_BY_WINDOWS".into()) } else { Fail(404, "PATH_NOT_FOUND".into()) })?;
