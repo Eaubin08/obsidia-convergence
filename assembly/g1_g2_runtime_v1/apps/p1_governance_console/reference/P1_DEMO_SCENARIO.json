@@ -606,6 +606,205 @@
    "limite": "Raccordement automatique à une session produit non démontré."
   },
   {
+   "titre": "Ajouter un acteur candidat à l'organisation de laboratoire",
+   "role": "Préparer l'exécutant candidat d'une mission.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "organisation",
+    "ajouter",
+    "acteur",
+    "actor:lab-exec",
+    "--entree",
+    "{LAB}/org.json"
+   ],
+   "lignes": 10,
+   "sens": "L'acteur est déclaré (non authentifié) ; recalcul des empreintes en cascade.",
+   "limite": "Déclaration seulement."
+  },
+  {
+   "titre": "Missions (F6) : déclarer objectif, responsable, candidats, ressources",
+   "role": "Créer une mission dans l'organisation : périmètre, responsable, exécutants candidats, ressources.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "mission",
+    "declarer",
+    "mission:lab-inspection",
+    "--objectif",
+    "Inspecter le site",
+    "--responsable",
+    "actor:ada",
+    "--candidats",
+    "actor:lab-exec",
+    "--ressources",
+    "tool:desk",
+    "--capacites",
+    "capability:review",
+    "--entree",
+    "{LAB}/org.json"
+   ],
+   "lignes": 10,
+   "sens": "La mission est déclarée ; `organisation mission` en donne le dossier (compatibilité des candidats, ressources, tâches).",
+   "limite": "Aucune affectation validée, aucun pouvoir conféré."
+  },
+  {
+   "titre": "Mission bornée native : création, contrat candidat et suivi",
+   "role": "Créer la mission persistante dans un dépôt de laboratoire (jamais le vôtre) et lire son état.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "mission",
+    "creer",
+    "demo-inspection",
+    "--objectif",
+    "Inspecter le site",
+    "--chemins",
+    "notes.txt",
+    "--mandat-ref",
+    "fondateur:mandat-lab",
+    "--responsable",
+    "actor:ada",
+    "--executant",
+    "actor:lab-exec"
+   ],
+   "lignes": 6,
+   "sens": "La mission native est créée, son unité de travail isolée liée ; son état se relit à tout moment (`mission etat`).",
+   "limite": "Le contrat est un candidat non autorisant."
+  },
+  {
+   "titre": "Reprise refusée sans preuves (F13)",
+   "role": "Une mission sans HOLD ni décision humaine ne peut pas être « reprise ».",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "mission",
+    "reprendre",
+    "demo-inspection"
+   ],
+   "lignes": 10,
+   "sens": "Refus constitutionnel : aucune reprise sans HOLD ouvert et décision humaine enregistrée.",
+   "limite": "Refus légitime."
+  },
+  {
+   "titre": "Suspendre la mission : HOLD et question à l'humain",
+   "role": "Ouvrir un HOLD borné : la mission attend une décision humaine.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "mission",
+    "suspendre",
+    "demo-inspection",
+    "--raison",
+    "périmètre à confirmer",
+    "--question",
+    "Confirmez-vous le périmètre ?",
+    "--option",
+    "CONFIRMER",
+    "--option",
+    "MAINTAIN_HOLD"
+   ],
+   "lignes": 10,
+   "sens": "Le HOLD est enregistré avec ses options bornées."
+  },
+  {
+   "titre": "Décision humaine puis reprise effective avec checkpoint",
+   "role": "La décision est celle de l'opérateur (référence fournie) ; la reprise persiste un checkpoint.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "mission",
+    "decision",
+    "demo-inspection",
+    "--option",
+    "CONFIRMER",
+    "--ref-humaine",
+    "fondateur:decision-demo"
+   ],
+   "lignes": 10,
+   "sens": "Décision enregistrée ; la CLI ne décide rien à votre place."
+  },
+  {
+   "titre": "Reprise effective et revalidation par un nouveau processus",
+   "role": "La reprise est effective ; chaque étape est un processus Python distinct, donc le checkpoint survit au redémarrage.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "mission",
+    "reprendre",
+    "demo-inspection"
+   ],
+   "lignes": 10,
+   "sens": "HOLD résolu, checkpoint de reprise persisté.",
+   "limite": "Aucun ticket, aucun effet réel."
+  },
+  {
+   "titre": "Revalider le checkpoint de reprise",
+   "role": "Contrôle de dérive du dépôt et de la chaîne de décision.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "mission",
+    "verifier-reprise",
+    "demo-inspection"
+   ],
+   "lignes": 10,
+   "sens": "`resumable: true` tant que le dépôt et la chaîne n'ont pas dérivé."
+  },
+  {
+   "titre": "Capacités : une demande d'écriture n'accorde rien (F10)",
+   "role": "Le paramètre --ecriture est un critère de sélection, jamais un droit.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "capacites",
+    "resoudre",
+    "--format",
+    "CSV_BYTES",
+    "--ecriture"
+   ],
+   "lignes": 10,
+   "sens": "Sans mandat, aucune sélection ; avec mandat sans droit WRITE, refus ; aucune capacité d'écriture n'est installée.",
+   "limite": "Refus légitime."
+  },
+  {
+   "titre": "Offres commerciales (C22) : structure vide, rien d'inventé",
+   "role": "Préparer la structure d'une offre sans prix ni conditions.",
+   "native": "fonctions (CLI P1 unique)",
+   "zone": "fonctions",
+   "argv": [
+    "--base",
+    "{LAB}",
+    "offres",
+    "modele",
+    "--segment",
+    "B2B",
+    "--sortie",
+    "{LAB}/offre_b2b.json"
+   ],
+   "lignes": 4,
+   "sens": "Une structure vide est écrite : prix, conditions, périmètre juridique et validation restent au Fondateur.",
+   "limite": "Aucune offre validée."
+  },
+  {
    "titre": "Les 15 fonctionnalités commerciales : commande, préconditions, limites",
    "role": "Produit : ce que le client doit pouvoir faire (matrice P1 du 14/12).",
    "native": "reference/P1_CLI_ENTRYPOINTS.json (rapprochement des 15 fonctionnalités et des CLI existantes)",

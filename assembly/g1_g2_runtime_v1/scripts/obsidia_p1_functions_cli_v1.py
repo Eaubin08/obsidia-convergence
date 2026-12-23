@@ -6,12 +6,14 @@ aucun ticket ; KX108 seul décide, et il répond HOLD tant que l'exécution n'es
 Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) : rien n'est écrit ailleurs.
 
   traducteurs catalogue | traduire --format F (--texte T | --fichier P) [--cible C]
-  capacites   liste | resoudre --format F --mandat M.json [--domaine D] [--lecture-seule/--ecriture]
+  capacites   liste | resoudre --format F --mandat M.json [--domaine D] [--ressource R] [--ecriture : simple demande, n'accorde rien]
   workflow    creer --nom N --etapes a,b,c | lister | voir ID | modifier ID --ajouter X --apres Y | valider ID | executer ID
   parcours    [N …]   rejoue les parcours réels des 15 fonctionnalités et affiche les critères de contrat
   diagnostic  [--entree enveloppe.json] [--at ISO]      (C19, niveau 2)
   construire  --besoin besoin.json [--mandat M.json]    (C20, niveau 3)
   organisation modele --sortie f.json | ajouter acteur|service|ressource|responsabilite REF --entree f.json | affecter --acteur A --fonction F --entree f.json
+  mission     declarer REF … --entree org.json | creer NOM … | etat|suspendre|decision|reprendre|verifier-reprise NOM
+  offres      modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
 """
 from __future__ import annotations
@@ -104,7 +106,7 @@ def cmd_cap_resoudre(a) -> int:
     import obsidia_p1_capability_resolver_v1 as R
     mandate = json.loads(Path(a.mandat).read_text(encoding="utf-8")) if a.mandat else None
     r = R.resolve_capability(source_format=a.format, mandate=mandate, domain=a.domaine, target_format=a.cible,
-                             restrictions={"read_only": not a.ecriture})
+                             requested_write=a.ecriture, required_resources=a.ressource or None)
     out(_json(r))
     ok = r["status"] == "CAPABILITY_SELECTION_CANDIDATE"
     out("Ce que cela veut dire : " + ("capacité sélectionnée comme CANDIDAT, dans le mandat et en bonne santé ; elle n'est pas exécutée."
@@ -488,6 +490,242 @@ def cmd_parcours(a) -> int:
 
 MANDAT_LAB = {"mandate_id": "mandat-lab-parcours", "allowed_formats": ["JSON_TEXT", "CSV_BYTES"], "domains": ["lab-org"], "expires_at": "2099-01-01T00:00:00+00:00"}
 
+# ───────────────────────── F6 / F13 : missions (déclaration d'organisation + mission bornée persistante) ─────────────────────────
+def cmd_mission_declarer(a) -> int:
+    """Déclare une mission dans l'organisation de laboratoire : objectif, périmètre (unité), responsable, candidats, ressources."""
+    d = _charge(a.entree)
+    ext = d["mission_extension"]
+    org = d["actor_assignment_extension"]
+    if any(m["mission_ref"] == a.ref for m in ext["missions"]):
+        out(f"Refus : la mission {a.ref} existe déjà.")
+        return 2
+    connus = {x["actor_ref"] for x in org["actors"]}
+    ressources_org = {x["resource_ref"] for x in org["resources"]}
+    cands = [x for x in (a.candidats or "").split(",") if x]
+    inconnus = [x for x in [a.responsable, *cands] if x not in connus]
+    if inconnus:
+        out(f"Refus : acteur(s) non déclaré(s) dans l'organisation : {', '.join(inconnus)} (ajoutez-les d'abord : `organisation ajouter acteur`).")
+        return 2
+    res = [x for x in (a.ressources or "").split(",") if x]
+    manque = [x for x in res if x not in ressources_org]
+    nouveau = json.loads(json.dumps(ext["missions"][0]))
+    slug = a.ref.split(":")[-1]
+    nouveau.update(mission_ref=a.ref, objective_ref="objective:" + slug, description_ref="description:" + slug, lead_actor_ref=a.responsable,
+                   requester_ref=a.responsable, requester_role_ref=a.responsable, candidate_actor_refs=[a.responsable, *cands], resource_refs=res,
+                   unit_ref=a.unite or nouveau["unit_ref"], required_capability_refs=[x for x in (a.capacites or "").split(",") if x], task_refs=[],
+                   document_state="PROPOSED", expected_outcome_refs=["outcome:" + slug])
+    ext["missions"].append(nouveau)
+    _rehash(d, "mission_extension")
+    _ecrire(d, a.sortie or a.entree)
+    out(f"Mission « {a.ref} » déclarée ({len(ext['missions'])} au total) · objectif : {a.objectif} · responsable : {a.responsable} · candidats : {', '.join(cands) or 'aucun'}")
+    if manque:
+        out(f"Attention : ressources non déclarées dans l'organisation : {', '.join(manque)} (le dossier de mission le signalera).")
+    out("Déclaration seulement : aucun pouvoir, aucune affectation validée. Suivre : `organisation mission --input … --mission " + a.ref + "`.")
+    return 0
+
+
+def _mdir(base: Path, nom: str) -> Path:
+    return base / "missions" / nom
+
+
+def _mod():
+    import obsidia_bounded_mission_v0 as M
+    return M
+
+
+def _wu(meta: dict):
+    M = _mod()
+    return M._WU.IsolatedWorkUnit(**meta["work_unit"])
+
+
+def _charge_meta(a) -> dict | None:
+    f = _mdir(Path(a.base), a.nom) / "mission.json"
+    if not f.is_file():
+        out(f"Mission « {a.nom} » inconnue dans {a.base} (créez-la avec `mission creer`).")
+        return None
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+def cmd_mission_creer(a) -> int:
+    """Crée une mission bornée persistante dans un dépôt de LABORATOIRE (jamais le vôtre) et lie son unité de travail isolée."""
+    import dataclasses
+    M = _mod()
+    d = _mdir(Path(a.base), a.nom)
+    if (d / "mission.json").exists():
+        out(f"Refus : la mission « {a.nom} » existe déjà.")
+        return 2
+    repo, wt = d / "depot-labo", d / "worktree-labo"
+    repo.mkdir(parents=True, exist_ok=True)
+    g = lambda *x: subprocess.run(["git", *x], capture_output=True, text=True, check=True)
+    g("init", str(repo))
+    g("-C", str(repo), "-c", "user.name=Lab", "-c", "user.email=lab@example.invalid", "commit", "--allow-empty", "-m", "depot de laboratoire")
+    base_sha = g("-C", str(repo), "rev-parse", "HEAD").stdout.strip()
+    wu = M._WU.create_isolated_work_unit(repo_root=repo, base_sha=base_sha, branch_name="p1-" + a.nom, worktree_path=wt,
+                                         work_unit_id="p1-" + a.nom, main_worktree_path=repo)
+    if wu["status"] != M._WU.WORK_UNIT_CREATED:
+        out(f"Refus : unité de travail non créée ({wu.get('reason')}).")
+        return 2
+    chemins = [x for x in a.chemins.split(",") if x]
+    cr = M.create_bounded_mission(objective=a.objectif, repository_identity="depot-labo-" + a.nom, canonical_base_sha=base_sha, branch_name="p1-" + a.nom,
+                                  worktree_path=wt, main_worktree_path=repo,
+                                  scope={"allowed_operation_shapes": ["APPLY_CANDIDATE_PATCH"], "allowed_target_paths": chemins, "max_actions": a.max_actions, "max_retries_per_action": 0},
+                                  human_mandate_reference=a.mandat_ref, mission_store_dir=d / "store", created_by="LAB_FIXTURE")
+    if cr["status"] != M.STATUS_MISSION_CREATED:
+        out(f"Refus : {cr.get('status')} / {cr.get('reason')}")
+        return 2
+    b = M.bind_work_unit(mission_id=cr["mission_id"], work_unit=wu["work_unit"], mission_store_dir=d / "store")
+    meta = {"nom": a.nom, "mission_id": cr["mission_id"], "work_unit": dataclasses.asdict(wu["work_unit"]),
+            "declaration_candidate": {"objectif": a.objectif, "perimetre_chemins": chemins, "max_actions": a.max_actions, "mandat_ref": a.mandat_ref,
+                                      "responsable": a.responsable, "executant_candidat": a.executant, "ressources": [x for x in (a.ressources or "").split(",") if x],
+                                      "statut": "CANDIDAT_NON_AUTORISANT"}}
+    (d / "mission.json").write_text(_json(meta), encoding="utf-8")
+    out(f"Mission bornée créée : {cr['mission_id']} · état {b.get('current_state') or cr['current_state']} · périmètre {', '.join(chemins)} · {a.max_actions} action(s) max")
+    out(f"Responsable : {a.responsable or '—'} · exécutant candidat : {a.executant or '—'} (déclarations ; aucune autorité accordée). Contrat préparé : {d / 'mission.json'}")
+    out("Suivre : `fonctions mission etat " + a.nom + "`.")
+    return 0
+
+
+def cmd_mission_etat(a) -> int:
+    meta = _charge_meta(a)
+    if not meta:
+        return 2
+    M = _mod()
+    d = _mdir(Path(a.base), a.nom)
+    pr = M.project_mission(mission_id=meta["mission_id"], mission_store_dir=d / "store", hold_store_dir=d / "holds")
+    out(f"Mission {a.nom} ({meta['mission_id']}) : état {pr.get('current_state')} · révision {pr.get('revision')} · statut de projection {pr.get('status')}")
+    if pr.get("active_hold_id"):
+        out(f"HOLD actif : {pr['active_hold_id']} (décision humaine requise)")
+    ref = d / "reprise.json"
+    out("Checkpoint de reprise persisté : " + ("oui (" + str(ref) + ")" if ref.is_file() else "non"))
+    out(f"Déclaration candidate : {_json(meta['declaration_candidate'])[:400]}")
+    return 0 if pr.get("status") == M.STATUS_PROJECTION_OK else 2
+
+
+def cmd_mission_suspendre(a) -> int:
+    meta = _charge_meta(a)
+    if not meta:
+        return 2
+    M = _mod()
+    d = _mdir(Path(a.base), a.nom)
+    r = M.open_mission_hold(mission_id=meta["mission_id"], hold_type=a.type, reason=a.raison, question_for_human=a.question,
+                            evidence_refs=a.preuve or [], bounded_options=a.option or ["MAINTAIN_HOLD", "REQUEST_MORE_EVIDENCE"],
+                            mission_store_dir=d / "store", hold_store_dir=d / "holds")
+    out(f"{r.get('status')} · {r.get('reason') or ''}")
+    if r.get("hold_id"):
+        meta["hold"] = {"hold_id": r["hold_id"], "hold_record_hash": r.get("hold_record_hash") or r.get("mission_hold_record_hash")}
+        (d / "mission.json").write_text(_json(meta), encoding="utf-8")
+        out(f"HOLD ouvert : {r['hold_id']} · options bornées : {', '.join(a.option or ['MAINTAIN_HOLD', 'REQUEST_MORE_EVIDENCE'])}")
+    return 0 if r.get("status") == M.STATUS_HOLD_OPENED else 2
+
+
+def cmd_mission_decision(a) -> int:
+    """Enregistre la décision HUMAINE d'un HOLD de mission. La CLI n'invente rien : l'option et la référence sont les vôtres."""
+    meta = _charge_meta(a)
+    if not meta or "hold" not in meta:
+        out("Aucun HOLD enregistré pour cette mission." if meta else "")
+        return 2
+    M = _mod()
+    d = _mdir(Path(a.base), a.nom)
+    r = M.record_human_mission_decision(mission_id=meta["mission_id"], hold_id=meta["hold"]["hold_id"], hold_record_hash=meta["hold"]["hold_record_hash"],
+                                        chosen_option=a.option, human_decision_ref=a.ref_humaine, mission_store_dir=d / "store",
+                                        hold_store_dir=d / "holds", decision_store_dir=d / "decisions")
+    out(f"{r.get('status')} · {r.get('reason') or ''}")
+    if r.get("decision_id") or r.get("human_mission_decision_id"):
+        meta["decision_id"] = r.get("decision_id") or r.get("human_mission_decision_id")
+        (d / "mission.json").write_text(_json(meta), encoding="utf-8")
+    return 0 if "RECORDED" in str(r.get("status")) or meta.get("decision_id") else 2
+
+
+def cmd_mission_reprendre(a) -> int:
+    """Reprise : exige un HOLD, la décision humaine liée, le dépôt propre ; sinon refus constitutionnel. Persiste le checkpoint de reprise."""
+    meta = _charge_meta(a)
+    if not meta:
+        return 2
+    M = _mod()
+    d = _mdir(Path(a.base), a.nom)
+    if "hold" not in meta or "decision_id" not in meta:
+        out("Refus : reprise impossible sans HOLD ouvert ET décision humaine enregistrée (aucune reprise sans preuve).")
+        return 2
+    r = M.resolve_mission_hold(mission_id=meta["mission_id"], hold_id=meta["hold"]["hold_id"], human_mission_decision_id=meta["decision_id"],
+                               work_unit=_wu(meta), mission_store_dir=d / "store", hold_store_dir=d / "holds", decision_store_dir=d / "decisions")
+    out(f"{r.get('status')} · {r.get('reason') or ''}")
+    if r.get("status") != M.STATUS_HOLD_RESOLVED:
+        return 2
+    (d / "reprise.json").write_text(_json(r["resume_reference"]), encoding="utf-8")
+    out(f"Reprise effective : état {r['current_state']} · révision {r['revision']} · checkpoint persisté dans {d / 'reprise.json'}")
+    out("Aucun ticket, aucun EAH créé par la reprise ; l'exécution réelle reste soumise au noyau (HOLD).")
+    return 0
+
+
+def cmd_mission_verifier_reprise(a) -> int:
+    """Après redémarrage : revalide le checkpoint de reprise persisté contre l'état courant (dérive, dépôt, décision)."""
+    meta = _charge_meta(a)
+    if not meta:
+        return 2
+    M = _mod()
+    d = _mdir(Path(a.base), a.nom)
+    f = d / "reprise.json"
+    if not f.is_file():
+        out("Refus : aucun checkpoint de reprise persisté.")
+        return 2
+    r = M.check_resume_preconditions(resume_reference=json.loads(f.read_text(encoding="utf-8")), mission_id=meta["mission_id"], work_unit=_wu(meta),
+                                     mission_store_dir=d / "store", hold_store_dir=d / "holds", decision_store_dir=d / "decisions")
+    out(_json(r))
+    return 0 if r.get("resumable") else 2
+
+# ───────────────────────── C22 : structure des offres commerciales (aucune offre, aucun prix inventés) ─────────────────────────
+OFFER_SEGMENTS = ("B2B", "B2C", "B2G")
+OFFER_FOUNDER_FIELDS = ("prix", "devise", "conditions_contractuelles", "perimetre_juridique", "duree", "support")
+FEATURES_P1 = list(range(1, 16))
+
+
+def offer_template(segment: str) -> dict:
+    return {"schema": "P1_COMMERCIAL_OFFER_DECLARATION_V1", "segment": segment, "offre_ref": None, "intitule": None,
+            "fonctionnalites_incluses": [], "statut": "NON_DEFINIE",
+            **{k: None for k in OFFER_FOUNDER_FIELDS},
+            "decision_fondateur_ref": None, "validee": False,
+            "avertissement": "Structure vide. Prix, conditions, périmètre juridique, durée et support relèvent d'une décision du Fondateur ; la CLI n'en invente aucun et ne valide aucune offre."}
+
+
+def verify_offer(o: dict) -> list[str]:
+    err = []
+    if o.get("schema") != "P1_COMMERCIAL_OFFER_DECLARATION_V1":
+        err.append("SCHEMA_INVALIDE")
+    if o.get("segment") not in OFFER_SEGMENTS:
+        err.append("SEGMENT_INVALIDE")
+    bad = [f for f in o.get("fonctionnalites_incluses", []) if f not in FEATURES_P1]
+    if bad:
+        err.append(f"FONCTIONNALITES_INCONNUES:{bad}")
+    founder_filled = [k for k in OFFER_FOUNDER_FIELDS if o.get(k) is not None]
+    if (founder_filled or o.get("validee")) and not o.get("decision_fondateur_ref"):
+        err.append("CHAMPS_DU_FONDATEUR_RENSEIGNES_SANS_DECISION_FONDATEUR_REF")
+    if o.get("validee") is True and any(o.get(k) is None for k in OFFER_FOUNDER_FIELDS):
+        err.append("OFFRE_DECLAREE_VALIDEE_AVEC_CHAMPS_MANQUANTS")
+    if o.get("validee") is True:
+        err.append("VALIDATION_COMMERCIALE_NON_PORTEE_PAR_LA_CLI")
+    return err
+
+
+def cmd_offre_modele(a) -> int:
+    if Path(a.sortie).exists():
+        out(f"Refus : {a.sortie} existe déjà.")
+        return 2
+    _ecrire(offer_template(a.segment), a.sortie)
+    out(f"Structure d'offre {a.segment} vide écrite dans {a.sortie}. Prix, conditions et validation : décision du Fondateur (rien n'est inventé).")
+    return 0
+
+
+def cmd_offre_verifier(a) -> int:
+    o = _charge(a.fichier)
+    err = verify_offer(o)
+    if err:
+        out("Offre REFUSÉE : " + ", ".join(err))
+        return 2
+    manquants = [k for k in OFFER_FOUNDER_FIELDS if o.get(k) is None]
+    out(f"Structure conforme · statut {o.get('statut')} · à définir par le Fondateur : {', '.join(manquants) or 'rien'}")
+    out("Aucune offre validée, aucun prix : la conformité de structure n'est pas une validation commerciale.")
+    return 0
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -502,7 +740,7 @@ def main(argv=None) -> int:
     c = top.add_parser("capacites").add_subparsers(dest="cmd", required=True)
     c.add_parser("liste").set_defaults(fn=cmd_cap_liste)
     x = c.add_parser("resoudre"); x.add_argument("--format", required=True); x.add_argument("--mandat"); x.add_argument("--domaine")
-    x.add_argument("--cible"); x.add_argument("--ecriture", action="store_true"); x.add_argument("--journal"); x.set_defaults(fn=cmd_cap_resoudre)
+    x.add_argument("--cible"); x.add_argument("--ecriture", action="store_true", help="DEMANDE d'écriture (critère) : n'accorde aucun droit"); x.add_argument("--ressource", action="append"); x.add_argument("--journal"); x.set_defaults(fn=cmd_cap_resoudre)
 
     w = top.add_parser("workflow").add_subparsers(dest="cmd", required=True)
     x = w.add_parser("creer"); x.add_argument("--nom", required=True); x.add_argument("--etapes", required=True)
@@ -524,6 +762,24 @@ def main(argv=None) -> int:
     x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_org_affecter)
 
     x = top.add_parser("parcours"); x.add_argument("numero", nargs="*"); x.set_defaults(fn=cmd_parcours)
+
+    ms = top.add_parser("mission").add_subparsers(dest="cmd", required=True)
+    x = ms.add_parser("declarer"); x.add_argument("ref"); x.add_argument("--objectif", required=True); x.add_argument("--responsable", required=True)
+    x.add_argument("--candidats"); x.add_argument("--ressources"); x.add_argument("--unite"); x.add_argument("--capacites")
+    x.add_argument("--entree", required=True); x.add_argument("--sortie"); x.set_defaults(fn=cmd_mission_declarer)
+    x = ms.add_parser("creer"); x.add_argument("nom"); x.add_argument("--objectif", required=True); x.add_argument("--chemins", required=True)
+    x.add_argument("--max-actions", dest="max_actions", type=int, default=1); x.add_argument("--mandat-ref", dest="mandat_ref", required=True)
+    x.add_argument("--responsable"); x.add_argument("--executant"); x.add_argument("--ressources"); x.set_defaults(fn=cmd_mission_creer)
+    for n, f in (("etat", cmd_mission_etat), ("reprendre", cmd_mission_reprendre), ("verifier-reprise", cmd_mission_verifier_reprise)):
+        x = ms.add_parser(n); x.add_argument("nom"); x.set_defaults(fn=f)
+    x = ms.add_parser("suspendre"); x.add_argument("nom"); x.add_argument("--type", default="SECURITY_OR_PROTECTED_BOUNDARY"); x.add_argument("--raison", required=True)
+    x.add_argument("--question", required=True); x.add_argument("--option", action="append"); x.add_argument("--preuve", action="append"); x.set_defaults(fn=cmd_mission_suspendre)
+    x = ms.add_parser("decision"); x.add_argument("nom"); x.add_argument("--option", required=True); x.add_argument("--ref-humaine", dest="ref_humaine", required=True)
+    x.set_defaults(fn=cmd_mission_decision)
+
+    of = top.add_parser("offres").add_subparsers(dest="cmd", required=True)
+    x = of.add_parser("modele"); x.add_argument("--segment", choices=OFFER_SEGMENTS, required=True); x.add_argument("--sortie", required=True); x.set_defaults(fn=cmd_offre_modele)
+    x = of.add_parser("verifier"); x.add_argument("fichier"); x.set_defaults(fn=cmd_offre_verifier)
 
     m = top.add_parser("memoire").add_subparsers(dest="cmd", required=True)
     x = m.add_parser("creer"); x.add_argument("--session", required=True); x.add_argument("--relation", action="append"); x.set_defaults(fn=cmd_mem_creer)

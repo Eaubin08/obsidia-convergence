@@ -22,6 +22,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -42,6 +50,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -62,6 +78,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -82,6 +106,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -102,13 +134,21 @@
     "autorisation_requise": false,
     "refus_legitime_observe": true,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": true,
+    "manquante": false
    }
   },
   {
    "n": 6,
    "nom": "Délégation de tâches et missions",
    "fonction_native": "obsidia_product_admin_journey_v1 + mission_delegation_review",
-   "commande": "p1 organisation delegations|missions|mission|tasks|dependencies|review --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | création/modification de déclarations : fonctions organisation modele|ajouter|affecter",
+   "commande": "p1 organisation delegations|missions|mission|tasks|dependencies|review --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | fonctions mission declarer REF --objectif O --responsable R [--candidats …] [--ressources …] --entree org.json ; fonctions mission creer|etat NOM",
    "parametres": "--mission --actor --assignment",
    "preconditions": "Enveloppe ; délégation explicite requise",
    "resultat": "Dossier de mission, tâches, dépendances, revue gouvernée",
@@ -122,6 +162,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -142,6 +190,14 @@
     "autorisation_requise": true,
     "refus_legitime_observe": true,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -162,6 +218,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -182,13 +246,21 @@
     "autorisation_requise": true,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": false,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
    "n": 10,
    "nom": "Sélection des capacités et exécuteurs",
    "fonction_native": "obsidia_capability_graph_v0 (branches JarJar g3–g7, hors périmètre P1 actuel)",
-   "commande": "fonctions capacites liste | fonctions capacites resoudre --format F --mandat M.json [--domaine D] [--journal J]",
+   "commande": "fonctions capacites liste | fonctions capacites resoudre --format F --mandat M.json [--domaine D] [--journal J] [--ecriture = simple demande, n'accorde aucun droit] [--ressource R]",
    "parametres": "Mandat JSON (formats, domaines, expiration)",
    "preconditions": "—",
    "resultat": "Capacité sélectionnée comme CANDIDAT dans le mandat et en bonne santé ; sinon refus motivé (pas de mandat, hors mandat, expiré, indisponible)",
@@ -202,6 +274,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": true,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -222,6 +302,14 @@
     "autorisation_requise": true,
     "refus_legitime_observe": true,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -242,16 +330,24 @@
     "autorisation_requise": false,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
    "n": 13,
    "nom": "Attentes, refus et reprise",
    "fonction_native": "obsidia_governance_cli_v1 (HOLD/refus) + replay",
-   "commande": "p1 gouvernance execute --operation WORLD_ACTION|CREATE_TARGET_FROM_SOURCE|UPDATE_TARGET_FROM_SOURCE ; p1 organisation project-change|impacts|compare",
+   "commande": "fonctions mission suspendre|decision|reprendre|verifier-reprise NOM (reprise effective après redémarrage, checkpoint persisté) ; organisation project-change (projection)",
    "parametres": "--operation",
    "preconditions": "Aucune",
-   "resultat": "HOLD avec raison (G1_G2_EXECUTION_NOT_RELEASED)",
+   "resultat": "Mission reprise avec checkpoint persisté, ou refus constitutionnel (sans HOLD, sans décision humaine, dépôt dérivé)",
    "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Refus cibles, reprise non qualifiee ; écart restant : Suivi d etat et reprise idempotente",
    "preuves": "Hash de la réponse",
    "rejouee_dans_la_demonstration_du_22_12": true,
@@ -262,6 +358,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": true,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -282,6 +386,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
    }
   },
   {
@@ -302,6 +414,14 @@
     "autorisation_requise": false,
     "refus_legitime_observe": false,
     "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": true,
+    "manquante": false
    }
   }
  ],

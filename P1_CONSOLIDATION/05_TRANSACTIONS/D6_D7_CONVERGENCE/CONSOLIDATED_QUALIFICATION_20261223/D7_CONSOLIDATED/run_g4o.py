@@ -15,7 +15,7 @@ def main():
         env={k:v for k,v in os.environ.items() if not k.upper().startswith(('OBSIDIA_','PYTEST_','S34_','P1_LAB_','GIT_'))}
         env.update(PYTHONPATH=os.pathsep.join([str(root),str(root/'scripts')]),P1_LAB_RUNTIME=str(root),PYTHONDONTWRITEBYTECODE='1',PYTEST_DISABLE_PLUGIN_AUTOLOAD='1',LOCALAPPDATA=str(app),APPDATA=str(app),S34_D_LAB_ROOT=str(scratch),OBSIDIA_ENV='TEST',OBSIDIA_KX108_SECRET_KEY=secrets.token_hex(32),GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=str(gitcfg),GIT_TERMINAL_PROMPT='0')
         files=['test_g4o_on_s34_world.py']
-        result=run_suite(pack,scratch,env,'G4O_ON_S34_WORLD',files,16)
+        result=run_suite(pack,scratch,env,'G4O_ON_S34_WORLD',files,17)
     check(root,m['runtime_sha256']);check(pack,m['pack_sha256'])
     print('CHECKED_RUNTIME_SOURCES_UNCHANGED=True\nLAB_TEMPORARY_STORES_REMOVED=True')
     print('G4O_ON_S34_WORLD_PASS='+str(result[4]))

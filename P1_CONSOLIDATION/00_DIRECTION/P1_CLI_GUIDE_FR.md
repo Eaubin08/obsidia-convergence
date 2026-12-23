@@ -43,18 +43,25 @@ Toutes les commandes s'écrivent `python obsidia_p1_cli_v1.py fonctions …`. Le
 | La consulter, vérifier une habilitation | `organisation overview|actors|assignments|eligibility --input org.json --at 2026-12-15T10:00:00Z` |
 | Faire un diagnostic (niveau 2) | `fonctions diagnostic --entree org.json` |
 | Traduire un document ou du code | `fonctions traducteurs traduire --format PYTHON_SOURCE --fichier code.py` (liste : `traducteurs catalogue`) |
-| Choisir la capacité d'un format dans un mandat | `fonctions capacites resoudre --format CSV_BYTES --mandat mandat.json --domaine mon-domaine` |
+| Choisir la capacité d'un format dans un mandat | `fonctions capacites resoudre --format CSV_BYTES --mandat mandat.json --domaine mon-domaine [--ressource tool:desk] [--ecriture]` (`--ecriture` n'est qu'une demande : elle n'accorde jamais de droit) |
 | Créer, modifier, valider un workflow | `fonctions workflow creer --nom X --etapes a,b,c` puis `modifier`, `valider`, `lister`, `executer` (= HOLD) |
 | Préparer une construction (niveau 3) | `fonctions construire --besoin besoin.json --mandat mandat.json` |
+| Déclarer une mission dans l'organisation | `fonctions mission declarer mission:x --objectif "…" --responsable actor:ada --candidats actor:martin --ressources tool:desk --entree org.json` |
+| Créer une mission bornée persistante (laboratoire) | `fonctions mission creer NOM --objectif "…" --chemins notes.txt --mandat-ref fondateur:mandat` puis `mission etat NOM` |
+| Suspendre, décider, reprendre | `mission suspendre NOM --raison … --question … --option A --option B` · `mission decision NOM --option A --ref-humaine fondateur:ref` · `mission reprendre NOM` · `mission verifier-reprise NOM` |
+| Préparer la structure d'une offre | `fonctions offres modele --segment B2B --sortie offre.json` puis `offres verifier offre.json` (aucun prix inventé) |
 | Créer et reprendre un checkpoint de mémoire | `fonctions memoire creer --session S --relation src,cible,DIRECT,STRONG,preuve` puis `lister`, `voir`, `reprendre` |
 | Vérifier les 15 fonctionnalités d'un coup | `fonctions parcours` (ou `fonctions parcours 7`) |
 
-Un mandat est un petit fichier JSON : `{"mandate_id":"m1","allowed_formats":["CSV_BYTES"],"domains":["mon-domaine"],"expires_at":"2099-01-01T00:00:00+00:00"}`. Sans mandat valide, la sélection est refusée : c'est voulu.
+Un mandat est un petit fichier JSON : `{"mandate_id":"m1","allowed_formats":["CSV_BYTES"],"domains":["mon-domaine"],"rights":["READ"],"resources":["tool:desk"],"expires_at":"2099-01-01T00:00:00+00:00"}`. Sans mandat valide, la sélection est refusée : c'est voulu.
 
 ## Fonctionnalités commerciales : état au 23/12/2026
 Chacune a un parcours réel rejoué par `fonctions parcours` (15 sur 15 conformes) et des critères de contrat (création, consultation, modification, affectations, préparation, contrôles, résultat, persistance, reprise, preuves) classés « démontré », « non applicable » ou « non démontré » dans `P1_FEATURE_JOURNEYS.json`.
 - Complètes au terminal sur leur périmètre : 3 Traducteurs industriels · 4 Administration des organisations (création, modification, consultation, diagnostic) · 5 Utilisateurs, fonctions, permissions · 7 Workflows (graphe candidat) · 10 Sélection des capacités (résolveur par mandat, santé réelle).
 - Lecture, préparation et refus légitimes : 1, 2, 6, 8, 9, 11, 12, 13, 14, 15.
-- Limites déclarées : 6 (pas de commande de création de mission), 9 (construction réelle = autorisation humaine), 11 (exécution = HOLD), 13 (reprise en projection seulement), 12/14/15 (pas d'écriture).
+- Limites déclarées : 6 (pas de modification d'une mission déjà déclarée), 9 (construction réelle = autorisation humaine), 11 (exécution = HOLD), 13 (reprise effective en laboratoire sur dépôt isolé), 12/14/15 (pas d'écriture).
 - Compteurs officiels inchangés : accès client 1/15, bout en bout 0/15 : aucun effet réel chez un client n'est libéré (`NO_CLIENT_REAL_EFFECT`).
 Correspondance des trois niveaux : niveau 1 gouverner = 4, 5, 6, 11, 13, 15 ; niveau 2 comprendre/optimiser = 8, 14 et `fonctions diagnostic` (C19) ; niveau 3 construire = 1, 2, 3, 9, 10 et `fonctions construire` (C20).
+
+## Six catégories (ne pas les confondre)
+Construite · directement utilisable · qualifiée en laboratoire · nécessite une autorisation · nécessite une infrastructure externe · manquante. Elles sont dans `P1_FEATURE_JOURNEYS.json` (`categories`) et `commandes`. Aucune fonctionnalité n'est qualifiée en production : les parcours utilisent des organisations de laboratoire (`org:synthetic`), jamais une opération cliente réelle.

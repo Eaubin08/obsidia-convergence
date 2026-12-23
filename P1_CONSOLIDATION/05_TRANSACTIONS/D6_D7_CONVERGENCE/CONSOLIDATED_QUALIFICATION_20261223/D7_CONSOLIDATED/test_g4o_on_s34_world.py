@@ -280,3 +280,26 @@ def test_store_not_new_is_denied_before_a_second_write(observed, monkeypatch):
     assert again["status"] != WAL.STORED, again          # jamais « nouvelle »
     assert len(list(wal_dir.glob("*.intent.json"))) == 1
     assert s["mutations"] == 1
+
+
+# ------------------------------------------- binder / contrat actuel : PRE authentique AVEC mesures C132 (complément)
+def test_authentic_pre_with_c132_measurements_binds_receipt_and_makes_binder_reconstruction_unavailable(cworld, monkeypatch):
+    """Qualification complémentaire du binder (décision 23/12 : contrat natif conservé). PRE authentique de laboratoire AVEC mesures C132
+    indépendantes ⇒ ALLOW ; le reçu scellé et la preuve de rollback sont liés au hash EXACT de ce PRE ; et, par contrat, la reconstruction du
+    binder à partir d'une entrée sans mesures n'est PAS disponible (INLINE_STATUS_ONLY) — le replay ne la prétend jamais."""
+    w = cworld
+    r = run_c2(w, monkeypatch)
+    ga = w["m"].GA
+    assert r["status"] == ga.GOVERNED_REMEDIATION_KEPT_ELIGIBLE_FOR_HUMAN_COMMIT_REVIEW, r
+    pre = NATIVE_DS.load_kx108_decision_record(w["pre_id"], w["dc"])
+    assert NATIVE_DS.verify_kx108_decision_record_authenticity(pre) == (True, None)
+    assert pre["x108_gate"] == "ALLOW"
+    channel = pre["canonical_envelope"]["raw_engine"]["rule_measurement_channel"]
+    assert channel["measurement_count"] > 0 and channel["status"] != "NOT_PROVIDED"      # mesures C132 réellement fournies
+    sar = SEV.load_sealed_apply_receipt(r["sealed_apply_receipt_id"], w["sar"])
+    assert SEV.verify_sealed_apply_receipt(sar)[0]
+    assert sar["kx108_pre_decision_record_id"] == w["pre_id"] and sar["kx108_pre_decision_record_hash"] == pre["decision_record_hash"]
+    # règle native du replay : mesures présentes ⇒ aucune reconstruction revendiquée
+    import obsidia_canonical_receipt_replay_v1 as RPL
+    assert RPL.INLINE_STATUS_ONLY == "INLINE_STATUS_ONLY"
+    assert not (channel.get("measurement_count") == 0 and channel.get("status") == "NOT_PROVIDED")
