@@ -94,17 +94,44 @@ def _copie_jetable(dest: Path) -> Path:
     return dest
 
 
+_PAUSE_DESACTIVEE = False
+
+
+def _stdin_est_une_console() -> bool:
+    """Vrai seulement si l'entrée est un VRAI clavier. Sous Windows, isatty() est vrai pour NUL (entrée redirigée vers rien) : on interroge la console."""
+    try:
+        if sys.stdin is None or not sys.stdin.isatty():
+            return False
+        if os.name == "nt":
+            import ctypes
+            h = ctypes.windll.kernel32.GetStdHandle(-10)
+            mode = ctypes.c_uint32()
+            return bool(ctypes.windll.kernel32.GetConsoleMode(h, ctypes.byref(mode)))
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _pause(i: int, total: int, *, interactif: bool | None = None) -> bool:
-    """Pause entre deux étapes. Retourne False si l'opérateur veut s'arrêter ('q' ou Ctrl+C). Ne bloque jamais sans terminal."""
+    """Pause entre deux étapes. Retourne False seulement si l'opérateur veut s'arrêter ('q' ou Ctrl+C).
+    Ne bloque jamais : sans clavier, ou si l'entrée se termine, les pauses sont désactivées et la démonstration continue."""
+    global _PAUSE_DESACTIVEE
+    if _PAUSE_DESACTIVEE:
+        return True
     if interactif is None:
-        interactif = sys.stdin is not None and sys.stdin.isatty()
+        interactif = _stdin_est_une_console()
     if not interactif:
-        out(f"\n   [pause ignorée : l'entrée n'est pas un terminal ; étape {i}/{total} suivante]")
+        out("\n   [pause ignorée : l'entrée n'est pas un clavier ; la démonstration continue sans pause]")
+        _PAUSE_DESACTIVEE = True
         return True
     try:
         rep = input("\n   [Entrée = étape suivante · q = arrêter la démonstration] ")
-    except (EOFError, KeyboardInterrupt):
-        out("\n   [interruption : arrêt propre de la démonstration]")
+    except EOFError:
+        out("\n   [fin de l'entrée : les pauses sont désactivées, la démonstration continue]")
+        _PAUSE_DESACTIVEE = True
+        return True
+    except KeyboardInterrupt:
+        out("\n   [Ctrl+C : arrêt propre de la démonstration]")
         return False
     return rep.strip().lower() not in {"q", "quit", "stop", "arreter", "arrêter"}
 

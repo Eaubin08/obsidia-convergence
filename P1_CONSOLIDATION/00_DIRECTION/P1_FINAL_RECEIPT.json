@@ -169,11 +169,29 @@
  },
  "COHERENCE_CANONIQUE_24_12": {
   "base": "main = 163c82d (promu par le Fondateur)",
-  "demo_pause": "corrigé : stdin fermé pour les programmes lancés, pause ignorée hors terminal, q/Ctrl+C = arrêt propre ; testé (3 tests)",
+  "demo_pause": "corrigé en deux temps : (1) stdin fermé pour les programmes lancés ; (2) sous Windows isatty() est vrai pour NUL : détection d'une vraie console par l'API Windows, fin d'entrée = pauses désactivées (la démonstration continue), q/Ctrl+C = arrêt propre. Vérifié : `demo --pause < NUL` termine les 66 étapes (la pause est ignorée une fois) ; 4 tests.",
   "demonstration": "66 étapes ; chaque étape étiquetée EXÉCUTÉ ou CONSULTÉ ; le bilan distingue les deux",
   "matrices_synchronisees": "CAPABILITY_MATURITY_MATRIX.csv (C16, C19, C20 : construites, qualification partielle ; C22, C26 : non établies, composants construits), P1_CLI_ACTIVATION.json (26 fonctions sur 27 reliées à des tests ; C27 = acte humain), P1_CAPABILITY_REGISTRY.json (V1, recalculé), addendum de PRODUCT_1_CAPABILITY_MATRIX.md ; un test vérifie la synchronisation",
   "reste": "P1_REMAINING_WORK_V1.json : 7 constructions techniques, 8 décisions humaines seules, 3 dépendances externes ; commande `fonctions reste`",
   "k1": "procédure P1_FOUNDER_REPLAY_COMMANDS.md (+ §6 après le rejeu) ; `fonctions fondateur k1-procedure`",
-  "reference_canonique": "P1_FUNCTION_REFERENCE_FR.md et P1_FUNCTION_REFERENCE_V1.json : 55 commandes introspectées depuis l'analyseur réel + métadonnées ; test de synchronisation"
+  "reference_canonique": "P1_FUNCTION_REFERENCE_FR.md et P1_FUNCTION_REFERENCE_V1.json : 55 commandes introspectées depuis l'analyseur réel + métadonnées ; test de synchronisation",
+  "demonstration_executee_le_24_12": {
+   "etapes": 66,
+   "sans_refus": 58,
+   "refus_legitimes": 7,
+   "non_demontrees": 1,
+   "executees_maintenant": 54,
+   "consultees": 11,
+   "rapport": "P1_DEMO_REPORT_RUN_20261224.txt",
+   "refus_legitimes_detail": [
+    "4 identité fondatrice (HOLD)",
+    "19 décision du noyau (HOLD)",
+    "36 sélection sans mandat",
+    "43 reprise sans preuves",
+    "51 K1 : magasin du Fondateur absent de l'environnement isolé de la démonstration",
+    "55 mandat absent",
+    "62 demande d'écriture"
+   ]
+  }
  }
 }

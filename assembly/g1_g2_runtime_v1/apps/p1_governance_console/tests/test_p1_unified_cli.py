@@ -40,8 +40,11 @@ def test_commandes_et_zones(capsys):
 
 
 def test_pause_ne_bloque_jamais_hors_terminal_et_permet_d_arreter(monkeypatch, capsys):
-    """Correction du blocage de `demo --pause` : hors terminal la pause est ignorée ; au terminal, Entrée continue, q ou Ctrl+C arrête proprement."""
+    """Correction du blocage de `demo --pause` : sans clavier la pause est désactivée ; au terminal, Entrée continue, q ou Ctrl+C arrête proprement ; fin d'entrée = on continue."""
+    monkeypatch.setattr(cli, "_PAUSE_DESACTIVEE", False)
     assert cli._pause(1, 5, interactif=False) is True                       # aucune lecture du clavier : pas de blocage
+    assert cli._PAUSE_DESACTIVEE is True and cli._pause(2, 5, interactif=True) is True   # désactivée pour la suite : plus aucun message ni lecture
+    monkeypatch.setattr(cli, "_PAUSE_DESACTIVEE", False)
     monkeypatch.setattr("builtins.input", lambda *_: "")
     assert cli._pause(1, 5, interactif=True) is True
     monkeypatch.setattr("builtins.input", lambda *_: "q")
@@ -49,13 +52,23 @@ def test_pause_ne_bloque_jamais_hors_terminal_et_permet_d_arreter(monkeypatch, c
     def eof(*_):
         raise EOFError
     monkeypatch.setattr("builtins.input", eof)
-    assert cli._pause(1, 5, interactif=True) is False
+    assert cli._pause(1, 5, interactif=True) is True                        # fin de l'entrée (ex. NUL) : la démonstration CONTINUE
+    assert cli._PAUSE_DESACTIVEE is True
+    monkeypatch.setattr(cli, "_PAUSE_DESACTIVEE", False)
     def ctrl_c(*_):
         raise KeyboardInterrupt
     monkeypatch.setattr("builtins.input", ctrl_c)
-    assert cli._pause(1, 5, interactif=True) is False
+    assert cli._pause(1, 5, interactif=True) is False                       # Ctrl+C : arrêt propre
     assert "pause ignorée" in capsys.readouterr().out
 
+
+def test_nul_n_est_pas_un_clavier():
+    """Sous Windows, isatty() est vrai pour NUL : seule l'API console distingue un vrai clavier."""
+    if cli.os.name == "nt":
+        import subprocess, sys as _sys
+        r = subprocess.run([_sys.executable, "-c", "import importlib.util as u,sys;s=u.spec_from_file_location('c',sys.argv[1]);m=u.module_from_spec(s);s.loader.exec_module(m);print(m._stdin_est_une_console())", str(RUNTIME / "obsidia_p1_cli_v1.py")],
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        assert r.stdout.strip() == "False"                                   # NUL n'est PAS une console
 
 def test_les_processus_de_la_demonstration_n_heritent_pas_du_clavier():
     src = (RUNTIME / "obsidia_p1_cli_v1.py").read_text(encoding="utf-8")

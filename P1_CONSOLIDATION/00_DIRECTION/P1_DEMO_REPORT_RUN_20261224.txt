@@ -1,0 +1,1314 @@
+============================================================================
+OBSIDIA P1 — démonstration complète depuis le terminal
+============================================================================
+Cette démonstration appelle les VRAIES fonctions natives de P1 sur des données de démonstration clairement synthétiques (organisation « org:synthetic »). Elle travaille dans une copie jetable du dépôt : aucune donnée réelle n'est modifiée. Elle ne décide rien : KX108 seul décide, et HOLD n'est pas ouvert. Les étapes dont la précondition manque sont annoncées comme NON DÉMONTRÉES.
+
+Copie jetable du dépôt (aucune donnée réelle n'est modifiée)…
+
+── Étape 1/66 — Présenter le produit P1 et l'état de son noyau
+   Rôle dans P1 : Montre que P1 est un produit de gouvernance : un noyau (KX108), des évaluateurs consultatifs, des preuves.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_governance_cli_v1.dispatch_command('status') → ObsidiaGovernanceRuntime.capabilities()
+   $ p1 gouvernance status
+
+   | {"action_ticket_issued":false,"capabilities":{"apply":"HOLD","c2_runner_observation":"G4K_SYNTHETIC_SUBPROCESS_TRACE_HASH_BINDING_READONLY_NO_PRODUCER_TRUST","c2_wal_mach
+
+   → CE QUE CELA REPRÉSENTE : Le runtime natif de gouvernance répond : qui décide (KX108 seul), ce qui est disponible en lecture seule et ce qui reste suspendu. C'est la porte d'entrée de P1.
+   → LIMITE / ÉTAT RÉEL : Le noyau est joignable mais l'exécution reste suspendue (HOLD).
+
+   [pause ignorée : l'entrée n'est pas un clavier ; la démonstration continue sans pause]
+
+── Étape 2/66 — La constitution : 105 dispositions vérifiées
+   Rôle dans P1 : Fondements et limites de toutes les opérations (pilier « Constitution »).
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : adapters.constitutional_universe_v8.load_constitutional_universe
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | schema : OBSIDIA_CONSTITUTIONAL_UNIVERSE_V8
+   | source_status : SOURCE_VERIFIED
+   | manifest_verified : True
+   | constitution_mutation_allowed : False
+   | entries_count : 105
+   | source_docx_sha256 : 1fe919245d4cab07273060c509d3866f3bc621be3d7a5b13b210072b4b9e53dd
+   | exemples : ['Portée universelle', 'Non-nuisance et causalité', 'Contextualité du réel']
+
+   → CE QUE CELA REPRÉSENTE : La constitution est chargée depuis sa source officielle dont l'empreinte est vérifiée ; 105 dispositions sont inventoriées. La mutation de la constitution est interdite (constitution_mutation_allowed = False).
+   → LIMITE / ÉTAT RÉEL : Texte non ratifié ; 0 preuve formelle de l'ensemble (matrice de maturité C01).
+
+── Étape 3/66 — Lois, règles, invariants et carte des organes
+   Rôle dans P1 : Séparation des pouvoirs, organes, juridictions : ce qui structure toute décision.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : adapters.constitutional_universe_v8 (laws_rules_invariants, architectural_map)
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | laws_rules_invariants : {'structural_laws': 3, 'native_rules': 3, 'mathematical_invariants': 5}
+   | architectural_map : {'layers': 5, 'organs': 16, 'organizational_charters': 2}
+
+   → CE QUE CELA REPRÉSENTE : Le produit regroupe les lois structurelles, règles et invariants, et la carte architecturale (organes et couches OS0–OS4) : c'est ce qui rend les décisions contrôlables.
+   → LIMITE / ÉTAT RÉEL : Classification de la séparation des pouvoirs : qualifiée en bac à sable seulement (C02).
+
+── Étape 4/66 — Identité fondatrice et autorités (état réel)
+   Rôle dans P1 : Distinction entre confirmation humaine et signature cryptographique réelle.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_p1_admin_cli_v1 founder review
+   $ p1 admin founder review
+
+   | {
+   |   "certificate_file_sha256_observed_now": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+   |   "certificate_hash_matches_now": true,
+   |   "decision_authority": "KX108_ONLY",
+   |   "evidence_class": "HISTORICAL_OBSERVATION",
+   |   "existing_key_certificate_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+   |   "founder_approved": false,
+   |   "founder_id": "FOUNDER-ETIENNE",
+   |   "historical_possession_scope": "HISTORICAL_CHALLENGE_ONLY",
+   |   "historical_possession_signature_present": true,
+   |   "human_identity_authenticated": false,
+   |   "identity_to_key_attestation": "MISSING_IDP_SIGNED_ASSERTION",
+   |   "public_key_spki_sha256_observed_now": "574af12da7e5f5c4e2fd68f4ba0554ce9c5be456053226cc5f00a02c115f7312",
+   |   "revocation_current_trusted": false,
+   |   "schema": "P1_FOUNDER_REVIEW_V1",
+   |   "sovereign_authority": false,
+   |   "status": "HOLD",
+   |   "trust_anchor_current_state": "NOT_REVALIDATED",
+   |   "trust_anchor_registered_historical_claim": false
+   | }
+   (code de sortie 2 : refus ou précondition non remplie, rapporté tel quel)
+
+   → CE QUE CELA REPRÉSENTE : La CLI montre l'état réel des preuves d'identité du Fondateur : un certificat historique existe, mais l'attestation de l'identité humaine par un fournisseur d'identité manque. Aucune signature n'est fabriquée.
+   → LIMITE / ÉTAT RÉEL : human_identity_authenticated = false ; attestation IdP absente : c'est la précondition qui garde l'autorité fermée.
+
+── Étape 5/66 — Organisation d'exemple : vue d'ensemble
+   Rôle dans P1 : Company Model : entités, services, acteurs, ressources, missions déclarés.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation overview --input  --at 2026-12-15T10:00:00Z --format text
+
+   | P1 administration — overview
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:a0a0156b5b2d0506f54a069a
+   | Résultat:
+   |   schema: P1_CONSOLIDATED_ORGANIZATION_VIEW_V1
+   |   organization_reference: org:synthetic
+   |   organization_identity_state: DECLARED_NOT_RECOGNIZED
+   |   c1_snapshot_reference: 88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4
+   |   profiles: {"build01": "945816e520fe4bbbc2519d9be8b2ebd4dfce5e8ba6681de5f18d018013f348eb", "build02": "efd30bc10fdaa431004db7467bd5900601874c4b76f01f5c9cfe8451db3a1fd4",
+   |   profile_states: {"build01": "STRUCTURALLY_VALID_UNAUTHENTICATED_CLAIMS", "build02": "DIAGNOSTIC_READY", "build03": "BOUND_DECLARATIVE_PROFILE", "build04": "BOUND_DECLAR
+   |   counts: {"actors": 3, "assignments": 3, "delegations": 2, "functions": 1, "missions": 2, "resources": 2, "responsibilities": 1, "tasks": 3, "units": 3}
+   | … (9 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : P1 consolide une organisation de démonstration (org:synthetic) : 3 acteurs, 3 unités, 2 missions, 2 ressources… C'est un état DÉCLARÉ, non reconnu : l'identité de l'organisation reste « DECLARED_NOT_RECOGNIZED ».
+   → LIMITE / ÉTAT RÉEL : Données de démonstration synthétiques.
+
+── Étape 6/66 — Complétude de l'organisation
+   Rôle dans P1 : Détection des informations manquantes (BUILD01–03).
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation completeness --input  --at 2026-12-15T10:00:00Z --format text
+
+   | P1 administration — completeness
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:8dd205b1315c47ff6409ba28
+   | Résultat:
+   |   schema: P1_PRODUCT_ORGANIZATION_COMPLETENESS_V1
+   |   profile_version: P1_PRODUCT_ORGANIZATION_COMPLETENESS_V1
+   |   organization_reference: org:synthetic
+   |   snapshot_reference: 88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4
+   |   c1_verification: {"contract": "OBSIDIA_V01_COMPANY_MODEL_V0", "hash_integrity": "RECOMPUTED_AND_VALID", "native_verifier": "verify_company_model_snapshot_v0", "organiza
+   |   dimensions_examined: [{"claim_state_counts": {"DECLARED": 1, "OBSERVED_CLAIM": 0, "PROVEN_CLAIM": 0, "TESTED_CLAIM": 0}, "contract_support": "PARTIAL", "dimension": "A_
+   |   present_elements: [{"claim_state": "DECLARED", "element_type": "NODE", "evidence_references": [], "id": "org:synthetic", "kind": "ORGANIZATION", "provenance_references"
+   |   missing_elements: []
+   |   unknown_elements: ["ORGANIZATION_IDENTITY_AUTHENTICITY", "CLAIM_TRUTH", "PROVENANCE_AUTHENTICITY", "EVIDENCE_AUTHENTICITY"]
+   | … (18 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : P1 dit ce qui manque pour que l'organisation soit gouvernable : preuves externes requises, informations inconnues.
+   → LIMITE / ÉTAT RÉEL : « EXTERNAL_PROOF_REQUIRED » = preuve externe attendue, non simulée.
+
+── Étape 7/66 — Structure : services et relations hiérarchiques
+   Rôle dans P1 : Représentation de la hiérarchie.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation structure --input  --at 2026-12-15T10:00:00Z --format text
+
+   | P1 administration — structure
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:85d1b21b6694e7a8f8eeb654
+   | Résultat:
+   |   units: [{"actor_refs": [], "claim_state": "DECLARED", "evidence_refs": [], "function_refs": [], "in_effect_assignment_refs": ["assignment:ada", "assignment:agent", "ass
+   |   relations: []
+   |   multiple_parenting_allowed: True
+   |   state_kind: DECLARED_STATE
+   | Autorité accordée: false
+   | Permission accordée: false
+   | Exécution autorisée: false
+
+   → CE QUE CELA REPRÉSENTE : Les unités et leurs relations sont projetées en lecture seule.
+   → LIMITE / ÉTAT RÉEL : Lecture seule ; aucun changement n'est appliqué.
+
+── Étape 8/66 — Acteurs d'un service
+   Rôle dans P1 : Acteurs : personnes, agents, exécutants.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation actors --input  --at 2026-12-15T10:00:00Z --format text --unit unit:admin
+
+   | P1 administration — actors
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:f6fb1ecf2877f31c95a32ae9
+   | Résultat:
+   | [{"actor_kind": "NATURAL_PERSON", "actor_ref": "actor:ada", "claim_state": "DECLARED", "evidence_refs": ["evidence:actor"], "identity_ref": "identity:ada", "identity_stat
+   | Autorité accordée: false
+   | Permission accordée: false
+   | … (1 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : Les acteurs du service sont listés avec leur état de déclaration. « Autorité accordée : false » : être listé ne donne aucun droit.
+   → LIMITE / ÉTAT RÉEL : Identités déclarées, non authentifiées.
+
+── Étape 9/66 — Fonctions et rôles
+   Rôle dans P1 : Fonctions et responsabilités multiples.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation roles --input  --at 2026-12-15T10:00:00Z --format text
+
+   | P1 administration — roles
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:02477dbc93f5a57d913f9f37
+   | Résultat:
+   | [{"coverage_expected": false, "coverage_status": "COVERED_AS_DECLARED", "declared_actor_refs": ["actor:ada", "actor:lin", "agent:triage"], "expected_source": "NOT_SPECIFI
+   | Autorité accordée: false
+   | Permission accordée: false
+   | Exécution autorisée: false
+
+   → CE QUE CELA REPRÉSENTE : Les fonctions déclarées de l'organisation.
+   → LIMITE / ÉTAT RÉEL : Déclaratif.
+
+── Étape 10/66 — Affectations d'un acteur
+   Rôle dans P1 : Qui fait quoi, dans quel service, depuis quand.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation assignments --input  --at 2026-12-15T10:00:00Z --format text --actor actor:a
+
+   | P1 administration — assignments
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:9d612def8eb9094df015d065
+   | Résultat:
+   | [{"actor_ref": "actor:ada", "assignment_ref": "assignment:ada", "claim_state": "DECLARED", "contract_ref": null, "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   | Autorité accordée: false
+   | Permission accordée: false
+   | Exécution autorisée: false
+
+   → CE QUE CELA REPRÉSENTE : Les affectations de l'acteur « ada », avec leurs périodes.
+   → LIMITE / ÉTAT RÉEL : Déclaratif.
+
+── Étape 11/66 — Responsabilités
+   Rôle dans P1 : Responsabilités, droits et devoirs rattachés aux affectations.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation responsibilities --input  --at 2026-12-15T10:00:00Z --format text --actor ac
+
+   | P1 administration — responsibilities
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:f30ae174bf3ad677447d905b
+   | Résultat:
+   | [{"claim_state": "DECLARED", "description_ref": null, "evidence_refs": [], "provenance_refs": [], "responsibility_kind": "VALIDATION", "responsibility_ref": "responsibili
+   | Autorité accordée: false
+   | Permission accordée: false
+   | Exécution autorisée: false
+
+   → CE QUE CELA REPRÉSENTE : Les responsabilités déclarées d'un acteur : base des droits et devoirs.
+   → LIMITE / ÉTAT RÉEL : Les droits et devoirs constitutionnels (articles 91–99) ne sont pas encore exercés par un mécanisme natif de sanction.
+
+── Étape 12/66 — Délégations bornées
+   Rôle dans P1 : Mandats, délégations, révocations.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation delegations --input  --at 2026-12-15T10:00:00Z --format text
+
+   | P1 administration — delegations
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:f2e70f5339041cb73a516851
+   | Résultat:
+   | [{"candidate_only": true, "delegation_reference": "delegation:admin-review", "diagnostics": [{"category": "EXTERNAL_PROOF_REQUIRED", "code": "EXPLICIT_PARENT_MANDATE_REQU
+   | Autorité accordée: false
+   | Permission accordée: false
+   | Exécution autorisée: false
+
+   → CE QUE CELA REPRÉSENTE : Les délégations déclarées. Aucune délégation n'est déduite d'un rôle : elle doit être explicite.
+   → LIMITE / ÉTAT RÉEL : Délégation = déclaration à vérifier, pas une autorisation.
+
+── Étape 13/66 — Habilitation : l'acteur peut-il agir sur cette mission ?
+   Rôle dans P1 : Habilitations et autorisations contextuelles.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation eligibility --input  --at 2026-12-15T10:00:00Z --format text --actor actor:a
+
+   | P1 administration — eligibility
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:eec5257722ab740ad335faec
+   | Résultat:
+   |   schema: P1_PRODUCT_CONTEXTUAL_REVIEW_V1
+   |   status: MISSING_INFORMATION
+   |   request_reference: request:eec5257722ab740ad335faec
+   |   organization_reference: org:synthetic
+   |   snapshot_reference: 88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4
+   |   mission_reference: mission:admin-review
+   |   actor_reference: actor:ada
+   |   assignment_reference: None
+   |   conditions: [{"code": "EVIDENCE_REFERENCES_MISSING", "detail": "No evidence references were supplied; references would still require external verification.", "status": 
+   | … (11 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : P1 répond honnêtement : MISSING_INFORMATION — il manque des références de preuve. Il ne dit pas « oui » faute de preuves : c'est la prudence voulue.
+   → LIMITE / ÉTAT RÉEL : Réponse « informations manquantes » : refus légitime, pas une panne.
+
+── Étape 14/66 — Ressources déclarées
+   Rôle dans P1 : Outils, API, ressources de l'organisation.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation resources --input  --at 2026-12-15T10:00:00Z --format text
+
+   | P1 administration — resources
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:c2e21bf5fd1a5cff98890eae
+   | Résultat:
+   | [{"claim_state": "DECLARED", "evidence_refs": [], "owner_organization_ref": "org:synthetic", "provenance_refs": ["fixture:software"], "resource_kind": "SOFTWARE", "resour
+   | Autorité accordée: false
+   | Permission accordée: false
+   | … (1 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : Les ressources déclarées (outil de bureau, etc.). Déclarer n'est pas connecter : la connexion réelle suppose configuration, authentification et test.
+   → LIMITE / ÉTAT RÉEL : Un catalogue n'est pas une connexion.
+
+── Étape 15/66 — Une mission : dossier complet
+   Rôle dans P1 : Contrat de mission : objectif, tâches, acteurs, ressources.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation mission --input  --at 2026-12-15T10:00:00Z --format text --mission mission:a
+
+   | P1 administration — mission
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:a98deb760a7dbcff578d64ff
+   | Résultat:
+   |   beneficiary_ref: org:synthetic
+   |   candidate_actor_refs: ["actor:ada", "actor:lin"]
+   |   deadline_utc: 2026-12-20T00:00:00Z
+   |   description_ref: description:admin-review
+   |   document_state: PROPOSED
+   |   evidence_refs: ["evidence:mission-admin"]
+   |   expected_outcome_refs: ["outcome:reviewed"]
+   |   lead_actor_ref: actor:ada
+   |   mission_ref: mission:admin-review
+   | … (14 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : Le dossier de la mission « revue administrative » : ce que l'on veut faire, avec qui, avec quoi.
+   → LIMITE / ÉTAT RÉEL : Dossier de démonstration.
+
+── Étape 16/66 — Processus : tâches et dépendances
+   Rôle dans P1 : Workflows gouvernés : ordre et dépendances.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation tasks --input  --at 2026-12-15T10:00:00Z --format text --mission mission:adm
+
+   | P1 administration — tasks
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:ce539409696dd62fed01517a
+   | Résultat:
+   | [{"actor_refs": ["actor:ada"], "mission_ref": "mission:admin-review", "outcome_refs": ["outcome:intake"], "resource_refs": ["tool:desk"], "task_kind": "INTAKE", "task_ref
+   | Autorité accordée: false
+   | Permission accordée: false
+   | Exécution autorisée: false
+
+   → CE QUE CELA REPRÉSENTE : Les tâches de la mission et leurs dépendances : le processus à gouverner.
+   → LIMITE / ÉTAT RÉEL : Aucun exécuteur n'est lancé par cette commande.
+
+── Étape 17/66 — Revue gouvernée : délégation et refus natif
+   Rôle dans P1 : Vérification contextuelle avant toute soumission.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation review --input  --at 2026-12-15T10:00:00Z --format text --actor actor:ada --
+
+   | P1 administration — review
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:a1ba68ef3f3ed0d20ae00708
+   | Résultat:
+   |   schema: P1_ADMIN_GOVERNED_REVIEW_PACKET_V1
+   |   request: {"actor_ref": "actor:ada", "evidence_refs": [], "format": "text", "function_ref": null, "jurisdiction_ref": null, "mandate_refs": [], "mission_ref": "mission:a
+   |   organization_overview: {"authority_granted": false, "c1_snapshot_reference": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4", "counts": {"actors": 3,
+   |   mission_dossier: {"actor_candidates": [{"actor_reference": "actor:ada", "capabilities_declared": ["capability:review"], "reasons": ["DECLARED_ASSIGNMENT_MATCHES_SCOPE"]
+   |   contextual_review: {"actor_reference": "actor:ada", "assignment_reference": "assignment:ada", "conditions": [{"code": "EVIDENCE_REFERENCES_MISSING", "detail": "No evide
+   |   native_refusals: []
+   |   references: {"build02": "e3f891e4889c360d487f75b7bc9b375a47aaa73edddc0a258f02f3228c09bbb9", "build03": "e307c5c77b6fc0be27c3385d3d53f4911d321637468b9192f9853f67baed2868
+   |   provenance_refs: ["evidence:mission-admin"]
+   |   limits: ["DECLARATIONS_ARE_NOT_AUTHENTICATED", "REVIEW_PACKET_IS_NOT_AUTHORIZATION", "NO_REGISTRY_WRITE_OR_EXECUTION"]
+   |   authority_granted: False
+   |   permission_granted: False
+   | … (6 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : La revue combine acteur, mission et affectation et rapporte les conditions remplies ou manquantes : c'est le « contrat de mission » vérifié avant d'aller plus loin.
+   → LIMITE / ÉTAT RÉEL : Revue seulement ; elle ne soumet rien.
+
+── Étape 18/66 — Avis Sigma (consultatif)
+   Rôle dans P1 : Évaluation des propositions et des risques ; jamais d'autorisation.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_p1_admin_cli_v1 sigma review → sigma_rule_measurements
+   $ p1 admin sigma review
+
+   | {
+   |   "approval_requirements": [
+   |     "policy-owner identity from approved trust registry",
+   |     "signature over exact diff SHA-256 and nonce",
+   |     "independent attester enrollment and fresh revocation proof"
+   |   ],
+   |   "candidate_dossier": {
+   |     "active_registry_mutated": false,
+   |     "atomic_rules": [
+   |       {
+   |         "applicable_scope": "PROTECTED_PATHS",
+   |         "authority_level": "CONTRACT_UNRESOLVED",
+   |         "condition": "demonstrated protected-path violation",
+   |         "domain": "TOOLING_BUILD",
+   |         "independent_attestation_required": true,
+   |         "max_allowed_age_s_candidate": 300.0,
+   |         "obligation": "MUST_BLOCK",
+   |         "parent_rule_id": "CAND_TB_SCOPE_INTEGRITY_V1",
+   |         "predicate": "protected_scope_status == VIOLATED",
+   |         "predicate_output": "bool",
+   |         "provenance": "ScopeIntegrityAgent + native PRE protected-scope verifier",
+   |         "qualification_state": "CANDIDATE_ONLY_NOT_REGISTERED",
+   | … (902 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : Sigma expose son dossier candidat : règles atomiques, exigences d'approbation (identité du propriétaire de politique, signature, attestataire indépendant). Sigma éclaire, il n'autorise pas.
+   → LIMITE / ÉTAT RÉEL : Vérification C132 : mesures indépendantes absentes ; état « CONTRACT_UNRESOLVED » pour certaines règles.
+
+── Étape 19/66 — Décision du noyau KX108 : agir dans le monde ?
+   Rôle dans P1 : Autorité finale d'exécution (seul décideur).
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_governance_cli_v1.dispatch_command('execute')
+   $ p1 gouvernance execute --operation WORLD_ACTION
+
+   | {"action_ticket_issued":false,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"reason":"G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION","release
+   (code de sortie 2 : refus ou précondition non remplie, rapporté tel quel)
+
+   → CE QUE CELA REPRÉSENTE : Le noyau répond HOLD : exécution non libérée. Aucun ticket émis, aucune cible modifiée. C'est le comportement attendu aujourd'hui, pas un échec.
+   → LIMITE / ÉTAT RÉEL : La levée de HOLD exige la signature du Fondateur et l'attestation indépendante (C07 non établie).
+
+── Étape 20/66 — Approbation humaine d'une demande PRE
+   Rôle dans P1 : Confirmation humaine tracée, distincte de la signature cryptographique.
+   Nature : NON DÉMONTRÉ
+   Fonction native appelée : obsidia_build_pre_approval_cli_v1 (HumanApproval, magasin append-only)
+   ⚠ Non démontrée ici : Cette étape exige une demande PRE persistée et une saisie interactive du Fondateur. Elle n'est pas rejouée dans une démonstration automatique.
+
+   → CE QUE CELA REPRÉSENTE : Le Fondateur confirme au terminal une demande précise ; la CLI enregistre cette confirmation et dit explicitement qu'elle n'est PAS une signature cryptographique ni une autorisation souveraine.
+   → LIMITE / ÉTAT RÉEL : Aucune signature n'est fabriquée.
+
+── Étape 21/66 — Preuves : empreinte Merkle
+   Rôle dans P1 : Preuves cryptographiques, chaînes de preuve.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_governance_cli_v1 merkle
+   $ p1 gouvernance merkle --sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+   | {"count":2,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"release_authorized":false,"root":"fa0dafbf43f1f551e536353e9d1a942a8e86e41a0b58d
+
+   → CE QUE CELA REPRÉSENTE : Deux empreintes sont réunies dans une racine : modifier une pièce changerait la racine. C'est la brique de toute chaîne de preuves.
+   → LIMITE / ÉTAT RÉEL : Empreintes de démonstration.
+
+── Étape 22/66 — Fautes et sanctions : état réel inscrit dans la matrice
+   Rôle dans P1 : Droits, devoirs, fautes, sanctions (articles 91 à 99).
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : lecture de la matrice d'implémentation constitutionnelle
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | | 91-99: erreur/violation, contexte, limites de l'autorite technique | Les producteurs conservent les faits et la causalite separes; les sorties candidates n'attribuent n
+
+   → CE QUE CELA REPRÉSENTE : La constitution distingue erreur, faute et violation (articles 91 à 99). Côté natif, les producteurs conservent les faits et la causalité séparés mais n'attribuent ni faute juridique, ni responsabilité, ni sanction.
+   → LIMITE / ÉTAT RÉEL : Pas de mécanisme de sanction implémenté : état réel annoncé tel quel.
+
+── Étape 23/66 — Articles 91 et 92 : distinguer erreur, faute et violation
+   Rôle dans P1 : Droits, devoirs, fautes : une allégation n'est pas une faute établie.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : scripts.obsidia_constitutional_jurisdiction_v1.classify_incident_candidate
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | Erreur technique, preuves vérifiées : {'status': 'REVIEWED_CLASSIFICATION_CANDIDATE', 'reported_class_is_finding': False, 'fault_assigned': False}
+   | Allégation grave, preuves partielles : {'status': 'UNKNOWN_PENDING_EVIDENCE', 'reported_class_is_finding': False, 'fault_assigned': False}
+
+   → CE QUE CELA REPRÉSENTE : Le classifieur natif accepte les huit catégories d'incidents mais ne les transforme jamais en constat : « reported_class_is_finding = False » et « fault_assigned = False ». Avec des preuves partielles, une allégation grave reste « inconnue, en attente de preuves ». C'est le droit à l'erreur (art. 92) et la prudence de l'art. 91.
+   → LIMITE / ÉTAT RÉEL : Candidat de classification : aucune faute juridique n'est attribuée.
+
+── Étape 24/66 — Articles 97 et 99 : revue contextuelle sans sanction
+   Rôle dans P1 : Primauté du contexte, juridiction, autorité compétente, politique applicable.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : scripts.obsidia_constitutional_jurisdiction_v1.prepare_contextual_review
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | Sans autorité compétente : HOLD CONTEXTUAL_REVIEW_AUTHORITY_OR_POLICY_MISSING
+   | Avec autorité (candidate) : CONTEXT_BOUND_REVIEW_CANDIDATE ; sanction choisie : False ; exécution autorisée : False
+
+   → CE QUE CELA REPRÉSENTE : Sans autorité compétente ni politique, la revue reste en HOLD. Avec elles, elle devient une revue candidate liée au contexte : aucune sanction n'est choisie et aucune exécution n'est autorisée.
+   → LIMITE / ÉTAT RÉEL : Aucune sanction n'est implémentée côté natif (états des articles 91 à 99 : voir le rapport P1_CONSTITUTION_ARTICLES_91_99_REPORT.md).
+
+── Étape 25/66 — Reprise : projeter un remplacement d'acteur
+   Rôle dans P1 : Gestion des changements organisationnels et de la continuité.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation project-change --input  --at 2026-12-15T10:00:00Z --format text --transition
+
+   | P1 administration — project-change
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:287dca25bf86019880490888
+   | Résultat:
+   |   schema: P1_PRODUCT_BUILD03_PROJECTION_V1
+   |   status: PROJECTED_CANDIDATE
+   |   state_kind: PROJECTED_STATE
+   |   organization_reference: org:synthetic
+   |   company_model_snapshot_reference: 88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4
+   |   build02_extension_reference: e3f891e4889c360d487f75b7bc9b375a47aaa73edddc0a258f02f3228c09bbb9
+   |   reference_time_utc: 2026-12-15T10:00:00Z
+   | … (20 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : P1 projette l'effet du remplacement temporaire d'un acteur sans rien modifier.
+   → LIMITE / ÉTAT RÉEL : Projection ; aucun changement n'est appliqué.
+
+── Étape 26/66 — Impacts d'un départ
+   Rôle dans P1 : Analyse d'impact.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation impacts --input  --at 2026-12-15T10:00:00Z --format text --transition transi
+
+   | P1 administration — impacts
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:9253197e572628203356c5c4
+   | Résultat:
+   |   schema: P1_COMBINED_IMPACT_VIEW_V1
+   |   build03_projection: {"applied_transition_refs": [], "assignments": [{"actor_ref": "actor:ada", "assignment_ref": "assignment:ada", "claim_state": "DECLARED", "contract_
+   |   build04_mission_impacts: {"authority_granted": false, "automatic_reassignment": false, "automatic_revocation": false, "direct_impacts": [{"affected_tasks": [{"task_refe
+   |   state_kind: PROJECTED_STATE
+   |   automatic_reassignment: False
+   |   automatic_revocation: False
+   | Autorité accordée: false
+   | … (2 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : Les missions, tâches et délégations touchées par le départ de l'acteur.
+   → LIMITE / ÉTAT RÉEL : Projection documentaire.
+
+── Étape 27/66 — Audit : rejeu documentaire
+   Rôle dans P1 : Historique, replay, vérification.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_admin_cli_v1 → obsidia_product_admin_journey_v1.run_journey (BUILD01–05)
+   $ p1 organisation replay --input  --at 2026-12-15T10:00:00Z --format text --target-operation o
+
+   | P1 administration — replay
+   | Statut: READ_ONLY_RESULT
+   | Organisation: org:synthetic
+   | Demande: request:c69537eb952fd0bb41281b25
+   | Résultat:
+   |   schema: P1_ADMIN_DOCUMENTARY_REPLAY_V1
+   |   operation: overview
+   |   first_result_hash: 278a776091912b83d4e50fb701f695b78512164a16cabef88904f551b9c264e0
+   |   second_result_hash: 278a776091912b83d4e50fb701f695b78512164a16cabef88904f551b9c264e0
+   |   deterministic: True
+   | … (5 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : Le rejeu recalcule une opération de lecture et compare : c'est le principe d'audit de P1.
+   → LIMITE / ÉTAT RÉEL : Rejeu documentaire, pas une attestation indépendante.
+
+── Étape 28/66 — Analyse et optimisation organisationnelles (BUILD08)
+   Rôle dans P1 : Niveau 2 : diagnostic, comparaison de stratégies, mesure, conservation.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidia_product_structural_optimization_v1 (analyze_structure, make_candidate, compare_candidates) via RUN_BUILD08_DEMOS.py
+   $ python P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD08/RUN_BUILD08_DEMOS.py
+
+   | {"A_findings": 3, "A_mission": "MISSION_CANDIDATE", "B_before_calls": 5, "B_after_calls": 4, "B_output_equal": true, "C_bad_admissible": false, "C_good_admissible": true,
+
+   → CE QUE CELA REPRÉSENTE : Le démonstrateur exécute les vraies fonctions d'analyse sur trois scénarios synthétiques : organisationnel, technique (appels économisés mesurés) et conservation (une proposition qui supprime une fonction protégée est refusée).
+   → LIMITE / ÉTAT RÉEL : Scénarios synthétiques ; les effets réels ne sont pas mesurés.
+
+── Étape 29/66 — Résumé BUILD08 : ce que les fonctions natives ont produit
+   Rôle dans P1 : Résultats des trois démonstrateurs.
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : DEMO_A_ORGANIZATIONAL / DEMO_B_TECHNICAL / DEMO_C_CONSERVATION (JSON produits à l'instant, dans la copie)
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | DEMO_A_ORGANIZATIONAL.json : ['analysis', 'comparison', 'mission_candidate']
+   | DEMO_B_TECHNICAL.json : ['baseline_run', 'optimized_run', 'functional_output_equal', 'measured_calls_saved', 'metric', 'evidence_class']
+   | DEMO_C_CONSERVATION.json : ['comparison', 'unsafe_candidate_measurement', 'unsafe_integration', 'safe_candidate', 'variants_retained', 'workflow_runs']
+   | appels économisés : 1 ; sortie fonctionnelle identique : True
+
+   → CE QUE CELA REPRÉSENTE : Les fichiers JSON viennent d'être générés par les vraies fonctions (copie jetable) : on y lit les mesures (appels économisés, sortie identique).
+   → LIMITE / ÉTAT RÉEL : Mesures sur flux synthétique.
+
+── Étape 30/66 — Ingénierie gouvernée : construire et réparer (BUILD09)
+   Rôle dans P1 : Niveau 3 borné : construction/réparation candidates, CandidatePatchSpec, rails d'intégration.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : obsidure_native_plan / repair_proposal / executor + obsidia_candidate_patch_v1 + obsidia_product_engineering_governance_v1 via RUN_BUILD09_DEMOS.py
+   $ python P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD09/RUN_BUILD09_DEMOS.py
+
+   | {"construction": "REPAIR_PROPOSAL_READY", "candidate_patch": "CANDIDATE_PATCH_CHECKED", "adaptation": "PASS", "repair": "PASS", "repair_pass": true, "transform": "CANDIDA
+
+   → CE QUE CELA REPRÉSENTE : Obsidure natif construit et répare un composant en mémoire ; le correctif est vérifié comme patch candidat. L'intégration réelle ne peut passer que par les rails gouvernés (PRE, KX108).
+   → LIMITE / ÉTAT RÉEL : En mémoire, sur données synthétiques ; aucune intégration autorisée.
+
+── Étape 31/66 — Qualification : rejeu des tests de deux fonctions
+   Rôle dans P1 : Rejeu des suites de qualification (matrice de maturité).
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : p1_capacites verifier (pytest isolé)
+   $ p1 qualification verifier C01
+
+   | Copie du dépôt dans un dossier temporaire (l'original n'est pas touché)…
+   | 
+   | C01 — Constitution : 105 dispositions inventoriées
+   |    79 réussis · 0 échecs/erreurs · 0 ignorés  (8 fichiers de tests)
+   | 
+   | Total : 79 réussis, 0 échecs/erreurs.
+   | Lecture : « réussi » = le comportement testé est démontré en bac à sable ; « échec » = à expliquer (souvent un test qui attend un ALLOW du noyau alors que KX108 répond HO
+
+   → CE QUE CELA REPRÉSENTE : Les tests de la fonction C01 (constitution) sont rejoués dans une copie isolée, clé du Fondateur isolée : succès = comportement démontré en bac à sable.
+   → LIMITE / ÉTAT RÉEL : Les fonctions K1 (C04/C05) ont des échecs documentés : voir la matrice de clôture des régressions.
+
+── Étape 32/66 — Qualification historique S34 (D5/D6/D7) : rejeu du 22/12
+   Rôle dans P1 : Les scénarios de remplacement des 124 SKIP officiels, rejoués sur le runtime S32 reconstitué (56/56 empreintes).
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : rejeu-s34 (packs run_d6.py / run_d7.py, WAL authentifié, mesures C132 de laboratoire)
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | ============================= 16 passed in 29.64s =============================
+   | ============================= 16 passed in 33.23s =============================
+   | ============================= 9 passed in 25.75s ==============================
+   | D5_C2_RECONCILIATION_PASS=9/9
+   | ============================= 11 passed in 15.80s =============================
+   | ============================= 12 passed in 15.22s =============================
+   | ======================== 15 passed in 60.53s (0:01:00) ========================
+   | D5_C2_HISTORICAL_PRESERVED_PASS=15/15
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | D5_C2_RECONCILIATION_PASS=True
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | D6_NEW_TESTS_PASS=True
+   | D6_D5_REGRESSION_PASS=True
+   | ============================= 16 passed in 37.49s =============================
+   | ============================= 9 passed in 24.86s ==============================
+   | D5_C2_RECONCILIATION_PASS=9/9
+   | ============================= 11 passed in 11.73s =============================
+   | ============================= 12 passed in 13.63s =============================
+   | ============================= 15 passed in 39.39s =============================
+   | D5_C2_HISTORICAL_PRESERVED_PASS=15/15
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | D5_C2_RECONCILIATION_PASS=True
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | D7_SELECTED_PASS=True
+   | … (1 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : Les résultats enregistrés du rejeu du 22/12 sur Windows : D5 (pilote, réconciliation, liaison, tickets, historiques conservés), D6 (16 tests) et D7 (30 tests) sont verts, sources du runtime inchangées. Les 124 SKIP officiels restent des SKIP : ces packs sont une qualification de REMPLACEMENT du runtime S32.
+   → LIMITE / ÉTAT RÉEL : Les 124 SKIP officiels restent des SKIP (qualification de remplacement). La requalification du runtime CONSOLIDÉ est l'étape suivante.
+
+── Étape 33/66 — Qualification S34 contre le runtime consolidé : D5, D6, D7 et scénarios G4O
+   Rôle dans P1 : Les mêmes garanties (PRE authentique de laboratoire, liaison canonique, ticket souverain, WAL authentifié, réservation C2, POST, reprise, anti-rejeu, double effet) vérifiées contre le runtime du candidat.
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : rejeu-consolide (packs consolidés, 56 empreintes du runtime vérifiées, aucune modification des moteurs souverains)
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | S32_RUNTIME_HASHES_VERIFIED=56
+   | ======================= 16 passed in 169.27s (0:02:49) ========================
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | D6_NEW_TESTS_PASS=True
+   | S32_RUNTIME_HASHES_VERIFIED=56
+   | S32_RUNTIME_HASHES_VERIFIED=56
+   | ============================= 16 passed in 56.08s =============================
+   | ============================= 9 passed in 41.40s ==============================
+   | ============================= 11 passed in 21.23s =============================
+   | ============================= 12 passed in 25.78s =============================
+   | ======================== 15 passed in 79.69s (0:01:19) ========================
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | D7_SELECTED_PASS=True
+   | D7_D5_REGRESSION_PASS=True
+   | S32_RUNTIME_HASHES_VERIFIED=56
+   | ======================== 14 passed in 86.16s (0:01:26) ========================
+   | CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+   | G4O_ON_S34_WORLD_PASS=True
+
+   → CE QUE CELA REPRÉSENTE : Résultats enregistrés du 23/12 : D7 30/30 + régression D5 (pilote 16, réconciliation 9, liaison 11, tickets 12, historiques conservés 15) ; D6 16/16 ; 14 scénarios G4E/G4H/G4I rejoués dans le monde réel S34. Pour rejouer vous-même : obsidia_p1_cli_v1.py rejeu-consolide (≈ 10 minutes, Windows).
+   → LIMITE / ÉTAT RÉEL : Qualification de laboratoire : aucune autorité, aucun effet chez un client. Les tests G4E/G4H/G4I d'origine (doubles de test) restent en échec : ils sont remplacés par leurs équivalents en monde réel, voir P1_G4O_AND_FAILURE_CLOSURE.md.
+
+── Étape 34/66 — Créer et modifier une organisation de laboratoire
+   Rôle dans P1 : Fonctionnalités 4, 5 : déclarer une organisation, y ajouter un acteur et une affectation (empreintes recalculées par la cascade native).
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  organisation modele --sortie    | Organisation de LABORATOIRE (org:synthetic) copiée dans  Elle est synthétique : ce n'est pas une organisation c
+   | Étapes suivantes : `fonctions organisation ajouter …` puis `python obsidia_p1_cli_v1.py organisation actors --input    → CE QUE CELA REPRÉSENTE : L'organisation de laboratoire (synthétique) est copiée ; on peut ensuite l'enrichir puis la consulter avec la zone organisation.
+   → LIMITE / ÉTAT RÉEL : Déclaration seulement : identité non authentifiée, aucun pouvoir conféré.
+
+── Étape 35/66 — Traducteurs industriels (F3)
+   Rôle dans P1 : Traduire un code source Python en structure vérifiée, lecture seule.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  traducteurs traduire --format PYTHON_SOURCE --texte x = 1
+print(x)
+
+
+   | Statut : STRUCTURAL_TRANSLATION_CANDIDATE
+   | Raison : INDUSTRIAL_TRANSFORMATIONS_COMPOSED_TO_HISTORICAL_IR
+   | Lecture seule : True · exécution autorisée : False · ticket : False
+   | Ce que cela veut dire : la structure a été traduite et vérifiée ; aucune sémantique métier n'est affirmée.
+   | Aucun effet réel : sélection, traduction et workflows restent des candidats ; KX108 seul décide.
+
+   → CE QUE CELA REPRÉSENTE : La structure du code est traduite et vérifiée par les adaptateurs natifs ; aucune sémantique métier n'est affirmée.
+   → LIMITE / ÉTAT RÉEL : Aucune exécution du code fourni.
+
+── Étape 36/66 — Sélection des capacités par mandat (F10)
+   Rôle dans P1 : Choisir la capacité d'un format uniquement dans les limites d'un mandat.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  capacites resoudre --format CSV_BYTES
+
+   | {
+   |  "action_ticket_issued": false,
+   |  "authority": "NON_SOVEREIGN",
+   |  "decision_authority": "KX108_ONLY",
+   |  "execution_authorized": false,
+   |  "executor_invoked": false,
+   |  "reason": "MANDATE_REQUIRED_NO_SELECTION_WITHOUT_MANDATE",
+   |  "status": "HOLD",
+   |  "target_mutated": false
+   | }
+   | Ce que cela veut dire : aucune sélection (MANDATE_REQUIRED_NO_SELECTION_WITHOUT_MANDATE). Pour poursuivre : fournir un mandat valide couvrant ce format et ce domaine.
+   (code de sortie 2 : refus ou précondition non remplie, rapporté tel quel)
+
+   → CE QUE CELA REPRÉSENTE : Sans mandat, le résolveur refuse : aucune sélection sans autorité reconnue.
+   → LIMITE / ÉTAT RÉEL : Avec un mandat JSON valide la capacité est retenue comme candidat, jamais exécutée.
+
+── Étape 37/66 — Workflow gouverné (F7) : créer, valider, demander l'exécution
+   Rôle dans P1 : Un graphe de workflow candidat, validé puis présenté au noyau.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  workflow creer --nom Onboarding --etapes demande,revue,approbation --id WF-DEMO
+
+   | Workflow candidat enregistré : WF-DEMO (3 étapes) · empreinte bc29fb2625fa7de8…
+   | Il n'exécute rien : c'est un graphe candidat. Prochaine étape : `fonctions workflow valider WF-DEMO`.
+
+   → CE QUE CELA REPRÉSENTE : Le workflow est enregistré comme candidat ; `workflow executer` le présenterait au noyau, qui répond HOLD.
+   → LIMITE / ÉTAT RÉEL : Aucun workflow client réel n'est exécuté.
+
+── Étape 38/66 — Diagnostic organisationnel, niveau 2 (C19)
+   Rôle dans P1 : Observer, comprendre, diagnostiquer, proposer ; décider et appliquer restent humains.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  diagnostic
+
+   | OBSERVER / COMPRENDRE : overview=READ_ONLY_RESULT, completeness=READ_ONLY_RESULT, structure=READ_ONLY_RESULT, responsibilities=READ_ONLY_RESULT, delegations=READ_ONLY_RES
+   | DIAGNOSTIQUER : unknown_elements=4, external_proofs_required=4 · dimensions représentées : {'denominator': 7, 'numerator': 7}
+   | PROPOSER (candidats, aucune autorisation) : Traiter « unknown elements » (4); Traiter « external proofs required » (4); DOCUMENT_AUTHENTICATED_SOURCE_AND_EVIDENCE_PROVENA
+   | DÉCIDER / APPLIQUER : réservés au Fondateur et au noyau KX108 (HOLD) — ce parcours ne décide ni n'applique rien.
+   | MESURER / RÉEXAMINER : premier diagnostic enregistré ; relancez après un changement pour comparer.
+   | Preuve :    → CE QUE CELA REPRÉSENTE : Les manques et preuves externes requises sont listés comme propositions ; rien n'est décidé ni appliqué.
+   → LIMITE / ÉTAT RÉEL : Optimisation mesurée : comparaison avec le diagnostic précédent.
+
+── Étape 39/66 — Mémoire fractale : checkpoint créé puis repris (C16)
+   Rôle dans P1 : Créer, consulter et reprendre un checkpoint de mémoire persistante dans un dossier de laboratoire.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  memoire creer --session demo --relation actor-a,mission-m,DIRECT,STRONG,proof:1
+
+   | Checkpoint CHECKPOINT_PERSISTED : 3a69d75d1e75027e22de94eda3bc490adae9728c7594c1d13222b1e8396b9838
+   | Liens retenus : 1 · preuves : 1
+   | Aucune admission de connaissance, aucune promotion de méthode (KX108 seul). Reprise : `fonctions memoire reprendre <id> --session <S>`.
+
+   → CE QUE CELA REPRÉSENTE : Le checkpoint est persisté localement (sauvegarde explicite) ; aucune connaissance n'est admise sans KX108.
+   → LIMITE / ÉTAT RÉEL : Raccordement automatique à une session produit non démontré.
+
+── Étape 40/66 — Ajouter un acteur candidat à l'organisation de laboratoire
+   Rôle dans P1 : Préparer l'exécutant candidat d'une mission.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  organisation ajouter acteur actor:lab-exec --entree    | [version 2] acteur « actor:lab-exec » ajouté (4 au total) ; empreintes recalculées en cascade ; déclaré, NON authentifié.
+   | Vérifier : `python obsidia_p1_cli_v1.py organisation overview --input  --at 2026-12-15T10:00:00Z`
+
+   → CE QUE CELA REPRÉSENTE : L'acteur est déclaré (non authentifié) ; recalcul des empreintes en cascade.
+   → LIMITE / ÉTAT RÉEL : Déclaration seulement.
+
+── Étape 41/66 — Missions (F6) : déclarer objectif, responsable, candidats, ressources
+   Rôle dans P1 : Créer une mission dans l'organisation : périmètre, responsable, exécutants candidats, ressources.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  mission declarer mission:lab-inspection --objectif Inspecter le site --responsable actor:ada --candidats actor:lab-exec --ressources tool:desk 
+
+   | [version 3] Mission « mission:lab-inspection » déclarée (3 au total) · objectif : Inspecter le site · responsable : actor:ada · candidats : actor:lab-exec
+   | Déclaration seulement : aucun pouvoir, aucune affectation validée. Suivre : `organisation mission --input … --mission mission:lab-inspection`.
+
+   → CE QUE CELA REPRÉSENTE : La mission est déclarée ; `organisation mission` en donne le dossier (compatibilité des candidats, ressources, tâches).
+   → LIMITE / ÉTAT RÉEL : Aucune affectation validée, aucun pouvoir conféré.
+
+── Étape 42/66 — Mission bornée native : création, contrat candidat et suivi
+   Rôle dans P1 : Créer la mission persistante dans un dépôt de laboratoire (jamais le vôtre) et lire son état.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  mission creer demo-inspection --objectif Inspecter le site --chemins notes.txt --mandat-ref fondateur:mandat-lab --responsable actor:ada --exec
+
+   | Mission bornée créée : msn-7421371c08c490b532a8de9cfe981e62 · état WORKTREE_BOUND · périmètre notes.txt · 1 action(s) max
+   | Responsable : actor:ada · exécutant candidat : actor:lab-exec (déclarations ; aucune autorité accordée). Contrat préparé :    | Suivre : `fonctions mission etat demo-inspection`.
+
+   → CE QUE CELA REPRÉSENTE : La mission native est créée, son unité de travail isolée liée ; son état se relit à tout moment (`mission etat`).
+   → LIMITE / ÉTAT RÉEL : Le contrat est un candidat non autorisant.
+
+── Étape 43/66 — Reprise refusée sans preuves (F13)
+   Rôle dans P1 : Une mission sans HOLD ni décision humaine ne peut pas être « reprise ».
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  mission reprendre demo-inspection
+
+   | Refus : reprise impossible sans HOLD ouvert ET décision humaine enregistrée (aucune reprise sans preuve).
+   (code de sortie 2 : refus ou précondition non remplie, rapporté tel quel)
+
+   → CE QUE CELA REPRÉSENTE : Refus constitutionnel : aucune reprise sans HOLD ouvert et décision humaine enregistrée.
+   → LIMITE / ÉTAT RÉEL : Refus légitime.
+
+── Étape 44/66 — Suspendre la mission : HOLD et question à l'humain
+   Rôle dans P1 : Ouvrir un HOLD borné : la mission attend une décision humaine.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  mission suspendre demo-inspection --raison périmètre à confirmer --question Confirmez-vous le périmètre ? --option CONFIRMER --option MAINTAIN_
+
+   | HOLD_OPENED · 
+   | HOLD ouvert : hld-33ba3b70d9a3daff11679d3b1e02c30a · options bornées : CONFIRMER, MAINTAIN_HOLD
+
+   → CE QUE CELA REPRÉSENTE : Le HOLD est enregistré avec ses options bornées.
+
+── Étape 45/66 — Décision humaine puis reprise effective avec checkpoint
+   Rôle dans P1 : La décision est celle de l'opérateur (référence fournie) ; la reprise persiste un checkpoint.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  mission decision demo-inspection --option CONFIRMER --ref-humaine fondateur:decision-demo
+
+   | DECISION_RECORDED ·
+
+   → CE QUE CELA REPRÉSENTE : Décision enregistrée ; la CLI ne décide rien à votre place.
+
+── Étape 46/66 — Reprise effective et revalidation par un nouveau processus
+   Rôle dans P1 : La reprise est effective ; chaque étape est un processus Python distinct, donc le checkpoint survit au redémarrage.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  mission reprendre demo-inspection
+
+   | HOLD_RESOLVED · 
+   | Reprise effective : état WORKTREE_BOUND · révision 4 · checkpoint persisté dans    | Aucun ticket, aucun EAH créé par la reprise ; l'exécution réelle reste soumise au noyau (HOLD).
+
+   → CE QUE CELA REPRÉSENTE : HOLD résolu, checkpoint de reprise persisté.
+   → LIMITE / ÉTAT RÉEL : Aucun ticket, aucun effet réel.
+
+── Étape 47/66 — Revalider le checkpoint de reprise
+   Rôle dans P1 : Contrôle de dérive du dépôt et de la chaîne de décision.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  mission verifier-reprise demo-inspection
+
+   | {
+   |  "current_state": "WORKTREE_BOUND",
+   |  "next_allowed_transition": "ACTION_PREPARE_SUCCEEDED",
+   |  "reason": null,
+   |  "resumable": true
+   | }
+
+   → CE QUE CELA REPRÉSENTE : `resumable: true` tant que le dépôt et la chaîne n'ont pas dérivé.
+
+── Étape 48/66 — Missions (F6) : modifier une mission déclarée, version précédente conservée
+   Rôle dans P1 : Changer l'échéance et ajouter un candidat ; l'ancienne version reste consultable.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  mission modifier mission:lab-inspection --entree  --echeance 2026-12-30T00:00:00Z --a
+
+   | [version 4] Mission mission:lab-inspection modifiée : {"candidats_ajoutes": ["actor:ada"], "echeance": "2026-12-30T00:00:00Z"}
+   | Version précédente conservée ; comparer : `fonctions organisation comparer --entree … --v1 N --v2 M`. Aucune autorité accordée.
+
+   → CE QUE CELA REPRÉSENTE : Nouvelle version enregistrée ; le responsable est protégé ; aucune autorité accordée.
+
+── Étape 49/66 — Historique chaîné des versions et comparaison native
+   Rôle dans P1 : Vérifier que le journal n'a pas été altéré et comparer deux versions.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  organisation historique --entree    | 4 version(s) · chaîne de hachage INTACTE
+   |   v001  2026-12-23T18:32:45  modele               {"source": "BUILD05_DEMO_INPUT.json"}
+   |   v002  2026-12-23T18:33:38  ajouter_acteur       {"ref": "actor:lab-exec"}
+   |   v003  2026-12-23T18:33:40  declarer_mission     {"mission": "mission:lab-inspection", "objectif": "Inspecter le site", "responsable": "actor:ada"}
+   |   v004  2026-12-23T18:33:52  modifier_mission     {"candidats_ajoutes": ["actor:ada"], "echeance": "2026-12-30T00:00:00Z", "mission": "mission:lab-ins
+
+   → CE QUE CELA REPRÉSENTE : La chaîne de hachage est contrôlée (entrées et instantanés) ; `organisation comparer` utilise le comparateur natif des missions.
+   → LIMITE / ÉTAT RÉEL : Une altération du journal est détectée et refusée.
+
+── Étape 50/66 — Ancrage anti-rollback (C26) : le contrat d'un témoin externe
+   Rôle dans P1 : Ce qu'il faut fournir pour une preuve indépendante de non-retour-arrière.
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  ancrage contrat
+
+   | Contrat C26 (anti-rollback indépendant) — préconditions à fournir par le Fondateur :
+   |   1. Un témoin EXTERNE à ce poste (matériel qualifié ou service tiers) tient un compteur strictement croissant.
+   |   2. Il signe en Ed25519 : schema, witness_id, counter, state_head_sha256, issued_at_utc (clé publique reconnue par le Fondateur).
+   |   3. P1 vérifie la signature, la tête d'état liée et la croissance du compteur AVANT d'admettre un état (`ancrage enregistrer`).
+   |   4. Une preuve produite et conservée seulement sur ce poste ne démontre PAS l'indépendance : cette commande ne la revendique jamais.
+   | Décision requise : modèle d'assurance (matériel / service), clé publique du témoin, fréquence d'ancrage.
+
+   → CE QUE CELA REPRÉSENTE : Le vérificateur refuse tout compteur non croissant, toute tête d'état périmée, toute signature inconnue.
+   → LIMITE / ÉTAT RÉEL : Indépendance NON démontrée : le témoin doit vivre hors de ce poste.
+
+── Étape 51/66 — Qualification fondatrice K1 : préconditions (sans toucher à la clé)
+   Rôle dans P1 : Vérifier que le Fondateur peut rejouer son test K1 sur ce poste.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  fondateur k1-etat
+
+   | ✘ Clé K1 protégée (DPAPI) présente
+   |   ✔ Magasin PRE du Fondateur présent
+   |   ✔ Enregistrement PRE kxpre-37ca3e8f81… présent
+   |   ✔ Demande d'approbation de build présente
+   | 
+   | Prêt pour la qualification K1 : non — ces éléments vivent sur la machine du Fondateur (fixe ou portable) ; lancez cette commande là-bas.
+   | Rejeu : `python obsidia_p1_cli_v1.py fonctions fondateur k1-rejouer --confirmer` (à lancer par vous ; la clé n'est jamais copiée ni affichée).
+   (code de sortie 2 : refus ou précondition non remplie, rapporté tel quel)
+
+   → CE QUE CELA REPRÉSENTE : Seule l'existence de fichiers est testée ; la clé n'est ni lue ni affichée ; le rejeu exige `--confirmer` et vous seul le lancez.
+   → LIMITE / ÉTAT RÉEL : Refus si la machine n'a pas votre magasin PRE.
+
+── Étape 52/66 — Construction (F9) : créer un projet avec son contrat d'ingénierie
+   Rôle dans P1 : Un contrat natif (hash canonique) : objectif, sources autorisées, sources protégées, effets interdits.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif
+   $ p1 fonctions --base  projet creer demo-resume --objectif Construire un résumé borné --operation CONSTRUCT --sources periphery/agents/p1_lab_resume.py --protegees si
+
+   | Projet « demo-resume » créé · contrat v1 · empreinte 1b864449cecae358… · opération CONSTRUCT · aucun effet réel, aucune autorité.
+   | Suite : `projet verifier` (mandat et capacités), `projet affecter`, `projet preparer`, `projet resultats`.
+
+   → CE QUE CELA REPRÉSENTE : Le projet est créé en version 1 ; AUTO_APPLY, AUTO_COMMIT, AUTO_PUSH sont interdits par le contrat.
+   → LIMITE / ÉTAT RÉEL : Aucun effet réel.
+
+── Étape 53/66 — Construction : modifier l'objectif (nouvelle version) et comparer
+   Rôle dans P1 : Révision native liée à la précédente par son hash parent.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif
+   $ p1 fonctions --base  projet modifier demo-resume --objectif Construire un résumé borné et testé
+
+   | Contrat révisé : v2 (version précédente conservée, lignage par hash parent natif).
+
+   → CE QUE CELA REPRÉSENTE : La version 1 est conservée ; `projet comparer` montre le champ modifié.
+   → LIMITE / ÉTAT RÉEL : Un effet interdit (AUTO_APPLY) serait refusé.
+
+── Étape 54/66 — Construction : affecter un exécutant candidat
+   Rôle dans P1 : Déclarer qui pourrait exécuter ; lié à une version du contrat.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif
+   $ p1 fonctions --base  projet affecter demo-resume --executant actor:ada --organisation    | Exécutant candidat actor:ada déclaré pour la version 2 du contrat. Affectation = déclaration liée à cette version du contrat ; elle n'autorise jamais l'exécution.
+
+   → CE QUE CELA REPRÉSENTE : L'affectation est une déclaration, jamais une autorisation d'exécuter.
+   → LIMITE / ÉTAT RÉEL : Elle devient « à revalider » si le contrat change.
+
+── Étape 55/66 — Construction : vérifier le mandat et les capacités (refus sans mandat)
+   Rôle dans P1 : Sans mandat, aucune préparation ne peut être engagée.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif
+   $ p1 fonctions --base  projet verifier demo-resume
+
+   | Statut : REFUSED
+   |   ✘ MANDAT_ABSENT
+   |   · C132 : HOLD_MEASUREMENT_NOT_AUTHENTICATED
+   |   · EAH : HOLD_EXACT_AUTHORIZATION_ABSENT
+   |   · BINDER : HOLD_CANONICAL_RECEIPT_ABSENT
+   |   · authority_mutation : False
+   | Compatible ne veut pas dire autorisé : C132, EAH et binder restent en HOLD tant que les preuves indépendantes manquent.
+   (code de sortie 2 : refus ou précondition non remplie, rapporté tel quel)
+
+   → CE QUE CELA REPRÉSENTE : Refus : mandat absent. Avec un mandat valide, le résultat reste « compatible, non autorisant » et C132, EAH, binder restent en HOLD.
+   → LIMITE / ÉTAT RÉEL : Refus légitime.
+
+── Étape 56/66 — Construction : consulter versions, affectations et preuves
+   Rôle dans P1 : Tout est consultable et vérifiable (chaîne de hachage des contrats).
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif
+   $ p1 fonctions --base  projet resultats demo-resume
+
+   | Projet demo-resume : 2 version(s) · historique : INTACT
+   |   affectation actor:ada (EXECUTANT_CANDIDAT) v2 · valide pour la version courante : True · CANDIDAT_DECLARE_NON_AUTORISANT
+   | Preuves :  (contrats versionnés, journaux chaînés, préparations scellées). Autorité : aucune.
+
+   → CE QUE CELA REPRÉSENTE : Historique INTACT ; aucune préparation encore (elle exige un mandat et un fichier candidat).
+
+── Étape 57/66 — Périmètre commercial (C22) : trois niveaux, seize domaines, aucune offre
+   Rôle dans P1 : Ce que le livre blanc définit — et ce qu'il ne définit pas (prix, conditions).
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif
+   $ p1 fonctions --base  offres perimetre --domaine CRM
+
+   | Périmètre commercial P1 (livre blanc, annexe E.2) — AUCUNE offre, AUCUN prix :
+   |   Niveau 1 · gouverner · fonctionnalités P1 [4, 5, 6, 11, 13, 15]
+   |   Niveau 2 · comprendre et optimiser (borné) · fonctionnalités P1 [8, 14] · C19 : fonctions diagnostic
+   |   Niveau 3 · construire, réparer, maintenir (borné) · fonctionnalités P1 [1, 2, 3, 9, 10] · C20 : fonctions construire / projet
+   | 
+   |   16 domaines : CRM, ERP, Site internet, E-commerce, Marketing, Comptabilité, RH, Agents IA, Automatisation, Développement, Maintenance, Données, Logistique, Production, 
+   |   CRM → N1 Accès et opérations · N2 Suivi commercial · N3 CRM adapté
+   | 
+   | Mesures de valeur proposées : Temps, Économie, Qualité, Ressources, Travail humain, Résilience, Énergie, Environnement, Gouvernance, Causalité
+   |   ! Les solutions de niveau 3 sont des CIBLES de construction possibles : aucune ligne ne signifie qu'un CRM, ERP ou système industriel est déjà constructible, raccordé e
+   | … (2 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : Niveaux 1, 2, 3 reliés aux fonctionnalités P1 ; segments B2B/B2C/B2G, prix et conditions restent au Fondateur.
+
+── Étape 58/66 — Audit des 150 critères de couverture
+   Rôle dans P1 : Chaque critère a un statut valide et une preuve écrite.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique) + contrat d'ingénierie BUILD09 natif + Obsidure natif
+   $ p1 fonctions --base  criteres
+
+   | 150 critères attendus · démontrés 115 · non applicables 35 · non démontrés 0 · total 150
+   | Audit : CONFORME (chaque critère a un statut valide et une preuve ou justification écrite)
+   | Les « démontrés » sont rejoués par `fonctions parcours` ; les « non applicables » sont justifiés par le contrat de la fonctionnalité.
+
+   → CE QUE CELA REPRÉSENTE : 150 critères : statut et preuve vérifiés par une commande, pas par déclaration.
+
+── Étape 59/66 — Les 124 SKIP historiques : un par un, avec leur nœud de laboratoire
+   Rôle dans P1 : Retrouver, pour chaque SKIP, le test de laboratoire qui rejoue le corps d'origine.
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : fonctions skips (matrice P1_SKIP_QUALIFICATION_MATRIX_V3)
+   $ p1 fonctions --base  skips
+
+   | Les 124 SKIP historiques : correspondance individuelle (cinq dimensions SÉPARÉES)
+   |   1 construction_technique : FAITE : les scénarios existent (tests natifs d'origine) et leurs mondes de laboratoire sont construits (packs S34 D5/D6/D7, S35-A).
+   |   2 qualification_en_laboratoire : FAITE : S35-A a qualifié 223/223 sur le runtime S32 (13/12) ; la requalification sur le runtime consolidé donne 223/223 (23/12) avec un
+   |   3 integration_des_versions_qualifiees : FAITE : pack S35_CONSOLIDATED versé au dépôt, empreintes du runtime consolidé vérifiées (56), commande `rejeu-consolide --suites
+   |   4 authentification_de_l_identite_fondatrice : NON REQUISE pour la qualification de laboratoire (clés et identités de laboratoire) ; REQUISE pour toute validation en con
+   |   5 autorisation_souveraine_en_conditions_reelles : NON ACCORDÉE : un PRE ALLOW réel exige des mesures C132 indépendantes et la décision du noyau ; FREEZE/RELEASE/VOIE_B 
+   | 
+   | Classification :
+   |    114  REJOUÉ À L'IDENTIQUE 
+   |      6  ASSERTIONS D'ORIGINE ADAPTÉES 
+   |      2  PARTIELLEMENT COUVERT 
+   |      2  QUEUE D'ASSERTIONS D'ORIGINE REJOUÉE 
+   | 
+   | Résultats : 124/124 scénarios PASS sur le runtime consolidé (les autres : voir `--scenario test_07`).
+   | Les SKIP restent des SKIP dans la suite native : c'est une qualification de REMPLACEMENT en laboratoire, jamais une levée. Rejeu : `rejeu-consolide --suites s35`.
+
+   → CE QUE CELA REPRÉSENTE : 114 rejoués à l'identique, 6 assertions adaptées, 2 queues d'assertions rejouées, 2 partiels (07 et 08, conflit de garanties documenté). Les cinq dimensions sont séparées : l'identité fondatrice et l'autorisation réelle n'empêchent pas la qualification de laboratoire.
+   → LIMITE / ÉTAT RÉEL : Les SKIP natifs sont conservés : qualification de remplacement, pas une levée.
+
+── Étape 60/66 — Ce qui reste : construction technique, décision humaine seule, infrastructure externe
+   Rôle dans P1 : Séparer ce qu'il faut construire de ce qui ne demande qu'une décision.
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  reste
+
+   | Ce qui reste, par nature :
+   | 
+   | == CONSTRUCTION_TECHNIQUE (7) — à construire techniquement, sans attendre une décision humaine
+   |   T1  [F9 / C20] Test réel d'un candidat de construction dans un bac à sable isolé (exécution des tests du contrat) ; aujourd'hui seule la syntaxe est qualifiée
+   |        condition : Aucune décision humaine requise pour construire ; l'application réelle d'un candidat reste soumise à KX108 et à un humain
+   |   T2  [C19] Mesure d'amélioration : comparer des conditions initiales et finales documentées selon les 10 dimensions du livre blanc (E.3) ; aujourd'hui seules des emprein
+   |        condition : Aucune décision humaine pour la mesure ; le choix des indicateurs d'un client est, lui, humain
+   |   T3  [C16] Raccordement automatique d'un checkpoint de mémoire fractale à une session produit réelle (hors CLI de laboratoire)
+   |        condition : Requiert qu'une session produit existe ; aucune admission de connaissance sans KX108
+   |   T4  [F6 / F13] Modifier le contrat d'une mission bornée native après création (aujourd'hui : création, HOLD, décision, reprise ; la modification passe par la déclaratio
+   |        condition : Optionnel
+   |   T5  [C26 (client)] Client de témoin : interroger un témoin externe (réseau ou matériel) et alimenter `ancrage fraicheur` ; aujourd'hui le témoin est fourni sous forme d
+   |        condition : La construction du client est technique ; le choix du témoin est humain (H3)
+   |   T6  [Noyau (S35-A)] Réconciliation terminale autonome après redémarrage ; protection des registres contre restauration ; confinement complet ; raccordement Writer V1
+   |        condition : Chantiers du noyau listés comme « reste à construire » par S35-A ; sous réserve de n'altérer ni KX108, ni Sigma, ni Obsidure
+   |   T7  [F12] Exposition des fonctions `fonctions …` par une API non graphique pour le futur chantier interface
+   |        condition : Chantier interface : hors de la présente passe ; la référence canonique en fixe le contrat
+   | 
+   | == DECISION_HUMAINE_SEULE (8) — ne demande qu'une décision ou un acte humain : rien à construire
+   |   H1  [K1] Rejeu du test K1 avec votre clé locale (`fonctions fondateur k1-rejouer --confirmer`)
+   |        condition : Seul le Fondateur peut le lancer ; procédure : P1_FOUNDER_REPLAY_COMMANDS.md
+   |   H2  [C22] Définir les offres : segments B2B/B2C/B2G, prix, conditions, durée, support, dates
+   | … (23 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : 7 éléments à construire, 8 qui ne demandent qu'une décision ou un acte humain, 3 qui dépendent d'une infrastructure externe.
+   → LIMITE / ÉTAT RÉEL : Référentiel rédigé (P1_REMAINING_WORK_V1.json), tenu à jour avec les reçus.
+
+── Étape 61/66 — Référence canonique des fonctions (pour le futur chantier interface)
+   Rôle dans P1 : Les 55 commandes de la zone fonctions : paramètres, résultats, préconditions, erreurs, preuves, limites.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  reference --json
+
+   | {
+   |  "autres_zones": {
+   |   "admin": "14 zones d'administration native (status, founder, trust, verifier, sigma, writer, build, pre, post, transaction, c132, contextual-rule, constitution, create)
+   |   "demo": "[--pause] : démonstration (66 étapes) dans une copie jetable ; chaque étape est étiquetée EXÉCUTÉ ou CONSULTÉ ; `--pause` ne bloque jamais hors terminal.",
+   |   "gouvernance": "status, sigma-domains, sigma-tooling, product-intake, product-translate, os4-evaluate, os4-registry-evaluate, c875-jurisdiction-pair, merkle, execute, r
+   |   "organisation": "opérations de lecture/projection du parcours d'administration (24) : `obsidia_p1_cli_v1.py organisation <opération> --input ENVELOPPE --at ISO [--actor
+   | … (2378 lignes de plus)
+
+   → CE QUE CELA REPRÉSENTE : La référence est générée à partir de l'analyseur d'arguments réel : elle ne peut pas diverger du code.
+   → LIMITE / ÉTAT RÉEL : Une interface appelle ces fonctions sans jamais décider.
+
+── Étape 62/66 — Capacités : une demande d'écriture n'accorde rien (F10)
+   Rôle dans P1 : Le paramètre --ecriture est un critère de sélection, jamais un droit.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  capacites resoudre --format CSV_BYTES --ecriture
+
+   | {
+   |  "action_ticket_issued": false,
+   |  "authority": "NON_SOVEREIGN",
+   |  "decision_authority": "KX108_ONLY",
+   |  "execution_authorized": false,
+   |  "executor_invoked": false,
+   |  "reason": "MANDATE_REQUIRED_NO_SELECTION_WITHOUT_MANDATE",
+   |  "status": "HOLD",
+   |  "target_mutated": false
+   | }
+   | … (1 lignes de plus)
+   (code de sortie 2 : refus ou précondition non remplie, rapporté tel quel)
+
+   → CE QUE CELA REPRÉSENTE : Sans mandat, aucune sélection ; avec mandat sans droit WRITE, refus ; aucune capacité d'écriture n'est installée.
+   → LIMITE / ÉTAT RÉEL : Refus légitime.
+
+── Étape 63/66 — Offres commerciales (C22) : structure vide, rien d'inventé
+   Rôle dans P1 : Préparer la structure d'une offre sans prix ni conditions.
+   Nature : EXÉCUTÉ — fonction native appelée maintenant
+   Fonction native appelée : fonctions (CLI P1 unique)
+   $ p1 fonctions --base  offres modele --segment B2B --sortie    | Structure d'offre B2B vide écrite dans  Prix, conditions et validation : décision du Fondateur (rien n'es
+
+   → CE QUE CELA REPRÉSENTE : Une structure vide est écrite : prix, conditions, périmètre juridique et validation restent au Fondateur.
+   → LIMITE / ÉTAT RÉEL : Aucune offre validée.
+
+── Étape 64/66 — Les 15 fonctionnalités commerciales : commande, préconditions, limites
+   Rôle dans P1 : Produit : ce que le client doit pouvoir faire (matrice P1 du 14/12).
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : reference/P1_CLI_ENTRYPOINTS.json (rapprochement des 15 fonctionnalités et des CLI existantes)
+   $ python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py
+
+   | 1. Product Intake, IR L2, adaptateurs structurels
+   |     États           : disponible, qualifie en sandbox, appelable en cli
+   |     Fonction native : obsidia_product_translator_v1 (Product Intake, IR L2) + adaptateurs structurels
+   |     Commande        : p1 gouvernance os4-evaluate … | p1 gouvernance os4-registry-evaluate …
+   |     Paramètres      : voir `p1 gouvernance os4-evaluate --help`
+   |     Préconditions   : Entrée structurée ; adaptateurs allowlistés ; lecture seule
+   |     Résultat        : Observation IR→OS4 en lecture seule
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI locale ; qualification : 63 tests sur 4 suites; PNG->JPEG demontre; DOCX/PDF/CSV/XLSX/Arrow vers IR; 22 adap
+   |     Preuves         : Hash IR, traces candidates (C675)
+   | 
+   |  2. Traduction d'intentions/opérations en contrats canoniques
+   |     États           : disponible, qualifie en sandbox, appelable en cli
+   |     Fonction native : obsidia_product_translator_v1 / OS4 readonly
+   |     Commande        : p1 gouvernance os4-evaluate
+   |     Paramètres      : contrat explicite JSON
+   |     Préconditions   : Contrat explicite fourni
+   |     Résultat        : Représentation canonique sans autorité
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI locale ; qualification : Tests cibles; identite et references non authentifiees ; écart restant : Contrat, i
+   |     Preuves         : Empreintes de la requête et du résultat
+   | 
+   |  3. Traducteurs industriels et transformations natives
+   |     États           : disponible, qualifie en sandbox, appelable en cli
+   |     Fonction native : Traducteurs industriels (moteurs introspectés)
+   |     Commande        : fonctions traducteurs catalogue | fonctions traducteurs traduire --format F (--texte T | --fichier P) [--cible C] [--sortie preuve.json]
+   |     Paramètres      : Format d'entrée, texte ou fichier
+   |     Préconditions   : Moteurs locaux disponibles
+   |     Résultat        : Traduction structurelle vérifiée, lecture seule ; refus des formats hors liste blanche
+   |     Limites         : Matrice P1 (14/12) — accès client : Aucun acces client distant ; qualification : 63 tests cibles passent; rejeu handler OS3 depuis la fermeture de d
+   |     Preuves         : P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 3`)
+   | 
+   |  4. Administration des organisations
+   |     États           : disponible, qualifie en sandbox, appelable en cli
+   |     Fonction native : obsidia_product_admin_journey_v1 (BUILD01–05)
+   |     Commande        : p1 organisation overview|completeness|structure|units --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | création/modification de 
+   |     Paramètres      : --input --at [--unit --organization]
+   |     Préconditions   : Enveloppe JSON versionnée (C1 + BUILD02–04) ; date avec fuseau
+   |     Résultat        : Vue consolidée de l'organisation, complétude, structure
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI administrative locale ; qualification : 63 tests cibles passent, dont Company Model et consommateur constitu
+   |     Preuves         : Hash du snapshot C1, identifiant de demande
+   | 
+   |  5. Utilisateurs, fonctions, responsabilités, permissions
+   |     États           : disponible, qualifie en sandbox, appelable en cli, refus legitime observe
+   |     Fonction native : obsidia_product_admin_journey_v1 + contextual review
+   |     Commande        : p1 organisation actors|actor|roles|assignments|responsibilities|eligibility --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | cré
+   |     Paramètres      : --actor --unit --mission --assignment
+   |     Préconditions   : Enveloppe + références d'acteur
+   |     Résultat        : Acteurs, fonctions, affectations, éligibilité déclarée (MISSING_INFORMATION si preuves absentes)
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI locale ; qualification : Tests de mandats, expiration/revocation et refus conserves ; écart restant : Preuve
+   |     Preuves         : Références de preuve exigées ; aucune autorité accordée
+   | 
+   |  6. Délégation de tâches et missions
+   |     États           : disponible, qualifie en sandbox, appelable en cli
+   |     Fonction native : obsidia_product_admin_journey_v1 + mission_delegation_review
+   |     Commande        : p1 organisation delegations|missions|mission|tasks|dependencies|review --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | fonction
+   |     Paramètres      : --mission --actor --assignment
+   |     Préconditions   : Enveloppe ; délégation explicite requise
+   |     Résultat        : Dossier de mission, tâches, dépendances, revue gouvernée
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI administrative locale ; qualification : Expiration/revocation/limites testees dans les suites natives ciblee
+   |     Preuves         : Revue sans soumission ; hash de demande
+   | 
+   |  7. Automatisation gouvernée des workflows
+   |     États           : disponible, qualifie en sandbox, appelable en cli, autorisation requise, refus legitime observe
+   |     Fonction native : Workflows gouvernés du produit (serveur P1)
+   |     Commande        : fonctions workflow creer|modifier|valider|lister|voir|executer (graphe candidat, sans serveur ni interface)
+   |     Paramètres      : --nom, --etapes, --id
+   |     Préconditions   : Serveur local P1 démarré ; lecture seule
+   |     Résultat        : Graphe candidat enregistré (SQLite), validé (références, dépendances, cycles) ; exécution soumise au noyau = HOLD
+   |     Limites         : Matrice P1 (14/12) — accès client : Aucun workflow client ; qualification : Pas de workflow client requalifie ; écart restant : Orchestration produi
+   |     Preuves         : P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 7`)
+   | 
+   |  8. Évaluation des propositions par Sigma
+   |     États           : disponible, qualifie en sandbox, appelable en cli
+   |     Fonction native : sigma (GuardX108) + sigma_rule_measurements_v1 + OS4/Sigma
+   |     Commande        : p1 admin sigma review|prepare|qualification-dossiers|validate|collect ; p1 gouvernance sigma-domains|sigma-tooling
+   |     Paramètres      : --help de chaque sous-commande
+   |     Préconditions   : Dossiers C132/mesures indépendantes pour toute qualification
+   |     Résultat        : Avis et dossiers consultatifs
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI technique locale ; qualification : Tests OS4 et traduction IR cibles conserves ; écart restant : Aucun lien 
+   |     Preuves         : Hash des dossiers de mesures
+   | 
+   |  9. Construction/réparation via Obsidure
+   |     États           : disponible, qualifie en sandbox, appelable en cli, autorisation requise
+   |     Fonction native : periphery.agents.obsidure_native_* + obsidia_candidate_patch_v1 (BUILD09)
+   |     Commande        : script historique RUN_BUILD09_DEMOS.py (p1 demo) ; p1 admin build review --request … --execution-dir …
+   |     Paramètres      : --request --execution-dir
+   |     Préconditions   : Candidat uniquement ; intégration par les rails gouvernés
+   |     Résultat        : Proposition de construction/réparation en mémoire
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI developpeur ; qualification : Qualification historique de propositions ; écart restant : Liaison intake->aud
+   |     Preuves         : CandidatePatchSpec, rapports BUILD09
+   | 
+   | 10. Sélection des capacités et exécuteurs
+   |     États           : disponible, qualifie en sandbox, appelable en cli, refus legitime observe
+   |     Fonction native : obsidia_capability_graph_v0 (branches JarJar g3–g7, hors périmètre P1 actuel)
+   |     Commande        : fonctions capacites liste | fonctions capacites resoudre --format F --mandat M.json [--domaine D] [--journal J] [--ecriture = simple demande, n'acco
+   |     Paramètres      : Mandat JSON (formats, domaines, expiration)
+   |     Préconditions   : —
+   |     Résultat        : Capacité sélectionnée comme CANDIDAT dans le mandat et en bonne santé ; sinon refus motivé (pas de mandat, hors mandat, expiré, indisponible)
+   |     Limites         : Matrice P1 (14/12) — accès client : Interne, pas d API client ; qualification : Route/refus et graphe verifies ; écart restant : Pas de resolution o
+   |     Preuves         : P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 10`)
+   | 
+   | 11. Binder et permissions d'exécution
+   |     États           : disponible, qualifie en sandbox, appelable en cli, autorisation requise, refus legitime observe
+   |     Fonction native : obsidia_p1_admin_cli_v1 pre|post|transaction|writer|c132
+   |     Commande        : p1 admin pre status|submit ; post … ; transaction spine ; writer preflight|…
+   |     Paramètres      : --help de chaque sous-commande
+   |     Préconditions   : Demande PRE persistée ; clés/attestations selon la commande
+   |     Résultat        : États PRE/POST, plans writer en lecture seule
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI technique ; qualification : Compilation Lean stricte; vecteurs formels compares au Python ; écart restant : 
+   |     Preuves         : Fiches de décision K1 (HMAC)
+   | 
+   | 12. CLI et API client
+   |     États           : disponible, qualifie en sandbox, appelable en cli
+   |     Fonction native : obsidia_p1_cli_v1 (ce point d'entrée) + CLI du produit
+   |     Commande        : p1 zones | p1 commandes | p1 produit …
+   |     Paramètres      : —
+   |     Préconditions   : Serveur local pour la zone « produit »
+   |     Résultat        : Accès terminal aux fonctions P1
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI locale; API authentifiee absente ; qualification : CLI historique, pas de deploiement client ; écart restant
+   |     Preuves         : —
+   | 
+   | 13. Attentes, refus et reprise
+   |     États           : disponible, qualifie en sandbox, appelable en cli, refus legitime observe
+   |     Fonction native : obsidia_governance_cli_v1 (HOLD/refus) + replay
+   |     Commande        : fonctions mission suspendre|decision|reprendre|verifier-reprise NOM (reprise effective après redémarrage, checkpoint persisté) ; organisation projec
+   |     Paramètres      : --operation
+   |     Préconditions   : Aucune
+   |     Résultat        : Mission reprise avec checkpoint persisté, ou refus constitutionnel (sans HOLD, sans décision humaine, dépôt dérivé)
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI locale ; qualification : Refus cibles, reprise non qualifiee ; écart restant : Suivi d etat et reprise idemp
+   |     Preuves         : Hash de la réponse
+   | 
+   | 14. Restitution des résultats
+   |     États           : disponible, qualifie en sandbox, appelable en cli
+   |     Fonction native : obsidia_product_admin_journey_v1 (export, explain, evidence)
+   |     Commande        : p1 organisation export|explain|evidence --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> [--output <nouveau fichier>]
+   |     Paramètres      : --output (jamais d'écrasement)
+   |     Préconditions   : Fichier de sortie inexistant
+   |     Résultat        : Rapport lisible (json, texte, markdown)
+   |     Limites         : Matrice P1 (14/12) — accès client : Outils locaux seulement ; qualification : Demo locale, restitution client non qualifiee ; écart restant : Schema
+   |     Preuves         : Hash du rapport
+   | 
+   | 15. Audit, preuves et replay
+   |     États           : disponible, qualifie en sandbox, appelable en cli
+   |     Fonction native : obsidia_governance_cli_v1 merkle|r8-inspect ; organisation replay|evidence
+   |     Commande        : p1 gouvernance merkle --sha256 … ; p1 gouvernance r8-inspect … ; p1 organisation replay --target-operation overview
+   |     Paramètres      : --sha256 (≥2) ; --target-operation
+   |     Préconditions   : Empreintes SHA-256 valides
+   |     Résultat        : Racine Merkle ; inspection de reçu R8 ; rejeu documentaire
+   |     Limites         : Matrice P1 (14/12) — accès client : CLI technique ; qualification : Integrite structurelle; anti-rollback externe non requalifie ; écart restant : J
+   |     Preuves         : Racine Merkle, reçus R8
+   | 
+   | Lecture : « rejouee_dans_la_demonstration_du_22_12 = true » signifie que cette commande a été exécutée pour de vrai le 22/12 (p1 demo) ; false = point d'entrée identifié 
+
+   → CE QUE CELA REPRÉSENTE : Pour chacune des 15 fonctionnalités : la fonction native, la commande qui l'appelle, ses paramètres, ses préconditions, son résultat, ses limites et ses preuves. « rejouée = oui » indique les commandes réellement exécutées dans cette démonstration.
+   → LIMITE / ÉTAT RÉEL : Compteurs officiels de la matrice : définitions 15/15, accès client 1/15, parcours client de bout en bout 0/15.
+
+── Étape 65/66 — Les 27 fonctions techniques et leurs tests reliés
+   Rôle dans P1 : Matrice de maturité : ce qui est construit, qualifié, partiel, non établi ou envisagé.
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : p1_capacites liste (matrice CAPABILITY_MATURITY_MATRIX.csv + P1_CLI_ACTIVATION.json)
+   $ p1 qualification liste
+
+   | ID   tests  statut                                   fonction
+   | C01      8  Construite et qualifiée (sandbox)        Constitution : 105 dispositions inventoriées
+   | C02      4  Construite et qualifiée (sandbox)        Séparation des pouvoirs (article 33)
+   | C03      1  Construite, qualification partielle      Universalité des relations d'autorité (article 53) : classification de
+   | C04     12  Construite et qualifiée (sandbox)        KX108 : décision PRE (ALLOW, HOLD, BLOCK)
+   | C05     11  Construite et qualifiée (sandbox)        Séparation PRE / ACT / POST / récupération
+   | C06      9  Construite et qualifiée (sandbox)        Sigma : mesures et avis consultatifs
+   | C07      4  Non établie                              Attestation indépendante opérationnelle (C132)
+   | C08      3  Construite, qualification partielle      Identités, fonctions, casquettes et mandats (candidats)
+   | C09      4  Construite, qualification partielle      Délégations bornées et révocation
+   | C10      2  Construite, qualification partielle      Juridictions et qualification contextuelle
+   | C11      6  Construite, qualification partielle      Administration d'organisations (modèle d'organisation, intake administ
+   | C12      4  Construite, qualification partielle      Utilisateurs, fonctions, responsabilités, permissions
+   | C13      1  Construite, qualification partielle      Gouvernance multi-agents (agents non souverains)
+   | C14      7  Construite et qualifiée (sandbox)        Obsidure : propositions de construction et de réparation
+   | C15      2  Construite et qualifiée (sandbox)        Brody : revue sémantique de neutralité (article 11)
+   | C16      1  Construite, qualification partielle      Raccordement de la mémoire fractale persistante à P1
+   | C17      5  Construite, qualification partielle      Couches OS0 à OS4
+   | C18      4  Construite, qualification partielle      Niveau 1 : gouvernance universelle des infrastructures, logiciels, age
+   | C19      1  Construite, qualification partielle      Niveau 2 : intelligence organisationnelle et optimisation métier
+   | C20      2  Construite, qualification partielle      Niveau 3 : autonomie infrastructurelle progressive
+   | C21      1  Construite et qualifiée (sandbox)        Traitement des remontées externes B2B et B2C (articles 55 quater et qu
+   | C22      1  Non établie                              Offres commerciales B2B, B2C et B2G
+   | C23      1  Construite, qualification partielle      Gouvernance de projets complexes et réunification massive
+   | C24      3  Construite, qualification partielle      Modèle formel candidat d'une frontière de langage
+   | C25     18  Construite, qualification partielle      Traducteur et adaptateurs structurels (composant produit)
+   | C26      1  Non établie                              Anti-retour-arrière indépendant (anti-rollback)
+   | C27      0  Non établie                              Ratification constitutionnelle, validation juridique, autorisation de 
+   | 
+   | 26 fonctions sur 27 ont une vérification automatique reliée. Production : HOLD (aucune fonction n'est autorisée).
+
+   → CE QUE CELA REPRÉSENTE : Les 27 fonctions avec leur statut et le nombre de fichiers de tests reliés. Les fonctions sans test relié sont celles que la matrice déclare « non établies » ou « envisagées » : on ne les présente pas comme validées.
+   → LIMITE / ÉTAT RÉEL : Production : HOLD ; aucune fonction n'est autorisée en réel.
+
+── Étape 66/66 — Correspondances constitutionnelles : articles → fonctions natives
+   Rôle dans P1 : Lien entre la constitution (105 dispositions) et le code natif qui les porte.
+   Nature : CONSULTÉ — résultat historique ou référentiel LU, rien n'est rejoué ici
+   Fonction native appelée : docs/CONSTITUTION_ARTICLE_NATIVE_MAPPING.json
+   $ python (appel direct de la fonction native, voir ci-dessus)
+
+   | 105 dispositions rattachées à une fonction native
+   |    52  obsidia_governance_runtime_v1.py
+   |    22  scripts/obsidia_constitutional_jurisdiction_v1.py
+   |    14  scripts/obsidia_p1_genesis_g4q_v1.py
+   |     9  scripts/obsidia_governed_execution_driver_v0.py
+   |     8  obsidia_kx108_decision_store + obsidia_p1_authority_registry_extension_v1
+   | Articles 91 à 99 :
+   |    ART-91 | OS3/OS4 | scripts/obsidia_governed_execution_driver_v0.py | obstacles : C132 measurements NOT_PROVIDED, Binder / POST not reached
+   |    ART-92 | OS3/OS4 | scripts/obsidia_governed_execution_driver_v0.py | obstacles : C132 measurements NOT_PROVIDED, Binder / POST not reached
+   |    ART-93 | OS3/OS4 | scripts/obsidia_governed_execution_driver_v0.py | obstacles : C132 measurements NOT_PROVIDED, Binder / POST not reached
+   |    ART-94 | OS3/OS4 | scripts/obsidia_governed_execution_driver_v0.py | obstacles : C132 measurements NOT_PROVIDED, Binder / POST not reached
+   |    ART-95 | OS3/OS4 | scripts/obsidia_governed_execution_driver_v0.py | obstacles : C132 measurements NOT_PROVIDED, Binder / POST not reached
+   |    ART-96 | OS3/OS4 | scripts/obsidia_governed_execution_driver_v0.py | obstacles : C132 measurements NOT_PROVIDED, Binder / POST not reached
+   |    ART-97 | OS3/OS4 | scripts/obsidia_governed_execution_driver_v0.py | obstacles : C132 measurements NOT_PROVIDED, Binder / POST not reached
+   |    ART-98 | OS3/OS4 | scripts/obsidia_governed_execution_driver_v0.py | obstacles : C132 measurements NOT_PROVIDED, Binder / POST not reached
+   |    ART-99 | OS3/OS4 | scripts/obsidia_governed_execution_driver_v0.py | obstacles : C132 measurements NOT_PROVIDED, Binder / POST not reached
+
+   → CE QUE CELA REPRÉSENTE : Chaque disposition est rattachée à une fonction native, une couche et des obstacles restants (ratification constitutionnelle, preuves externes). Les articles 91 à 99 (fautes, droit à l'erreur, contexte, sanctions) y figurent avec leurs obstacles.
+   → LIMITE / ÉTAT RÉEL : Un rattachement n'est pas une ratification : « Ratification constitutionnelle V0.3 » reste un obstacle.
+
+────────────────────────────────────────────────────────────────────────────
+BILAN — étapes sans refus : 58 ; refus ou limite rapportés : 7 ; non démontrées : 1.
+NATURE DES ÉTAPES — exécutées maintenant : 54 (dont 7 refus légitimes) · consultées (résultats historiques ou référentiels lus, non rejoués) : 11 · non démontrées : 1.
+Ce que vous avez vu : une constitution vérifiée et non modifiable, une organisation et ses acteurs, rôles, affectations, responsabilités, délégations et ressources en lecture seule ; une habilitation qui répond « informations manquantes » plutôt que d'inventer un oui ; une revue gouvernée ; un avis Sigma consultatif ; une décision du noyau qui reste en HOLD ; des preuves ; des projections de reprise ; l'analyse, l'optimisation et l'ingénierie candidates ; et le rejeu des tests. P1 est un produit où l'intelligence propose et où un seul noyau décide, avec des preuves à chaque pas. États réels : l'approbation humaine n'est pas rejouée ici ; fautes et sanctions ne sont pas implémentées ; l'identité du Fondateur n'est pas attestée par un fournisseur d'identité.
+exit 0
