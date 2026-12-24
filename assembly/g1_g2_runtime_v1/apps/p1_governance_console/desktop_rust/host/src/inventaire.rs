@@ -79,6 +79,9 @@ fn statut(basis: &str) -> &'static str { match basis { "DEPOT" => "OBSERVEE", "D
 fn cle(p: &str) -> String { format!("{:016x}", norm(p).bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3))) }
 fn rang(k: &str) -> u8 { match k { "VALIDEE" => 5, "OBSERVEE" => 4, "DERIVEE" => 3, "CONTRADICTOIRE" => 2, "CANDIDATE" => 1, _ => 0 } }
 
+/// Le passage par le fichier JSON peut perdre la dernière décimale : on compare à la milliseconde.
+fn inchange(vu: &Value, m: f64) -> bool { m > 0.0 && vu.as_f64().is_some_and(|x| (x - m).abs() < 0.001) }
+
 impl Inventaire {
     pub fn new(data: &Path) -> Self { Self { relevé: data.join("inventaire.json"), avis: data.join("propositions.json"), une: Mutex::default(), lock: Mutex::default() } }
     /// Gardé cinq minutes. Un dossier dont la date n'a pas changé n'est pas relu.
@@ -101,7 +104,7 @@ impl Inventaire {
         for (p, documents) in lieux.into_iter().take(BORNE) {
             let n = nom(&p); let np = norm(&p.to_string_lossy()); if n.starts_with('.') || PRIVE.is_match(&n) || protected(&p) || depots.contains(&np) { continue; } let t = place(&p.to_string_lossy(), "", "", ""); if t.0.is_empty() && !CITE.is_match(&n) { continue; }
             let m = mtime(&p); let vu = &ancien["garde"][&np]; let (kind, why, paquets): (String, String, Vec<PathBuf>) = if p.is_dir() {
-                if vu["at"].as_f64() == Some(m) && m > 0.0 { repris += 1; (s(vu, "kind").into(), s(vu, "why").into(), vu["paquets"].as_array().into_iter().flatten().filter_map(Value::as_str).map(PathBuf::from).collect()) } else { relus += 1; let (k, w, q) = dossier(&p); (k.into(), w, q) }
+                if inchange(&vu["at"], m) { repris += 1; (s(vu, "kind").into(), s(vu, "why").into(), vu["paquets"].as_array().into_iter().flatten().filter_map(Value::as_str).map(PathBuf::from).collect()) } else { relus += 1; let (k, w, q) = dossier(&p); (k.into(), w, q) }
             } else { let Some((k, w)) = fichier(&p) else { continue }; if !documents && k != "ARCHIVE" { hors += 1; continue; } (k.into(), w, vec![]) };
             if p.is_dir() { garde.insert(np, json!({"at": m, "kind": kind, "why": why, "paquets": paquets.iter().map(|x| x.to_string_lossy()).collect::<Vec<_>>()})); }
             for q in &paquets { items.push(json!({"path": q.to_string_lossy(), "name": format!("{n}\\{}", nom(q)), "kind": "PAQUET", "why": "dossier de paquet dans une livraison", "at": mtime(q), "parent": p.to_string_lossy(), "requis": requis(q)})); }
@@ -191,6 +194,8 @@ mod tests {
         assert_eq!(s(&r("C:\\w\\a", "github.com/eaubin08/obsidia-studio"), "statut"), "OBSERVEE"); let c = r("C:\\w\\b", "github.com/eaubin08/obsidia-router"); assert_eq!(s(&c, "statut"), "CONTRADICTOIRE"); assert_eq!(s(&c["projects"][0], "id"), "router"); assert_eq!(c["variantes"][0]["dit"], "Brody (routage)"); assert_eq!(s(&r("C:\\w\\c", ""), "statut"), "INCONNUE");
         let mut i = json!({"path": "C:\\x\\OBSIDIA_ARCHIVE_BRODY.zip", "name": "OBSIDIA_ARCHIVE_BRODY.zip", "kind": "ARCHIVE"}); rattacher(&mut i, &vue(etat(), vec![]), &d); assert_eq!(s(&i, "statut"), "CANDIDATE");
     }
+    #[test]
+    fn date_relue_a_la_milliseconde() { let m = 1798098442.258924; assert!(inchange(&json!(m + 0.0000002), m)); assert!(!inchange(&json!(m - 0.01), m)); assert!(!inchange(&Value::Null, m)); assert!(!inchange(&json!(0.0), 0.0)); }
     #[test]
     fn seul_le_fondateur_valide() { let mut st = etat(); st["links"] = json!({"path:c:\\w\\libre": {"label": "x", "to": {"c1": {"at": 1.0, "basis": "MANUEL"}}}}); let v = vue(st, vec![]); let mut i = json!({"path": "C:\\w\\libre", "name": "libre"}); rattacher(&mut i, &v, &Dires::default()); assert_eq!(s(&i, "statut"), "VALIDEE"); let mut j = json!({"path": "C:\\w\\libre\\sous", "name": "sous"}); rattacher(&mut j, &v, &Dires::default()); assert_eq!(s(&j, "statut"), "INCONNUE"); assert_eq!(j["chantiers"][0]["evidence"], "Contenu dans un dossier rattaché par vous"); }
     #[test]
