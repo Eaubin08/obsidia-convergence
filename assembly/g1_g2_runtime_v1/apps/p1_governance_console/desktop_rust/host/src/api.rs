@@ -138,7 +138,7 @@ async fn access_open(State(a): State<App>, Json(b): Json<Value>) -> Response {
 async fn access_close(State(a): State<App>, h: HeaderMap) -> Response { a.access.close(&h); ([(header::SET_COOKIE, format!("{}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0", a.access.cookie))], Json(json!({"founder": false}))).into_response() }
 
 /// Nom de livraison, comparé par l'interface au sien : un hôte et une interface de versions différentes se voient tout de suite.
-pub const RELEASE: &str = "UI-R08";
+pub const RELEASE: &str = "UI-R08 BUILD 02";
 // -- hôte ------------------------------------------------------------------------------------------------
 fn host(a: &App) -> Value { let me = sys::snapshot().get(&std::process::id()).map(|p| p.mem); json!({"engine": "rust", "release": RELEASE, "commit": env!("OBSIDIA_COMMIT"), "exe": std::env::current_exe().ok(), "root": a.p1.root, "python": a.p1.python, "dist": a.dist, "p1_port": a.p1.port.load(Ordering::Relaxed), "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "started_at": a.started, "port": a.port, "memory_bytes": me, "p1": a.p1.state(), "running": a.terms.running(), "data": a.data, "families": FAMILIES.iter().map(|f| json!({"id": f.0, "path": f.1, "engine": if a.legacy.get().iter().any(|l| l == f.0) { "python" } else { "rust" }})).collect::<Vec<_>>()}) }
 async fn p1_action(State(a): State<App>, Json(b): Json<Value>) -> R { match s(&b, "action") { "start" => { a.p1.ensure().await?; } "stop" => a.p1.stop(), _ => return fail(422, "ACTION_UNKNOWN") } Ok(Json(host(&a))) }
@@ -154,7 +154,7 @@ fn places() -> Value {
 }
 
 // -- demandes et relevé continu ---------------------------------------------------------------------------
-async fn waiting(State(a): State<App>) -> R { let me = a.clone(); let wake = tokio::spawn(async move { me.p1.ensure().await.ok(); me.pull(2.0).await; me.terms.changed.notify_waiters(); }); let _ = tokio::time::timeout(std::time::Duration::from_millis(500), wake).await; let p = a.p1.running(); work(move || Json(json!({"items": a.interventions(), "p1_observed": p}))).await }
+async fn waiting(State(a): State<App>) -> R { let me = a.clone(); let wake = tokio::spawn(async move { me.p1.ensure().await.ok(); me.pull(2.0).await; me.terms.changed.notify_waiters(); }); let _ = tokio::time::timeout(std::time::Duration::from_millis(500), wake).await; let p = a.p1.running(); work(move || { let at = std::fs::metadata(a.data.join("p1_waiting.json")).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs_f64()); Json(json!({"items": a.interventions(), "p1_observed": p, "p1_at": at})) }).await }
 async fn seen(State(a): State<App>, Json(b): Json<Value>) -> R {
     let id = cut(s(&b, "id"), 200); let on = b["seen"].as_bool().unwrap_or(true); let from_p1 = a.waiting.get().1.iter().any(|i| i["id"] == id.as_str());
     if from_p1 { a.p1.ensure().await?; a.p1.get("/api/ws/interventions/seen", Some(json!({"id": id, "seen": on}))).await.ok_or(Fail(502, "P1_SERVICE_NOT_REACHABLE".into()))?; a.pull(0.0).await; }

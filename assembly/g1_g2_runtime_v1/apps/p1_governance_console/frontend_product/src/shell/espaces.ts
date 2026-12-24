@@ -75,7 +75,7 @@ export function creer(o: Options) {
     ordre = { ouverts, fermes: fermes.filter((x) => !ouverts.includes(x)), actif: ouverts.includes(lu?.actif || "") ? lu!.actif : ouverts[0] };
   }
   const enregistrer = () => { clearTimeout(minuteur); minuteur = undefined; for (const id of sales) { const e = tous.get(id); if (e) ecrire(K(id), e); } sales.clear(); if (ordreSale) { ecrire(KO, ordre); ordreSale = false; } };
-  const dire = () => { if (minuteur === undefined) minuteur = setTimeout(enregistrer, 250); oreilles.forEach((f) => f()); };
+  let tour = 0; const dire = () => { tour++; if (minuteur === undefined) minuteur = setTimeout(enregistrer, 250); oreilles.forEach((f) => f()); };
   const get = (id: string) => tous.get(id) || tous.get(ordre.actif)!;
   /** Seul endroit où un espace change. Un espace inconnu (oublié entre-temps) est ignoré : l'action ne retombe pas sur un autre. */
   const editer = (id: string, f: (e: Espace) => Espace) => { const e = tous.get(id); if (!e) return; const n = f(e); if (n === e) return; tous.set(id, n); sales.add(id); dire(); };
@@ -178,7 +178,7 @@ export function creer(o: Options) {
   if (o.multi) { const connus = new Set([...tous.values()].flatMap((e) => [...ids(e)])); effacer((v) => !connus.has(v)); }
 
   return {
-    abonner: (f: () => void) => { oreilles.add(f); return () => { oreilles.delete(f); }; }, get, existe: (id: string) => tous.has(id), ordre: () => ordre, recents: () => recents, tous: () => [...tous.values()], enregistrer, editer, naviguer, aller, onglets, panneaux, terminaux, proprietaire, ouvrir, activer, fermer, oublier, deplacer,
+    abonner: (f: () => void) => { oreilles.add(f); return () => { oreilles.delete(f); }; }, get, existe: (id: string) => tous.has(id), ordre: () => ordre, /** Change à chaque modification d'un espace, quel qu'il soit. */ tour: () => tour, recents: () => recents, tous: () => [...tous.values()], enregistrer, editer, naviguer, aller, onglets, panneaux, terminaux, proprietaire, ouvrir, activer, fermer, oublier, deplacer,
     /** Une autre fenêtre a enregistré un espace que celle-ci n'affiche pas : on reprend sa version. */
     relire: (cle: string | null) => { const id = cle?.startsWith("obsidia.espace.") ? cle.slice(15) : ""; if (id && id !== ordre.actif && tous.has(id) && !sales.has(id)) { const e = sain(id); if (e) { tous.set(id, e); oreilles.forEach((f) => f()); } } },
     /** Espace concerné par un événement : celui qui a lancé la session, sinon celui dont le dossier contient le lieu de l'événement. */

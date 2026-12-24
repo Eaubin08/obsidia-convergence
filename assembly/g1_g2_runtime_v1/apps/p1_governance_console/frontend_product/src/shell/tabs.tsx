@@ -11,6 +11,9 @@ export const useMagasin = () => useIci().magasin;
 export function useEspace(): Espace { const { magasin, id } = useIci(); return useSyncExternalStore(magasin.abonner, () => magasin.get(id)); }
 export const useOrdre = () => { const { magasin } = useIci(); return useSyncExternalStore(magasin.abonner, magasin.ordre); };
 
+/** Pour une vue qui résume tous les espaces : elle se redessine quand l'un d'eux change, même s'il n'est pas affiché. */
+export const useTousEspaces = () => { const { magasin } = useIci(); useSyncExternalStore(magasin.abonner, magasin.tour); return magasin; };
+
 type Store = { tabs: Onglet[]; active: string; open: (path: string, o?: { newTab?: boolean; title?: string }) => void; activate: (id: string) => void; close: (id: string) => void; closeOthers: (id: string) => void; move: (id: string, before: string) => void; setTitle: (id: string, title: string) => void; duplicate: (id: string) => void; reopen: () => void; recent: Visite[] };
 /** Onglets de l'espace où se trouve la page. Depuis un panneau, `open` reste dans le panneau ; depuis un onglet quitté entre-temps, il ouvre sans prendre la place. */
 export function useTabs(): Store {

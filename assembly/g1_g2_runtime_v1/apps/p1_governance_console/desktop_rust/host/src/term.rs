@@ -68,7 +68,7 @@ impl Term {
     fn write(&self, t: &str) -> Res<()> { let mut g = self.writer.get(); let w = g.as_mut().ok_or(Fail(409, "SESSION_NOT_RUNNING".into()))?; w.write_all(t.as_bytes()).and_then(|_| w.flush()).map_err(|_| Fail(409, "SESSION_NOT_RUNNING".into())) }
 }
 
-pub struct Manager { dir: PathBuf, file: PathBuf, tools: PathBuf, relay: PathBuf, recs: Mutex<HashMap<String, Value>>, live: Mutex<HashMap<String, Arc<Term>>>, kinds: Mutex<(f64, Vec<Kind>)>, pub changed: Notify }
+pub struct Manager { dir: PathBuf, file: PathBuf, tools: PathBuf, relay: PathBuf, recs: Mutex<HashMap<String, Value>>, live: Mutex<HashMap<String, Arc<Term>>>, kinds: Mutex<(f64, Vec<Kind>)>, reprise: Mutex<()>, pub changed: Notify }
 type Me = Arc<Manager>;
 
 impl Manager {
@@ -78,7 +78,7 @@ impl Manager {
         unsafe { windows_sys::Win32::System::Console::SetConsoleCtrlHandler(None, 0); }
         let file = data.join("sessions.json"); let src = if file.exists() { read_json(&file) } else { history }; let mut recs = HashMap::new();
         for mut r in src.as_array().cloned().unwrap_or_default() { if s(&r, "id").is_empty() { continue; } if s(&r, "state") == "RUNNING" { r["state"] = json!("INTERRUPTED"); r["end_reason"] = json!("HOST_STOPPED"); if r["ended_at"].is_null() { r["ended_at"] = json!(now()); } } recs.insert(s(&r, "id").to_string(), r); }
-        let m = Arc::new(Self { dir: data.join("sessions"), file, tools: data.join("tools.json"), relay, recs: Mutex::new(recs), live: Mutex::default(), kinds: Mutex::default(), changed: Notify::new() }); let _ = fs::create_dir_all(&m.dir); m.save(); m
+        let m = Arc::new(Self { dir: data.join("sessions"), file, tools: data.join("tools.json"), relay, recs: Mutex::new(recs), live: Mutex::default(), kinds: Mutex::default(), reprise: Mutex::default(), changed: Notify::new() }); let _ = fs::create_dir_all(&m.dir); m.save(); m
     }
     fn save(&self) { let mut v: Vec<Value> = self.recs.get().values().cloned().collect(); v.sort_by(|a, b| b["created_at"].as_f64().unwrap_or(0.0).total_cmp(&a["created_at"].as_f64().unwrap_or(0.0))); v.truncate(600); let _ = write_atomic(&self.file, &serde_json::to_vec(&v).unwrap_or_default()); self.changed.notify_waiters(); }
     fn edit(&self, id: &str, f: impl FnOnce(&mut Value)) { if let Some(r) = self.recs.get().get_mut(id) { f(r); } self.save(); }
@@ -133,7 +133,8 @@ impl Manager {
     pub fn create(self: &Arc<Self>, b: &Value) -> Res<Value> {
         let k = self.kind(s(b, "kind"))?; let path = k.path.clone().ok_or(Fail(409, "EXECUTABLE_NOT_FOUND".into()))?;
         let cwd = PathBuf::from(if s(b, "cwd").is_empty() { std::env::var("USERPROFILE").unwrap_or_default() } else { s(b, "cwd").to_string() }); if !cwd.is_absolute() || !cwd.is_dir() { return fail(422, "WORKING_DIRECTORY_NOT_FOUND"); }
-        let resume = s(b, "resume"); if !resume.is_empty() && !b["fork"].as_bool().unwrap_or(false) { let live = self.live.get(); if self.recs.get().values().any(|r| s(r, "native_id") == resume && live.contains_key(s(r, "id"))) { return fail(409, "SESSION_ALREADY_OPEN_HERE"); } }
+        // Deux clics rapprochés ne doivent pas ouvrir deux programmes sur la même conversation : une reprise à la fois, du contrôle à l'enregistrement.
+        let resume = s(b, "resume"); let _une = (!resume.is_empty()).then(|| self.reprise.get()); if !resume.is_empty() && !b["fork"].as_bool().unwrap_or(false) { let live = self.live.get(); if self.recs.get().values().any(|r| s(r, "native_id") == resume && live.contains_key(s(r, "id"))) { return fail(409, "SESSION_ALREADY_OPEN_HERE"); } }
         let id = random_hex(6); let title = cut(s(b, "title").trim(), 160);
         let mut r = json!({"id": id, "kind": k.id, "agent": k.agent, "label": k.label, "title": if title.is_empty() { &k.label } else { &title }, "project_id": cut(s(b, "project_id"), 200), "mission_id": cut(s(b, "mission_id"), 80), "objective": cut(s(b, "prompt").trim(), 500), "model": s(b, "model"), "mode": s(b, "mode"), "cwd": cwd.to_string_lossy(), "created_at": now(), "ended_at": null, "exit_code": null, "state": "RUNNING", "native_id": "", "resumed_from": resume, "machine": std::env::var("COMPUTERNAME").unwrap_or_default(), "engine": "rust"});
         let args = self.argv(&k, b, &mut r)?; let (exe, mut full) = real(&path); full.extend(args);

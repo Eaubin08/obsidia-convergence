@@ -15,30 +15,34 @@ const REASONS: Record<string, string> = {
   NAME_ALREADY_USED: "Ce nom est déjà pris à cet endroit.", NAME_INVALID: "Windows n’accepte pas ce nom.", NOT_A_FILE: "Ce n’est pas un fichier.", NO_APPLICATION_FOR_THIS_TYPE: "Windows n’a pas d’application pour ce type de fichier.", IMAGE_NOT_READABLE: "Cette image n’est pas lisible.", RESTORE_FAILED: "Windows a refusé la restauration.", NOT_A_FOLDER: "Ce n’est pas un dossier.", FILE_IN_USE: "Un autre programme utilise ce fichier.", DISK_FULL: "Le disque est plein.", CANCELLED: "Opération annulée.", SYSTEM_FOLDER_NOT_MODIFIED_FROM_HERE: "Cet emplacement du système ne se déplace pas.", FOLDER_INTO_ITSELF: "Un dossier ne se copie pas dans lui-même.", LINKS_ARE_NOT_COPIED: "Ce dossier contient un lien ou une jonction : il n’est pas copié.", CONTAINS_PROTECTED_FILES: "Ce dossier contient des fichiers protégés (clés, jetons) : il n’est pas copié.", TRASH_NOT_AVAILABLE_HERE: "Pas de corbeille sur ce volume : suppression refusée plutôt que définitive.", TRASH_FAILED: "Windows a refusé la mise à la corbeille", FILE_OPERATION_FAILED: "Windows a refusé l’opération", P1_SERVICE_NOT_REACHABLE: "Le service P1 ne répond pas.",
   UWG_UNREACHABLE: "Le graphe universel ne répond pas.", MACHINE_NAME_AND_HOST_REQUIRED: "Indiquez un nom et une adresse valide.", SSH_DESTINATION_INVALID: "Destination SSH non valide.", CLIP_BOUNDS_INVALID: "Indiquez le début et la fin au format 00:00:00.", EXPRESSION_INVALID: "Expression non reconnue (variables d’une lettre, fonctions usuelles).",
 };
-export const why = (e: unknown) => { const m = e instanceof Error ? e.message : "Demande impossible"; return REASONS[m] || REASONS[m.split(":")[0]] || m; };
+export const why = (e: unknown) => { const m = e instanceof Error ? e.message : "Demande impossible"; if (/^(Failed to fetch|NetworkError|Load failed)/.test(m)) return "Le gestionnaire local ne répond pas."; return REASONS[m] || REASONS[m.split(":")[0]] || m; };
+
+/** Deux vues qui lisent la même adresse au même moment partagent une seule demande. Rien n'est gardé après la réponse. */
+const enCours = new Map<string, Promise<unknown>>();
+const lire = <T,>(path: string): Promise<T> => { const p = enCours.get(path); if (p) return p as Promise<T>; const n = get<T>(path).finally(() => enCours.delete(path)); enCours.set(path, n); return n; };
 
 /** Lecture répétée, suspendue quand l'onglet n'est pas affiché. Une erreur conserve la dernière valeur et le dit. */
 export function usePoll<T = Any>(path: string | null, every = 0) {
   const { active } = useContext(TabContext);
   const [data, setData] = useState<T>();
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(!!path);
+  const [loading, setLoading] = useState(!!path); const [at, setAt] = useState(0); // date de la dernière réponse reçue, en secondes
   const [turn, setTurn] = useState(0);
-  const last = useRef("");
+  const last = useRef(""); const tour = useRef(0);
   const refresh = useCallback(() => setTurn((n) => n + 1), []);
   useEffect(() => {
     if (!path || (!active && last.current === path)) return;
-    let on = true, timer = 0;
+    let on = true, timer = 0, force = turn !== tour.current; tour.current = turn; // une relecture demandée après un geste ne reprend pas une réponse partie avant lui
     if (last.current !== path) { setData(undefined); setLoading(true); last.current = path; }
     const run = async () => {
-      try { const v = await get<T>(path); if (on) { setData(v); setError(""); } }
+      try { const v = await (force ? get<T>(path) : lire<T>(path)); force = false; if (on) { setData(v); setError(""); setAt(Date.now() / 1000); } }
       catch (e) { if (on) setError(why(e)); }
       if (on) { setLoading(false); if (every) timer = window.setTimeout(run, document.hidden ? every * 4 : every); }
     };
     void run();
     return () => { on = false; clearTimeout(timer); };
   }, [path, every, active, turn]);
-  return { data, error, loading, refresh };
+  return { data, error, loading, at, refresh };
 }
 
 /** État d'une vue (filtre, tri, brouillon, onglet interne), propre à l'onglet ou au panneau. Côté Fondateur il survit à la fermeture d'Obsidia. */

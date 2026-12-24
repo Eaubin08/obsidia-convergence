@@ -11,8 +11,8 @@ export function Btn({ children, kind = "", ...p }: React.ButtonHTMLAttributes<HT
 export function Note({ tone = "info", children }: { tone?: "info" | "warn" | "error" | "ok"; children: React.ReactNode }) { return <div className={`ob-note ${tone}`} role={tone === "error" ? "alert" : "status"}>{children}</div>; }
 export function Pill({ children, tone = "" }: { children: React.ReactNode; tone?: "" | "ok" | "warn" | "bad" | "info" }) { return <span className={`ob-pill ${tone}`}>{children}</span>; }
 export function Empty({ children }: { children: React.ReactNode }) { return <p className="ob-empty">{children}</p>; }
-export function State({ s, what }: { s: { loading: boolean; error: string; data?: unknown }; what: string }) {
-  if (s.error) return <Note tone="error">{s.data ? `Dernier relevé affiché. ${s.error}` : `${what} : ${s.error}`}</Note>;
+export function State({ s, what }: { s: { loading: boolean; error: string; data?: unknown; at?: number }; what: string }) {
+  if (s.error) return <Note tone="error">{s.data ? `${s.at ? `Informations anciennes, relevées à ${new Date(s.at * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.` : "Dernier relevé affiché."} ${s.error}` : `${what} : ${s.error}`}</Note>;
   return s.loading && !s.data ? <p className="ob-empty">Lecture en cours…</p> : null;
 }
 export function Tabs({ items, value, onChange }: { items: Array<[string, string, (number | string)?]>; value: string; onChange: (v: string) => void }) {

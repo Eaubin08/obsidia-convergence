@@ -4,14 +4,17 @@ import { ago, type Any, baseName, q, usePoll, useStored, useViewState, when } fr
 import { Btn, Empty, Field, Head, Marks, Modal, State, Table, Tabs, useAction } from "../shared/ui";
 import { useMenu } from "../shared/menu";
 import { useActions, useLive } from "../shell/live";
-import { useTabs, useTabTitle } from "../shell/tabs";
+import { useEspace, useTabs, useTabTitle, useTousEspaces } from "../shell/tabs";
+import { bilan, references } from "../lib/travaux";
 import { Families, Machines, Relations, Unsure, useCarte } from "./carte";
-import { AgentGroups, AgentInspector, organise, useAgentAction, useAgents } from "./agents";
+import { AgentGroups, AgentInspector, organise, useAgentAction, useAgents, useInstalles } from "./agents";
 import { EspaceBtn } from "./espace";
 import { BRANCH, Docs, RegistrySheet, Worktrees } from "./projects";
 
 const tree = (all: Any[]) => { const kids = (p: string): Any[] => all.filter((c) => (c.parent || "") === p || (p === "" && c.parent && !all.some((x) => x.id === c.parent))); const walk = (p: string, d: number): Any[] => kids(p).flatMap((c) => [{ ...c, depth: d }, ...walk(c.id, d + 1)]); return walk("", 0); };
 const byLast = (a: Any, b: Any) => (b.last_at || 0) - (a.last_at || 0);
+/** Dossier de référence : seulement quand le chantier n'en a qu'un. */
+const un = (c: Any): string | undefined => { const l = c.dirs.filter((d: Any) => d.present !== false); return l.length === 1 ? l[0].path : undefined; };
 const now = (c: Any) => [c.attend && `${c.attend} vous attend${c.attend > 1 ? "ent" : ""}`, c.travaille && `${c.travaille} travaille${c.travaille > 1 ? "nt" : ""}`, c.ouvert && `${c.ouvert} ouvert${c.ouvert > 1 ? "s" : ""}`].filter(Boolean).join(", ");
 
 export function NewChantier({ parent = "", onClose, onDone }: { parent?: string; onClose: () => void; onDone: (id: string) => void }) {
@@ -24,7 +27,12 @@ const TABS: Array<[string, string]> = [["", "Projets"], ["chantiers", "Mes chant
 /** Une seule entrée pour les projets : la carte d'abord, vos propres regroupements ensuite. */
 export function ChantiersPage({ params }: { params: URLSearchParams }) {
   const [vue, setVue] = useViewState("projets.vue", params.get("vue") || "");
-  return <><Head title="Projets et chantiers" sub="Vos travaux par famille, où qu’ils se trouvent sur le disque." actions={<><Link className="ob-btn" to="/git">Dépôts Git</Link><Link className="ob-btn" to="/tests">Tests</Link></>} /><Tabs items={TABS} value={vue} onChange={setVue} />{vue === "chantiers" ? <MyWorks /> : vue === "relations" ? <Relations /> : vue === "incertains" ? <Unsure /> : vue === "machines" ? <Machines /> : <Families />}</>;
+  return <><Head title="Projets et chantiers" sub="Vos travaux par famille, où qu’ils se trouvent sur le disque." actions={<><Link className="ob-btn" to="/git">Dépôts Git</Link><Link className="ob-btn" to="/tests">Tests</Link></>} /><Tabs items={TABS} value={vue} onChange={setVue} />{["", "chantiers"].includes(vue) && <EnEspace />}{vue === "chantiers" ? <MyWorks /> : vue === "relations" ? <Relations /> : vue === "incertains" ? <Unsure /> : vue === "machines" ? <Machines /> : <Families />}</>;
+}
+/** Chantiers et projets qui ont déjà un espace : on y retourne, on n'en crée pas un second. */
+function EnEspace() {
+  const m = useTousEspaces(); const o = m.ordre(); const ici = useEspace().id; const live = useLive(); const a = useAgents(30000); const outils = useInstalles(); const l = [...o.ouverts, ...o.fermes].map((id) => m.get(id)).filter((e) => e.projet || e.dossier); if (!l.length) return null;
+  return <section className="ob-block"><h2>Vos espaces</h2><ul className="ob-reprises">{l.map((e) => { const ferme = !o.ouverts.includes(e.id); return <li key={e.id} className={e.id === ici ? "ici" : ""}><div>{e.projet ? <Link to={e.projet.to}><strong>{e.nom}</strong></Link> : <strong>{e.nom}</strong>}<small>{[e.projet ? e.projet.nom !== e.nom && e.projet.nom : "sans chantier", e.dossier || "dossier non précisé", bilan(references(e.sessions, live.at ? live.sessions : undefined, a.data?.items || [], outils).filter((r) => r.classe !== "REFERENCE")), ferme && "fermé"].filter(Boolean).join(" · ")}</small></div>{e.id === ici ? <span className="ob-dim">Espace actuel</span> : <Btn onClick={() => m.activer(e.id)}>{ferme ? "Rouvrir" : "Reprendre"}</Btn>}</li>; })}</ul></section>;
 }
 function MyWorks() {
   const s = usePoll<Any>("/api/ws/organisation", 15000); const [text, setText] = useViewState("ch.q", ""); const [old, setOld] = useViewState("ch.old", false); const [sort, setSort] = useStored("obsidia.chantiers.tri", "recent"); const [create, setCreate] = useState(false); const tabs = useTabs(); const w = text.trim().toLowerCase();
@@ -32,7 +40,7 @@ function MyWorks() {
   return <><div className="ob-actions"><Btn kind="primary" onClick={() => setCreate(true)}>Nouveau chantier</Btn><span className="ob-dim">Un chantier réunit des dossiers, des agents et des notes, sans rien déplacer.</span></div>
     {n > 0 && !old && <p className="ob-callout"><span>À ranger : {t.sessions} conversations, {t.families} dépôts, {t.folders} dossiers.</span><Link className="ob-btn" to="/ranger">Ouvrir le rangement</Link></p>}
     <div className="ob-tools"><input type="search" aria-label="Filtrer les chantiers" placeholder="Nom, but, dossier…" value={text} onChange={(e) => setText(e.target.value)} /><select aria-label="Ordre" value={sort} onChange={(e) => setSort(e.target.value)}><option value="recent">Activité récente</option><option value="attente">Vous attend d’abord</option><option value="nom">Ordre alphabétique</option></select><label className="ob-check"><input type="checkbox" checked={old} onChange={(e) => setOld(e.target.checked)} /> Archivés</label><span className="ob-grow" /><Link to="/p1/registres/campagnes">Campagnes P1</Link></div><State s={s} what="Chantiers" />
-    <ul className="ob-works big">{rows.map((c) => <li key={c.id} style={{ paddingLeft: 12 + c.depth * 22 }}><Link to={`/chantier/${q(c.id)}`}><strong>{c.name}</strong><small>{c.description || (c.dirs.length ? c.dirs.slice(0, 2).map((d: Any) => baseName(d.path)).join(", ") : "Aucun dossier rattaché")}</small></Link><span className={c.attend ? "ob-warn" : "ob-dim"}>{now(c) || (c.agents ? `${c.agents} conversation${c.agents > 1 ? "s" : ""}` : "aucun agent")}</span><time>{c.last_at ? ago(c.last_at) : "pas d’activité"}</time></li>)}</ul>
+    <ul className="ob-works big">{rows.map((c) => <li key={c.id} style={{ paddingLeft: 12 + c.depth * 22 }}><Link to={`/chantier/${q(c.id)}`}><strong>{c.name}</strong><small>{c.description || (c.dirs.length ? c.dirs.slice(0, 2).map((d: Any) => baseName(d.path)).join(", ") : "Aucun dossier rattaché")}</small></Link><span className={c.attend ? "ob-warn" : "ob-dim"}>{now(c) || (c.agents ? `${c.agents} conversation${c.agents > 1 ? "s" : ""}` : "aucun agent")}</span><time>{c.last_at ? ago(c.last_at) : "pas d’activité"}</time><EspaceBtn court id={`chantier:${c.id}`} nom={c.name} to={`/chantier/${q(c.id)}`} ouvrir={un(c)} /></li>)}</ul>
     {s.data && !rows.length && <Empty>{w ? "Aucun chantier ne correspond." : old ? "Aucun chantier archivé." : "Aucun chantier. Créez-en un, ou partez du rangement."}</Empty>}
     {create && <NewChantier onClose={() => setCreate(false)} onDone={(id) => { setCreate(false); s.refresh(); if (id) tabs.open(`/chantier/${q(id)}`); }} />}</>;
 }

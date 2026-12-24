@@ -9,6 +9,7 @@ export const ETATS: Record<Code, { label: string; what: string; icon: typeof Pla
 /** Mots de l'hôte vers les huit états. Un mot inconnu devient « non vérifié », jamais « actif ». */
 const FROM: Record<string, Code> = { ATTEND: "ATTENTE", TRAVAILLE: "ACTIVITE", OUVERT: "INACTIF", INCONNU: "NON_VERIFIE", WORKING: "ACTIVITE", LIVE: "ACTIVITE", WAITING: "ATTENTE", IDLE: "INACTIF", QUIET: "INACTIF", PAUSED: "REPRENDRE", ENDED: "TERMINE" };
 export const codeOf = (x?: string): Code => (x && x in ETATS ? (x as Code) : FROM[x || ""] || "NON_VERIFIE");
-export function EtatMark({ code, title, label }: { code?: string; title?: string; label?: string }) { const c = codeOf(code); const e = ETATS[c]; const I = e.icon; return <span className={`ob-st ${c}`} title={[e.what, title].filter(Boolean).join(" ")}><I size={13} strokeWidth={2.4} aria-hidden />{label || e.label}</span>; }
+/** `propre` : le mot affiché n'est pas celui du code commun, son explication non plus. */
+export function EtatMark({ code, title, label, propre }: { code?: string; title?: string; label?: string; propre?: boolean }) { const c = codeOf(code); const e = ETATS[c]; const I = e.icon; return <span className={`ob-st ${c}`} title={[propre ? "" : e.what, title].filter(Boolean).join(" ")}><I size={13} strokeWidth={2.4} aria-hidden />{label || e.label}</span>; }
 export function EtatIcon({ code }: { code?: string }) { const c = codeOf(code); const I = ETATS[c].icon; return <I size={13} strokeWidth={2.4} className={`ob-st-i ${c}`} aria-label={ETATS[c].label} />; }
 export const Legend = () => <ul className="ob-legend">{(Object.keys(ETATS) as Code[]).map((c) => <li key={c}><EtatMark code={c} /><span>{ETATS[c].what}</span></li>)}</ul>;

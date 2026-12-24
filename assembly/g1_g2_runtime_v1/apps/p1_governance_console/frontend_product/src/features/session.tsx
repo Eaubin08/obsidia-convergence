@@ -5,8 +5,9 @@ import { ago, type Any, api, baseName, bytes, get, num, post, q, usePoll, useVie
 import { Btn, Copy, Diff, Empty, Head, Marks, Modal, Note, Pill, Props, State, Tabs, useAction } from "../shared/ui";
 import { useActions, useLive } from "../shell/live";
 import { Explorer, Inspector } from "../shell/slots";
-import { AgentInspector, ETAT, useAgents } from "./agents";
+import { AgentInspector, useAgents } from "./agents";
 import { EtatIcon } from "../shared/etat";
+import { motDe, situation, SITUATIONS } from "../lib/travaux";
 import { useTabTitle } from "../shell/tabs";
 import { ACTIVITY } from "../shell/Shell";
 import { LiveTerminal } from "./terminal";
@@ -116,5 +117,5 @@ export const STATE: Record<string, string> = { RUNNING: "en cours", COMPLETED: "
 export function AgentTree({ current }: { current?: string }) {
   const s = useAgents(); const [text, setText] = useViewState("tree.q", ""); const w = text.trim().toLowerCase(); const items = (s.data?.items || []).filter((a) => !w || `${a.name} ${a.cwd} ${a.label} ${(a.chantiers || []).map((c: Any) => c.name).join(" ")}`.toLowerCase().includes(w));
   const groups = new Map<string, { name: string; to?: string; items: Any[] }>(); for (const a of items) for (const c of (a.chantiers?.length ? a.chantiers : [{ id: "", name: "Sans chantier" }]) as Any[]) { const g: { name: string; to?: string; items: Any[] } = groups.get(c.id) || { name: c.name, to: c.id ? `/chantier/${q(c.id)}` : undefined, items: [] }; g.items.push(a); groups.set(c.id, g); } const list = [...groups].sort((a, b) => Number(!a[0]) - Number(!b[0]));
-  return <div className="ob-tree"><h2>Agents</h2><input type="search" aria-label="Filtrer les agents" placeholder="Filtrer…" value={text} onChange={(e) => setText(e.target.value)} /><State s={s} what="Agents" />{list.map(([k, g]) => <section key={k || "_"}><h3>{g.to ? <Link to={g.to}>{g.name}</Link> : g.name}</h3><ul>{g.items.slice(0, w ? 80 : 14).map((a) => <li key={a.key}><Link className={current === `${a.tool}:${a.id}` || current === `obsidia:${a.terminal}` ? "on" : ""} to={a.target} title={`${a.label} · ${ETAT[a.etat]?.label}`}><EtatIcon code={a.etat} /><span>{a.name}</span><small>{ago(a.updated_at)}</small></Link></li>)}</ul></section>)}</div>;
+  return <div className="ob-tree"><h2>Agents</h2><input type="search" aria-label="Filtrer les agents" placeholder="Filtrer…" value={text} onChange={(e) => setText(e.target.value)} /><State s={s} what="Agents" />{list.map(([k, g]) => <section key={k || "_"}><h3>{g.to ? <Link to={g.to}>{g.name}</Link> : g.name}</h3><ul>{g.items.slice(0, w ? 80 : 14).map((a) => <li key={a.key}><Link className={current === `${a.tool}:${a.id}` || current === `obsidia:${a.terminal}` ? "on" : ""} to={a.target} title={`${a.label} · ${motDe(a)}`}><EtatIcon code={SITUATIONS[situation(a)].code} /><span>{a.name}</span><small>{ago(a.updated_at)}</small></Link></li>)}</ul></section>)}</div>;
 }

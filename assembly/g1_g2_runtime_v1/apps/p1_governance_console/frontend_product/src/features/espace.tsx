@@ -32,9 +32,9 @@ export function EspaceDialog({ depart, onClose }: { depart: Depart; onClose: () 
 }
 
 /** Depuis la fiche d'un projet ou d'un chantier : ouvrir son espace, ou y retourner s'il existe. */
-export function EspaceBtn({ id, nom, to, ouvrir }: { id: string; nom: string; to: string; ouvrir?: string }) {
-  const m = useMagasin(); const o = useOrdre(); const ici = useEspace(); const e = m.duProjet(id); if (ici.projet?.id === id) return null;
-  return e ? <Btn title={o.ouverts.includes(e.id) ? "Un espace est déjà ouvert pour ce projet" : "Cet espace est fermé : il se rouvre tel quel"} onClick={() => m.activer(e.id)}>{o.ouverts.includes(e.id) ? "Aller à son espace" : "Rouvrir son espace"}</Btn> : <Btn title="Un espace à part, avec ses onglets, ses terminaux et ses panneaux. Celui-ci ne change pas." onClick={() => m.ouvrir({ nom, projet: { id, nom, to }, dossier: ouvrir, path: to })}>Ouvrir dans un espace</Btn>;
+export function EspaceBtn({ id, nom, to, ouvrir, court }: { id: string; nom: string; to: string; ouvrir?: string; court?: boolean }) {
+  const m = useMagasin(); const o = useOrdre(); const ici = useEspace(); const e = m.duProjet(id); if (ici.projet?.id === id) return court ? <span className="ob-dim">Espace actuel</span> : null;
+  return e ? <Btn title={o.ouverts.includes(e.id) ? "Un espace est déjà ouvert pour ce projet" : "Cet espace est fermé : il se rouvre tel quel"} onClick={() => m.activer(e.id)}>{o.ouverts.includes(e.id) ? (court ? "Reprendre" : "Aller à son espace") : court ? "Rouvrir" : "Rouvrir son espace"}</Btn> : <Btn title="Un espace à part, avec ses onglets, ses terminaux et ses panneaux. Celui-ci ne change pas." onClick={() => m.ouvrir({ nom, projet: { id, nom, to }, dossier: ouvrir, path: to })}>{court ? "Ouvrir un espace" : "Ouvrir dans un espace"}</Btn>;
 }
 
 type Outil = { id: string; nom: string; path: (dossier: string, e: Espace) => string | Promise<string>; lie?: "dossier" | "projet" | "espace" };
