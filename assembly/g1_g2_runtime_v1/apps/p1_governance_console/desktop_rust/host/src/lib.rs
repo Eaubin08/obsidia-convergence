@@ -4,6 +4,7 @@ pub mod api;
 pub mod assistants;
 pub mod dossier;
 pub mod files;
+pub mod inventaire;
 pub mod launch;
 pub mod logs;
 pub mod organisation;

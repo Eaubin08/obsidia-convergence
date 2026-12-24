@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ago, type Any, baseName, q, usePoll, useStored, useViewState, when } from "../shared/api";
 import { Btn, Empty, Field, Head, Marks, Modal, State, Table, Tabs, useAction } from "../shared/ui";
@@ -9,6 +9,7 @@ import { bilan, references } from "../lib/travaux";
 import { Families, Machines, Relations, Unsure, useCarte } from "./carte";
 import { AgentGroups, AgentInspector, organise, useAgentAction, useAgents, useInstalles } from "./agents";
 import { EspaceBtn } from "./espace";
+import { Anomalies, Rangement, Retrouver, Sources } from "./inventaire";
 import { BRANCH, Docs, RegistrySheet, Worktrees } from "./projects";
 
 const tree = (all: Any[]) => { const kids = (p: string): Any[] => all.filter((c) => (c.parent || "") === p || (p === "" && c.parent && !all.some((x) => x.id === c.parent))); const walk = (p: string, d: number): Any[] => kids(p).flatMap((c) => [{ ...c, depth: d }, ...walk(c.id, d + 1)]); return walk("", 0); };
@@ -23,11 +24,12 @@ export function NewChantier({ parent = "", onClose, onDone }: { parent?: string;
     <Field label="Nom"><input autoFocus required maxLength={160} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field><Field label="But, en une phrase (facultatif)"><textarea rows={2} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field><Field label="Projet (facultatif)"><select value={f.project} onChange={(e) => setF({ ...f, project: e.target.value })}><option value="">Aucun</option>{(carte.data?.projects || []).map((p: Any) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field><Field label="Premier dossier ou dépôt (facultatif)"><input value={f.dir} placeholder="C:\…" onChange={(e) => setF({ ...f, dir: e.target.value })} /></Field><p className="ob-dim">Le dossier reste à sa place. Les conversations qui y travaillent rejoindront le chantier.</p>{act.feedback}<button className="ob-btn primary">Créer</button></form></Modal>;
 }
 
-const TABS: Array<[string, string]> = [["", "Projets"], ["chantiers", "Mes chantiers"], ["relations", "Relations"], ["incertains", "À confirmer"], ["machines", "Ordinateurs"]];
+const TABS: Array<[string, string]> = [["", "Projets"], ["chantiers", "Mes chantiers"], ["retrouver", "Retrouver"], ["relations", "Relations"], ["incertains", "À vérifier"], ["rangement", "Rangement proposé"], ["machines", "Sources et ordinateurs"]];
 /** Une seule entrée pour les projets : la carte d'abord, vos propres regroupements ensuite. */
 export function ChantiersPage({ params }: { params: URLSearchParams }) {
-  const [vue, setVue] = useViewState("projets.vue", params.get("vue") || "");
-  return <><Head title="Projets et chantiers" sub="Vos travaux par famille, où qu’ils se trouvent sur le disque." actions={<><Link className="ob-btn" to="/git">Dépôts Git</Link><Link className="ob-btn" to="/tests">Tests</Link></>} /><Tabs items={TABS} value={vue} onChange={setVue} />{["", "chantiers"].includes(vue) && <EnEspace />}{vue === "chantiers" ? <MyWorks /> : vue === "relations" ? <Relations /> : vue === "incertains" ? <Unsure /> : vue === "machines" ? <Machines /> : <Families />}</>;
+  const voulu = params.get("vue"); const [vue, setVue] = useViewState("projets.vue", voulu || ""); useEffect(() => { if (voulu !== null) setVue(voulu); }, [voulu]); // eslint-disable-line react-hooks/exhaustive-deps
+ 
+  return <><Head title="Projets et chantiers" sub="Vos travaux par famille, où qu’ils se trouvent sur le disque." actions={<><Link className="ob-btn" to="/git">Dépôts Git</Link><Link className="ob-btn" to="/tests">Tests</Link></>} /><Tabs items={TABS} value={vue} onChange={setVue} />{["", "chantiers"].includes(vue) && <EnEspace />}{vue === "chantiers" ? <MyWorks /> : vue === "retrouver" ? <Retrouver /> : vue === "rangement" ? <Rangement /> : vue === "relations" ? <Relations /> : vue === "incertains" ? <><Unsure /><Anomalies /></> : vue === "machines" ? <><Sources /><Machines /></> : <Families />}</>;
 }
 /** Chantiers et projets qui ont déjà un espace : on y retourne, on n'en crée pas un second. */
 function EnEspace() {

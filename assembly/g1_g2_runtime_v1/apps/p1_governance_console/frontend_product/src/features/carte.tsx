@@ -8,6 +8,8 @@ import { AgentRow, useAgentAction } from "./agents";
 import { projectPath } from "../lib/projets";
 import { Obsolete } from "./version";
 import { EspaceBtn } from "./espace";
+import { ElementsDuProjet, Statut } from "./inventaire";
+import { relation, STATUTS } from "../lib/organisation";
 
 /** Statut d'une relation : la preuve d'abord. « Dans le code » ne veut pas dire « en marche ». */
 const REL: Record<string, string> = { CODE: "Lue dans le code", CONTRAT: "Fixée par un contrat", HISTORIQUE: "Historique", DOCUMENTEE: "Documentée", CANDIDATE: "Candidate", NON_VERIFIEE: "Non vérifiée" };
@@ -23,7 +25,7 @@ export function Families() {
     {s.data && !rows.length && <Empty>Aucun projet ne correspond.</Empty>}</>;
 }
 
-const Rels = ({ rows, names }: { rows: Any[]; names: Record<string, string> }) => <Table id="carte.rel" rows={rows.map((r, i) => ({ ...r, id: String(i) }))} search={rows.length > 12} cols={[{ key: "from", label: "De", value: (r) => names[r.from], render: (r) => <Link to={projectPath(r.from)}>{names[r.from]}</Link> }, { key: "what", label: "Relation" }, { key: "to", label: "Vers", value: (r) => names[r.to], render: (r) => <Link to={projectPath(r.to)}>{names[r.to]}</Link> }, { key: "status", label: "Statut", value: (r) => REL[r.status], render: (r) => REL[r.status] }, { key: "evidence", label: "Fondée sur", render: (r) => <span title={r.source}>{r.evidence}</span> }]} />;
+const Rels = ({ rows, names }: { rows: Any[]; names: Record<string, string> }) => <Table id="carte.rel" rows={rows.map((r, i) => ({ ...r, id: String(i) }))} search={rows.length > 12} cols={[{ key: "from", label: "De", value: (r) => names[r.from], render: (r) => <Link to={projectPath(r.from)}>{names[r.from]}</Link> }, { key: "what", label: "Relation" }, { key: "to", label: "Vers", value: (r) => names[r.to], render: (r) => <Link to={projectPath(r.to)}>{names[r.to]}</Link> }, { key: "force", label: "Preuve", value: (r) => STATUTS[relation(r)][0], render: (r) => <Statut s={relation(r)} titre={`${REL[r.status]}. ${r.source}`} /> }, { key: "status", label: "Origine", value: (r) => REL[r.status], render: (r) => REL[r.status] }, { key: "evidence", label: "Fondée sur", render: (r) => <span title={r.source}>{r.evidence}</span> }]} />;
 const names = (d?: Any) => Object.fromEntries((d?.projects || []).map((p: Any) => [p.id, p.name])) as Record<string, string>;
 export function Relations() { const s = useCarte(); return <><State s={s} what="Relations" /><p className="ob-dim">Une relation lue dans le code n’est pas une preuve que les deux projets fonctionnent ensemble aujourd’hui.</p>{s.data && <Rels rows={s.data.relations} names={names(s.data)} />}</>; }
 
@@ -54,6 +56,7 @@ export function ProjectPage({ id, embedded }: { id: string; embedded?: boolean }
       {p.dirs.length > 0 && <><h3>Dossiers sans dépôt</h3><ul className="ob-plain">{p.dirs.map((d: Any) => <li key={d.path}><Link to={`/fichiers?chemin=${q(d.path)}`}>{d.path}</Link></li>)}</ul></>}
       {p.github.length > 0 && <><h3>Sur GitHub, au 23 décembre 2026</h3><ul className="ob-plain">{p.github.map((g: Any) => <li key={g.name}><strong>{g.name}</strong> <small>{g.visibility === "public" ? "public" : "privé"}, {g.branches} branche{g.branches > 1 ? "s" : ""}, {g.default} à {g.head} le {g.at}</small></li>)}</ul></>}
       {(p.history.length > 0 || p.machines.length > 0) && <details><summary>Repères historiques</summary><Props rows={[["Références relevées", p.history.join(" ; ")], ["Vu autrefois sur", p.machines.length ? `${p.machines.join(", ")} (observation de novembre)` : undefined]]} /></details>}{p.third.length > 0 && <details><summary>Dépôts d’autres auteurs rangés ici ({p.third.length})</summary><ul className="ob-plain">{p.third.map((r: Any) => <li key={r.path}><Link to={`/fichiers?chemin=${q(r.path)}`}>{r.name}</Link> <small>{r.remote}</small></li>)}</ul></details>}</section>
+    <ElementsDuProjet id={id} />
     <section className="ob-block"><h2>Relié à</h2>{p.relations.length ? all.data && <Rels rows={p.relations} names={nm} /> : <Empty>Aucune relation relevée.</Empty>}</section></>;
 }
 
