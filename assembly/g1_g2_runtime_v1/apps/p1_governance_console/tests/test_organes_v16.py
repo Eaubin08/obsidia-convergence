@@ -1,6 +1,8 @@
 """BUILD 06 : organes natifs en lecture seule et isolation d'Obsidure entre espaces de travail."""
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from test_atelier_v16 import _client
@@ -36,6 +38,17 @@ def test_identifiant_d_espace_refuse(tmp_path, mauvais):
     assert _client(tmp_path).get("/api/v16/workspace", params={**F, "espace": mauvais}).status_code == 422
 
 
+def _module(c):
+    return c.get("/api/v16/organes/translator", params=F).json()
+
+
+def test_programme_absent_dit_comme_tel(tmp_path):
+    """Hors du socle P1, le module n'existe pas : l'absence est nommée, sans résultat."""
+    r = _module(_client(tmp_path))
+    assert r["ok"] or (r["reason"] == "RUNTIME_ABSENT" and "edges" not in r and "result" not in r)
+
+
+@pytest.mark.skipif(not os.environ.get("OBSIDIA_P1_ASSEMBLY"), reason="module présent dans le socle P1 seulement : définir OBSIDIA_P1_ASSEMBLY")
 def test_translator_vrai_appel_pertes_et_refus(tmp_path):
     c = _client(tmp_path)
     appel = lambda o, **b: c.post(f"/api/v16/organes/{o}", params=F, json=b).json()
