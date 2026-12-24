@@ -186,3 +186,5 @@ export function creer(o: Options) {
     duProjet: (pid: string) => [...ordre.ouverts, ...ordre.fermes].map((id) => tous.get(id)!).find((e) => e?.projet?.id === pid), memeDossier: meme,
   };
 }
+/** Dossier où un nouveau terminal s'ouvre : celui de l'explorateur affiché, sinon celui de l'espace, sinon le dernier dossier vu dans cet espace. */
+export function ouLancer(e: Espace): string { const [p, x = ""] = (e.tabs.find((t) => t.id === e.active)?.path || "").split("?"); return (p === "/fichiers" && new URLSearchParams(x).get("chemin")) || e.dossier || e.dernier; }

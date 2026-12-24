@@ -1,7 +1,7 @@
 // Modèle des espaces de travail, essayé seul : `node --test tests/test_ui_r08_espaces.mjs`.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { creer, feuilles } from "../frontend_product/src/shell/espaces.ts";
+import { creer, feuilles, ouLancer } from "../frontend_product/src/shell/espaces.ts";
 
 const memoire = (init = {}) => { const d = new Map(Object.entries(init)); return { d, getItem: (k) => d.get(k) ?? null, setItem: (k, v) => void d.set(k, String(v)), removeItem: (k) => void d.delete(k), key: (i) => [...d.keys()][i] ?? null, get length() { return d.size; } }; };
 const neuf = (m = memoire(), x = {}) => creer({ cle: "FOUNDER", accueil: "/accueil", multi: true, memoire: m, ...x });
@@ -61,3 +61,7 @@ test("un objet garde son onglet, une rubrique remplace la rubrique", () => {
   const t = m.get(id).active; m.onglets.fermer(id, t); assert.equal(m.get(id).tabs.length, 2); m.onglets.rouvrir(id); assert.equal(m.get(id).active, t);
 });
 test("Client : un seul espace, sans reprise des terminaux", () => { const m = creer({ cle: "CLIENT", accueil: "/", multi: false, memoire: memoire({ "obsidia.dock": '{"tabs":[{"id":"t","root":{"s":"s1"}}]}' }) }); assert.equal(m.get("x").id, "client"); assert.deepEqual(m.get("client").dock.tabs, []); m.fermer("client"); assert.deepEqual(m.ordre().ouverts, ["client"]); });
+test("un terminal s'ouvre dans le dossier de son espace, dès la création", () => {
+  const m = neuf(); const v = "C:\\t\\vue"; const u = `/fichiers?chemin=${encodeURIComponent("C:\\t\\brody")}`; const A = m.ouvrir({ nom: "A", dossier: "C:\\t\\brody", path: u }); const B = m.ouvrir({ nom: "B", dossier: "C:\\t\\p1", path: "/projets" });
+  assert.equal(ouLancer(m.get(A)), "C:\\t\\brody"); assert.equal(ouLancer(m.get(B)), "C:\\t\\p1"); m.naviguer(B, "", `/fichiers?chemin=${encodeURIComponent(v)}`); assert.equal(ouLancer(m.get(B)), v); m.naviguer(B, "", "/projets"); assert.equal(ouLancer(m.get(B)), "C:\\t\\p1"); assert.equal(ouLancer(m.get(A)), "C:\\t\\brody");
+});

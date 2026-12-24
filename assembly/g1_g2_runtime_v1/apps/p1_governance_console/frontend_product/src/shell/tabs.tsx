@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { Router, UNSAFE_LocationContext as LocationContext, type Navigator } from "react-router-dom";
-import type { Espace, Magasin, Onglet, Visite } from "./espaces";
+import { type Espace, type Magasin, type Onglet, ouLancer, type Visite } from "./espaces";
 
 /** Surface où une page est affichée : un onglet central ou un panneau. `durable` : son état survit à la fermeture d'Obsidia. */
 export const TabContext = createContext<{ id: string; active: boolean; durable: boolean }>({ id: "", active: true, durable: false });
@@ -21,7 +21,7 @@ export function useTabs(): Store {
 /** Nom affiché de l'onglet ou du panneau, donné par l'objet ouvert. */
 export function useTabTitle(title?: string) { const { magasin, id } = useIci(); const { id: t } = useContext(TabContext); useEffect(() => { if (title && t) magasin.onglets.nommer(id, t, title); }, [magasin, id, t, title]); }
 /** Dossier par défaut d'un nouveau terminal : celui qu'on regarde, sinon celui de l'espace. Jamais celui d'un autre espace. */
-export function useCwd() { const e = useEspace(); return /^\/fichiers\?/.test(e.tabs.find((t) => t.id === e.active)?.path || "") ? e.dernier : e.dossier || e.dernier; }
+export function useCwd() { return ouLancer(useEspace()); }
 
 const BASE = "/product";
 const adresse = (to: unknown) => { const t = typeof to === "string" ? to : `${(to as { pathname?: string }).pathname || ""}${(to as { search?: string }).search || ""}`; return (t.startsWith(BASE) ? t.slice(BASE.length) : t).replace(/#.*$/, "") || "/"; };
