@@ -6,12 +6,14 @@ préparation et de la vérification en laboratoire (Voie A), confirmée par la p
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import subprocess
 import sys
+from contextvars import ContextVar
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 SAFE_NAME = "ObsidiaWorkspace"
 ALLOWED_EXT = {".py", ".md", ".txt", ".json"}
@@ -22,8 +24,25 @@ PATH_OK = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_/]{0,80}\.py")
 DEFAULTS = {"str": "", "int": 0, "float": 0.0, "bool": False}
 
 
+ESPACE_OK = re.compile(r"[a-z0-9]{4,16}")
+_ESPACE: ContextVar[str] = ContextVar("obsidure_espace", default="")
+
+
+@contextlib.contextmanager
+def dans(espace: str = "") -> Iterator[None]:
+    """Toutes les opérations du bloc portent sur le dossier de cet espace de travail. Vide : le dossier commun d'origine."""
+    if espace and not ESPACE_OK.fullmatch(espace):
+        raise ValueError("Identifiant d'espace invalide.")
+    jeton = _ESPACE.set(espace)
+    try:
+        yield
+    finally:
+        _ESPACE.reset(jeton)
+
+
 def root() -> Path:
-    return Path(os.environ.get("OBSIDIA_WORKSPACE") or (Path.home() / SAFE_NAME / "default"))
+    base = Path(os.environ.get("OBSIDIA_WORKSPACE") or (Path.home() / SAFE_NAME / "default"))
+    return base.with_name(f"espace-{_ESPACE.get()}") if _ESPACE.get() else base
 
 
 def _git(*args: str, check_root: bool = True) -> subprocess.CompletedProcess:
@@ -171,6 +190,8 @@ def check() -> dict[str, Any]:
 
 
 def state() -> dict[str, Any]:
+    if _ESPACE.get() and not (root() / ".git").is_dir():  # regarder un espace neuf ne crée rien sur le disque
+        return {"root": str(root()), "files": [], "pending": [], "has_changes": False, "diff_stat": "", "diff": "", "history": [], "created": False}
     r = ensure()
     status = [l for l in _git("status", "--porcelain", "-uall").stdout.splitlines() if l.strip()]
     _git("add", "-N", ".")  # rend les nouveaux fichiers visibles dans le diff sans les valider
@@ -191,7 +212,7 @@ def keep(message: str) -> dict[str, Any]:
 def undo() -> dict[str, Any]:
     r = ensure()
     resolved = r.resolve()
-    if not os.environ.get("OBSIDIA_WORKSPACE") and not (resolved.name == "default" and resolved.parent.name == SAFE_NAME):
+    if not os.environ.get("OBSIDIA_WORKSPACE") and not ((resolved.name == "default" or (_ESPACE.get() and resolved.name == f"espace-{_ESPACE.get()}")) and resolved.parent.name == SAFE_NAME):
         raise RuntimeError("Annulation refusée hors de l'espace de travail.")
     _git("reset", "-q", "--hard")
     _git("clean", "-fdq")

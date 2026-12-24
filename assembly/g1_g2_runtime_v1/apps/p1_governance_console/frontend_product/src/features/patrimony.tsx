@@ -7,6 +7,7 @@ import { useActions } from "../shell/live";
 import { Inspector } from "../shell/slots";
 import { Src, Stamp, useStack } from "./stack";
 import { DataView } from "./work";
+import { OrganePage } from "./organes";
 
 const HINT: Record<string, RegExp> = { modeles: /model|law|loi|physics|physique/i, preuves: /proof|preuve|evidence|observ|report|rapport/i, mondes: /simul|experim|run|scenario|world|monde|map/i, campagnes: /campa|run|autopilot|batch/i };
 const useSets = () => { const s = usePoll<Any>("/api/ws/collections"); return { ...s, items: (s.data?.items || []) as Any[] }; };
@@ -65,9 +66,9 @@ function Calc() { const [f, setF] = useViewState("calc", { expression: "", opera
 
 const MEM: Array<[string, string, RegExp]> = [["travail", "Mémoire de travail", /CTX/], ["episodique", "Mémoire épisodique", /episod/i], ["semantique", "Mémoire sémantique", /MEM-01|semant/i], ["procedurielle", "Mémoire procédurielle", /proced/i], ["structures", "Structures natives", /MEM|fract/i], ["oubli", "Oubli", /forget|oubli/i]];
 export function MemoryPage({ params }: { params: URLSearchParams }) {
-  const type = params.get("type") || ""; const s = usePoll<Any>("/api/ws/resources"); const [text, setText] = useState(""); const [out, setOut] = useState<Any>(); const act = useAction(); const caps: Any[] = (s.data?.items || []).filter((r: Any) => r.kind === "native"); const t = MEM.find((m) => m[0] === type); const own = t ? caps.filter((c) => t[2].test(`${c.id} ${c.name}`)) : caps.filter((c) => /MEM|CTX|mémoire/i.test(`${c.id} ${c.name}`));
+  const type = params.get("type") || ""; const s = usePoll<Any>("/api/ws/resources"); const caps: Any[] = (s.data?.items || []).filter((r: Any) => r.kind === "native"); const t = MEM.find((m) => m[0] === type); const own = t ? caps.filter((c) => t[2].test(`${c.id} ${c.name}`)) : caps.filter((c) => /MEM|CTX|mémoire/i.test(`${c.id} ${c.name}`));
+  if (!t) return <OrganePage id="memoire" params={params} apres={<details className="ob-ano"><summary>Capacités par type de mémoire</summary><ul className="ob-list">{MEM.map(([k, l]) => <li key={k}><Link to={`/stack/memoire?type=${k}`}><strong>{l}</strong><small>Ce que les sources déclarent</small></Link></li>)}</ul></details>} />;
   return <><Head title={t ? t[1] : "Mémoire"} sub="Lecture de la mémoire native par la chaîne mémoire, contexte, voix. L’écriture et l’oubli ne sont pas raccordés." /><nav className="ob-subtabs"><Link className={type ? "" : "on"} to="/stack/memoire">Interroger</Link>{MEM.map(([k, l]) => <Link key={k} className={type === k ? "on" : ""} to={`/stack/memoire?type=${k}`}>{l}</Link>)}</nav>
-    {!t && <><form className="ob-form" onSubmit={(e) => { e.preventDefault(); void act.run("memoire", async () => setOut(await post("/api/v16/convergence/ask?environment=FOUNDER", { message: text }))); }}><Field label="Question"><textarea required rows={2} value={text} onChange={(e) => setText(e.target.value)} /></Field><button className="ob-btn primary" disabled={!!act.busy}>{act.busy ? "Lecture de la mémoire…" : "Interroger la mémoire"}</button></form>{act.feedback}{out && <DataView data={out} />}</>}
     <section className="ob-block"><h2>Capacités natives concernées</h2><State s={s} what="Capacités" />{s.data && (own.length ? <ul className="ob-list">{own.map((c) => <li key={c.id}><Link to={`/stack/capacites/${c.id.replace("native:", "")}`}><strong>{c.name}</strong><small>{c.available ? "Raccordée à P1" : "Aucun adaptateur P1"}</small></Link></li>)}</ul> : <Empty>Aucune capacité native déclarée pour ce type. Il n’est pas simulé.</Empty>)}</section></>;
 }
 

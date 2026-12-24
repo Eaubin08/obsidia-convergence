@@ -26,6 +26,9 @@ ALLOWED = {
     "CAP-BRD-06:converse": "converse",
     "CAP-OBS-03": "compile_preview",
     "CAP-OBS-03:apply": "apply_in_memory",
+    "CAP-OBS-03:describe": "describe",
+    "CAP-MEM-01:status": "memory_status",
+    "CAP-JRV-01": "route",
 }
 TIMEOUT_SECONDS = 25
 TIMEOUT_OVERRIDES = {"CAP-BRD-06:converse": 120}

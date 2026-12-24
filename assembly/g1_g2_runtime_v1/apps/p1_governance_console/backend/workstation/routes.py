@@ -24,6 +24,7 @@ from .terminals import KINDS, SessionError, TerminalManager, available
 
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 UWG_DEFAULT = "http://127.0.0.1:8766"
+UWG_CANDIDATS = ("http://127.0.0.1:8766", "http://127.0.0.1:8765")
 MACHINE_HOST = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,252}\Z")
 ORG_LABELS = [(r"/api/v13/nova/organizations$", "Organisation créée"), (r"/organizations/.+/select$", "Organisation choisie"), (r"/nova/collaborators", "Personne enregistrée"), (r"/nova/agents", "Assistant enregistré"), (r"/nova/workflows|/v16/workflows/.+/analysis", "Processus enregistré ou analysé"),
               (r"/workflows/.+/run$", "Processus lancé"), (r"/api/v13/nova$", "Organisation modifiée"), (r"/composition", "Relation enregistrée"), (r"/build/missions", "Mission enregistrée"), (r"/build/delegations", "Délégation enregistrée"), (r"/build/transitions", "État modifié"), (r"/build/journey", "Parcours de mandat vérifié"),
@@ -638,8 +639,26 @@ def install_workstation(app: FastAPI, registry: Any, access: FounderAccess | Non
 
     # graphe universel
     def uwg_url() -> str:
-        url = str(load("ws_uwg_url") or UWG_DEFAULT).rstrip("/")
-        return url if urllib.parse.urlsplit(url).hostname in LOOPBACK else UWG_DEFAULT
+        url = str(load("ws_uwg_url") or "").rstrip("/")
+        if url and urllib.parse.urlsplit(url).hostname in LOOPBACK:
+            return url  # adresse choisie par la personne : jamais remplacée
+        return uwg_vu.get("url") or UWG_DEFAULT
+
+    # Sans adresse choisie, le graphe est reconnu par son contrat consommateur, jamais par le seul fait qu'un port réponde.
+    uwg_vu: dict[str, str] = {}
+
+    def uwg_chercher() -> None:
+        if load("ws_uwg_url"):
+            return
+        for url in UWG_CANDIDATS:
+            try:
+                with urllib.request.urlopen(url + "/v1/consumer/contract", timeout=3) as r:  # noqa: S310 - boucle locale imposée
+                    if json.loads(r.read(2_000_000)).get("mutation_endpoints_exposed_to_consumers") is False:
+                        uwg_vu["url"] = url
+                        return
+            except (OSError, ValueError, AttributeError):
+                continue
+        uwg_vu.clear()
 
     def uwg_call(path: str, payload: Any = None, timeout: float = 8) -> Any:
         req = urllib.request.Request(uwg_url() + path, data=json.dumps(payload).encode() if payload is not None else None, headers={"Content-Type": "application/json"} if payload is not None else {})
@@ -648,6 +667,7 @@ def install_workstation(app: FastAPI, registry: Any, access: FounderAccess | Non
 
     @ws.get("/uwg/status")
     def uwg_status() -> dict[str, Any]:
+        uwg_chercher()
         url = uwg_url()
         try:
             c = uwg_call("/v1/consumer/contract")
@@ -671,6 +691,8 @@ def install_workstation(app: FastAPI, registry: Any, access: FounderAccess | Non
         if not re.fullmatch(r"/v1/(explore|frieze|patrimony|backbone|consumer)/[a-z0-9_/-]+", p.path) or p.netloc:
             raise HTTPException(403, {"reason": "UWG_ROUTE_NOT_IN_CONSUMER_CONTRACT"})
         try:
+            if not uwg_vu:
+                uwg_chercher()
             return uwg_call(p.path + (f"?{p.query}" if p.query else ""), timeout=25)
         except urllib.error.HTTPError as exc:
             raise HTTPException(exc.code, {"reason": "UWG_REFUSED"}) from exc

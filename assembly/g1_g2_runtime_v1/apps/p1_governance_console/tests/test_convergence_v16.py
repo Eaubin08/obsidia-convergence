@@ -99,7 +99,8 @@ def test_memory_context_voice_chain_runs_end_to_end_read_only(tmp_path, monkeypa
 
 def test_only_whitelisted_functions_can_be_run():
     from p1_governance_console.adapters.convergence_runner_v16 import ALLOWED, run_capability
-    assert set(ALLOWED) == {"CAP-MEM-01", "CAP-CTX-01", "CAP-ORCH-01", "CAP-COMP-01", "CAP-PROV-01", "CAP-SIG-01", "CAP-LEAN-01", "CAP-BRD-06", "CAP-OBS-03", "CAP-BRD-06:converse", "CAP-OBS-03:apply"}
+    assert set(ALLOWED) == {"CAP-MEM-01", "CAP-CTX-01", "CAP-ORCH-01", "CAP-COMP-01", "CAP-PROV-01", "CAP-SIG-01", "CAP-LEAN-01", "CAP-BRD-06", "CAP-OBS-03", "CAP-BRD-06:converse", "CAP-OBS-03:apply",
+                            "CAP-OBS-03:describe", "CAP-MEM-01:status", "CAP-JRV-01"}  # BUILD 06 : trois lectures de plus, aucune écriture
     assert "CAP-KX108-CORE" not in ALLOWED and "CAP-P1-GOVERNANCE" not in ALLOWED  # le noyau et la chaîne d'écriture ne sont jamais appelables depuis l'interface
     assert run_capability("CAP-API-01", query="x") is None and run_capability("../../etc", query="x") is None
 

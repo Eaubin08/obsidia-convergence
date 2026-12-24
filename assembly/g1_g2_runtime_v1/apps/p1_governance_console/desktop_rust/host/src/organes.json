@@ -1,0 +1,976 @@
+{
+ "schema": "ORGANES_V1",
+ "releve": "2026-12-24",
+ "organes": [
+  {
+   "id": "brody",
+   "nom": "Brody",
+   "role": "Comprendre une question, chercher dans la mémoire d’Obsidia et répondre avec ses sources.",
+   "autorite": "Aucune. Brody aide, il ne décide pas.",
+   "page": "/stack/brody",
+   "explorer": "/stack/organe/brody",
+   "comprendre": [
+    "Votre message passe par un routeur sémantique, des gardes, la mémoire native, les 34 arbres, puis une composition de réponse.",
+    "Quand ses preuves ne suffisent pas, P1 peut demander un texte à Qwen, un modèle local. Cette réponse n’est pas de Brody : elle est signalée et non attestée.",
+    "Chaque espace a sa conversation. Le moteur, lui, est le même pour tous."
+   ],
+   "docs": [
+    "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\PROVENANCE.md"
+   ],
+   "capacites": [
+    {
+     "id": "dialogue",
+     "nom": "Dialogue",
+     "description": "Poser une question et recevoir une réponse avec ses moteurs et ses fiches.",
+     "entree": "Message de 2 000 caractères au plus, avec les références que vous choisissez",
+     "sortie": "Réponse, moteurs mobilisés, fiches proposées",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router",
+     "limites": "Il ne connaît que la mémoire indexée. Il ne lit pas vos fichiers.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/atelier/say?environment=FOUNDER",
+      "champs": [
+       "message"
+      ],
+      "delai": 420
+     }
+    },
+    {
+     "id": "intention",
+     "nom": "Lire l’intention",
+     "description": "Classer un message sans rien exécuter.",
+     "entree": "Message",
+     "sortie": "Intention et gardes",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-ORCH-01_intent-guard",
+     "limites": "Un contournement explicite n’est pas toujours détecté : limite mesurée dans les sources.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/convergence/try-intent?environment=FOUNDER",
+      "champs": [
+       "message"
+      ],
+      "delai": 60
+     }
+    },
+    {
+     "id": "voix",
+     "nom": "Voix native",
+     "description": "Écouter et parler.",
+     "entree": "Son",
+     "sortie": "Texte et son",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-05_voice",
+     "limites": "Aucun adaptateur P1. Demande un micro et des modèles.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet"
+    },
+    {
+     "id": "composition",
+     "nom": "Composition éditoriale E11",
+     "description": "Composer un texte long.",
+     "entree": "Dossier",
+     "sortie": "Texte",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-08_studio-e11-composition",
+     "limites": "Aucun adaptateur P1.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet"
+    },
+    {
+     "id": "education",
+     "nom": "Score d’éducation",
+     "description": "Mesurer, à titre consultatif, ce qui a été appris.",
+     "entree": "Résultats d’éducation",
+     "sortie": "Score",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-EDU-01_education",
+     "limites": "Aucun adaptateur P1. Les campagnes d’éducation ne sont pas pilotées d’ici.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet"
+    }
+   ]
+  },
+  {
+   "id": "obsidure",
+   "nom": "Obsidure",
+   "role": "Analyser un besoin et préparer du code, montré avant d’être écrit.",
+   "autorite": "Aucune. Vous confirmez dans l’espace confiné ; KX108 décide de toute exécution réelle.",
+   "page": "/stack/obsidure",
+   "explorer": "/stack/organe/construction",
+   "comprendre": [
+    "Proposition : le code est produit en mémoire et montré. Rien n’est écrit.",
+    "Candidat : après votre confirmation, il est écrit dans le dossier confiné de cet espace.",
+    "Validation : le code est compilé et ses tests sont lancés. Une réussite n’est pas une autorisation.",
+    "Autorisation et exécution réelle : elles relèvent de KX108. Rien ici ne les remplace."
+   ],
+   "docs": [
+    "OBSIDIA_UNIFIED\\capabilities\\CAP-OBS-03_semantic-compiler\\PROVENANCE.md"
+   ],
+   "capacites": [
+    {
+     "id": "preparation",
+     "nom": "Préparer du code",
+     "description": "Transformer une demande en fichier candidat, montré avant écriture.",
+     "entree": "Phrase : classe, champ ou fonction",
+     "sortie": "Proposition et jeton de confirmation propre à l’espace",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-OBS-03_semantic-compiler",
+     "limites": "Trois gestes compris : créer une classe, ajouter un champ, ajouter une fonction.",
+     "nature": "PROPOSITION",
+     "autorisation": "Votre confirmation, pour écrire dans le dossier confiné",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/atelier/say?environment=FOUNDER",
+      "champs": [
+       "message"
+      ],
+      "delai": 120
+     }
+    },
+    {
+     "id": "contrat",
+     "nom": "Ce qu’il sait compiler",
+     "description": "Lire les opérations et les garanties déclarées par le compilateur.",
+     "entree": "Rien",
+     "sortie": "Opérations, expressions, garanties",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-OBS-03_semantic-compiler",
+     "limites": "",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "GET",
+      "route": "/api/v16/organes/obsidure?environment=FOUNDER",
+      "champs": [],
+      "delai": 60
+     }
+    },
+    {
+     "id": "reparation",
+     "nom": "Cycle de réparation",
+     "description": "Analyser un défaut et proposer un correctif.",
+     "entree": "Défaut",
+     "sortie": "Correctif candidat",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-OBS-01_repair-cycle",
+     "limites": "Aucun adaptateur P1.",
+     "nature": "PROPOSITION",
+     "autorisation": "Une décision de KX108 serait nécessaire. L’exécution réelle est en HOLD"
+    },
+    {
+     "id": "application",
+     "nom": "Application bornée",
+     "description": "Appliquer un correctif sur un vrai dépôt.",
+     "entree": "Correctif autorisé",
+     "sortie": "Fichiers modifiés",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-OBS-04_bounded-apply",
+     "limites": "Écrit sur le disque : non exposée.",
+     "nature": "EFFET",
+     "autorisation": "Une décision de KX108 serait nécessaire. L’exécution réelle est en HOLD"
+    },
+    {
+     "id": "runtime",
+     "nom": "Exécution native",
+     "description": "Faire tourner la chaîne complète.",
+     "entree": "Plan",
+     "sortie": "Résultats",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-OBS-05_native-runtime",
+     "limites": "Aucun adaptateur P1.",
+     "nature": "EFFET",
+     "autorisation": "Une décision de KX108 serait nécessaire. L’exécution réelle est en HOLD"
+    },
+    {
+     "id": "recus",
+     "nom": "Reçus Obsidure",
+     "description": "Consigner la provenance d’un travail.",
+     "entree": "Travail",
+     "sortie": "Reçu",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-OBS-06_receipts-provenance",
+     "limites": "Aucun adaptateur P1.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet"
+    }
+   ]
+  },
+  {
+   "id": "sigma",
+   "nom": "Sigma",
+   "role": "Observer et relever les incohérences, les inconnues et les risques.",
+   "autorite": "Consultative. Son avis n’autorise jamais une action.",
+   "page": "/stack/sigma",
+   "explorer": "/stack/organes",
+   "comprendre": [
+    "Sigma évalue ce que vous lui donnez, au moment où vous le demandez.",
+    "Il rend un avis, des inconnues, des contradictions et des risques.",
+    "Aucune surveillance continue n’a été mesurée ici : l’interface n’affiche donc pas « actif en permanence »."
+   ],
+   "docs": [
+    "OBSIDIA_UNIFIED\\capabilities\\CAP-SIG-01_sigma-guard-contracts\\PROVENANCE.md"
+   ],
+   "capacites": [
+    {
+     "id": "avis",
+     "nom": "Avis sur une opération",
+     "description": "Évaluer une opération bancaire, de marché ou de commerce.",
+     "entree": "Domaine et données simples",
+     "sortie": "Avis, inconnues, contradictions, risques",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-SIG-01_sigma-guard-contracts",
+     "limites": "Sur 163 essais d’origine, 35 sont mis à part dans les sources. Données fournies par vous, non attestées.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/convergence/sigma?environment=FOUNDER",
+      "champs": [
+       "domain",
+       "payload"
+      ],
+      "delai": 60
+     }
+    },
+    {
+     "id": "quorum",
+     "nom": "Agréger quatre avis",
+     "description": "Réunir quatre avis sur un travail technique.",
+     "entree": "Quatre avis motivés",
+     "sortie": "Avis agrégé et reçu",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-SIG-01_sigma-guard-contracts",
+     "limites": "Les avis sont saisis par vous : Sigma ne vérifie pas leurs auteurs.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/sigma/tooling-advisory",
+      "champs": [
+       "votes"
+      ],
+      "delai": 60
+     }
+    },
+    {
+     "id": "surveillance",
+     "nom": "Surveillance",
+     "description": "Suivre des signaux dans la durée.",
+     "entree": "Flux",
+     "sortie": "Signaux",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-API-01_obsidia-api\\apps\\obsidia_api\\routes\\sigma_monitoring.py",
+     "limites": "Le code existe. Aucun service de surveillance n’est démarré ni raccordé.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet"
+    }
+   ]
+  },
+  {
+   "id": "memoire",
+   "nom": "Mémoire native",
+   "role": "Retrouver ce qu’Obsidia sait déjà, avec la source de chaque fiche.",
+   "autorite": "Aucune. Aucune fiche ne porte de pouvoir.",
+   "page": "/stack/utiliser/memoire",
+   "explorer": "/stack/organe/memoire",
+   "comprendre": [
+    "L’index natif est lu, jamais modifié. L’écriture, l’oubli et l’éducation ne sont pas raccordés.",
+    "Une fiche trouvée est une connaissance avec sa source. Ce n’est pas une preuve.",
+    "Les autres structures de mémoire existent dans les sources. Elles travaillent dans Brody ou restent candidates : elles ne s’interrogent pas une à une."
+   ],
+   "docs": [
+    "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-01_memory-read\\PROVENANCE.md",
+    "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-02_advanced-memory\\PROVENANCE.md"
+   ],
+   "zones": [
+    [
+     "Fiches natives",
+     "Connaissances indexées, avec leur source",
+     "/stack/utiliser/memoire",
+     "UTILISABLE"
+    ],
+    [
+     "Relations",
+     "Liens entre connaissances, dans le graphe universel",
+     "/stack/utiliser/uwg",
+     "UTILISABLE"
+    ],
+    [
+     "Structures mémorielles",
+     "Fractale, ARS et ARD, MEMZUM, continuité…",
+     "/stack/utiliser/memoire?niveau=comprendre",
+     "CONSULTABLE"
+    ],
+    [
+     "Documents du disque",
+     "Vos fichiers, cherchés par nom",
+     "/patrimoine/corpus",
+     "UTILISABLE"
+    ],
+    [
+     "Patrimoine",
+     "Archives et travaux passés",
+     "/patrimoine",
+     "CONSULTABLE"
+    ],
+    [
+     "Inventaire",
+     "Dépôts, livraisons et copies",
+     "/projets?vue=inventaire",
+     "CONSULTABLE"
+    ]
+   ],
+   "structures": [
+    [
+     "Mémoire native indexée",
+     "native_reader.py",
+     "Lecture des fiches du projet",
+     "RACCORDEE",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-01_memory-read"
+    ],
+    [
+     "Mémoire fractale",
+     "fractal.py",
+     "Carte globale stable, liens structurés à sept attributs",
+     "DANS_BRODY",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\memory\\fractal.py"
+    ],
+    [
+     "ARS et ARD",
+     "ars_ard.py",
+     "Représentation symbolique et routage dynamique dans le temps",
+     "DANS_BRODY",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\memory\\ars_ard.py"
+    ],
+    [
+     "MEMZUM",
+     "memzum.py",
+     "Enveloppe d’activation de la mémoire",
+     "DANS_BRODY",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\memory\\memzum.py"
+    ],
+    [
+     "Continuité",
+     "continuity.py",
+     "Suite d’une conversation, sans écriture canonique",
+     "DANS_BRODY",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\memory\\continuity.py"
+    ],
+    [
+     "Registre de sessions (SRL)",
+     "srl.py",
+     "Six zones, de l’actif au fantôme",
+     "DANS_BRODY",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\memory\\srl.py"
+    ],
+    [
+     "Suffisance",
+     "sufficiency.py",
+     "Dire si les preuves suffisent pour répondre",
+     "DANS_BRODY",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\memory\\sufficiency.py"
+    ],
+    [
+     "Essaim",
+     "swarm.py",
+     "Comptage d’acteurs distincts",
+     "DANS_BRODY",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\memory\\swarm.py"
+    ],
+    [
+     "Contexte temporel",
+     "brody_temporal_context_adapter.py",
+     "Passé, présent et futur d’un échange",
+     "CANDIDATE",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-SPT-02_temporal-context"
+    ],
+    [
+     "Mémoire avancée M1-v2",
+     "CAP-MEM-02",
+     "Reprise de ces structures, sans adaptateur",
+     "CANDIDATE",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-02_advanced-memory"
+    ],
+    [
+     "Mémoire M3, candidats",
+     "CAP-MEM-03",
+     "Garde de promotion des candidats",
+     "CANDIDATE",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-03_native-memory-candidates"
+    ],
+    [
+     "Mémoire M4D4",
+     "CAP-MEM-04",
+     "Version retrouvée",
+     "CANDIDATE",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-04_native-memory-recovery"
+    ],
+    [
+     "34 arbres",
+     "34 dimensions",
+     "Lecture multidimensionnelle du monde",
+     "DANS_BRODY",
+     "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\cognition\\trees"
+    ]
+   ],
+   "capacites": [
+    {
+     "id": "recherche",
+     "nom": "Chercher une connaissance",
+     "description": "Interroger l’index natif, puis assembler contexte et sources.",
+     "entree": "Question",
+     "sortie": "Fiches, extraits et sources",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-01_memory-read",
+     "limites": "Trois fiches au plus, extraits courts.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/convergence/ask?environment=FOUNDER",
+      "champs": [
+       "message"
+      ],
+      "delai": 90
+     }
+    },
+    {
+     "id": "etat",
+     "nom": "État de l’index",
+     "description": "Compter les fiches et vérifier qu’aucune ne porte de pouvoir.",
+     "entree": "Rien",
+     "sortie": "Nombre de fiches",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-01_memory-read",
+     "limites": "",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "GET",
+      "route": "/api/v16/organes/memoire?environment=FOUNDER",
+      "champs": [],
+      "delai": 60
+     }
+    },
+    {
+     "id": "avancee",
+     "nom": "Mémoire avancée",
+     "description": "Interroger la mémoire fractale, ARS et ARD, MEMZUM.",
+     "entree": "Question",
+     "sortie": "Projection",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-02_advanced-memory",
+     "limites": "Aucun adaptateur P1. Ces structures travaillent dans Brody.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet"
+    },
+    {
+     "id": "ecriture",
+     "nom": "Écrire ou oublier",
+     "description": "Modifier la mémoire native.",
+     "entree": "Fiche",
+     "sortie": "Mémoire modifiée",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-03_native-memory-candidates",
+     "limites": "Volontairement non raccordé.",
+     "nature": "EFFET",
+     "autorisation": "Une décision de KX108 serait nécessaire. L’exécution réelle est en HOLD"
+    }
+   ]
+  },
+  {
+   "id": "uwg",
+   "nom": "Universal World Graph",
+   "role": "Relier les connaissances entre elles.",
+   "autorite": "Aucune. Consultation seulement.",
+   "page": "/stack/utiliser/uwg",
+   "explorer": "/stack/graphe",
+   "comprendre": [
+    "Le graphe est un projet à part, avec son propre service. L’interface lit son contrat public de consultation.",
+    "Le graphe marque lui-même ce qui est établi et ce qui est candidat."
+   ],
+   "docs": [
+    "Desktop\\universal-world-graph\\README.md"
+   ],
+   "capacites": [
+    {
+     "id": "recherche",
+     "nom": "Chercher un objet",
+     "description": "Trouver un objet, un concept ou une loi et ses liens.",
+     "entree": "Mots",
+     "sortie": "Objets, domaine, statut",
+     "source": "Desktop\\universal-world-graph",
+     "limites": "Demande que le service du graphe soit démarré par vous.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "GET",
+      "route": "uwg:/v1/explore/graph?q={q}&limit=40",
+      "champs": [
+       "q"
+      ],
+      "delai": 60
+     }
+    },
+    {
+     "id": "contrat",
+     "nom": "Contrat de consultation",
+     "description": "Lire la version et les adresses publiées.",
+     "entree": "Rien",
+     "sortie": "Version et adresses",
+     "source": "Desktop\\universal-world-graph",
+     "limites": "",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "GET",
+      "route": "/api/ws/uwg/status",
+      "champs": [],
+      "delai": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "translator",
+   "nom": "Translator",
+   "role": "Passer d’une représentation à une autre en déclarant les pertes.",
+   "autorite": "Aucune. Le résultat est un candidat.",
+   "page": "/stack/utiliser/translator",
+   "explorer": "/stack/moteur/translator",
+   "comprendre": [
+    "Transformation structurelle : du JSON, du HTML ou du code deviennent une représentation commune.",
+    "Transformation technique : du Python devient du bytecode, une requête SQL devient un plan.",
+    "Traduction linguistique : aucun adaptateur de traduction entre langues humaines n’est raccordé ici.",
+    "Ce n’est pas un traducteur universel terminé. Chaque passage indique ses pertes et si le sens a été vérifié."
+   ],
+   "docs": [
+    "obsidia-p1-socle-1347b0d\\assembly\\g1_g2_runtime_v1\\obsidia_translation_composition_v1.py"
+   ],
+   "capacites": [
+    {
+     "id": "traduire",
+     "nom": "Transformer un texte",
+     "description": "Suivre un chemin de transformation déclaré par le socle.",
+     "entree": "Format de départ, format d’arrivée, texte",
+     "sortie": "Résultat candidat, chemin, pertes, inconnues",
+     "source": "obsidia-p1-socle-1347b0d\\assembly\\g1_g2_runtime_v1\\obsidia_translation_composition_v1.py",
+     "limites": "60 Ko au plus. L’équivalence de sens n’est pas vérifiée.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/organes/translator?environment=FOUNDER",
+      "champs": [
+       "source_format",
+       "target_format",
+       "source",
+       "source_ref"
+      ],
+      "delai": 60
+     }
+    },
+    {
+     "id": "catalogue",
+     "nom": "Chemins disponibles",
+     "description": "Lister les passages déclarés, leurs pertes et leurs inverses.",
+     "entree": "Rien",
+     "sortie": "Passages",
+     "source": "obsidia-p1-socle-1347b0d\\assembly\\g1_g2_runtime_v1\\obsidia_translation_composition_v1.py",
+     "limites": "",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "GET",
+      "route": "/api/v16/organes/translator?environment=FOUNDER",
+      "champs": [],
+      "delai": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "reverse",
+   "nom": "Reverse",
+   "role": "Remonter d’une représentation vers son origine, quand c’est possible.",
+   "autorite": "Aucune. Une égalité observée n’est pas une loi.",
+   "page": "/stack/utiliser/reverse",
+   "explorer": "/stack/moteur/reverse",
+   "comprendre": [
+    "Aller-retour exact : une valeur passe en représentation commune et revient. L’égalité est contrôlée sur cette valeur, pas en général.",
+    "Restauration : la source a été conservée, puis rendue. Ce n’est pas une inversion.",
+    "Le paquet Reverse du socle se déclare en lecture seule et non connecté à un runtime."
+   ],
+   "docs": [
+    "obsidia-p1-socle-1347b0d\\assembly\\g1_g2_runtime_v1\\contracts\\REVERSE_OS_INTERLANGUAGE_CANON_V1\\README.md"
+   ],
+   "capacites": [
+    {
+     "id": "aller-retour",
+     "nom": "Aller-retour exact",
+     "description": "Encoder une valeur JSON, la décoder et comparer.",
+     "entree": "Valeur JSON",
+     "sortie": "Arbre, valeur revenue, égalité",
+     "source": "obsidia-p1-socle-1347b0d\\assembly\\g1_g2_runtime_v1\\obsidia_ir_l2_v1.py",
+     "limites": "Vaut pour la valeur donnée seulement.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/translator/ir-inspect",
+      "champs": [
+       "value"
+      ],
+      "delai": 60
+     }
+    },
+    {
+     "id": "restaurer",
+     "nom": "Restaurer depuis la source gardée",
+     "description": "Transformer, garder la source, puis la rendre.",
+     "entree": "Format, texte",
+     "sortie": "Transformation et source rendue",
+     "source": "obsidia-p1-socle-1347b0d\\assembly\\g1_g2_runtime_v1\\obsidia_translation_composition_v1.py",
+     "limites": "La source est conservée le temps de l’appel. Aucune inversion n’est revendiquée.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/organes/reverse?environment=FOUNDER",
+      "champs": [
+       "source_format",
+       "target_format",
+       "source",
+       "source_ref"
+      ],
+      "delai": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "jarvis",
+   "nom": "Jarvis (JarJar)",
+   "role": "Dire où une demande serait envoyée.",
+   "autorite": "Aucune. Une action reconnue est décrite, jamais lancée.",
+   "page": "/stack/utiliser/jarvis",
+   "explorer": "/stack/utiliser/relations",
+   "comprendre": [
+    "Jarvis classe une demande : action rapide, question pour Brody, perception matérielle ou action à gouverner.",
+    "Sa voix, sa vision et ses gestes sur l’ordinateur ne sont pas raccordés ici.",
+    "Sa place dans Obsidia n’est pas décidée : produit à part, ou source de capacités pour Brody."
+   ],
+   "docs": [
+    "OBSIDIA_UNIFIED\\capabilities\\CAP-JRV-01_jarjar-engine\\PROVENANCE.md"
+   ],
+   "capacites": [
+    {
+     "id": "classer",
+     "nom": "Classer une demande",
+     "description": "Lire une phrase et dire où elle irait.",
+     "entree": "Phrase",
+     "sortie": "Destination, risque, indices",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-JRV-01_jarjar-engine",
+     "limites": "Rien n’est exécuté.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/organes/jarvis?environment=FOUNDER",
+      "champs": [
+       "message"
+      ],
+      "delai": 60
+     }
+    },
+    {
+     "id": "gestes",
+     "nom": "Gestes gouvernés sur l’ordinateur",
+     "description": "Déplacer, corriger, revenir en arrière.",
+     "entree": "Action autorisée",
+     "sortie": "Fichiers modifiés",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-JRV-02_jarjar-governed-pc",
+     "limites": "Modifie le disque : non exposé.",
+     "nature": "EFFET",
+     "autorisation": "Une décision de KX108 serait nécessaire. L’exécution réelle est en HOLD"
+    }
+   ]
+  },
+  {
+   "id": "preuves",
+   "nom": "Preuves et provenance",
+   "role": "Sceller des éléments et contrôler les preuves du noyau.",
+   "autorite": "Aucune. Une empreinte prouve l’intégrité, pas la vérité.",
+   "page": "/stack/utiliser/preuves",
+   "explorer": "/patrimoine/preuves",
+   "comprendre": [
+    "Sceller calcule une racine commune à plusieurs éléments.",
+    "Le contrôle des preuves lit les fichiers Lean. Il ne les compile pas."
+   ],
+   "docs": [
+    "OBSIDIA_UNIFIED\\capabilities\\CAP-PROV-01_merkle-receipts\\PROVENANCE.md"
+   ],
+   "capacites": [
+    {
+     "id": "sceller",
+     "nom": "Sceller une liste",
+     "description": "Calculer une racine Merkle.",
+     "entree": "Éléments, un par ligne",
+     "sortie": "Racine",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-PROV-01_merkle-receipts",
+     "limites": "",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "POST",
+      "route": "/api/v16/convergence/seal?environment=FOUNDER",
+      "champs": [
+       "items",
+       "expected_root"
+      ],
+      "delai": 60
+     }
+    },
+    {
+     "id": "noyau",
+     "nom": "Contrôler les preuves du noyau",
+     "description": "Relever l’état des fichiers Lean.",
+     "entree": "Rien",
+     "sortie": "Relevé",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-LEAN-01_core-proofs",
+     "limites": "Contrôle de texte, pas une compilation.",
+     "nature": "LECTURE",
+     "autorisation": "Aucune : lecture seule, sans effet",
+     "appel": {
+      "methode": "GET",
+      "route": "/api/v16/convergence/proofs?environment=FOUNDER",
+      "champs": [],
+      "delai": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "world-physique",
+   "nom": "World Physique",
+   "role": "Apprendre le monde par l’expérience et l’image.",
+   "autorite": "Aucune. Travaux en cours, consultés seulement.",
+   "page": "/stack/projet/world-physique",
+   "explorer": "/stack/organe/education",
+   "comprendre": [
+    "C’est un programme d’éducation, avec son dépôt et ses campagnes.",
+    "Il n’a pas de service à interroger d’ici. Ses dossiers et ses rapports s’ouvrent."
+   ],
+   "docs": [
+    "Desktop\\brody-world-physique-obsidien-\\README.md"
+   ],
+   "capacites": [
+    {
+     "id": "campagnes",
+     "nom": "Campagnes d’apprentissage",
+     "description": "Entraîner et mesurer.",
+     "entree": "Campagne",
+     "sortie": "Résultats",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-BW-01_brody-world-physique",
+     "limites": "Aucun adaptateur P1. Rien n’est lancé d’ici.",
+     "nature": "EFFET",
+     "autorisation": "Vous, dans son propre chantier"
+    }
+   ]
+  },
+  {
+   "id": "kx108",
+   "nom": "KX108",
+   "role": "Seule autorité de décision d’Obsidia.",
+   "autorite": "Exclusive. Aucune autre partie ne décide.",
+   "page": "/stack/kx108",
+   "explorer": "/stack/kx108",
+   "comprendre": [
+    "Les demandes de décision passent par P1, jamais par cette page.",
+    "La réponse actuelle aux actions réelles est HOLD. Ce n’est pas une panne."
+   ],
+   "docs": [
+    "OBSIDIA_UNIFIED\\capabilities\\CAP-KX108-CORE_decision-store-tickets\\PROVENANCE.md"
+   ],
+   "capacites": [
+    {
+     "id": "decision",
+     "nom": "Décider",
+     "description": "Répondre à une demande d’action.",
+     "entree": "Demande complète",
+     "sortie": "Décision",
+     "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-KX108-CORE_decision-store-tickets",
+     "limites": "Non appelable d’ici. Utilisez « Contrôler une opération » dans P1.",
+     "nature": "DECISION",
+     "autorisation": "KX108 lui-même"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "de": "session_orchestrator",
+   "verbe": "importe",
+   "vers": "routeur de Brody",
+   "nature": "COMPOSITION",
+   "statut": "CODE",
+   "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\orchestration\\session_orchestrator.py",
+   "ligne": 45,
+   "note": "Le routeur est une pièce du dialogue de Brody."
+  },
+  {
+   "de": "Routeur transversal (app/router)",
+   "verbe": "existe à côté de",
+   "vers": "routeur de Brody",
+   "nature": "COMPOSITION",
+   "statut": "CODE",
+   "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-MEM-04_native-memory-recovery\\app\\router",
+   "ligne": 0,
+   "note": "Une autre version, dans l’environnement x108."
+  },
+  {
+   "de": "Jarvis",
+   "verbe": "consulte",
+   "vers": "Brody",
+   "nature": "COMMUNICATION",
+   "statut": "CODE",
+   "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-JRV-01_jarjar-engine\\src\\jarvis\\cognition_bridge.py",
+   "ligne": 184,
+   "note": "Pont provisoire V0. Non essayé en marche ici."
+  },
+  {
+   "de": "Routeur",
+   "verbe": "relierait",
+   "vers": "Jarvis",
+   "nature": "COMMUNICATION",
+   "statut": "NON_VERIFIEE",
+   "source": "",
+   "ligne": 0,
+   "note": "Cité par vous. Aucun code trouvé ne l’établit."
+  },
+  {
+   "de": "Jarvis, gestes sur le PC",
+   "verbe": "attendent la décision de",
+   "vers": "KX108",
+   "nature": "AUTORITE",
+   "statut": "CODE",
+   "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-JRV-02_jarjar-governed-pc\\scripts\\jarjar_governed_contract_v0.py",
+   "ligne": 0,
+   "note": "Lecture des fichiers seulement."
+  },
+  {
+   "de": "Brody",
+   "verbe": "lit un signal de",
+   "vers": "Sigma",
+   "nature": "DEPENDANCE",
+   "statut": "CODE",
+   "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\orchestration\\session_orchestrator.py",
+   "ligne": 123,
+   "note": "Signal en lecture seule."
+  },
+  {
+   "de": "Brody",
+   "verbe": "utilise",
+   "vers": "représentation commune et Reverse",
+   "nature": "DEPENDANCE",
+   "statut": "CODE",
+   "source": "OBSIDIA_UNIFIED\\capabilities\\CAP-BRD-06_orchestration-router\\brody\\orchestration\\session_orchestrator.py",
+   "ligne": 124,
+   "note": "Fonctions compile_os_trad_ir et project."
+  },
+  {
+   "de": "Interface",
+   "verbe": "appelle",
+   "vers": "P1",
+   "nature": "COMMUNICATION",
+   "statut": "CODE",
+   "source": "",
+   "ligne": 0,
+   "note": "Toutes les demandes passent par une table fermée de l’hôte."
+  },
+  {
+   "de": "P1",
+   "verbe": "lance en processus isolé",
+   "vers": "capacités natives",
+   "nature": "DEPENDANCE",
+   "statut": "CODE",
+   "source": "",
+   "ligne": 0,
+   "note": "Liste blanche, dossier personnel vide."
+  },
+  {
+   "de": "P1",
+   "verbe": "transmet les demandes d’action à",
+   "vers": "KX108",
+   "nature": "AUTORITE",
+   "statut": "CODE",
+   "source": "obsidia-p1-socle-1347b0d\\assembly\\g1_g2_runtime_v1\\obsidia_governance_cli_v1.py",
+   "ligne": 0,
+   "note": "KX108 seul répond."
+  },
+  {
+   "de": "Sigma",
+   "verbe": "conseille",
+   "vers": "P1",
+   "nature": "COMMUNICATION",
+   "statut": "CODE",
+   "source": "obsidia-p1-socle-1347b0d\\assembly\\g1_g2_runtime_v1\\obsidia_governance_cli_v1.py",
+   "ligne": 0,
+   "note": "Avis consultatif."
+  }
+ ],
+ "dossiers": [
+  {
+   "id": "routeur",
+   "titre": "Où ranger le routeur ?",
+   "faits": [
+    "Le dialogue de Brody importe son propre routeur.",
+    "Une autre version vit dans app/router, dans l’environnement x108.",
+    "La cartographie du 24 novembre le rapproche de Brody. Votre instruction du chantier UI-R05 le place au noyau, transversal.",
+    "Les deux versions n’ont pas été comparées ligne à ligne."
+   ],
+   "options": [
+    [
+     "Chez Brody",
+     "Suit le code du dialogue. Les autres organes passeraient par Brody pour router."
+    ],
+    [
+     "Au noyau, transversal",
+     "Sert Brody, Jarvis et les autres. Il faut choisir une version de référence."
+    ],
+    [
+     "Deux routeurs nommés",
+     "Garde les deux rôles. Il faut deux noms clairs et une frontière écrite."
+    ]
+   ],
+   "provisoire": "L’interface garde le classement actuel, au noyau, et montre les deux versions."
+  },
+  {
+   "id": "jarvis",
+   "titre": "Jarvis est-il un produit ou une source de capacités ?",
+   "faits": [
+    "Le registre d’OBSIDIA_UNIFIED le note « À arbitrer ».",
+    "Son code sait consulter Brody.",
+    "Il porte aussi la voix, la vision et des gestes sur l’ordinateur."
+   ],
+   "options": [
+    [
+     "Produit à part",
+     "Garde son identité et consulte Brody."
+    ],
+    [
+     "Source pour Brody",
+     "Voix, vision et classement rejoignent Brody. Ses gestes restent gouvernés."
+    ]
+   ],
+   "provisoire": "L’interface le montre à part et n’utilise que son classement, sans exécution."
+  },
+  {
+   "id": "os3",
+   "titre": "OS3 : Reverse ou Preuve ?",
+   "faits": [
+    "Le rattachement P1 nomme OS3 « Reverse ».",
+    "Le guide de la couche 25 et l’agent os3_proof_agent le nomment « Preuve et attestation »."
+   ],
+   "options": [
+    [
+     "OS3 = Reverse",
+     "Il faut donner un autre rang à la preuve."
+    ],
+    [
+     "OS3 = Preuve",
+     "Il faut donner un autre rang à Reverse."
+    ]
+   ],
+   "provisoire": "Les deux lectures sont montrées."
+  }
+ ]
+}

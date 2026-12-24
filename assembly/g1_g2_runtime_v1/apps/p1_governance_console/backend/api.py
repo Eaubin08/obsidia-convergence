@@ -2390,8 +2390,8 @@ def create_app(db_path: str | Path | None = None, founder_access: Any = None) ->
         import re as _r
         if _r.fullmatch(r"c-[a-f0-9]{6,16}", scope or ""):
             return f"assistant_conv_{scope[2:]}"
-        # Un espace de travail garde sa propre conversation avec Brody ; le moteur interrogé et ses règles restent les mêmes.
-        if _r.fullmatch(r"brody-[a-z0-9]{4,16}", scope or ""):
+        # Un espace de travail garde sa propre conversation avec Brody et avec Obsidure ; les moteurs interrogés et leurs règles restent les mêmes.
+        if _r.fullmatch(r"(brody|obsidure)-[a-z0-9]{4,16}", scope or ""):
             return f"{ATELIER_KEY}_{scope.replace('-', '_')}"
         return ATELIER_KEY if scope in ("", "all") else f"{ATELIER_KEY}_{scope if scope in ('brody', 'obsidure') else 'all'}"
     WS_PENDING: dict[str, Any] = {}
@@ -2423,6 +2423,9 @@ def create_app(db_path: str | Path | None = None, founder_access: Any = None) ->
         akey = _atelier_key(scope)
         if akey.startswith(f"{ATELIER_KEY}_brody_"):
             scope = "brody"
+        espace = ""
+        if akey.startswith(f"{ATELIER_KEY}_obsidure_"):
+            scope, espace = "obsidure", scope.split("-", 1)[1]
         messages = (registry.get_product_state(akey) or {}).get("messages", [])
         history = [m["text"] for m in messages if m.get("role") == "user"][-8:]
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -2553,7 +2556,7 @@ def create_app(db_path: str | Path | None = None, founder_access: Any = None) ->
             reply = extra_reply
         elif form:
             try:
-                plan_out = workspace_plan(form, environment)
+                plan_out = workspace_plan(form, environment, espace)
                 reply = {"role": "brody", "ok": True, "status": "OBSIDURE_PLAN", "engines": ["Obsidure (CAP-OBS-03)"], "at": now, "form": form, "plan": plan_out,
                          "text": f"J'ai demandé à Obsidure de préparer « {form.get('kind', 'classe')} » ({form['path']}). Le code est ci-dessous : rien n'est écrit tant que vous n'avez pas cliqué sur « Appliquer »."}
             except HTTPException as exc:
@@ -2658,18 +2661,26 @@ def create_app(db_path: str | Path | None = None, founder_access: Any = None) ->
         registry.save_product_state(akey, {"messages": messages})
         return {"reply": reply, "authority": "NONE", "attested": False}
 
+    def _dans(espace: str) -> Any:
+        from ..adapters import workspace_v16 as ws
+        if espace and not ws.ESPACE_OK.fullmatch(espace):
+            raise HTTPException(status_code=422, detail={"reason": "WORKSPACE_ID_INVALID"})
+        return ws.dans(espace)
+
     @app.get("/api/v16/workspace")
-    def workspace_state(environment: str = "FOUNDER") -> dict[str, Any]:
+    def workspace_state(environment: str = "FOUNDER", espace: str = "") -> dict[str, Any]:
         _founder_only(environment)
         from ..adapters import workspace_v16 as ws
-        return {**ws.state(), "authority": "NONE", "pushed": False}
+        with _dans(espace):
+            return {**ws.state(), "authority": "NONE", "pushed": False, "espace": espace}
 
     @app.get("/api/v16/workspace/file")
-    def workspace_file(path: str, environment: str = "FOUNDER") -> dict[str, Any]:
+    def workspace_file(path: str, environment: str = "FOUNDER", espace: str = "") -> dict[str, Any]:
         _founder_only(environment)
         from ..adapters import workspace_v16 as ws
         try:
-            text = ws.read_source(path)
+            with _dans(espace):
+                text = ws.read_source(path)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail={"reason": str(exc)})
         if text is None:
@@ -2677,63 +2688,96 @@ def create_app(db_path: str | Path | None = None, founder_access: Any = None) ->
         return {"path": path, "text": text[:40000]}
 
     @app.post("/api/v16/workspace/plan")
-    def workspace_plan(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+    def workspace_plan(body: dict[str, Any], environment: str = "FOUNDER", espace: str = "") -> dict[str, Any]:
         """Temps 1 : Obsidure prépare le fichier en mémoire et le montre. Rien n'est écrit."""
         _founder_only(environment)
         from ..adapters import workspace_v16 as ws
         from ..adapters.convergence_runner_v16 import run_capability
-        try:
-            path, ops, mode = ws.build_ops(body)
-            ws.ensure()
-            current = ws.read_source(path)
-            if mode == "new" and current is not None:
-                raise ValueError(f"{path} existe déjà dans l'espace de travail : choisissez un autre nom.")
-            if mode == "edit" and current is None:
-                raise ValueError(f"{path} n'existe pas encore dans l'espace de travail : créez d'abord la classe.")
-            if mode == "any" and current is None:
-                ops = [{"kind": "CREATE_MODULE", "target_path": path, "payload": {"docstring": "Module créé avec Obsidure."}}] + ops
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail={"reason": str(exc)})
+        with _dans(espace):
+            try:
+                path, ops, mode = ws.build_ops(body)
+                ws.ensure()
+                current = ws.read_source(path)
+                if mode == "new" and current is not None:
+                    raise ValueError(f"{path} existe déjà dans l'espace de travail : choisissez un autre nom.")
+                if mode == "edit" and current is None:
+                    raise ValueError(f"{path} n'existe pas encore dans l'espace de travail : créez d'abord la classe.")
+                if mode == "any" and current is None:
+                    ops = [{"kind": "CREATE_MODULE", "target_path": path, "payload": {"docstring": "Module créé avec Obsidure."}}] + ops
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail={"reason": str(exc)})
         r = run_capability("CAP-OBS-03:apply", operations=ops, sources={path: current} if current is not None else {})
         if not r or not r.get("ok"):
             raise HTTPException(status_code=422, detail={"reason": f"Obsidure refuse : {(r or {}).get('reason') or (r or {}).get('errors') or 'indisponible'}"})
         token = uuid.uuid4().hex[:20]
         for k in list(WS_PENDING)[:-9]:
             WS_PENDING.pop(k, None)
-        WS_PENDING[token] = {"files": r["files"], "at": time.time()}
-        return {"files": r["files"], "confirm_token": token, "written": False, "root": str(ws.root()), "authority": "NONE"}
+        WS_PENDING[token] = {"files": r["files"], "at": time.time(), "espace": espace}
+        with _dans(espace):
+            racine = str(ws.root())
+        return {"files": r["files"], "confirm_token": token, "written": False, "root": racine, "espace": espace, "authority": "NONE"}
 
     @app.post("/api/v16/workspace/apply")
-    def workspace_apply(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+    def workspace_apply(body: dict[str, Any], environment: str = "FOUNDER", espace: str = "") -> dict[str, Any]:
         """Temps 2 : après votre confirmation, écrit dans l'espace de travail (et seulement là), contrôle, montre les différences."""
         _founder_only(environment)
         from ..adapters import workspace_v16 as ws
-        entry = WS_PENDING.pop(str(body.get("confirm_token") or ""), None)
+        entry = WS_PENDING.get(str(body.get("confirm_token") or ""))
+        if entry and entry.get("espace", "") != espace:  # un plan préparé dans un espace ne s'applique jamais dans un autre
+            raise HTTPException(status_code=409, detail={"reason": "PLAN_D_UN_AUTRE_ESPACE"})
+        WS_PENDING.pop(str(body.get("confirm_token") or ""), None)
         if not entry or time.time() - entry["at"] > 900:
             raise HTTPException(status_code=422, detail={"reason": "Confirmation absente ou expirée : refaites « Voir le code »."})
-        try:
-            written = ws.write_files(entry["files"])
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail={"reason": str(exc)})
-        checks = ws.check()
+        with _dans(espace):
+            try:
+                written = ws.write_files(entry["files"])
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail={"reason": str(exc)})
+            checks, etat = ws.check(), ws.state()
         op = registry.record_operation(kind="WORKSPACE_APPLY", actor_id="founder:atelier", status="DONE" if checks["compiles"] else "CHECK_FAILED",
                                        intent="Obsidure écrit dans l'espace de travail après confirmation du Fondateur (Voie A, laboratoire)",
-                                       payload={"files": written}, result={"compiles": checks["compiles"], "pushed": False},
+                                       payload={"files": written, "espace": espace or "general"}, result={"compiles": checks["compiles"], "pushed": False},
                                        provenance_class="REAL_NATIVE", provenance_source="p1_product_workspace")
-        return {"written": written, "checks": checks, "state": ws.state(), "op_id": op["op_id"], "authority": "NONE", "pushed": False}
+        return {"written": written, "checks": checks, "state": etat, "op_id": op["op_id"], "authority": "NONE", "pushed": False}
 
     @app.post("/api/v16/workspace/keep")
-    def workspace_keep(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+    def workspace_keep(body: dict[str, Any], environment: str = "FOUNDER", espace: str = "") -> dict[str, Any]:
         _founder_only(environment)
         from ..adapters import workspace_v16 as ws
-        return {**ws.keep(str(body.get("message") or "")), "state": ws.state()}
+        with _dans(espace):
+            return {**ws.keep(str(body.get("message") or "")), "state": ws.state()}
 
     @app.post("/api/v16/workspace/undo")
-    def workspace_undo(environment: str = "FOUNDER") -> dict[str, Any]:
+    def workspace_undo(environment: str = "FOUNDER", espace: str = "") -> dict[str, Any]:
         _founder_only(environment)
         from ..adapters import workspace_v16 as ws
-        ws.undo()
-        return {"ok": True, "state": ws.state()}
+        with _dans(espace):
+            ws.undo()
+            return {"ok": True, "state": ws.state()}
+
+    # --- Organes natifs (BUILD 06) : lecture seule, processus isolés, aucun effet ----------------------------------------------
+    @app.get("/api/v16/organes/{organe}")
+    def organe_lire(organe: str, environment: str = "FOUNDER") -> dict[str, Any]:
+        """Ce qu'un organe dit de lui-même : catalogue du traducteur, état de l'index mémoire, contrat du compilateur Obsidure."""
+        _founder_only(environment)
+        from ..adapters import organes_v16 as org
+        if organe == "translator":
+            return org.catalogue()
+        cap = {"memoire": "CAP-MEM-01:status", "obsidure": "CAP-OBS-03:describe"}.get(organe)
+        if not cap:
+            raise HTTPException(status_code=404, detail={"reason": "ORGANE_INCONNU"})
+        return org.capacite(cap)
+
+    @app.post("/api/v16/organes/{organe}")
+    def organe_appeler(organe: str, body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:
+        """Appel réel en lecture seule. Une action reconnue par JarJar est décrite, jamais lancée."""
+        _founder_only(environment)
+        from ..adapters import organes_v16 as org
+        if organe == "jarvis":
+            return org.capacite("CAP-JRV-01", message=str(body.get("message") or "")[:2000])
+        if organe in ("translator", "reverse"):
+            return org.traduire(str(body.get("source_format") or ""), str(body.get("target_format") or ""), str(body.get("source") or ""), str(body.get("source_ref") or ""), organe == "reverse")
+        raise HTTPException(status_code=404, detail={"reason": "ORGANE_INCONNU"})
 
     @app.post("/api/v16/convergence/work")
     def convergence_work(body: dict[str, Any], environment: str = "FOUNDER") -> dict[str, Any]:

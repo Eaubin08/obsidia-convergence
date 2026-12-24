@@ -8,7 +8,7 @@ use std::{collections::{HashMap, HashSet}, path::{Path, PathBuf}, sync::{atomic:
 use tower::ServiceExt;
 use tower_http::services::{ServeDir, ServeFile};
 
-pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub org: Org, pub assist: crate::assistants::Assistants, pub inv: crate::inventaire::Inventaire, pub quit: tokio::sync::Notify }
+pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub org: Org, pub assist: crate::assistants::Assistants, pub inv: crate::inventaire::Inventaire, pub org_nat: crate::organes::Organes, pub quit: tokio::sync::Notify }
 type App = Arc<Host>;
 type Q = Query<HashMap<String, String>>;
 type R = Res<Json<Value>>;
@@ -26,7 +26,7 @@ impl Host {
     pub fn warm(self: &App) { let me = self.clone(); std::thread::spawn(move || { let k = me.clone(); std::thread::spawn(move || k.terms.kinds()); me.logs.sessions(); }); }
     pub fn new(access: Access, terms: Arc<Manager>, p1: Arc<P1>, data: PathBuf, dist: PathBuf, port: u16) -> App {
         let l = read_json(&data.join("prefs.json"))["legacy"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect(); let w = read_json(&data.join("p1_waiting.json")).as_array().cloned().unwrap_or_default();
-        Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), assist: crate::assistants::Assistants::new(&data), inv: crate::inventaire::Inventaire::new(&data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
+        Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), assist: crate::assistants::Assistants::new(&data), inv: crate::inventaire::Inventaire::new(&data), org_nat: crate::organes::Organes::new(&data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
     }
     fn interventions(&self) -> Vec<Value> {
         let seen = read_json(&self.data.join("seen.json")); let mut v: Vec<Value> = vec![]; let list = self.terms.list();
@@ -93,6 +93,9 @@ pub fn router(app: App) -> Router {
         .route("/dossier/ressources", get(|Query(q): Q| async move { work(move || crate::dossier::ressources(qs(&q, "path"))).await?.map(Json) }))
         .route("/repos", get(|State(a): State<App>, Query(q): Q| async move { work(move || a.view(qs(&q, "frais") == "1", |v| Json(json!({"items": &*v.repos})))).await }))
         .route("/search/content", get(search_content)).route("/sessions/native/{tool}/{id}/at/{pos}", get(|State(a): State<App>, At((t, i, p)): At<(String, String, u64)>| async move { native(a, t, i, move |a, c| json!({"i": a.logs.at(&c, p)})).await }))
+        .route("/organes", get(|State(a): State<App>| async move { work(move || { let k = a.p1.socle.check(); Json(a.org_nat.registre(&a.p1.state(), a.p1.port.load(Ordering::Relaxed), &k)) }).await }))
+        .route("/organes/echanges", get(|State(a): State<App>, Query(q): Q| async move { Json(a.org_nat.journal(qs(&q, "espace"), qs(&q, "organe"))) }).post(|State(a): State<App>, Json(b): Json<Value>| async move { Json(a.org_nat.effacer(s(&b, "espace"), s(&b, "id"))) }))
+        .route("/organes/{organe}/{capacite}", post(organe_appel))
         .route("/stack/native", get(|| async { work(|| Json(stack())).await }))
         .route("/socle", get(|State(a): State<App>| async move { work(move || Json(a.p1.socle.check())).await })).route("/socle/commandes", get(|State(a): State<App>| async move { work(move || a.p1.socle.commands().map(Json)).await? })).route("/socle/document/{nom}", get(|State(a): State<App>, At(n): At<String>| async move { work(move || a.p1.socle.doc(&n).map(|v| Json((*v).clone()))).await? }))
         .route("/socle/executions", get(|State(a): State<App>| async move { work(move || Json(a.p1.socle.list())).await }).post(|State(a): State<App>, Json(b): Json<Value>| async move { work(move || a.p1.socle.launch(&b).map(Json)).await? })).route("/socle/executions/{id}", get(|State(a): State<App>, At(id): At<String>| async move { work(move || a.p1.socle.one(&id).map(Json)).await? })).route("/socle/executions/{id}/arreter", post(|State(a): State<App>, At(id): At<String>| async move { work(move || a.p1.socle.stop(&id).map(Json)).await? }))
@@ -125,6 +128,11 @@ async fn old_console(a: App, mut r: Request, p: &str) -> Response {
     // Seule retouche : le lien de la V12 vers la V1, dont l'adresse « / » est celle de l'application.
     let (mut h, b) = x.into_parts(); let Ok(b) = axum::body::to_bytes(b, 8 << 20).await else { return Fail(502, "P1_SERVICE_NOT_REACHABLE".into()).into_response() }; h.headers.remove(header::CONTENT_LENGTH); h.headers.remove(header::ETAG); h.headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache")); Response::from_parts(h, Body::from(String::from_utf8_lossy(&b).replace("href=\"/\"", "href=\"/v1\"")))
 }
+/// Appel d'un organe. Il va à son terme même si la page change d'espace ou se ferme : la réponse reste attachée à l'espace qui l'a demandée.
+async fn organe_appel(State(a): State<App>, At((o, c)): At<(String, String)>, Json(b): Json<Value>) -> R {
+    let ctx = crate::organes::references(&b["contexte"]); let d = crate::organes::preparer(&o, &c, s(&b, "espace"), &b["entree"], &ctx)?; let e = a.org_nat.ouvrir(&o, &c, &b, &ctx); let id = s(&e, "id").to_string();
+    tokio::spawn(async move { let r = a.p1.appeler(&d).await; let x = a.clone(); tokio::task::spawn_blocking(move || x.org_nat.fermer(&id, r)).await.unwrap_or(Value::Null) }).await.map(Json).map_err(|_| Fail(500, "INTERNAL_ERROR".into()))
+}
 /// Relevé de la Stack compris dans le programme, avec l'état actuel de chaque source : inchangée, modifiée depuis, ou absente.
 fn stack() -> Value {
     static DATA: std::sync::LazyLock<Value> = std::sync::LazyLock::new(|| serde_json::from_str(include_str!("stack_native.json")).unwrap_or_default()); let mut v = DATA.clone(); let home = PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default());
@@ -146,7 +154,7 @@ async fn access_open(State(a): State<App>, Json(b): Json<Value>) -> Response {
 async fn access_close(State(a): State<App>, h: HeaderMap) -> Response { a.access.close(&h); ([(header::SET_COOKIE, format!("{}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0", a.access.cookie))], Json(json!({"founder": false}))).into_response() }
 
 /// Nom de livraison, comparé par l'interface au sien : un hôte et une interface de versions différentes se voient tout de suite.
-pub const RELEASE: &str = "UI-R08 BUILD 05";
+pub const RELEASE: &str = "UI-R08 BUILD 06";
 // -- hôte ------------------------------------------------------------------------------------------------
 fn host(a: &App) -> Value { let me = sys::snapshot().get(&std::process::id()).map(|p| p.mem); json!({"engine": "rust", "release": RELEASE, "commit": env!("OBSIDIA_COMMIT"), "exe": std::env::current_exe().ok(), "root": a.p1.root, "python": a.p1.python, "dist": a.dist, "p1_port": a.p1.port.load(Ordering::Relaxed), "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "started_at": a.started, "port": a.port, "memory_bytes": me, "p1": a.p1.state(), "running": a.terms.running(), "data": a.data, "families": FAMILIES.iter().map(|f| json!({"id": f.0, "path": f.1, "engine": if a.legacy.get().iter().any(|l| l == f.0) { "python" } else { "rust" }})).collect::<Vec<_>>()}) }
 async fn p1_action(State(a): State<App>, Json(b): Json<Value>) -> R { match s(&b, "action") { "start" => { a.p1.ensure().await?; } "stop" => a.p1.stop(), _ => return fail(422, "ACTION_UNKNOWN") } Ok(Json(host(&a))) }

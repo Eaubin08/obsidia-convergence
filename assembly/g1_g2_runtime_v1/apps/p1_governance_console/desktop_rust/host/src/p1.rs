@@ -47,6 +47,15 @@ impl P1 {
         let r = tokio::time::timeout(Duration::from_secs(25), self.http.request(b.body(body.map(|b| Body::from(b.to_string())).unwrap_or(Body::empty())).ok()?)).await.ok()?.ok()?; if !r.status().is_success() { return None; }
         serde_json::from_slice(&axum::body::to_bytes(Body::new(r.into_body()), 64 << 20).await.ok()?).ok()
     }
+    /// Appel d'un organe, à la demande de la personne : démarre le service si besoin et rapporte l'erreur telle qu'elle est.
+    pub async fn appeler(self: &Arc<Self>, d: &crate::organes::Demande) -> Result<Value, (u16, String)> {
+        let port = self.clone().ensure().await.map_err(|e| (e.0, e.1))?; let key = fs::read_to_string(&self.key).map_err(|_| (503, "FOUNDER_KEY_NOT_READABLE".to_string()))?;
+        let q = Request::builder().method(d.methode.as_str()).uri(format!("http://127.0.0.1:{port}{}", d.route)).header("x-obsidia-founder-key", key.trim()).header("x-obsidia-environment", "FOUNDER").header("content-type", "application/json").body(d.corps.as_ref().map(|c| Body::from(c.to_string())).unwrap_or(Body::empty())).map_err(|_| (400, "PATH_INVALID".to_string()))?;
+        let r = tokio::time::timeout(Duration::from_secs(d.delai), self.http.request(q)).await.map_err(|_| (504, "DELAI_DEPASSE".to_string()))?.map_err(|_| (502, "P1_SERVICE_NOT_REACHABLE".to_string()))?; let st = r.status().as_u16();
+        let b = tokio::time::timeout(Duration::from_secs(30), axum::body::to_bytes(Body::new(r.into_body()), 32 << 20)).await.map_err(|_| (504, "DELAI_DEPASSE".to_string()))?.map_err(|_| (502, "REPONSE_ILLISIBLE".to_string()))?;
+        let v: Value = serde_json::from_slice(&b).map_err(|_| (502, "REPONSE_ILLISIBLE".to_string()))?; if (200..300).contains(&st) { return Ok(v); }
+        Err((st, v["detail"]["reason"].as_str().map(str::to_string).unwrap_or_else(|| if v["detail"].is_array() { "DEMANDE_INVALIDE".into() } else { format!("HTTP_{st}") })))
+    }
     /// Relais. La clé n'est ajoutée que pour le Fondateur identifié ; pour l'espace Client, le service P1 applique sa propre liste fermée.
     pub async fn relay(self: Arc<Self>, access: &Access, mut req: Request) -> Response {
         let port = match self.ensure().await { Ok(p) => p, Err(e) => return e.into_response() }; let founder = access.founder(req.headers());

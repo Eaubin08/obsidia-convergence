@@ -7,6 +7,7 @@ pub mod files;
 pub mod inventaire;
 pub mod launch;
 pub mod logs;
+pub mod organes;
 pub mod organisation;
 pub mod p1;
 pub mod socle;

@@ -20,7 +20,7 @@ export const founderGroups: Array<{ label: string; items: Entry[] }> = [
     { id: "machines", label: "Machines", to: "/machines", own: /^\/(machines|infra|systeme)(\/|$)/ },
   ] },
   { label: "Obsidia", items: [
-    { id: "obsidia", label: "Obsidia", to: "/stack", own: SPACE, sub: [
+    { id: "obsidia", label: "Obsidia", to: "/stack/utiliser", own: SPACE, sub: [
       { id: "brody", label: "Intelligence, Brody", to: "/stack/organe/brody", own: SPACE },
       { id: "memoire", label: "Mémoire", to: "/stack/organe/memoire", own: SPACE },
       { id: "education", label: "Éducation", to: "/stack/organe/education", own: SPACE },
@@ -40,6 +40,10 @@ export const navOf = (path: string) => founderNav.find((e) => ["terminaux", "con
 /** Espaces à navigation interne. On reste dans l'espace tant qu'on n'ouvre pas un objet qui appartient à un autre. */
 export type Space = { id: string; title: string; home: string; groups: Array<{ label: string; items: Node[]; also?: Node[] }> };
 export const spaces: Space[] = [
+  { id: "obsidia", title: "Obsidia", home: "/stack/utiliser", groups: [
+    { label: "", items: [n("us-vue", "Tous les organes", "/stack/utiliser", undefined, "utiliser organes brody obsidure sigma mémoire services catalogue")] },
+    { label: "Utiliser", items: [n("us-tra", "Transformer un texte", "/stack/utiliser/translator", undefined, "translator traducteur json python html sql"), n("us-rev", "Aller-retour et restauration", "/stack/utiliser/reverse", undefined, "reverse"), n("us-uwg", "Chercher dans le graphe", "/stack/utiliser/uwg", undefined, "uwg universal world graph"), n("us-jar", "Classer une demande", "/stack/utiliser/jarvis", undefined, "jarvis jarjar"), n("us-pre", "Sceller et contrôler", "/stack/utiliser/preuves", undefined, "merkle provenance lean")], also: [n("u1", "Brody", "/stack/brody"), n("u2", "Obsidure", "/stack/obsidure"), n("u3", "Sigma", "/stack/sigma"), n("u4", "Mémoire", "/stack/memoire")] },
+  ] },
   { id: "brody", title: "Intelligence, Brody", home: "/stack/organe/brody", groups: [
     { label: "", items: [n("br-vue", "Vue d’ensemble", "/stack/organe/brody"), n("st-brody", "Dialogue", "/stack/brody", undefined, "conversation atelier brody interaction")] },
     { label: "Cognition, raisonnement et sens", items: [n("st-int", "Modules cognitifs", "/stack/intelligence", undefined, "intelligence cognition continuum ghostlogic era"), n("br-cog", "Cognition", "/stack/moteur/cognition", undefined, "raisonnement contexte"), n("br-sens", "Sens", "/stack/moteur/sens", undefined, "intention sémantique"), n("br-app", "Apprentissage", "/stack/moteur/apprentissage")] },
