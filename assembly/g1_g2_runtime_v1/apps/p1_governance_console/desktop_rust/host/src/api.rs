@@ -8,7 +8,7 @@ use std::{collections::{HashMap, HashSet}, path::{Path, PathBuf}, sync::{atomic:
 use tower::ServiceExt;
 use tower_http::services::{ServeDir, ServeFile};
 
-pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub org: Org, pub assist: crate::assistants::Assistants, pub inv: crate::inventaire::Inventaire, pub org_nat: crate::organes::Organes, pub quit: tokio::sync::Notify }
+pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub org: Org, pub assist: crate::assistants::Assistants, pub inv: crate::inventaire::Inventaire, pub org_nat: crate::organes::Organes, pub moi: Value, pub quit: tokio::sync::Notify }
 type App = Arc<Host>;
 type Q = Query<HashMap<String, String>>;
 type R = Res<Json<Value>>;
@@ -24,9 +24,9 @@ fn qs<'a>(q: &'a HashMap<String, String>, k: &str) -> &'a str { q.get(k).map(Str
 impl Host {
     /// Au démarrage, en arrière-plan : outils installés et fiches de conversation, prêts avant la première demande.
     pub fn warm(self: &App) { let me = self.clone(); std::thread::spawn(move || { let k = me.clone(); std::thread::spawn(move || k.terms.kinds()); me.logs.sessions(); }); }
-    pub fn new(access: Access, terms: Arc<Manager>, p1: Arc<P1>, data: PathBuf, dist: PathBuf, port: u16) -> App {
+    pub fn new(access: Access, terms: Arc<Manager>, p1: Arc<P1>, data: PathBuf, dist: PathBuf, port: u16, identite: &str) -> App {
         let l = read_json(&data.join("prefs.json"))["legacy"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect(); let w = read_json(&data.join("p1_waiting.json")).as_array().cloned().unwrap_or_default();
-        Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), assist: crate::assistants::Assistants::new(&data), inv: crate::inventaire::Inventaire::new(&data), org_nat: crate::organes::Organes::new(&data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
+        Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), assist: crate::assistants::Assistants::new(&data), inv: crate::inventaire::Inventaire::new(&data), org_nat: crate::organes::Organes::new(&data), moi: crate::arret::fiche(port, identite, &crate::util::uuid4(), &data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
     }
     fn interventions(&self) -> Vec<Value> {
         let seen = read_json(&self.data.join("seen.json")); let mut v: Vec<Value> = vec![]; let list = self.terms.list();
@@ -105,7 +105,7 @@ pub fn router(app: App) -> Router {
     let dist = app.dist.clone(); let index = dist.join("index.html");
     let page = Router::new().fallback_service(ServeDir::new(&dist).fallback(ServeFile::new(&index))).layer(middleware::from_fn(|r: Request, n: Next| async move { let mut r = n.run(r).await; r.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache")); r }));
     Router::new().route("/", get(|| async { Redirect::temporary("/product/") })).route("/product", get(|| async { Redirect::temporary("/product/") })).nest("/product/", page).nest_service("/product-assets", ServeDir::new(&dist))
-        .route("/api/health", get(|State(a): State<App>| async move { Json(json!({"status": "OK", "engine": "rust", "p1": a.p1.state()["state"]})) })).route("/api/host/health", get(|State(a): State<App>| async move { Json(json!({"app": "obsidia-host", "release": RELEASE, "commit": env!("OBSIDIA_COMMIT"), "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "started_at": a.started})) }))
+        .route("/api/health", get(|State(a): State<App>| async move { Json(json!({"status": "OK", "engine": "rust", "p1": a.p1.state()["state"]})) })).route("/api/host/health", get(|State(a): State<App>| async move { Json(json!({"app": "obsidia-host", "release": RELEASE, "commit": env!("OBSIDIA_COMMIT"), "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "started_at": a.started, "identite": a.moi["identite"], "instance": a.moi["instance"]})) }))
         .route("/api/access/state", get(|State(a): State<App>, h: HeaderMap| async move { let f = a.access.valid(&h); Json(json!({"enforced": true, "founder": f, "terminal": if f { Some(true) } else { None }, "engine": "rust"})) })).route("/api/access/open", post(access_open)).route("/api/access/close", post(access_close))
         // Lisible depuis l'espace Client : quinze lignes d'état, sans chemin ni commande.
         .route("/api/socle/fonctionnalites", get(|State(a): State<App>| async move { work(move || a.p1.socle.public().map(Json)).await? }))
@@ -154,7 +154,7 @@ async fn access_open(State(a): State<App>, Json(b): Json<Value>) -> Response {
 async fn access_close(State(a): State<App>, h: HeaderMap) -> Response { a.access.close(&h); ([(header::SET_COOKIE, format!("{}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0", a.access.cookie))], Json(json!({"founder": false}))).into_response() }
 
 /// Nom de livraison, comparé par l'interface au sien : un hôte et une interface de versions différentes se voient tout de suite.
-pub const RELEASE: &str = "UI-R08 BUILD 06";
+pub const RELEASE: &str = "UI-R08 BUILD 06 BIS";
 // -- hôte ------------------------------------------------------------------------------------------------
 fn host(a: &App) -> Value { let me = sys::snapshot().get(&std::process::id()).map(|p| p.mem); json!({"engine": "rust", "release": RELEASE, "commit": env!("OBSIDIA_COMMIT"), "exe": std::env::current_exe().ok(), "root": a.p1.root, "python": a.p1.python, "dist": a.dist, "p1_port": a.p1.port.load(Ordering::Relaxed), "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "started_at": a.started, "port": a.port, "memory_bytes": me, "p1": a.p1.state(), "running": a.terms.running(), "data": a.data, "families": FAMILIES.iter().map(|f| json!({"id": f.0, "path": f.1, "engine": if a.legacy.get().iter().any(|l| l == f.0) { "python" } else { "rust" }})).collect::<Vec<_>>()}) }
 async fn p1_action(State(a): State<App>, Json(b): Json<Value>) -> R { match s(&b, "action") { "start" => { a.p1.ensure().await?; } "stop" => a.p1.stop(), _ => return fail(422, "ACTION_UNKNOWN") } Ok(Json(host(&a))) }
@@ -162,7 +162,7 @@ async fn legacy(State(a): State<App>, Json(b): Json<Value>) -> R {
     let f = s(&b, "family").to_string(); if !FAMILIES.iter().any(|x| x.0 == f) { return fail(422, "FAMILY_UNKNOWN"); }
     { let mut l = a.legacy.get(); l.retain(|x| *x != f); if b["engine"] == "python" { l.push(f); } write_atomic(&a.data.join("prefs.json"), &serde_json::to_vec_pretty(&json!({"legacy": *l})).unwrap_or_default()).map_err(|_| Fail(500, "NOT_SAVED".into()))?; } Ok(Json(host(&a)))
 }
-async fn stop(State(a): State<App>, Json(b): Json<Value>) -> R { let n = a.terms.running(); if n > 0 && b["force"] != true { return fail(409, "SESSIONS_STILL_RUNNING"); } let x = a.clone(); tokio::spawn(async move { tokio::time::sleep(Duration::from_millis(200)).await; x.quit.notify_one(); }); Ok(Json(json!({"stopping": true, "sessions": n}))) }
+async fn stop(State(a): State<App>, Json(b): Json<Value>) -> R { if let Err(e) = crate::arret::accepter(&a.moi, &b["attendu"]) { return fail(409, e); } let n = a.terms.running(); if n > 0 && b["force"] != true { return fail(409, "SESSIONS_STILL_RUNNING"); } let x = a.clone(); tokio::spawn(async move { tokio::time::sleep(Duration::from_millis(200)).await; x.quit.notify_one(); }); Ok(Json(json!({"stopping": true, "sessions": n}))) }
 fn places() -> Value {
     let mut v = vec![]; for (k, l) in [("OneDrive", "OneDrive"), ("OneDriveCommercial", "OneDrive (organisation)")] { if let Ok(p) = std::env::var(k) { if Path::new(&p).is_dir() && !v.iter().any(|x: &Value| x["path"] == p.as_str()) { v.push(json!({"label": l, "path": p, "kind": "nuage"})); } } }
     if let Ok(k) = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER).open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Lxss") { for n in k.enum_keys().flatten() { if let Ok(d) = k.open_subkey(&n).and_then(|s| s.get_value::<String, _>("DistributionName")) { v.push(json!({"label": format!("Linux (WSL) · {d}"), "path": format!(r"\\wsl.localhost\{d}"), "kind": "wsl"})); } } }

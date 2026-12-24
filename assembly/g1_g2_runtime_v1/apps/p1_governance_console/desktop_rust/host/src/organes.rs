@@ -95,19 +95,21 @@ impl Organes {
                     "AUTORISEE": {"oui": if s(c, "nature") == "LECTURE" && relie { Value::Null } else { json!(false) }, "preuve": c["autorisation"]}});
             } let docs: Vec<Value> = arr(&o, "docs").iter().filter_map(Value::as_str).map(|p| json!({"path": h.join(p), "present": h.join(p).exists()})).collect(); o["docs"] = json!(docs); for x in o["structures"].as_array_mut().into_iter().flatten() { let p = h.join(x[4].as_str().unwrap_or("")); x[4] = json!(p); if let Some(l) = x.as_array_mut() { l.push(json!(p.exists())); } } o }).collect();
         let ici = std::env::var("COMPUTERNAME").unwrap_or_else(|_| "cet ordinateur".into()); let sv = |nom: &str, machine: &str, runtime: &str, adresse: String, etat: &str, version: Value, note: &str| json!({"nom": nom, "machine": machine, "runtime": runtime, "adresse": adresse, "etat": etat, "version": version, "note": note, "vu_a": now()});
-        let uwg = [8766u16, 8765].into_iter().find(|p| repond(*p)); let unif = h.join("OBSIDIA_UNIFIED").join("capabilities").is_dir();
+        let [p8766, p8765, oll] = repondent([8766, 8765, 11434]); let uwg = if p8766 { Some(8766u16) } else { p8765.then_some(8765) }; let unif = h.join("OBSIDIA_UNIFIED").join("capabilities").is_dir();
         let services = vec![
             sv("Hôte Obsidia", &ici, "Rust", "cette fenêtre".into(), "REPOND", json!(env!("OBSIDIA_COMMIT")), "Transporte et affiche. Aucune autorité."),
             sv("Service P1", &ici, "Python", if marche { format!("127.0.0.1:{p1_port}") } else { String::new() }, if marche { "REPOND" } else { "ARRETE" }, Value::Null, "Démarre à la première demande."),
             sv("Socle P1 de référence", &ici, "Fichiers", s(socle, "root").into(), if socle["ok"] == true { "SOURCE_LUE" } else { "INACCESSIBLE" }, socle["commit"].clone(), "Lu sans être modifié."),
             sv("OBSIDIA_UNIFIED", &ici, "Processus isolés", h.join("OBSIDIA_UNIFIED").to_string_lossy().into(), if unif { "SOURCE_LUE" } else { "INACCESSIBLE" }, Value::Null, "Aucun service : un programme court par appel."),
             sv("Universal World Graph", &ici, "Python", uwg.map(|p| format!("127.0.0.1:{p}")).unwrap_or_default(), if uwg.is_some() { "PORT_OUVERT" } else { "ARRETE" }, Value::Null, "Son contrat est contrôlé à la première recherche. Obsidia ne le démarre pas."),
-            sv("Ollama, modèles locaux", &ici, "Ollama", "127.0.0.1:11434".into(), if repond(11434) { "PORT_OUVERT" } else { "ARRETE" }, Value::Null, "Sert au secours de Brody. Obsidia ne le démarre pas."),
+            sv("Ollama, modèles locaux", &ici, "Ollama", "127.0.0.1:11434".into(), if oll { "PORT_OUVERT" } else { "ARRETE" }, Value::Null, "Sert au secours de Brody. Obsidia ne le démarre pas."),
             sv("World Physique", &ici, "Sans service", h.join("Desktop").join("brody-world-physique-obsidien-").to_string_lossy().into(), if h.join("Desktop").join("brody-world-physique-obsidien-").is_dir() { "SOURCE_SANS_RUNTIME" } else { "INACCESSIBLE" }, Value::Null, "Ses campagnes tournent dans son propre chantier.")];
         json!({"releve": DATA["releve"], "at": now(), "organes": organes, "relations": arr(&DATA, "relations").iter().map(|r| { let mut r = r.clone(); if !s(&r, "source").is_empty() { let p = h.join(s(&r, "source")); r["present"] = json!(p.exists()); r["source"] = json!(p); } r }).collect::<Vec<_>>(), "dossiers": DATA["dossiers"], "services": services, "autorite": "KX108_ONLY"})
     }
 }
 /// Un port ouvert dit qu'un programme écoute, sans dire lequel.
+/// Ensemble : un port fermé coûte un quart de seconde, trois à la suite se voyaient à l'ouverture d'un organe.
+fn repondent<const N: usize>(ports: [u16; N]) -> [bool; N] { std::thread::scope(|s| ports.map(|p| s.spawn(move || repond(p))).map(|t| t.join().unwrap_or(false))) }
 fn repond(port: u16) -> bool { TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], port)), Duration::from_millis(250)).is_ok() }
 /// Version lue sur place : date du relevé d'essais de la capacité, ou de la source elle-même.
 fn version(src: &str) -> Value { let p = cap_dir(src); if let Some(d) = &p { let v = read_json(&d.join("STATUS.json")); if let Some(w) = v["when"].as_str() { return json!(format!("relevé du {}", cut(w, 10))); } } if src.starts_with("obsidia-p1-socle-1347b0d") { return json!("socle 1347b0d"); } Value::Null }

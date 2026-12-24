@@ -11,6 +11,17 @@ unsafe extern "system" {
     fn NtResumeProcess(h: HANDLE) -> i32;
     fn NtQueryInformationProcess(h: HANDLE, class: u32, out: *mut u8, len: u32, need: *mut u32) -> i32;
 }
+#[link(name = "iphlpapi")]
+unsafe extern "system" { fn GetExtendedTcpTable(t: *mut u8, len: *mut u32, order: i32, af: u32, class: u32, r: u32) -> u32; }
+/// Programme qui écoute sur ce port local, d'après Windows et non d'après sa réponse.
+pub fn ecoute(port: u16) -> Option<u32> {
+    let mut n = 0u32; unsafe { GetExtendedTcpTable(std::ptr::null_mut(), &mut n, 0, 2, 3, 0) }; let mut b = vec![0u8; n as usize + 4096]; n = b.len() as u32;
+    // SAFETY : le tampon a la taille annoncée ; les lignes font 24 octets et sont lues dans ses bornes.
+    if unsafe { GetExtendedTcpTable(b.as_mut_ptr(), &mut n, 0, 2, 3, 0) } != 0 { return None; } let w = |o: usize| u32::from_le_bytes(b[o..o + 4].try_into().unwrap());
+    (0..w(0) as usize).map(|i| 4 + i * 24).find(|o| u16::from_be_bytes([b[o + 8], b[o + 9]]) == port).map(|o| w(o + 20))
+}
+/// Fichier exécutable d'un programme.
+pub fn image(pid: u32) -> Option<String> { with(pid, PROCESS_QUERY_LIMITED_INFORMATION, |h| { let mut b = [0u16; 2048]; let mut n = b.len() as u32; (unsafe { QueryFullProcessImageNameW(h, 0, b.as_mut_ptr(), &mut n) } != 0).then(|| String::from_utf16_lossy(&b[..n as usize])) }).flatten() }
 #[link(name = "kernel32")]
 unsafe extern "system" { fn ReadProcessMemory(h: HANDLE, at: *const u8, out: *mut u8, len: usize, done: *mut usize) -> i32; }
 /// Dossier et commande d'un programme du même utilisateur, lus dans ses paramètres de lancement. None : Windows ne le permet pas.
