@@ -6,7 +6,9 @@ import { arrivees, ETATS_C, formatNom, memeRef, mot, NATURES_C, NIVEAUX, type Ni
 import { TabContext, useEspace, useMagasin, useTabTitle } from "../shell/tabs";
 import { DataView } from "./work";
 
-export const useRegistre = () => usePoll<Any>("/api/ws/organes");
+/** Le registre demande des lectures de disque : le dernier relevé, daté, s'affiche tout de suite, puis le nouveau le remplace. */
+let releve: Any | undefined;
+export function useRegistre() { const r = usePoll<Any>("/api/ws/organes"); if (r.data) releve = r.data; return { ...r, data: r.data || releve }; }
 /** Seul chemin d'appel d'un organe : la demande part de l'espace affiché, et la réponse lui reste attachée. */
 export function useAppel() { const e = useEspace(); return (organe: string, capacite: string, entree: Any, contexte: Ref[] = []) => post<Any>(`/api/ws/organes/${organe}/${capacite}`, { espace: e.id, espace_nom: e.nom, origine: e.tabs.find((t) => t.id === e.active)?.title || "", entree, contexte }); }
 /** Références gardées dans cet espace. Elles restent là jusqu'à ce qu'on les retire, et ne partent que cochées. */
