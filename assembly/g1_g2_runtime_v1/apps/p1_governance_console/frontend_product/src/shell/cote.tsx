@@ -1,6 +1,6 @@
 import { useContext, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Ellipsis, Maximize2, Minimize2, PanelBottomClose, PanelRightClose, Pin, X } from "lucide-react";
-import { baseName } from "../shared/api";
+import { lignes, portee } from "../lib/contexte";
 import { useMenu } from "../shared/menu";
 import { SlotContext } from "./slots";
 import { EspaceContext, Routeur, TabContext, useDefilement, useEspace, useMagasin } from "./tabs";
@@ -8,8 +8,6 @@ import { SpaceRoutes } from "./SpaceRoutes";
 import type { Espace, Panneau, Zone } from "./espaces";
 
 const rien = () => undefined;
-/** À quoi le panneau est relié. Un outil général le dit : il n'a reçu ni dossier ni chantier. */
-const portee = (p: Panneau) => (p.ctx.lie ? [p.ctx.nom, p.ctx.dossier && baseName(p.ctx.dossier)].filter((x, i, l) => x && l.indexOf(x) === i).join(" · ") : p.ctx.objet || "Vue générale");
 
 /** Page affichée dans un panneau : son adresse, son historique et ses brouillons sont à elle. Ses liens ne touchent pas l'onglet central. */
 export function PagePanneau({ p, visible }: { p: Panneau; visible: boolean }) {
@@ -23,12 +21,13 @@ export function ZonePanneaux({ zone, children }: { zone: Zone; children: React.R
   const m = useMagasin(); const e = useEspace(); const menu = useMenu(); const l = e.panneaux.filter((p) => p.zone === zone); const p = l.find((x) => x.id === e.vu[zone]) || l[l.length - 1]; const o = m.panneaux;
   if (!p) return <>{children}</>; const reduit = e.reduit[zone]; const grand = e.grand === p.id;
   const plus = (x: React.MouseEvent) => menu(x, [{ label: "Ouvrir dans un nouvel onglet", run: () => o.enOnglet(e.id, p.id) }, { label: p.epingle ? "Ne plus épingler" : "Épingler", hint: p.epingle ? undefined : "reste quand un autre s’ouvre", run: () => o.epingler(e.id, p.id) }, { label: zone === "droite" ? "Placer sous le travail" : "Placer à droite", run: () => o.deplacer(e.id, p.id, zone === "droite" ? "bas" : "droite") }, "-", { label: "Disposition précédente", hint: "Alt Maj D", disabled: !e.avant.length, run: () => o.precedente(e.id) }]);
+  const contexte = (x: React.MouseEvent) => menu(x, [{ title: "Contexte de ce panneau" }, ...lignes(p.ctx).map(([k, v]) => ({ label: k, hint: v, run: () => void navigator.clipboard.writeText(v) })), "-", { title: p.ctx.lie ? "Références seulement, rien n’est envoyé" : "Ni dossier ni chantier reçus" }]);
   return <>
     {reduit && <nav className={`ob-cote-rail ${zone}`} aria-label="Panneaux réduits">{l.map((x) => <button key={x.id} type="button" title={`Rouvrir : ${x.titre}`} onClick={() => o.voir(e.id, x.id)}>{x.titre}</button>)}</nav>}
     <div className="ob-cote-in" hidden={reduit}><header className="ob-cote-tete">
       {p.at > 0 && <button type="button" title="Page précédente de ce panneau" onClick={() => m.aller(e.id, -1, p.id)}><ArrowLeft size={14} /></button>}
-      {l.length > 1 ? <div role="tablist" aria-label="Panneaux ouverts">{l.map((x) => <button key={x.id} type="button" role="tab" aria-selected={x === p} className={x === p ? "on" : ""} title={`${x.titre}, ${portee(x)}`} onClick={() => o.voir(e.id, x.id)}>{x.epingle && <Pin size={11} aria-label="Épinglé" />}{x.titre}</button>)}</div> : <strong title={p.titre}>{p.epingle && <Pin size={11} aria-label="Épinglé" />}{p.titre}</strong>}
-      <small title={p.ctx.lie ? `Contexte pris à l’ouverture : ${[p.ctx.nom, p.ctx.dossier].filter(Boolean).join(", ")}` : "Cet outil n’a reçu ni chantier ni dossier"}>{portee(p)}</small>
+      {l.length > 1 ? <div role="tablist" aria-label="Panneaux ouverts">{l.map((x) => <button key={x.id} type="button" role="tab" aria-selected={x === p} className={x === p ? "on" : ""} title={`${x.titre}, ${portee(x.ctx)}`} onClick={() => o.voir(e.id, x.id)}>{x.epingle && <Pin size={11} aria-label="Épinglé" />}{x.titre}</button>)}</div> : <strong title={p.titre}>{p.epingle && <Pin size={11} aria-label="Épinglé" />}{p.titre}</strong>}
+      <button type="button" className="ob-cote-ctx" title={p.ctx.lie ? "Contexte pris à l’ouverture. Cliquez pour le lire" : "Cet outil n’a reçu ni chantier ni dossier"} onClick={contexte}>{portee(p.ctx)}</button>
       <span><button type="button" title="Autres gestes" aria-label="Autres gestes sur ce panneau" onClick={plus}><Ellipsis size={15} /></button><button type="button" title={grand ? "Reprendre sa taille" : "Agrandir temporairement"} onClick={() => o.agrandir(e.id, p.id)}>{grand ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button><button type="button" title="Réduire" onClick={() => o.reduire(e.id, zone)}>{zone === "droite" ? <PanelRightClose size={15} /> : <PanelBottomClose size={15} />}</button><button type="button" title="Fermer : votre travail reprend sa place" aria-label={`Fermer ${p.titre}`} onClick={() => o.fermer(e.id, p.id)}><X size={15} /></button></span>
     </header><div className="ob-cote-corps">{children}</div></div></>;
 }

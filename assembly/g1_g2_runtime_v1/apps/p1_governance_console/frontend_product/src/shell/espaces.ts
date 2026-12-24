@@ -3,11 +3,12 @@
  *  D. contexte d'un panneau : `Panneau.ctx`, figé à l'ouverture. E. les sessions vivent dans le moteur local : un espace n'en garde que les identifiants.
  *  Toute opération nomme l'espace qu'elle modifie. Aucune ne lit « l'espace courant » : une réponse tardive ne peut donc pas changer de chantier. */
 
+import type { Contexte } from "../lib/contexte";
+export type { Contexte };
 export type Onglet = { id: string; path: string; title?: string };
 export type Volet = { s: string } | { d: "h" | "v"; a: Volet; b: Volet; r: number };
 export type Terminaux = { tabs: Array<{ id: string; root: Volet }>; active: string; open: boolean; height: number; focused: string; max: string };
 export type Zone = "droite" | "bas";
-export type Contexte = { espace: string; nom: string; projet?: string; dossier?: string; objet?: string; lie: boolean };
 export type Panneau = { id: string; outil: string; titre: string; h: string[]; at: number; ctx: Contexte; zone: Zone; epingle: boolean };
 export type Disposition = { panneaux: Panneau[]; vu: Record<Zone, string>; reduit: Record<Zone, boolean>; grand: string; terminaux: boolean };
 export type Projet = { id: string; nom: string; to: string };
@@ -126,7 +127,7 @@ export function creer(o: Options) {
       const pid = `p${court(`${id}|${d.outil}|${d.cle || ""}`)}`; const path = adresse(d.path);
       editer(id, (e0) => {
         const e = retenir(e0); const zone = d.zone || e.panneaux.find((p) => p.id === pid)?.zone || "droite"; const ancien = e.panneaux.find((p) => p.id === pid);
-        const p: Panneau = ancien ? { ...(ancien.h[ancien.at] === path ? ancien : avance(ancien, path)), zone, ctx: { ...ancien.ctx, ...d.ctx } } : { id: pid, outil: d.outil, titre: d.titre, h: [path], at: 0, zone, epingle: false, ctx: { espace: id, nom: e.nom, projet: e.projet?.nom, dossier: e.dossier, lie: false, ...d.ctx } };
+        const p: Panneau = ancien ? { ...(ancien.h[ancien.at] === path ? ancien : avance(ancien, path)), zone, ctx: { ...ancien.ctx, ...d.ctx } } : { id: pid, outil: d.outil, titre: d.titre, h: [path], at: 0, zone, epingle: false, ctx: { espace: id, nom: e.nom, lie: false, pris_le: Date.now() / 1000, ...d.ctx } };
         // Un panneau non épinglé laisse sa place au suivant. Ce qu'il contenait est conservé et revient avec lui.
         return { ...e, panneaux: [...e.panneaux.filter((x) => x.id !== pid && (x.zone !== zone || x.epingle)), p], vu: { ...e.vu, [zone]: pid }, reduit: { ...e.reduit, [zone]: false }, grand: "", gardes: [pid, ...e.gardes.filter((x) => x !== pid)].slice(0, 40) };
       });
@@ -138,11 +139,13 @@ export function creer(o: Options) {
     reduire: (id: string, zone: Zone, v = true) => editer(id, (e) => (e.reduit[zone] === v ? e : { ...retenir(e), reduit: { ...e.reduit, [zone]: v }, grand: "" })),
     agrandir: (id: string, pid: string) => editer(id, (e) => ({ ...(e.grand === pid ? e : retenir(e)), grand: e.grand === pid ? "" : pid })),
     deplacer: (id: string, pid: string, zone: Zone) => editer(id, (e0) => { const e = retenir(e0); const p = e.panneaux.find((x) => x.id === pid); if (!p || p.zone === zone) return e0; const reste = e.panneaux.filter((x) => x.id !== pid && x.zone === p.zone); return { ...e, grand: "", panneaux: [...e.panneaux.filter((x) => x.id !== pid && (x.zone !== zone || x.epingle)), { ...p, zone }], vu: { ...e.vu, [p.zone]: reste[reste.length - 1]?.id || "", [zone]: pid }, reduit: { ...e.reduit, [zone]: false } }; }),
+    /** Précise ce qu'un panneau montre réellement (dépôt, branche). Un panneau fermé entre-temps est ignoré, aucun autre ne reçoit l'information. */
+    contexte: (id: string, pid: string, x: Partial<Contexte>) => editer(id, (e) => { const p = e.panneaux.find((y) => y.id === pid); if (!p || Object.entries(x).every(([k, v]) => k === "vue_le" || (p.ctx as Record<string, unknown>)[k] === v)) return e; return { ...e, panneaux: e.panneaux.map((y) => (y === p ? { ...p, ctx: { ...p.ctx, ...x } } : y)) }; }),
     taille: (id: string, zone: Zone, n: number) => editer(id, (e) => ({ ...e, taille: { ...e.taille, [zone]: n } })),
     /** Devient un onglet central du même espace, avec ses brouillons et ses réglages. */
     enOnglet: (id: string, pid: string) => { const t = neuf(); copier(pid, t); editer(id, (e0) => { const p = e0.panneaux.find((x) => x.id === pid); if (!p) return e0; const e = retenir(e0); const l = e.panneaux.filter((x) => x.id !== pid); const autres = l.filter((x) => x.zone === p.zone); return montrer({ ...e, panneaux: l, grand: "", vu: { ...e.vu, [p.zone]: autres[autres.length - 1]?.id || "" }, tabs: [...e.tabs, { id: t, path: p.h[p.at], title: p.titre }] }, t); }); },
     /** Chemin inverse : l'onglet passe à côté, et l'onglet voisin prend le centre. */
-    depuisOnglet: (id: string, t: string) => { const e = tous.get(id); const k = e?.tabs.find((x) => x.id === t); if (!e || !k || e.tabs.length < 2) return; const pid = `p${court(`${id}|page|${nu(k.path)}`)}`; copier(t, pid); panneaux.ouvrir(id, { outil: "page", cle: nu(k.path), titre: k.title || titre(k.path), path: k.path }); onglets.fermer(id, t); },
+    depuisOnglet: (id: string, t: string) => { const e = tous.get(id); const k = e?.tabs.find((x) => x.id === t); if (!e || !k || e.tabs.length < 2) return; const pid = `p${court(`${id}|page|${nu(k.path) === "/fichier" ? k.path : nu(k.path)}`)}`; copier(t, pid); panneaux.ouvrir(id, { outil: "page", cle: nu(k.path) === "/fichier" ? k.path : nu(k.path), titre: k.title || titre(k.path), path: k.path }); onglets.fermer(id, t); },
     precedente: (id: string) => editer(id, (e) => { const [d, ...avant] = e.avant; return d ? { ...e, avant, panneaux: d.panneaux, vu: d.vu, reduit: d.reduit, grand: d.grand, dock: { ...e.dock, open: d.terminaux } } : e; }),
   };
 

@@ -18,7 +18,8 @@ import { SlotContext } from "./slots";
 import { creer, type Espace, type Magasin, type Onglet, type Panneau, type Zone } from "./espaces";
 import { EspaceContext, Routeur, TabContext, useCwd, useDefilement, useEspace, useMagasin, useOrdre, useTabs } from "./tabs";
 import { PagePanneau, panneauVu, ZonePanneaux } from "./cote";
-import { type Depart, EspaceDialog, lieuDe, useOutils } from "../features/espace";
+import { cleDe } from "../lib/contexte";
+import { type Depart, EspaceDialog, lieuDe, PuceDepot, useOutils } from "../features/espace";
 import { MarksProvider, useMarks } from "./marks";
 import { LaunchDialog } from "../features/launch";
 import { AskDialog } from "../features/ask";
@@ -94,7 +95,7 @@ function useDrag(width: number, set: (n: number) => void, sign: 1 | -1, min: num
   };
 }
 
-const LEGACY: Record<string, string> = { "/chat": "Conversation avec un modèle", "/p1/organigramme": "Organigramme", "/client/historique": "Historique" };
+const LEGACY: Record<string, string> = { "/espace/sessions": "Sessions de cet espace", "/documentation": "Documentation", "/git": "Git", "/tests": "Tests", "/chat": "Conversation avec un modèle", "/p1/organigramme": "Organigramme", "/client/historique": "Historique" };
 const EMPTY = { action: 0, alert: 0, info: 0, latest: [] };
 
 /** Composant à part : ses gestes viennent de `ActionsContext` et de `LiveContext`, que `Frame` fournit et ne peut donc pas lire lui-même. */
@@ -172,7 +173,7 @@ function Frame({ tree, titleOf }: { tree: Node[]; titleOf: (p: string) => string
 
   // Ctrl+clic et clic du milieu : nouvel onglet de l'espace d'où vient le lien. Alt+clic : à côté. Clic droit : toutes les possibilités.
   const lien = (ev: React.MouseEvent) => { const a = (ev.target as HTMLElement).closest("a"); const href = a?.getAttribute("href") || ""; return href.startsWith("/product/") && !a?.target ? { to: href.slice("/product".length), nom: (a!.querySelector("strong")?.textContent || a!.textContent || "").trim().slice(0, 60) } : null; };
-  const aCote = (l: { to: string; nom: string }) => void m.panneaux.ouvrir(e.id, { outil: "page", cle: l.to.split("?")[0], titre: l.nom || titleOf(l.to), path: l.to });
+  const aCote = (l: { to: string; nom: string }) => void m.panneaux.ouvrir(e.id, { outil: "page", cle: cleDe(l.to), titre: l.nom || titleOf(l.to), path: l.to, ctx: { ressource: l.to, objet: l.nom || titleOf(l.to), origine: self } });
   const linkTab = (ev: React.MouseEvent) => {
     if (!(ev.button === 1 || (ev.button === 0 && (ev.ctrlKey || (ev.altKey && founder))))) return;
     const l = lien(ev); if (!l) return; ev.preventDefault(); ev.stopPropagation(); if (ev.altKey) aCote(l); else tabs.open(l.to, { newTab: true });
@@ -191,7 +192,8 @@ function Frame({ tree, titleOf }: { tree: Node[]; titleOf: (p: string) => string
   const droite = founder ? panneauVu(e, "droite") : undefined; const bas = founder ? panneauVu(e, "bas") : undefined; const grandD = !!droite && e.grand === droite.id; const grandB = !!bas && e.grand === bas.id;
   const [large, setLarge] = useState(innerWidth); useEffect(() => { const f = () => setLarge(innerWidth); addEventListener("resize", f); return () => removeEventListener("resize", f); }, []);
   // Place manquante : les volets latéraux de la page se retirent le temps du panneau, puis reviennent. Le réglage de l'espace ne change pas.
-  const cote = droite && !e.reduit.droite ? Math.min(e.taille.droite, Math.round(large * 0.62)) : 0; const reste = large - (navMode === "full" ? navW : navMode === "rail" ? 52 : 0) - cote;
+  // Le travail central garde au moins 420 px : le panneau cède d'abord, sa largeur choisie revient quand la fenêtre s'agrandit.
+  const menuL = navMode === "full" ? navW : navMode === "rail" ? 52 : 0; const cote = droite && !e.reduit.droite ? Math.min(e.taille.droite, Math.round(large * 0.62), Math.max(300, large - menuL - 420)) : 0; const reste = large - menuL - cote;
   const mini = cote ? 560 : 300; const expOn = canExp && showExp && mode !== "immersif" && !grandD && reste - expW > mini; const insOn = canIns && showIns && mode !== "immersif" && !grandD && reste - (expOn ? expW : 0) - insW > mini;
   const waiting = live.interventions.action + live.interventions.alert;
   const t = live.telemetry; const running = live.sessions.filter((s) => s.alive);
@@ -226,7 +228,7 @@ function Frame({ tree, titleOf }: { tree: Node[]; titleOf: (p: string) => string
       </header>
       <div className={founder ? "ob-ligne" : "ob-seule"}>{founder && <div className="ob-group"><Btn kind="quiet" title="Navigation : complète, icônes, masquée" onClick={() => { if (mode !== "complet") setMode("complet"); else setNav(nav === "full" ? "rail" : nav === "rail" ? "hidden" : "full"); }}><PanelLeft size={16} /></Btn><Btn kind="quiet" title="Précédent, dans cet espace (Alt+←)" disabled={e.pos === 0} onClick={() => m.aller(e.id, -1)}><ArrowLeft size={16} /></Btn><Btn kind="quiet" title="Suivant, dans cet espace (Alt+→)" disabled={e.pos >= e.hist.length - 1} onClick={() => m.aller(e.id, 1)}><ArrowRight size={16} /></Btn><Btn kind="quiet" title="Pages récentes" onClick={() => setPanel("recent")}><History size={15} /></Btn></div>}<div className="ob-tabs" role="tablist" aria-label="Onglets ouverts">{tabs.tabs.map((x) => { const label = x.title || titleOf(x.path); const s = live.sessions.find((y) => x.path === `/session/obsidia/${y.id}`); return <div key={x.id} role="tab" tabIndex={0} aria-selected={x.id === tabs.active} className={x.id === tabs.active ? "on" : ""} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", x.id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const id = e.dataTransfer.getData("text/plain"); if (id !== x.id && tabs.tabs.some((y) => y.id === id)) tabs.move(id, x.id); }} onClick={() => tabs.activate(x.id)} onKeyDown={(e) => { if (e.key === "Enter") tabs.activate(x.id); if (e.key === "Delete") tabs.close(x.id); }} onAuxClick={(e) => e.button === 1 && tabs.close(x.id)} onDoubleClick={() => tabs.duplicate(x.id)} onContextMenu={(ev) => menuOnglet(ev, x)} title={`${label}\nFermer l’onglet n’arrête pas la session.`}>{s && <span className={`ob-dot ${s.activity}`} />}<span>{label}</span><button type="button" tabIndex={-1} aria-label={`Fermer ${label}`} onClick={(e) => { e.stopPropagation(); tabs.close(x.id); }}><X size={12} /></button></div>; })}
         <Btn kind="quiet" title="Nouvel onglet" onClick={() => tabs.open(founder ? "/accueil" : "/", { newTab: true })}><Plus size={14} /></Btn></div></div>
-      {founder && mode !== "immersif" && <div className="ob-ctx"><nav className="ob-crumbs" aria-label="Fil d’Ariane">{crumbs.map((c, i) => <span key={i}>{i > 0 && <i>/</i>}{i === crumbs.length - 1 ? <strong aria-current="page">{c.label}</strong> : c.to ? <Link to={c.to}>{c.label}</Link> : <span>{c.label}</span>}</span>)}</nav>{e.projet && e.projet.to !== path && <Link className="ob-chip" to={e.projet.to} title="Chantier de cet espace">{e.projet.nom}</Link>}{e.dossier && <Link className="ob-chip" to={`/fichiers?chemin=${encodeURIComponent(e.dossier)}`} title={`Dossier de cet espace : ${e.dossier}`}>{baseName(e.dossier)}</Link>}<Link className="ob-btn quiet" to="/discussion" title="Poser une question : vous choisissez à qui"><MessageSquare size={14} /> Demander</Link><BoutonCote erreur={setQuickErr} /></div>}
+      {founder && mode !== "immersif" && <div className="ob-ctx"><nav className="ob-crumbs" aria-label="Fil d’Ariane">{crumbs.map((c, i) => <span key={i}>{i > 0 && <i>/</i>}{i === crumbs.length - 1 ? <strong aria-current="page">{c.label}</strong> : c.to ? <Link to={c.to}>{c.label}</Link> : <span>{c.label}</span>}</span>)}</nav>{e.projet && e.projet.to !== path && <Link className="ob-chip" to={e.projet.to} title="Chantier de cet espace">{e.projet.nom}</Link>}{e.dossier && <Link className="ob-chip" to={`/fichiers?chemin=${encodeURIComponent(e.dossier)}`} title={`Dossier de cet espace : ${e.dossier}`}>{baseName(e.dossier)}</Link>}{e.dossier && <PuceDepot key={e.id} />}<Link className="ob-btn quiet" to="/discussion" title="Poser une question : vous choisissez à qui"><MessageSquare size={14} /> Demander</Link><BoutonCote erreur={setQuickErr} /></div>}
       {!founder && <DemoBanner />}
       <div className="ob-body" style={{ gridTemplateColumns: cols }}>
         <aside className={`ob-nav ${navMode}`} aria-label="Navigation principale">{founder && (navMode === "full" || navMode === "rail") && <>{founderGroups.map((g) => <section key={g.label || "_"} className="ob-navgroup">{navMode === "full" && g.label && <h3>{g.label}</h3>}<ul className={navMode === "rail" ? "ob-rail" : "ob-main-nav"}>{g.items.map((n) => (n.sub && navMode === "full" ? <li key={n.id} className="ob-pli"><ul>{navItem(n, false)}</ul><button type="button" aria-expanded={organes || dedans === n} title={organes ? "Replier les organes" : "Voir les organes"} onClick={() => setOrganes(!organes)}>{organes || dedans === n ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</button>{(organes || dedans === n) && <ul className="ob-sous">{n.sub.map((x) => navItem(x, here === x.id))}</ul>}</li> : navItem(n, here === n.id || dedans === n)))}</ul></section>)}{navMode === "full" && favorites.length > 0 && <div className="ob-favs"><h3>Favoris</h3>{favorites.map((m) => <Link key={m.ref} to={m.path}>{m.label}</Link>)}</div>}</>}

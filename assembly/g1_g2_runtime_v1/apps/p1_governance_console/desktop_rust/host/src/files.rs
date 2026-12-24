@@ -91,6 +91,7 @@ pub fn info(raw: &str) -> Res<Value> {
     let p = resolve(raw)?; let m = fs::metadata(&p).map_err(refused)?; let mut v = entry(&p, &m, m.is_dir()); let e = ext(&p);
     v["created_at"] = json!(m.created().ok().map(secs)); v["accessed_at"] = json!(m.accessed().ok().map(secs)); v["readonly"] = json!(m.permissions().readonly()); v["raw"] = json!(raw_type(&e).is_some());
     v["openable"] = json!(m.is_dir() || !NOT_OPENED.contains(&e.as_str())); v["repo"] = json!(repo_of(&p).map(|r| show(&r))); v["derived"] = json!([]);
+    if let Some((k, r)) = (!m.is_dir()).then(|| crate::dossier::nature(&p, &show(&p))).flatten() { v["nature"] = json!(k); v["raison"] = json!(r); }
     Ok(v)
 }
 pub fn text(raw: &str) -> Res<Value> {

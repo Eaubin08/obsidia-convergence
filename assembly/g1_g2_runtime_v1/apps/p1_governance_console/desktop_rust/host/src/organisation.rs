@@ -49,6 +49,8 @@ fn scan(d: &Path, depth: u8, out: &mut Vec<Value>, seen: &mut HashSet<String>) {
     if !seen.insert(norm(&d.to_string_lossy())) { return; } if let Some(r) = repo(d) { out.push(r); if depth < 2 { return; } } if depth == 0 { return; }
     for e in fs::read_dir(d).into_iter().flatten().flatten() { let n = e.file_name().to_string_lossy().to_lowercase(); if e.file_type().is_ok_and(|t| t.is_dir()) && !n.starts_with(['.', '$']) && !["node_modules", "appdata", "target", ".venv", "venv", "__pycache__"].contains(&n.as_str()) { scan(&e.path(), depth - 1, out, seen); } }
 }
+/// Dépôts à l’intérieur d’un dossier, deux niveaux au plus.
+pub fn dedans(d: &Path) -> Vec<Value> { let mut v = vec![]; scan(d, 2, &mut v, &mut HashSet::new()); v }
 
 impl Org {
     pub fn new(data: &Path) -> Self { Self { file: data.join("organisation.json"), lock: Mutex::default(), repos: Mutex::default() } }

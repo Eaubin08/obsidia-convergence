@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { Router, UNSAFE_LocationContext as LocationContext, type Navigator } from "react-router-dom";
-import { type Espace, type Magasin, type Onglet, ouLancer, type Visite } from "./espaces";
+import { cleDe } from "../lib/contexte";
+import { type Contexte, type Espace, type Magasin, type Onglet, ouLancer, type Visite } from "./espaces";
 
 /** Surface où une page est affichée : un onglet central ou un panneau. `durable` : son état survit à la fermeture d'Obsidia. */
 export const TabContext = createContext<{ id: string; active: boolean; durable: boolean }>({ id: "", active: true, durable: false });
@@ -23,6 +24,10 @@ export function useTabs(): Store {
 }
 /** Nom affiché de l'onglet ou du panneau, donné par l'objet ouvert. */
 export function useTabTitle(title?: string) { const { magasin, id } = useIci(); const { id: t } = useContext(TabContext); useEffect(() => { if (title && t) magasin.onglets.nommer(id, t, title); }, [magasin, id, t, title]); }
+/** Une page affichée dans un panneau précise ce qu'elle montre vraiment. Dans un onglet, l'adresse suffit. */
+export function useContextePanneau(x: Partial<Contexte> | undefined) { const { magasin, id } = useIci(); const { id: t } = useContext(TabContext); const cle = JSON.stringify(x || null); useEffect(() => { if (x) magasin.panneaux.contexte(id, t, { ...x, vue_le: Date.now() / 1000 }); }, [magasin, id, t, cle]); } // eslint-disable-line react-hooks/exhaustive-deps
+/** Ouvre une adresse à côté du travail, dans l'espace de la surface qui le demande. Chaque fichier a son panneau. */
+export function useACote() { const { magasin, id } = useIci(); return (path: string, titre: string, ctx: Partial<Contexte> = {}) => magasin.panneaux.ouvrir(id, { outil: "page", cle: cleDe(path), titre, path, ctx: { ressource: path, objet: titre, ...ctx } }); }
 /** Dossier par défaut d'un nouveau terminal : celui qu'on regarde, sinon celui de l'espace. Jamais celui d'un autre espace. */
 export function useCwd() { return ouLancer(useEspace()); }
 

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, Columns2, ExternalLink, Info, List, Maximize2, Minimize2, Plus, Rows2, Search, Square, X } from "lucide-react";
+import { ChevronDown, Columns2, ExternalLink, Info, List, Maximize2, Minimize2, PanelTop, Plus, Rows2, Search, Square, X } from "lucide-react";
 import { ago, type Any, api, baseName, get, post, q, usePoll, when, why } from "../shared/api";
 import { Btn, Empty, Modal, Note, State } from "../shared/ui";
 import { EtatMark } from "../shared/etat";
@@ -9,7 +9,7 @@ import { rust } from "../shared/runtime";
 import { LiveTerminal } from "../features/terminal";
 import { useActions, useLive } from "./live";
 import { feuilles as leaves, type Terminaux, type Volet as Pane } from "./espaces";
-import { EspaceContext, useEspace, useMagasin } from "./tabs";
+import { EspaceContext, useEspace, useMagasin, useTabs } from "./tabs";
 
 export const CHANNEL = "obsidia.terminaux";
 type Tab = Terminaux["tabs"][number];
@@ -41,7 +41,7 @@ function Manage({ onClose }: { onClose: () => void }) {
 }
 
 function Leaf({ sid }: { sid: string }) {
-  const live = useLive(); const dock = useDock(); const { launch } = useActions(); const menu = useMenu(); const tools = useToolItems(); const [old, setOld] = useState<Any>(); const [ask, setAsk] = useState(false); const [err, setErr] = useState("");
+  const live = useLive(); const dock = useDock(); const tabs = useTabs(); const { launch } = useActions(); const menu = useMenu(); const tools = useToolItems(); const [old, setOld] = useState<Any>(); const [ask, setAsk] = useState(false); const [err, setErr] = useState("");
   const now = live.sessions.find((x) => x.id === sid); const s: Any | undefined = now || old;
   useEffect(() => { if (!now) void get<Any>(`/api/ws/sessions/here/${sid}`).then(setOld).catch((e) => setErr(why(e))); }, [sid, !now]); // eslint-disable-line react-hooks/exhaustive-deps
   const act = (a: string) => void post(`/api/ws/sessions/here/${sid}/${a}`, {}).then(() => live.refresh()).catch((e) => setErr(why(e)));
@@ -50,7 +50,7 @@ function Leaf({ sid }: { sid: string }) {
     <header onDoubleClick={() => dock.setMax(dock.max ? "" : sid)}><span className={`ob-dot ${s?.activity || ""}`} /><strong title={s?.title}>{s?.title || sid}</strong>{s && <small title={s.cwd}>{s.activity === "WAITING" ? "vous attend · " : s.alive ? "" : "terminée · "}{s.cwd}</small>}<span className="ob-leaf-tools">
       {s?.alive && <><button type="button" title="Fractionner à droite" onClick={(e) => splitMenu(e, "h")}><Columns2 size={14} /></button><button type="button" title="Fractionner en bas" onClick={(e) => splitMenu(e, "v")}><Rows2 size={14} /></button></>}
       <button type="button" title={dock.max === sid ? "Rétablir" : "Agrandir"} onClick={() => dock.setMax(dock.max === sid ? "" : sid)}>{dock.max === sid ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>
-      {s?.alive && <button type="button" title="Détacher dans une fenêtre" onClick={() => dock.detach(sid)}><ExternalLink size={14} /></button>}<Link title="Fiche : historique, fichiers, Git, projet" to={`/session/obsidia/${sid}`}><Info size={14} /></Link>
+      <button type="button" title="Placer au centre, comme travail principal" onClick={() => { dock.hide(sid); tabs.open(`/session/obsidia/${sid}`, { newTab: true }); }}><PanelTop size={14} /></button>{s?.alive && <button type="button" title="Détacher dans une fenêtre" onClick={() => dock.detach(sid)}><ExternalLink size={14} /></button>}<Link title="Fiche : historique, fichiers, Git, projet" to={`/session/obsidia/${sid}`}><Info size={14} /></Link>
       {s?.alive && <button type="button" title="Arrêter ce programme" onClick={() => setAsk(true)}><Square size={13} /></button>}<button type="button" title={s?.alive ? "Masquer : le programme continue, « Gérer » le retrouve" : "Fermer le panneau"} onClick={() => dock.hide(sid)}><X size={14} /></button></span></header>
     {err && <Note tone="error">{err}</Note>}<LiveTerminal sid={sid} alive={!!s?.alive || !s} focused={dock.focused === sid} onEnd={live.refresh} />
     {s && !s.alive && <footer><Btn onClick={() => dock.hide(sid)}>Fermer</Btn>{s.can?.resume ? <Btn kind="primary" onClick={() => { dock.hide(sid); launch({ kind: s.kind, resume: s.native_id, cwd: s.cwd, title: s.title, project_id: s.project_id }); }}>Reprendre la conversation</Btn> : <Btn onClick={() => { dock.hide(sid); launch({ kind: s.kind, cwd: s.cwd }); }}>Relancer</Btn>}</footer>}

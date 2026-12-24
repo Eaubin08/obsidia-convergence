@@ -83,6 +83,8 @@ pub fn router(app: App) -> Router {
         .route("/cartographie", get(|State(a): State<App>, Query(q): Q| async move { work(move || a.view(qs(&q, "frais") == "1", |v| Json(v.carte(&v.agents(), &a.data, "")))).await }))
         .route("/cartographie/projet/{id}", get(|State(a): State<App>, At(id): At<String>| async move { work(move || -> R { if crate::carte::project(&id).is_none() { return fail(404, "PROJECT_UNKNOWN"); } Ok(a.view(false, |v| Json(v.carte(&v.agents(), &a.data, &id)))) }).await? }))
         .route("/cartographie/releve", get(|State(a): State<App>| async move { work(move || a.view(true, |v| Json(v.releve()))).await }).post(|State(a): State<App>, Json(b): Json<Value>| async move { work(move || crate::carte::import(&a.data, &b).map(Json)).await? }))
+        .route("/dossier/depot", get(|Query(q): Q| async move { work(move || crate::dossier::depot(qs(&q, "path"))).await?.map(Json) }))
+        .route("/dossier/ressources", get(|Query(q): Q| async move { work(move || crate::dossier::ressources(qs(&q, "path"))).await?.map(Json) }))
         .route("/repos", get(|State(a): State<App>, Query(q): Q| async move { work(move || a.view(qs(&q, "frais") == "1", |v| Json(json!({"items": &*v.repos})))).await }))
         .route("/search/content", get(search_content)).route("/sessions/native/{tool}/{id}/at/{pos}", get(|State(a): State<App>, At((t, i, p)): At<(String, String, u64)>| async move { native(a, t, i, move |a, c| json!({"i": a.logs.at(&c, p)})).await }))
         .route("/stack/native", get(|| async { work(|| Json(stack())).await }))
@@ -138,7 +140,7 @@ async fn access_open(State(a): State<App>, Json(b): Json<Value>) -> Response {
 async fn access_close(State(a): State<App>, h: HeaderMap) -> Response { a.access.close(&h); ([(header::SET_COOKIE, format!("{}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0", a.access.cookie))], Json(json!({"founder": false}))).into_response() }
 
 /// Nom de livraison, comparé par l'interface au sien : un hôte et une interface de versions différentes se voient tout de suite.
-pub const RELEASE: &str = "UI-R08 BUILD 02";
+pub const RELEASE: &str = "UI-R08 BUILD 03";
 // -- hôte ------------------------------------------------------------------------------------------------
 fn host(a: &App) -> Value { let me = sys::snapshot().get(&std::process::id()).map(|p| p.mem); json!({"engine": "rust", "release": RELEASE, "commit": env!("OBSIDIA_COMMIT"), "exe": std::env::current_exe().ok(), "root": a.p1.root, "python": a.p1.python, "dist": a.dist, "p1_port": a.p1.port.load(Ordering::Relaxed), "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "started_at": a.started, "port": a.port, "memory_bytes": me, "p1": a.p1.state(), "running": a.terms.running(), "data": a.data, "families": FAMILIES.iter().map(|f| json!({"id": f.0, "path": f.1, "engine": if a.legacy.get().iter().any(|l| l == f.0) { "python" } else { "rust" }})).collect::<Vec<_>>()}) }
 async fn p1_action(State(a): State<App>, Json(b): Json<Value>) -> R { match s(&b, "action") { "start" => { a.p1.ensure().await?; } "stop" => a.p1.stop(), _ => return fail(422, "ACTION_UNKNOWN") } Ok(Json(host(&a))) }
