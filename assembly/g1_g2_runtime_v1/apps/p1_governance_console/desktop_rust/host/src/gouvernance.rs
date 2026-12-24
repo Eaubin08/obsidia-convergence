@@ -106,15 +106,18 @@ pub fn parcours(d: &Value) -> Vec<Value> {
             "decision" if s(d, "effet") == "LECTURE" => ("SANS_OBJET", "Une consultation ne demande pas de décision.".into()),
             "recu" | "preuves" if s(d, "effet") == "LECTURE" && !r.is_object() => ("SANS_OBJET", "Aucune décision demandée, donc aucun reçu.".into()),
             _ if r.is_object() => { if let (Some(o), Some(m)) = (x.as_object_mut(), r.as_object()) { for (k, v) in m { if k != "etat" { o.insert(k.clone(), v.clone()); } } } if vif(r) || id == "preconditions" { (match s(r, "etat") { "FAIT" => "FAIT", "HOLD" => "HOLD", "REFUS" => "REFUS", "EN_COURS" => "EN_COURS", _ => "ERREUR" }, s(r, "resume").into()) } else { ("PERIMEE", format!("Obtenu avant votre modification (version {}). À refaire.", r["revision"])) } }
+            "proposition" => ("A_FAIRE", if veut_proposition(d) { "À joindre : c’est elle que vous voulez examiner.".into() } else { "Facultative. Aucune proposition jointe.".into() }),
             _ => ("A_FAIRE", "Pas encore demandé.".into()),
         }; x["etat"] = json!(etat); x["resume"] = json!(t); x
     }).collect()
 }
+fn veut_proposition(d: &Value) -> bool { ["PROPOSITION", "MODIFICATION"].contains(&s(d, "but")) }
 fn entrees(id: &str, d: &Value) -> Value { match id { "comprehension" => json!({"message": d["intention"]}), "preparation" => contrat(d), "verifications" => json!({"ressources": d["ressources"], "exclues": d["exclus"]}), "decision" => json!({"operation": d["effet"]}), "recu" => json!({"op": d["resultats"]["decision"]["op_id"]}), "intention" => json!({"intention": d["intention"], "nature": d["effet"], "périmètre": d["perimetre"], "exclusions": d["exclus"], "résultat attendu": d["attendu"]}), _ => Value::Null } }
 /// Ce que la personne peut faire maintenant. Une seule chose, et jamais une exécution.
 pub fn suite(d: &Value, p: &[Value]) -> Value {
     let e = |id: &str| p.iter().find(|x| s(x, "id") == id).map(|x| s(x, "etat")).unwrap_or(""); let f = |id: &str, t: &str| json!({"etape": id, "texte": t});
     if s(d, "but") == "PREUVE" && ["A_FAIRE", "SANS_OBJET"].contains(&e("recu")) { return f("recu", "Choisir le reçu à contrôler"); }
+    if veut_proposition(d) && ["A_FAIRE", "PERIMEE", "ERREUR"].contains(&e("proposition")) { return f("proposition", "Joindre la proposition à examiner"); }
     for (id, t) in [("comprehension", "Faire classer la demande"), ("intention", "Compléter la demande"), ("preconditions", "Relire les préconditions"), ("preparation", "Préparer le contrat"), ("verifications", "Contrôler les ressources"), ("decision", "Demander à KX108"), ("recu", "Retrouver le reçu"), ("preuves", "Sceller les preuves")] { if ["A_FAIRE", "PERIMEE", "INCOMPLET", "ERREUR"].contains(&e(id)) { return f(id, t); } }
     f("", if e("decision") == "HOLD" { "KX108 a répondu HOLD. Vous pouvez encore préciser le dossier ; rien ne sera exécuté." } else if e("decision") == "REFUS" { "KX108 a refusé. Le dossier reste consultable." } else { "Le dossier est à jour." })
 }
@@ -197,5 +200,5 @@ mod tests {
     #[test]
     fn incomplet_et_ambigu_sont_dits() { let i = nouveau(&json!({"espace": "general", "intention": "Changer"})).unwrap(); assert_eq!(manques(&i).len(), 2); assert_eq!(etat(&i, "intention"), "INCOMPLET"); assert!(!ambiguites(&d(), "READONLY_EVALUATION").is_empty()); assert!(ambiguites(&d(), "ACTION_REQUEST").is_empty()); }
     #[test]
-    fn parcours_ordonne_et_execution_jamais_atteinte() { let p = parcours(&d()); assert_eq!(p.len(), 11); assert_eq!(etat(&d(), "execution"), "NON_ATTEINTE"); assert_eq!(etat(&d(), "post"), "NON_ATTEINTE"); assert_eq!(contrat(&d())["effect_policy"], "NO_CLIENT_REAL_EFFECT"); for r in DATA["raisons"].as_object().unwrap().values() { assert!(!s(r, "texte").is_empty() && !s(r, "origine").is_empty()); } }
+    fn parcours_ordonne_et_execution_jamais_atteinte() { let p = parcours(&d()); assert_eq!(p.len(), 11); let mut m = d(); m["but"] = json!("PROPOSITION"); assert_eq!(suite(&m, &parcours(&m))["etape"], "proposition"); assert_eq!(suite(&d(), &p)["etape"], "comprehension"); assert_eq!(etat(&d(), "execution"), "NON_ATTEINTE"); assert_eq!(etat(&d(), "post"), "NON_ATTEINTE"); assert_eq!(contrat(&d())["effect_policy"], "NO_CLIENT_REAL_EFFECT"); for r in DATA["raisons"].as_object().unwrap().values() { assert!(!s(r, "texte").is_empty() && !s(r, "origine").is_empty()); } }
 }

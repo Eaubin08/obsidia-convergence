@@ -1,7 +1,10 @@
 """Un reçu modifié après coup ne passe plus pour une preuve."""
 import sqlite3
+import sys
+from pathlib import Path
 
-from registry.store import ConsoleRegistry
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from p1_governance_console.registry.store import ConsoleRegistry  # noqa: E402
 
 
 def test_empreinte(tmp_path):
