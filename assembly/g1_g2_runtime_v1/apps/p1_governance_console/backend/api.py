@@ -723,6 +723,7 @@ def create_app(db_path: str | Path | None = None, founder_access: Any = None) ->
             "op_id": op["op_id"],
             "provenance_class": op.get("provenance_class", "CONSOLE_EVENT"),
             "provenance_source": op.get("provenance_source", "p1_governance_console"),
+            "integrite": registry.verifier_empreinte(op_id),
             "causal_chain": [
                 {"stage": "1_INTENTION", "detail": op["intent"], "actor": op["actor_id"], "provenance_source": op.get("provenance_source", "p1_governance_console")},
                 {"stage": "2_PAYLOAD_CONTRACT", "detail": op["payload"], "authority": op["authority"], "provenance_class": op.get("provenance_class", "CONSOLE_EVENT")},

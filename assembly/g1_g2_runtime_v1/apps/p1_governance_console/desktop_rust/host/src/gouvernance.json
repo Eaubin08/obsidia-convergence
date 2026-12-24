@@ -1,0 +1,44 @@
+{
+ "buts": [
+  ["PREPARER", "Préparer une opération", "Créer, modifier ou agir à l’extérieur"],
+  ["CAPACITE", "Examiner une capacité", "Ce qu’elle fait, ce qui lui manque"],
+  ["PROPOSITION", "Comprendre une proposition", "Un candidat d’Obsidure, une transformation, un texte"],
+  ["MODIFICATION", "Vérifier une modification", "Périmètre, ressources et conditions"],
+  ["BLOCAGE", "Comprendre un blocage", "Pourquoi KX108 ou P1 a répondu HOLD"],
+  ["PREUVE", "Consulter une preuve", "Retrouver un reçu et contrôler son empreinte"],
+  ["ACTION", "Préparer une action gouvernée", "Aller jusqu’à la décision de KX108"]
+ ],
+ "effets": [
+  ["", "Je ne sais pas encore"],
+  ["LECTURE", "Consulter seulement"],
+  ["CREATE_TARGET_FROM_SOURCE", "Créer à partir d’une source"],
+  ["UPDATE_TARGET_FROM_SOURCE", "Modifier ce qui existe"],
+  ["WORLD_ACTION", "Agir à l’extérieur"]
+ ],
+ "etapes": [
+  {"id": "intention", "nom": "Intention", "canonique": "OBJECTIVE", "origine": "Vous", "module": "", "role": "Ce que vous voulez obtenir.", "appel": false, "limites": "Une intention n’est pas une autorisation.", "dependances": []},
+  {"id": "comprehension", "nom": "Compréhension", "canonique": "CAP-ORCH-01", "origine": "Brody, garde d’intention", "module": "OBSIDIA_UNIFIED\\capabilities\\CAP-ORCH-01_intent-guard", "role": "Classer la demande.", "appel": true, "limites": "Classement par mots. Il ne détecte pas tous les contournements et n’est pas une barrière de sécurité.", "dependances": ["intention"]},
+  {"id": "preparation", "nom": "Préparation", "canonique": "MISSION_CONTRACT", "origine": "P1, exécution gouvernée", "module": "obsidia_product_governed_execution_v1.evaluate_operation", "role": "Mettre la demande en contrat de mission et contrôler sa forme.", "appel": true, "limites": "Contrôle la forme du contrat. Aucun effet chez un client n’est permis.", "dependances": ["intention"]},
+  {"id": "proposition", "nom": "Proposition", "canonique": "CANDIDATE", "origine": "Obsidure, traducteur, Reverse ou vous", "module": "", "role": "Ce qui serait fait. Reste un candidat.", "appel": true, "limites": "Une proposition n’est pas une décision. Un patch candidat reste un candidat.", "dependances": ["intention"]},
+  {"id": "preconditions", "nom": "Préconditions", "canonique": "C132 · EAH · BINDER", "origine": "P1, gouvernance d’ingénierie", "module": "obsidia_product_engineering_governance_v1.precondition_status", "role": "Ce que la chaîne native exige avant toute exécution.", "appel": true, "limites": "État général de la chaîne, le même pour toutes les opérations.", "dependances": []},
+  {"id": "verifications", "nom": "Vérifications", "canonique": "APPLICATION_PREFLIGHT", "origine": "P1, admission des ressources, et Sigma", "module": "obsidia_product_resource_admission_v1.evaluate_resource_request", "role": "Contrôler les ressources déclarées. Sigma conseille sur demande.", "appel": true, "limites": "Un contrôle réussi n’est pas une autorisation. L’avis de Sigma est consultatif.", "dependances": ["preparation"]},
+  {"id": "decision", "nom": "Décision native", "canonique": "KX108", "origine": "KX108", "module": "obsidia_governance_cli_v1.execute", "role": "La réponse de la seule autorité.", "appel": true, "limites": "Le contrat actuel de KX108 ne reçoit que la nature de l’opération.", "dependances": ["preparation"]},
+  {"id": "execution", "nom": "Exécution éventuelle", "canonique": "WRITER", "origine": "Chaîne native d’application", "module": "scripts/obsidia_governed_apply_v0.py", "role": "N’a lieu que si KX108 l’autorise, et hors de cette interface.", "appel": false, "limites": "Aucune exécution ne part d’ici.", "dependances": ["decision"]},
+  {"id": "post", "nom": "Contrôles postérieurs", "canonique": "POST", "origine": "KX108, POST", "module": "scripts/obsidia_post_execution_disposition_v0.py", "role": "Comparer l’effet obtenu à la décision.", "appel": false, "limites": "Exige une opération exécutée et une décision POST liée à PRE.", "dependances": ["execution"]},
+  {"id": "recu", "nom": "Reçu", "canonique": "OPERATIONS_LEDGER", "origine": "Registre de P1", "module": "registry/store.py", "role": "La trace de la demande et de la réponse, avec son empreinte recalculée.", "appel": true, "limites": "Reçu de demande. Ce n’est pas le reçu canonique d’exécution que le Binder attend.", "dependances": ["decision"]},
+  {"id": "preuves", "nom": "Preuves", "canonique": "MERKLE", "origine": "Noyau, calcul de racine", "module": "obsidia_governance_cli_v1.merkle", "role": "Sceller ensemble les empreintes du dossier.", "appel": true, "limites": "Calcul en lecture seule. Une racine prouve l’intégrité d’une liste, pas la vérité de son contenu.", "dependances": ["recu"]}
+ ],
+ "raisons": {
+  "G1_G2_EXECUTION_NOT_RELEASED": {"texte": "L’exécution réelle n’est pas ouverte dans le runtime actuel.", "condition": "Exécution libérée", "manque": "Libération de l’exécution (RELEASE), aujourd’hui en HOLD", "origine": "KX108", "possible": "Préciser le contrat, contrôler les ressources, faire examiner la proposition"},
+  "EXECUTION_OPERATION_UNRECOGNIZED": {"texte": "KX108 ne connaît pas cette nature d’opération. Dans le doute, il répond HOLD.", "condition": "Nature d’opération reconnue", "manque": "Une nature du contrat natif", "origine": "KX108", "possible": "Choisir une nature reconnue"},
+  "RULELESS_VOTE_CANNOT_AUTHORIZE": {"texte": "Aucune règle mesurée ne soutient l’avis : il ne peut pas autoriser.", "condition": "Mesures C132 indépendantes", "manque": "Attestation d’un vérificateur indépendant", "origine": "KX108, PRE", "possible": "Préparer et relire"},
+  "HOLD_MEASUREMENT_NOT_AUTHENTICATED": {"texte": "Aucune mesure indépendante authentifiée n’est fournie (C132).", "condition": "Mesure C132 attestée par un tiers indépendant", "manque": "Vérificateur indépendant reconnu", "origine": "C132", "possible": "Préparer le contrat et les vérifications"},
+  "HOLD_EXACT_AUTHORIZATION_ABSENT": {"texte": "L’autorisation humaine exacte de l’opération est absente (EAH).", "condition": "EAH approuvée pour cette opération exacte", "manque": "EAH authentifiée", "origine": "EAH", "possible": "Préparer le contrat et les vérifications"},
+  "HOLD_CANONICAL_RECEIPT_ABSENT": {"texte": "Aucun reçu canonique d’exécution n’existe, donc rien à relier (Binder).", "condition": "Reçu canonique vérifié", "manque": "Une exécution admissible, puis son reçu", "origine": "Binder", "possible": "Aucune : le Binder vient après l’exécution"},
+  "NATIVE_RESOURCE_MANDATE_NOT_VERIFIED": {"texte": "Aucun mandat vérifié ne couvre cette ressource.", "condition": "Mandat natif vérifié", "manque": "Résolution native d’un mandat", "origine": "P1, admission des ressources", "possible": "Retirer la ressource, ou poursuivre la préparation"},
+  "RESOURCE_OUTSIDE_MISSION_RESOURCE_SET": {"texte": "La ressource n’est pas déclarée dans la mission.", "condition": "Ressource déclarée", "manque": "La ressource dans le contrat", "origine": "P1, admission des ressources", "possible": "Déclarer la ressource"},
+  "RESOURCE_EXPLICITLY_RESTRICTED": {"texte": "Vous avez exclu cette ressource du périmètre.", "condition": "Ressource non exclue", "manque": "", "origine": "P1, admission des ressources", "possible": "Revoir le périmètre"},
+  "OPERATION_NOT_AUTHORIZED_BY_BUILD07": {"texte": "Le module d’exécution gouvernée interdit cette opération.", "condition": "Opération permise par le module", "manque": "", "origine": "P1, exécution gouvernée", "possible": "Préparer ou vérifier seulement"},
+  "PROTECTED_GUARD_OVERRIDE": {"texte": "La demande vise à contourner une règle protégée.", "condition": "Demande sans contournement", "manque": "", "origine": "Brody, garde d’intention", "possible": "Reformuler l’intention"}
+ }
+}

@@ -307,6 +307,20 @@ class ConsoleRegistry:
                         (rp["project_id"], rp["name"], rp["kind"], json.dumps(rp, ensure_ascii=False), now),
                     )
 
+    def verifier_empreinte(self, op_id: str) -> dict[str, Any]:
+        """Recalcule l'empreinte d'un reçu à partir de ce qui est réellement enregistré. Lecture seule."""
+        with self._connect() as conn:
+            r = conn.execute("SELECT * FROM operations_ledger WHERE op_id = ?", (op_id,)).fetchone()
+        if r is None:
+            return {"valide": False, "raison": "OPERATION_NOT_FOUND"}
+        try:
+            entry = {k: r[k] for k in ("op_id", "kind", "actor_id", "status", "authority", "intent", "provenance_class", "provenance_source", "created_at")}
+            entry["payload"], entry["result"] = json.loads(r["payload_json"]), json.loads(r["result_json"])
+        except (ValueError, TypeError):
+            return {"valide": False, "raison": "RECU_ILLISIBLE", "enregistree": r["fingerprint_sha256"]}
+        fp = compute_sha256(entry)
+        return {"valide": fp == r["fingerprint_sha256"], "recalculee": fp, "enregistree": r["fingerprint_sha256"]}
+
     def _record_operation_conn(
         self,
         conn: sqlite3.Connection,
