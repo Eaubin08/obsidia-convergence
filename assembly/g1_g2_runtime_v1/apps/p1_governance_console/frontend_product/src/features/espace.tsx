@@ -42,7 +42,7 @@ type Outil = { id: string; nom: string; path: (dossier: string, e: Espace) => st
 const TRAVAIL: Outil[] = [
   { id: "git", nom: "Git", lie: "dossier", path: (d) => `/git?dossier=${q(d)}` },
   { id: "documentation", nom: "Documentation", lie: "dossier", path: (d) => `/documentation?chemin=${q(d)}` }, { id: "ressources-dossier", nom: "Essais et preuves du dossier", lie: "dossier", path: (d) => `/documentation?chemin=${q(d)}&vue=preuves` }, { id: "fichiers", nom: "Fichiers", lie: "dossier", path: (d) => (d ? `/fichiers?chemin=${q(d)}` : "/fichiers") },
-  { id: "sessions", nom: "Sessions de cet espace", lie: "espace", path: () => "/espace/sessions" },
+  { id: "assistants", nom: "Assistants pour ce travail", lie: "espace", path: () => "/assistants" }, { id: "sessions", nom: "Sessions de cet espace", lie: "espace", path: () => "/espace/sessions" },
   { id: "tests", nom: "Tests", path: () => "/tests" }, { id: "preuves", nom: "Preuves et reçus", path: () => "/p1/historique" }, { id: "gouvernance", nom: "Gouvernance : contrôler une opération", path: () => "/p1/operation" }, { id: "ressources", nom: "Ressources", path: () => "/ressources" }, { id: "machine", nom: "État de l’ordinateur", path: () => "/systeme/performances" },
 ];
 const NATIFS: Outil[] = [

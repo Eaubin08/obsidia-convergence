@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { composer, etatQuota, etats, valeur } from "../frontend_product/src/lib/assistants.ts";
+const o = (x = {}) => ({ id: "codex", present: true, origine: "connu", ...x }); const a = (x = {}) => ({ tool: "codex", etat: "OUVERT", level: "IDENTIFIE", ...x }); const c = (l) => l.map((x) => x.code);
+test("un programme absent est seulement connu", () => assert.deepEqual(c(etats(o({ present: false }), [])), ["CONNU"]));
+test("installé ne veut pas dire disponible", () => { const l = c(etats(o(), [])); assert.deepEqual(l, ["INSTALLE", "INCONNU"]); assert.ok(!l.includes("DISPONIBLE")); });
+test("les états se cumulent et portent tous une source", () => { const l = etats(o(), [a({ etat: "TRAVAILLE", terminal: "t", alive: true, level: "PILOTABLE" }), a({ etat: "ATTEND" }), a({ outside: true, etat: "INCONNU" })]); for (const k of ["INSTALLE", "LANCE", "ATTENTE", "ACTIF", "DETECTE", "PILOTABLE"]) assert.ok(c(l).includes(k), k); assert.ok(l.every((x) => x.source.length > 10)); assert.ok(!c(l).includes("INCONNU")); });
+test("une session ouverte ailleurs n'est pas pilotable", () => assert.ok(c(etats(o(), [a()])).includes("NON_PILOTABLE")));
+test("les sessions d'un autre outil ne comptent pas", () => assert.deepEqual(c(etats(o(), [a({ tool: "claude", etat: "TRAVAILLE" })])), ["INSTALLE", "INCONNU"]));
+test("service local : répond, arrêté, ou non lu", () => { const p = (l) => c(etats(o({ id: "ollama" }), [], l)); assert.ok(p({ service: true }).includes("DISPONIBLE")); assert.ok(p({ service: false }).includes("DECONNECTE")); assert.deepEqual(p(undefined), ["INSTALLE"]); });
+test("âge d'une limite", () => { const n = 1e6; assert.equal(etatQuota({ reset: n + 9 }, n - 60, n), "RECENTE"); assert.equal(etatQuota({ reset: n + 9 }, n - 90000, n), "ANCIENNE"); assert.equal(etatQuota({ reset: n - 1 }, n - 60, n), "EXPIREE"); assert.equal(etatQuota({}, null, n), "SANS_DATE"); });
+test("aucun pourcentage inventé sans limite", () => { assert.match(valeur({ utilise: 12, limite: null, unite: "messages" }), /limite inconnue/); assert.ok(!valeur({ utilise: 12, limite: 50, unite: "messages" }).includes("%")); assert.match(valeur({ utilise: 37, limite: 100, unite: "%" }), /37 %/); });
+test("un relais ne contient que ce qui est choisi", () => { const b = { consigne: "Relis", de: { nom: "N", outil: "Codex", id: "x" }, fichiers: [], resultats: [], commits: [] }; const t = composer(b); assert.ok(!/Fichiers|Commits|Dossier|Demande|réponse/.test(t)); assert.ok(composer({ ...b, fichiers: ["C:\\a.md"] }).includes("C:\\a.md")); assert.match(composer({ ...b, resultats: ["r.json"] }), /non revérifiés/); });

@@ -8,7 +8,7 @@ use std::{collections::{HashMap, HashSet}, path::{Path, PathBuf}, sync::{atomic:
 use tower::ServiceExt;
 use tower_http::services::{ServeDir, ServeFile};
 
-pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub org: Org, pub quit: tokio::sync::Notify }
+pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub org: Org, pub assist: crate::assistants::Assistants, pub quit: tokio::sync::Notify }
 type App = Arc<Host>;
 type Q = Query<HashMap<String, String>>;
 type R = Res<Json<Value>>;
@@ -26,7 +26,7 @@ impl Host {
     pub fn warm(self: &App) { let me = self.clone(); std::thread::spawn(move || { let k = me.clone(); std::thread::spawn(move || k.terms.kinds()); me.logs.sessions(); }); }
     pub fn new(access: Access, terms: Arc<Manager>, p1: Arc<P1>, data: PathBuf, dist: PathBuf, port: u16) -> App {
         let l = read_json(&data.join("prefs.json"))["legacy"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect(); let w = read_json(&data.join("p1_waiting.json")).as_array().cloned().unwrap_or_default();
-        Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
+        Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), assist: crate::assistants::Assistants::new(&data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
     }
     fn interventions(&self) -> Vec<Value> {
         let seen = read_json(&self.data.join("seen.json")); let mut v: Vec<Value> = vec![]; let list = self.terms.list();
@@ -83,6 +83,10 @@ pub fn router(app: App) -> Router {
         .route("/cartographie", get(|State(a): State<App>, Query(q): Q| async move { work(move || a.view(qs(&q, "frais") == "1", |v| Json(v.carte(&v.agents(), &a.data, "")))).await }))
         .route("/cartographie/projet/{id}", get(|State(a): State<App>, At(id): At<String>| async move { work(move || -> R { if crate::carte::project(&id).is_none() { return fail(404, "PROJECT_UNKNOWN"); } Ok(a.view(false, |v| Json(v.carte(&v.agents(), &a.data, &id)))) }).await? }))
         .route("/cartographie/releve", get(|State(a): State<App>| async move { work(move || a.view(true, |v| Json(v.releve()))).await }).post(|State(a): State<App>, Json(b): Json<Value>| async move { work(move || crate::carte::import(&a.data, &b).map(Json)).await? }))
+        .route("/assistants", get(|State(a): State<App>| async move { work(move || { let c = a.logs.sessions(); Json(a.assist.inventaire(&a.terms, &c)) }).await }))
+        .route("/quotas", get(|State(a): State<App>| async move { work(move || Json(a.assist.quotas(&a.logs.sessions()))).await }).post(|State(a): State<App>, Json(b): Json<Value>| async move { work(move || a.assist.saisir(&b)).await?.map(Json) }))
+        .route("/relais", get(|State(a): State<App>| async move { work(move || Json(a.assist.relais())).await }).post(|State(a): State<App>, Json(b): Json<Value>| async move { work(move || a.assist.relayer(&a.terms, &b)).await?.map(Json) }))
+        .route("/relais/controle", post(|Json(b): Json<Value>| async move { work(move || crate::assistants::Assistants::controler(&b)).await?.map(Json) }))
         .route("/dossier/depot", get(|Query(q): Q| async move { work(move || crate::dossier::depot(qs(&q, "path"))).await?.map(Json) }))
         .route("/dossier/ressources", get(|Query(q): Q| async move { work(move || crate::dossier::ressources(qs(&q, "path"))).await?.map(Json) }))
         .route("/repos", get(|State(a): State<App>, Query(q): Q| async move { work(move || a.view(qs(&q, "frais") == "1", |v| Json(json!({"items": &*v.repos})))).await }))
@@ -140,7 +144,7 @@ async fn access_open(State(a): State<App>, Json(b): Json<Value>) -> Response {
 async fn access_close(State(a): State<App>, h: HeaderMap) -> Response { a.access.close(&h); ([(header::SET_COOKIE, format!("{}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0", a.access.cookie))], Json(json!({"founder": false}))).into_response() }
 
 /// Nom de livraison, comparé par l'interface au sien : un hôte et une interface de versions différentes se voient tout de suite.
-pub const RELEASE: &str = "UI-R08 BUILD 03";
+pub const RELEASE: &str = "UI-R08 BUILD 04";
 // -- hôte ------------------------------------------------------------------------------------------------
 fn host(a: &App) -> Value { let me = sys::snapshot().get(&std::process::id()).map(|p| p.mem); json!({"engine": "rust", "release": RELEASE, "commit": env!("OBSIDIA_COMMIT"), "exe": std::env::current_exe().ok(), "root": a.p1.root, "python": a.p1.python, "dist": a.dist, "p1_port": a.p1.port.load(Ordering::Relaxed), "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "started_at": a.started, "port": a.port, "memory_bytes": me, "p1": a.p1.state(), "running": a.terms.running(), "data": a.data, "families": FAMILIES.iter().map(|f| json!({"id": f.0, "path": f.1, "engine": if a.legacy.get().iter().any(|l| l == f.0) { "python" } else { "rust" }})).collect::<Vec<_>>()}) }
 async fn p1_action(State(a): State<App>, Json(b): Json<Value>) -> R { match s(&b, "action") { "start" => { a.p1.ensure().await?; } "stop" => a.p1.stop(), _ => return fail(422, "ACTION_UNKNOWN") } Ok(Json(host(&a))) }

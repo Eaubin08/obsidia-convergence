@@ -9,6 +9,7 @@ export const founderGroups: Array<{ label: string; items: Entry[] }> = [
   { label: "Espace de travail", items: [
     { id: "accueil", label: "Accueil", to: "/accueil", own: /^\/accueil/ },
     { id: "agents", label: "Au travail", to: "/travail", own: /^\/(travail|session|activite)(\/|$)/ },
+    { id: "assistants", label: "Assistants", to: "/assistants", own: /^\/(assistants|relais)(\/|$)/ },
     { id: "projets", label: "Projets et chantiers", to: "/projets", own: /^\/(projets|projet|carte|chantier|ranger|git|tests)(\/|$)/ },
     { id: "traiter", label: "À traiter", to: "/a-traiter", own: /^\/a-traiter/ },
   ] },

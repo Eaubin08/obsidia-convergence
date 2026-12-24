@@ -95,7 +95,7 @@ function useDrag(width: number, set: (n: number) => void, sign: 1 | -1, min: num
   };
 }
 
-const LEGACY: Record<string, string> = { "/espace/sessions": "Sessions de cet espace", "/documentation": "Documentation", "/git": "Git", "/tests": "Tests", "/chat": "Conversation avec un modèle", "/p1/organigramme": "Organigramme", "/client/historique": "Historique" };
+const LEGACY: Record<string, string> = { "/espace/sessions": "Sessions de cet espace", "/relais": "Relais", "/assistants": "Assistants", "/documentation": "Documentation", "/git": "Git", "/tests": "Tests", "/chat": "Conversation avec un modèle", "/p1/organigramme": "Organigramme", "/client/historique": "Historique" };
 const EMPTY = { action: 0, alert: 0, info: 0, latest: [] };
 
 /** Composant à part : ses gestes viennent de `ActionsContext` et de `LiveContext`, que `Frame` fournit et ne peut donc pas lire lui-même. */

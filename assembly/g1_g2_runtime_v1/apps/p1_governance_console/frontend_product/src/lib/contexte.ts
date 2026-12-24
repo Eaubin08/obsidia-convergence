@@ -7,7 +7,7 @@ export type Contexte = {
 };
 /** Ce qu'un outil reçoit réellement. Un outil absent d'ici n'est relié à rien, et l'écran le dit. */
 export const RECOIT: Record<string, Array<keyof Contexte>> = {
-  git: ["dossier", "depot", "branche"], documentation: ["dossier"], ressources: ["dossier"], fichiers: ["dossier"], sessions: ["session"], brody: [], fiche: ["projet"], page: ["ressource"],
+  git: ["dossier", "depot", "branche"], documentation: ["dossier"], ressources: ["dossier"], fichiers: ["dossier"], sessions: ["session"], assistants: ["dossier"], brody: [], fiche: ["projet"], page: ["ressource"],
 };
 const court = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() || p;
 /** Références d'un espace pour un outil donné : seulement celles que l'outil utilise, plus l'origine. */
