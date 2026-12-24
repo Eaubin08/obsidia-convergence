@@ -16,7 +16,7 @@ from .convergence_runner_v16 import _capability_dir, _empty_home, run_capability
 
 MODULE = "obsidia_translation_composition_v1"
 MAX_SOURCE = 60_000
-TIMEOUT_SECONDS = 40
+TIMEOUT_SECONDS = 180
 # Formats saisissables en texte. Les formats binaires du catalogue (docx, pdf, xlsx, arrow) ne sont pas ouverts ici.
 TEXT_SOURCES = ("JSON_TEXT", "PYTHON_SOURCE", "HTML_TEXT", "SQL_SELECT", "CSV_BYTES")
 _CODE = r'''

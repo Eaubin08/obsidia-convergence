@@ -30,7 +30,7 @@ ALLOWED = {
     "CAP-MEM-01:status": "memory_status",
     "CAP-JRV-01": "route",
 }
-TIMEOUT_SECONDS = 25
+TIMEOUT_SECONDS = 120
 TIMEOUT_OVERRIDES = {"CAP-BRD-06:converse": 120}
 _RUNNER = ("import sys,json;sys.path.insert(0,sys.argv[1]);import adapter_p1 as a;"
            "fn=getattr(a,sys.argv[2]);args=json.loads(sys.stdin.read());"
