@@ -2390,6 +2390,9 @@ def create_app(db_path: str | Path | None = None, founder_access: Any = None) ->
         import re as _r
         if _r.fullmatch(r"c-[a-f0-9]{6,16}", scope or ""):
             return f"assistant_conv_{scope[2:]}"
+        # Un espace de travail garde sa propre conversation avec Brody ; le moteur interrogé et ses règles restent les mêmes.
+        if _r.fullmatch(r"brody-[a-z0-9]{4,16}", scope or ""):
+            return f"{ATELIER_KEY}_{scope.replace('-', '_')}"
         return ATELIER_KEY if scope in ("", "all") else f"{ATELIER_KEY}_{scope if scope in ('brody', 'obsidure') else 'all'}"
     WS_PENDING: dict[str, Any] = {}
 
@@ -2418,6 +2421,8 @@ def create_app(db_path: str | Path | None = None, founder_access: Any = None) ->
             raise HTTPException(status_code=422, detail={"reason": "MESSAGE_REQUIRED"})
         scope = str(body.get("scope") or "all")
         akey = _atelier_key(scope)
+        if akey.startswith(f"{ATELIER_KEY}_brody_"):
+            scope = "brody"
         messages = (registry.get_product_state(akey) or {}).get("messages", [])
         history = [m["text"] for m in messages if m.get("role") == "user"][-8:]
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")

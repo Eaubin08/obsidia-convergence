@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { useEnvironment } from "../App";
-import { Btn } from "../shared/ui";
+import { Btn, Tiroir } from "../shared/ui";
 import { Legend } from "../shared/etat";
 import { FIRST, FIRST_CLIENT, type Guide, GUIDES_CLIENT, GUIDES_FONDATEUR } from "../lib/parcours";
 
@@ -22,10 +22,10 @@ export function FirstGuide({ onGo }: { onGo?: () => void }) {
 function Sheet({ g, onGo }: { g: Guide; onGo: () => void }) { return <article className="ob-guide"><h3>À quoi cela sert</h3><p>{g.what}</p><h3>Quand l’utiliser</h3><p>{g.when}</p><h3>Comment commencer</h3><ol className="ob-pas">{g.start.map((s, i) => <li key={i}>{s.text}{s.to && <> <Link to={s.to} onClick={onGo}>{s.go}</Link></>}</li>)}</ol><h3>Ce qui se passe ensuite</h3><p>{g.then}</p></article>; }
 export function GuidePanel({ path, onClose, ask }: { path: string; onClose: () => void; ask?: () => void }) {
   const { m, set, all } = useGuides(); const here = at(all, path); const [pick, setPick] = useState<string>(here?.id || ""); const g = all.find((x) => x.id === pick); const [first, setFirst] = useState(!here && m.first !== "fini");
-  return <aside className="ob-drawer" aria-label="Guide"><header><h2>{first ? "Découvrir Obsidia" : g?.title || "Guides"}</h2><Btn kind="quiet" onClick={onClose}>Fermer</Btn></header>
+  return <Tiroir label="Guide"><header><h2>{first ? "Découvrir Obsidia" : g?.title || "Guides"}</h2><Btn kind="quiet" onClick={onClose}>Fermer</Btn></header>
     {first ? <FirstGuide /> : g && <Sheet g={g} onGo={() => undefined} />}
     <section className="ob-block">{ask && <p><button type="button" className="ob-link" onClick={ask}>Parcours détaillés et questions libres</button></p>}<h3>Autres guides</h3><ul className="ob-list tight">{!first && <li><button type="button" onClick={() => { set({ first: m.first === "fini" ? "ouvert" : m.first }); setFirst(true); }}>Première utilisation</button></li>}{all.filter((x) => first || x.id !== pick).map((x) => <li key={x.id}><button type="button" onClick={() => { setPick(x.id); setFirst(false); }}>{x.title}</button></li>)}</ul></section>
-    <details><summary>Que veulent dire les couleurs ?</summary><Legend /></details><label className="ob-check"><input type="checkbox" checked={m.hints} onChange={(e) => set({ hints: e.target.checked })} /> Proposer le guide à ma première visite d’un espace</label></aside>;
+    <details><summary>Que veulent dire les couleurs ?</summary><Legend /></details><label className="ob-check"><input type="checkbox" checked={m.hints} onChange={(e) => set({ hints: e.target.checked })} /> Proposer le guide à ma première visite d’un espace</label></Tiroir>;
 }
 /** Une ligne, une seule fois par espace. */
 export function GuideHint({ path, open }: { path: string; open: () => void }) {

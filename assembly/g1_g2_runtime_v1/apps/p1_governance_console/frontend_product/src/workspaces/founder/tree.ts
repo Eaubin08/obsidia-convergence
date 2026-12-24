@@ -4,12 +4,12 @@ const n = (id: string, label: string, to?: string, children?: Node[], hint?: str
 
 /** Navigation principale. Chaque organe d'Obsidia et P1 possèdent leur navigation interne : `spaceOf` dit à quel espace appartient une adresse. */
 const SPACE = /^$/;
-export type Entry = { id: string; label: string; to: string; own: RegExp };
+export type Entry = { id: string; label: string; to: string; own: RegExp; sub?: Entry[] };
 export const founderGroups: Array<{ label: string; items: Entry[] }> = [
   { label: "Espace de travail", items: [
     { id: "accueil", label: "Accueil", to: "/accueil", own: /^\/accueil/ },
+    { id: "agents", label: "Au travail", to: "/travail", own: /^\/(travail|session|activite)(\/|$)/ },
     { id: "projets", label: "Projets et chantiers", to: "/projets", own: /^\/(projets|projet|carte|chantier|ranger|git|tests)(\/|$)/ },
-    { id: "agents", label: "Agents", to: "/travail", own: /^\/(travail|session|activite)(\/|$)/ },
     { id: "traiter", label: "À traiter", to: "/a-traiter", own: /^\/a-traiter/ },
   ] },
   { label: "Mon ordinateur", items: [
@@ -19,18 +19,22 @@ export const founderGroups: Array<{ label: string; items: Entry[] }> = [
     { id: "machines", label: "Machines", to: "/machines", own: /^\/(machines|infra|systeme)(\/|$)/ },
   ] },
   { label: "Obsidia", items: [
-    { id: "brody", label: "Intelligence, Brody", to: "/stack/organe/brody", own: SPACE },
-    { id: "memoire", label: "Mémoire", to: "/stack/organe/memoire", own: SPACE },
-    { id: "education", label: "Éducation", to: "/stack/organe/education", own: SPACE },
-    { id: "construction", label: "Construction, Obsidure", to: "/stack/organe/construction", own: SPACE },
-    { id: "architecture", label: "Architecture", to: "/stack", own: SPACE },
-    { id: "recherche", label: "Recherche et preuves", to: "/stack/organe/recherche", own: SPACE },
+    { id: "obsidia", label: "Obsidia", to: "/stack", own: SPACE, sub: [
+      { id: "brody", label: "Intelligence, Brody", to: "/stack/organe/brody", own: SPACE },
+      { id: "memoire", label: "Mémoire", to: "/stack/organe/memoire", own: SPACE },
+      { id: "education", label: "Éducation", to: "/stack/organe/education", own: SPACE },
+      { id: "construction", label: "Construction, Obsidure", to: "/stack/organe/construction", own: SPACE },
+      { id: "architecture", label: "Architecture", to: "/stack", own: SPACE },
+      { id: "recherche", label: "Recherche et preuves", to: "/stack/organe/recherche", own: SPACE },
+    ] },
+    { id: "p1", label: "Gouvernance", to: "/p1", own: SPACE },
+    { id: "convergence", label: "Convergence native", to: "/p1/convergence", own: /^\/p1\/convergence/ },
+    { id: "patrimoine", label: "Patrimoine", to: "/patrimoine", own: SPACE },
   ] },
-  { label: "P1", items: [{ id: "p1", label: "Gouvernance", to: "/p1", own: SPACE }] },
   { label: "", items: [{ id: "parametres", label: "Paramètres", to: "/preferences", own: /^\/preferences/ }] },
 ];
-export const founderNav: Entry[] = founderGroups.flatMap((g) => g.items);
-export const navOf = (path: string) => founderNav.find((e) => e.id === "terminaux" && e.own.test(path))?.id || spaceOf(path)?.id || founderNav.find((e) => e.own.test(path.split("?")[0]))?.id || "";
+export const founderNav: Entry[] = founderGroups.flatMap((g) => g.items.flatMap((i) => [i, ...(i.sub || [])]));
+export const navOf = (path: string) => founderNav.find((e) => ["terminaux", "convergence"].includes(e.id) && e.own.test(path))?.id || spaceOf(path)?.id || founderNav.find((e) => e.own.test(path.split("?")[0]))?.id || "";
 
 /** Espaces à navigation interne. On reste dans l'espace tant qu'on n'ouvre pas un objet qui appartient à un autre. */
 export type Space = { id: string; title: string; home: string; groups: Array<{ label: string; items: Node[]; also?: Node[] }> };
@@ -54,7 +58,10 @@ export const spaces: Space[] = [
   { id: "architecture", title: "Architecture", home: "/stack", groups: [
     { label: "", items: [n("st-vue", "Vue d’ensemble", "/stack", undefined, "stack"), n("st-kx", "KX108", "/stack/kx108", undefined, "autorité décision noyau"), n("st-os", "Couches OS0–OS4", "/stack/couches", undefined, "os0 os1 os2 os3 os4")] },
     { label: "Sigma, routeurs et organes", items: [n("st-sig", "Sigma", "/stack/sigma", undefined, "avis consultatif"), n("ar-rou", "Router", "/stack/projet/router", undefined, "routeur circulation capacités"), n("st-org", "Organes et moteurs", "/stack/organes", undefined, "moteurs natifs"), n("st-archi", "Architecture native", "/stack/architecture", undefined, "couches trajet étapes"), n("st-rel", "Relations", "/stack/relations", undefined, "dépendances git")] },
-    { label: "Registre et patrimoine", items: [n("pa-vue", "Patrimoine", "/patrimoine"), n("pa-src", "Sources et dépôts", "/patrimoine/sources"), n("pa-arc", "Archives", "/patrimoine/archives"), n("pa-tra", "Travaux historiques", "/patrimoine/travaux", undefined, "campagnes réunification"), n("pa-reu", "Réunifications", "/patrimoine/reunifications", undefined, "conservation matrice"), n("pa-non", "Composants non intégrés", "/patrimoine/composants", undefined, "jarvis jarjar"), n("pa-int", "Interfaces historiques", "/patrimoine/interfaces", undefined, "V1 V12 console surfaces"), n("pa-dem", "Démonstrateurs", "/patrimoine/demonstrateurs", undefined, "jarjar démonstration")] },
+    { label: "Registre et patrimoine", items: [], also: [n("x12", "Patrimoine", "/patrimoine")] },
+  ] },
+  { id: "patrimoine", title: "Patrimoine", home: "/patrimoine", groups: [
+    { label: "", items: [n("pa-vue", "Vue d’ensemble", "/patrimoine", undefined, "patrimoine"), n("pa-src", "Sources et dépôts", "/patrimoine/sources"), n("pa-arc", "Archives", "/patrimoine/archives"), n("pa-tra", "Travaux historiques", "/patrimoine/travaux", undefined, "campagnes réunification"), n("pa-reu", "Réunifications", "/patrimoine/reunifications", undefined, "conservation matrice"), n("pa-non", "Composants non intégrés", "/patrimoine/composants", undefined, "jarvis jarjar"), n("pa-int", "Interfaces historiques", "/patrimoine/interfaces", undefined, "V1 V12 console surfaces"), n("pa-dem", "Démonstrateurs", "/patrimoine/demonstrateurs", undefined, "jarjar démonstration")] },
   ] },
   { id: "recherche", title: "Recherche et preuves", home: "/stack/organe/recherche", groups: [
     { label: "", items: [n("re-vue", "Vue d’ensemble", "/stack/organe/recherche"), n("pa-sci", "Campagnes scientifiques", "/patrimoine/scientifique", undefined, "patrimoine scientifique modèles observations"), n("pa-math", "Mathématiques et Lean", "/patrimoine/mathematiques", undefined, "théorèmes axiomes calcul symbolique"), n("re-mil", "Problèmes du millénaire", "/stack/projet/millenaire", undefined, "riemann poincaré navier-stokes avdr"), n("pa-pre", "Preuves du noyau", "/patrimoine/preuves", undefined, "démonstrations validations"), n("re-pub", "Publications", "/stack/projet/preuves", undefined, "obsidia-preuves portail")], also: [n("x6", "Preuves et reçus de P1", "/p1/historique")] },
@@ -87,6 +94,6 @@ const inside: Node[] = [
 ];
 /** Tout ce qui s'ouvre par une adresse, pour la recherche, le fil d'Ariane et les titres d'onglets. */
 export const founderTree: Node[] = [
-  ...founderGroups.filter((g) => g.label !== "").map((g) => n(`g-${g.label}`, g.label, undefined, g.items.map((i) => n(i.id, i.label, i.to)))), n("parametres", "Paramètres", "/preferences"),
+  ...founderGroups.filter((g) => g.label !== "").map((g) => n(`g-${g.label}`, g.label, undefined, g.items.flatMap((i) => [i, ...(i.sub || [])]).map((i) => n(i.id, i.label, i.to)))), n("parametres", "Paramètres", "/preferences"),
   ...spaces.map((s) => n(`sp-${s.id}`, s.title, undefined, s.groups.flatMap((g) => g.items.filter((i) => i.to !== s.home)))), ...inside,
 ];

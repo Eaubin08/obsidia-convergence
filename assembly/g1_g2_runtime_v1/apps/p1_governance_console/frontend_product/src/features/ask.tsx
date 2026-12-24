@@ -2,11 +2,11 @@ import { useState } from "react";
 import { type Any, post, usePoll, why } from "../shared/api";
 import { Btn, Field, Modal, Note } from "../shared/ui";
 import { type AskContext, useLive } from "../shell/live";
-import { useTabs } from "../shell/tabs";
+import { useEspace, useTabs } from "../shell/tabs";
 
 /** « Demander » : le contexte transmis est montré avant l'envoi, et l'exécutant est toujours choisi par la personne. */
 export function AskDialog({ context, onClose }: { context: AskContext; onClose: () => void }) {
-  const tabs = useTabs(); const live = useLive(); const r = usePoll("/api/ws/resources"); const s = usePoll("/api/ws/sessions");
+  const tabs = useTabs(); const ici = useEspace().id; const live = useLive(); const r = usePoll("/api/ws/resources"); const s = usePoll("/api/ws/sessions");
   const [engine, setEngine] = useState(""); const [text, setText] = useState(""); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const models: Any[] = (r.data?.items || []).filter((x: Any) => x.kind === "model_local"); const agents: Any[] = (s.data?.kinds || []).filter((k: Any) => ["claude", "codex", "agy"].includes(k.id) && k.present);
   const running = live.sessions.filter((x) => x.alive && x.agent);
@@ -16,9 +16,9 @@ export function AskDialog({ context, onClose }: { context: AskContext; onClose: 
     e.preventDefault(); setBusy(true); setError("");
     try {
       const [type, id] = [engine.slice(0, engine.indexOf(":")), engine.slice(engine.indexOf(":") + 1)];
-      if (type === "model") { sessionStorage.setItem("obsidia.chat.draft", JSON.stringify({ message: text, model: id, context: paths, context_text: context.text || "", label: context.label })); onClose(); tabs.open(`/chat?n=${Date.now()}`); }
+      if (type === "model") { sessionStorage.setItem(`obsidia.chat.draft.${ici}`, JSON.stringify({ message: text, model: id, context: paths, context_text: context.text || "", label: context.label })); onClose(); tabs.open(`/chat?n=${Date.now()}`); }
       else if (type === "agent") { const x = await post<Any>("/api/ws/sessions", { kind: id, cwd: context.cwd || "", project_id: context.project_id || "", title: `Demande · ${context.label}`.slice(0, 80), prompt: wrapped }); live.refresh(); onClose(); tabs.open(`/session/obsidia/${x.id}`); }
-      else if (type === "brody") { sessionStorage.setItem("obsidia.brody.draft", text); await navigator.clipboard?.writeText(text).catch(() => undefined); onClose(); tabs.open("/brody"); }
+      else if (type === "brody") { sessionStorage.setItem(`obsidia.brody.draft.${ici}`, text); await navigator.clipboard?.writeText(text).catch(() => undefined); onClose(); tabs.open("/brody"); }
       else { await navigator.clipboard.writeText(wrapped); onClose(); tabs.open(`/session/obsidia/${id}`); }
     } catch (x) { setError(why(x)); setBusy(false); }
   }

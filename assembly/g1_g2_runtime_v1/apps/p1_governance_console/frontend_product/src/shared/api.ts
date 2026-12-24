@@ -41,12 +41,12 @@ export function usePoll<T = Any>(path: string | null, every = 0) {
   return { data, error, loading, refresh };
 }
 
-/** État d'une vue (filtre, tri, onglet interne), propre à l'onglet et conservé au rechargement. */
+/** État d'une vue (filtre, tri, brouillon, onglet interne), propre à l'onglet ou au panneau. Côté Fondateur il survit à la fermeture d'Obsidia. */
 export function useViewState<T>(key: string, initial: T): [T, (v: T) => void] {
-  const { id } = useContext(TabContext);
+  const { id, durable } = useContext(TabContext); const box = durable ? localStorage : sessionStorage;
   const k = `obsidia.view.${id}.${key}`;
-  const [value, set] = useState<T>(() => { try { const s = sessionStorage.getItem(k); return s ? JSON.parse(s) : initial; } catch { return initial; } });
-  return [value, (v) => { set(v); try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage plein */ } }];
+  const [value, set] = useState<T>(() => { try { const s = box.getItem(k); return s ? JSON.parse(s) : initial; } catch { return initial; } });
+  return [value, (v) => { set(v); try { box.setItem(k, JSON.stringify(v)); } catch { /* stockage plein */ } }];
 }
 
 export function useStored<T>(key: string, initial: T): [T, (v: T) => void] {

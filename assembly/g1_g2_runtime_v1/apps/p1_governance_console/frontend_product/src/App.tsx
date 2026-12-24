@@ -1,8 +1,11 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useState } from "react";
+import { BrowserRouter } from "react-router-dom";
 import { type Environment, get, post } from "./lib/api";
 import { Shell } from "./shell/Shell";
 
-const ProductShell = lazy(() => import("./Classic"));
+const Classic = lazy(() => import("./Classic"));
+/** L’enveloppe historique garde l’adresse du navigateur ; le bureau Obsidia donne un routeur à chaque onglet et panneau. */
+const ProductShell = () => <BrowserRouter basename="/product"><Classic /></BrowserRouter>;
 
 type EnvironmentContextValue = { environment: Environment; setEnvironment: (environment: Environment) => void };
 const EnvironmentContext = createContext<EnvironmentContextValue | null>(null);

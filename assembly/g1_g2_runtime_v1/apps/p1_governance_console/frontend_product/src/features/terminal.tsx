@@ -35,7 +35,7 @@ export function LiveTerminal({ sid, alive, focused = true, onEnd }: { sid: strin
       if (e.type !== "keydown") return true;
       if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === "c" && t.hasSelection()) { void navigator.clipboard.writeText(t.getSelection()); t.clearSelection(); return false; }
       if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === "v") return false;
-      return !(e.altKey && ["ArrowLeft", "ArrowRight", "1", "2", "3", "i"].includes(e.key)) && !(e.ctrlKey && ["k", "j"].includes(e.key.toLowerCase()));
+      return !(e.altKey && e.shiftKey && !e.ctrlKey && ["d", "n"].includes(e.key.toLowerCase())) && !(e.altKey && ["ArrowLeft", "ArrowRight", "1", "2", "3", "i"].includes(e.key)) && !(e.ctrlKey && ["k", "j"].includes(e.key.toLowerCase()));
     });
     const ro = new ResizeObserver(() => size()); ro.observe(box.current);
     return () => { stopped = true; clearTimeout(timer); ro.disconnect(); input.dispose(); socket?.close(); t.dispose(); term.current = null; };

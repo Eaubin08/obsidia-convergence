@@ -20,6 +20,8 @@ export function Tabs({ items, value, onChange }: { items: Array<[string, string,
 }
 export function Props({ rows }: { rows: Array<[string, React.ReactNode]> }) { return <dl className="ob-props">{rows.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>; }
 export function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="ob-field"><span>{label}</span>{children}</label>; }
+/** Panneau latéral passager : il prend le clavier à l'ouverture (Échap le ferme, même venant d'un terminal) et le rend à la fermeture. */
+export function Tiroir({ label, children }: { label: string; children: React.ReactNode }) { const box = useRef<HTMLElement>(null); useEffect(() => { const from = document.activeElement as HTMLElement | null; box.current?.focus({ preventScroll: true }); return () => { if (from?.isConnected && (!document.activeElement || document.activeElement === document.body)) from.focus({ preventScroll: true }); }; }, []); return <aside ref={box} tabIndex={-1} className="ob-drawer" aria-label={label}>{children}</aside>; }
 const OPEN: object[] = [];
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   // Échap ferme la boîte du dessus, même quand le bouton cliqué vient de disparaître et que le clavier n'est plus dedans.

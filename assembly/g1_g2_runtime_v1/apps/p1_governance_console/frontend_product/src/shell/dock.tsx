@@ -1,42 +1,25 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, Columns2, ExternalLink, Info, List, Maximize2, Minimize2, Plus, Rows2, Search, Square, X } from "lucide-react";
-import { ago, type Any, api, baseName, get, post, q, usePoll, useStored, when, why } from "../shared/api";
+import { ago, type Any, api, baseName, get, post, q, usePoll, when, why } from "../shared/api";
 import { Btn, Empty, Modal, Note, State } from "../shared/ui";
 import { EtatMark } from "../shared/etat";
 import { type Item, useMenu } from "../shared/menu";
 import { rust } from "../shared/runtime";
 import { LiveTerminal } from "../features/terminal";
 import { useActions, useLive } from "./live";
+import { feuilles as leaves, type Terminaux, type Volet as Pane } from "./espaces";
+import { EspaceContext, useEspace, useMagasin } from "./tabs";
 
-/** Disposition des terminaux. Elle ne contient que des identifiants : fermer un panneau n'arrête jamais un processus. */
-type Pane = { s: string } | { d: "h" | "v"; a: Pane; b: Pane; r: number };
-type Tab = { id: string; root: Pane };
-type Layout = { tabs: Tab[]; active: string; open: boolean; height: number };
-type Dock = Layout & { add: (sid: string, where?: "tab" | "h" | "v", near?: string) => void; hide: (sid: string) => void; focus: (sid: string) => void; activate: (id: string) => void; setOpen: (v: boolean) => void; setHeight: (n: number) => void; ratio: (sid: string, r: number) => void; detach: (sid: string) => void; has: (sid: string) => boolean; visible: (sid: string) => boolean; focused: string; setFocused: (s: string) => void; max: string; setMax: (s: string) => void };
-const Ctx = createContext<Dock | null>(null);
-export const useDock = () => { const d = useContext(Ctx); if (!d) throw new Error("Dock unavailable"); return d; };
-
-const leaves = (p: Pane): string[] => ("s" in p ? [p.s] : [...leaves(p.a), ...leaves(p.b)]);
-const without = (p: Pane, sid: string): Pane | null => { if ("s" in p) return p.s === sid ? null : p; const a = without(p.a, sid), b = without(p.b, sid); return a && b ? { ...p, a, b } : a || b; };
-const split = (p: Pane, near: string, sid: string, d: "h" | "v"): Pane => ("s" in p ? (p.s === near ? { d, a: p, b: { s: sid }, r: 50 } : p) : { ...p, a: split(p.a, near, sid, d), b: split(p.b, near, sid, d) });
-const setR = (p: Pane, first: string, r: number): Pane => ("s" in p ? p : `${leaves(p.a)[0]}|${leaves(p.b)[0]}` === first ? { ...p, r } : { ...p, a: setR(p.a, first, r), b: setR(p.b, first, r) });
-const CHANNEL = "obsidia.terminaux";
-
-export function DockProvider({ children }: { children: React.ReactNode }) {
-  const [l, set] = useStored<Layout>("obsidia.dock", { tabs: [], active: "", open: false, height: 300 }); const ref = useRef(l); ref.current = l;
-  const [focused, setFocused] = useState(""); const [max, setMax] = useState("");
-  const put = useCallback((f: (l: Layout) => Layout) => { const n = f(ref.current); ref.current = n; set(n); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const drop = (l: Layout, sid: string): Layout => { const tabs = l.tabs.map((t) => ({ ...t, root: without(t.root, sid) })).filter((t): t is Tab => !!t.root); return { ...l, tabs, active: tabs.some((t) => t.id === l.active) ? l.active : tabs[tabs.length - 1]?.id || "" }; };
-  const d = useMemo(() => ({
-    add: (sid: string, where: "tab" | "h" | "v" = "tab", near = "") => { setFocused(sid); setMax(""); put((l0) => { const l = drop(l0, sid); const host = l.tabs.find((t) => leaves(t.root).includes(near)) || l.tabs.find((t) => t.id === l.active); if (where !== "tab" && host) { const at = leaves(host.root).includes(near) ? near : leaves(host.root).slice(-1)[0]; return { ...l, open: true, active: host.id, tabs: l.tabs.map((t) => (t.id === host.id ? { ...t, root: split(t.root, at, sid, where) } : t)) }; } const t = { id: `t${sid}`, root: { s: sid } as Pane }; return { ...l, open: true, tabs: [...l.tabs, t], active: t.id }; }); },
-    hide: (sid: string) => { setMax(""); put((l) => drop(l, sid)); }, activate: (id: string) => { setMax(""); put((l) => ({ ...l, active: id, open: true })); }, setOpen: (v: boolean) => put((l) => ({ ...l, open: v })), setHeight: (n: number) => put((l) => ({ ...l, height: Math.max(120, Math.min(innerHeight - 220, n)) })),
-    ratio: (key: string, r: number) => put((l) => ({ ...l, tabs: l.tabs.map((t) => ({ ...t, root: setR(t.root, key, Math.max(12, Math.min(88, r))) })) })), has: (sid: string) => ref.current.tabs.some((t) => leaves(t.root).includes(sid)), visible: (sid: string) => ref.current.open && ref.current.tabs.some((t) => t.id === ref.current.active && leaves(t.root).includes(sid)),
-  }), [put]);
-  const focus = useCallback((sid: string) => { const t = ref.current.tabs.find((t) => leaves(t.root).includes(sid)); if (t) { setFocused(sid); d.activate(t.id); } else d.add(sid); }, [d]);
-  const detach = useCallback((sid: string) => { if (window.open(`/product/detache/${sid}`, `obsidia-${sid}`, "popup,width=980,height=640")) d.hide(sid); }, [d]);
-  useEffect(() => { const c = new BroadcastChannel(CHANNEL); c.onmessage = (e) => { if (e.data?.attach) d.add(e.data.attach); }; return () => c.close(); }, [d]);
-  return <Ctx.Provider value={{ ...l, ...d, focus, detach, focused, setFocused, max, setMax }}>{children}</Ctx.Provider>;
+export const CHANNEL = "obsidia.terminaux";
+type Tab = Terminaux["tabs"][number];
+/** Terminaux de l'espace où se trouve la page. Rien que des identifiants : fermer un volet ou changer d'espace n'arrête jamais un processus. */
+export function useDock() {
+  const c = useContext(EspaceContext)!; const e = useEspace();
+  const ops = useMemo(() => { const { magasin: m, id } = c; const t = m.terminaux; const now = () => m.get(id).dock; return {
+    add: (sid: string, where?: "tab" | "h" | "v", near?: string) => t.ajouter(id, sid, where, near), hide: (sid: string) => t.cacher(id, sid), focus: (sid: string) => t.afficher(id, sid), activate: (x: string) => t.activer(id, x), setOpen: (v: boolean) => t.montrer(id, v), setHeight: (n: number) => t.hauteur(id, Math.max(120, Math.min(innerHeight - 220, n))), ratio: (k: string, r: number) => t.part(id, k, r), setFocused: (s: string) => t.choisir(id, s), setMax: (s: string) => t.agrandir(id, s),
+    detach: (sid: string) => { if (window.open(`/product/detache/${sid}`, `obsidia-${sid}`, "popup,width=980,height=640")) t.cacher(id, sid); }, has: (sid: string) => now().tabs.some((x) => leaves(x.root).includes(sid)), visible: (sid: string) => now().open && now().tabs.some((x) => x.id === now().active && leaves(x.root).includes(sid)) }; }, [c]);
+  return { ...e.dock, ...ops };
 }
 
 /** Outils réellement présents, pour ouvrir quelque chose dans un dossier. */
@@ -48,10 +31,10 @@ function StopDialog({ s, onClose, onStop }: { s: Any; onClose: () => void; onSto
 /** Tous les terminaux d'Obsidia au même endroit : ce qui tourne, ce qui est fini, et le bon geste pour chacun. */
 function Manage({ onClose }: { onClose: () => void }) {
   const live = useLive(); const dock = useDock(); const s = usePoll<Any>("/api/ws/sessions", 5000); const [stop, setStop] = useState<Any>(); const [err, setErr] = useState(""); const [gone, setGone] = useState(false); const { launch } = useActions();
-  const all: Any[] = s.data?.here || []; const on = all.filter((x) => x.alive); const off = all.filter((x) => !x.alive && !x.hidden); const hid = all.filter((x) => !x.alive && x.hidden); const act = (l: Any[], a: string) => void Promise.all(l.map((x) => post(`/api/ws/sessions/here/${x.id}/${a}`, {}))).then(() => { if (a === "forget") l.forEach((x) => dock.hide(x.id)); s.refresh(); live.refresh(); }).catch((e) => { setErr(why(e)); s.refresh(); });
+  const m = useMagasin(); const ici = useEspace().id; const all: Any[] = s.data?.here || []; const chez = (id: string) => { const e = m.proprietaire(id); return e && e.id !== ici ? e : undefined; }; const on = all.filter((x) => x.alive); const off = all.filter((x) => !x.alive && !x.hidden); const hid = all.filter((x) => !x.alive && x.hidden); const act = (l: Any[], a: string) => void Promise.all(l.map((x) => post(`/api/ws/sessions/here/${x.id}/${a}`, {}))).then(() => { if (a === "forget") l.forEach((x) => m.terminaux.oublier(x.id)); s.refresh(); live.refresh(); }).catch((e) => { setErr(why(e)); s.refresh(); });
   const show = (id: string) => { onClose(); dock.focus(id); };
   return <><Modal wide title="Gérer les terminaux" onClose={onClose}>{err && <Note tone="error">{err}</Note>}<State s={s} what="Terminaux" />
-    <h3>En cours</h3>{on.length ? <ul className="ob-manage">{on.map((x) => <li key={x.id}><EtatMark code={x.activity} /><div><strong>{x.title}</strong><small>{x.label}, {x.cwd}, ouvert {ago(x.created_at)}{dock.has(x.id) ? "" : ", masqué"}</small></div><span className="ob-actions"><Btn kind="primary" onClick={() => show(x.id)}>Afficher</Btn>{dock.has(x.id) && <Btn title="Le programme continue" onClick={() => dock.hide(x.id)}>Masquer</Btn>}<Btn title="Ouvre une fenêtre séparée" onClick={() => { dock.detach(x.id); onClose(); }}>Détacher</Btn><Btn kind="danger" onClick={() => setStop(x)}>Arrêter…</Btn></span></li>)}</ul> : s.data && <Empty>Aucun terminal ouvert.</Empty>}
+    <h3>En cours</h3>{on.length ? <ul className="ob-manage">{on.map((x) => <li key={x.id}><EtatMark code={x.activity} /><div><strong>{x.title}</strong><small>{x.label}, {x.cwd}, ouvert {ago(x.created_at)}{chez(x.id) ? `, espace « ${chez(x.id)!.nom} »` : dock.has(x.id) ? "" : ", masqué"}</small></div><span className="ob-actions">{chez(x.id) && <Btn kind="primary" onClick={() => { const e = chez(x.id)!; onClose(); m.terminaux.afficher(e.id, x.id); m.activer(e.id); }}>Aller à son espace</Btn>}<Btn kind={chez(x.id) ? "" : "primary"} title={chez(x.id) ? "Affiche aussi ce terminal ici. Il reste rattaché à son espace." : undefined} onClick={() => show(x.id)}>{chez(x.id) ? "Afficher ici" : "Afficher"}</Btn>{dock.has(x.id) && <Btn title="Le programme continue" onClick={() => dock.hide(x.id)}>Masquer</Btn>}<Btn title="Ouvre une fenêtre séparée" onClick={() => { dock.detach(x.id); onClose(); }}>Détacher</Btn><Btn kind="danger" onClick={() => setStop(x)}>Arrêter…</Btn></span></li>)}</ul> : s.data && <Empty>Aucun terminal ouvert.</Empty>}
     {off.length > 0 && <><h3>Terminés</h3><ul className="ob-manage">{off.slice(0, 40).map((x) => <li key={x.id}><EtatMark code={x.state === "FAILED" ? "EXAMINER" : "TERMINE"} label={x.state === "FAILED" ? "Erreur" : x.state === "INTERRUPTED" ? "Interrompu" : undefined} /><div><strong>{x.title}</strong><small>{x.label}, {x.cwd}, {x.ended_at ? `terminé ${ago(x.ended_at)}` : "fin inconnue"}</small></div><span className="ob-actions">{x.can?.resume && <Btn onClick={() => { onClose(); launch({ kind: x.kind, resume: x.native_id, cwd: x.cwd, title: x.title }); }}>Reprendre la conversation</Btn>}<Btn kind="quiet" onClick={() => show(x.id)}>Relire</Btn><Btn title="Le journal est conservé" onClick={() => act([x], "forget")}>Retirer de la liste</Btn></span></li>)}</ul>{off.length > 1 && <Btn onClick={() => act(off, "forget")}>Retirer les {off.length} terminés de la liste</Btn>}</>}
     {hid.length > 0 && <p><button type="button" className="ob-link" onClick={() => setGone(!gone)}>{gone ? "Cacher les entrées retirées" : `${hid.length} entrée${hid.length > 1 ? "s" : ""} retirée${hid.length > 1 ? "s" : ""}`}</button></p>}{gone && <ul className="ob-manage">{hid.map((x) => <li key={x.id}><span /><div><strong>{x.title}</strong><small>{x.label}, {ago(x.created_at)}</small></div><Btn onClick={() => act([x], "remember")}>Remettre dans la liste</Btn></li>)}</ul>}
   </Modal>{stop && <StopDialog s={stop} onClose={() => setStop(undefined)} onStop={() => act([stop], "stop")} />}</>;

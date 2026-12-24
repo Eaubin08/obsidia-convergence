@@ -9,6 +9,7 @@ import { useLive } from "../shell/live";
 import { TermSpace, useDock, useToolItems } from "../shell/dock";
 import { AgentRow, organise, useAgentAction, useAgents } from "./agents";
 import { recentFolders } from "./explorer";
+import { useCwd } from "../shell/tabs";
 import { FirstGuide, useGuides } from "./guide";
 import { AttentionRow, useAttention } from "./traiter";
 
@@ -34,7 +35,7 @@ const Services = () => { const live = useLive(); const g = usePoll<Any>("/api/ws
 /** Poste de pilotage : reprendre, répondre, suivre, commencer. Une donnée absente n'est jamais remplacée. */
 export function HomePage() {
   const live = useLive(); const dock = useDock(); const menu = useMenu(); const tools = useToolItems(); const act = useAction(); const s = useAgents(); const o = usePoll<Any>("/api/ws/organisation", 30000); const need = useAttention(true); const guide = useGuides(); const [more, setMore] = useState(5);
-  const agents = s.data?.items || []; const cwd = recentFolders()[0] || ""; const now = Date.now() / 1000; const work = threads(agents); const byId = new Map<string, Any>(agents.map((a) => [a.id, a])); const projectOf = (i: Any) => { const a = byId.get(i.session_id) || agents.find((x) => x.terminal && x.terminal === i.session_id); return a?.chantiers?.[0]?.name || a?.projects?.[0]?.name; };
+  const agents = s.data?.items || []; const cwd = useCwd(); const now = Date.now() / 1000; const work = threads(agents); const byId = new Map<string, Any>(agents.map((a) => [a.id, a])); const projectOf = (i: Any) => { const a = byId.get(i.session_id) || agents.find((x) => x.terminal && x.terminal === i.session_id); return a?.chantiers?.[0]?.name || a?.projects?.[0]?.name; };
   const busy = agents.filter((a) => a.etat === "TRAVAILLE"); const open = agents.filter((a) => a.etat === "OUVERT" && !a.outside); const terms = live.sessions.filter((x) => x.alive && !x.agent); const out = agents.filter((a) => a.outside); const outAgents = out.filter((a) => a.agent); const done = agents.filter((a) => a.etat === "TERMINE" && now - (a.updated_at || 0) < 86400).slice(0, 4);
   const next: Any[] = (o.data?.chantiers || []).filter((c: Any) => !c.archived).flatMap((c: Any) => c.next.filter((x: Any) => !x.done).map((x: Any) => ({ ...x, c }))).slice(0, 6); const tick = (x: Any) => act.run("suite", async () => { await organise("Travail fait", [{ op: "chantier", id: x.c.id, next: x.c.next.map((y: Any) => (y.id === x.id ? { ...y, done: true } : y)) }]); o.refresh(); });
   const list = (agent: boolean) => (e: React.MouseEvent) => menu(e, [{ title: cwd ? `Dans ${baseName(cwd)}` : "Dans le dossier personnel" }, ...tools(cwd).filter((x) => x === "-" || !("label" in x) || live.kinds.some((k) => k.label === x.label && !!k.agent === agent) || x.label === "Autre réglage…").filter((x, i, l) => x !== "-" || (i > 0 && l[i - 1] !== "-"))]);
@@ -65,4 +66,4 @@ export function MachinesPage() {
   return <><Head title="Machines" /><Gauges /><div className="ob-dash">{PARTS.map(([h, l]) => <section key={h}><h2>{h}</h2><ul className="ob-list">{l.map(([to, a, b]) => <li key={to}><Link to={to}><strong>{a}</strong><small>{b}</small></Link></li>)}</ul></section>)}</div></>;
 }
 
-export function TerminalsPage() { return <div className="ob-termpage"><TermSpace page cwd={recentFolders()[0] || ""} /></div>; }
+export function TerminalsPage() { return <div className="ob-termpage"><TermSpace page cwd={useCwd()} /></div>; }
