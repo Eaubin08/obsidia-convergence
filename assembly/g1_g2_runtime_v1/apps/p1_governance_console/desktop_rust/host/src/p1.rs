@@ -1,6 +1,6 @@
 //! Service P1 existant (Python), lancé seulement quand une fonction P1 est demandée. Ce module transporte : il n'interprète aucune décision.
 use crate::{access::Access, util::{fail, now, Fail, Lock, Res, NO_WINDOW}};
-use axum::{body::Body, extract::Request, http::{header, HeaderMap, HeaderValue, Uri}, response::{IntoResponse, Response}};
+use axum::{body::Body, extract::Request, http::{header, HeaderMap, HeaderValue, Method, Uri}, response::{IntoResponse, Response}};
 use hyper_util::{client::legacy::{connect::HttpConnector, Client}, rt::TokioExecutor};
 use serde_json::{json, Value};
 use std::{fs, os::windows::{io::AsRawHandle, process::CommandExt}, path::PathBuf, process::{Command, Stdio}, sync::{atomic::{AtomicU16, AtomicU32, Ordering::Relaxed}, Arc, Mutex}, time::Duration};
@@ -8,8 +8,14 @@ use windows_sys::Win32::System::JobObjects::*;
 
 pub struct P1 { pub root: PathBuf, pub python: PathBuf, pub data: PathBuf, pub db: PathBuf, pub key: PathBuf, pub socle: Arc<crate::socle::Socle>, native: Mutex<Option<PathBuf>>, pub port: AtomicU16, pid: AtomicU32, since: Mutex<f64>, job: Mutex<isize>, gate: tokio::sync::Mutex<()>, http: Client<HttpConnector, Body> }
 
+/// Le service Python ferme une connexion restée 5 secondes sans usage. On cesse de la réutiliser bien avant : une demande partie à cet instant précis serait perdue.
+const INACTIVITE: Duration = Duration::from_secs(2);
+fn client() -> Client<HttpConnector, Body> { Client::builder(TokioExecutor::new()).pool_idle_timeout(INACTIVITE).build_http() }
+/// Copie d'une lecture, pour la refaire une fois si la connexion se coupe. Une écriture n'est jamais refaite : elle a pu être reçue.
+fn relisible(q: &Request) -> Option<Request> { if !matches!(*q.method(), Method::GET | Method::HEAD) { return None; } let mut c = Request::new(Body::empty()); *c.method_mut() = q.method().clone(); *c.uri_mut() = q.uri().clone(); *c.headers_mut() = q.headers().clone(); Some(c) }
+
 impl P1 {
-    pub fn new(root: PathBuf, python: PathBuf, data: PathBuf, db: PathBuf, key: PathBuf, socle: Arc<crate::socle::Socle>) -> Self { Self { root, python, data, db, key, socle, native: Mutex::new(None), port: AtomicU16::new(0), pid: AtomicU32::new(0), since: Mutex::new(0.0), job: Mutex::new(0), gate: Default::default(), http: Client::builder(TokioExecutor::new()).build_http() } }
+    pub fn new(root: PathBuf, python: PathBuf, data: PathBuf, db: PathBuf, key: PathBuf, socle: Arc<crate::socle::Socle>) -> Self { Self { root, python, data, db, key, socle, native: Mutex::new(None), port: AtomicU16::new(0), pid: AtomicU32::new(0), since: Mutex::new(0.0), job: Mutex::new(0), gate: Default::default(), http: client() } }
     pub fn running(&self) -> bool { let p = self.pid.load(Relaxed); p != 0 && self.port.load(Relaxed) != 0 && crate::sys::alive(p) }
     pub fn state(&self) -> Value { let r = self.running(); json!({"state": if r { "RUNNING" } else { "STOPPED" }, "pid": if r { Some(self.pid.load(Relaxed)) } else { None }, "since": if r { Some(*self.since.get()) } else { None }, "modules_natifs": if r { json!(*self.native.get()) } else { Value::Null }}) }
     /// Le démarrage va toujours à son terme : une page quittée pendant ce temps abandonne sa demande, et ne doit pas faire oublier un service déjà lancé.
@@ -62,7 +68,30 @@ impl P1 {
         let pq = req.uri().path_and_query().map(|p| p.as_str().to_string()).unwrap_or("/".into()); *req.uri_mut() = match format!("http://127.0.0.1:{port}{pq}").parse::<Uri>() { Ok(u) => u, Err(_) => return Fail(400, "PATH_INVALID".into()).into_response() };
         let h = req.headers_mut(); for k in ["host", "cookie", "origin", "referer", "x-obsidia-founder-key", "connection", "upgrade", "accept-encoding"] { h.remove(k); }
         if founder { h.insert("x-obsidia-founder-key", HeaderValue::from_str(access.key()).unwrap()); } else { h.insert("x-obsidia-environment", HeaderValue::from_static("CLIENT")); }
-        match self.http.request(req).await { Ok(r) => { let mut r = r.map(Body::new); clean(r.headers_mut()); r } Err(_) => Fail(502, "P1_SERVICE_NOT_REACHABLE".into()).into_response() }
+        let (encore, route) = (relisible(&req), req.uri().path().to_string());
+        let e = match self.http.request(req).await { Ok(r) => return rendre(r), Err(e) => e }; eprintln!("Service P1 injoignable, {route} : {e:?}");
+        // Seconde et dernière tentative, sur une connexion neuve. Si le service s'est arrêté, il est relancé comme à la première demande.
+        if let Some(mut q) = encore { if let Ok(p) = self.ensure().await { if let Ok(u) = format!("http://127.0.0.1:{p}{pq}").parse() { *q.uri_mut() = u; match self.http.request(q).await { Ok(r) => return rendre(r), Err(e) => eprintln!("Service P1 toujours injoignable, {route} : {e:?}") } } } }
+        Fail(502, "P1_SERVICE_NOT_REACHABLE".into()).into_response()
     }
 }
+fn rendre<B>(r: axum::http::Response<B>) -> Response where B: axum::body::HttpBody<Data = axum::body::Bytes> + Send + 'static, B::Error: Into<axum::BoxError> { let mut r = r.map(Body::new); clean(r.headers_mut()); r }
 fn clean(h: &mut HeaderMap) { for k in [header::CONNECTION, header::TRANSFER_ENCODING, header::SET_COOKIE] { h.remove(k); } }
+
+#[cfg(test)]
+mod tests {
+    use super::*; use std::{io::{Read, Write}, net::TcpListener};
+    /// Faux service : répond à la première demande d'une connexion, puis la coupe en recevant la suivante, comme le vrai au bout de son délai. Compte les demandes reçues.
+    fn faux() -> (u16, Arc<AtomicU32>) {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap(); let port = l.local_addr().unwrap().port(); let n = Arc::new(AtomicU32::new(0)); let m = n.clone();
+        std::thread::spawn(move || for c in l.incoming() { let (mut c, m) = (c.unwrap(), m.clone()); std::thread::spawn(move || { let mut b = [0u8; 4096]; if c.read(&mut b).unwrap_or(0) == 0 { return; } m.fetch_add(1, Relaxed); let _ = c.write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\n\r\nok"); if c.read(&mut b).unwrap_or(0) > 0 { m.fetch_add(1, Relaxed); } }); }); (port, n)
+    }
+    fn q(m: &str, port: u16) -> Request { Request::builder().method(m).uri(format!("http://127.0.0.1:{port}/x")).body(Body::empty()).unwrap() }
+    async fn va(h: &Client<HttpConnector, Body>, q: Request) -> bool { match h.request(q).await { Ok(r) => { let _ = axum::body::to_bytes(Body::new(r.into_body()), 99).await; true } Err(_) => false } }
+    #[tokio::test]
+    async fn une_connexion_ancienne_n_est_plus_reprise() { let (p, n) = faux(); let h = client(); assert!(va(&h, q("GET", p)).await); tokio::time::sleep(INACTIVITE + Duration::from_millis(200)).await; assert!(va(&h, q("POST", p)).await); assert_eq!(n.load(Relaxed), 2); }
+    #[tokio::test]
+    async fn l_ancien_reglage_perdait_la_demande() { let (p, _) = faux(); let h: Client<HttpConnector, Body> = Client::builder(TokioExecutor::new()).build_http(); assert!(va(&h, q("GET", p)).await); tokio::time::sleep(INACTIVITE + Duration::from_millis(200)).await; assert!(!va(&h, q("GET", p)).await); }
+    #[tokio::test]
+    async fn seule_une_lecture_se_refait() { let (p, n) = faux(); let h = client(); assert!(va(&h, q("GET", p)).await); let g = q("GET", p); let e = relisible(&g).unwrap(); assert!(!va(&h, g).await); assert!(va(&h, e).await); assert_eq!(n.load(Relaxed), 3); assert!(relisible(&q("POST", p)).is_none() && relisible(&q("DELETE", p)).is_none() && relisible(&q("PUT", p)).is_none()); }
+}
