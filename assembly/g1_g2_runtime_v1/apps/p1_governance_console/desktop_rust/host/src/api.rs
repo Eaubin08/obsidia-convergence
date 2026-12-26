@@ -8,7 +8,7 @@ use std::{collections::{HashMap, HashSet}, path::{Path, PathBuf}, sync::{atomic:
 use tower::ServiceExt;
 use tower_http::services::{ServeDir, ServeFile};
 
-pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub org: Org, pub assist: crate::assistants::Assistants, pub inv: crate::inventaire::Inventaire, pub org_nat: crate::organes::Organes, pub gouv: Arc<crate::gouvernance::Gouvernance>, pub moi: Value, pub quit: tokio::sync::Notify }
+pub struct Host { pub access: Access, pub terms: Arc<Manager>, pub logs: Logs, pub p1: Arc<P1>, pub data: PathBuf, pub dist: PathBuf, pub port: u16, pub started: f64, jobs: Mutex<HashMap<String, Arc<files::Job>>>, waiting: Mutex<(f64, Vec<Value>)>, legacy: Mutex<Vec<String>>, store: Mutex<()>, pub org: Org, pub assist: crate::assistants::Assistants, pub inv: crate::inventaire::Inventaire, pub pat: crate::patrimoine::Patrimoine, org_nat: crate::organes::Organes, pub gouv: Arc<crate::gouvernance::Gouvernance>, pub moi: Value, pub quit: tokio::sync::Notify }
 type App = Arc<Host>;
 type Q = Query<HashMap<String, String>>;
 type R = Res<Json<Value>>;
@@ -26,7 +26,7 @@ impl Host {
     pub fn warm(self: &App) { let me = self.clone(); std::thread::spawn(move || { let k = me.clone(); std::thread::spawn(move || k.terms.kinds()); me.logs.sessions(); }); }
     pub fn new(access: Access, terms: Arc<Manager>, p1: Arc<P1>, data: PathBuf, dist: PathBuf, port: u16, identite: &str) -> App {
         let l = read_json(&data.join("prefs.json"))["legacy"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect(); let w = read_json(&data.join("p1_waiting.json")).as_array().cloned().unwrap_or_default();
-        Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), assist: crate::assistants::Assistants::new(&data), inv: crate::inventaire::Inventaire::new(&data), org_nat: crate::organes::Organes::new(&data), gouv: Arc::new(crate::gouvernance::Gouvernance::new(&data)), moi: crate::arret::fiche(port, identite, &crate::util::uuid4(), &data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
+        Arc::new(Self { access, terms, logs: Logs::stored(data.join("session_cards.json")), org: Org::new(&data), assist: crate::assistants::Assistants::new(&data), inv: crate::inventaire::Inventaire::new(&data), org_nat: crate::organes::Organes::new(&data), pat: crate::patrimoine::Patrimoine::new(), gouv: Arc::new(crate::gouvernance::Gouvernance::new(&data)), moi: crate::arret::fiche(port, identite, &crate::util::uuid4(), &data), p1, data, dist, port, started: now(), jobs: Mutex::default(), waiting: Mutex::new((0.0, w)), legacy: Mutex::new(l), store: Mutex::default(), quit: Default::default() })
     }
     fn interventions(&self) -> Vec<Value> {
         let seen = read_json(&self.data.join("seen.json")); let mut v: Vec<Value> = vec![]; let list = self.terms.list();
@@ -93,6 +93,10 @@ pub fn router(app: App) -> Router {
         .route("/dossier/ressources", get(|Query(q): Q| async move { work(move || crate::dossier::ressources(qs(&q, "path"))).await?.map(Json) }))
         .route("/repos", get(|State(a): State<App>, Query(q): Q| async move { work(move || a.view(qs(&q, "frais") == "1", |v| Json(json!({"items": &*v.repos})))).await }))
         .route("/search/content", get(search_content)).route("/sessions/native/{tool}/{id}/at/{pos}", get(|State(a): State<App>, At((t, i, p)): At<(String, String, u64)>| async move { native(a, t, i, move |a, c| json!({"i": a.logs.at(&c, p)})).await }))
+        .route("/convergence", get(|State(a): State<App>| async move { work(move || { let k = a.p1.socle.check(); let r = a.org_nat.registre(&a.p1.state(), a.p1.port.load(Ordering::Relaxed), &k); Json(crate::convergence::vue(&stack(), &r, &a.org_nat.echanges())) }).await }))
+        .route("/patrimoine/index", get(|State(a): State<App>, Query(q): Q| async move { work(move || Json(a.pat.chercher(qs(&q, "q"), qs(&q, "type"), qs(&q, "statut"), qs(&q, "zone"), qs(&q, "projet"), qs(&q, "depuis").parse().unwrap_or(0), qs(&q, "frais") == "1"))).await }))
+        .route("/patrimoine/controler", post(|State(a): State<App>, Json(b): Json<Value>| async move { work(move || a.pat.controler(s(&b, "path")).map(Json)).await? }))
+        .route("/patrimoine/vision", get(|State(a): State<App>| async move { work(move || Json(a.pat.vision())).await }))
         .route("/organes", get(|State(a): State<App>| async move { work(move || { let k = a.p1.socle.check(); Json(a.org_nat.registre(&a.p1.state(), a.p1.port.load(Ordering::Relaxed), &k)) }).await }))
         .route("/organes/echanges", get(|State(a): State<App>, Query(q): Q| async move { Json(a.org_nat.journal(qs(&q, "espace"), qs(&q, "organe"))) }).post(|State(a): State<App>, Json(b): Json<Value>| async move { Json(a.org_nat.effacer(s(&b, "espace"), s(&b, "id"))) }))
         .route("/organes/{organe}/{capacite}", post(organe_appel))
@@ -166,7 +170,7 @@ async fn access_open(State(a): State<App>, Json(b): Json<Value>) -> Response {
 async fn access_close(State(a): State<App>, h: HeaderMap) -> Response { a.access.close(&h); ([(header::SET_COOKIE, format!("{}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0", a.access.cookie))], Json(json!({"founder": false}))).into_response() }
 
 /// Nom de livraison, comparé par l'interface au sien : un hôte et une interface de versions différentes se voient tout de suite.
-pub const RELEASE: &str = "UI-R08 BUILD 07";
+pub const RELEASE: &str = "UI-R08 BUILD 08";
 // -- hôte ------------------------------------------------------------------------------------------------
 fn host(a: &App) -> Value { let me = sys::snapshot().get(&std::process::id()).map(|p| p.mem); json!({"engine": "rust", "release": RELEASE, "commit": env!("OBSIDIA_COMMIT"), "exe": std::env::current_exe().ok(), "root": a.p1.root, "python": a.p1.python, "dist": a.dist, "p1_port": a.p1.port.load(Ordering::Relaxed), "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "started_at": a.started, "port": a.port, "memory_bytes": me, "p1": a.p1.state(), "running": a.terms.running(), "data": a.data, "families": FAMILIES.iter().map(|f| json!({"id": f.0, "path": f.1, "engine": if a.legacy.get().iter().any(|l| l == f.0) { "python" } else { "rust" }})).collect::<Vec<_>>()}) }
 async fn p1_action(State(a): State<App>, Json(b): Json<Value>) -> R { match s(&b, "action") { "start" => { a.p1.ensure().await?; } "stop" => a.p1.stop(), _ => return fail(422, "ACTION_UNKNOWN") } Ok(Json(host(&a))) }

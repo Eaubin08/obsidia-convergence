@@ -61,6 +61,7 @@ impl Organes {
     }
     fn garder(&self, v: &Value) { let _ = write_atomic(&self.file, &serde_json::to_vec(v).unwrap_or_default()); }
     pub fn journal(&self, espace: &str, org: &str) -> Value { let g = self.m.get(); json!({"items": arr(&g, "echanges").iter().rev().filter(|e| s(e, "espace") == espace && (org.is_empty() || s(e, "organe") == org)).cloned().collect::<Vec<_>>()}) }
+    pub fn echanges(&self) -> Vec<Value> { arr(&self.m.get(), "echanges").to_vec() }
     pub fn effacer(&self, espace: &str, id: &str) -> Value { let mut g = self.m.get(); if let Some(l) = g["echanges"].as_array_mut() { l.retain(|e| s(e, "espace") != espace || (!id.is_empty() && s(e, "id") != id) || e["statut"] == "EN_COURS"); } self.garder(&g); json!({"ok": true}) }
     /// L'échange est inscrit avant l'appel, avec son espace d'origine et ce qui est transmis.
     pub fn ouvrir(&self, org: &str, cap: &str, b: &Value, contexte: &[Value]) -> Value {
@@ -116,7 +117,7 @@ fn version(src: &str) -> Value { let p = cap_dir(src); if let Some(d) = &p { let
 /// Ce qui est gardé d'une demande : le texte court, jamais un contenu volumineux.
 fn resume(v: &Value) -> Value { match v { Value::Object(m) => Value::Object(m.iter().map(|(k, x)| (k.clone(), match x { Value::String(t) => json!(cut(t, 2000)), _ if x.to_string().len() > 4000 => json!("(donnée volumineuse, non gardée)"), _ => x.clone() })).collect()), _ => Value::Null } }
 /// Références jointes, choisies par la personne : douze au plus, libellé et adresse seulement.
-pub fn references(v: &Value) -> Vec<Value> { v.as_array().into_iter().flatten().take(12).filter(|x| !s(x, "label").is_empty()).map(|x| json!({"label": cut(s(x, "label"), 160), "ref": cut(s(x, "ref"), 300)})).collect() }
+pub fn references(v: &Value) -> Vec<Value> { v.as_array().into_iter().flatten().take(12).filter(|x| !s(x, "label").is_empty()).map(|x| { let mut r = json!({"label": cut(s(x, "label"), 160), "ref": cut(s(x, "ref"), 300)}); if organe(s(x, "organe")).is_some() { r["organe"] = x["organe"].clone(); } r }).collect() }
 
 #[cfg(test)]
 mod tests {

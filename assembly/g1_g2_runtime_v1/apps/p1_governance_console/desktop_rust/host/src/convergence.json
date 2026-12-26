@@ -1,0 +1,276 @@
+{
+ "schema": "CONVERGENCE_V1",
+ "releve": "2026-12-26",
+ "organes": [
+  {
+   "id": "brody",
+   "nom": "Brody",
+   "page": "/stack/brody",
+   "autorite": "Aucune",
+   "prefixes": [
+    "CAP-BRD-",
+    "CAP-CTX-",
+    "CAP-ORCH-",
+    "CAP-COMP-",
+    "CAP-SPT-"
+   ],
+   "modules": "^(app\\.)?brody(\\.|$)"
+  },
+  {
+   "id": "obsidure",
+   "nom": "Obsidure",
+   "page": "/stack/obsidure",
+   "autorite": "Aucune",
+   "prefixes": [
+    "CAP-OBS-"
+   ],
+   "modules": "obsidure"
+  },
+  {
+   "id": "kx108",
+   "nom": "KX108",
+   "page": "/stack/kx108",
+   "autorite": "Seule autorité de décision",
+   "prefixes": [
+    "CAP-KX108-"
+   ],
+   "modules": "(^|[._])kx108([._]|$)"
+  },
+  {
+   "id": "sigma",
+   "nom": "Sigma",
+   "page": "/stack/sigma",
+   "autorite": "Avis consultatif",
+   "prefixes": [
+    "CAP-SIG-"
+   ],
+   "modules": "(^|\\.)sigma(\\.|$)"
+  },
+  {
+   "id": "memoire",
+   "nom": "Mémoire",
+   "page": "/stack/memoire",
+   "autorite": "Aucune",
+   "prefixes": [
+    "CAP-MEM-"
+   ],
+   "modules": "^brody\\.memory(\\.|$)|^periphery\\.memory(\\.|$)|^periphery\\.feedback_memory_bridge|(^|\\.)native_memory"
+  },
+  {
+   "id": "preuves",
+   "nom": "Preuves et provenance",
+   "page": "/stack/utiliser/preuves",
+   "autorite": "Aucune",
+   "prefixes": [
+    "CAP-PROV-",
+    "CAP-LEAN-",
+    "CAP-TLA-"
+   ],
+   "modules": "(^|[._])merkle([._]|$)"
+  },
+  {
+   "id": "jarvis",
+   "nom": "Jarvis",
+   "page": "/stack/utiliser/jarvis",
+   "autorite": "Aucune",
+   "prefixes": [
+    "CAP-JRV-"
+   ],
+   "modules": "^(jarvis|jarjar)(\\.|_|$)"
+  },
+  {
+   "id": "translator",
+   "nom": "Traducteur universel",
+   "page": "/stack/utiliser/translator",
+   "autorite": "Aucune",
+   "prefixes": [],
+   "modules": "universal_translator|obsidia_translation_composition"
+  },
+  {
+   "id": "reverse",
+   "nom": "Reverse",
+   "page": "/stack/utiliser/reverse",
+   "autorite": "Aucune",
+   "prefixes": [],
+   "modules": "(^|\\.)obsidia_ir_l2"
+  },
+  {
+   "id": "uwg",
+   "nom": "Universal World Graph",
+   "page": "/stack/utiliser/uwg",
+   "autorite": "Aucune",
+   "prefixes": [],
+   "modules": "^worldgraph(\\.|$)"
+  },
+  {
+   "id": "world-physique",
+   "nom": "World Physique",
+   "page": "/stack/projet/world-physique",
+   "autorite": "Aucune",
+   "prefixes": [
+    "CAP-BW-"
+   ],
+   "modules": "^brody_world|(^|\\.)world_physi"
+  },
+  {
+   "id": "p1",
+   "nom": "P1",
+   "page": "/p1",
+   "autorite": "Transmet à KX108, ne décide pas",
+   "prefixes": [
+    "CAP-P1-",
+    "CAP-UDIP-"
+   ],
+   "modules": "(^|\\.)obsidia_(governance_cli|governed_apply|domain_translator)"
+  },
+  {
+   "id": "education",
+   "nom": "Éducation",
+   "page": "/stack/organe/education",
+   "autorite": "Aucune",
+   "prefixes": [
+    "CAP-EDU-",
+    "CAP-DL-"
+   ],
+   "modules": "(^|\\.)education(\\.|$)"
+  },
+  {
+   "id": "plateforme",
+   "nom": "Plateforme et exécution",
+   "page": "/stack/capacites",
+   "autorite": "Aucune",
+   "prefixes": [
+    "CAP-AGT-",
+    "CAP-API-",
+    "CAP-BLD-",
+    "CAP-CAPAUTH-",
+    "CAP-CREATE-",
+    "CAP-EXEC-",
+    "CAP-MON-",
+    "CAP-EXT-"
+   ],
+   "modules": ""
+  },
+  {
+   "id": "domaines",
+   "nom": "Domaines et studio",
+   "page": "/stack/capacites",
+   "autorite": "Aucune",
+   "prefixes": [
+    "CAP-DOM-",
+    "CAP-GEN-",
+    "CAP-GPS-",
+    "CAP-STU-"
+   ],
+   "modules": ""
+  }
+ ],
+ "pieces": [
+  {
+   "titre": "Transaction gouvernée de P1, du contrôle avant au contrôle après",
+   "organes": [
+    "p1",
+    "kx108"
+   ],
+   "path": "obsidia-p1-socle-1347b0d\\P1_CONSOLIDATION\\07_VALIDATION\\P1_S35_S36_NATIVE_CONVERGENCE_VERDICT.md",
+   "citation": "PARTIAL BUILD, qualification HOLD",
+   "statut": "PARTIELLE",
+   "sens": "Le chemin est construit, sa qualification reste en attente. Une mesure C132 indépendante manque."
+  },
+  {
+   "titre": "Mandats de P1 et scellement Merkle",
+   "organes": [
+    "p1",
+    "preuves"
+   ],
+   "path": "obsidia-p1-socle-1347b0d\\P1_CONSOLIDATION\\07_VALIDATION\\P1_C675_C875_CONVERGENCE_TARGETED_RESULT.json",
+   "citation": "LOCAL_TWO_SNAPSHOT_MERKLE_AND_C875_CONVERGENCE_VERIFIED; EXTERNAL_AUTHORITY_HOLD",
+   "statut": "LOCALE",
+   "sens": "Le mécanisme est vérifié en local. L’autorité extérieure reste en attente."
+  },
+  {
+   "titre": "Modules d’organisation et représentation commune raccordés à P1",
+   "organes": [
+    "p1",
+    "reverse"
+   ],
+   "path": "obsidia-p1-socle-1347b0d\\assembly\\g1_g2_runtime_v1\\apps\\p1_governance_console\\docs\\CODEX3_CONVERGENCE_REPORT.md",
+   "citation": "READONLY_CONNECTED",
+   "statut": "LECTURE",
+   "sens": "Raccordés en lecture seule."
+  },
+  {
+   "titre": "Chaîne complète d’une action réelle",
+   "organes": [
+    "p1",
+    "kx108",
+    "obsidure",
+    "translator"
+   ],
+   "path": "obsidia-p1-socle-1347b0d\\P1_CONSOLIDATION\\07_VALIDATION\\P1_PRODUCT_BUILD10\\NATIVE_INVOCATION_MATRIX.json",
+   "citation": "\"actual_positive_chain\": false",
+   "statut": "NON_DEMONTREE",
+   "sens": "Aucune chaîne complète aboutissant à une action autorisée n’a été démontrée."
+  },
+  {
+   "titre": "34 arbres et Universal World Graph",
+   "organes": [
+    "uwg",
+    "brody"
+   ],
+   "path": "Desktop\\universal-world-graph\\artifacts\\v1.24\\UWG_V1.24_ARBRES34_ALIGNMENT.json",
+   "citation": "Stack P1 non reliée",
+   "statut": "PARTIELLE",
+   "sens": "Le graphe contient des objets rattachés aux arbres. La liaison avec P1 n’est pas faite."
+  },
+  {
+   "titre": "Paquet de contexte de Brody",
+   "organes": [
+    "brody",
+    "memoire"
+   ],
+   "path": "OBSIDIA_UNIFIED\\capabilities\\CAP-CTX-01_context-packet\\PROVENANCE.md",
+   "citation": "point de branchement vers X138",
+   "statut": "POINT_D_ATTENTE",
+   "sens": "C’est la prise prévue pour les travaux X138. Ils n’y sont pas encore branchés."
+  }
+ ],
+ "references": [
+  {
+   "id": "catalogue",
+   "nom": "Capability Pilot, catalogue de 4 491 composants",
+   "path": "Desktop\\CAPABILITY_CATALOG\\CAPACITES_OBSIDIA_ETAT_REEL.md",
+   "date": "2026-11-10",
+   "note": "Campagne indépendante, consultée à sa place et non importée. Son relevé compte 262 capacités vérifiées en fonctionnement et aucune validée sous KX108."
+  },
+  {
+   "id": "p1-build10",
+   "nom": "Registre natif des capacités de P1",
+   "path": "obsidia-p1-socle-1347b0d\\P1_CONSOLIDATION\\07_VALIDATION\\P1_PRODUCT_BUILD10\\P1_NATIVE_CAPABILITY_REGISTRY.json",
+   "date": "2026-12",
+   "note": "30 capacités déclarées par P1. À ne pas confondre avec les 30 de l’interface."
+  },
+  {
+   "id": "unifie",
+   "nom": "Registre des capacités unifiées",
+   "path": "OBSIDIA_UNIFIED\\registry\\CAPABILITIES.csv",
+   "date": "2026-12-22",
+   "note": "Origine, propriétaire proposé et état de chaque reprise."
+  }
+ ],
+ "ordre_modules": [
+  "world-physique",
+  "jarvis",
+  "memoire",
+  "obsidure",
+  "kx108",
+  "sigma",
+  "p1",
+  "translator",
+  "reverse",
+  "uwg",
+  "preuves",
+  "education",
+  "brody"
+ ]
+}

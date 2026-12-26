@@ -3,7 +3,7 @@ use crate::{files::{ext, protected, repo_of, resolve, show}, organisation::{deda
 use serde_json::{json, Value};
 use std::{collections::VecDeque, fs, path::Path, time::{Duration, Instant}};
 
-const PASSE: &[&str] = &["node_modules", ".git", "__pycache__", ".venv", "venv", "appdata", "$recycle.bin", ".cache", "target", "dist", "build", "site-packages", ".pytest_cache", ".lake"];
+pub const PASSE: &[&str] = &["node_modules", ".git", "__pycache__", ".venv", "venv", "appdata", "$recycle.bin", ".cache", "target", "dist", "build", "site-packages", ".pytest_cache", ".lake"];
 /// Dossier → dépôt qui le contient réellement. Un dépôt voisin ou contenu n'est jamais choisi : il est seulement listé.
 pub fn depot(raw: &str) -> Res<Value> {
     let p = resolve(raw)?; let p = if p.is_dir() { p } else { p.parent().map(Path::to_path_buf).unwrap_or(p) }; let ici = show(&p); let d = repo_of(&p).and_then(|r| repo(&r));
