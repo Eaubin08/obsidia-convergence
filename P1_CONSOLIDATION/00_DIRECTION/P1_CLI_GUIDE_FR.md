@@ -146,3 +146,12 @@ Chaînes de laboratoire, sans autorité : chacune finit par la réponse HOLD de 
 - `fonctions reunification equivalence --source "(x+1)*(x-1)" --cible "x*x-1"` · `representer FICHIER.json` · `induire EXEMPLES.json [--candidats C.json]` · `analyser FICHIER [--langage java|typescript]` · `lois`
 - `fonctions reunification registres [--lean] [--detail]` : rejeu des 43 registres (code 2 tant qu'une divergence reste à trancher)
 - `fonctions reunification lots [--etat E]` · `couverture [--id C11]` · `portabilite` : état, couverture et dépendances épinglées
+
+## Organes natifs dans les chaînes (P1-METADATA-03)
+
+Avec `--contexte`, les chaînes appellent les organes natifs (workflows, contrats, pouvoirs, Sigma, continuité, mémoire, préparation gouvernée). Un organe bloquant qui refuse arrête la chaîne ; Sigma conseille seulement. Réponse finale : HOLD. Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_03/LISEZMOI.md`.
+
+- `fonctions reunification gouverner --contexte [CONTEXTE.json] [--reprise SORTIE.json]` : sans valeur, contexte synthétique d'exemple
+- `fonctions reunification optimiser … --contexte --exiger duree|memoire|instructions_executees|complexite` : gain mesuré exigé
+- `fonctions reunification construire … --contexte` : traduction, composition, préparation de l'exécution gouvernée
+- `fonctions reunification organes [EPREUVE…]` : contre-épreuves d'influence · `programmes --archive ARCHIVE.zip` · `questions`

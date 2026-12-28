@@ -1,0 +1,169 @@
+{
+ "elements": [
+  {
+   "decision_requise": "scinder F-06, et décider si le programme doit refuser les écarts listés (modification de la grammaire candidate)",
+   "id": "F-06",
+   "obligation_courante_inchangee": "Model epistemic distinctions declaration/availability/invocation/observation — candidate implementation tested; proof open",
+   "obligations_preparees": [
+    {
+     "critere": "les théorèmes nommés compilent, avertissements en erreurs, sans axiome ajouté",
+     "enonce": "Dans le modèle Lean, un terme déclaré n'est ni invoqué ni observé, et une cause exige deux extrémités observées.",
+     "id": "F-06-M",
+     "non_couvert": "aucun théorème ne porte sur la phase « disponible »",
+     "objet": "preuve du modèle",
+     "source": "P1_CONSOLIDATION/07_VALIDATION/P1_IR_GRAMMAR_CONVERGENCE_20261215/formal/IR_APPLICATION_GRAMMAR_CANDIDATE_V1.lean",
+     "statut_propose": "DEMONTREE_DANS_LE_MODELE si la compilation est rejouée",
+     "theoremes": [
+      "declaration_is_not_invocation",
+      "declared_event_is_not_observed",
+      "cause_relation_requires_observed_endpoints"
+     ]
+    },
+    {
+     "controle": {
+      "conforme": false,
+      "ecarts": [
+       "une invocation portant le statut AVAILABLE_NOT_INVOKED est acceptée",
+       "une invocation portant le statut EVENT_DECLARED est acceptée"
+      ],
+      "matrice": {
+       "AVAILABLE_NOT_INVOKED": {
+        "declaration": "REFUSEE:METHOD_DECLARATION_EPISTEMIC_STATUS_INVALID",
+        "invocation": "ACCEPTEE"
+       },
+       "DECLARED_NOT_EXECUTED": {
+        "declaration": "ACCEPTEE",
+        "invocation": "REFUSEE:INVOCATION_STATUS_CONTRADICTS_DECLARATION"
+       },
+       "ERROR_OBSERVED": {
+        "declaration": "REFUSEE:METHOD_DECLARATION_EPISTEMIC_STATUS_INVALID",
+        "invocation": "ACCEPTEE"
+       },
+       "EVENT_DECLARED": {
+        "declaration": "REFUSEE:METHOD_DECLARATION_EPISTEMIC_STATUS_INVALID",
+        "invocation": "ACCEPTEE"
+       },
+       "EVENT_OBSERVED": {
+        "declaration": "REFUSEE:METHOD_DECLARATION_EPISTEMIC_STATUS_INVALID",
+        "invocation": "ACCEPTEE"
+       },
+       "INVOCATION_OBSERVED": {
+        "declaration": "REFUSEE:METHOD_DECLARATION_EPISTEMIC_STATUS_INVALID",
+        "invocation": "ACCEPTEE"
+       },
+       "OPERATION_OBSERVED": {
+        "declaration": "REFUSEE:METHOD_DECLARATION_EPISTEMIC_STATUS_INVALID",
+        "invocation": "ACCEPTEE"
+       },
+       "STATE_OBSERVED": {
+        "declaration": "REFUSEE:METHOD_DECLARATION_EPISTEMIC_STATUS_INVALID",
+        "invocation": "ACCEPTEE"
+       },
+       "TRANSFORMATION_EXECUTED": {
+        "declaration": "REFUSEE:METHOD_DECLARATION_EPISTEMIC_STATUS_INVALID",
+        "invocation": "ACCEPTEE"
+       },
+       "UNKNOWN": {
+        "declaration": "REFUSEE:METHOD_DECLARATION_EPISTEMIC_STATUS_INVALID",
+        "invocation": "ACCEPTEE"
+       }
+      }
+     },
+     "critere": "matrice exhaustive statut × nature sans écart, puis correspondance démontrée entre les statuts du programme et les phases du modèle",
+     "enonce": "Le programme refuse tout terme dont le statut contredit sa nature (déclaration, disponibilité, invocation, observation).",
+     "id": "F-06-I",
+     "non_couvert": "aucune preuve ne relie le programme Python au modèle Lean",
+     "objet": "conformité de l'implémentation",
+     "statut_propose": "OUVERTE"
+    }
+   ]
+  },
+  {
+   "decision_requise": "construire ou non une planification de capacité : ce serait une fonction nouvelle, pas une récupération",
+   "id": "Resources",
+   "lecture": "Ces budgets bornent des actions ou une durée ; aucun ne planifie la capacité d'une ressource partagée.",
+   "mecanismes_voisins_retrouves": [
+    {
+     "fait": "accepte capacity_value et capacity_unit dans une observation ; aucune comparaison à une demande, aucune réservation",
+     "ou": "obsidia_product_mission_delegation_review_v1 (BUILD04)"
+    },
+    {
+     "fait": "refuse une ressource indisponible, sinon HOLD sans mandat natif ; désormais appelé par GOUVERNER et CONSTRUIRE",
+     "ou": "obsidia_product_resource_admission_v1 (BUILD11)"
+    },
+    {
+     "fait": "budget d'ACTIONS par mission (max_actions, remaining_action_budget, refus PLAN_EXCEEDS_REMAINING_ACTION_BUDGET)",
+     "ou": "scripts/obsidia_bounded_mission_v0"
+    },
+    {
+     "fait": "refus DAAW_BUDGET_EXCEEDED pour le même budget d'actions",
+     "ou": "scripts/obsidia_mission_authority_v0"
+    },
+    {
+     "fait": "budget de TEMPS pour une commande de test",
+     "ou": "scripts/obsidia_build"
+    }
+   ],
+   "recherche": {
+    "motifs": [
+     "budget de ressources",
+     "allocation",
+     "réservation de capacité",
+     "planification de capacité",
+     "capacity plan",
+     "class …Budget"
+    ],
+    "references_git": [
+     "codex1",
+     "codex2",
+     "historique",
+     "p1",
+     "HEAD"
+    ],
+    "resultat": "aucun mécanisme d'allocation ou de planification"
+   },
+   "statut_retenu": "lecture disponible, planification non retrouvée"
+  },
+  {
+   "conforme": true,
+   "contrats": [
+    {
+     "preuve_exigee": "référence à l'arête source",
+     "produite_par": "adaptateurs (LLVM, WebAssembly, analyse de code)",
+     "relation": "CONTROL_SUCCESSOR",
+     "sens": "arête immédiate du graphe de contrôle, déclarée ou observée",
+     "transitive": false,
+     "usages": [
+      "obsidia_ir_candidate_grammar_v1 : profil d'extrémités (opération, événement, état)",
+      "obsidia_codex2/ir_grammar_model.py : relation du modèle Codex 2",
+      "candidate/codex2_tinygrad_reverse/tests/test_ir_sufficiency.py"
+     ]
+    },
+    {
+     "limite": "l'algèbre compose deux arêtes ; un chemin plus long n'est pas composé par elle, car la relation dérivée n'est pas un genre de la grammaire",
+     "preuve_exigee": "les preuves de toutes les arêtes composées",
+     "produite_par": "obsidia_ir_relation_algebra_candidate_v1.compose_relations seulement",
+     "relation": "CONTROL_REACHABILITY_CANDIDATE",
+     "sens": "il existe un chemin d'arêtes immédiates ; ne dit ni qu'il est emprunté, ni qu'il est immédiat",
+     "transitive": true,
+     "usages": [
+      "algèbre de relations de P1 et copie de référence dans Codex 2",
+      "obsidia_p1_registry_replay_v1 : rejeu des registres"
+     ]
+    }
+   ],
+   "controles": {
+    "aucune_arete_immediate_creee": true,
+    "aucune_cause": true,
+    "chemin_discontinu": true,
+    "compose_vaut_atteignabilite": true,
+    "preuves_des_deux_aretes_conservees": true
+   },
+   "decision_requise": "marquer l'ancien registre comme remplacé, ou le garder comme divergence ouverte",
+   "divergence_conservee": "le registre IR_RELATION_COMPOSITION_CANDIDATE (15/12) annonce CONTROL_SUCCESSOR ; le moteur et le registre ultérieur annoncent l'atteignabilité",
+   "id": "RELATIONS_DE_CONTROLE"
+  }
+ ],
+ "loi_canonique_modifiee": false,
+ "schema": "P1_METADATA_03_STRUCTURAL_OBLIGATIONS_V1"
+}

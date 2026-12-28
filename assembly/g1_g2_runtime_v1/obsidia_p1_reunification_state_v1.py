@@ -209,20 +209,21 @@ MANQUE = {6: "consommateur produit authentifié", 7: "orchestration produit rée
 DECISION = {5: "H5", 9: "H9", "C01": "H4", "C03": "H10", "C20": "H9", "C22": "H2", "C26": "H3", "C27": "H4"}
 
 
-def couverture() -> dict:
+def couverture(chaines_f=None, chaines_c=None, dormant=None, manque=None) -> dict:
+    chaines_f, chaines_c, dormant, manque = chaines_f or CHAINES_F, chaines_c or CHAINES_C, DORMANT if dormant is None else dormant, manque or MANQUE
     dos = _lire(REPO / "P1_CONSOLIDATION" / "00_DIRECTION" / "P1_INTERFACE_CONNECTION_DOSSIER_V1.json")
 
     def fiche(cle, nom, existe, raccorde, executable, chaines, souverain) -> dict:
         rep = {"existe": existe, "raccorde": raccorde, "executable": executable, "fonctionne_conjointement": list(chaines) or "NON",
-               "dormant": DORMANT.get(cle, "NON"), "manque_reellement": MANQUE.get(cle, "rien d'identifié au-delà de ses limites déclarées"), "decision_humaine": DECISION.get(cle, "NON"), "autorisation_souveraine": souverain}
-        return {"id": cle, "nom": nom, "reponses": rep, "synthese": ("exercée dans " + ", ".join(chaines) if chaines else "non établie, structure ou tests seulement" if not existe else "exécutable séparément" if executable else "non exécutable") + (f" ; manque : {MANQUE[cle]}" if cle in MANQUE else "")}
+               "dormant": dormant.get(cle, "NON"), "manque_reellement": manque.get(cle, "rien d'identifié au-delà de ses limites déclarées"), "decision_humaine": DECISION.get(cle, "NON"), "autorisation_souveraine": souverain}
+        return {"id": cle, "nom": nom, "reponses": rep, "synthese": ("exercée dans " + ", ".join(chaines) if chaines else "non établie, structure ou tests seulement" if not existe else "exécutable séparément" if executable else "non exécutable") + (f" ; manque : {manque[cle]}" if cle in manque else "")}
 
-    f15 = [fiche(x["n"], x["nom"], x["categories_finales"]["construite"], x["etats"]["appelable_en_cli"], x["etats"]["appelable_en_cli"], CHAINES_F.get(x["n"], ()), "OUI (KX108)" if x["categories_finales"]["necessite_autorisation"] else "seulement pour un effet réel")
+    f15 = [fiche(x["n"], x["nom"], x["categories_finales"]["construite"], x["etats"]["appelable_en_cli"], x["etats"]["appelable_en_cli"], chaines_f.get(x["n"], ()), "OUI (KX108)" if x["categories_finales"]["necessite_autorisation"] else "seulement pour un effet réel")
            for x in dos["A_fonctionnalites_commerciales"]["elements"]]
     f27 = []
     for x in dos["B_fonctions_techniques"]["elements"]:
         cli = "CLI" in x["acces_client"]
-        f27.append({**fiche(x["id"], x["capacite"], x["statut_P1"] != "Non établie", cli, cli or bool(x["tests_relies"]), CHAINES_C.get(x["id"], ()), "HOLD (KX108)"), "statut_matrice_inchange": x["statut_P1"]})
+        f27.append({**fiche(x["id"], x["capacite"], x["statut_P1"] != "Non établie", cli, cli or bool(x["tests_relies"]), chaines_c.get(x["id"], ()), "HOLD (KX108)"), "statut_matrice_inchange": x["statut_P1"]})
     c105 = dos["C_dispositions_constitutionnelles"]["etat_courant_S31_12_12"]
     return {"schema": "P1_METADATA_02_COUVERTURE_V1", "lecture": "Trois dimensions distinctes. « Exercée dans une chaîne » signifie appelée en laboratoire avec les autres organes, pas qualifiée pour un client. Les statuts de la matrice ne sont pas relevés par cette campagne.",
             "fonctions_commerciales": f15, "capacites_techniques": f27,

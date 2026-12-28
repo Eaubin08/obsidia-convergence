@@ -2,11 +2,110 @@
  "nom": "remise-bornee",
  "titre": "Calcul borné",
  "objectif": "Construire un total borné à partir d'un prix et d'une quantité",
- "formats": ["PYTHON_SOURCE"],
+ "formats": [
+  "PYTHON_SOURCE"
+ ],
  "cible": "periphery/agents/p1_lab_total.py",
- "fonctions": ["total"],
+ "fonctions": [
+  "total"
+ ],
  "source": "def total(prix, quantite):\n    return prix * quantite + quantite\n",
- "specification": {"total": "(prix + 1) * quantite"},
- "cas": [{"nom": "simple", "expression": "total(2, 3)", "attendu": 9}],
- "demande": {"schema": "OBSIDIA_PRODUCT_REQUEST_V1", "request_id": "lab-req-1", "domain": "lab_domain", "intent": "construire un calcul", "operation": "create_work_item", "actor_ref": "client:lab:1", "organization_ref": "client:org:lab", "mandate_ref": "client:mandate:lab", "purpose": "laboratoire", "jurisdiction_ref": "client:lab:site"}
+ "specification": {
+  "total": "(prix + 1) * quantite"
+ },
+ "cas": [
+  {
+   "nom": "simple",
+   "expression": "total(2, 3)",
+   "attendu": 9
+  }
+ ],
+ "demande": {
+  "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
+  "request_id": "lab-req-1",
+  "domain": "lab_domain",
+  "intent": "construire un calcul",
+  "operation": "create_work_item",
+  "actor_ref": "client:lab:1",
+  "organization_ref": "client:org:lab",
+  "mandate_ref": "client:mandate:lab",
+  "purpose": "laboratoire",
+  "jurisdiction_ref": "client:lab:site"
+ },
+ "traduction_domaine": {
+  "demande": {
+   "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
+   "request_id": "demo-request-01",
+   "domain": "facility_ops",
+   "intent": "record an asset reading",
+   "operation": "inspect_asset",
+   "actor_ref": "client:lab:actor:7",
+   "organization_ref": "client:lab:org:3",
+   "operation_payload": {
+    "metric_name": "temperature",
+    "value": 19.5,
+    "unit": "degC",
+    "evidence": "client:lab:evidence:reading-1",
+    "reported_unit": "degC",
+    "normalized_unit": "degC"
+   },
+   "evidence_refs": [
+    "client:lab:evidence:reading-1"
+   ],
+   "purpose": "maintenance review",
+   "jurisdiction_ref": "client:lab:site:3"
+  },
+  "contrat": {
+   "schema": "OBSIDIA_UDIP_DOMAIN_CONTRACT_V1",
+   "contract_ref": "client:lab:contract:facility_ops:v1",
+   "version": "1",
+   "domain_id": "facility_ops",
+   "operation": "inspect_asset",
+   "bindings": {
+    "metric": "operation_payload.metric_name",
+    "value": "operation_payload.value",
+    "unit": "operation_payload.unit",
+    "evidence_ref": "operation_payload.evidence"
+   },
+   "required_payload_fields": [
+    "metric_name",
+    "value",
+    "unit",
+    "evidence"
+   ],
+   "consistency_groups": [
+    [
+     "operation_payload.unit",
+     "operation_payload.reported_unit",
+     "operation_payload.normalized_unit"
+    ]
+   ]
+  },
+  "contexte": {
+   "actor_ref": "client:lab:actor:7",
+   "declared_identity_ref": "client:lab:actor:7",
+   "identity_state": "DECLARED_UNVERIFIED",
+   "identity_evidence_refs": [],
+   "function_ref": "maintenance_reviewer",
+   "active_hat_ref": "client:lab:hat:review",
+   "jurisdiction_ref": "client:lab:site:3",
+   "domain_ref": "facility_ops",
+   "requested_action_ref": "inspect_asset",
+   "capability_ref": "client:lab:capability:observe",
+   "habilitation_ref": "client:lab:mandate:pending",
+   "provenance_ref": "client:lab:source:1",
+   "information_class": "WORK_PRODUCT",
+   "purpose_ref": "maintenance review",
+   "obligation_refs": [
+    "obligation:record-source"
+   ],
+   "limit_refs": [
+    "limit:no-write"
+   ],
+   "competent_authority_ref": "client:lab:authority:declared",
+   "evidence_refs": [
+    "client:lab:evidence:reading-1"
+   ]
+  }
+ }
 }

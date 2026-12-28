@@ -1,0 +1,64 @@
+{
+ "HOLD": "CONSERVE",
+ "elements": [
+  {
+   "decision_requise": "reconnaître la version présente comme nouvelle référence, ou restaurer la version attendue",
+   "divergence": {
+    "absentes": [],
+    "ajoutees": [
+     "OSTradClient.project_readonly"
+    ],
+    "codes_retires": [],
+    "corps_modifies": [
+     "OSTradResult",
+     "OSTradClient",
+     "OSTradClient.translate_and_build_ir",
+     "AgentObsidure",
+     "AgentObsidure.phase_a_audit",
+     "AgentObsidure.run_cycle"
+    ],
+    "identiques": 86,
+    "signatures_incompatibles": []
+   },
+   "empreinte_attendue": "fbf8f84de0f21e74f2b5faa55a6e6cef38b2a3fc812e26a6636935da06030d25",
+   "empreinte_presente": "cb341f23e72b0b7dc215b991a9b13dab852048d2213805bd0b7e8143ab371dc1",
+   "explication": "ajout du client OS3 borné : flux distant refusé, contexte constitutionnel, projection en lecture seule. Divergence expliquée, non reconnue.",
+   "module": "periphery.agents.agent_obsidure",
+   "statut": "HASH_DIVERGENT",
+   "version_attendue_retrouvee": {
+    "autre_exemplaire": "dépôt local obsidia-kx108-periphery-fix",
+    "chemin": "candidate/codex2_tinygrad_reverse/references/kernel_native_action_search_index/c515_abi/agent_obsidure.py",
+    "conforme_au_manifeste": true,
+    "sha256": "fbf8f84de0f21e74f2b5faa55a6e6cef38b2a3fc812e26a6636935da06030d25"
+   }
+  },
+  {
+   "decision_requise": "épingler ou non d72a0528… après relecture",
+   "empreinte_attendue": null,
+   "empreinte_presente": "d72a0528671203b08f707d1daccc443b4f0f47dfda86518b0b538cfe39ce77f2",
+   "explication": "La provenance est établie. Aucune empreinte de référence n'a été reconnue : la notice V3.1 demande elle-même que UNPINNED_PRESENT reste en HOLD.",
+   "filiation": [
+    {
+     "origine": "obsidia-kx108-periphery-fix, commit beaa75bf9",
+     "revision": "G575",
+     "sha256": "904b430bf3844881f789cff5e5b0df155fc972f1f22a33e7dc9ded16c510f6a4"
+    },
+    {
+     "origine": "P1_S32_ECOM_G575_V2_LAB (annoncé « 16 PASS, signé » par la notice V3.1)",
+     "revision": "S32 V2",
+     "sha256_debut": "2910d7bd9e12552a"
+    },
+    {
+     "origine": "P1_S32_ECOM_G575_V3_SCOPED_LAB puis V3_1_PORTABILITY_LAB ; identique à la version présente ; entrée dans P1 par bd04e59",
+     "revision": "S32 V3 et V3.1",
+     "sha256_debut": "d72a0528671203b0"
+    }
+   ],
+   "module": "periphery.ecom_attestation",
+   "statut": "UNPINNED_PRESENT"
+  }
+ ],
+ "manifeste_modifie": false,
+ "schema": "P1_METADATA_03_PORTABILITY_PROVENANCE_V1",
+ "statut_du_controle": "HOLD"
+}

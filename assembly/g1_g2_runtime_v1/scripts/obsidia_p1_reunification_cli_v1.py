@@ -1,10 +1,11 @@
-"""Zone `fonctions reunification` : moteurs des trois Codex composés, chaînes GOUVERNER / OPTIMISER / CONSTRUIRE (P1-METADATA-02).
+"""Zone `fonctions reunification` : moteurs des trois Codex composés, chaînes GOUVERNER / OPTIMISER / CONSTRUIRE (P1-METADATA-02), organes natifs raccordés (P1-METADATA-03).
 
 NON SOUVERAIN. Code 0 : contrôle ou chaîne conforme ; code 2 : refus, divergence ou chaîne arrêtée. La porte KX108 répond HOLD.
 """
 from __future__ import annotations
 
 import json
+import zipfile
 from pathlib import Path
 
 
@@ -19,13 +20,13 @@ def _j(p: str):
 
 def enregistrer(top, F) -> None:
     out = F.out
-    DOSSIER = F.REPO / "P1_CONSOLIDATION" / "07_VALIDATION" / "P1_METADATA_02"
+    DOSSIER = F.REPO / "P1_CONSOLIDATION" / "07_VALIDATION" / "P1_METADATA_03"
 
     def protege(f):
         def g(a) -> int:
             try:
                 return f(a)
-            except (_U().ReunificationError, OSError, json.JSONDecodeError, KeyError, SyntaxError) as exc:
+            except (_U().ReunificationError, OSError, json.JSONDecodeError, KeyError, SyntaxError, ValueError, zipfile.BadZipFile) as exc:
                 out(f"Refus : {type(exc).__name__}: {str(exc)[:200]}")
                 return 2
         return g
@@ -33,14 +34,32 @@ def enregistrer(top, F) -> None:
     def montrer(r: dict, a) -> int:
         for i, e in enumerate(r["etapes"], 1):
             out(f"  {i}. {e['etape']} : {e['statut']}  [{e['organe']}]")
-            for k in ("constats", "manques", "problemes", "raisons", "raison", "ecarts"):
+            for k in ("constats", "manques", "problemes", "raisons", "raison", "ecarts", "signalements", "mesures"):
                 if e.get(k):
                     out(f"       {k} : {json.dumps(e[k], ensure_ascii=False)}")
             for n, v in (e.get("fonctions") or {}).items():
                 out(f"       {n} : {v['verdict']}" + (f" ({v.get('raison') or v.get('dependances')})" if v.get("raison") or v.get("dependances") else ""))
+        if "organes" not in r:
+            out("Organes natifs non consultés : ajoutez --contexte (sans valeur : contexte synthétique d'exemple).")
         out(f"Chaîne {r['chaine']} : {r['status']}. Aucune exécution autorisée ; KX108 répond {r['porte'].get('status')}.")
         rc = F._sortie_scellee(a, r)
         return rc or (0 if r["conforme"] else 2)
+
+    def organes(a) -> dict:
+        """Paramètres des organes natifs. Un point de reprise vient d'une sortie scellée, jamais d'un fichier libre."""
+        if not a.contexte:
+            if a.reprise or getattr(a, "exiger", None):
+                raise ValueError("CONTEXTE_REQUIS:--reprise et --exiger supposent --contexte")
+            return {}
+        import obsidia_p1_chain_organs_v1 as B
+        precedent = None
+        if a.reprise:
+            ok, corps = F._relire_scelle(a.reprise)[:2]
+            points = (corps.get("candidate", {}).get("dossier_de_relecture") or {}).get("points_de_reprise") if ok else None
+            if not points:
+                raise ValueError("POINT_DE_REPRISE_ABSENT_OU_ALTERE")
+            precedent = points[-1]
+        return {"contexte": B.contexte(None if a.contexte == "EXEMPLE" else Path(a.contexte)), "precedent": precedent}
 
     def gouverner(a) -> int:
         org = _j(a.entree)
@@ -51,7 +70,7 @@ def enregistrer(top, F) -> None:
         if ref and not ref[0]:
             out("Refus : référence altérée.")
             return 2
-        return montrer(_U().chaine_gouverner(org, admin=lambda op: F._admin(op, Path(a.entree), a.at), reference=ref[1]["candidate"]["empreintes"] if ref else None), a)
+        return montrer(_U().chaine_gouverner(org, admin=lambda op: F._admin(op, Path(a.entree), a.at), reference=ref[1]["candidate"]["empreintes"] if ref else None, base=Path(a.base), at=a.at, **organes(a)), a)
 
     def confine(src: str, cas: list) -> dict:
         import obsidia_p1_engineering_projects_v1 as EP
@@ -59,10 +78,38 @@ def enregistrer(top, F) -> None:
 
     def optimiser(a) -> int:
         lire = lambda p: Path(p).read_text(encoding="utf-8")  # noqa: E731
-        return montrer(_U().chaine_optimiser(lire(a.avant), lire(a.apres), a.fonctions.split(","), objectif=a.objectif, cas=_j(a.cas) if a.cas else None, tester=confine), a)
+        return montrer(_U().chaine_optimiser(lire(a.avant), lire(a.apres), a.fonctions.split(","), objectif=a.objectif, cas=_j(a.cas) if a.cas else None, tester=confine, base=Path(a.base), exiger=a.exiger, **organes(a)), a)
 
     def construire(a) -> int:
-        return montrer(_U().chaine_construire(_j(a.besoin), mandat=_j(a.mandat) if a.mandat else None, base=Path(a.base)), a)
+        return montrer(_U().chaine_construire(_j(a.besoin), mandat=_j(a.mandat) if a.mandat else None, base=Path(a.base), **organes(a)), a)
+
+    def eprouver(a) -> int:
+        import obsidia_p1_organ_trials_v1 as T
+        noms = a.epreuve or None
+        if noms and set(noms) - set(T.EPREUVES):
+            out("Refus : épreuve inconnue. Épreuves : " + ", ".join(T.EPREUVES))
+            return 2
+        r = T.eprouver(noms)
+        for x in r["epreuves"]:
+            out(f"  {x['epreuve']:<20} {x['influence']:<30} {x['alteration']}")
+        out(f"{r['influents']} organes influents sur {r['nombre']} épreuves ; {r['autorisations']} autorisation. Influence démontrée en laboratoire, pas en production.")
+        return F._sortie_scellee(a, r) or (0 if r["influents"] == r["nombre"] and not r["autorisations"] else 2)
+
+    def programmes(a) -> int:
+        import obsidia_p1_s35_programs_v1 as P
+        r = P.rejouer(Path(a.archive))
+        for x in r:
+            out(f"  {'CONFORME' if x['conforme'] else 'NON CONFORME'}  {x['programme']} — {x['resultat']}")
+        return 0 if all(x["conforme"] for x in r) else 2
+
+    def questions(a) -> int:
+        import obsidia_p1_structural_obligations_v1 as Q
+        for x in Q.etat()["elements"]:
+            out(f"  {x['id']} — à décider : {x['decision_requise']}")
+            for o in x.get("obligations_preparees", ()):
+                out(f"       {o['id']} ({o['objet']}) : {o['statut_propose']}" + "".join(f" ; {e}" for e in o.get("controle", {}).get("ecarts", ())))
+        out("Aucune loi canonique n'est modifiée : ces éléments sont préparés pour décision.")
+        return 0
 
     def representer(a) -> int:
         r = _U().representer(_j(a.fichier), source_ref="fichier:" + Path(a.fichier).name)
@@ -111,14 +158,16 @@ def enregistrer(top, F) -> None:
         r = P.inspect_portability(P.load_manifest(), runtime_root=F.RUNTIME)
         for e in r["entries"]:
             out(f"  {e['status']:<26} {e['module']}")
+        for e in _j(DOSSIER / "PORTABILITE_PROVENANCE.json")["elements"]:
+            out(f"  {e['module']} : {e['explication']} À décider : {e['decision_requise']}.")
         out(f"{r['status']}" + (f" : {r['reason']}" if r["reason"] else "") + " — une empreinte épinglée n'est pas une autorisation.")
         return 0 if r["portable_closure_verified"] else 2
 
     def lots(a) -> int:
         d = _j(DOSSIER / "ETAT_LOTS.json")
         for l in d["lots"]:
-            if (not a.etat or l["etat"] == a.etat) and (not a.id or l["lot"] == a.id):
-                out(f"  {l['lot']} [{l['etat']}] {l['module'].split('07_VALIDATION/')[-1]} — {l['motif']}")
+            if (not a.etat or l["etat"] == a.etat) and (not a.qualification or l.get("qualification") == a.qualification) and (not a.id or l["lot"] == a.id):
+                out(f"  {l['lot']} [{l['etat']}{' · ' + l['qualification'] if 'qualification' in l else ''}] {l['module'].split('07_VALIDATION/')[-1]} — {l['motif']}")
         out(f"{len(d['lots'])} lots : " + ", ".join(f"{k} {v}" for k, v in d["bilan"].items()))
         return 0
 
@@ -140,9 +189,16 @@ def enregistrer(top, F) -> None:
             x.add_argument("--sortie")
         return x
 
-    x = cmd("gouverner", gouverner, True); x.add_argument("--entree", default=str(F.DEFAULT_INPUT)); x.add_argument("--at", default="2026-12-15T10:00:00Z"); x.add_argument("--reference")
-    x = cmd("optimiser", optimiser, True); x.add_argument("avant"); x.add_argument("apres"); x.add_argument("--fonctions", required=True); x.add_argument("--objectif", required=True); x.add_argument("--cas")
-    x = cmd("construire", construire, True); x.add_argument("--besoin", required=True); x.add_argument("--mandat")
+    def organique(x) -> None:
+        x.add_argument("--contexte", nargs="?", const="EXEMPLE")
+        x.add_argument("--reprise")
+
+    x = cmd("gouverner", gouverner, True); x.add_argument("--entree", default=str(F.DEFAULT_INPUT)); x.add_argument("--at", default="2026-12-15T10:00:00Z"); x.add_argument("--reference"); organique(x)
+    x = cmd("optimiser", optimiser, True); x.add_argument("avant"); x.add_argument("apres"); x.add_argument("--fonctions", required=True); x.add_argument("--objectif", required=True); x.add_argument("--cas"); x.add_argument("--exiger", choices=["duree", "memoire", "instructions_executees", "complexite"]); organique(x)
+    x = cmd("construire", construire, True); x.add_argument("--besoin", required=True); x.add_argument("--mandat"); organique(x)
+    x = cmd("organes", eprouver, True); x.add_argument("epreuve", nargs="*")
+    x = cmd("programmes", programmes); x.add_argument("--archive", required=True)
+    cmd("questions", questions)
     x = cmd("representer", representer, True); x.add_argument("fichier")
     x = cmd("induire", induire, True); x.add_argument("exemples"); x.add_argument("--candidats")
     x = cmd("equivalence", equivalence); x.add_argument("--source", required=True); x.add_argument("--cible", required=True); x.add_argument("--domaine", default="int")
@@ -150,5 +206,5 @@ def enregistrer(top, F) -> None:
     cmd("lois", lois)
     x = cmd("registres", registres, True); x.add_argument("--lean", action="store_true"); x.add_argument("--detail", action="store_true")
     cmd("portabilite", portabilite)
-    x = cmd("lots", lots); x.add_argument("--etat"); x.add_argument("--id")
+    x = cmd("lots", lots); x.add_argument("--etat"); x.add_argument("--qualification"); x.add_argument("--id")
     x = cmd("couverture", couverture); x.add_argument("--id")

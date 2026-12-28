@@ -26,7 +26,7 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   mission     declarer REF … --entree org.json | creer NOM … | etat|suspendre|decision|reprendre|verifier-reprise NOM
   offres      perimetre [--domaine D] | modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
   metadonnees synthese | contrat | chercher TEXTE | voir UID | relations | omissions | lots | verifier   catalogue du patrimoine (P1, Codex 1, Codex 2, historique), lecture seule
-  reunification gouverner | optimiser AVANT APRES | construire | representer | induire | equivalence | analyser | lois | registres | portabilite | lots | couverture   moteurs des trois Codex composés, porte KX108 = HOLD
+  reunification gouverner | optimiser AVANT APRES | construire | organes | programmes | questions | representer | induire | equivalence | analyser | lois | registres | portabilite | lots | couverture   moteurs des trois Codex composés, porte KX108 = HOLD
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
 """
 from __future__ import annotations

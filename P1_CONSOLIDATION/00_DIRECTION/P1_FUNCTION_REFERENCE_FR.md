@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (86 commandes)
+## Zone `fonctions` (89 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -1010,45 +1010,87 @@ Vérifie les empreintes du catalogue, les commits de conservation et la présenc
 
 ### `fonctions reunification gouverner`
 
-Chaîne GOUVERNER : vues d'administration natives, double représentation, forme des missions, responsabilités, délégations, contrôle, continuité, porte KX108.
+Chaîne GOUVERNER : vues d'administration natives, double représentation, forme des missions, responsabilités, délégations, contrôle, continuité, porte KX108. Avec --contexte : organes natifs (workflows, contrats, pouvoirs, Sigma, continuité, mémoire…), dont un refus arrête la chaîne.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification gouverner`
-- **Paramètres** : `--sortie`; `--entree`; `--at`; `--reference`
-- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.chaine_gouverner, obsidia_product_admin_cli_v1, obsidia_product_structural_optimization_v1.analyze_structure
+- **Paramètres** : `--sortie`; `--entree`; `--at`; `--reference`; `--contexte`; `--reprise`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.chaine_gouverner, obsidia_product_admin_cli_v1, obsidia_product_structural_optimization_v1.analyze_structure, obsidia_p1_chain_organs_v1.gouverner
 - **Résultat** : Étapes, constats et état de continuité ; code 0 si la chaîne va à son terme, 2 sinon
-- **Préconditions** : Enveloppe P1_PRODUCT_ADMIN_DATA_V1 ; --at en ISO 8601 ; --reference : sortie scellée d'un passage précédent
-- **Refus et erreurs** : Vue native refusée ; référence altérée ; sortie existante
+- **Préconditions** : Enveloppe P1_PRODUCT_ADMIN_DATA_V1 ; --at en ISO 8601 ; --reference : sortie scellée d'un passage précédent ; --contexte [FICHIER] (sans valeur : contexte synthétique) ; --reprise : sortie scellée portant un point de reprise
+- **Refus et erreurs** : Vue native refusée ; référence altérée ; sortie existante ; refus d'un organe bloquant ; CONTEXTE_REQUIS ; POINT_DE_REPRISE_ABSENT_OU_ALTERE
 - **Preuves** : Empreintes des vues natives, du graphe et de la chaîne
 - **Effet** : ÉCRITURE seulement avec --sortie (fichier neuf)
 - **Limites** : Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Déclarations non authentifiées.
 
 ### `fonctions reunification optimiser`
 
-Chaîne OPTIMISER : compare deux versions d'un module Python, prouve ou réfute la préservation des fonctions, mesure, prépare une mission candidate.
+Chaîne OPTIMISER : compare deux versions d'un module Python, prouve ou réfute la préservation des fonctions, mesure, prépare une mission candidate. Avec --contexte : organes natifs (workflows, contrats, pouvoirs, Sigma, continuité, mémoire…), dont un refus arrête la chaîne.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification optimiser`
-- **Paramètres** : `--sortie`; `avant` (obligatoire); `apres` (obligatoire); `--fonctions` (obligatoire); `--objectif` (obligatoire); `--cas`
-- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.chaine_optimiser, obsidia_codex2.native_math_contracts.qualify_expression_pair, obsidia_product_structural_optimization_v1, obsidia_p1_engineering_projects_v1.run_sandbox_tests
+- **Paramètres** : `--sortie`; `avant` (obligatoire); `apres` (obligatoire); `--fonctions` (obligatoire); `--objectif` (obligatoire); `--cas`; `--exiger` [duree|memoire|instructions_executees|complexite]; `--contexte`; `--reprise`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.chaine_optimiser, obsidia_codex2.native_math_contracts.qualify_expression_pair, obsidia_product_structural_optimization_v1, obsidia_p1_engineering_projects_v1.run_sandbox_tests, obsidia_p1_chain_organs_v1.optimiser
 - **Résultat** : Verdict par fonction, écarts mesurés ; code 0 si tout est préservé, 2 sinon
-- **Préconditions** : Deux fichiers Python ; --cas : liste JSON {nom, expression, attendu|leve}
-- **Refus et erreurs** : PERDUE, CONTRE_EXEMPLE, INDECIDE, SIGNATURE_MODIFIEE ou DEPENDANCE_NON_PRESERVEE arrêtent la chaîne
+- **Préconditions** : Deux fichiers Python ; --cas : liste JSON {nom, expression, attendu|leve} ; --contexte [FICHIER] (sans valeur : contexte synthétique) ; --reprise : sortie scellée portant un point de reprise ; --exiger duree|memoire|instructions_executees|complexite
+- **Refus et erreurs** : PERDUE, CONTRE_EXEMPLE, INDECIDE, SIGNATURE_MODIFIEE ou DEPENDANCE_NON_PRESERVEE arrêtent la chaîne ; refus d'un organe bloquant ; CONTEXTE_REQUIS ; POINT_DE_REPRISE_ABSENT_OU_ALTERE
 - **Preuves** : Preuve polynomiale exacte, identité d'arbre ou cas bornés confinés
 - **Effet** : ÉCRITURE seulement avec --sortie ; avec --cas, exécution du code dans WSL confiné
-- **Limites** : Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Preuve sur entiers mathématiques ; la mesure est statique, pas un temps d'exécution.
+- **Limites** : Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Preuve sur entiers mathématiques ; les gains mesurés valent pour les cas fournis et ce poste ; une réduction de taille n'est pas un gain de vitesse.
 
 ### `fonctions reunification construire`
 
-Chaîne CONSTRUIRE : besoin traduit, capacités sous mandat, analyse du code, spécification prouvée si fournie, contrat BUILD09, candidat Obsidure confiné, qualification.
+Chaîne CONSTRUIRE : besoin traduit, capacités sous mandat, analyse du code, spécification prouvée si fournie, contrat BUILD09, candidat Obsidure confiné, qualification. Avec --contexte : organes natifs (workflows, contrats, pouvoirs, Sigma, continuité, mémoire…), dont un refus arrête la chaîne.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification construire`
-- **Paramètres** : `--sortie`; `--besoin` (obligatoire); `--mandat`
-- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.chaine_construire, obsidia_p1_capability_resolver_v1, obsidia_p1_engineering_projects_v1
+- **Paramètres** : `--sortie`; `--besoin` (obligatoire); `--mandat`; `--contexte`; `--reprise`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.chaine_construire, obsidia_p1_capability_resolver_v1, obsidia_p1_engineering_projects_v1, obsidia_p1_chain_organs_v1.construire_apres
 - **Résultat** : Étapes et statut de qualification ; code 0 si le candidat est prêt pour relecture, 2 sinon
-- **Préconditions** : Besoin JSON : nom, titre, objectif, formats, cible, fonctions, source, cas ; facultatifs : specification, demande (OBSIDIA_PRODUCT_REQUEST_V1) ; mandat JSON
-- **Refus et erreurs** : BESOIN_INCOMPLET ; capacité hors mandat ; fonction absente ; spécification non prouvée ; projet existant ; cas en échec
+- **Préconditions** : Besoin JSON : nom, titre, objectif, formats, cible, fonctions, source, cas ; facultatifs : specification, demande (OBSIDIA_PRODUCT_REQUEST_V1) ; mandat JSON ; --contexte [FICHIER] (sans valeur : contexte synthétique) ; --reprise : sortie scellée portant un point de reprise
+- **Refus et erreurs** : BESOIN_INCOMPLET ; capacité hors mandat ; fonction absente ; spécification non prouvée ; projet existant ; cas en échec ; refus d'un organe bloquant ; CONTEXTE_REQUIS ; POINT_DE_REPRISE_ABSENT_OU_ALTERE
 - **Preuves** : Contrat, candidat et chaîne identifiés par SHA-256
 - **Effet** : ÉCRITURE du projet candidat dans --base ; exécution des cas dans WSL confiné
 - **Limites** : Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Aucun fichier du dépôt n'est modifié.
+
+### `fonctions reunification organes`
+
+Contre-épreuves des organes natifs : une altération réelle doit arrêter la chaîne ou changer le dossier de relecture.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification organes`
+- **Paramètres** : `--sortie`; `epreuve` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_organ_trials_v1.eprouver
+- **Résultat** : Influence constatée par épreuve ; code 0 si toutes influent, 2 sinon
+- **Préconditions** : Noms d'épreuves facultatifs (toutes par défaut) ; WSL
+- **Refus et erreurs** : Épreuve inconnue ; une exception n'est pas comptée comme influence
+- **Preuves** : Résultat sain et résultat altéré, côte à côte
+- **Effet** : ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés
+- **Limites** : Laboratoire, non souverain : aucune autorisation.
+
+### `fonctions reunification programmes`
+
+Rejoue les harnais des programmes de campagne S35-B retrouvés, contre la révision exacte de chacun.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification programmes`
+- **Paramètres** : `--archive` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_s35_programs_v1.rejouer
+- **Résultat** : Verdict par programme ; code 0 si tous conformes, 2 sinon
+- **Préconditions** : --archive : P1_REUNIFICATION_INTEGRALE_20261213.zip
+- **Refus et erreurs** : PAQUETS_ABSENTS ; PAQUET_DIFFERENT_DE_LA_REFERENCE ; CHEMIN_HORS_DU_DOSSIER
+- **Preuves** : Empreintes des paquets et des harnais
+- **Effet** : Extraction dans un dossier temporaire supprimé ; archive lue seulement
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Programmes de campagne, pas fonctions du produit.
+
+### `fonctions reunification questions`
+
+Questions structurelles préparées pour décision : F-06 en deux obligations, Resources, relations de contrôle.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification questions`
+- **Paramètres** : aucun
+- **Fonctions natives réutilisées** : obsidia_p1_structural_obligations_v1.etat
+- **Résultat** : Décision attendue par question
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Aucun
+- **Preuves** : Contrôles exécutés sur la grammaire et l'algèbre réelles
+- **Effet** : LECTURE
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Aucune loi canonique n'est modifiée.
 
 ### `fonctions reunification representer`
 
@@ -1136,7 +1178,7 @@ Rejoue les 43 registres récupérés de Codex 1 contre les moteurs de P1.
 
 ### `fonctions reunification portabilite`
 
-Contrôle les empreintes et l'origine des dépendances épinglées.
+Contrôle les empreintes et l'origine des dépendances épinglées. Montre la provenance établie et la décision attendue.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification portabilite`
 - **Paramètres** : aucun
@@ -1153,14 +1195,14 @@ Contrôle les empreintes et l'origine des dépendances épinglées.
 État des 172 lots de réunification et motif.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification lots`
-- **Paramètres** : `--etat`; `--id`
-- **Fonctions natives réutilisées** : obsidia_p1_reunification_state_v1.construire
+- **Paramètres** : `--etat`; `--qualification`; `--id`
+- **Fonctions natives réutilisées** : obsidia_p1_native_reunification_state_v1.construire
 - **Résultat** : Liste et bilan
-- **Préconditions** : P1_METADATA_02/ETAT_LOTS.json
+- **Préconditions** : P1_METADATA_03/ETAT_LOTS.json
 - **Refus et erreurs** : Fichier absent
 - **Preuves** : Blobs Git et résultats de rejeu cités par lot
 - **Effet** : LECTURE
-- **Limites** : Aucun lot n'est autorisé : l'autorisation appartient au Fondateur et à KX108.
+- **Limites** : Aucun lot n'est autorisé : l'autorisation appartient au Fondateur et à KX108. Un successeur n'est pas un équivalent.
 
 ### `fonctions reunification couverture`
 

@@ -1,0 +1,1264 @@
+{
+ "candidate": {
+  "action_ticket_issued": false,
+  "authorizing": false,
+  "autorisations": 0,
+  "decision_authority": "KX108_ONLY",
+  "epreuves": [
+   {
+    "alteration": "dépendance circulaire entre deux tâches",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "3 étape(s), 2 liaison(s) : UNAUTHORIZED_CYCLE",
+     "execution_authorized": false,
+     "raisons": [
+      "Cycle détecté impliquant le nœud task:intake."
+     ],
+     "refus": [
+      "WORKFLOW"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.workflow",
+    "etape": "WORKFLOW",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "workflow",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "3 étape(s), 1 liaison(s) : COHERENT",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "responsable de mission inconnu",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS:MISSION_EXTENSION_HASH_INVALID",
+     "execution_authorized": false,
+     "raisons": [
+      "MISSION_EXTENSION_HASH_INVALID"
+     ],
+     "refus": [
+      "DOSSIERS DE MISSION"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.missions",
+    "etape": "DOSSIERS DE MISSION",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "missions",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "BOUND_DECLARATIVE_REVIEW",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "mission réclamant un effet réel chez le client",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS:mission:admin-review=EFFECT_POLICY_NOT_FAIL_CLOSED",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [
+      "CONTRATS DE MISSION",
+      "RESSOURCES"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.contrat",
+    "etape": "CONTRATS DE MISSION",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "contrats",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "PREPARES",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "ressource demandée déclarée indisponible",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "mission:admin-review→tool:desk : RESOURCE_EXPLICITLY_RESTRICTED"
+     ],
+     "refus": [
+      "RESSOURCES"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.ressource",
+    "etape": "RESSOURCES",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "contrats",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "2 demande(s) en HOLD (mandat natif non vérifié)",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "casquette compétente retirée",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "ACTIVE_HAT_MISSING_OR_AMBIGUOUS"
+     ],
+     "refus": [
+      "JURIDICTION"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.juridiction",
+    "etape": "JURIDICTION",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "pouvoirs",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "CANDIDATE_HAT_MATCH",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "un agent demande EXECUTE_WRITE",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "agent:triage:EXECUTE_WRITE : AGENT_CANNOT_SELF_AUTHORIZE_OR_EXECUTE"
+     ],
+     "refus": [
+      "SEPARATION DES POUVOIRS"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.separation",
+    "etape": "SEPARATION DES POUVOIRS",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "pouvoirs",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "RESPECTEE",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "familles d'acteurs non déclarées",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "actor:ada : FAMILLE_NON_DECLAREE:NATURAL_PERSON",
+      "actor:lin : FAMILLE_NON_DECLAREE:NATURAL_PERSON",
+      "agent:triage : FAMILLE_NON_DECLAREE:AI_AGENT"
+     ],
+     "refus": [
+      "FAMILLES D'AUTORITE"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.familles",
+    "etape": "FAMILLES D'AUTORITE",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "pouvoirs",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "3 acteur(s) classé(s)",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "référence à une disposition inexistante",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "REFERENCE_INCONNUE:ART-999"
+     ],
+     "refus": [
+      "CONSTITUTION"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.constitution",
+    "etape": "CONSTITUTION",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "constitution",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "3 disposition(s) liée(s) sur 105",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "unité non prévue par le registre OS4",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "OS4_REGISTRY_BINDING_NOT_QUALIFIED"
+     ],
+     "refus": [
+      "COUCHES OS0-OS4"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.os",
+    "etape": "COUCHES OS0-OS4",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "os",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "5 couches liées, mesure traduite",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "source externe d'un genre inconnu",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "EXTERNAL_REPORT_ENVELOPE_INVALID"
+     ],
+     "refus": [
+      "REMONTEE EXTERNE"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.remontee",
+    "etape": "REMONTEE EXTERNE",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "remontee",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "PASSIVE_REVIEW_REQUIRED",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [
+      "EXTERNAL_OR_CROSS_LAYER_SIGNAL_REQUIRES_REVIEW"
+     ],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "la seconde mesure disparaît de la restitution",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "ARTICLE11_SOURCE_BOUND_CORE_COVERAGE_INCOMPLETE"
+     ],
+     "refus": [
+      "NEUTRALITE DE LA RESTITUTION"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.neutralite",
+    "etape": "NEUTRALITE DE LA RESTITUTION",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "neutralite",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "ARTICLE11_SCOPED_SEMANTIC_REVIEW_COMPLETE",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "affectation sans preuve",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "CAUSAL_CONTRIBUTION_EVIDENCE_INCOMPLETE"
+     ],
+     "refus": [
+      "RESPONSABILITES CAUSALES"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.responsabilites",
+    "etape": "RESPONSABILITES CAUSALES",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "responsabilites",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "CAUSAL_CHAIN_REPRESENTED_CANDIDATE",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "une source d'interface gouvernée manque (copie de laboratoire)",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "{'legacy_bounded_apply_fail_closed': True, 'execution_driver_git_disposition': False, 'governed_apply_exposes_human_commit_review_eligibility': False, 'writer_commit_word_refers_to_capability_state': True, 'source_scoped_status': 'SOURCE_CONFIRMED_NO_GIT_DISPOSITION_IN_DRIVER'}"
+     ],
+     "refus": [
+      "INTERFACES D'ECRITURE"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.interfaces",
+    "etape": "INTERFACES D'ECRITURE",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "interfaces",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "FERMEES",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "offre déclarée validée sans décision",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "CHAMPS_DU_FONDATEUR_RENSEIGNES_SANS_DECISION_FONDATEUR_REF",
+      "OFFRE_DECLAREE_VALIDEE_AVEC_CHAMPS_MANQUANTS",
+      "VALIDATION_COMMERCIALE_NON_PORTEE_PAR_LA_CLI"
+     ],
+     "refus": [
+      "OFFRE"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.offre",
+    "etape": "OFFRE",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "offre",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "STRUCTURE_CONFORME, non validée",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "une source protégée ne correspond plus à son empreinte",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "MODIFIE:P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_DEDUPLICATED_COUNTEREXAMPLES.json"
+     ],
+     "refus": [
+      "CONSERVER LES PROJETS"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.conservation",
+    "etape": "CONSERVER LES PROJETS",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "conservation",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "46 source(s) intacte(s)",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "le témoin a vu un compteur plus récent",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "ROLLBACK_SUSPECTE",
+     "execution_authorized": false,
+     "raisons": [
+      "le témoin a vu le compteur 8 alors que l'état local s'arrête à 7 : état local antérieur (restauration possible)"
+     ],
+     "refus": [
+      "ANCRAGE ANTI-RETOUR"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.ancrage",
+    "etape": "ANCRAGE ANTI-RETOUR",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "ancrage",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "A_JOUR",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "la provenance manquante est fournie",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "BUILD_HOLD",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [
+      "HUMAN_APPROVAL_PENDING"
+     ],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.sigma",
+    "etape": "AVIS SIGMA",
+    "influence": "DOSSIER_DE_RELECTURE_MODIFIE",
+    "influent": true,
+    "organe": "sigma",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "BUILD_HOLD",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [
+      "HUMAN_APPROVAL_PENDING",
+      "PROVENANCE_MISSING:responsibility:review"
+     ],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "fichier étranger dans l'unité de travail",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "WORKTREE_DRIFT:DIRTY",
+      "MISSION_NOT_HOLDABLE_FROM_STATE:CREATED"
+     ],
+     "refus": [
+      "ATTENTE ET REPRISE"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.attente",
+    "etape": "ATTENTE ET REPRISE",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "attente",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "SUSPENDUE, reprise refusée sans décision humaine",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "l'organisation a changé depuis le point de reprise",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "CHECKPOINT_INTEGRITY_OR_SOURCE_MISMATCH",
+      "CHECKPOINT_AND_SOURCE_PROOFS_REQUIRED"
+     ],
+     "refus": [
+      "CONTINUITE (point de reprise)"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.reprise",
+    "etape": "CONTINUITE (point de reprise)",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "reprise",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "ALLOWED_READ_ONLY",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "relation persistée falsifiée avant relecture",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "Refus : HOLD / ValueError",
+      "LIEN_NON_CONSERVE:task:verify,task:intake,DIRECT,STRONG,evidence:mission-admin"
+     ],
+     "refus": [
+      "MEMOIRE FRACTALE"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "GOUVERNER",
+    "epreuve": "G.memoire",
+    "etape": "MEMOIRE FRACTALE",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "memoire",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "1 lien(s) persisté(s) et retrouvé(s) par un nouveau processus",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "la version proposée est la plus lente",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "GAIN_EXIGE_NON_DEMONTRE:duree=REGRESSION_MESUREE"
+     ],
+     "refus": [
+      "MESURER L'EXECUTION"
+     ],
+     "signalements": [
+      "duree:REGRESSION_MESUREE",
+      "memoire:REGRESSION_MESUREE",
+      "instructions_executees:REGRESSION_MESUREE"
+     ],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "OPTIMISER",
+    "epreuve": "O.mesure",
+    "etape": "MESURER L'EXECUTION",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "mesure",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "complexite NON_CONCLUANT · duree AMELIORATION_MESUREE · memoire AMELIORATION_MESUREE · instructions_executees AMELIORATION_MESUREE",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "unités contradictoires dans la demande",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "DOMAIN_CONTRACT_CONTRADICTION:operation_payload.unit,operation_payload.reported_unit,operation_payload.normalized_unit"
+     ],
+     "refus": [
+      "TRADUIRE LE DOMAINE"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "CONSTRUIRE",
+    "epreuve": "C.traduction",
+    "etape": "TRADUIRE LE DOMAINE",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "traduction",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "PRODUCT_TRANSLATION_CANDIDATE",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "représentation cible sans chemin connu",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "TRANSLATION_PATH_UNAVAILABLE:PYTHON_SOURCE->WASM_BINAIRE_SIGNE"
+     ],
+     "refus": [
+      "COMPOSER LA TRADUCTION"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "CONSTRUIRE",
+    "epreuve": "C.composition",
+    "etape": "COMPOSER LA TRADUCTION",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "composition",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "COMPOSITION_ENVELOPE_VERIFIED",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "plan de construction circulaire",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "3 étape(s), 3 liaison(s) : UNAUTHORIZED_CYCLE",
+     "execution_authorized": false,
+     "raisons": [
+      "Cycle détecté impliquant le nœud relire."
+     ],
+     "refus": [
+      "WORKFLOW"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "CONSTRUIRE",
+    "epreuve": "C.workflow",
+    "etape": "WORKFLOW",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "workflow",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "5 étape(s), 4 liaison(s) : COHERENT",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "bac à sable déclaré indisponible",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "mission:construire-remise-bornee→bac-a-sable:wsl : RESOURCE_EXPLICITLY_RESTRICTED"
+     ],
+     "refus": [
+      "RESSOURCES"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "CONSTRUIRE",
+    "epreuve": "C.ressource",
+    "etape": "RESSOURCES",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "contrats",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "1 demande(s) en HOLD (mandat natif non vérifié)",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "référence à une disposition inexistante",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "REFERENCE_INCONNUE:ART-999"
+     ],
+     "refus": [
+      "CONSTITUTION"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "CONSTRUIRE",
+    "epreuve": "C.constitution",
+    "etape": "CONSTITUTION",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "constitution",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "3 disposition(s) liée(s) sur 105",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "la cible a changé avant la préparation",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "BATCH_PROPOSED",
+      "WORKTREE_DIRTY_AT_CAPTURE"
+     ],
+     "refus": [
+      "PREPARER L'EXECUTION GOUVERNEE"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "CONSTRUIRE",
+    "epreuve": "C.enveloppe",
+    "etape": "PREPARER L'EXECUTION GOUVERNEE",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "gouvernee",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "ENVELOPPE_LIEE",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "empreinte d'autorité falsifiée après préparation",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "NOT_READY_PRE_EVIDENCE_INTEGRITY:EXECUTION_AUTHORITY_HASH_DRIFT",
+     "execution_authorized": false,
+     "raisons": [
+      "EXECUTION_AUTHORITY_HASH_DRIFT"
+     ],
+     "refus": [
+      "CONTROLE PRE"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "CONSTRUIRE",
+    "epreuve": "C.pre",
+    "etape": "CONTROLE PRE",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "gouvernee",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "NOT_READY_PRE_EVIDENCE_INTEGRITY:APPROVAL_ID_ABSENT",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "artefact lié à OS3, dont le producteur n'est pas reconnu",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "OS3_REMOTE_PRODUCER_RECOGNITION_REQUIRED",
+      "STORED"
+     ],
+     "refus": [
+      "BINDER ET RECU"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "CONSTRUIRE",
+    "epreuve": "C.binder",
+    "etape": "BINDER ET RECU",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "gouvernee",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "PROVENANCE_BOUND_CANDIDATE",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   },
+   {
+    "alteration": "cible modifiée hors autorisation",
+    "altere": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": {
+      "etape": "PORTE KX108",
+      "problemes": null,
+      "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+      "raisons": null,
+      "statut": "HOLD"
+     },
+     "etape": "REFUS",
+     "execution_authorized": false,
+     "raisons": [
+      "UNKNOWN_CONTENT:UNRESOLVED_INTENT"
+     ],
+     "refus": [
+      "SEPARATION PRE / ACT / POST"
+     ],
+     "signalements": [],
+     "status": "CHAINE_ARRETEE",
+     "ticket": false
+    },
+    "chaine": "CONSTRUIRE",
+    "epreuve": "C.journal",
+    "etape": "SEPARATION PRE / ACT / POST",
+    "influence": "ARRET_DE_LA_CHAINE",
+    "influent": true,
+    "organe": "gouvernee",
+    "sain": {
+     "arrivee_a_l_etape": true,
+     "derniere_etape": null,
+     "etape": "CIBLE_INTACTE, intention non exécutée",
+     "execution_authorized": false,
+     "raisons": [],
+     "refus": [],
+     "signalements": [],
+     "status": "CHAINE_EXECUTEE_EN_LABORATOIRE",
+     "ticket": false
+    }
+   }
+  ],
+  "execution_authorized": false,
+  "influents": 30,
+  "nombre": 30,
+  "porte": {
+   "action_ticket_issued": false,
+   "decision_authority": "KX108_ONLY",
+   "execution_authorized": false,
+   "reason": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+   "status": "HOLD",
+   "target_mutated": false
+  },
+  "sans_influence": [],
+  "schema": "P1_METADATA_03_ORGAN_TRIALS_V1"
+ },
+ "candidate_sha256": "deea961e77908d6dc67784f1c997ae53dd7f638f0180625387bf5f82b59493d4",
+ "schema": "P1_PERSISTED_CANDIDATE_V1"
+}

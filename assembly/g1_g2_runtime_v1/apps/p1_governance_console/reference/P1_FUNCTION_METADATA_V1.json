@@ -910,44 +910,47 @@
    "limites": "Prouve l'intégrité et la traçabilité, pas la qualité du contenu. Exige les références locales refs/conservation/metadata-01/*."
   },
   "reunification gouverner": {
-   "resume": "Chaîne GOUVERNER : vues d'administration natives, double représentation, forme des missions, responsabilités, délégations, contrôle, continuité, porte KX108.",
+   "resume": "Chaîne GOUVERNER : vues d'administration natives, double représentation, forme des missions, responsabilités, délégations, contrôle, continuité, porte KX108. Avec --contexte : organes natifs (workflows, contrats, pouvoirs, Sigma, continuité, mémoire…), dont un refus arrête la chaîne.",
    "fonctions_natives": [
     "obsidia_p1_reunification_v1.chaine_gouverner",
     "obsidia_product_admin_cli_v1",
-    "obsidia_product_structural_optimization_v1.analyze_structure"
+    "obsidia_product_structural_optimization_v1.analyze_structure",
+    "obsidia_p1_chain_organs_v1.gouverner"
    ],
    "sortie": "Étapes, constats et état de continuité ; code 0 si la chaîne va à son terme, 2 sinon",
-   "preconditions": "Enveloppe P1_PRODUCT_ADMIN_DATA_V1 ; --at en ISO 8601 ; --reference : sortie scellée d'un passage précédent",
-   "refus_et_erreurs": "Vue native refusée ; référence altérée ; sortie existante",
+   "preconditions": "Enveloppe P1_PRODUCT_ADMIN_DATA_V1 ; --at en ISO 8601 ; --reference : sortie scellée d'un passage précédent ; --contexte [FICHIER] (sans valeur : contexte synthétique) ; --reprise : sortie scellée portant un point de reprise",
+   "refus_et_erreurs": "Vue native refusée ; référence altérée ; sortie existante ; refus d'un organe bloquant ; CONTEXTE_REQUIS ; POINT_DE_REPRISE_ABSENT_OU_ALTERE",
    "preuves": "Empreintes des vues natives, du graphe et de la chaîne",
    "effet": "ÉCRITURE seulement avec --sortie (fichier neuf)",
    "limites": "Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Déclarations non authentifiées."
   },
   "reunification optimiser": {
-   "resume": "Chaîne OPTIMISER : compare deux versions d'un module Python, prouve ou réfute la préservation des fonctions, mesure, prépare une mission candidate.",
+   "resume": "Chaîne OPTIMISER : compare deux versions d'un module Python, prouve ou réfute la préservation des fonctions, mesure, prépare une mission candidate. Avec --contexte : organes natifs (workflows, contrats, pouvoirs, Sigma, continuité, mémoire…), dont un refus arrête la chaîne.",
    "fonctions_natives": [
     "obsidia_p1_reunification_v1.chaine_optimiser",
     "obsidia_codex2.native_math_contracts.qualify_expression_pair",
     "obsidia_product_structural_optimization_v1",
-    "obsidia_p1_engineering_projects_v1.run_sandbox_tests"
+    "obsidia_p1_engineering_projects_v1.run_sandbox_tests",
+    "obsidia_p1_chain_organs_v1.optimiser"
    ],
    "sortie": "Verdict par fonction, écarts mesurés ; code 0 si tout est préservé, 2 sinon",
-   "preconditions": "Deux fichiers Python ; --cas : liste JSON {nom, expression, attendu|leve}",
-   "refus_et_erreurs": "PERDUE, CONTRE_EXEMPLE, INDECIDE, SIGNATURE_MODIFIEE ou DEPENDANCE_NON_PRESERVEE arrêtent la chaîne",
+   "preconditions": "Deux fichiers Python ; --cas : liste JSON {nom, expression, attendu|leve} ; --contexte [FICHIER] (sans valeur : contexte synthétique) ; --reprise : sortie scellée portant un point de reprise ; --exiger duree|memoire|instructions_executees|complexite",
+   "refus_et_erreurs": "PERDUE, CONTRE_EXEMPLE, INDECIDE, SIGNATURE_MODIFIEE ou DEPENDANCE_NON_PRESERVEE arrêtent la chaîne ; refus d'un organe bloquant ; CONTEXTE_REQUIS ; POINT_DE_REPRISE_ABSENT_OU_ALTERE",
    "preuves": "Preuve polynomiale exacte, identité d'arbre ou cas bornés confinés",
    "effet": "ÉCRITURE seulement avec --sortie ; avec --cas, exécution du code dans WSL confiné",
-   "limites": "Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Preuve sur entiers mathématiques ; la mesure est statique, pas un temps d'exécution."
+   "limites": "Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Preuve sur entiers mathématiques ; les gains mesurés valent pour les cas fournis et ce poste ; une réduction de taille n'est pas un gain de vitesse."
   },
   "reunification construire": {
-   "resume": "Chaîne CONSTRUIRE : besoin traduit, capacités sous mandat, analyse du code, spécification prouvée si fournie, contrat BUILD09, candidat Obsidure confiné, qualification.",
+   "resume": "Chaîne CONSTRUIRE : besoin traduit, capacités sous mandat, analyse du code, spécification prouvée si fournie, contrat BUILD09, candidat Obsidure confiné, qualification. Avec --contexte : organes natifs (workflows, contrats, pouvoirs, Sigma, continuité, mémoire…), dont un refus arrête la chaîne.",
    "fonctions_natives": [
     "obsidia_p1_reunification_v1.chaine_construire",
     "obsidia_p1_capability_resolver_v1",
-    "obsidia_p1_engineering_projects_v1"
+    "obsidia_p1_engineering_projects_v1",
+    "obsidia_p1_chain_organs_v1.construire_apres"
    ],
    "sortie": "Étapes et statut de qualification ; code 0 si le candidat est prêt pour relecture, 2 sinon",
-   "preconditions": "Besoin JSON : nom, titre, objectif, formats, cible, fonctions, source, cas ; facultatifs : specification, demande (OBSIDIA_PRODUCT_REQUEST_V1) ; mandat JSON",
-   "refus_et_erreurs": "BESOIN_INCOMPLET ; capacité hors mandat ; fonction absente ; spécification non prouvée ; projet existant ; cas en échec",
+   "preconditions": "Besoin JSON : nom, titre, objectif, formats, cible, fonctions, source, cas ; facultatifs : specification, demande (OBSIDIA_PRODUCT_REQUEST_V1) ; mandat JSON ; --contexte [FICHIER] (sans valeur : contexte synthétique) ; --reprise : sortie scellée portant un point de reprise",
+   "refus_et_erreurs": "BESOIN_INCOMPLET ; capacité hors mandat ; fonction absente ; spécification non prouvée ; projet existant ; cas en échec ; refus d'un organe bloquant ; CONTEXTE_REQUIS ; POINT_DE_REPRISE_ABSENT_OU_ALTERE",
    "preuves": "Contrat, candidat et chaîne identifiés par SHA-256",
    "effet": "ÉCRITURE du projet candidat dans --base ; exécution des cas dans WSL confiné",
    "limites": "Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Aucun fichier du dépôt n'est modifié."
@@ -1035,7 +1038,7 @@
    "limites": "Une preuve Lean porte sur le modèle, pas sur le programme Python. Une divergence n'est pas arbitrée."
   },
   "reunification portabilite": {
-   "resume": "Contrôle les empreintes et l'origine des dépendances épinglées.",
+   "resume": "Contrôle les empreintes et l'origine des dépendances épinglées. Montre la provenance établie et la décision attendue.",
    "fonctions_natives": [
     "obsidia_portability_contract_v1.inspect_portability"
    ],
@@ -1049,14 +1052,14 @@
   "reunification lots": {
    "resume": "État des 172 lots de réunification et motif.",
    "fonctions_natives": [
-    "obsidia_p1_reunification_state_v1.construire"
+    "obsidia_p1_native_reunification_state_v1.construire"
    ],
    "sortie": "Liste et bilan",
-   "preconditions": "P1_METADATA_02/ETAT_LOTS.json",
+   "preconditions": "P1_METADATA_03/ETAT_LOTS.json",
    "refus_et_erreurs": "Fichier absent",
    "preuves": "Blobs Git et résultats de rejeu cités par lot",
    "effet": "LECTURE",
-   "limites": "Aucun lot n'est autorisé : l'autorisation appartient au Fondateur et à KX108."
+   "limites": "Aucun lot n'est autorisé : l'autorisation appartient au Fondateur et à KX108. Un successeur n'est pas un équivalent."
   },
   "reunification couverture": {
    "resume": "Couverture des 15 fonctions commerciales et des 27 capacités, avec huit réponses par élément.",
@@ -1069,6 +1072,42 @@
    "preuves": "Matrices P1 et chaînes exécutées",
    "effet": "LECTURE",
    "limites": "La présence d'une commande ne vaut pas qualification complète."
+  },
+  "reunification organes": {
+   "resume": "Contre-épreuves des organes natifs : une altération réelle doit arrêter la chaîne ou changer le dossier de relecture.",
+   "fonctions_natives": [
+    "obsidia_p1_organ_trials_v1.eprouver"
+   ],
+   "sortie": "Influence constatée par épreuve ; code 0 si toutes influent, 2 sinon",
+   "preconditions": "Noms d'épreuves facultatifs (toutes par défaut) ; WSL",
+   "refus_et_erreurs": "Épreuve inconnue ; une exception n'est pas comptée comme influence",
+   "preuves": "Résultat sain et résultat altéré, côte à côte",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "limites": "Laboratoire, non souverain : aucune autorisation."
+  },
+  "reunification programmes": {
+   "resume": "Rejoue les harnais des programmes de campagne S35-B retrouvés, contre la révision exacte de chacun.",
+   "fonctions_natives": [
+    "obsidia_p1_s35_programs_v1.rejouer"
+   ],
+   "sortie": "Verdict par programme ; code 0 si tous conformes, 2 sinon",
+   "preconditions": "--archive : P1_REUNIFICATION_INTEGRALE_20261213.zip",
+   "refus_et_erreurs": "PAQUETS_ABSENTS ; PAQUET_DIFFERENT_DE_LA_REFERENCE ; CHEMIN_HORS_DU_DOSSIER",
+   "preuves": "Empreintes des paquets et des harnais",
+   "effet": "Extraction dans un dossier temporaire supprimé ; archive lue seulement",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Programmes de campagne, pas fonctions du produit."
+  },
+  "reunification questions": {
+   "resume": "Questions structurelles préparées pour décision : F-06 en deux obligations, Resources, relations de contrôle.",
+   "fonctions_natives": [
+    "obsidia_p1_structural_obligations_v1.etat"
+   ],
+   "sortie": "Décision attendue par question",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Aucun",
+   "preuves": "Contrôles exécutés sur la grammaire et l'algèbre réelles",
+   "effet": "LECTURE",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Aucune loi canonique n'est modifiée."
   }
  }
 }

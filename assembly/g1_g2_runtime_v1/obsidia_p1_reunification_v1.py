@@ -370,11 +370,17 @@ def _clore(chaine: str, etapes: list[dict], *, conforme: bool, sujet: Any, porte
     resume = {"chaine": chaine, "sujet_sha256": sha(sujet), "etapes": [{"nom": e["etape"], "resultat": e["statut"]} for e in etapes]}
     ctx = contexte_noyau(encode_value_to_ir(resume, source_ref="p1:chaine:" + chaine.lower()))
     porte = porte or porte_noyau()
+    conforme = conforme and all(e.get("conforme", True) for e in etapes)      # un organe bloquant qui refuse arrête la chaîne
     tenue = porte.get("status") == "HOLD" and porte.get("execution_authorized") is False and porte.get("action_ticket_issued") is False
     etapes = etapes + [{"etape": "CONTEXTE KX108 (lecture seule)", "statut": ctx["status"], "organe": "Codex 1 + frontière native"},
                        {"etape": "PORTE KX108", "statut": porte.get("status"), "organe": "noyau", "raison": porte.get("reason")}]
     corps = {"schema": "P1_REUNIFICATION_CHAIN_V1", "chaine": chaine, "etapes": etapes, "graphe": graphe, "contexte": ctx, "porte": porte,
              "status": "CHAINE_EXECUTEE_EN_LABORATOIRE" if conforme and tenue and ctx["status"] == "READONLY_CONTEXT_BOUNDARY_CHECK_PASS" else "CHAINE_ARRETEE", "conforme": bool(conforme and tenue and ctx["status"] == "READONLY_CONTEXT_BOUNDARY_CHECK_PASS"), **AUTORITE}
+    organes = [e for e in etapes if "influence" in e]
+    if organes:
+        corps["organes"] = [{"etape": e["etape"], "organe": e["organe"], "natif": e["natif"], "influence": e["influence"], "conforme": e["conforme"]} for e in organes]
+        corps["dossier_de_relecture"] = {"signalements": {e["etape"]: e["signalements"] for e in organes if e.get("signalements")}, "refus": {e["etape"]: e.get("raisons") for e in organes if not e["conforme"]},
+                                         "points_de_reprise": [e["checkpoint"] for e in organes if e.get("checkpoint")], "portee": "aide à la relecture humaine : ni approbation, ni autorisation"}
     corps["chaine_sha256"] = sha(corps)
     return corps
 
@@ -425,7 +431,8 @@ def modele_structurel(org: dict) -> dict:
     return {"scope": ac["organization_id"], "entities": entites, "relations": relations, "facts": []}
 
 
-def chaine_gouverner(org: dict, *, admin: Callable[[str], dict], porte: dict | None = None, reference: dict | None = None) -> dict:
+def chaine_gouverner(org: dict, *, admin: Callable[[str], dict], porte: dict | None = None, reference: dict | None = None,
+                     contexte: dict | None = None, base: Path | None = None, at: str = "2026-12-15T10:00:00Z", organes=None, precedent: dict | None = None) -> dict:
     """observation → compréhension → représentation → droits et responsabilités → missions → contrôle → continuité → porte."""
     import obsidia_product_structural_optimization_v1 as O
     with ThreadPoolExecutor(max_workers=4) as ex:
@@ -459,13 +466,17 @@ def chaine_gouverner(org: dict, *, admin: Callable[[str], dict], porte: dict | N
         ecarts = [k for k in empreintes["vues"] if (reference.get("vues") or {}).get(k) != empreintes["vues"][k]]
         cont = "INCHANGE" if reference == empreintes else "CHANGEMENT_DETECTE:" + (",".join(ecarts) or "organisation")
     etapes.append({"etape": "CONTINUITE", "statut": cont, "organe": "P1"})
+    if contexte is not None:
+        import obsidia_p1_chain_organs_v1 as B
+        etapes += B.gouverner(org, ctx=contexte, base=base, at=at, manques=constats, choix=organes, precedent=precedent)
     r = _clore("GOUVERNER", etapes, conforme=analyse["status"] == "ANALYZED", sujet=org, porte=porte)
     r["empreintes"] = empreintes
     return r
 
 
 # ───────────── OPTIMISER ─────────────
-def chaine_optimiser(avant: str, apres: str, a_preserver: list[str], *, objectif: str, cas: list | None = None, tester: Callable | None = None, porte: dict | None = None) -> dict:
+def chaine_optimiser(avant: str, apres: str, a_preserver: list[str], *, objectif: str, cas: list | None = None, tester: Callable | None = None, porte: dict | None = None,
+                    contexte: dict | None = None, base: Path | None = None, organes=None, exiger: str | None = None, precedent: dict | None = None) -> dict:
     """observation → diagnostic → comparaison → proposition → préservation → qualification → mesure → porte."""
     import obsidia_product_structural_optimization_v1 as O
     if not a_preserver:
@@ -488,13 +499,20 @@ def chaine_optimiser(avant: str, apres: str, a_preserver: list[str], *, objectif
     etapes.append({"etape": "MESURER", "statut": m["integration_status"], "organe": "Codex 3 (BUILD08)", "ecarts": m["delta"], "reduction_statique": gain, "limite": "taille statique du programme, pas un temps d'exécution"})
     miss = O.to_mission_candidate(cand, tasks=["relire"], tools=["obsidure"], skills=[], resources=[], environment="isole-laboratoire", acceptance=["preservation"], resume_conditions=["source hashes match"])
     etapes.append({"etape": "PREPARER LA MISSION", "statut": miss["status"], "organe": "Codex 3", "autorisation": miss["mission"]["authorization"]})
+    if exiger and contexte is None:
+        raise ReunificationError("GAIN_EXIGE_SANS_MESURE:contexte requis")
+    if contexte is not None:
+        import obsidia_p1_chain_organs_v1 as B
+        porte = porte or porte_noyau()
+        etapes += B.optimiser(avant, apres, objectif=objectif, cas=cas, tester=tester, exiger=exiger, ctx=contexte, base=base, porte=porte, tests="FAIL" if comp["non_preservees"] else "PASS", choix=organes, precedent=precedent)
     r = _clore("OPTIMISER", etapes, conforme=not comp["non_preservees"] and O.verify_candidate(cand)["valid"], sujet=cand, porte=porte)
     r["candidat"], r["mesure"] = cand, m
     return r
 
 
 # ───────────── CONSTRUIRE ─────────────
-def chaine_construire(besoin: dict, *, mandat: dict | None, base: Path, confinement: str = "wsl", porte: dict | None = None) -> dict:
+def chaine_construire(besoin: dict, *, mandat: dict | None, base: Path, confinement: str = "wsl", porte: dict | None = None,
+                     contexte: dict | None = None, organes=None, precedent: dict | None = None, apres_preparation: Callable | None = None) -> dict:
     """besoin → traduction → composition de capacités → contrat → construction candidate confinée → qualification → gouvernance → porte."""
     import obsidia_p1_capability_resolver_v1 as R
     import obsidia_p1_engineering_projects_v1 as EP
@@ -523,6 +541,11 @@ def chaine_construire(besoin: dict, *, mandat: dict | None, base: Path, confinem
     etapes.append({"etape": "TRADUIRE LA STRUCTURE", "statut": trad.get("status"), "organe": "Codex 1 (routeur structurel)", "raison": trad.get("reason")})
     if trad.get("status") != "STRUCTURAL_TRANSLATION_CANDIDATE":
         return arret()
+    if contexte is not None:
+        import obsidia_p1_chain_organs_v1 as B
+        etapes += B.construire_avant(besoin, ctx=contexte, base=Path(base), choix=organes)
+        if not all(e.get("conforme", True) for e in etapes):
+            return arret()                                                 # rien n'est construit
     code = analyser_code(besoin["source"], source_ref="p1:candidat")
     presentes = set(_definitions(besoin["source"]))
     absentes = sorted(set(besoin["fonctions"]) - presentes)
@@ -550,6 +573,9 @@ def chaine_construire(besoin: dict, *, mandat: dict | None, base: Path, confinem
     p = EP.prepare(base, besoin["nom"], cible=besoin["cible"], source=besoin["source"], tests=besoin["cas"], confinement=confinement)
     etapes.append({"etape": "CONSTRUIRE LE CANDIDAT", "statut": p["status"], "organe": "Obsidure (candidat seulement)", "obsidure": p.get("obsidure"), "patch": p.get("patch_check"), "raison": p.get("reason")})
     etapes.append({"etape": "QUALIFIER", "statut": p.get("qualification"), "organe": "BUILD09 + bac à sable confiné", "bac_a_sable": p.get("bac_a_sable"), "raisons": p.get("reasons")})
+    if contexte is not None and p["status"] == "PREPARED_CANDIDATE_ONLY":
+        porte = porte or porte_noyau()
+        etapes += B.construire_apres(besoin, ctx=contexte, base=Path(base), porte=porte, preparation=p, choix=organes, precedent=precedent, apres_preparation=apres_preparation)
     r = _clore("CONSTRUIRE", etapes, conforme=p["status"] == "PREPARED_CANDIDATE_ONLY" and p.get("bac_a_sable") == "ALL_PASS" and p.get("patch_check") == "CANDIDATE_PATCH_CHECKED"
                and p.get("qualification") == "TECHNICAL_CANDIDATE_READY_FOR_REVIEW", sujet=besoin, porte=porte)
     r["contrat_sha256"], r["candidat_sha256"] = c["contract_sha256"], p.get("candidate_sha256")

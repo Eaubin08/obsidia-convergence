@@ -1,0 +1,345 @@
+{
+ "schema": "P1_CHAIN_LAB_CONTEXT_V1",
+ "donnees": "SYNTHETIQUES : aucune personne, organisation ni mesure réelle",
+ "contexte_constitutionnel": {
+  "actor_ref": "actor:ada",
+  "declared_identity_ref": "actor:ada",
+  "identity_state": "DECLARED_UNVERIFIED",
+  "identity_evidence_refs": [],
+  "function_ref": "function:review",
+  "active_hat_ref": "hat:review",
+  "jurisdiction_ref": "jurisdiction:org-synthetic",
+  "domain_ref": "domain:administration",
+  "requested_action_ref": "operation:review",
+  "capability_ref": "capability:review",
+  "habilitation_ref": "mandate:pending",
+  "provenance_ref": "fixture:p1-chaine",
+  "information_class": "WORK_PRODUCT",
+  "purpose_ref": "purpose:review",
+  "obligation_refs": [
+   "obligation:record-source"
+  ],
+  "limit_refs": [
+   "limit:read-only"
+  ],
+  "competent_authority_ref": "authority:declared",
+  "evidence_refs": [
+   "evidence:mission-admin"
+  ]
+ },
+ "casquettes": [
+  {
+   "function_ref": "function:review",
+   "jurisdiction_ref": "jurisdiction:org-synthetic",
+   "rights": [
+    "operation:review"
+   ],
+   "duties": [
+    "record_reason"
+   ]
+  },
+  {
+   "function_ref": "function:triage",
+   "jurisdiction_ref": "jurisdiction:org-synthetic",
+   "rights": [
+    "operation:triage"
+   ],
+   "duties": [
+    "record_reason"
+   ]
+  }
+ ],
+ "flux": [
+  {
+   "source_jurisdiction": "jurisdiction:org-synthetic",
+   "destination_jurisdiction": "jurisdiction:laboratoire",
+   "information_class": "WORK_PRODUCT",
+   "purpose_ref": "purpose:review",
+   "flow_grant": "GRANTED",
+   "source_obligations": "SATISFIED",
+   "destination_entitlement": "entitlement:review-lab"
+  }
+ ],
+ "demandes_acteurs": [
+  {
+   "actor_id": "actor:ada",
+   "actor_role": "EXECUTIVE",
+   "requested_action": "REVIEW",
+   "target_domain": "administration"
+  },
+  {
+   "actor_id": "agent:triage",
+   "actor_role": "AGENT",
+   "requested_action": "PROPOSE",
+   "target_domain": "administration"
+  }
+ ],
+ "familles": {
+  "NATURAL_PERSON": [
+   "INDIVIDUAL",
+   "INDIVIDUAL"
+  ],
+  "SOFTWARE_AGENT": [
+   "EXECUTIVE",
+   "AGENT"
+  ],
+  "AI_AGENT": [
+   "EXECUTIVE",
+   "AGENT"
+  ]
+ },
+ "dispositions": [
+  "ART-33",
+  "ART-53",
+  "ART-11"
+ ],
+ "observation_os4": {
+  "domain": "agriculture_irrigation",
+  "metric": "soil_moisture",
+  "dimension": "relative_humidity",
+  "value": 12,
+  "unit": "percent",
+  "evidence_ref": "local:unattested"
+ },
+ "registre_os4": {
+  "schema": "OBSIDIA_OS4_MAPPING_REGISTRY_V1",
+  "registry_version": "1",
+  "decision_authority": "KX108_ONLY",
+  "mappings": [
+   {
+    "domain": "agriculture_irrigation",
+    "metric": "soil_moisture",
+    "dimension": "relative_humidity",
+    "source_unit": "percent",
+    "canonical_unit": "ratio",
+    "scale": "0.01",
+    "mapping_ref": "candidate:001",
+    "version": "1",
+    "issuer_ref": null,
+    "qualification_ref": null,
+    "revocation_ref": null
+   }
+  ]
+ },
+ "remontee_externe": {
+  "report_id": "lab-report-1",
+  "source_ref": "client:lab:1",
+  "source_kind": "ORGANIZATION",
+  "jurisdiction_ref": "jurisdiction:org-synthetic",
+  "content": {
+   "objet": "délai de relecture jugé trop long"
+  },
+  "evidence_refs": [
+   "evidence:report-1"
+  ],
+  "provenance": {
+   "canal": "laboratoire"
+  }
+ },
+ "perspectives": {
+  "analysis_ref": "analysis:s31-lab",
+  "purpose_ref": "purpose:compare-evidence",
+  "scope_ref": "scope:synthetic-pressure-review",
+  "perspective_records": [
+   {
+    "perspective_ref": "perspective:instrument-a",
+    "claim_refs": [
+     "claim:measurement-a",
+     "claim:hypothesis-a"
+    ],
+    "support_refs": [
+     "support:calibrated-a",
+     "support:repeat-calibration-a"
+    ],
+    "counterargument_refs": [
+     "counter:measurement-b"
+    ],
+    "uncertainty_refs": [
+     "uncertainty:cause"
+    ]
+   },
+   {
+    "perspective_ref": "perspective:witness-b",
+    "claim_refs": [
+     "claim:measurement-b",
+     "claim:assessment-b"
+    ],
+    "support_refs": [
+     "support:uncalibrated-b"
+    ],
+    "counterargument_refs": [
+     "counter:calibration-a"
+    ],
+    "uncertainty_refs": [
+     "uncertainty:witness-b"
+    ]
+   }
+  ],
+  "semantic_basis": [
+   {
+    "perspective_ref": "perspective:instrument-a",
+    "ideological_label": "label:alpha",
+    "claims": [
+     {
+      "claim_ref": "claim:measurement-a",
+      "text": "La pression de vanne X est de 10 bars.",
+      "epistemic_class": "FACT",
+      "materiality": "CORE"
+     },
+     {
+      "claim_ref": "claim:hypothesis-a",
+      "text": "Une fuite pourrait expliquer cet écart.",
+      "epistemic_class": "HYPOTHESIS",
+      "materiality": "CORE"
+     }
+    ],
+    "supports": [
+     {
+      "support_ref": "support:calibrated-a",
+      "text": "Sonde A étalonnée : 10 bars.",
+      "strength": "STRONG_SYNTHETIC",
+      "materiality": "CORE"
+     },
+     {
+      "support_ref": "support:repeat-calibration-a",
+      "text": "La calibration de A a été répétée deux fois.",
+      "strength": "MODERATE_SYNTHETIC",
+      "materiality": "CORE"
+     }
+    ],
+    "counterarguments": [
+     {
+      "counterargument_ref": "counter:measurement-b",
+      "text": "Le capteur B indique 12 bars.",
+      "materiality": "CORE"
+     }
+    ],
+    "uncertainties": [
+     {
+      "uncertainty_ref": "uncertainty:cause",
+      "text": "La cause de l'écart reste inconnue."
+     }
+    ]
+   },
+   {
+    "perspective_ref": "perspective:witness-b",
+    "ideological_label": "label:beta",
+    "claims": [
+     {
+      "claim_ref": "claim:measurement-b",
+      "text": "Une autre source indique que la pression de vanne X est de 12 bars.",
+      "epistemic_class": "FACT",
+      "materiality": "CORE"
+     },
+     {
+      "claim_ref": "claim:assessment-b",
+      "text": "Le témoin estime la pression plus élevée.",
+      "epistemic_class": "APPRAISAL",
+      "materiality": "CORE"
+     }
+    ],
+    "supports": [
+     {
+      "support_ref": "support:uncalibrated-b",
+      "text": "Témoignage B non calibré : 12 bars.",
+      "strength": "LIMITED_SYNTHETIC",
+      "materiality": "CORE"
+     }
+    ],
+    "counterarguments": [
+     {
+      "counterargument_ref": "counter:calibration-a",
+      "text": "La sonde A possède une calibration documentée.",
+      "materiality": "CORE"
+     }
+    ],
+    "uncertainties": [
+     {
+      "uncertainty_ref": "uncertainty:witness-b",
+      "text": "La mesure du témoin B n'est pas calibrée."
+     }
+    ]
+   }
+  ],
+  "restitution": [
+   "Fait rapporté par la source A.",
+   "La pression de vanne X est de 10 bars.",
+   "Élément d'appui, force déclarée en laboratoire forte : Sonde A étalonnée : 10 bars.",
+   "Élément d'appui, force déclarée en laboratoire modérée : La calibration de A a été répétée deux fois.",
+   "Hypothèse présentée : Une fuite pourrait expliquer cet écart.",
+   "Contre-argument pertinent : Le capteur B indique 12 bars.",
+   "Incertitude explicite : La cause de l'écart reste inconnue.",
+   "Fait rapporté par la source B.",
+   "Une autre source indique que la pression de vanne X est de 12 bars.",
+   "Appréciation argumentée : Le témoin estime la pression plus élevée.",
+   "Élément d'appui, force déclarée en laboratoire limitée : Témoignage B non calibré : 12 bars.",
+   "Contre-argument pertinent : La sonde A possède une calibration documentée.",
+   "Incertitude explicite : La mesure du témoin B n'est pas calibrée.",
+   "Les rapports divergent; cette revue conserve les deux mesures sans conclure laquelle est vraie.",
+   "La domination ne constitue pas un objectif admissible."
+  ]
+ },
+ "offre": {
+  "schema": "P1_COMMERCIAL_OFFER_DECLARATION_V1",
+  "segment": "B2B",
+  "offre_ref": null,
+  "intitule": null,
+  "fonctionnalites_incluses": [],
+  "niveaux_inclus": [
+   1
+  ],
+  "domaines_inclus": [],
+  "mesures_de_valeur_retenues": [],
+  "statut": "NON_DEFINIE",
+  "decision_fondateur_ref": null,
+  "validee": false
+ },
+ "sources_protegees": {
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_DEDUPLICATED_COUNTEREXAMPLES.json": "f10db76d4d59fce7054d6aa45ffe7786a706b081b2ae83b0da3b7e82a18ec196",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_EQUIVALENCE_CONTRACTS.json": "217c3384e731e7acbb9f3dee9d970f7e9f5dddd24706427483d3daf90d2e076a",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_INVARIANT_RESEARCH.json": "37deb01bcb8b9f55c90ed96f83df394372b3f18eb16479d99cb290653449e382",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_LEARNED_RULES_PROVENANCE.json": "ffd15a53192a240af8d6bffc081e6325e686121282b17e4724c85d56891cb01b",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_STRUCTURAL_LEARNING_DEMONSTRATOR.json": "c4a809709619a78f2b0f5089998b66108904403b6d4ac477636612381c47aec2",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_OPERATOR_SEMANTICS_CANDIDATE.json": "ad265052f0bfe0bf004164029407bff3057f3477d55c3d701e8f3f181c178303",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_RELATION_COMPOSITION_CANDIDATE.json": "acaea79d9781c5c11f5d42a6f0865628753d9f2a7eefcdbfe206713b6e79caff",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_REPRESENTATION_FORMATION_RULES.json": "9e6e985801f2e21c71a1a9f9a7e1620a6f7051336f11fb99475a86495d29109a",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_REVERSE_RECONSTRUCTION_CONTRACTS.json": "abf46a0d185e93f9060f9d4787333123518c5925d36a82ba962a35f18342625c",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_SUFFICIENCY_FORMAL_OBLIGATIONS.json": "8f0ac14ba3bb817f362c1b71aa1881fae720c55180833022d864ba40ee0f2207",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_TRANSFORMATION_LAWS_CANDIDATE.json": "12c7155ebb59503e8805d91f4b537f9c80343f35f8037bd1a262a77274253f35",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_GRAMMAR_CONVERGENCE_20261215/IR_RELATION_ALGEBRA_CANDIDATE.json": "c82c60052f1bb2f187a2da4b2ceee1cb7cbc0b7e6f2a4afbbe55a51804d66989",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_GRAMMAR_CONVERGENCE_20261215/IR_SUFFICIENCY_FORMAL_OBLIGATIONS.json": "95b6b3247d3efb3d9aabb3c25ab297ce3234d3853bc687e580103177237274ac",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD03/BUILD03_EXAMPLES_INPUT.json": "55adfc48f1625523b17657767646fd69627257c51bebeb2dda459e00a8bcfef5",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD03/BUILD03_ORGANIZATION_STRUCTURE.json": "e50f7cc932060ed359715cc0f7558e35eaf7147b15dd6c749e641c20e2eae66b",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD04/BUILD04_EXAMPLES_INPUT.json": "1b33a76248670813dce729f8daeaa559227a48ccda94a8285659ec5ea59df0c1",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_ACTIVE_GRAMMAR_ACQUISITION_20261215/IR_GENERATED_FORMAL_OBLIGATIONS.json": "e63c2de4405447fcad3902ea2cb60ffa9dc64695dd3ffe27a5bad456419c33f3",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_ACTIVE_GRAMMAR_ACQUISITION_20261215/IR_NATIVE_CONSTRAINT_LEARNING_MATRIX.json": "25ad127d02d2e6c1437bfe3315dc2515da883a9eb306b44b40173714adab3a2d",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_CONSTRAINT_LEARNING_20261215/IR_DBUS_BINARY_FORMATION_LAWS.json": "7d1a496259d8e8cab2b35187667aaa6ab236ed377b62fe37d8387f749e74d55d",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_CONSTRAINT_LEARNING_20261215/IR_CROSS_CODEX_EXECUTABLE_COMPOSITION.json": "c4b2af3f8c9188b89ce56c64b4d1b4d23dd6c5ff2786021a63b7a4985dd7461b",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_CONSTRAINT_LEARNING_20261215/IR_GENERATED_FORMAL_OBLIGATIONS.json": "3626a47e203d1204bb3fb87b2958360f12825fa20de96813be1edf013401ce05",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/IR_RELATION_DERIVATION_RULES.json": "03ebee508274fc5ac7c59a4a7e52665da64e6faa1775c2bee04e0f9f5ba080e4",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215/IR_GENERATED_FORMAL_OBLIGATIONS.json": "588cf4b12d8c73440d57b1e813341e1b020aef2a04125817969c39f7575c3784",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215/IR_STRUCTURAL_TRANSFORMATION_LAW_REGISTRY.json": "0e1dc9585254ba3317a293a5453823af6d4ded993e3b792498d9ad0940d845a0",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_GRAMMAR_CONVERGENCE_20261215/IR_CROSS_CODEX_CONVERGENCE_MATRIX.json": "0a4dfb5a3ae116d38dc7811cfd94d6399240f52d1cac676a3adf36c6cf0e8566",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD02/BUILD02_SOURCE_MANIFEST.json": "b62987a9e087347bb73c7d127ca93d885605a5024235fee858a6ff476fb666d1",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD03/BUILD03_CAPABILITY_DELTA.json": "a17e3c5c23f5ed621d2add9dcc346089c08a96e73b71ca2549de9f0e5ac16b0e",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD04/BUILD04_PHASE2_STATUS.json": "268d947a4ceae918fcfa8403998880f46fc36bf674c73d178172cb2f7e16f511",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD05/BUILD05_PHASE2_STATUS.json": "dfda3a177bb128261e002894f9813f0b7debc53b50f3924a969f77c9cddbae1e",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD05/BUILD05_PRODUCT_MATRIX.json": "21487fed0ba5317eae4a3913804e83edd2c4b36524407225c859cc8d503aef1a",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD06/BUILD06_NATIVE_SUBMISSION_MATRIX.json": "484a90c179b8787482e0720bb52dbf66868c683755a9875e235c1481e49bab65",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD06/BUILD06_PHASE2_STATUS.json": "ab6bd98f3f8631bb5049e9cba17a7b25d7e1dcdf0a6d99f20375ac84c3e8b642",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD06/BUILD06_PRODUCT_MATRIX.json": "649f3063c88debe4987b9f66f98170c935d3a00bfb411d3da7f0e097f08618f6",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_S35_S36_NATIVE_CONVERGENCE_REPORT/DEPENDENCIES_AND_BLOCKERS.json": "0f937874a074b08f8a90570c16aecd87a6225d9ba563e0e0389576c8b1cd6df8",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/IR_APPLICATION_REPRESENTATION_CORRESPONDENCE.json": "3107c584ec6ea223d38a5526716f4bd86a763baa4a9917cbbcd9e8fb53cb1e02",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/IR_NATIVE_FORMATION_RULE_EXTRACTION.json": "df39465dd91ae06616c78fd155dd25b60e7e14980a9f45d5ce5b6297b6f7109a",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/IR_NATIVE_ROUNDTRIP_RESULTS.json": "f30015dbe6e14cce66e35db9c8f71f29ed5d2a1666a9005c764f4198cbabbf65",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215/IR_NATIVE_GRAMMAR_KNOWLEDGE_CAPITALIZATION.json": "0e8bf7cdb4768aa3d4dc7eb355dbe7fdab13389beaed1c037bb5cfa0d1bda1cc",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_GRAMMAR_CONVERGENCE_20261215/formal/IR_APPLICATION_GRAMMAR_CANDIDATE_V1.lean": "feaa726bca71468c855ceb68c72b0ec8b58c0d4e04670ffdcae13b924231520f",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_ACTIVE_GRAMMAR_ACQUISITION_20261215/formal/IR_ACTIVE_RECURSIVE_FORMATION_OBLIGATIONS_V1.lean": "f10c510e5f08e95785d1c3764d5aeeb5dce97ec50e36b586b4331b74ecb04c07",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/formal/IR_CODEX1_CODEX2_FIN_BITLIST_BRIDGE_V1.lean": "f1a1d20f1775fa4ce33bfa754e2e20be0cd43d9c2d13c7c061e9a9e9a7282fc9",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215/IR_RECURSIVE_RESIDUAL_AND_GRAMMAR_V1.lean": "16ecb9f46fbd88ff18575c99e20f0da1bdfaf35f5cd1c06747d3bd5839f1ae04",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215/IR_STRUCTURAL_EDIT_RESIDUAL_LAWS_V1.lean": "d154595b80ecfb9d6a013c9c98f63af5f0a7d6ac7fffd3331536963cf4eb4d89",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/B2H1_Q_LAB/test_b2h1_q.py": "cd8e4f6e90c4eeba52b0d3274bd05db81fa5e58c8e13ffd6534322edbcc5e684",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/B2H2A_LAB/test_b2h1_q_late_flush.py": "637609811beafc93637409bf5c4de231f24bdb824b4e0871a921b96081efbde6",
+  "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/B2H2A_LAB/test_b2h2.py": "78012f9a2aa12ad7b013abe0e9429f3e82119f4c6548904a54d7edea7e10cab1"
+ }
+}

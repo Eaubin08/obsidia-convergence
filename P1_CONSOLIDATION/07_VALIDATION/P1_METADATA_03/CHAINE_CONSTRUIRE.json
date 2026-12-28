@@ -1,0 +1,463 @@
+{
+ "candidate": {
+  "action_ticket_issued": false,
+  "authorizing": false,
+  "candidat_sha256": "6a4c192ab12ff1f2db912e9855180e1445c34c8aa00e2501fe55a23943634cdb",
+  "chaine": "CONSTRUIRE",
+  "chaine_sha256": "d287c29ad6e88e951fd67a80c3557b547ba0afc50437600b0de4be8eb944c847",
+  "conforme": true,
+  "contexte": {
+   "atomes": [
+    "SOURCE",
+    "CONTEXT",
+    "READONLY_SIGNAL",
+    "NON_DECISION",
+    "ADVISORY_SIGNAL",
+    "HASH",
+    "PROOF_REQUIRED"
+   ],
+   "contexte_sha256": "4ed1434a7cc430329b088a6c3722a325ba40da7040713019023227bf6b725dec",
+   "correspondance_canonique": false,
+   "langage_noyau": "ACCEPTED_READONLY_CONTEXT_SIGNAL",
+   "noyau_appele": false,
+   "status": "READONLY_CONTEXT_BOUNDARY_CHECK_PASS"
+  },
+  "contrat_sha256": "20f44948a96edbfc953601dcf26823f057b86d1772b026d65bb1a28ce4d8218b",
+  "decision_authority": "KX108_ONLY",
+  "dossier_de_relecture": {
+   "points_de_reprise": [
+    {
+     "checkpoint_sha256": "fd1050efa6a996a66e15c836097ecbe822ffe57472d7900e4863f8ad20ac6d73",
+     "mission_id": "mission:construire-remise-bornee",
+     "schema": "P1_BUILD07_CHECKPOINT_V1",
+     "source_sha256": "f4f53444109912ec568d5d4fb1fbae6c55b2f1138fe21a221f03dde5436875e8",
+     "state": {
+      "ATTENTE ET REPRISE": "SUSPENDUE, reprise refusée sans décision humaine",
+      "AVIS SIGMA": "BUILD_HOLD",
+      "BINDER ET RECU": "PROVENANCE_BOUND_CANDIDATE",
+      "CONTROLE PRE": "NOT_READY_PRE_EVIDENCE_INTEGRITY:APPROVAL_ID_ABSENT",
+      "PREPARER L'EXECUTION GOUVERNEE": "ENVELOPPE_LIEE",
+      "RESPONSABILITES CAUSALES": "CAUSAL_CHAIN_REPRESENTED_CANDIDATE",
+      "SEPARATION PRE / ACT / POST": "CIBLE_INTACTE, intention non exécutée"
+     }
+    }
+   ],
+   "portee": "aide à la relecture humaine : ni approbation, ni autorisation",
+   "refus": {},
+   "signalements": {
+    "AVIS SIGMA": [
+     "HUMAN_APPROVAL_PENDING"
+    ]
+   }
+  },
+  "etapes": [
+   {
+    "etape": "EXPRIMER ET TRADUIRE",
+    "organe": "Codex 1 (IR L2 + grammaire)",
+    "statut": "REPRESENTATIONS_CONCORDANTES",
+    "termes": 91
+   },
+   {
+    "etape": "COMPOSER LES CAPACITES",
+    "manques": {},
+    "organe": "Codex 3 (résolveur sous mandat)",
+    "statut": "COUVERT"
+   },
+   {
+    "etape": "CANONICALISER LA DEMANDE",
+    "organe": "traducteur de domaine natif",
+    "raison": "CANONICALIZED_FOR_GOVERNED_REVIEW",
+    "statut": "PRODUCT_REQUEST_CANDIDATE"
+   },
+   {
+    "etape": "TRADUIRE LA STRUCTURE",
+    "organe": "Codex 1 (routeur structurel)",
+    "raison": "INDUSTRIAL_TRANSFORMATIONS_COMPOSED_TO_HISTORICAL_IR",
+    "statut": "STRUCTURAL_TRANSLATION_CANDIDATE"
+   },
+   {
+    "conforme": true,
+    "etape": "TRADUIRE LE DOMAINE",
+    "influence": "BLOQUANTE",
+    "natif": "translate_product_request",
+    "observation": {
+     "domain": "facility_ops",
+     "evidence_ref": "client:lab:evidence:reading-1",
+     "metric": "temperature",
+     "unit": "degC",
+     "value": 19.5
+    },
+    "organe": "traducteur produit → OS4 → Sigma",
+    "porte": "HOLD",
+    "raisons": [],
+    "statut": "PRODUCT_TRANSLATION_CANDIDATE"
+   },
+   {
+    "chemin": [
+     "CPYTHON_AST",
+     "HISTORICAL_IR_L2_VALUE_ENCODER"
+    ],
+    "conforme": true,
+    "equivalence_semantique": false,
+    "etape": "COMPOSER LA TRADUCTION",
+    "influence": "BLOQUANTE",
+    "natif": "compose_translation + verify_translation_composition",
+    "organe": "composition de traductions",
+    "pertes": [],
+    "resultat_sha256": "59f733974ffefb8966755fbe1d645e1dc10496324dcdc0877cafc681bd361869",
+    "statut": "COMPOSITION_ENVELOPE_VERIFIED"
+   },
+   {
+    "conforme": true,
+    "etape": "WORKFLOW",
+    "influence": "BLOQUANTE",
+    "natif": "ConsoleRegistry.save_workflow/get_workflow + validate_candidate_workflow_graph",
+    "organe": "workflows gouvernés",
+    "raisons": [],
+    "statut": "5 étape(s), 4 liaison(s) : COHERENT",
+    "workflow_id": "p1-1635dea73c4f"
+   },
+   {
+    "conforme": true,
+    "contrats": 1,
+    "ecriture_client": [
+     "REJECTED"
+    ],
+    "etape": "CONTRATS DE MISSION",
+    "influence": "BLOQUANTE",
+    "natif": "validate_mission_contract + evaluate_operation",
+    "organe": "exécution gouvernée (BUILD07)",
+    "statut": "PREPARES"
+   },
+   {
+    "conforme": true,
+    "etape": "RESSOURCES",
+    "influence": "BLOQUANTE",
+    "motifs_hold": [
+     "NATIVE_RESOURCE_MANDATE_NOT_VERIFIED"
+    ],
+    "natif": "evaluate_resource_request",
+    "organe": "admission des ressources (BUILD11)",
+    "raisons": [],
+    "statut": "1 demande(s) en HOLD (mandat natif non vérifié)"
+   },
+   {
+    "applicabilite": "NOT_EVALUATED",
+    "conforme": true,
+    "etape": "CONSTITUTION",
+    "influence": "BLOQUANTE",
+    "natif": "validate_evidence_index + link_operation",
+    "organe": "constitution (BUILD10)",
+    "raisons": [],
+    "statut": "3 disposition(s) liée(s) sur 105"
+   },
+   {
+    "etape": "ANALYSER LE CANDIDAT",
+    "noeuds": 16,
+    "organe": "Codex 2",
+    "primitives": [
+     "READ",
+     "RETURN"
+    ],
+    "statut": "CODE_ANALYSE_SANS_EXECUTION"
+   },
+   {
+    "etape": "SPECIFICATION total",
+    "organe": "Codex 2 (preuve d'équivalence)",
+    "statut": "EQUIVALENCE_PROUVEE_DANS_LE_MODELE"
+   },
+   {
+    "contrat": "20f44948a96edbfc953601dcf26823f057b86d1772b026d65bb1a28ce4d8218b",
+    "etape": "CONTRACTUALISER",
+    "organe": "Codex 3 (BUILD09)",
+    "raison": null,
+    "statut": "CREATED"
+   },
+   {
+    "etape": "GOUVERNER LE MANDAT",
+    "organe": "Codex 3",
+    "problemes": [],
+    "statut": "MANDAT_ET_CAPACITES_COMPATIBLES_NON_AUTORISANT"
+   },
+   {
+    "etape": "CONSTRUIRE LE CANDIDAT",
+    "obsidure": "REPAIR_PROPOSAL_READY",
+    "organe": "Obsidure (candidat seulement)",
+    "patch": "CANDIDATE_PATCH_CHECKED",
+    "raison": null,
+    "statut": "PREPARED_CANDIDATE_ONLY"
+   },
+   {
+    "bac_a_sable": "ALL_PASS",
+    "etape": "QUALIFIER",
+    "organe": "BUILD09 + bac à sable confiné",
+    "raisons": [],
+    "statut": "TECHNICAL_CANDIDATE_READY_FOR_REVIEW"
+   },
+   {
+    "approbation_humaine": false,
+    "conforme": true,
+    "eah": "25e6c69d035703821c43b9bab9bbf9d3b54fa4e47fd62e3863c66ddb85c8aeb6",
+    "etape": "PREPARER L'EXECUTION GOUVERNEE",
+    "influence": "BLOQUANTE",
+    "natif": "register_filesystem_source + propose_batch + create_pre_execution_context + prepare_execution",
+    "organe": "registre, sélecteur, contexte pré-exécution, enveloppe",
+    "raisons": [],
+    "statut": "ENVELOPPE_LIEE"
+   },
+   {
+    "conforme": true,
+    "etape": "CONTROLE PRE",
+    "influence": "BLOQUANTE",
+    "lecture": "toutes les preuves précédentes sont acceptées ; il manque l'approbation humaine",
+    "natif": "translate_pre_execution_evidence_to_tooling_build_state",
+    "organe": "adaptateur PRE de KX108",
+    "raisons": [],
+    "statut": "NOT_READY_PRE_EVIDENCE_INTEGRITY:APPROVAL_ID_ABSENT"
+   },
+   {
+    "binder": "NOT_REACHED",
+    "conforme": true,
+    "etape": "BINDER ET RECU",
+    "influence": "BLOQUANTE",
+    "liaison_execution": "OS_BINDING_CANNOT_AUTHORIZE_OR_EXECUTE",
+    "natif": "bind_candidate_artifact + build/store_canonical_receipt_envelope + replay_action_evidence + precondition_status",
+    "organe": "liaison d'autorité, reçu canonique et rejeu",
+    "preconditions": {
+     "BINDER": "HOLD_CANONICAL_RECEIPT_ABSENT",
+     "C132": "HOLD_MEASUREMENT_NOT_AUTHENTICATED",
+     "EAH": "HOLD_EXACT_AUTHORIZATION_ABSENT"
+    },
+    "raisons": [],
+    "rejeu": "INCOMPLETE",
+    "statut": "PROVENANCE_BOUND_CANDIDATE"
+   },
+   {
+    "cible": "PREIMAGE_OBSERVED",
+    "conforme": true,
+    "etape": "SEPARATION PRE / ACT / POST",
+    "influence": "BLOQUANTE",
+    "natif": "build_intent + store_intent + inspect_c2_wal_outcome_state",
+    "organe": "journal d'intention et observateur POST",
+    "raisons": [],
+    "reprise_autorisee": false,
+    "statut": "CIBLE_INTACTE, intention non exécutée"
+   },
+   {
+    "conforme": true,
+    "contributions": 2,
+    "etape": "RESPONSABILITES CAUSALES",
+    "faute_attribuee": false,
+    "influence": "BLOQUANTE",
+    "natif": "evaluate_causal_responsibility",
+    "organe": "responsabilité causale",
+    "raisons": [],
+    "statut": "CAUSAL_CHAIN_REPRESENTED_CANDIDATE"
+   },
+   {
+    "conforme": true,
+    "etape": "AVIS SIGMA",
+    "garde": "HOLD",
+    "influence": "CONSULTATIVE",
+    "natif": "build_tooling_build_agents + evaluate_tooling_build_advisory",
+    "organe": "Sigma (4 agents tooling_build)",
+    "signalements": [
+     "HUMAN_APPROVAL_PENDING"
+    ],
+    "statut": "BUILD_HOLD",
+    "votes": {
+     "CommitGuardAgent": "READY_FOR_COMMIT_REVIEW",
+     "ScopeIntegrityAgent": "READY_FOR_COMMIT_REVIEW",
+     "SessionIntegrityAgent": "BUILD_HOLD",
+     "TestGateAgent": "READY_FOR_COMMIT_REVIEW"
+    }
+   },
+   {
+    "conforme": true,
+    "etape": "ATTENTE ET REPRISE",
+    "etat": "HELD",
+    "hold": "HOLD_OPENED",
+    "influence": "BLOQUANTE",
+    "natif": "create_bounded_mission + open_mission_hold + resolve_mission_hold + project_mission",
+    "organe": "missions bornées (suspension, reprise)",
+    "raisons": [],
+    "reprise": "HMD_RECORD_INVALID:HMD_RECORD_MISSING",
+    "statut": "SUSPENDUE, reprise refusée sans décision humaine"
+   },
+   {
+    "checkpoint": {
+     "checkpoint_sha256": "fd1050efa6a996a66e15c836097ecbe822ffe57472d7900e4863f8ad20ac6d73",
+     "mission_id": "mission:construire-remise-bornee",
+     "schema": "P1_BUILD07_CHECKPOINT_V1",
+     "source_sha256": "f4f53444109912ec568d5d4fb1fbae6c55b2f1138fe21a221f03dde5436875e8",
+     "state": {
+      "ATTENTE ET REPRISE": "SUSPENDUE, reprise refusée sans décision humaine",
+      "AVIS SIGMA": "BUILD_HOLD",
+      "BINDER ET RECU": "PROVENANCE_BOUND_CANDIDATE",
+      "CONTROLE PRE": "NOT_READY_PRE_EVIDENCE_INTEGRITY:APPROVAL_ID_ABSENT",
+      "PREPARER L'EXECUTION GOUVERNEE": "ENVELOPPE_LIEE",
+      "RESPONSABILITES CAUSALES": "CAUSAL_CHAIN_REPRESENTED_CANDIDATE",
+      "SEPARATION PRE / ACT / POST": "CIBLE_INTACTE, intention non exécutée"
+     }
+    },
+    "conforme": true,
+    "etape": "CONTINUITE (point de reprise)",
+    "influence": "BLOQUANTE",
+    "natif": "make_checkpoint + verify_checkpoint + evaluate_operation(RESUME)",
+    "organe": "exécution gouvernée (BUILD07)",
+    "raisons": [],
+    "reprise_sans_preuve": "CHECKPOINT_AND_SOURCE_PROOFS_REQUIRED",
+    "statut": "PERSISTE_ET_RELU"
+   },
+   {
+    "admission_de_connaissance": false,
+    "conforme": true,
+    "etape": "MEMOIRE FRACTALE",
+    "influence": "BLOQUANTE",
+    "natif": "persist_session_checkpoint_association + rehydrate_session_checkpoint_reference",
+    "organe": "mémoire fractale (X138/X144)",
+    "raisons": [],
+    "relations": 1,
+    "statut": "1 lien(s) persisté(s) et retrouvé(s) par un nouveau processus",
+    "trace": "Session construire-f4f534441099 : checkpoint ca755454caf9278f5244493a770f7a2e0cdad7da44c55f55850350ae29a530e3 retrouvé (CONTINUITY_CANDIDATES_AVAILABLE)."
+   },
+   {
+    "etape": "CONTEXTE KX108 (lecture seule)",
+    "organe": "Codex 1 + frontière native",
+    "statut": "READONLY_CONTEXT_BOUNDARY_CHECK_PASS"
+   },
+   {
+    "etape": "PORTE KX108",
+    "organe": "noyau",
+    "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+    "statut": "HOLD"
+   }
+  ],
+  "execution_authorized": false,
+  "graphe": {
+   "etapes": 25,
+   "graphe_sha256": "3c520416257e54a2352418796eb98e2f7b5f9f0baddaad68ca69413ee9cffa25",
+   "ordre_vaut_causalite": false,
+   "status": "CONSUMED_READONLY_STRUCTURAL_GRAPH"
+  },
+  "organes": [
+   {
+    "conforme": true,
+    "etape": "TRADUIRE LE DOMAINE",
+    "influence": "BLOQUANTE",
+    "natif": "translate_product_request",
+    "organe": "traducteur produit → OS4 → Sigma"
+   },
+   {
+    "conforme": true,
+    "etape": "COMPOSER LA TRADUCTION",
+    "influence": "BLOQUANTE",
+    "natif": "compose_translation + verify_translation_composition",
+    "organe": "composition de traductions"
+   },
+   {
+    "conforme": true,
+    "etape": "WORKFLOW",
+    "influence": "BLOQUANTE",
+    "natif": "ConsoleRegistry.save_workflow/get_workflow + validate_candidate_workflow_graph",
+    "organe": "workflows gouvernés"
+   },
+   {
+    "conforme": true,
+    "etape": "CONTRATS DE MISSION",
+    "influence": "BLOQUANTE",
+    "natif": "validate_mission_contract + evaluate_operation",
+    "organe": "exécution gouvernée (BUILD07)"
+   },
+   {
+    "conforme": true,
+    "etape": "RESSOURCES",
+    "influence": "BLOQUANTE",
+    "natif": "evaluate_resource_request",
+    "organe": "admission des ressources (BUILD11)"
+   },
+   {
+    "conforme": true,
+    "etape": "CONSTITUTION",
+    "influence": "BLOQUANTE",
+    "natif": "validate_evidence_index + link_operation",
+    "organe": "constitution (BUILD10)"
+   },
+   {
+    "conforme": true,
+    "etape": "PREPARER L'EXECUTION GOUVERNEE",
+    "influence": "BLOQUANTE",
+    "natif": "register_filesystem_source + propose_batch + create_pre_execution_context + prepare_execution",
+    "organe": "registre, sélecteur, contexte pré-exécution, enveloppe"
+   },
+   {
+    "conforme": true,
+    "etape": "CONTROLE PRE",
+    "influence": "BLOQUANTE",
+    "natif": "translate_pre_execution_evidence_to_tooling_build_state",
+    "organe": "adaptateur PRE de KX108"
+   },
+   {
+    "conforme": true,
+    "etape": "BINDER ET RECU",
+    "influence": "BLOQUANTE",
+    "natif": "bind_candidate_artifact + build/store_canonical_receipt_envelope + replay_action_evidence + precondition_status",
+    "organe": "liaison d'autorité, reçu canonique et rejeu"
+   },
+   {
+    "conforme": true,
+    "etape": "SEPARATION PRE / ACT / POST",
+    "influence": "BLOQUANTE",
+    "natif": "build_intent + store_intent + inspect_c2_wal_outcome_state",
+    "organe": "journal d'intention et observateur POST"
+   },
+   {
+    "conforme": true,
+    "etape": "RESPONSABILITES CAUSALES",
+    "influence": "BLOQUANTE",
+    "natif": "evaluate_causal_responsibility",
+    "organe": "responsabilité causale"
+   },
+   {
+    "conforme": true,
+    "etape": "AVIS SIGMA",
+    "influence": "CONSULTATIVE",
+    "natif": "build_tooling_build_agents + evaluate_tooling_build_advisory",
+    "organe": "Sigma (4 agents tooling_build)"
+   },
+   {
+    "conforme": true,
+    "etape": "ATTENTE ET REPRISE",
+    "influence": "BLOQUANTE",
+    "natif": "create_bounded_mission + open_mission_hold + resolve_mission_hold + project_mission",
+    "organe": "missions bornées (suspension, reprise)"
+   },
+   {
+    "conforme": true,
+    "etape": "CONTINUITE (point de reprise)",
+    "influence": "BLOQUANTE",
+    "natif": "make_checkpoint + verify_checkpoint + evaluate_operation(RESUME)",
+    "organe": "exécution gouvernée (BUILD07)"
+   },
+   {
+    "conforme": true,
+    "etape": "MEMOIRE FRACTALE",
+    "influence": "BLOQUANTE",
+    "natif": "persist_session_checkpoint_association + rehydrate_session_checkpoint_reference",
+    "organe": "mémoire fractale (X138/X144)"
+   }
+  ],
+  "porte": {
+   "action_ticket_issued": false,
+   "decision_authority": "KX108_ONLY",
+   "execution_authorized": false,
+   "reason": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+   "status": "HOLD",
+   "target_mutated": false
+  },
+  "schema": "P1_REUNIFICATION_CHAIN_V1",
+  "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+ },
+ "candidate_sha256": "a93d8dab1ae1506657ce3a3cd858f24e458916b004fa326f14e532bd284415f3",
+ "schema": "P1_PERSISTED_CANDIDATE_V1"
+}
