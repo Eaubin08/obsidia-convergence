@@ -20,4 +20,15 @@ Converger progressivement les contrats de gouvernance KX108 (autorité finale), 
 
 ## État
 
-Dépôt public initialisé. **Aucun code des chantiers locaux n'est encore importé.** Les exports locaux et bundles Git restent distincts de cette publication.
+Ce dépôt réunit le socle natif de P1, son interface UI-R08 et leur patrimoine. La réalisation reste un laboratoire : `RELEASE = HOLD`, aucune exécution réelle n'est libérée.
+
+| Zone | Contenu |
+|---|---|
+| [`assembly/g1_g2_runtime_v1/`](assembly/g1_g2_runtime_v1/) | Noyau P1. Porte unique : `obsidia_p1_cli_v1.py` |
+| [`assembly/…/apps/p1_governance_console/`](assembly/g1_g2_runtime_v1/apps/p1_governance_console/) | Interface actuelle (`frontend_product`, `desktop_rust`), service local et adaptateurs. `frontend` et `frontend_v12` sont des versions historiques |
+| [`P1_CONSOLIDATION/`](P1_CONSOLIDATION/) | Direction, constitution candidate, autorités et preuves |
+| [`candidate/`](candidate/), [`imports/`](imports/) | Campagnes et sources d'origine, conservées sans modification |
+| [`docs/`](docs/) | Doctrine, plans et politique de publication |
+| `P1_R06*` à `P1_R08*` | Rapports historiques, gardés à la racine car des manifestes les y désignent |
+
+Par où commencer : [guide utilisateur P1](GUIDE_UTILISATEUR_P1_FR.md), puis [organisation canonique et plan du backend](OBSIDIA_CONVERGENCE_CANONICAL_REORGANISATION/00_SYNTHESE_DIRECTION.md).
