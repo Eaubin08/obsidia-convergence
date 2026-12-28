@@ -2978,6 +2978,66 @@
    "resume": "Lit un source Python, Java ou TypeScript sans l'exécuter ; pour Python, reconstruit l'arbre à partir du graphe.",
    "sortie": "Compteurs et empreintes"
   },
+  "reunification approfondir": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification approfondir",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "fonctions_natives": [
+    "obsidia_p1_function_depth_v1.eprouver"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Une fonction approfondie n'est pas intégralement qualifiée.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "epreuve",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Noms d'épreuves facultatifs ; WSL pour CONSTRUIRE et OPTIMISER ; environ une minute",
+   "preuves": "Exécutions saine et altérée comparées",
+   "refus_et_erreurs": "Épreuve inconnue ; code 2 si une épreuve est sans effet",
+   "resume": "Contre-épreuves supplémentaires des fonctions les moins éprouvées.",
+   "sortie": "Épreuve, influence, étape d'arrêt"
+  },
+  "reunification arbitrages": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification arbitrages",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_metadata05_state_v1.lots"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Documenter une décision ne ferme pas un lot.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--lot",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--lot facultatif",
+   "preuves": "LOTS_ET_DECISIONS.json",
+   "refus_et_erreurs": "Lot qui n'est pas ouvert",
+   "resume": "Les lots encore ouverts, regroupés par décision : problème, options, conséquences, commande.",
+   "sortie": "Une fiche par décision"
+  },
   "reunification campagne": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification campagne",
    "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
@@ -3012,6 +3072,20 @@
    "refus_et_erreurs": "Altération non arrêtée : code 2",
    "resume": "Organisation fictive suivie sur cinq périodes (remplacement, incident, réorganisation, départ), puis quinze altérations qui doivent être arrêtées.",
    "sortie": "Périodes et altérations ; code 0 si toutes conformes, 2 sinon"
+  },
+  "reunification candidat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification candidat",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_lab_candidate_v1.verifier_application"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. N'applique rien ; décision réservée au Fondateur.",
+   "parametres": [],
+   "preconditions": "Aucune",
+   "preuves": "CORRECTIFS.json et CANDIDAT_LABORATOIRE.json de METADATA-05",
+   "refus_et_erreurs": "Code 2 si un correctif ne s'applique plus",
+   "resume": "Les quatre correctifs éprouvés, leurs limites et les commandes pour les appliquer.",
+   "sortie": "Effet, essais avant et après, limite, commande"
   },
   "reunification composer": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification composer",
@@ -3048,6 +3122,31 @@
    "refus_et_erreurs": "Fragment différent de sa source, étape refusée : code 2",
    "resume": "Assemble un candidat à partir de fonctions natives existantes et le passe dans la chaîne CONSTRUIRE.",
    "sortie": "Sans nom : liste ; avec nom : provenance des fragments et étapes de la chaîne"
+  },
+  "reunification conjointe": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification conjointe",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "fonctions_natives": [
+    "obsidia_p1_joint_qualification_v1.qualifier"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Données fictives.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "WSL ; environ deux minutes",
+   "preuves": "Dossier scellé avec --sortie",
+   "refus_et_erreurs": "Code 2 si une liaison est fausse ou une altération non arrêtée",
+   "resume": "Une mission fictive traverse GOUVERNER, CONSTRUIRE et OPTIMISER ; six altérations et le retrait de chaque Codex.",
+   "sortie": "Étapes par chaîne, liaisons, altérations arrêtées, dépendances observées"
   },
   "reunification construire": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification construire",
@@ -3211,6 +3310,31 @@
    "refus_et_erreurs": "Fichier absent",
    "resume": "Correctifs candidats, options de portabilité et questions réservées au Fondateur.",
    "sortie": "Options, effets et recommandation"
+  },
+  "reunification dossier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification dossier",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_metadata05_state_v1.dossier_final"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Résultats enregistrés, non rejoués à l'affichage.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--json",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "DOSSIER_FINAL_REUNIFICATION.json",
+   "refus_et_erreurs": "Dossier absent ou illisible",
+   "resume": "Dossier final de la réunification : état, limites, décisions restantes.",
+   "sortie": "Synthèse, ou dossier complet avec --json"
   },
   "reunification equivalence": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification equivalence",
@@ -3862,6 +3986,44 @@
    "refus_et_erreurs": "REPRESENTATIONS_DIVERGENTES ; limites de taille de la grammaire",
    "resume": "Représente un fichier JSON par l'IR L2 et par la grammaire typée, exige deux restitutions exactes et dérive les relations.",
    "sortie": "Empreintes, nombre de termes et de relations"
+  },
+  "reunification ressources": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification ressources",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "fonctions_natives": [
+    "obsidia_p1_resources_v1.placer",
+    "obsidia_p1_resources_v1.conflits",
+    "obsidia_p1_resources_v1.comparer",
+    "obsidia_product_structural_optimization_v1.compare_candidates"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Acquisition nouvelle, absente du patrimoine. Plan bon, pas optimal ; rien n'est alloué.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "fichier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier JSON facultatif : organisation, besoins, a (date UTC), allocations facultatives",
+   "preuves": "Empreinte du plan ; contrôleur indépendant du placement",
+   "refus_et_erreurs": "Capacité inconnue, observations contradictoires, unité incompatible, échéance dépassée",
+   "resume": "Planifier sous capacité variable, relever les conflits, comparer des allocations.",
+   "sortie": "Plan proposé, conflits, mesures par allocation"
   },
   "skips": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] skips",

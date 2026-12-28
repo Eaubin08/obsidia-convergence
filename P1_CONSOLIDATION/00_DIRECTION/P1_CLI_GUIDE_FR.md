@@ -166,3 +166,14 @@ Toujours en laboratoire : aucun correctif n'est appliqué, KX108 répond HOLD. D
 - `fonctions reunification controle [FICHIER.ll] [--fonction F] [--garde G --effet E]` : un effet est-il toujours derrière son contrôle ?
 - `fonctions reunification essai finalite|rejeu|grammaire|analyseur [--suites]` : version actuelle contre correctif candidat, sur des copies
 - `fonctions reunification decisions` · `fermeture [--ouverts]` · `matrice [--id C11]` : ce qui attend une décision, sort des lots, niveau de chaque fonction
+
+## Runtime réunifié et dossier final (P1-METADATA-05)
+
+Toujours en laboratoire : rien n'est appliqué ni alloué, KX108 répond HOLD. Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/LISEZMOI.md`.
+
+- `fonctions reunification dossier [--json]` : état final de la réunification, limites, décisions restantes
+- `fonctions reunification arbitrages [--lot LOT]` : les lots encore ouverts, leurs options et leurs conséquences
+- `fonctions reunification candidat` : les quatre correctifs éprouvés et les commandes pour les appliquer
+- `fonctions reunification conjointe` : une mission fictive à travers les trois chaînes, six altérations (WSL, environ deux minutes)
+- `fonctions reunification approfondir [EPREUVE…]` : contre-épreuves des fonctions les moins éprouvées
+- `fonctions reunification ressources [FICHIER.json]` : planifier sous capacité variable, conflits, allocations comparées

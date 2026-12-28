@@ -1206,6 +1206,81 @@
    "preuves": "Ligne source de chaque arête",
    "effet": "LECTURE",
    "limites": "Laboratoire, non souverain : aucune autorisation. Texte non vérifié par LLVM ; ni exécution, ni cause."
+  },
+  "reunification conjointe": {
+   "resume": "Une mission fictive traverse GOUVERNER, CONSTRUIRE et OPTIMISER ; six altérations et le retrait de chaque Codex.",
+   "fonctions_natives": [
+    "obsidia_p1_joint_qualification_v1.qualifier"
+   ],
+   "sortie": "Étapes par chaîne, liaisons, altérations arrêtées, dépendances observées",
+   "preconditions": "WSL ; environ deux minutes",
+   "refus_et_erreurs": "Code 2 si une liaison est fausse ou une altération non arrêtée",
+   "preuves": "Dossier scellé avec --sortie",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Données fictives."
+  },
+  "reunification approfondir": {
+   "resume": "Contre-épreuves supplémentaires des fonctions les moins éprouvées.",
+   "fonctions_natives": [
+    "obsidia_p1_function_depth_v1.eprouver"
+   ],
+   "sortie": "Épreuve, influence, étape d'arrêt",
+   "preconditions": "Noms d'épreuves facultatifs ; WSL pour CONSTRUIRE et OPTIMISER ; environ une minute",
+   "refus_et_erreurs": "Épreuve inconnue ; code 2 si une épreuve est sans effet",
+   "preuves": "Exécutions saine et altérée comparées",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Une fonction approfondie n'est pas intégralement qualifiée."
+  },
+  "reunification ressources": {
+   "resume": "Planifier sous capacité variable, relever les conflits, comparer des allocations.",
+   "fonctions_natives": [
+    "obsidia_p1_resources_v1.placer",
+    "obsidia_p1_resources_v1.conflits",
+    "obsidia_p1_resources_v1.comparer",
+    "obsidia_product_structural_optimization_v1.compare_candidates"
+   ],
+   "sortie": "Plan proposé, conflits, mesures par allocation",
+   "preconditions": "Fichier JSON facultatif : organisation, besoins, a (date UTC), allocations facultatives",
+   "refus_et_erreurs": "Capacité inconnue, observations contradictoires, unité incompatible, échéance dépassée",
+   "preuves": "Empreinte du plan ; contrôleur indépendant du placement",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Acquisition nouvelle, absente du patrimoine. Plan bon, pas optimal ; rien n'est alloué."
+  },
+  "reunification candidat": {
+   "resume": "Les quatre correctifs éprouvés, leurs limites et les commandes pour les appliquer.",
+   "fonctions_natives": [
+    "obsidia_p1_lab_candidate_v1.verifier_application"
+   ],
+   "sortie": "Effet, essais avant et après, limite, commande",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Code 2 si un correctif ne s'applique plus",
+   "preuves": "CORRECTIFS.json et CANDIDAT_LABORATOIRE.json de METADATA-05",
+   "effet": "LECTURE",
+   "limites": "Laboratoire, non souverain : aucune autorisation. N'applique rien ; décision réservée au Fondateur."
+  },
+  "reunification arbitrages": {
+   "resume": "Les lots encore ouverts, regroupés par décision : problème, options, conséquences, commande.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata05_state_v1.lots"
+   ],
+   "sortie": "Une fiche par décision",
+   "preconditions": "--lot facultatif",
+   "refus_et_erreurs": "Lot qui n'est pas ouvert",
+   "preuves": "LOTS_ET_DECISIONS.json",
+   "effet": "LECTURE",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Documenter une décision ne ferme pas un lot."
+  },
+  "reunification dossier": {
+   "resume": "Dossier final de la réunification : état, limites, décisions restantes.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata05_state_v1.dossier_final"
+   ],
+   "sortie": "Synthèse, ou dossier complet avec --json",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Dossier absent ou illisible",
+   "preuves": "DOSSIER_FINAL_REUNIFICATION.json",
+   "effet": "LECTURE",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Résultats enregistrés, non rejoués à l'affichage."
   }
  }
 }

@@ -1,0 +1,98 @@
+{
+ "applique_au_canonique": false,
+ "candidat_conforme": true,
+ "canonique_inchange": true,
+ "cle": "éphémère",
+ "correctif_sha256": "c62458f6960f6b716d566a13ebc14add398300d0abac74562ec7cd774801c998",
+ "corriges_par_le_candidat": [
+  "test_analyser_n_execute_rien",
+  "test_formes_imbriquees[@g(lambda x: x)\\ndef h(y=lambda: 0):\\n    return y]",
+  "test_formes_imbriquees[f(lambda d: (lambda e: e)(d))]",
+  "test_reconstruction_exacte[f(1, lambda: 0)]",
+  "test_reconstruction_exacte[f(g(lambda a, b=1: a), lambda *c: c)]",
+  "test_reconstruction_exacte[f(lambda d: d)]"
+ ],
+ "decision_authority": "KX108_ONLY",
+ "essai": "analyseur",
+ "execution_authorized": false,
+ "module": "python_language.py",
+ "regressions_du_candidat": [],
+ "schema": "P1_METADATA_04_CANDIDATE_TRIAL_V1",
+ "suites_natives": {
+  "actuel": [
+   10,
+   0
+  ],
+  "candidat": [
+   10,
+   0
+  ],
+  "changements": {},
+  "sortie": "",
+  "suites": [
+   "candidate/codex2_tinygrad_reverse/tests/test_python_language.py"
+  ]
+ },
+ "versions": {
+  "actuel": {
+   "cas": {
+    "test_analyser_n_execute_rien": "ECHEC:obsidia_codex2.python_language.PythonAnalysisError: PYTHON_AST_RELATION_CONSTRUCTOR_MISMATCH",
+    "test_aucune_arete_de_lambda_alteree_n_est_acceptee": "REUSSI",
+    "test_code_invalide_toujours_refuse[def f(:\\n    pass]": "REUSSI",
+    "test_code_invalide_toujours_refuse[f(1,, 2)]": "REUSSI",
+    "test_code_invalide_toujours_refuse[f(lambda d d: d)]": "REUSSI",
+    "test_code_invalide_toujours_refuse[f(lambda: )]": "REUSSI",
+    "test_code_invalide_toujours_refuse[lambda]": "REUSSI",
+    "test_formes_imbriquees[@g(lambda x: x)\\ndef h(y=lambda: 0):\\n    return y]": "ECHEC:obsidia_codex2.python_language.PythonAnalysisError: PYTHON_AST_RELATION_CONSTRUCTOR_MISMATCH",
+    "test_formes_imbriquees[class A(B, metaclass=lambda *a: 1):\\n    pass]": "REUSSI",
+    "test_formes_imbriquees[f(*[lambda: 1], **{'k': lambda a, /, b, *, c: a})]": "REUSSI",
+    "test_formes_imbriquees[f(lambda d: (lambda e: e)(d))]": "ECHEC:obsidia_codex2.python_language.PythonAnalysisError: PYTHON_AST_RELATION_CONSTRUCTOR_MISMATCH",
+    "test_formes_imbriquees[x = [lambda i=i: i for i in r if (lambda: i)()]]": "REUSSI",
+    "test_reconstruction_exacte[def h(a, *b, c=1):\\n    return [a if c else b]]": "REUSSI",
+    "test_reconstruction_exacte[f(1, g(2), [3, [4]])]": "REUSSI",
+    "test_reconstruction_exacte[f(1, lambda: 0)]": "ECHEC:obsidia_codex2.python_language.PythonAnalysisError: PYTHON_AST_RELATION_CONSTRUCTOR_MISMATCH",
+    "test_reconstruction_exacte[f(g(lambda a, b=1: a), lambda *c: c)]": "ECHEC:obsidia_codex2.python_language.PythonAnalysisError: PYTHON_AST_RELATION_CONSTRUCTOR_MISMATCH",
+    "test_reconstruction_exacte[f(lambda d: d)]": "ECHEC:obsidia_codex2.python_language.PythonAnalysisError: PYTHON_AST_RELATION_CONSTRUCTOR_MISMATCH",
+    "test_reconstruction_exacte[sorted(x, key=lambda d: d)]": "REUSSI",
+    "test_reconstruction_exacte[y = lambda d: d]": "REUSSI",
+    "test_sans_les_noms_ni_valeurs_la_reconstruction_reste_refusee": "REUSSI",
+    "test_une_arete_alteree_reste_refusee": "REUSSI"
+   },
+   "echecs": 6,
+   "module_sha256": "11871a4804eed165d0065b078353cd3ec5ec05e81eb52fe1d24761661f42029e",
+   "reussis": 15,
+   "sortie": "",
+   "version": "actuel"
+  },
+  "candidat": {
+   "cas": {
+    "test_analyser_n_execute_rien": "REUSSI",
+    "test_aucune_arete_de_lambda_alteree_n_est_acceptee": "REUSSI",
+    "test_code_invalide_toujours_refuse[def f(:\\n    pass]": "REUSSI",
+    "test_code_invalide_toujours_refuse[f(1,, 2)]": "REUSSI",
+    "test_code_invalide_toujours_refuse[f(lambda d d: d)]": "REUSSI",
+    "test_code_invalide_toujours_refuse[f(lambda: )]": "REUSSI",
+    "test_code_invalide_toujours_refuse[lambda]": "REUSSI",
+    "test_formes_imbriquees[@g(lambda x: x)\\ndef h(y=lambda: 0):\\n    return y]": "REUSSI",
+    "test_formes_imbriquees[class A(B, metaclass=lambda *a: 1):\\n    pass]": "REUSSI",
+    "test_formes_imbriquees[f(*[lambda: 1], **{'k': lambda a, /, b, *, c: a})]": "REUSSI",
+    "test_formes_imbriquees[f(lambda d: (lambda e: e)(d))]": "REUSSI",
+    "test_formes_imbriquees[x = [lambda i=i: i for i in r if (lambda: i)()]]": "REUSSI",
+    "test_reconstruction_exacte[def h(a, *b, c=1):\\n    return [a if c else b]]": "REUSSI",
+    "test_reconstruction_exacte[f(1, g(2), [3, [4]])]": "REUSSI",
+    "test_reconstruction_exacte[f(1, lambda: 0)]": "REUSSI",
+    "test_reconstruction_exacte[f(g(lambda a, b=1: a), lambda *c: c)]": "REUSSI",
+    "test_reconstruction_exacte[f(lambda d: d)]": "REUSSI",
+    "test_reconstruction_exacte[sorted(x, key=lambda d: d)]": "REUSSI",
+    "test_reconstruction_exacte[y = lambda d: d]": "REUSSI",
+    "test_sans_les_noms_ni_valeurs_la_reconstruction_reste_refusee": "REUSSI",
+    "test_une_arete_alteree_reste_refusee": "REUSSI"
+   },
+   "echecs": 0,
+   "module_sha256": "ed6800e77acefce2bb95f5c6c244e5099c5ead8e4c1c13ebd1712b1065cb8cc0",
+   "reussis": 21,
+   "sortie": "",
+   "version": "candidat"
+  }
+ }
+}

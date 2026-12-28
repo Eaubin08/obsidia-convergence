@@ -1,0 +1,189 @@
+{
+ "conforme": true,
+ "defaut_corrige": "la projection historique ne lit ni les cas d'un `switch` sur plusieurs lignes, ni les `invoke` ; sur ces graphes incomplets, un effet pouvait passer pour inatteignable, donc pour gardé",
+ "ecarts": [],
+ "fonctions": [
+  {
+   "algebre": true,
+   "blocs": 10,
+   "fonction": "garde",
+   "gardee": true,
+   "non_gardes": [],
+   "optimisation": "O0",
+   "oubliees_par_l_historique": 0,
+   "successions": 12
+  },
+  {
+   "algebre": true,
+   "blocs": 7,
+   "fonction": "contourne",
+   "gardee": false,
+   "non_gardes": [
+    "if.else"
+   ],
+   "optimisation": "O0",
+   "oubliees_par_l_historique": 0,
+   "successions": 8
+  },
+  {
+   "algebre": true,
+   "blocs": 6,
+   "fonction": "cas_multiples",
+   "gardee": false,
+   "non_gardes": [
+    "sw.bb"
+   ],
+   "optimisation": "O0",
+   "oubliees_par_l_historique": 3,
+   "successions": 8
+  },
+  {
+   "algebre": true,
+   "blocs": 7,
+   "fonction": "cas_gardes",
+   "gardee": true,
+   "non_gardes": [],
+   "optimisation": "O0",
+   "oubliees_par_l_historique": 2,
+   "successions": 9
+  },
+  {
+   "algebre": true,
+   "blocs": 7,
+   "fonction": "irreductible",
+   "gardee": false,
+   "non_gardes": [
+    "if.then1"
+   ],
+   "optimisation": "O0",
+   "oubliees_par_l_historique": 0,
+   "successions": 8
+  },
+  {
+   "algebre": true,
+   "blocs": 11,
+   "fonction": "exceptions",
+   "gardee": true,
+   "non_gardes": [],
+   "optimisation": "O0",
+   "oubliees_par_l_historique": 6,
+   "successions": 10
+  },
+  {
+   "algebre": null,
+   "blocs": 1,
+   "fonction": "__clang_call_terminate",
+   "gardee": false,
+   "non_gardes": [],
+   "optimisation": "O0",
+   "oubliees_par_l_historique": 0,
+   "successions": 0
+  },
+  {
+   "algebre": true,
+   "blocs": 13,
+   "fonction": "imbrique",
+   "gardee": true,
+   "non_gardes": [],
+   "optimisation": "O0",
+   "oubliees_par_l_historique": 0,
+   "successions": 16
+  },
+  {
+   "algebre": true,
+   "blocs": 6,
+   "fonction": "garde",
+   "gardee": true,
+   "non_gardes": [],
+   "optimisation": "O1",
+   "oubliees_par_l_historique": 0,
+   "successions": 9
+  },
+  {
+   "algebre": true,
+   "blocs": 4,
+   "fonction": "contourne",
+   "gardee": false,
+   "non_gardes": [
+    "return.sink.split"
+   ],
+   "optimisation": "O1",
+   "oubliees_par_l_historique": 0,
+   "successions": 5
+  },
+  {
+   "algebre": true,
+   "blocs": 5,
+   "fonction": "cas_multiples",
+   "gardee": false,
+   "non_gardes": [
+    "sw.bb"
+   ],
+   "optimisation": "O1",
+   "oubliees_par_l_historique": 3,
+   "successions": 7
+  },
+  {
+   "algebre": true,
+   "blocs": 5,
+   "fonction": "cas_gardes",
+   "gardee": true,
+   "non_gardes": [],
+   "optimisation": "O1",
+   "oubliees_par_l_historique": 2,
+   "successions": 7
+  },
+  {
+   "algebre": true,
+   "blocs": 4,
+   "fonction": "irreductible",
+   "gardee": false,
+   "non_gardes": [
+    "if.then1"
+   ],
+   "optimisation": "O1",
+   "oubliees_par_l_historique": 0,
+   "successions": 5
+  },
+  {
+   "algebre": true,
+   "blocs": 7,
+   "fonction": "exceptions",
+   "gardee": true,
+   "non_gardes": [],
+   "optimisation": "O1",
+   "oubliees_par_l_historique": 6,
+   "successions": 7
+  },
+  {
+   "algebre": null,
+   "blocs": 1,
+   "fonction": "__clang_call_terminate",
+   "gardee": false,
+   "non_gardes": [],
+   "optimisation": "O1",
+   "oubliees_par_l_historique": 0,
+   "successions": 0
+  },
+  {
+   "algebre": true,
+   "blocs": 8,
+   "fonction": "imbrique",
+   "gardee": true,
+   "non_gardes": [],
+   "optimisation": "O1",
+   "oubliees_par_l_historique": 0,
+   "successions": 13
+  }
+ ],
+ "limite": "sept programmes, deux niveaux d'optimisation ; structure seulement, rien n'est exécuté",
+ "paires_confrontees_a_llvm": 806,
+ "schema": "P1_METADATA_05_CONTROL_RELATIONS_V1",
+ "usages": {
+  "ATTEIGNABILITE": "code mort, propagation d'un risque. Un « non » n'est valable que sur un graphe complet.",
+  "CHEMIN": "rejouer une trace ou un scénario précis, arête par arête.",
+  "DOMINATION": "garantir qu'un contrôle précède toujours un effet. Seule relation à employer pour une garantie.",
+  "SUCCESSION": "adapter ou relire une source : la prochaine instruction possible. Ne jamais l'obtenir par composition."
+ },
+ "verdicts_attendus": true
+}

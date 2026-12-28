@@ -1,0 +1,51 @@
+{
+ "applique": false,
+ "candidat_conforme": true,
+ "cibles": [
+  "assembly/g1_g2_runtime_v1/obsidia_gobject_introspection_probe_v1.py",
+  "assembly/g1_g2_runtime_v1/obsidia_application_model_discovery_v1.py"
+ ],
+ "commande": "git apply P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_GOBJECT/CORRECTIF_CANDIDAT_LISTE_DECLAREE.diff",
+ "correctif": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_GOBJECT/CORRECTIF_CANDIDAT_LISTE_DECLAREE.diff",
+ "decision": "gobject",
+ "decision_authority": "KX108_ONLY",
+ "essais_natifs_a_adapter": [
+  "tests.integration.test_application_model_discovery_v1::test_wsl_gobject_typelib_introspection_reads_gio_metadata_without_invocation"
+ ],
+ "execution_authorized": false,
+ "schema": "P1_METADATA_05_OPTIONAL_TRIAL_V1",
+ "versions": {
+  "actuel": {
+   "epreuve": {
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declaration_malformee_refusee[faux0]": "ECHEC:TypeError: discover_wsl_gobject_namespace() got an unexpected keyword argument 'declared'",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declaration_malformee_refusee[faux1]": "ECHEC:TypeError: discover_wsl_gobject_namespace() got an unexpected keyword argument 'declared'",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declaration_malformee_refusee[faux2]": "ECHEC:TypeError: discover_wsl_gobject_namespace() got an unexpected keyword argument 'declared'",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declaration_malformee_refusee[faux3]": "ECHEC:TypeError: discover_wsl_gobject_namespace() got an unexpected keyword argument 'declared'",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declarer_l_un_n_ouvre_pas_l_autre": "ECHEC:TypeError: discover_wsl_gobject_namespace() got an unexpected keyword argument 'declared'",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_le_catalogue_liste_les_noms_sans_les_charger": "ECHEC:AssertionError: assert ({'Atspi', 'DB..., 'GLib', ...} <= {'GLib', 'GMo...bject', 'Gio'}",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_les_quatre_par_defaut_restent_lisibles": "ECHEC:subprocess.TimeoutExpired: Command '['wsl.exe', '-e', 'wslpath', '-a', 'C:\\\\Users\\\\User\\\\AppData\\\\Local\\\\Temp\\\\p1lab_4ve0t1rb\\\\actuel\\\\assembly\\\\g1_g2_runtime_v",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_un_espace_declare_est_lu_et_le_dit": "ECHEC:TypeError: discover_wsl_gobject_namespace() got an unexpected keyword argument 'declared'",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_un_espace_non_declare_est_refuse": "ECHEC:Failed: DID NOT RAISE <class 'ValueError'>"
+   },
+   "natifs": {
+    "tests.integration.test_application_model_discovery_v1::test_wsl_gobject_typelib_introspection_reads_gio_metadata_without_invocation": "REUSSI"
+   }
+  },
+  "candidat": {
+   "epreuve": {
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declaration_malformee_refusee[faux0]": "REUSSI",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declaration_malformee_refusee[faux1]": "REUSSI",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declaration_malformee_refusee[faux2]": "REUSSI",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declaration_malformee_refusee[faux3]": "REUSSI",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_declarer_l_un_n_ouvre_pas_l_autre": "REUSSI",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_le_catalogue_liste_les_noms_sans_les_charger": "REUSSI",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_les_quatre_par_defaut_restent_lisibles": "REUSSI",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_un_espace_declare_est_lu_et_le_dit": "REUSSI",
+    "P1_CONSOLIDATION.07_VALIDATION.P1_METADATA_05.EPREUVE_GOBJECT.test_gobject_liste_declaree::test_un_espace_non_declare_est_refuse": "REUSSI"
+   },
+   "natifs": {
+    "tests.integration.test_application_model_discovery_v1::test_wsl_gobject_typelib_introspection_reads_gio_metadata_without_invocation": "ECHEC:ValueError: GI_NAMESPACE_NOT_ALLOWLISTED"
+   }
+  }
+ }
+}

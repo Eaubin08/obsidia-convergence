@@ -23,14 +23,14 @@ BANC = REPO / "P1_CONSOLIDATION/05_TRANSACTIONS/D6_D7_CONVERGENCE/CONSOLIDATED_Q
 CODEX1 = "refs/conservation/metadata-01/codex1"
 CV = "P1_CONSOLIDATION/07_VALIDATION/"
 ESSAIS = {
-    "finalite": {"module": "scripts/obsidia_governed_apply_v0.py", "epreuve": VALIDATION / "P1_METADATA_04/EPREUVE_FINALITE_NEGATIVE/test_finalite_negative_native.py",
+    "finalite": {"module": "scripts/obsidia_governed_apply_v0.py", "epreuve": VALIDATION / "P1_METADATA_04/EPREUVE_FINALITE_NEGATIVE/test_finalite_negative_native.py", "autres": (VALIDATION / "P1_METADATA_05/EPREUVE_FINALITE_NEGATIVE/test_finalite_continuite.py",),
                  "correctif": VALIDATION / "P1_METADATA_03/CORRECTIF_CANDIDAT_FINALITE_NEGATIVE_C2.diff", "banc": BANC,
                  "historiques": {"codex1_runtime": "assembly/g1_g2_runtime_v1/scripts/obsidia_governed_apply_v0.py", "codex1_instantane_unifie": CV + "P1_REUNIFICATION_20261213/UNIFIED_RUNTIME_SOURCE_SNAPSHOT/scripts/obsidia_governed_apply_v0.py",
                                  "codex1_rapport_s35_s36": CV + "P1_S35_S36_NATIVE_CONVERGENCE_REPORT/sources/scripts/obsidia_governed_apply_v0.py"}},
-    "rejeu": {"module": "scripts/obsidia_canonical_receipt_replay_v1.py", "epreuve": VALIDATION / "P1_METADATA_04/EPREUVE_REJEU_R8_R12/test_rejeu_r8_authentifie.py",
-              "correctif": VALIDATION / "P1_METADATA_04/EPREUVE_REJEU_R8_R12/CORRECTIF_CANDIDAT_EXECUTION_SANS_ALLOW.diff", "banc": None, "historiques": {}},
-    "grammaire": {"module": "obsidia_ir_candidate_grammar_v1.py", "epreuve": VALIDATION / "P1_METADATA_04/EPREUVE_F06/test_f06_statut_nature.py", "correctif": VALIDATION / "P1_METADATA_04/EPREUVE_F06/CORRECTIF_CANDIDAT_STATUT_INVOCATION.diff", "banc": None, "historiques": {}},
-    "analyseur": {"module": "python_language.py", "epreuve": VALIDATION / "P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/test_analyseur_lambda.py", "correctif": VALIDATION / "P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/CORRECTIF_CANDIDAT_LAMBDA_EN_ARGUMENT.diff", "banc": None, "historiques": {},
+    "rejeu": {"module": "scripts/obsidia_canonical_receipt_replay_v1.py", "epreuve": VALIDATION / "P1_METADATA_04/EPREUVE_REJEU_R8_R12/test_rejeu_r8_authentifie.py", "autres": (VALIDATION / "P1_METADATA_05/EPREUVE_REJEU_R8/test_rejeu_r8_autorisation.py",),
+              "correctif": VALIDATION / "P1_METADATA_05/EPREUVE_REJEU_R8/CORRECTIF_CANDIDAT_REJEU_R8.diff", "banc": None, "historiques": {}},
+    "grammaire": {"module": "obsidia_ir_candidate_grammar_v1.py", "epreuve": VALIDATION / "P1_METADATA_04/EPREUVE_F06/test_f06_statut_nature.py", "autres": (VALIDATION / "P1_METADATA_05/EPREUVE_F06/test_f06_conformite_au_modele.py",), "donnees": (VALIDATION / "P1_METADATA_04/EPREUVE_F06/LEAN_SORTIE.txt",), "correctif": VALIDATION / "P1_METADATA_04/EPREUVE_F06/CORRECTIF_CANDIDAT_STATUT_INVOCATION.diff", "banc": None, "historiques": {}},
+    "analyseur": {"module": "python_language.py", "epreuve": VALIDATION / "P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/test_analyseur_lambda.py", "autres": (VALIDATION / "P1_METADATA_05/EPREUVE_ANALYSEUR_CODEX2/test_analyseur_limites.py",), "correctif": VALIDATION / "P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/CORRECTIF_CANDIDAT_LAMBDA_EN_ARGUMENT.diff", "banc": None, "historiques": {},
                   "paquet": REPO / "candidate/codex2_tinygrad_reverse/obsidia_codex2"},
 }
 # suites natives rejouées sur la version actuelle et sur la candidate (non-régression)
@@ -67,7 +67,9 @@ def executer(essai: str, version: str, base: Path, suites: tuple[str, ...] = ())
         shutil.copytree(x["banc"], banc, ignore=shutil.ignore_patterns("__pycache__"))
     else:
         banc.mkdir()
-    shutil.copy(x["epreuve"], banc)
+    epreuves = (x["epreuve"], *x.get("autres", ()))
+    for f in (*epreuves, *x.get("donnees", ())):
+        shutil.copy(f, banc)
     lab.mkdir()
     (rt / "audit").mkdir(exist_ok=True)
     (d / "gitconfig").write_text("", encoding="utf-8")
@@ -79,7 +81,7 @@ def executer(essai: str, version: str, base: Path, suites: tuple[str, ...] = ())
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("OBSIDIA_", "PYTEST_", "S34_", "S35_", "P1_LAB_", "GIT_"))}
     env.update(PYTHONPATH=os.pathsep.join(map(str, (banc, rt, rt / "scripts", rt / "tests"))), P1_LAB_RUNTIME=str(rt), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", LOCALAPPDATA=str(lab), APPDATA=str(lab),
                S34_D_LAB_ROOT=str(lab), OBSIDIA_ENV="TEST", OBSIDIA_KX108_SECRET_KEY=secrets.token_hex(32), GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=str(d / "gitconfig"), GIT_TERMINAL_PROMPT="0")
-    p = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", "-o", "addopts=", "--basetemp", str(lab / "t"), "--junitxml", str(d / "r.xml"), *(suites or [x["epreuve"].name])],
+    p = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", "-o", "addopts=", "--basetemp", str(lab / "t"), "--junitxml", str(d / "r.xml"), *(suites or [f.name for f in epreuves])],
                        cwd=rt if suites else banc, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     cas = {}
     if (d / "r.xml").is_file():

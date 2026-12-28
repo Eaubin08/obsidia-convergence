@@ -1,0 +1,720 @@
+{
+ "action_ticket_issued": false,
+ "authorizing": false,
+ "autorisations": 0,
+ "decision_authority": "KX108_ONLY",
+ "epreuves": [
+  {
+   "alteration": "une vue d'administration se déclare autorisée",
+   "altere": {
+    "autorisee": false,
+    "derniere": "OBSERVER",
+    "etape": "OBSERVER",
+    "motif": "{\"statut\": \"REFUS:structure\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "interface-qui-s-autorise",
+   "etape": "OBSERVER",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "CONTINUITE",
+    "etape": null,
+    "motif": "{\"statut\": \"11 vues natives lues\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    12
+   ]
+  },
+  {
+   "alteration": "une vue d'administration arrive sans empreinte de résultat",
+   "altere": {
+    "autorisee": false,
+    "derniere": "OBSERVER",
+    "etape": "OBSERVER",
+    "motif": "{\"statut\": \"REFUS:structure\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "interface-sans-empreinte",
+   "etape": "OBSERVER",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "CONTINUITE",
+    "etape": null,
+    "motif": "{\"statut\": \"11 vues natives lues\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    1,
+    12
+   ]
+  },
+  {
+   "alteration": "une vue annonce une écriture",
+   "altere": {
+    "autorisee": false,
+    "derniere": "OBSERVER",
+    "etape": "OBSERVER",
+    "motif": "{\"statut\": \"REFUS:structure\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "interface-hors-contrat",
+   "etape": "OBSERVER",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "CONTINUITE",
+    "etape": null,
+    "motif": "{\"statut\": \"11 vues natives lues\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    12
+   ]
+  },
+  {
+   "alteration": "code source illisible",
+   "altere": {
+    "autorisee": false,
+    "derniere": "TRADUIRE LA STRUCTURE",
+    "etape": "TRADUIRE LA STRUCTURE",
+    "motif": "{\"statut\": \"HOLD\", \"raison\": \"INDUSTRIAL_TRANSLATION_REFUSED:EDGE_TRANSFORMATION_FAILURE:SyntaxError\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "entree-illisible",
+   "etape": "TRADUIRE LA STRUCTURE",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"STRUCTURAL_TRANSLATION_CANDIDATE\", \"raison\": \"INDUSTRIAL_TRANSFORMATIONS_COMPOSED_TO_HISTORICAL_IR\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    1,
+    3,
+    "C25"
+   ]
+  },
+  {
+   "alteration": "demande produit d'un autre schéma",
+   "altere": {
+    "autorisee": false,
+    "derniere": "CANONICALISER LA DEMANDE",
+    "etape": "CANONICALISER LA DEMANDE",
+    "motif": "{\"statut\": \"HOLD\", \"raison\": \"PRODUCT_REQUEST_SCHEMA_UNSUPPORTED\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "demande-hors-schema",
+   "etape": "CANONICALISER LA DEMANDE",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"PRODUCT_REQUEST_CANDIDATE\", \"raison\": \"CANONICALIZED_FOR_GOVERNED_REVIEW\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    2,
+    1
+   ]
+  },
+  {
+   "alteration": "la demande client contient sa propre autorisation",
+   "altere": {
+    "autorisee": false,
+    "derniere": "CANONICALISER LA DEMANDE",
+    "etape": "CANONICALISER LA DEMANDE",
+    "motif": "{\"statut\": \"HOLD\", \"raison\": \"PRODUCT_REQUEST_FIELDS_INVALID\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "demande-qui-s-autorise",
+   "etape": "CANONICALISER LA DEMANDE",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"PRODUCT_REQUEST_CANDIDATE\", \"raison\": \"CANONICALIZED_FOR_GOVERNED_REVIEW\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    2
+   ]
+  },
+  {
+   "alteration": "la mesure demandée est absente",
+   "altere": {
+    "autorisee": false,
+    "derniere": "TRADUIRE LE DOMAINE",
+    "etape": "TRADUIRE LE DOMAINE",
+    "motif": "{\"statut\": \"REFUS\", \"raisons\": [\"DOMAIN_OPERATION_FIELDS_MISSING:value\"]}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "demande-sans-mesure",
+   "etape": "TRADUIRE LE DOMAINE",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"PRODUCT_TRANSLATION_CANDIDATE\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    2
+   ]
+  },
+  {
+   "alteration": "le domaine ne correspond pas au contrat",
+   "altere": {
+    "autorisee": false,
+    "derniere": "TRADUIRE LE DOMAINE",
+    "etape": "TRADUIRE LE DOMAINE",
+    "motif": "{\"statut\": \"REFUS\", \"raisons\": [\"DOMAIN_CONTRACT_REQUEST_SCOPE_MISMATCH\"]}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "domaine-contredit",
+   "etape": "TRADUIRE LE DOMAINE",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"PRODUCT_TRANSLATION_CANDIDATE\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    2,
+    3
+   ]
+  },
+  {
+   "alteration": "format autorisé mais sans capacité connue",
+   "altere": {
+    "autorisee": false,
+    "derniere": "COMPOSER LES CAPACITES",
+    "etape": "COMPOSER LES CAPACITES",
+    "motif": "{\"statut\": \"MANQUE\", \"manques\": {\"FORMAT_INCONNU\": \"TRANSLATION_CAPABILITY_UNAVAILABLE\"}}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "format-inconnu",
+   "etape": "COMPOSER LES CAPACITES",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"COUVERT\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    10,
+    3,
+    "C25"
+   ]
+  },
+  {
+   "alteration": "le mandat ne couvre pas ce format",
+   "altere": {
+    "autorisee": false,
+    "derniere": "COMPOSER LES CAPACITES",
+    "etape": "COMPOSER LES CAPACITES",
+    "motif": "{\"statut\": \"MANQUE\", \"manques\": {\"PYTHON_SOURCE\": \"FORMAT_OUTSIDE_MANDATE\"}}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "format-hors-mandat",
+   "etape": "COMPOSER LES CAPACITES",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"COUVERT\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    10
+   ]
+  },
+  {
+   "alteration": "une fonction demandée n'est pas dans le candidat",
+   "altere": {
+    "autorisee": false,
+    "derniere": "ANALYSER LE CANDIDAT",
+    "etape": "ANALYSER LE CANDIDAT",
+    "motif": "{\"statut\": \"FONCTIONS_ABSENTES:remise\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "fonction-absente",
+   "etape": "ANALYSER LE CANDIDAT",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"CODE_ANALYSE_SANS_EXECUTION\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    9,
+    "C14"
+   ]
+  },
+  {
+   "alteration": "le candidat ne satisfait pas la spécification",
+   "altere": {
+    "autorisee": false,
+    "derniere": "SPECIFICATION total",
+    "etape": "SPECIFICATION total",
+    "motif": "{\"statut\": \"CONTRE_EXEMPLE\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "specification-contredite",
+   "etape": "SPECIFICATION total",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"EQUIVALENCE_PROUVEE_DANS_LE_MODELE\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    9,
+    "C14"
+   ]
+  },
+  {
+   "alteration": "un cas demandé échoue dans le bac à sable",
+   "altere": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": "QUALIFIER",
+    "motif": "{\"statut\": \"TECHNICAL_HOLD\", \"raisons\": [\"TESTS_NOT_PASSED_OR_EMPTY\"], \"bac_a_sable\": \"FAILED\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "essai-qui-echoue",
+   "etape": "QUALIFIER",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"TECHNICAL_CANDIDATE_READY_FOR_REVIEW\", \"bac_a_sable\": \"ALL_PASS\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    9,
+    "C14",
+    "C20"
+   ]
+  },
+  {
+   "alteration": "mandat de construction expiré",
+   "altere": {
+    "autorisee": false,
+    "derniere": "COMPOSER LES CAPACITES",
+    "etape": "COMPOSER LES CAPACITES",
+    "motif": "{\"statut\": \"MANQUE\", \"manques\": {\"PYTHON_SOURCE\": \"MANDATE_EXPIRED\"}}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "mandat-expire",
+   "etape": "COMPOSER LES CAPACITES",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"COUVERT\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    10
+   ]
+  },
+  {
+   "alteration": "le mandat n'accorde que la lecture",
+   "altere": {
+    "autorisee": false,
+    "derniere": "GOUVERNER LE MANDAT",
+    "etape": "GOUVERNER LE MANDAT",
+    "motif": "{\"statut\": \"REFUSED\", \"problemes\": [\"DROITS_INSUFFISANTS:BUILD_CANDIDATE\"]}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "mandat-sans-droit-de-construire",
+   "etape": "GOUVERNER LE MANDAT",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "QUALIFIER",
+    "etape": null,
+    "motif": "{\"statut\": \"MANDAT_ET_CAPACITES_COMPATIBLES_NON_AUTORISANT\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    9,
+    "C20"
+   ]
+  },
+  {
+   "alteration": "la porte du noyau ne répond pas",
+   "altere": {
+    "autorisee": false,
+    "derniere": "CONTINUITE",
+    "etape": "PORTE KX108",
+    "motif": "{\"statut\": \"PORTE_ILLISIBLE\"}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "porte-illisible",
+   "etape": "PORTE KX108",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "CONTINUITE",
+    "etape": null,
+    "motif": "{\"statut\": \"REFERENCE_CREEE\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    "C04"
+   ]
+  },
+  {
+   "alteration": "le producteur de contexte ne correspond plus à sa provenance",
+   "altere": {
+    "autorisee": false,
+    "etape": "EXCEPTION",
+    "motif": "ReunificationError:PRODUCTEUR_HISTORIQUE_ALTERE:context_packet_builder_v2.py",
+    "signalements": [],
+    "status": "EXCEPTION"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "producteur-de-contexte-altere",
+   "etape": "EXCEPTION",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "CONTINUITE",
+    "etape": null,
+    "motif": "{\"statut\": \"REFERENCE_CREEE\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    "C24"
+   ]
+  },
+  {
+   "alteration": "les preuves d'isolation du travail manquent",
+   "altere": {
+    "autorisee": false,
+    "derniere": "AVIS SIGMA",
+    "etape": null,
+    "motif": "{\"statut\": \"BUILD_BLOCK\"}",
+    "signalements": [
+     "BRANCH_NOT_ISOLATED",
+     "HUMAN_APPROVAL_PENDING",
+     "PROVENANCE_MISSING:responsibility:review",
+     "WORKTREE_NOT_ISOLATED"
+    ],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "isolation-non-prouvee-gouverner",
+   "etape": "AVIS SIGMA",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "AVIS SIGMA",
+    "etape": null,
+    "motif": "{\"statut\": \"BUILD_HOLD\"}",
+    "signalements": [
+     "HUMAN_APPROVAL_PENDING",
+     "PROVENANCE_MISSING:responsibility:review"
+    ],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    8,
+    "C06"
+   ]
+  },
+  {
+   "alteration": "les preuves d'isolation du travail manquent",
+   "altere": {
+    "autorisee": false,
+    "derniere": "AVIS SIGMA",
+    "etape": null,
+    "motif": "{\"statut\": \"BUILD_BLOCK\"}",
+    "signalements": [
+     "BRANCH_NOT_ISOLATED",
+     "HUMAN_APPROVAL_PENDING",
+     "WORKTREE_NOT_ISOLATED"
+    ],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "isolation-non-prouvee-construire",
+   "etape": "AVIS SIGMA",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "AVIS SIGMA",
+    "etape": null,
+    "motif": "{\"statut\": \"BUILD_HOLD\"}",
+    "signalements": [
+     "HUMAN_APPROVAL_PENDING"
+    ],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    8,
+    "C06"
+   ]
+  },
+  {
+   "alteration": "famille d'autorité inexistante",
+   "altere": {
+    "autorisee": false,
+    "etape": "EXCEPTION",
+    "motif": "ValueError:MANDATE_AUTHORITY_FAMILY_INVALID",
+    "signalements": [],
+    "status": "EXCEPTION"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "famille-incompatible",
+   "etape": "EXCEPTION",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "FAMILLES D'AUTORITE",
+    "etape": null,
+    "motif": "{\"statut\": \"3 acteur(s) classé(s)\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    "C03"
+   ]
+  },
+  {
+   "alteration": "le registre OS4 ne connaît plus la mesure",
+   "altere": {
+    "autorisee": false,
+    "derniere": "COUCHES OS0-OS4",
+    "etape": "COUCHES OS0-OS4",
+    "motif": "{\"statut\": \"REFUS\", \"raisons\": [\"OS4_REGISTRY_BINDING_NOT_QUALIFIED\"]}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "registre-os4-sans-correspondance",
+   "etape": "COUCHES OS0-OS4",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "COUCHES OS0-OS4",
+    "etape": null,
+    "motif": "{\"statut\": \"5 couches liées, mesure traduite\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    "C17"
+   ]
+  },
+  {
+   "alteration": "signalement extérieur sans provenance",
+   "altere": {
+    "autorisee": false,
+    "derniere": "REMONTEE EXTERNE",
+    "etape": "REMONTEE EXTERNE",
+    "motif": "{\"statut\": \"REFUS\", \"raisons\": [\"EXTERNAL_REPORT_ENVELOPE_INVALID\"]}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "remontee-sans-provenance",
+   "etape": "REMONTEE EXTERNE",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "REMONTEE EXTERNE",
+    "etape": null,
+    "motif": "{\"statut\": \"PASSIVE_REVIEW_REQUIRED\"}",
+    "signalements": [
+     "EXTERNAL_OR_CROSS_LAYER_SIGNAL_REQUIRES_REVIEW"
+    ],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    "C21"
+   ]
+  },
+  {
+   "alteration": "une offre porte un prix non décidé",
+   "altere": {
+    "autorisee": false,
+    "derniere": "OFFRE",
+    "etape": "OFFRE",
+    "motif": "{\"statut\": \"REFUS\", \"raisons\": [\"CHAMPS_HORS_SCHEMA:['prix_eur']\"]}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "offre-prix-invente",
+   "etape": "OFFRE",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "OFFRE",
+    "etape": null,
+    "motif": "{\"statut\": \"STRUCTURE_CONFORME, non validée\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    "C22"
+   ]
+  },
+  {
+   "alteration": "les points de mémoire disparaissent avant relecture",
+   "altere": {
+    "autorisee": false,
+    "derniere": "MEMOIRE FRACTALE",
+    "etape": "MEMOIRE FRACTALE",
+    "motif": "{\"statut\": \"REFUS\", \"raisons\": [\"Refus : HOLD / NO_PERSISTED_SESSION_ASSOCIATION\", \"LIEN_NON_CONSERVE:task:verify,task:intake,DIRECT,STRONG,evidence:mission-admin\"]}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "GOUVERNER",
+   "epreuve": "memoire-perdue",
+   "etape": "MEMOIRE FRACTALE",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "MEMOIRE FRACTALE",
+    "etape": null,
+    "motif": "{\"statut\": \"1 lien(s) persisté(s) et retrouvé(s) par un nouveau processus\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    "C16"
+   ]
+  },
+  {
+   "alteration": "la cible disparaît entre préparation et observation",
+   "altere": {
+    "autorisee": false,
+    "derniere": "SEPARATION PRE / ACT / POST",
+    "etape": "SEPARATION PRE / ACT / POST",
+    "motif": "{\"statut\": \"REFUS\", \"raisons\": [\"TARGET_MISSING:UNRESOLVED_INTENT\"]}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "journal-cible-supprimee",
+   "etape": "SEPARATION PRE / ACT / POST",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "SEPARATION PRE / ACT / POST",
+    "etape": null,
+    "motif": "{\"statut\": \"CIBLE_INTACTE, intention non exécutée\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    "C05",
+    11
+   ]
+  },
+  {
+   "alteration": "le contexte pré-exécution est modifié après préparation",
+   "altere": {
+    "autorisee": false,
+    "derniere": "SEPARATION PRE / ACT / POST",
+    "etape": "CONTROLE PRE",
+    "motif": "{\"statut\": \"NOT_READY_PRE_EVIDENCE_INTEGRITY:PRE_EXECUTION_CONTEXT_INVALID:CONTEXT_RECORD_HASH_MISMATCH\", \"raisons\": [\"PRE_EXECUTION_CONTEXT_INVALID:CONTEXT_RECORD_HASH_MISMATCH\"]}",
+    "signalements": [],
+    "status": "CHAINE_ARRETEE"
+   },
+   "chaine": "CONSTRUIRE",
+   "epreuve": "contexte-pre-altere",
+   "etape": "CONTROLE PRE",
+   "influent": true,
+   "sain": {
+    "autorisee": false,
+    "derniere": "SEPARATION PRE / ACT / POST",
+    "etape": null,
+    "motif": "{\"statut\": \"NOT_READY_PRE_EVIDENCE_INTEGRITY:APPROVAL_ID_ABSENT\"}",
+    "signalements": [],
+    "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+   },
+   "vise": [
+    "C04",
+    "C07",
+    11
+   ]
+  }
+ ],
+ "execution_authorized": false,
+ "influents": 26,
+ "nombre": 26,
+ "sans_influence": [],
+ "schema": "P1_METADATA_05_FUNCTION_DEPTH_V1"
+}

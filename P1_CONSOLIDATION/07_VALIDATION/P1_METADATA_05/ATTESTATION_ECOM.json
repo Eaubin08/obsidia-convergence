@@ -1,0 +1,76 @@
+{
+ "HOLD": "CONSERVE",
+ "consommateurs": {
+  "sigma/domains/ecom_agents.py": "agents Ecom : lisent l'état attesté",
+  "sigma/registry.py et sigma/protocols.py": "inscrivent ces agents dans Sigma"
+ },
+ "contrat": {
+  "cas": {
+   "absence_non_verifiee": true,
+   "autre_cle": true,
+   "autre_session": true,
+   "cle_revoquee": true,
+   "diagnostic_ne_verifie_pas": true,
+   "future": true,
+   "magasin_abime": true,
+   "magasin_absent": true,
+   "mesure_alteree": true,
+   "perimee": true,
+   "rejeu_refuse": true,
+   "source_inconnue": true,
+   "valide": true
+  },
+  "cle": "éphémère",
+  "nombre": 13,
+  "production_authority": false,
+  "reussis": 13
+ },
+ "empreinte_presente": "d72a0528671203b08f707d1daccc443b4f0f47dfda86518b0b538cfe39ce77f2",
+ "epingle": false,
+ "filiation": [
+  {
+   "origine": "obsidia-kx108-periphery-fix, commit beaa75bf9",
+   "revision": "G575",
+   "sha256": "904b430bf3844881f789cff5e5b0df155fc972f1f22a33e7dc9ded16c510f6a4"
+  },
+  {
+   "origine": "P1_S32_ECOM_G575_V2_LAB (annoncé « 16 PASS, signé » par la notice V3.1)",
+   "revision": "S32 V2",
+   "sha256_debut": "2910d7bd9e12552a"
+  },
+  {
+   "origine": "P1_S32_ECOM_G575_V3_SCOPED_LAB puis V3_1_PORTABILITY_LAB ; identique à la version présente ; entrée dans P1 par bd04e59",
+   "revision": "S32 V3 et V3.1",
+   "sha256_debut": "d72a0528671203b0"
+  }
+ ],
+ "id": "ATTESTATION",
+ "options": [
+  {
+   "effet": "le module devient une référence reconnue ; le contrôle de portabilité ne le signale plus",
+   "geste": "ajout de l'empreinte au manifeste par le Fondateur",
+   "option": "EPINGLER d72a0528…"
+  },
+  {
+   "effet": "revient à S32 V2 ou G575, sans les corrections de portée de V3",
+   "geste": "non recommandé",
+   "option": "RESTAURER une révision antérieure"
+  },
+  {
+   "effet": "conforme à la notice V3.1 : HOLD",
+   "geste": "aucun",
+   "option": "GARDER non épinglé"
+  }
+ ],
+ "portee": "signaux marchands entrants ; aucune autre voie de P1 ne lit ce module",
+ "preconditions_pour_lever_le_HOLD": [
+  "décision du Fondateur d'ouvrir la voie Ecom",
+  "empreinte épinglée après relecture",
+  "une clé par source, remise hors du dépôt",
+  "registre de nonces et de révocations durable",
+  "identité de clé versionnée : aujourd'hui k1 pour toutes les sources"
+ ],
+ "recommandation": "EPINGLER seulement si la voie Ecom doit entrer dans P1 ; sinon GARDER. Le contrat fonctionne en laboratoire, mais une clé partagée par source n'est pas une identité attestée",
+ "schema": "P1_METADATA_05_ECOM_ATTESTATION_V1",
+ "statut_courant": "UNPINNED_PRESENT : HOLD conservé"
+}

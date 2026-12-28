@@ -1158,6 +1158,9 @@ def verify_offer(o: dict) -> list[str]:
         err.append("SCHEMA_INVALIDE")
     if o.get("segment") not in OFFER_SEGMENTS:
         err.append("SEGMENT_INVALIDE")
+    hors = sorted(set(o) - set(offer_template("")))
+    if hors:                                                                 # un prix écrit sous un autre nom ne doit pas passer inaperçu
+        err.append(f"CHAMPS_HORS_SCHEMA:{hors}")
     bad = [f for f in o.get("fonctionnalites_incluses", []) if f not in FEATURES_P1]
     if bad:
         err.append(f"FONCTIONNALITES_INCONNUES:{bad}")

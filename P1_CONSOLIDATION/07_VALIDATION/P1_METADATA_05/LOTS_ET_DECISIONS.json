@@ -1,0 +1,185 @@
+{
+ "clotures": 163,
+ "decisions": [
+  {
+   "decision": "FINALITE_NEGATIVE",
+   "essais": {
+    "actuel": [
+     4,
+     10
+    ],
+    "candidat": [
+     14,
+     0
+    ],
+    "changements_des_suites": 0,
+    "regressions": [],
+    "suites_natives": [
+     22,
+     0
+    ]
+   },
+   "etat": "OUVERT : décision du Fondateur non prise",
+   "lots": [
+    "LOT-8ea191487e",
+    "LOT-1714b3b0be",
+    "LOT-96cb24266d"
+   ],
+   "options": [
+    {
+     "commande": "git apply P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_03/CORRECTIF_CANDIDAT_FINALITE_NEGATIVE_C2.diff",
+     "consequence": "reçu d'annulation produit, rejouable ; opérations suivantes possibles",
+     "garanties": "aucune retirée ; la qualification du 23/12 est à rejouer",
+     "option": "APPLIQUER le correctif"
+    },
+    {
+     "commande": null,
+     "consequence": "après chaque refus POST, une intervention manuelle est nécessaire",
+     "garanties": "continuité non assurée",
+     "option": "NE RIEN CHANGER"
+    }
+   ],
+   "probleme": "Après un refus POST, P1 rétablit bien le fichier, mais le module actuel ne produit pas le reçu scellé d'annulation : le journal reste ouvert et bloque l'écriture gouvernée suivante.",
+   "recommandation": "APPLIQUER, puis rejouer vous-même la qualification du 23/12 (K1 compris)",
+   "sources": [
+    "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/UNIFIED_RUNTIME_SOURCE_SNAPSHOT/scripts/obsidia_governed_apply_v0.py",
+    "P1_CONSOLIDATION/07_VALIDATION/P1_S35_S36_NATIVE_CONVERGENCE_REPORT/sources/scripts/obsidia_governed_apply_v0.py",
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_governed_apply_v0.py"
+   ]
+  },
+  {
+   "decision": "OBSIDURE",
+   "essais": {
+    "conforme": true,
+    "epreuve": [
+     3,
+     3
+    ]
+   },
+   "etat": "OUVERT : décision du Fondateur non prise",
+   "lots": [
+    "LOT-cde5d937f9",
+    "LOT-2b03d60a22"
+   ],
+   "options": [
+    {
+     "commande": "git apply P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_OBSIDURE/CORRECTIF_CANDIDAT_RECONNAISSANCE.diff",
+     "consequence": "Obsidure passe à AVAILABLE_PINNED ; le HOLD global reste, à cause d'Ecom",
+     "essai_natif_a_adapter": [
+      "tests.integration.test_p1_portability_contract_stdlib_v1.PortabilityContractOnRealRuntime::test_real_manifest_state_is_honest"
+     ],
+     "garanties": "conserve : refuse_un_hote_distant, lie_le_contexte_constitutionnel, signale_un_retour_incomplet",
+     "option": "RECONNAITRE la version présente"
+    },
+    {
+     "commande": null,
+     "consequence": "empreinte conforme",
+     "garanties": "perdues : refuse_un_hote_distant, lie_le_contexte_constitutionnel, signale_un_retour_incomplet",
+     "option": "RESTAURER la version attendue"
+    },
+    {
+     "commande": null,
+     "consequence": "HOLD maintenu",
+     "garanties": "inchangées",
+     "option": "NE RIEN CHANGER"
+    }
+   ],
+   "probleme": "Le manifeste attend une version d'Obsidure antérieure à celle qui est présente ; la portabilité reste en HOLD.",
+   "recommandation": "RECONNAITRE : aucune fonction ni signature perdue",
+   "sources": [
+    "P1_CONSOLIDATION/07_VALIDATION/P1_IR_L2_OS3_CONTINUATION_20261214/sources/agent_obsidure.py",
+    "P1_CONSOLIDATION/07_VALIDATION/P1_IR_TRACE_OS3_CORRECTION_20261214/sources/runtime/periphery/agents/agent_obsidure.py"
+   ]
+  },
+  {
+   "decision": "GOBJECT",
+   "essais": {
+    "conforme": true,
+    "epreuve": [
+     9,
+     9
+    ]
+   },
+   "etat": "OUVERT : décision du Fondateur non prise",
+   "exposition": {
+    "bibliotheques_en_plus": [
+     "libatspi.so.0",
+     "libcairo-gobject.so.2",
+     "libgdk_pixbuf-2.0.so.0",
+     "libgirepository-1.0.so.1",
+     "libgraphene-1.0.so.0",
+     "libgtk-4.so.1",
+     "libharfbuzz-gobject.so.0",
+     "libharfbuzz.so.0",
+     "libpackagekit-glib2.so.18",
+     "libpango-1.0.so.0",
+     "libpangocairo-1.0.so.0",
+     "libpangoft2-1.0.so.0",
+     "libpangoxft-1.0.so.0"
+    ],
+    "espaces": 36
+   },
+   "lots": [
+    "LOT-1539dde4f5",
+    "LOT-96f21de074",
+    "LOT-31e8c9d47a"
+   ],
+   "options": [
+    {
+     "commande": "git apply P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_GOBJECT/CORRECTIF_CANDIDAT_LISTE_DECLAREE.diff",
+     "consequence": "quatre espaces par défaut ; tout autre doit être nommé à chaque appel ; le catalogue liste encore les noms",
+     "essai_natif_a_adapter": [
+      "tests.integration.test_application_model_discovery_v1::test_wsl_gobject_typelib_introspection_reads_gio_metadata_without_invocation"
+     ],
+     "garanties": "aucun chargement natif sans demande explicite",
+     "option": "LISTE DECLAREE"
+    },
+    {
+     "commande": null,
+     "consequence": "couverture maximale",
+     "garanties": "l'élargissement reste implicite",
+     "option": "TOUT LIRE (actuel)"
+    }
+   ],
+   "probleme": "L'ancienne version ne lisait que quatre espaces de noms ; P1 en lit 36. Lire un espace charge ses bibliothèques natives dans WSL : jusqu'à 13 de plus que le socle.",
+   "recommandation": "LISTE DECLAREE",
+   "sources": [
+    "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_APPLICATION_MODELS_REVERSE_20261215_EXTRACTED_REPLAY/assembly/g1_g2_runtime_v1/obsidia_application_model_discovery_v1.py",
+    "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_APPLICATION_MODELS_REVERSE_20261215_EXTRACTED_REPLAY/assembly/g1_g2_runtime_v1/obsidia_gobject_introspection_probe_v1.py",
+    "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_APPLICATION_MODELS_REVERSE_20261215_EXTRACTED_REPLAY/assembly/g1_g2_runtime_v1/tests/integration/test_application_model_discovery_v1.py"
+   ]
+  },
+  {
+   "decision": "RELATIONS_DE_CONTROLE",
+   "essais": "voir RELATIONS_DE_CONTROLE.json : comparaison avec l'arbre de domination de LLVM",
+   "etat": "OUVERT : décision du Fondateur non prise",
+   "lots": [
+    "LOT-681701c80a"
+   ],
+   "options": [
+    {
+     "commande": null,
+     "consequence": "le registre reste une archive ; les trois relations sont employées séparément",
+     "garanties": "aucune succession n'est inventée",
+     "option": "GARDER la divergence consignée"
+    },
+    {
+     "commande": null,
+     "consequence": "ferme le lot",
+     "garanties": "affirmerait une équivalence qui n'existe pas",
+     "option": "MARQUER le registre remplacé"
+    }
+   ],
+   "probleme": "L'ancien registre conclut à une SUCCESSION par composition ; le moteur actuel conclut à une ATTEIGNABILITE. Ce sont deux contrats différents.",
+   "recommandation": "GARDER la divergence, et accepter que ce lot soit clos comme archive",
+   "sources": [
+    "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_RELATION_COMPOSITION_CANDIDATE.json"
+   ]
+  }
+ ],
+ "fermes_par_cette_campagne": 0,
+ "motif": "tout ce qui est technique est éprouvé ; ce qui reste est un choix qui appartient au Fondateur",
+ "ouverts": 9,
+ "schema": "P1_METADATA_05_OPEN_LOTS_V1",
+ "total": 172
+}

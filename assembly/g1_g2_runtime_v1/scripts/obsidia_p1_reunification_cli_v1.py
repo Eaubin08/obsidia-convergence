@@ -261,8 +261,7 @@ def enregistrer(top, F) -> None:
     def controle(a) -> int:
         """Succession, atteignabilité et garde sur un texte LLVM (projection textuelle récupérée, sans outil LLVM)."""
         import obsidia_p1_control_relations_v1 as K
-        import obsidia_p1_llvm_text_projection_v1 as L
-        g = K.graphe(L.projeter(Path(a.fichier).read_text(encoding="utf-8") if a.fichier else K.EXEMPLE, "fichier:" + Path(a.fichier or "exemple.ll").name), a.fonction)
+        g = K.lire(Path(a.fichier).read_text(encoding="utf-8") if a.fichier else K.EXEMPLE, a.fonction)
         out(f"  {len(g['blocs'])} blocs, {len(g['successions'])} successions immédiates, entrée {g['entree']}")
         for b in g["blocs"]:
             r = K.atteignabilite(g, g["entree"], b)
@@ -274,6 +273,105 @@ def enregistrer(top, F) -> None:
             rc = 0 if r["conforme"] else 2
         out("Structure lue dans le texte : ni exécution, ni cause, ni vérification par LLVM.")
         return rc
+
+    def _m05(nom: str) -> dict:
+        import obsidia_p1_metadata05_state_v1 as E
+        return E.lire(nom)
+
+    def conjointe(a) -> int:
+        """Rejeu : une mission fictive qui traverse les trois chaînes, six altérations, retrait de chaque Codex."""
+        import obsidia_p1_joint_qualification_v1 as K
+        r = K.qualifier()
+        for n, x in r["mission"]["chaines"].items():
+            out(f"  {n:<18} {x['etapes']} étapes")
+        for n, x in r["mission"]["liaisons"].items():
+            out(f"  {'VRAIE ' if x else 'FAUSSE'} {n}")
+        for n, x in r["alterations_arretees_au_bon_endroit"].items():
+            out(f"  {'ARRETEE    ' if x else 'NON ARRETEE'} {n}")
+        out("Dépendances observées : " + json.dumps(r["dependances_observees"], ensure_ascii=False))
+        out(f"Mission {'conforme' if r['conforme'] else 'NON CONFORME'} ; {r['autorisations']} autorisation ; porte KX108 : {r['porte'].get('status')}. Données fictives.")
+        return F._sortie_scellee(a, r) or (0 if r["conforme"] and not r["autorisations"] else 2)
+
+    def approfondir(a) -> int:
+        import obsidia_p1_function_depth_v1 as K
+        inconnues = [x for x in a.epreuve if x not in K.EPREUVES]
+        if inconnues:
+            out(f"Refus : épreuve inconnue {inconnues}. Disponibles : {', '.join(K.EPREUVES)}")
+            return 2
+        r = K.eprouver(a.epreuve or None)
+        for x in r["epreuves"]:
+            out(f"  {'INFLUENTE' if x['influent'] else 'SANS EFFET'} {x['epreuve']:<28} {x['altere']['etape']}")
+        out(f"{r['influents']}/{r['nombre']} contre-épreuves influentes ; {r['autorisations']} autorisation.")
+        return F._sortie_scellee(a, r) or (0 if r["influents"] == r["nombre"] and not r["autorisations"] else 2)
+
+    def ressources(a) -> int:
+        """Sans fichier : étude fictive et ses contrôles. Avec fichier : {organisation, besoins, a, allocations?}. Rien n'est alloué."""
+        import obsidia_p1_resources_v1 as K
+        if not a.fichier:
+            r = K.etude()
+            for n, x in r["controles"].items():
+                out(f"  {'CONFORME ' if x else 'NON CONFORME'} {n}")
+            out(f"Plan fictif : {r['plan']['duree_totale_h']} h, borne inférieure {r['plan']['borne_inferieure_h']} h. Aucune ressource réservée ni allouée.")
+            return F._sortie_scellee(a, r) or (0 if r["conforme"] else 2)
+        d = _j(a.fichier)
+        p = K.placer(d["organisation"], d["besoins"], d["a"])
+        for t, (x, y) in p["plan"].items():
+            out(f"  {t:<32} de {x:g} h à {y:g} h")
+        c = K.conflits(d["organisation"], d["besoins"], {"plan": p["plan"]}, d["a"]) if p["plan"] else []
+        for x in [*p["refus"], *c]:
+            out(f"  À RÉGLER : {x if isinstance(x, str) else json.dumps(x, ensure_ascii=False)}")
+        r = {"plan": p, "conflits": c, "comparaison": K.comparer(d["organisation"], d["besoins"], d["a"], d["allocations"]) if d.get("allocations") else None}
+        for n, x in ((r["comparaison"] or {}).get("candidats") or {}).items():
+            out(f"  allocation {n} : {json.dumps(x['mesures'], ensure_ascii=False)} {'; '.join(x['refus'])}")
+        out(f"Plan {p['etat']} ; suppositions : {', '.join(p['suppositions']) or 'aucune'}. Proposition seulement : aucune allocation.")
+        return F._sortie_scellee(a, r) or (0 if p["etat"] == "PROPOSE" and not c else 2)
+
+    def candidat(a) -> int:
+        """Les quatre correctifs : ce qu'ils changent, ce qu'ils ne prouvent pas, et les commandes. N'applique rien."""
+        import obsidia_p1_lab_candidate_v1 as K
+        ok = K.verifier_application()
+        for x in _m05("CORRECTIFS.json")["correctifs"]:
+            e = x["essais"]
+            out(f"  {x['id']} — {x['fichier'].split('/')[-1]} : {x['effet']}")
+            out(f"      essais réussis / échoués : actuel {e['actuel'][0]}/{e['actuel'][1]}, candidat {e['candidat'][0]}/{e['candidat'][1]} ; régressions : {len(e['regressions'])}")
+            out(f"      limite : {x['limite']}")
+            out(f"      s'applique encore : {'oui' if ok[x['id']] else 'NON'} ; commande : {x['appliquer']}")
+        b = _m05("CANDIDAT_LABORATOIRE.json")
+        out(f"Runtime avec les quatre correctifs réunis : {len(b['regressions_fonctionnelles'])} régression fonctionnelle. Rien n'est appliqué : la décision vous appartient.")
+        return 0 if all(ok.values()) and not b["regressions_fonctionnelles"] else 2
+
+    def arbitrages(a) -> int:
+        d = _m05("LOTS_ET_DECISIONS.json")
+        if a.lot and not any(a.lot in x["lots"] for x in d["decisions"]):
+            out(f"Refus : {a.lot} n'est pas un lot ouvert.")
+            return 2
+        for x in d["decisions"]:
+            if a.lot and a.lot not in x["lots"]:
+                continue
+            out(f"  {x['decision']} ({', '.join(x['lots'])}) [{x['etat']}]")
+            out(f"      problème : {x['probleme']}")
+            for o in x["options"]:
+                out(f"      - {o['option']} : {o['consequence']} ; garanties : {o['garanties']}" + (f" ; commande : {o['commande']}" if o.get("commande") else ""))
+            out(f"      recommandation : {x['recommandation']}")
+        out(f"{d['clotures']}/{d['total']} lots clos ; {d['ouverts']} ouverts. Documenter une décision ne ferme pas un lot.")
+        return 0
+
+    def dossier(a) -> int:
+        d = _m05("DOSSIER_FINAL_REUNIFICATION.json")
+        if a.json:
+            out(json.dumps(d, ensure_ascii=False, indent=1))
+            return 0
+        out(f"  lots : {d['lots']['clotures']}/{d['lots']['total']} clos, {d['lots']['ouverts']} ouverts")
+        out(f"  fonctions et capacités : {json.dumps(d['matrice']['apres'], ensure_ascii=False)}")
+        out(f"  constitution : {d['constitution']['entrees']} entrées, non ratifiée")
+        out(f"  mission conjointe : {'conforme' if d['mission_conjointe']['conforme'] else 'NON CONFORME'}, {d['mission_conjointe']['alterations_arretees']}/{d['mission_conjointe']['alterations']} altérations arrêtées")
+        out(f"  correctifs : {len(d['correctifs'])} éprouvés, 0 appliqué")
+        for x in d["limites"]:
+            out(f"  limite : {x}")
+        for x in d["decisions_humaines"]:
+            out(f"  décision à prendre : {x}")
+        out("FREEZE, RELEASE et VOIE_B : HOLD.")
+        return 0
 
     z = top.add_parser("reunification").add_subparsers(dest="cmd", required=True)
 
@@ -311,3 +409,9 @@ def enregistrer(top, F) -> None:
     x = cmd("fermeture", fermeture); x.add_argument("--ouverts", action="store_true"); x.add_argument("--id")
     x = cmd("matrice", matrice); x.add_argument("--id")
     x = cmd("controle", controle); x.add_argument("fichier", nargs="?"); x.add_argument("--fonction", default="payer"); x.add_argument("--garde"); x.add_argument("--effet")
+    cmd("conjointe", conjointe, True)
+    x = cmd("approfondir", approfondir, True); x.add_argument("epreuve", nargs="*")
+    x = cmd("ressources", ressources, True); x.add_argument("fichier", nargs="?")
+    cmd("candidat", candidat)
+    x = cmd("arbitrages", arbitrages); x.add_argument("--lot")
+    x = cmd("dossier", dossier); x.add_argument("--json", action="store_true")

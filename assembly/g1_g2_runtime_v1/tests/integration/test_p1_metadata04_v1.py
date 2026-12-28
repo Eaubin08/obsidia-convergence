@@ -80,7 +80,7 @@ def test_l_actuel_echoue_et_le_candidat_reussit(dossier):
 
 def test_epreuve_analyseur_rejouee():
     r = T.eprouver("analyseur")
-    assert r["candidat_conforme"] and len(r["corriges_par_le_candidat"]) == 3
+    assert r["candidat_conforme"] and sum(k.startswith("test_reconstruction_exacte") for k in r["corriges_par_le_candidat"]) == 3
 
 
 def test_f06_distingue_modele_et_programme(etat):

@@ -57,7 +57,7 @@ PREUVES = {
 }
 
 
-def matrice(couverture: dict, epreuves: dict, campagne: dict, constructions: list[dict]) -> dict:
+def matrice(couverture: dict, epreuves: dict, campagne: dict, constructions: list[dict], preuves: dict | None = None) -> dict:
     """`constructions` : résultats de CONSTRUIRE et d'OPTIMISER. Chaque preuve citée est recherchée dans les résultats ; une preuve absente est signalée."""
     influents = {x["epreuve"] for x in epreuves["epreuves"] if x["influent"]}
     arretees = {x["alteration"]: x["arret"] for x in campagne["alterations"]}
@@ -65,7 +65,7 @@ def matrice(couverture: dict, epreuves: dict, campagne: dict, constructions: lis
     autres = [{e["etape"] for e in r["etapes"] if e["conforme"]} for r in constructions]
     lignes, defauts = [], []
     for x in couverture["fonctions_commerciales"] + couverture["capacites_techniques"]:
-        etapes, ep, alt, garantie = PREUVES[x["id"]]
+        etapes, ep, alt, garantie = (preuves or PREUVES)[x["id"]]
         r = x["reponses"]
         vues = [sum(e in p for p in periodes) for e in etapes]
         contextes = sum(any(e in p for e in etapes) for p in periodes) + sum(any(e in a for e in etapes) for a in autres)

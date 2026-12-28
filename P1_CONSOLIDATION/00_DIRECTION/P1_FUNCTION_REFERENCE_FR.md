@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (97 commandes)
+## Zone `fonctions` (103 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -1329,6 +1329,90 @@ Succession, atteignabilité et garde dans un texte LLVM, sans outil LLVM.
 - **Preuves** : Ligne source de chaque arête
 - **Effet** : LECTURE
 - **Limites** : Laboratoire, non souverain : aucune autorisation. Texte non vérifié par LLVM ; ni exécution, ni cause.
+
+### `fonctions reunification conjointe`
+
+Une mission fictive traverse GOUVERNER, CONSTRUIRE et OPTIMISER ; six altérations et le retrait de chaque Codex.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification conjointe`
+- **Paramètres** : `--sortie`
+- **Fonctions natives réutilisées** : obsidia_p1_joint_qualification_v1.qualifier
+- **Résultat** : Étapes par chaîne, liaisons, altérations arrêtées, dépendances observées
+- **Préconditions** : WSL ; environ deux minutes
+- **Refus et erreurs** : Code 2 si une liaison est fausse ou une altération non arrêtée
+- **Preuves** : Dossier scellé avec --sortie
+- **Effet** : ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Données fictives.
+
+### `fonctions reunification approfondir`
+
+Contre-épreuves supplémentaires des fonctions les moins éprouvées.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification approfondir`
+- **Paramètres** : `--sortie`; `epreuve` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_function_depth_v1.eprouver
+- **Résultat** : Épreuve, influence, étape d'arrêt
+- **Préconditions** : Noms d'épreuves facultatifs ; WSL pour CONSTRUIRE et OPTIMISER ; environ une minute
+- **Refus et erreurs** : Épreuve inconnue ; code 2 si une épreuve est sans effet
+- **Preuves** : Exécutions saine et altérée comparées
+- **Effet** : ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Une fonction approfondie n'est pas intégralement qualifiée.
+
+### `fonctions reunification ressources`
+
+Planifier sous capacité variable, relever les conflits, comparer des allocations.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification ressources`
+- **Paramètres** : `--sortie`; `fichier` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_resources_v1.placer, obsidia_p1_resources_v1.conflits, obsidia_p1_resources_v1.comparer, obsidia_product_structural_optimization_v1.compare_candidates
+- **Résultat** : Plan proposé, conflits, mesures par allocation
+- **Préconditions** : Fichier JSON facultatif : organisation, besoins, a (date UTC), allocations facultatives
+- **Refus et erreurs** : Capacité inconnue, observations contradictoires, unité incompatible, échéance dépassée
+- **Preuves** : Empreinte du plan ; contrôleur indépendant du placement
+- **Effet** : ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Acquisition nouvelle, absente du patrimoine. Plan bon, pas optimal ; rien n'est alloué.
+
+### `fonctions reunification candidat`
+
+Les quatre correctifs éprouvés, leurs limites et les commandes pour les appliquer.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification candidat`
+- **Paramètres** : aucun
+- **Fonctions natives réutilisées** : obsidia_p1_lab_candidate_v1.verifier_application
+- **Résultat** : Effet, essais avant et après, limite, commande
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Code 2 si un correctif ne s'applique plus
+- **Preuves** : CORRECTIFS.json et CANDIDAT_LABORATOIRE.json de METADATA-05
+- **Effet** : LECTURE
+- **Limites** : Laboratoire, non souverain : aucune autorisation. N'applique rien ; décision réservée au Fondateur.
+
+### `fonctions reunification arbitrages`
+
+Les lots encore ouverts, regroupés par décision : problème, options, conséquences, commande.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification arbitrages`
+- **Paramètres** : `--lot`
+- **Fonctions natives réutilisées** : obsidia_p1_metadata05_state_v1.lots
+- **Résultat** : Une fiche par décision
+- **Préconditions** : --lot facultatif
+- **Refus et erreurs** : Lot qui n'est pas ouvert
+- **Preuves** : LOTS_ET_DECISIONS.json
+- **Effet** : LECTURE
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Documenter une décision ne ferme pas un lot.
+
+### `fonctions reunification dossier`
+
+Dossier final de la réunification : état, limites, décisions restantes.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification dossier`
+- **Paramètres** : `--json`
+- **Fonctions natives réutilisées** : obsidia_p1_metadata05_state_v1.dossier_final
+- **Résultat** : Synthèse, ou dossier complet avec --json
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Dossier absent ou illisible
+- **Preuves** : DOSSIER_FINAL_REUNIFICATION.json
+- **Effet** : LECTURE
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Résultats enregistrés, non rejoués à l'affichage.
 
 ### `fonctions memoire creer`
 

@@ -1,0 +1,260 @@
+{
+ "applique_au_canonique": false,
+ "bilan": {
+  "actuel": {
+   "echecs": 7,
+   "ignores": 28,
+   "reussis": 796
+  },
+  "candidat": {
+   "echecs": 16,
+   "ignores": 28,
+   "reussis": 787
+  }
+ },
+ "canonique_inchange": true,
+ "changements": {
+  "tests.integration.test_p1_metadata04_v1::test_epreuve_analyseur_rejouee": [
+   "REUSSI",
+   "ECHEC:ValueError: CORRECTIF_INAPPLICABLE"
+  ],
+  "tests.integration.test_p1_metadata04_v1::test_f06_distingue_modele_et_programme": [
+   "REUSSI",
+   "ECHEC:AssertionError: assert ([] == ['AVAILABLE_N...ENT_DECLARED']"
+  ],
+  "tests.integration.test_p1_metadata04_v1::test_le_refus_de_l_analyseur_est_montre": [
+   "REUSSI",
+   "ECHEC:Failed: DID NOT RAISE <class 'obsidia_p1_reunification_v1.ReunificationError'>"
+  ],
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[analyseur]": [
+   "REUSSI",
+   "ECHEC:ValueError: CORRECTIF_INAPPLICABLE"
+  ],
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[finalite]": [
+   "REUSSI",
+   "ECHEC:ValueError: CORRECTIF_INAPPLICABLE"
+  ],
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[grammaire]": [
+   "REUSSI",
+   "ECHEC:ValueError: CORRECTIF_INAPPLICABLE"
+  ],
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[rejeu]": [
+   "REUSSI",
+   "ECHEC:ValueError: CORRECTIF_INAPPLICABLE"
+  ],
+  "tests.integration.test_p1_metadata04_v1::test_les_syntheses_se_recalculent_a_l_identique": [
+   "REUSSI",
+   "ECHEC:AssertionError: F06.json"
+  ],
+  "tests.integration.test_p1_native_reunification_v1::test_f06_is_split_and_the_implementation_gaps_are_shown": [
+   "REUSSI",
+   "ECHEC:assert (0 == 2)"
+  ],
+  "tests.integration.test_p1_native_reunification_v1::test_measure_tells_a_gain_from_a_loss_and_never_from_size": [
+   "ECHEC:AssertionError: assert ('AMELIORATIO...ON_CONCLUANT') == ('AMELIORATIO...SION_MESUREE')",
+   "REUSSI"
+  ],
+  "tests.integration.test_p1_native_reunification_v1::test_state_is_reproducible_and_claims_no_authorization": [
+   "REUSSI",
+   "ECHEC:AssertionError: ETAT_LOTS.json"
+  ]
+ },
+ "commandes": [
+  {
+   "appliquer": "git apply P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_REJEU_R8/CORRECTIF_CANDIDAT_REJEU_R8.diff",
+   "correctif": "rejeu",
+   "fichier": "assembly/g1_g2_runtime_v1/scripts/obsidia_canonical_receipt_replay_v1.py",
+   "revenir": "git apply -R P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_REJEU_R8/CORRECTIF_CANDIDAT_REJEU_R8.diff",
+   "verifier": "git apply --check P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_REJEU_R8/CORRECTIF_CANDIDAT_REJEU_R8.diff"
+  },
+  {
+   "appliquer": "git apply P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_03/CORRECTIF_CANDIDAT_FINALITE_NEGATIVE_C2.diff",
+   "correctif": "finalite",
+   "fichier": "assembly/g1_g2_runtime_v1/scripts/obsidia_governed_apply_v0.py",
+   "revenir": "git apply -R P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_03/CORRECTIF_CANDIDAT_FINALITE_NEGATIVE_C2.diff",
+   "verifier": "git apply --check P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_03/CORRECTIF_CANDIDAT_FINALITE_NEGATIVE_C2.diff"
+  },
+  {
+   "appliquer": "git apply P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_F06/CORRECTIF_CANDIDAT_STATUT_INVOCATION.diff",
+   "correctif": "grammaire",
+   "fichier": "assembly/g1_g2_runtime_v1/obsidia_ir_candidate_grammar_v1.py",
+   "revenir": "git apply -R P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_F06/CORRECTIF_CANDIDAT_STATUT_INVOCATION.diff",
+   "verifier": "git apply --check P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_F06/CORRECTIF_CANDIDAT_STATUT_INVOCATION.diff"
+  },
+  {
+   "appliquer": "git apply P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/CORRECTIF_CANDIDAT_LAMBDA_EN_ARGUMENT.diff",
+   "correctif": "analyseur",
+   "fichier": "candidate/codex2_tinygrad_reverse/obsidia_codex2/python_language.py",
+   "revenir": "git apply -R P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/CORRECTIF_CANDIDAT_LAMBDA_EN_ARGUMENT.diff",
+   "verifier": "git apply --check P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/CORRECTIF_CANDIDAT_LAMBDA_EN_ARGUMENT.diff"
+  }
+ ],
+ "constats_de_l_etat_actuel": [
+  "tests.integration.test_p1_metadata04_v1::test_epreuve_analyseur_rejouee",
+  "tests.integration.test_p1_metadata04_v1::test_f06_distingue_modele_et_programme",
+  "tests.integration.test_p1_metadata04_v1::test_le_refus_de_l_analyseur_est_montre",
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[analyseur]",
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[finalite]",
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[grammaire]",
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[rejeu]",
+  "tests.integration.test_p1_metadata04_v1::test_les_syntheses_se_recalculent_a_l_identique",
+  "tests.integration.test_p1_native_reunification_v1::test_f06_is_split_and_the_implementation_gaps_are_shown",
+  "tests.integration.test_p1_native_reunification_v1::test_state_is_reproducible_and_claims_no_authorization"
+ ],
+ "controles": {},
+ "correctifs": {
+  "analyseur": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/CORRECTIF_CANDIDAT_LAMBDA_EN_ARGUMENT.diff",
+  "finalite": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_03/CORRECTIF_CANDIDAT_FINALITE_NEGATIVE_C2.diff",
+  "grammaire": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_F06/CORRECTIF_CANDIDAT_STATUT_INVOCATION.diff",
+  "rejeu": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_REJEU_R8/CORRECTIF_CANDIDAT_REJEU_R8.diff"
+ },
+ "decision_authority": "KX108_ONLY",
+ "echecs_communs": {
+  "tests.integration.test_obsidure_r12_r8_canonical_stdlib_v1.ObsidureR12R8ReadOnly::test_real_r8_complete_fixture_with_binder_limits_stays_on_hold": "ECHEC:AssertionError: 'CONFLICTING' != 'VERIFIED_WITH_LIMITS'",
+  "tests.integration.test_p1_admin_cli_v1::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval": "ECHEC:assert False is True",
+  "tests.integration.test_p1_functions_cli_v1::test_function_reference_is_complete_and_in_sync_with_the_real_parser": "ECHEC:AssertionError: référence versionnée périmée : `fonctions reference --ecrire … --remplacer`",
+  "tests.integration.test_r12_r8_apply_patch_binder_stdlib_v1.R12R8ApplyPatchBinderTest::test_real_binder_reconstructs_but_policy_coverage_stays_limited": "ECHEC:AssertionError: 'PRE_DISPATCH_FAILURE' != 'EVIDENCE_INCOMPLETE'",
+  "tests.r8_b3_fixture_upstream::test_missing_artifact_is_incomplete_not_tampered": "ECHEC:AssertionError: assert 'CONFLICTING' == 'INCOMPLETE'",
+  "tests.r8_b3_fixture_upstream::test_replays_success_noop_negative_and_uncertain_outcomes": "ECHEC:AssertionError: assert 'NO' == 'YES'"
+ },
+ "echecs_communs_expliques": {
+  "tests.integration.test_obsidure_r12_r8_canonical_stdlib_v1.ObsidureR12R8ReadOnly::test_real_r8_complete_fixture_with_binder_limits_stays_on_hold": "incompatibilité historique R8/R12, connue avant METADATA",
+  "tests.integration.test_p1_admin_cli_v1::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval": "précondition absente : la copie reçoit une clé éphémère, pas celle du poste ; réussit dans le runtime réel, et y échoue de même avec une clé éphémère",
+  "tests.integration.test_p1_functions_cli_v1::test_function_reference_is_complete_and_in_sync_with_the_real_parser": "propre à la copie : la référence contient des chemins par défaut du dépôt d'origine ; réussit dans le runtime réel",
+  "tests.integration.test_r12_r8_apply_patch_binder_stdlib_v1.R12R8ApplyPatchBinderTest::test_real_binder_reconstructs_but_policy_coverage_stays_limited": "incompatibilité historique R8/R12, connue avant METADATA",
+  "tests.r8_b3_fixture_upstream::test_missing_artifact_is_incomplete_not_tampered": "incompatibilité historique R8/R12, connue avant METADATA",
+  "tests.r8_b3_fixture_upstream::test_replays_success_noop_negative_and_uncertain_outcomes": "incompatibilité historique R8/R12, connue avant METADATA"
+ },
+ "echecs_communs_inexpliques": [],
+ "empreintes": {
+  "analyseur": [
+   "11871a4804eed165d0065b078353cd3ec5ec05e81eb52fe1d24761661f42029e",
+   "966e776bb52529f216bfe34ed21997682009b3af0434682f9bcedaf1fe87e1d8"
+  ],
+  "finalite": [
+   "cd1b8baa82478cd82f746b894e09e2e13daab286d3d9405889a0616b88bf1390",
+   "f6c102aced68dfe696b73e75f0f9b27085bed33c5ae0a5e7baf4bebc4f32c93d"
+  ],
+  "grammaire": [
+   "aadd80e894fb4f0e3bb9b4f7dda7bca70e43438bea796bb6a65a199c25e6dcd6",
+   "e138047716a2ca25a5cb3c4f5c930ccf150518291ea0c019ec584a3251ad34d5"
+  ],
+  "rejeu": [
+   "04f6167dbd74a8b3447c820ca9433d6ca934bb3e6ec713399a74482fb88cbe20",
+   "b136b6194a7c74aafaf606a4543cfbbf6ac953a87baf31ccde74e11da2e8f6cf"
+  ]
+ },
+ "execution_authorized": false,
+ "octets_par_copie": 195275812,
+ "regressions": [
+  "tests.integration.test_p1_metadata04_v1::test_epreuve_analyseur_rejouee",
+  "tests.integration.test_p1_metadata04_v1::test_f06_distingue_modele_et_programme",
+  "tests.integration.test_p1_metadata04_v1::test_le_refus_de_l_analyseur_est_montre",
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[analyseur]",
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[finalite]",
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[grammaire]",
+  "tests.integration.test_p1_metadata04_v1::test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques[rejeu]",
+  "tests.integration.test_p1_metadata04_v1::test_les_syntheses_se_recalculent_a_l_identique",
+  "tests.integration.test_p1_native_reunification_v1::test_f06_is_split_and_the_implementation_gaps_are_shown",
+  "tests.integration.test_p1_native_reunification_v1::test_state_is_reproducible_and_claims_no_authorization"
+ ],
+ "regressions_fonctionnelles": [],
+ "relances_au_calme": {
+  "actuel:assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1::test_native_dbus_contract_roundtrips_through_grammar_then_native_reconstructor": [
+   "DELAI_WSL_SOUS_CHARGE",
+   "REUSSI"
+  ],
+  "candidat:assembly.g1_g2_runtime_v1.tests.integration.test_ir_candidate_grammar_v1::test_native_dbus_contract_roundtrips_through_grammar_then_native_reconstructor": [
+   "DELAI_WSL_SOUS_CHARGE",
+   "REUSSI"
+  ]
+ },
+ "schema": "P1_METADATA_05_LAB_CANDIDATE_V1",
+ "suites": {
+  "chaines_p1_metadata04_v1": [
+   "tests/integration/test_p1_metadata04_v1.py"
+  ],
+  "chaines_p1_native_reunification_v1": [
+   "tests/integration/test_p1_native_reunification_v1.py"
+  ],
+  "chaines_p1_reunification_v1": [
+   "tests/integration/test_p1_reunification_v1.py"
+  ],
+  "cli": [
+   "tests/integration/test_p1_functions_cli_v1.py",
+   "tests/integration/test_p1_engineering_projects_v1.py",
+   "tests/integration/test_p1_metadata_governance_v1.py"
+  ],
+  "grammaire": [
+   "tests/integration/test_ir_candidate_grammar_v1.py",
+   "tests/integration/test_p1_c2_k1_wal_bridge_v1.py",
+   "tests/integration/test_p1_c301_toctou_guard_v1.py",
+   "tests/integration/test_p1_c307_runtime_denial_v1.py",
+   "tests/integration/test_p1_c309_envelope_adversarial_v1.py",
+   "tests/integration/test_p1_c318_kx108_pre_authenticity_v1.py",
+   "tests/integration/test_kx108_g4c_k1_auth_consumer_stdlib_v1.py",
+   "../../candidate/codex2_tinygrad_reverse/tests/test_python_language.py"
+  ],
+  "voisins1": [
+   "tests/r8_b3_fixture_upstream.py",
+   "tests/integration/test_founder_genesis_candidate_v1.py",
+   "tests/integration/test_obsidure_p1_c257_c260_chain_stdlib_v1.py",
+   "tests/integration/test_os4_registry_sigma_bridge_canonical_guard_v1.py",
+   "tests/integration/test_os4_registry_sigma_bridge_v1.py",
+   "tests/integration/test_p1_c275_authority_boundaries_stdlib_v1.py",
+   "tests/integration/test_p1_constitutional_volume.py",
+   "tests/integration/test_p1_g4q_policy_succession_consumers.py",
+   "tests/integration/test_p1_kx108_standalone_admissibility.py",
+   "tests/integration/test_p1_product_adversarial_controls_v1.py",
+   "tests/integration/test_p1_product_governed_execution_v1.py",
+   "tests/integration/test_p1_product_structural_optimization_v1.py",
+   "tests/integration/test_p1_r07c_native_connections_v1.py",
+   "tests/integration/test_p1_r08_vertical_convergence.py",
+   "tests/integration/test_p1_s13_native_convergence.py",
+   "tests/integration/test_p1_s26_remaining_dispositions.py",
+   "tests/integration/test_p1_s31_article11_semantic_neutrality.py",
+   "tests/integration/test_p1_s9_extensible_contextual_rules.py",
+   "tests/integration/test_r12_r8_apply_patch_binder_stdlib_v1.py"
+  ],
+  "voisins2": [
+   "tests/cli/test_governed_content_apply_c2_v0.py",
+   "tests/integration/test_governance_cli_readonly_stdlib_v1.py",
+   "tests/integration/test_obsidure_p1_c263_c267_stdlib_v1.py",
+   "tests/integration/test_os4_registry_sigma_bridge_recompute_v1.py",
+   "tests/integration/test_p1_admin_cli_v1.py",
+   "tests/integration/test_p1_c346_kx108_consumers_authenticity_v1.py",
+   "tests/integration/test_p1_d10_d12_constructed_candidates.py",
+   "tests/integration/test_p1_genesis_g4q_convergence_v1.py",
+   "tests/integration/test_p1_portability_contract_stdlib_v1.py",
+   "tests/integration/test_p1_product_constitutional_convergence_v1.py",
+   "tests/integration/test_p1_product_mission_delegation_review_v1.py",
+   "tests/integration/test_p1_r07a_constitution_connections_v1.py",
+   "tests/integration/test_p1_r07d_native_consumers_v1.py",
+   "tests/integration/test_p1_s11_native_mandate_lifecycle.py",
+   "tests/integration/test_p1_s15_functional_family_closure.py",
+   "tests/integration/test_p1_s27_founder_arbitrages_and_closure.py",
+   "tests/integration/test_p1_s4_authority_chain_v1.py",
+   "tests/integration/test_p1_t97_constituent_signature.py"
+  ],
+  "voisins3": [
+   "tests/cli/test_kx108_pre_execution_gate_v0.py",
+   "tests/integration/test_hma_revocation_fail_closed_v1.py",
+   "tests/integration/test_obsidure_r12_r8_canonical_stdlib_v1.py",
+   "tests/integration/test_os4_registry_sigma_bridge_secondary_guard_v1.py",
+   "tests/integration/test_p1_c264_c268_c2_d1_adversarial_stdlib_v1.py",
+   "tests/integration/test_p1_constitutional_native_admin_consumer.py",
+   "tests/integration/test_p1_faults_responsibility_chain_v1.py",
+   "tests/integration/test_p1_governed_interface_evidence_v1.py",
+   "tests/integration/test_p1_priority_closure_contracts.py",
+   "tests/integration/test_p1_product_engineering_governance_v1.py",
+   "tests/integration/test_p1_product_organization_assignments_v1.py",
+   "tests/integration/test_p1_r07b_constitution_connections_v1.py",
+   "tests/integration/test_p1_r07e_disposition_closure.py",
+   "tests/integration/test_p1_s12_authority_jurisdiction_convergence.py",
+   "tests/integration/test_p1_s22_c655_contextual_mandate_controls.py",
+   "tests/integration/test_p1_s30_last_dispositions.py",
+   "tests/integration/test_p1_s8_normative_contracts.py",
+   "tests/integration/test_product_translator_v1.py"
+  ]
+ }
+}
