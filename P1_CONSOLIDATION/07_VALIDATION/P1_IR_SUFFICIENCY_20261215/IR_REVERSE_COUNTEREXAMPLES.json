@@ -1,0 +1,231 @@
+{
+  "cases": [
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "two entities equal properties",
+      "id": "CE-01",
+      "irreducibility_proved": false,
+      "preserving_structure": "node identity/source scope",
+      "source_pair": "entity A != entity B, payload properties equal",
+      "token_only_result": "token-only distinction lost"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "same entity before/after update",
+      "id": "CE-02",
+      "irreducibility_proved": false,
+      "preserving_structure": "entity reference + state/time",
+      "source_pair": "same stable object reference; values differ across capture windows",
+      "token_only_result": "STATE alone has no identity continuity"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "homonymous methods across interfaces",
+      "id": "CE-03",
+      "irreducibility_proved": false,
+      "preserving_structure": "qualified interface identity + signature",
+      "source_pair": "I1.Ping != I2.Ping",
+      "token_only_result": "CALL name alone collides"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "read-only vs writable property",
+      "id": "CE-04",
+      "irreducibility_proved": false,
+      "preserving_structure": "access contract / READ and WRITE declarations",
+      "source_pair": "same property type, access differs",
+      "token_only_result": "VALUE alone insufficient"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "declared vs invoked method",
+      "id": "CE-05",
+      "irreducibility_proved": false,
+      "preserving_structure": "epistemic status and phase",
+      "source_pair": "same signature, no call vs observed call",
+      "token_only_result": "primitive CALL alone does not state execution"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "declared vs observed event",
+      "id": "CE-06",
+      "irreducibility_proved": false,
+      "preserving_structure": "declaration/observation status + event payload/time",
+      "source_pair": "event descriptor vs event instance",
+      "token_only_result": "EVENT token alone insufficient"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "equal numeric value, unequal type",
+      "id": "CE-07",
+      "irreducibility_proved": false,
+      "preserving_structure": "type term",
+      "source_pair": "42:I4 vs 42:BSTR",
+      "token_only_result": "VALUE token alone collapses"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "creation vs update",
+      "id": "CE-08",
+      "irreducibility_proved": false,
+      "preserving_structure": "lifecycle event + identity",
+      "source_pair": "new entity vs existing identity mutation",
+      "token_only_result": "WRITE does not encode lifecycle alone"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "destruction vs not observed",
+      "id": "CE-09",
+      "irreducibility_proved": false,
+      "preserving_structure": "capture completeness + lifecycle status",
+      "source_pair": "destroy event vs trace gap",
+      "token_only_result": "absence cannot imply destruction"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "containment vs data dependency",
+      "id": "CE-10",
+      "irreducibility_proved": false,
+      "preserving_structure": "typed relation labels",
+      "source_pair": "parent-child vs value-use edge",
+      "token_only_result": "FLOW semantics unspecified"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "reference vs copy",
+      "id": "CE-11",
+      "irreducibility_proved": false,
+      "preserving_structure": "identity/reference relation",
+      "source_pair": "alias to same object vs equal copied structure",
+      "token_only_result": "equal payload is insufficient"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "capture order vs causality",
+      "id": "CE-12",
+      "irreducibility_proved": false,
+      "preserving_structure": "relation epistemic kind",
+      "source_pair": "records ordered but no demonstrated causal link",
+      "token_only_result": "sequence does not imply cause"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "synchronous vs asynchronous result",
+      "id": "CE-13",
+      "irreducibility_proved": false,
+      "preserving_structure": "operation signature/completion relation",
+      "source_pair": "immediate return vs future/event completion",
+      "token_only_result": "CALL/RETURN sequence lacks async contract"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "type constraint vs execution condition",
+      "id": "CE-14",
+      "irreducibility_proved": false,
+      "preserving_structure": "constraint kind and enforcement phase",
+      "source_pair": "integer range declaration vs runtime branch",
+      "token_only_result": "COND cannot be overloaded without contract"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "structure reconstruction vs source restore",
+      "id": "CE-15",
+      "irreducibility_proved": false,
+      "preserving_structure": "reverse class and fidelity level",
+      "source_pair": "generated equivalent XML vs copied original bytes",
+      "token_only_result": "same success flag would conflate"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "units and dimensions",
+      "id": "CE-16",
+      "irreducibility_proved": false,
+      "preserving_structure": "unit/dimension type",
+      "source_pair": "3 seconds vs 3 bytes",
+      "token_only_result": "VALUE scalar alone collapses"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "optional vs required parameter",
+      "id": "CE-17",
+      "irreducibility_proved": false,
+      "preserving_structure": "signature cardinality/default metadata",
+      "source_pair": "same base type with different optionality",
+      "token_only_result": "CALL signature incomplete without type grammar"
+    },
+    {
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "SCHEMA_OR_GRAMMAR"
+      ],
+      "distinction": "error code vs ordinary string return",
+      "id": "CE-18",
+      "irreducibility_proved": false,
+      "preserving_structure": "result variant/status and ERROR relation",
+      "source_pair": "same text in error channel vs value channel",
+      "token_only_result": "text payload alone ambiguous"
+    }
+  ],
+  "restoration_of_preserved_source_is_intrinsic_inverse": false,
+  "reverse_fidelity_levels": [
+    "LEXICAL",
+    "SYNTACTIC",
+    "STRUCTURAL",
+    "RELATIONAL",
+    "OPERATIONAL",
+    "SEMANTIC",
+    "BEHAVIORAL"
+  ],
+  "schema": "P1_IR_REVERSE_COUNTEREXAMPLES_V1"
+}

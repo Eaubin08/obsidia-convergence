@@ -1,0 +1,97 @@
+{
+  "claim": "bounded structural reconstruction with explicit full-record residual; not an intrinsic inverse of cardinality codec",
+  "forward": "method-signature parameter list -> count codec bytes and separately serialized residual",
+  "native_validators": {
+    "JSON Schema": "PASS",
+    "XML Schema projection": "PASS"
+  },
+  "profile_count": 1,
+  "result": {
+    "countertests": [
+      {
+        "case": "modified_cardinality_target",
+        "diagnostic_code": "TARGET_RESIDUAL_CARDINALITY_MISMATCH",
+        "expected_code": "TARGET_RESIDUAL_CARDINALITY_MISMATCH",
+        "observed": "REFUSED",
+        "passed": true
+      },
+      {
+        "case": "truncated_residual",
+        "diagnostic_code": "RESIDUAL_JSON_INVALID",
+        "expected_code": "RESIDUAL_JSON_INVALID",
+        "observed": "REFUSED",
+        "passed": true
+      },
+      {
+        "case": "missing_residual",
+        "diagnostic_code": "RESIDUAL_REQUIRED",
+        "expected_code": "RESIDUAL_REQUIRED",
+        "observed": "REFUSED",
+        "passed": true
+      },
+      {
+        "case": "incompatible_contract",
+        "diagnostic_code": "RESIDUAL_CONTRACT_UNSUPPORTED",
+        "expected_code": "RESIDUAL_CONTRACT_UNSUPPORTED",
+        "observed": "REFUSED",
+        "passed": true
+      },
+      {
+        "case": "modified_order",
+        "diagnostic_code": "RESIDUAL_ORDER_MISMATCH",
+        "expected_code": "RESIDUAL_ORDER_MISMATCH",
+        "observed": "REFUSED",
+        "passed": true
+      },
+      {
+        "case": "incompatible_parameter_type",
+        "diagnostic_code": "RESIDUAL_ITEM_SCHEMA_REFUSED",
+        "expected_code": "RESIDUAL_ITEM_SCHEMA_REFUSED",
+        "observed": "REFUSED",
+        "passed": true
+      },
+      {
+        "case": "missing_parameter",
+        "diagnostic_code": "TARGET_RESIDUAL_CARDINALITY_MISMATCH",
+        "expected_code": "TARGET_RESIDUAL_CARDINALITY_MISMATCH",
+        "observed": "REFUSED",
+        "passed": true
+      },
+      {
+        "case": "extra_parameter",
+        "diagnostic_code": "TARGET_RESIDUAL_CARDINALITY_MISMATCH",
+        "expected_code": "TARGET_RESIDUAL_CARDINALITY_MISMATCH",
+        "observed": "REFUSED",
+        "passed": true
+      },
+      {
+        "case": "invalid_target_width",
+        "diagnostic_code": "TARGET_CODEC_REFUSED",
+        "expected_code": "TARGET_CODEC_REFUSED",
+        "observed": "REFUSED",
+        "passed": true
+      },
+      {
+        "case": "residual_digest_corruption",
+        "diagnostic_code": "RESIDUAL_DIGEST_MISMATCH",
+        "expected_code": "RESIDUAL_DIGEST_MISMATCH",
+        "observed": "REFUSED",
+        "passed": true
+      }
+    ],
+    "inverse_arguments": [
+      "target",
+      "residual"
+    ],
+    "json_schema_validation": "PASS",
+    "method": "reverse(target_bytes, residual_bytes); source parameter absent",
+    "residual_required": true,
+    "source_file_or_blob_retained": false,
+    "structure_equal": true,
+    "xml_schema_validation": "PASS"
+  },
+  "reverse": "target bytes + residual bytes -> reconstructed parameter list",
+  "schema": "IR_SOURCE_INDEPENDENT_REVERSE_RESULTS_V1",
+  "source_or_blob_available_to_inverse": false,
+  "structure_equal": true
+}

@@ -1,0 +1,172 @@
+{
+  "counts_from_historical_corpus": {
+    "grouped_forms_reported": 10745,
+    "raw_descriptors_reported": 137804,
+    "these_are_not_unique_qualified_capabilities": true
+  },
+  "grammar_coverage": {
+    "canonical_alphabet_changed": false,
+    "covered_count": 12,
+    "historical_token_count": 12,
+    "productions_by_token": {
+      "CALL": [
+        "OPERATION"
+      ],
+      "COND": [
+        "EXPRESSION",
+        "OPERATION"
+      ],
+      "ERROR": [
+        "EVENT",
+        "OPERATION"
+      ],
+      "EVENT": [
+        "EVENT"
+      ],
+      "FLOW": [
+        "OPERATION"
+      ],
+      "LOOP": [
+        "OPERATION"
+      ],
+      "READ": [
+        "OPERATION"
+      ],
+      "RETURN": [
+        "OPERATION"
+      ],
+      "STATE": [
+        "ENTITY",
+        "RESOURCE",
+        "STATE",
+        "STRUCTURE"
+      ],
+      "TIME": [
+        "EVENT"
+      ],
+      "VALUE": [
+        "ENTITY",
+        "EXPRESSION",
+        "OPERATION",
+        "RESOURCE",
+        "STRUCTURE",
+        "TYPE",
+        "VALUE"
+      ],
+      "WRITE": [
+        "OPERATION"
+      ]
+    },
+    "status": "CANDIDATE_COVERAGE_ONLY",
+    "uncovered": []
+  },
+  "interpretation_warning": "Bits alone do not determine the type, ABI, encoding, address space or meaning.",
+  "levels": [
+    {
+      "current_evidence": "IR candidate serializers use bytes for canonical JSON; no universal bit parser claimed",
+      "id": "B0",
+      "mathematical_carrier": "{0,1}^n",
+      "space": "finite bit sequences",
+      "status": "DEFINED_NOT_UNIVERSALLY_QUALIFIED"
+    },
+    {
+      "current_evidence": "little-endian bit packing compared with Python bytes for all 256 u8 values",
+      "id": "B1",
+      "mathematical_carrier": "{0,...,255}^n",
+      "space": "octets",
+      "status": "EXHAUSTIVE_U8_PROFILE_PASS",
+      "u8_law": true,
+      "u8_values_checked": 256
+    },
+    {
+      "id": "B2",
+      "profiles": [
+        {
+          "family": "signed integer",
+          "laws": [
+            "range -2^31 <= x < 2^31",
+            "decode(encode(x))=x in profile"
+          ],
+          "profile": "i32 little-endian two's complement",
+          "sample_hex_for_minus_one": "ffffffff",
+          "status": "BOUNDARY_AND_VECTOR_TESTED"
+        },
+        {
+          "family": "IEEE floating point",
+          "law": "value may round when encoded at target width",
+          "profile": "binary32 little-endian finite",
+          "sample_hex_for_0.1": "cdcccc3d",
+          "status": "SAMPLE_TESTED_WITH_ROUNDING_ACCOUNTED"
+        },
+        {
+          "family": "Unicode text",
+          "law": "decode(encode(s))=s for accepted scalar sequences",
+          "profile": "strict UTF-8 without normalization",
+          "sample_hex": "4f62736964696120cebbf09f9982",
+          "status": "MULTI_VECTOR_TESTED"
+        },
+        {
+          "binary_encoding": "not asserted without a named wire contract",
+          "family": "boolean",
+          "profile": "native-tree scalar typing",
+          "status": "STRUCTURE_TYPED_ONLY"
+        }
+      ],
+      "space": "numeric and symbolic encodings",
+      "status": "PROFILED"
+    },
+    {
+      "evidence": "strict scalar native_value/type consistency; candidate recursive TypeExpr",
+      "id": "B3",
+      "space": "types and values",
+      "status": "CANDIDATE_TYPED_GRAMMAR"
+    },
+    {
+      "evidence": "explicit record/array/scalar terms, scoped member identities and CONTAINS relations",
+      "id": "B4",
+      "space": "structures and relations",
+      "status": "FINITE_JSON_TREE_ROUNDTRIP_TESTED"
+    },
+    {
+      "evidence": "typed operator descriptors; declared versus observed epistemic phases remain separate",
+      "id": "B5",
+      "space": "objects and operations",
+      "status": "CANDIDATE_RULES_AND_COUNTERTESTS"
+    },
+    {
+      "evidence": "signed-i32 encode/decode and strict UTF-8 encode/decode; seam and losses tested",
+      "id": "B6",
+      "space": "compositions and transformations",
+      "status": "TWO_CODEC_COMPOSITIONS_EXECUTED"
+    },
+    {
+      "evidence": "COM, WinRT, GObject/GI, ETW and D-Bus descriptions retained with source-specific limits",
+      "id": "B7",
+      "space": "application representations",
+      "status": "HISTORICAL_CORPUS_REFERENCED_NOT_REQUALIFIED"
+    }
+  ],
+  "mathematical_profiles": {
+    "ieee_float": {
+      "status": "binary32 sample exercised; roundoff reported; complete IEEE semantics not formalized"
+    },
+    "signed_twos_complement": {
+      "decode_signed": "u if u < 2^(w-1), else u - 2^w",
+      "domain": "-2^(w-1) <= x < 2^(w-1)",
+      "encode_unsigned_residue": "u = x mod 2^w",
+      "status": "standard-library codec bounded tests; no Lean byte-layout theorem"
+    },
+    "unsigned_word": {
+      "bits_low_to_high": "b_i = floor(x / 2^i) mod 2",
+      "decode": "sum(b_i * 2^i)",
+      "domain": "0 <= x < 2^w",
+      "octet_pack": "each consecutive eight low-to-high bits form one little-endian octet",
+      "proof_and_test": "Lean theorem for bounded natural bit list; Python comparison exhaustive for w=8 and campaign vectors for w=32"
+    },
+    "utf8": {
+      "status": "strict codec finite vectors; no normalization; malformed sequences refused"
+    }
+  },
+  "schema": "P1_IR_BINARY_REPRESENTATION_MATRIX_V1",
+  "status": "BOUNDED_PROFILES_ONLY"
+}

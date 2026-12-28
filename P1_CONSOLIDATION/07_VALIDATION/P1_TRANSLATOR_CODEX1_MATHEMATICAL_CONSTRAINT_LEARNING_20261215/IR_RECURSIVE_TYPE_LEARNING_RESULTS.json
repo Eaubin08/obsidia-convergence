@@ -1,0 +1,205 @@
+{
+  "boundary": "recursive structural anti-unification; collection elements retain recursive schemas and observed host-kind constraints; sequence length is bounded by the observed range; relational constraints are induced candidates only; no native admissibility and no semantic equivalence implied",
+  "candidates": [
+    {
+      "candidate": {
+        "arity": 1,
+        "parameter_types": [
+          "u8"
+        ]
+      },
+      "matcher_result": true,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    },
+    {
+      "candidate": {
+        "arity": 2,
+        "parameter_types": [
+          "ptr",
+          "bool"
+        ]
+      },
+      "matcher_result": true,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    },
+    {
+      "candidate": {
+        "arity": 1,
+        "parameter_types": [
+          false
+        ]
+      },
+      "matcher_result": false,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    },
+    {
+      "candidate": {
+        "arity": 1,
+        "parameter_types": [
+          {
+            "unknown": 1
+          }
+        ]
+      },
+      "matcher_result": false,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    },
+    {
+      "candidate": {
+        "arity": 3,
+        "parameter_types": [
+          "i8",
+          "i16",
+          "i32"
+        ]
+      },
+      "matcher_result": false,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    }
+  ],
+  "pattern": {
+    "arity": {
+      "$term_variable": {
+        "id": "V0",
+        "type_constraint": {
+          "allowed": [
+            "int"
+          ],
+          "kind": "EXACT_PYTHON_TYPE_SET",
+          "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+        }
+      }
+    },
+    "parameter_types": {
+      "$term_sequence": {
+        "element_pattern": {
+          "$term_variable": {
+            "id": "V1",
+            "type_constraint": {
+              "allowed": [
+                "str"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            }
+          }
+        },
+        "element_scope": "each collection element is checked with fresh local bindings",
+        "length_constraint": {
+          "formal_proof": false,
+          "maximum_observed": 2,
+          "minimum_observed": 1,
+          "native_contract": false,
+          "observed_lengths": [
+            1,
+            2
+          ],
+          "status": "INDUCED_FROM_TRAINING_OBSERVATIONS"
+        },
+        "path": "/parameter_types",
+        "sequence": "S0"
+      }
+    }
+  },
+  "schema": "IR_RECURSIVE_TYPE_LEARNING_RESULTS_V1",
+  "sequence_patterns": [
+    {
+      "element_pattern": {
+        "$term_variable": {
+          "id": "V1",
+          "type_constraint": {
+            "allowed": [
+              "str"
+            ],
+            "kind": "EXACT_PYTHON_TYPE_SET",
+            "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+          }
+        }
+      },
+      "element_scope": "each collection element is checked with fresh local bindings",
+      "length_constraint": {
+        "formal_proof": false,
+        "maximum_observed": 2,
+        "minimum_observed": 1,
+        "native_contract": false,
+        "observed_lengths": [
+          1,
+          2
+        ],
+        "status": "INDUCED_FROM_TRAINING_OBSERVATIONS"
+      },
+      "path": "/parameter_types",
+      "sequence": "S0"
+    }
+  ],
+  "training": [
+    {
+      "arity": 1,
+      "parameter_types": [
+        "i32"
+      ]
+    },
+    {
+      "arity": 2,
+      "parameter_types": [
+        "i32",
+        "i64"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "binding": "FREE",
+      "observed_distinct_values": 2,
+      "observed_types": [
+        "int"
+      ],
+      "paths": [
+        "/arity"
+      ],
+      "sample_value_sha256": [
+        "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+      ],
+      "type_constraint": {
+        "allowed": [
+          "int"
+        ],
+        "kind": "EXACT_PYTHON_TYPE_SET",
+        "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+      },
+      "variable": "V0",
+      "variable_kind": "CONSTRAINED",
+      "variable_properties": [
+        "TYPED",
+        "CONSTRAINED"
+      ]
+    },
+    {
+      "binding": "FREE",
+      "observed_distinct_values": 2,
+      "observed_types": [
+        "str"
+      ],
+      "paths": [
+        "/parameter_types/*"
+      ],
+      "sample_value_sha256": [
+        "e0cf1d2b60f79700ab280d3f93c0fbc0359a4cf2347b951fb3e6701ca4822d0e",
+        "f5190d3ef4d7f6cee6845e0231095284558c28972d77c69052c0c1c434691956"
+      ],
+      "type_constraint": {
+        "allowed": [
+          "str"
+        ],
+        "kind": "EXACT_PYTHON_TYPE_SET",
+        "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+      },
+      "variable": "V1",
+      "variable_kind": "TYPED",
+      "variable_properties": [
+        "TYPED"
+      ]
+    }
+  ]
+}

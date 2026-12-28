@@ -1,0 +1,20 @@
+{
+  "exact_integer_type_checks": [
+    "ordinal",
+    "declared_cardinality"
+  ],
+  "integrity_note": "unkeyed SHA-256 detects changes but does not authenticate provenance",
+  "negative_cases": [
+    {
+      "expected": "RESIDUAL_ORDINAL_TYPE_INVALID",
+      "mutation": "bool ordinal"
+    },
+    {
+      "expected": "RESIDUAL_CARDINALITY_TYPE_INVALID",
+      "mutation": "float cardinality equal to integer"
+    }
+  ],
+  "python_bool_is_int": false,
+  "schema": "IR_STRICT_RESIDUAL_TYPE_QUALIFICATION_V1",
+  "targeted_suite": "TARGETED_STRUCTURAL_LAW_JUNIT.xml"
+}

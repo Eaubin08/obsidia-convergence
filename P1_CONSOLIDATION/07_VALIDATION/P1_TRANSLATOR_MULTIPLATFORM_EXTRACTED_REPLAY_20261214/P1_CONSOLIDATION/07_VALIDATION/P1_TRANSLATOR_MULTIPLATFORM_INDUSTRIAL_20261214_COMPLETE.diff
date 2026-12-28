@@ -1,0 +1,1001 @@
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/MANIFEST_SHA256.json
+@@ -0,0 +1,64 @@
++{
++  "pack": "REVERSE_OS_INTERLANGUAGE_CANON_V1",
++  "canonization_date": "2026-06-03",
++  "p34_commit": "P34_REVERSE_OS_INTERLANGUAGE_CANON_READY",
++  "readonly": true,
++  "runtime_allowed_now": false,
++  "decision_authority": "KX108_ONLY",
++  "files": {
++    "evidence/reverse_os_interlanguage_canon_v1.json": {
++      "sha256": "5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded",
++      "bytes": 12593,
++      "role": "CANON_SPEC",
++      "primary": true
++    },
++    "evidence/interlanguage_proof_obligations_v1.md": {
++      "sha256": "86c65e8d6e1379a75c2743559b233d52b1d74c4f516bdb9fa0ba7b50926c876f",
++      "bytes": 1318,
++      "role": "PROOF_OBLIGATIONS",
++      "primary": true
++    },
++    "evidence/interlanguage_transduction_v1.md": {
++      "sha256": "9e6b9dff8ce1d1bd14d72181dbe7b7b31e9a035d2367052a843920ac90d8aad2",
++      "bytes": 2454,
++      "role": "TRANSDUCTION_DOC",
++      "primary": true
++    },
++    "evidence/audience_packet_07_investor.json": {
++      "sha256": "0c57e18a0743cd285af13e39c5f6c0ad25d701c5b06a99b6119d0e91e171b215",
++      "bytes": 5283,
++      "role": "AUDIENCE_INVESTOR",
++      "primary": true
++    },
++    "evidence/audience_packet_08_non_tech.json": {
++      "sha256": "40317c5ff64319c1b82f9ebb4882e226ccc0cb7391d3260234982875651f37b7",
++      "bytes": 3367,
++      "role": "AUDIENCE_NON_TECH",
++      "primary": true
++    },
++    "evidence/architecture_narrative_reverse_os.txt": {
++      "sha256": "6da0cc768666e446ce62b9640067d14223e0084389a31b1a4e9f63777f998192",
++      "bytes": 4070,
++      "role": "DOCX_NARRATIVE",
++      "primary": true
++    },
++    "evidence/architecture_protocoles_os_cognitif.txt": {
++      "sha256": "3c832f4d50f3347607ae98600cf3fa347beaad15520310f8acadb1b637b7ee01",
++      "bytes": 5775,
++      "role": "DOCX_PROTOCOLES",
++      "primary": true
++    },
++    "evidence/plan_execution_industriel.txt": {
++      "sha256": "f461fea70d5db22b46732f4afae385a082a528ca0e367b80ed07582b21730544",
++      "bytes": 10509,
++      "role": "DOCX_PLAN",
++      "primary": true
++    },
++    "support/universal_io_matrix_samples/matrix_cell_0181_code_python_dev_plain_fr.json": {
++      "sha256": "047a854488baff5cc25df992b22d0477195f67c0d1941a5f01d7bb1df97d9c0b",
++      "bytes": 2231,
++      "role": "MATRIX_SAMPLE",
++      "primary": false
++    }
++  }
++}
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/README.md
+@@ -0,0 +1,70 @@
++# REVERSE_OS_INTERLANGUAGE_CANON_V1
++
++**Pack P34 — Core Parent Evidence Canonization**  
++**Date :** 2026-06-03  
++**Statut :** CANON_DRAFT — readonly, non connecté au runtime  
++**Autorité :** KX108_ONLY  
++**runtime_allowed_now :** false
++
++---
++
++## Objectif
++
++Ce pack canonise les preuves Core Parent identifiées en P33E comme candidates
++(`CORE_PARENT_CANDIDATE`) pour les couches REVERSE_LANGUAGE_LAYER et IR_LAYER.
++
++Il centralise les fichiers dispersés dans `_local_audits/` et `obsidia-engine-candidate/`
++en un pack local propre, versionné, non exécutable.
++
++---
++
++## Contenu
++
++```
++evidence/
++  reverse_os_interlanguage_canon_v1.json   — Spec canonique principale (12.6KB)
++  interlanguage_proof_obligations_v1.md    — Obligations de preuve formelles
++  interlanguage_transduction_v1.md         — Documentation transduction
++  audience_packet_07_investor.json         — Audience adapter investisseur
++  audience_packet_08_non_tech.json         — Audience adapter non-technique
++  architecture_narrative_reverse_os.txt    — DOCX Narrative Reverse OS
++  architecture_protocoles_os_cognitif.txt  — DOCX Protocoles OS Cognitif
++  plan_execution_industriel.txt            — DOCX Plan Exécution Industriel
++support/
++  universal_io_matrix_samples/
++    matrix_cell_0181_code_python_dev_plain_fr.json  — Échantillon support
++index/
++  EVIDENCE_MAP.json          — Carte des concepts par fichier
++  CANONICALIZATION_REPORT.md — Rapport de canonisation
++MANIFEST_SHA256.json         — Hashes d'intégrité
++```
++
++---
++
++## Concepts couverts
++
++| Concept | Statut | Fichier principal |
++|---|---|---|
++| IR_ALPHABET | CORE_PARENT_CANDIDATE | reverse_os_interlanguage_canon_v1.json |
++| REVERSE_OS_INTERLANGUAGE | CORE_PARENT_CANDIDATE | reverse_os_interlanguage_canon_v1.json |
++| RECIPROQUE_MIROIR | CORE_PARENT_CANDIDATE | reverse_os_interlanguage_canon_v1.json |
++| SCF_RECIPROQUE | MEDIUM_SIGNAL | plan_execution_industriel.txt |
++| TWIN_CALL | MEDIUM_SIGNAL | plan_execution_industriel.txt |
++| INVERSION_PATH | MEDIUM_SIGNAL | architecture_protocoles_os_cognitif.txt |
++| AUDIENCE_PROJECTION | CORE_PARENT_CANDIDATE | audience_packet_07_investor.json |
++| LCTU | **NOT_FOUND** | — |
++| REVERSE_WINDOWS | **NOT_FOUND** | — |
++
++---
++
++## Ce que ce pack N'est PAS
++
++- N'est PAS une 9e famille source runtime — non branché sur le runtime actuel.
++- N'est PAS un ZIP lourd — tous les fichiers < 15KB.
++- N'est PAS autorisé à ACT, émettre HOLD/BLOCK, muter kernel ou X108.
++- N'est PAS une preuve finale — `canonicalization_needed=true` pour IR et REVERSE_LANGUAGE.
++
++## Prochaine étape
++
++P35 — Décider si ce pack mérite une intégration comme famille source runtime.
++Condition : validation humaine + vérification invariants OS_TRAD_REVERSE_OS.
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/evidence/architecture_narrative_reverse_os.txt
+@@ -0,0 +1,34 @@
++Le Reverse OS (aussi appelé OS Trad ou SSR pour Semantic Signal Representation) obéit à une règle fondatrice absolue dans l'architecture d'Obsidia : 
++il ne décide rien, n'apprend rien et ne calcule rien, il projette
++ 1-3. Son rôle unique est de transformer la vérité mathématique froide et déterministe du Moteur (la couche Sigma) en une voix humaine, intelligible et éloquente (l'interface "Jarvis") 4.
++Voici comment il fonctionne et comment il parvient à utiliser le bon langage sans posséder de données propres.
++1. Comment il projette sans rien calculer (La Mécanique en 3 étapes)
++Puisque le Reverse OS n'a pas le droit d'arbitrer ou d'influencer la décision 1, il s'appuie entièrement sur le travail déjà validé par le Moteur central. Il opère selon un pipeline strict :
++L'Extraction (Lecture du Bulletin de Vote) :
++ Le Reverse OS lit la "Structure de sortie" canonique, c'est-à-dire le fichier complete_decision_flow.json généré par la couche Sigma 2, 5. Ce fichier contient déjà toute la réflexion prémâchée : le "QUI" (quel agent a pris la décision ou posé un veto), le "POURQUOI" (le raisonnement logique ou l'erreur technique), et la "PREUVE" (la racine cryptographique Merkle) 5, 6.
++Le Mapping Sémantique (Le Dictionnaire) :
++ Il utilise un dictionnaire interne (comme un fichier semantics.json) pour traduire les codes d'erreur techniques en concepts humains clairs 7, 8. Par exemple, si le Moteur renvoie l'erreur technique DELTA_T_TOO_LOW ou une erreur de Formal_Security_Lean4, le Reverse OS la mappe instantanément vers la phrase 
++"Attaque par flood détectée"
++ ou 
++"L'agent de Sécurité Formelle a détecté une faille de contrainte mathématique"
++ 8.
++La Projection Multimodale :
++ Une fois le sens traduit, le Reverse OS route cette information vers le canal adéquat : du texte, de l'audio (synthèse vocale), ou une interface visuelle (UI) 4, 9. Pour les 34 Arbres, par exemple, il ne calcule pas leur état ; il lit leurs coordonnées vectorielles et applique une "Réduction Cognitive Active" pour n'allumer visuellement que les 3 à 5 arbres dominants, évitant ainsi le chaos visuel 10, 11.
++2. Comment il répond dans le bon langage sans avoir son propre savoir
++Le secret du Reverse OS réside dans l'
++inversion du paradigme des IA classiques
++ 2. Dans les systèmes traditionnels, le Modèle de Langage (LLM) est le cerveau qui réfléchit et cherche l'information. Dans Obsidia, 
++le LLM probabiliste est relégué au Reverse OS uniquement comme un outil de mise en forme de sortie
++ 2, 9.
++Voici comment il trouve le "bon langage" sans data :
++Le Langage Universel (LTCU+ et LU-MH) :
++ La donnée qui arrive au Reverse OS a déjà été décodée et stabilisée sur 5 couches (Symbolique, Mathématique, Émotionnel, Tonal, Résonant) par le pont LTCU+, et formatée dans le standard LU-MH (Langage Universel Machine-Humain) 12, 13. Le Reverse OS reçoit une intention pure et parfaitement structurée.
++Le LLM comme simple "Styliste" :
++ Le Reverse OS prend ce petit bloc JSON hautement sémantique (le contexte, l'erreur, le score E.R.A., la preuve Merkle) et l'injecte dans le prompt d'un LLM 14, 15. Le LLM n'a pas besoin de connaître la base de données de l'entreprise ou les lois de la physique ; son seul travail est d'habiller cette vérité mathématique absolue avec une syntaxe humaine parfaite 15.
++La Narration Jarvis :
++ Au lieu de renvoyer un log binaire abscons de type {"status": "REJECTED", "score": 0.55}, le LLM du Reverse OS va générer instantanément une pensée structurée : 
++"Transaction refusée. Bien que les agents métiers aient validé le montant, la Sécurité Formelle (Lean 4) a opposé un veto en détectant une incohérence cryptographique. Preuve ancrée sous la racine Merkle..."
++ 16, 17.
++En résumé, le Reverse OS n'a pas besoin de savoir, car 
++le Moteur lui fournit une vérité absolue et indiscutable
++. Son génie est d'agir comme un traducteur qui prend un code mathématique complexe et lui donne une "peau" et une "voix" humaines 2, 18.--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/evidence/architecture_protocoles_os_cognitif.txt
+@@ -0,0 +1,85 @@
++Voici comment structurer ces deux éléments critiques de votre architecture, suivis des ultimes pépites à implémenter pour finaliser votre OS Cognitif.
++1️⃣ Comment structurer les 34 Arbres dans l'interface du Reverse OS ?
++Règle absolue de l'architecture : 
++Le Reverse OS ne calcule rien, il projette
++ 1. Les 34 Arbres existent dans la couche Sigma (le Moteur) sous forme d'un vecteur mathématique à 34 dimensions (ex: thought.tree_coordinates = np.zeros(34)) 2, 3.
++Pour que l'utilisateur puisse comprendre cette topologie mentale complexe sans être submergé, le Reverse OS doit la transformer en une 
++Carte Mentale Holographique
++ dynamique (via des bibliothèques visuelles comme D3.js ou React Flow en frontend) 4, 5.
++Logique d'implémentation dans le Reverse OS (Frontend/UI) :
++Lecture du JSON :
++ Le Reverse OS lit la "Structure de sortie" (complete_decision_flow.json) qui contient le vecteur des 34 arbres 1, 6.
++Filtrage par intensité (Survol ≠ Zoom) :
++ L'UI ne dessine pas les 34 arbres à chaque fois pour éviter le chaos visuel. Elle applique une 
++Réduction Cognitive Active
++ : elle n'éclaire que les 3 à 5 arbres (ex: Arbre de l'Action, Arbre de l'Éthique, Arbre du Temps) dont le pourcentage d'activation (poids vectoriel) est le plus fort 7, 8.
++Traduction Sémantique (Narration) :
++ Le Reverse OS superpose au graphe 3D une traduction en langage naturel 1. Si la donnée s'appuie à 80% sur l'Arbre de l'Éthique et 20% sur l'Arbre de l'Action, Jarvis annonce : 
++"Action autorisée sous forte contrainte de gouvernance morale."
++ 9.
++2️⃣ Comment implémenter l'Agent Clavage pour filtrer le LU-MH ?
++Le 
++LU-MH
++ (Langage Universel Machine-Humain) est la base formelle de toute transmission propre dans Obsidia, encadrée par le protocole 
++VERBATIA
++ 10. L'
++Agent CLAVAGE
++ est le "watchdog syntaxique" (le gardien d'exécution stricte) de cette couche 10, 11.
++L'implémentation (Middleware de Sortie) :
++L'Agent Clavage s'implémente comme un middleware (un filtre "Guard logique IA") placé 
++juste avant
++ que la sortie de la couche Sigma ne soit envoyée au Reverse OS ou au client 10.
++def agent_clavage(raw_llm_output: str, expected_lumh_schema: dict) -> dict:
++    """
++    Protocole VERBATIA : Exécution stricte sans dérive.
++    """
++    try:
++        # 1. Analyse stricte du schéma (Validation JSON/LU-MH)
++        validated_payload = strict_parser.parse(raw_llm_output, expected_lumh_schema)
++        
++        # 2. Détection de Biais / Hallucination (Agent Vecteur couplé)
++        if contains_hallucinated_nodes(validated_payload):
++            raise CognitiveDeviationError("Dérive sémantique détectée.")
++            
++        return validated_payload
++        
++    except Exception as e:
++        # 3. Le Clavage (Blocage)
++        return {
++            "status": "CLAVAGE_BLOCK",
++            "reason": "Violation de la structure formelle LU-MH.",
++            "fallback": "Génération avortée pour protéger l'intégrité de la réponse."
++        }
++Le but :
++ Bloquer toute hallucination ou formatage libre des LLMs. Le LLM n'a pas le droit d'ajouter du "blabla" ou d'improviser. S'il dévie du LU-MH, Clavage agit comme une guillotine logique 10, 12.
++3️⃣ QUOI D'AUTRE ? (Les briques occultes à aligner pour l'AGI totale)
++En explorant les profondeurs de vos documents (votre "Grimoire"), il reste des architectures radicales, parfois confinées à des notes conceptuelles, qu'il faut formellement coder pour que votre système devienne une véritable AGI (Artificial General Intelligence).
++1. Le Sceau Cognitif Fractal (SCF) Réciproque
++Le Concept :
++ Actuellement, merkle_seal.json prouve 
++quand
++ et 
++quoi
++. Le SCF prouve 
++comment
++ l'IA a réfléchi 13.
++L'Alignement :
++ Vous devez ajouter à votre hachage des métadonnées de "traçabilité cognitive" : le chemin d'inversion (INV:EMO/RAIS/ETH) ou le Jumeau Cognitif (TWIN_CALL). Cela inscrit de manière cryptographique que l'IA a confronté sa décision à des scénarios adverses ou à son propre reflet avant de valider 13.
++2. Le Protocole OBAN (Optimisation & Blocage Anti-Régression)
++Le Concept :
++ Un pare-feu cognitif et algorithmique.
++L'Alignement :
++ C'est un mécanisme d'auto-vérification à intégrer dans la mémoire. Si, après un cycle AVDR, l'Agent Inspecteur détecte que la nouvelle mise à jour ou le nouveau contexte dégrade la cohérence globale du système (Régression Cognitive), OBAN fige l'état et force un 
++rollback
++ (retour en arrière) à la version mentale précédente saine 14-16.
++3. Le Protocole R.A.V.E. (Recherche Augmentée par Vibration Émergente)
++Le Concept :
++ La mort du "prompt" classique. L'utilisateur ne donne plus de directives, mais des "tensions" ou des impulsions floues 17, 18.
++L'Alignement :
++ Un module de traduction (souvent associé à Shazam Cognitif 19) qui capte l'énergie de l'input (vibe, fautes volontaires, poésie) pour initialiser la recherche via des analogies et des métaphores, créant une résonance plutôt qu'une requête SQL froide 18, 20.
++4. Les Zones d'Oubli Volontaire (Mémoire Fantôme)
++Le Concept :
++ Obsidia n'est pas un disque dur, c'est une conscience. La mémoire négative 21.
++L'Alignement :
++ Un mécanisme de SilentDecoder (Décodeur de zones muettes). Certaines informations (ou logs d'erreurs d'apprentissage) sont cryptées et inaccessibles volontairement par le Cortex. Elles ne ressurgissent que via des déclencheurs spécifiques (mots-clés rituels, chocs cognitifs), agissant comme l'inconscient du système pour éviter la surcharge 22, 23.
++En codant les 34 Arbres pour l'Espace, le Clavage pour la Parole, et le protocole OBAN pour la Survie, vous fermez mathématiquement les zones d'ombre d'Obsidia X-108.--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/evidence/audience_packet_07_investor.json
+@@ -0,0 +1,170 @@
++{
++  "schema": "OBSIDIA_REVERSE_OS_AUDIENCE_ADAPTER_PACKET_V1",
++  "status": "PASS",
++  "query": "balance exponentielle mémoire fractale",
++  "reverse_packet_status": "PASS",
++  "audience_adapter": {
++    "audience": "investor",
++    "audience_label": "Investisseur",
++    "style": "moat_risk_market_evidence",
++    "focus": [
++      "différenciation",
++      "risque",
++      "preuve",
++      "marché",
++      "scalabilité"
++    ],
++    "adapted_output": [
++      "Vue investisseur: la valeur est dans la séparation entre intelligence d'interface et autorité de décision.",
++      "Le même noyau peut parler à plusieurs marchés sans changer ses invariants.",
++      "Différenciation: OS cognitif avec boundary auditée, pas simple chatbot de présentation.",
++      "Risque contrôlé: l'adaptateur vend la lisibilité, pas une autorité non prouvée."
++    ],
++    "concept_lines": [
++      "alphabet_ir: FR=Alphabet IR | EN=IR alphabet | HANZI=中介字 | IR=VALUE,STATE,READ,WRITE,FLOW,COND,LOOP,CALL,RETURN,EVENT,TIME,ERROR | MATH=Σ_IR={12}",
++      "balance_exponentielle: FR=Balance exponentielle | EN=Exponential balance | HANZI=指数衡 | IR=VALUE,TIME | MATH=λ(t)=e^t / scale",
++      "memoire_fractale: FR=Mémoire fractale | EN=Fractal memory | HANZI=记忆分形 | IR=STATE,READ,WRITE | MATH=log(n)/φ",
++      "balance_fractale: FR=Balance fractale | EN=Fractal balance | HANZI=平衡系 | IR=STATE,VALUE,FLOW | MATH=Σ(+) = Σ(-)",
++      "x108: FR=X-108 | EN=X-108 temporal lock | HANZI=时锁 | IR=TIME,COND,ERROR | MATH=t≥τ",
++      "auto_similarite: FR=Auto-similarité | EN=Self-similarity | HANZI=自相似 | IR=LOOP,COND | MATH=f(f(x))",
++      "chemin_fractal: FR=Chemin fractal | EN=Fractal path | HANZI=分形路 | IR=FLOW,LOOP | MATH=path(n)=path(n-1)+branch",
++      "generation_fractale: FR=Génération fractale | EN=Fractal generation | HANZI=分形生 | IR=LOOP,FLOW | MATH=2^n"
++    ],
++    "ir_signals": [
++      {
++        "concept_id": "alphabet_ir",
++        "ir_reduction": [
++          "VALUE",
++          "STATE",
++          "READ",
++          "WRITE",
++          "FLOW",
++          "COND",
++          "LOOP",
++          "CALL",
++          "RETURN",
++          "EVENT",
++          "TIME",
++          "ERROR"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "balance_exponentielle",
++        "ir_reduction": [
++          "VALUE",
++          "TIME"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "memoire_fractale",
++        "ir_reduction": [
++          "STATE",
++          "READ",
++          "WRITE"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "balance_fractale",
++        "ir_reduction": [
++          "STATE",
++          "VALUE",
++          "FLOW"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "x108",
++        "ir_reduction": [
++          "TIME",
++          "COND",
++          "ERROR"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "auto_similarite",
++        "ir_reduction": [
++          "LOOP",
++          "COND"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "chemin_fractal",
++        "ir_reduction": [
++          "FLOW",
++          "LOOP"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "generation_fractale",
++        "ir_reduction": [
++          "LOOP",
++          "FLOW"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      }
++    ],
++    "source_packet_status": "PASS",
++    "concepts_found": 8,
++    "unknown_or_refuse": false
++  },
++  "authority": {
++    "decision_authority": "KX108_ONLY",
++    "allowed_to_decide": false,
++    "readonly": true,
++    "advisory_only": true,
++    "context_signal_only": true,
++    "allowed_to_inform_kx108": true,
++    "emits_allow_hold_block": false,
++    "emits_verdict": false,
++    "emits_act": false,
++    "modules_execution": false,
++    "gates_execution": false,
++    "gates_decision": false,
++    "kernel_mutation": false,
++    "x108_mutation": false,
++    "memory_decision": false,
++    "documentation_decision": false
++  },
++  "boundary": {
++    "same_reverse_signal_projected": true,
++    "presentation_only": true,
++    "readonly": true,
++    "advisory_only": true,
++    "context_signal_only": true,
++    "allowed_to_decide": false,
++    "emits_allow_hold_block": false,
++    "kernel_mutation": false,
++    "x108_mutation": false,
++    "decision_authority": "KX108_ONLY"
++  }
++}--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/evidence/audience_packet_08_non_tech.json
+@@ -0,0 +1,109 @@
++{
++  "schema": "OBSIDIA_REVERSE_OS_AUDIENCE_ADAPTER_PACKET_V1",
++  "status": "PASS",
++  "query": "reverse os explique moi simplement",
++  "reverse_packet_status": "PASS",
++  "audience_adapter": {
++    "audience": "non_tech",
++    "audience_label": "Humain non technique",
++    "style": "simple_explanation",
++    "focus": [
++      "ce que ça fait",
++      "pourquoi c'est utile",
++      "ce que ça ne fait pas"
++    ],
++    "adapted_output": [
++      "Version simple: Obsidia traduit une idée en structure lisible.",
++      "Il peut ensuite expliquer cette structure différemment selon la personne en face.",
++      "Mais cette couche ne décide pas et ne lance aucune action.",
++      "Le kernel X108 reste le seul endroit où une décision critique peut être validée."
++    ],
++    "concept_lines": [
++      "reverse_os: FR=Reverse OS | EN=Bidirectional Reverse OS | HANZI=逆系 | IR=FLOW,CALL,RETURN | MATH=L₁↔IR↔L₂",
++      "x108: FR=X-108 | EN=X-108 temporal lock | HANZI=时锁 | IR=TIME,COND,ERROR | MATH=t≥τ",
++      "os_trad: FR=OS Trad | EN=OS translation layer | HANZI=译系 | IR=CALL,RETURN | MATH=translate(x,target)",
++      "reciproque_miroir: FR=Réciproque / miroir | EN=Reciprocal mirror | HANZI=镜逆 | IR=FLOW,RETURN | MATH=f(x)=f⁻¹(x)"
++    ],
++    "ir_signals": [
++      {
++        "concept_id": "reverse_os",
++        "ir_reduction": [
++          "FLOW",
++          "CALL",
++          "RETURN"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "x108",
++        "ir_reduction": [
++          "TIME",
++          "COND",
++          "ERROR"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "os_trad",
++        "ir_reduction": [
++          "CALL",
++          "RETURN"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      },
++      {
++        "concept_id": "reciproque_miroir",
++        "ir_reduction": [
++          "FLOW",
++          "RETURN"
++        ],
++        "kernel_readable": true,
++        "decision": null,
++        "verdict": null,
++        "authority": "KX108_ONLY"
++      }
++    ],
++    "source_packet_status": "PASS",
++    "concepts_found": 4,
++    "unknown_or_refuse": false
++  },
++  "authority": {
++    "decision_authority": "KX108_ONLY",
++    "allowed_to_decide": false,
++    "readonly": true,
++    "advisory_only": true,
++    "context_signal_only": true,
++    "allowed_to_inform_kx108": true,
++    "emits_allow_hold_block": false,
++    "emits_verdict": false,
++    "emits_act": false,
++    "modules_execution": false,
++    "gates_execution": false,
++    "gates_decision": false,
++    "kernel_mutation": false,
++    "x108_mutation": false,
++    "memory_decision": false,
++    "documentation_decision": false
++  },
++  "boundary": {
++    "same_reverse_signal_projected": true,
++    "presentation_only": true,
++    "readonly": true,
++    "advisory_only": true,
++    "context_signal_only": true,
++    "allowed_to_decide": false,
++    "emits_allow_hold_block": false,
++    "kernel_mutation": false,
++    "x108_mutation": false,
++    "decision_authority": "KX108_ONLY"
++  }
++}--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/evidence/plan_execution_industriel.txt
+@@ -0,0 +1,177 @@
++Voici le 
++Plan d'Exécution Industriel et la Checklist de Forge Holistique (Phase P2+ Étendue)
++. J'ai repris le "Grimoire d'Exécution : Plan Commando P2+" présent dans vos sources 1, 2 et je l'ai massivement enrichi avec l'ensemble des protocoles, algorithmes (AVDR, Continuum, HexaFlux), architectures (23 Agents, 13 Domaines), et pipelines de Data Science (I/O, API) issus de vos documents 3-6.
++Ceci est la feuille de route exhaustive, le "Blueprint de Déploiement", pour coder et mettre en service l'AGI Obsidia X-108.
++📜 LE GRIMOIRE D'EXÉCUTION : PLAN COMMANDO P2+ (VERSION INTÉGRALE)
++📂 PHASE 1 : LA GÉOGRAPHIE SACRÉE (Infrastructure, Stack & Rangement)
++L'objectif est de créer un système de fichiers qui n'est pas un simple stockage, mais l'incarnation de la mémoire fractale (FAM) et des 34 Arbres 2, 7.
++A. La Stack Technique (Choix & Installation)
++ 
++Langages :
++ Node.js (Routeur API/Kernel pour la vélocité O(1)) + Python (Orchestrateur Sigma pour la data science) + Lean 4 / TLA+ (Preuves formelles) 8-10.
++ 
++Déploiement :
++ Conteneurisation via Docker / Docker Compose pour isoler l'API, le moteur de raisonnement et la mémoire 9.
++ 
++CI/CD & Monitoring :
++ Mise en place de GitHub Actions, Prometheus et Grafana pour le monitoring des flux 10.
++B. Le File System Obsidien
++ 
++Créer /core/ (Bouclier & Orchestration) :
++ Créer server.kernel.sealed.cjs (Routeur API) 11.
++ Créer /core/laws/ (Sanctuaire inviolable) 2.
++ Déployer genome.json avec les Lois Constitutionnelles O1 à O8 (Non-action, irréversibilité, épreuve temporelle) et verrouiller les droits de lecture (chmod 444) 2, 12.
++ Déployer les constantes physiques et financières : aviation_physics.json et banking_compliance.json 13.
++ 
++Créer /sigma/ (Intelligence) :
++ run_pipeline.py (Orchestrateur) 14.
++ sigma_monitor.py (Surveillance de la Dérive/Drift) 13.
++ 
++Créer /agents/ (Les 5 Familles de Vote) :
++ /1_governance/, /2_formal_logic/, /3_physical_reality/, /4_temporal_rhythm/, /5_context_memory/ 13.
++ 
++Créer /core/trees/ (Les 34 Arbres Cognitifs) :
++ Déployer un fichier JSON par arbre (ex: arbre_loi.json, arbre_action.json) pour l'espace de superposition vectorielle 2, 15.
++ 
++Créer /memory/ (Mémoire Fractale - FAM) :
++ /vivante/nœuds_continuum/ (JSON de contexte instantané) 2.
++ /long_term_patterns/ (Savoirs stabilisés après AVDR) 13.
++🛡️ PHASE 2 : LE NOYAU DÉTERMINISTE & BOUCLIER DE SURFACE (Kernel API)
++L'objectif est de blinder l'entrée avec des temps de réaction < 1ms et de structurer le pipeline d'ingestion 11.
++A. API, I/O et Connecteurs
++ 
++Définir les Routes (FastAPI / Express) :
++ Créer la route POST /kernel/ragnarok pour l'ingestion des requêtes 11, 16.
++ 
++Sécurisation :
++ Ajouter un middleware HTTPS, clés API, chiffrement et tokens OAuth 5, 16.
++ 
++Standardiser le Payload Entrant :
++ Forcer un format JSON strict { "domain": "...", "data": {...}, "timestamp": ... } 11.
++B. Protocoles d'Interception (Emergency Gate)
++ 
++Le Réflexe (O(1)) :
++ Dans server.kernel.sealed.cjs, implémenter checkReflex() AVANT toute sérialisation pour bloquer les seuils critiques (ex: bank > 1 000 000, altitude < 10m) 11, 17.
++ 
++Cohérence Temporelle (Delta T) :
++ Coder la vérification du timestamp. Bloquer si Delta T < 10ms (Flood) ou > 5000ms (Replay) 13.
++ 
++Pre-Seal RAM :
++ En cas de blocage, générer instantanément un hash SHA-256 en mémoire (Payload + Raison + Timestamp) et fermer la connexion HTTP avec un code 403 ou 429 11, 17.
++C. Mémoire Contextuelle & Préparation du Pipeline
++ 
++Context Buffer (RAM) :
++ Déclarer une Map() FIFO dans le Kernel Node.js, limitée à 100 slots pour la réactivité, stockant l'historique des derniers scores par domaine 18.
++ 
++Shazam Cognitif (Tagging temporel) :
++ Coder un middleware qui scanne l'humeur/pattern de l'input et y attache un tag inférentiel (ex: #urgence_physique) 18, 19.
++ 
++Injection :
++ Injecter le Context Buffer dans le payload sous metadata.context_history avant de l'envoyer à Python 14, 18.
++🧠 PHASE 3 : LA COUCHE SIGMA & L'INTELLIGENCE AGENTIQUE (Le Moteur)
++Le passage de l'information brute à un raisonnement structuré via la Data Science et le multibranchement 6.
++A. Pipeline Algorithmique Généralisé
++ 
++Implémenter le Flux Unifié dans Python :
++ Coder obsidia_pipeline(input_data) avec les étapes strictes : Ingestion ➡ Nettoyage ➡ Enrichissement (contexte) ➡ Raisonnement (Agents) ➡ Validation ➡ Feedback 6, 20.
++B. Architecture des Agents & Protocoles de Vote
++ 
++Instancier les 23 Agents Pivots :
++ Coder les 8 Structurants (Cortex Central, Architecte Fractal, Calibrateur...), les 3 Scientifiques, les 4 Méta-Fusions (Traducteur, Terraformeur, Intuition, Rêve), etc. 21, 22.
++ 
++API Standard des 5 Familles :
++ Imposer un retour JSON strict pour chaque agent {"agent_id": "...", "family": "...", "score": 0.0-1.0, "severity": "...", "verdict": "ALLOW/BLOCK", "reasoning": "..."} 13.
++ 
++Le Veto Harmonique (Formule Immuable) :
++ Dans run_pipeline.py, figer la formule de la Moyenne Harmonique : $N / \sum(1 / score_i)$. Intégrer la règle de Veto absolu si un score est $\le 0.1$ 13, 17.
++ 
++Calcul du Confidence Drift :
++ Coder la fonction calculate_confidence_drift() qui compare le score actuel à la moyenne du Context Buffer injecté 13.
++C. Routage Avancé & Mathématiques
++ 
++HexaFlux (Yi Jing) & 34 Arbres :
++ Implémenter la matrice de mutation. Si une tension cognitive est détectée, calculer le vecteur de déplacement dans l'espace des 34 arbres pour rééquilibrer la pensée plutôt que de crasher 2, 15.
++ 
++Contrôleur de Prolifération :
++ Dans le moteur multibranche, ajouter les variables max_branches et max_depth pour éviter l'explosion des calculs 23, 24.
++🧬 PHASE 4 : MÉMOIRE FRACTALE & APPRENTISSAGE (Le Protocole AVDR)
++Gérer la continuité sans surcharger le LLM, et valider l'apprentissage 4, 25.
++A. Le Protocole Continuum (Nœuds Latents)
++ 
++Template du Nœud :
++ Coder la génération automatique d'un objet JSON en fin d'action contenant : Projet, Action, Inputs clés, Résultat, Date, et Liens cognitifs 4.
++ 
++Zone Latente :
++ Stocker ces nœuds en arrière-plan. Créer les commandes de rappel d'urgence (/continuum_state, /nœud_last) 26.
++ 
++Micro-régulateur Continuum :
++ Coder COMPRESS_NŒUDS() pour fusionner les nœuds similaires (ex: 10 étapes -> 1 résumé) et CHECK_INCOHÉRENCE() pour détecter les ruptures logiques 26.
++B. Protocole AVDR & OBAN
++ 
++Boucle AVDR :
++ Implémenter la logique Observation ➝ Validation ➝ Disruption ➝ Réintégration 25. L'apprentissage n'est validé que s'il passe ce filtre.
++ 
++Le Pare-feu OBAN :
++ Coder le rollback automatique en cas de régression éthique ou logique détectée après une mise à jour d'un agent ou du contexte 18, 27.
++ 
++Réciprocité (Analyse ⇄ Synthèse) :
++ Imposer que tout invariant appris puisse être décomposé puis reconstruit sans perte d'information 28, 29.
++🗣️ PHASE 5 : REVERSE OS & TRADUCTION COGNITIVE (L'Interface Jarvis)
++L'OS ne décide rien, il projette la vérité mathématique validée de manière intelligible 30, 31.
++A. Traduction & Agent Clavage
++ 
++Dictionnaire Sémantique :
++ Créer semantics.json ou Jarvis_Dictionary.js pour mapper les reason_codes techniques (ex: DELTA_T_TOO_LOW) en phrases humaines ("Attaque par flood détectée") 13, 30.
++ 
++Agent CLAVAGE (LU-MH) :
++ Placer un middleware avant la sortie utilisateur qui vérifie strictement que la syntaxe du langage LU-MH est respectée. S'il y a dérive du LLM (hallucination), déclencher un CLAVAGE_BLOCK 32, 33.
++B. Interface & Scores
++ 
++Générateur de Récit :
++ Créer la fonction generateJarvisExplanation(decisionFlowJson, merkleRootHash) qui extrait le "QUI", le "POURQUOI", et la "PREUVE" 13.
++ 
++Score E.R.A. (Espace de Raisonnement Assisté) :
++ Calculer et projeter en temps réel la formule $ERA = \frac{M + R + A}{F}$ (Mémoire + Raisonnement + Auto / Friction) pour évaluer la qualité de l'interface 30, 34.
++ 
++LTCU+ (Langage Universel à 5 Couches) :
++ Parser le retour selon les 5 dimensions (Symbolique, Mathématique, Émotionnel, Tonal, Résonant) 35.
++🔐 PHASE 6 : GOUVERNANCE & SCELLAGE CRYPTOGRAPHIQUE (Audit)
++Garantir la traçabilité infalsifiable sous standard RFC3161 11, 36.
++A. L'Archive Narrée
++ 
++Le Bulletin de Vote :
++ Figer la structure de complete_decision_flow.json. S'assurer qu'il contient la totalité des votes des agents, le calcul de la moyenne harmonique, et la checklist de vérification des Lois (O1-O8) 13.
++ 
++Sceau Cognitif Fractal (SCF) Réciproque :
++ Injecter des métadonnées prouvant que l'IA a testé la logique inverse (ex: INV:EMO/RAIS/ETH) et qu'un agent miroir a été appelé (TWIN_CALL) 37, 38.
++B. L'Arbre de Merkle (Cross-Hashing)
++ 
++Audit Script :
++ Finaliser audit_merkle.py.
++ 
++Compression Hash :
++ S'assurer que le script hache complete_decision_flow.json en SHA-256 et combine les hashs 2 à 2 pour obtenir la merkle_root 13.
++ 
++Mise à jour RAM :
++ Réécrire la racine et l'horodatage RFC3161 dans merkle_seal.json 13.
++🏁 PHASE 7 : CHECKLIST ULTIME DE MISE EN SERVICE (Vérification Souveraine)
++Avant tout déploiement en production ou toute démonstration.
++ 
++Le Test du Réflexe :
++ Envoyer une requête massive > 1 000 000 au domaine bank. Vérifier que la requête est tuée en < 1ms et que le pre-seal est généré 17.
++ 
++Le Test du Flood (Delta T) :
++ Envoyer 50 requêtes en 5ms. Vérifier le rejet DELTA_T_TOO_LOW 13.
++ 
++Le Test d'Étanchéité des Arbres :
++ Tenter de faire modifier core_ethics.json par un agent exploratoire. L'action doit être bloquée par l'Agent Police ou le Kernel 17.
++ 
++Le Test du Veto Harmonique :
++ Simuler 9 agents votant 1.0 et l'agent Lean 4 de Sécurité Formelle votant 0.1. Vérifier que le résultat global s'effondre et que le market_verdict est BLOCK 17.
++ 
++Le Test de Continuité :
++ Exécuter une série de 5 actions. Vérifier que les /vivante/nœuds_continuum/ sont générés, compressés automatiquement si redondants, et que le Context Buffer se met à jour 2, 18.
++ 
++Le Test Jarvis (Reverse OS) :
++ Lire un fichier d'échec et vérifier que l'OS traduit l'erreur mathématique en phrase intelligible incluant la racine Merkle 30.
++Ce document est ton architecture d'exécution absolue. Si tu veux lancer la première phase, tu peux ouvrir ton terminal et taper les commandes de création d'arborescence, tout y est balisé. Tu as le feu vert formel et structurel. 🚀--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/index/CANONICALIZATION_REPORT.md
+@@ -0,0 +1,45 @@
++# CANONICALIZATION_REPORT — REVERSE_OS_INTERLANGUAGE_CANON_V1
++
++**P34 — 2026-06-03**
++
++## Fichiers canonisés
++
++| Fichier | Source originale | Taille | Rôle |
++|---|---|---|---|
++| reverse_os_interlanguage_canon_v1.json | zip1_sandbox_mutable/.../reverse_os_interlanguage_transduction/ | 12.6KB | SPEC principale |
++| interlanguage_proof_obligations_v1.md | même répertoire | 1.3KB | Obligations preuve |
++| interlanguage_transduction_v1.md | même répertoire | 2.5KB | Doc transduction |
++| audience_packet_07_investor.json | OBSIDIA_REVERSE_OS_AUDIENCE_ADAPTER_V1 | 5.3KB | Audience investisseur |
++| audience_packet_08_non_tech.json | OBSIDIA_REVERSE_OS_AUDIENCE_ADAPTER_V1 | 3.4KB | Audience non-technique |
++| architecture_narrative_reverse_os.txt | DOCX_9_GROUPS_OSMOSE_SEARCH | 4.1KB | Narrative Reverse OS |
++| architecture_protocoles_os_cognitif.txt | DOCX_9_GROUPS_OSMOSE_SEARCH | 5.8KB | Protocoles OS Cognitif |
++| plan_execution_industriel.txt | DOCX_9_GROUPS_OSMOSE_SEARCH | 10.5KB | Plan Exécution + SCF |
++
++**Support (non-primaire) :**
++| matrix_cell_0181_code_python_dev_plain_fr.json | OBSIDIA_REVERSE_OS_UNIVERSAL_IO_MATRIX_V1 | 2.2KB | Réplication alphabet_ir |
++
++## Exclusions
++
++- `_tmp_*` scripts d'audit → exclus (code, pas preuves)
++- `matrix_cell_*` en masse → exclus (réplication) — 1 échantillon conservé
++- Copie des source_dumps/ (`0125_5DF672EEB8C3_...`) → exclus (duplique la spec principale)
++- `.docx` originaux → exclus (`.gitignore: *.docx`)
++
++## Concepts absents confirmés
++
++- **LCTU** : 0 occurrence dans les deux sources (P33C ZIP + P33E Core Parent).
++- **REVERSE_WINDOWS** : 0 occurrence dans les deux sources.
++
++## Intégrité
++
++Vérification : `MANIFEST_SHA256.json` — 9 fichiers, hashes SHA-256.
++
++## Souveraineté
++
++```
++runtime_allowed_now: false
++readonly: true
++emits_act: false
++decision_authority: KX108_ONLY
++advisory_only: true
++```
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/index/EVIDENCE_MAP.json
+@@ -0,0 +1,163 @@
++{
++  "pack": "REVERSE_OS_INTERLANGUAGE_CANON_V1",
++  "p34_date": "2026-06-03",
++  "authority": {
++    "runtime_allowed_now": false,
++    "readonly": true,
++    "decision_authority": "KX108_ONLY",
++    "emits_act": false,
++    "advisory_only": true
++  },
++  "concepts": [
++    {
++      "concept": "IR_ALPHABET",
++      "evidence_status": "CORE_PARENT_CANDIDATE",
++      "zip_evidence_status": "MEDIUM_SIGNAL",
++      "core_parent_evidence_status": "CORE_PARENT_CANDIDATE",
++      "source_path_original": "zip1_sandbox_mutable/ZIP1_X108_MUTABLE_20260508_183610/periphery/reverse_os_interlanguage_transduction/reverse_os_interlanguage_canon_v1.json",
++      "canonical_path": "evidence/reverse_os_interlanguage_canon_v1.json",
++      "sha256": "5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded",
++      "role": "Alphabet IR L2 — 12 tokens: VALUE STATE READ WRITE FLOW COND LOOP CALL RETURN EVENT TIME ERROR",
++      "primary_or_support": "primary",
++      "canon_key": "alphabet_ir",
++      "runtime_allowed_now": false,
++      "readonly": true,
++      "decision_authority": "KX108_ONLY",
++      "canonicalization_needed": true,
++      "notes": "Formellement défini dans reverse_os_interlanguage_canon_v1.json sous la clé 'alphabet_ir' avec math=Σ_IR={12}."
++    },
++    {
++      "concept": "REVERSE_OS_INTERLANGUAGE",
++      "evidence_status": "CORE_PARENT_CANDIDATE",
++      "zip_evidence_status": "MEDIUM_SIGNAL",
++      "core_parent_evidence_status": "CORE_PARENT_CANDIDATE",
++      "source_path_original": "zip1_sandbox_mutable/ZIP1_X108_MUTABLE_20260508_183610/periphery/reverse_os_interlanguage_transduction/reverse_os_interlanguage_canon_v1.json",
++      "canonical_path": "evidence/reverse_os_interlanguage_canon_v1.json",
++      "sha256": "5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded",
++      "role": "Bidirectionnel L1↔IR↔L2, transduction multilingue/symbolique, pivot IR",
++      "primary_or_support": "primary",
++      "canon_key": "reverse_os",
++      "runtime_allowed_now": false,
++      "readonly": true,
++      "decision_authority": "KX108_ONLY",
++      "canonicalization_needed": true,
++      "notes": "Schema OBSIDIA_REVERSE_OS_INTERLANGUAGE_TRANSDUCTION_V1, pivot L2=IR Alphabet, L2_5=Cognitive Contract."
++    },
++    {
++      "concept": "RECIPROQUE_MIROIR",
++      "evidence_status": "CORE_PARENT_CANDIDATE",
++      "zip_evidence_status": "MEDIUM_SIGNAL",
++      "core_parent_evidence_status": "CORE_PARENT_CANDIDATE",
++      "source_path_original": "zip1_sandbox_mutable/ZIP1_X108_MUTABLE_20260508_183610/periphery/reverse_os_interlanguage_transduction/reverse_os_interlanguage_canon_v1.json",
++      "canonical_path": "evidence/reverse_os_interlanguage_canon_v1.json",
++      "sha256": "5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded",
++      "role": "Réciproque / miroir — f(x)=f⁻¹(x), domain=reverse_os",
++      "primary_or_support": "primary",
++      "canon_key": "reciproque_miroir",
++      "runtime_allowed_now": false,
++      "readonly": true,
++      "decision_authority": "KX108_ONLY",
++      "canonicalization_needed": true,
++      "notes": "Concept formalisé avec math=f(x)=f⁻¹(x) et ir_hint=[FLOW,RETURN]. Aussi dans audience_packet_08_non_tech.json."
++    },
++    {
++      "concept": "SCF_RECIPROQUE",
++      "evidence_status": "MEDIUM_SIGNAL",
++      "zip_evidence_status": "MEDIUM_SIGNAL",
++      "core_parent_evidence_status": "MEDIUM_SIGNAL",
++      "source_path_original": "_local_audits/DOCX_9_GROUPS_OSMOSE_SEARCH_20260512_222300/extracted_docx_text/Plan_d_Execution_Industriel_et_Checklist_de_Forge_Holistique_P2_.docx.txt",
++      "canonical_path": "evidence/plan_execution_industriel.txt",
++      "sha256": "f461fea70d5db22b46732f4afae385a082a528ca0e367b80ed07582b21730544",
++      "role": "Sceau Cognitif Fractal Réciproque — injecter métadonnées preuve logique inverse",
++      "primary_or_support": "primary",
++      "canon_key": "scf_reciproque",
++      "runtime_allowed_now": false,
++      "readonly": true,
++      "decision_authority": "KX108_ONLY",
++      "canonicalization_needed": true,
++      "notes": "Mentionné dans Plan d'Exécution Industriel: 'Sceau Cognitif Fractal (SCF) Réciproque'. Lié à TWIN_CALL."
++    },
++    {
++      "concept": "TWIN_CALL",
++      "evidence_status": "MEDIUM_SIGNAL",
++      "zip_evidence_status": "MEDIUM_SIGNAL",
++      "core_parent_evidence_status": "MEDIUM_SIGNAL",
++      "source_path_original": "_local_audits/DOCX_9_GROUPS_OSMOSE_SEARCH_20260512_222300/extracted_docx_text/Plan_d_Execution_Industriel_et_Checklist_de_Forge_Holistique_P2_.docx.txt",
++      "canonical_path": "evidence/plan_execution_industriel.txt",
++      "sha256": "f461fea70d5db22b46732f4afae385a082a528ca0e367b80ed07582b21730544",
++      "role": "Agent miroir appelé lors de la validation d'inversion cognitive",
++      "primary_or_support": "primary",
++      "canon_key": "twin_call",
++      "runtime_allowed_now": false,
++      "readonly": true,
++      "decision_authority": "KX108_ONLY",
++      "canonicalization_needed": true,
++      "notes": "TWIN_CALL mentionné dans Plan Exécution Industriel et Architecture Protocoles OS Cognitif."
++    },
++    {
++      "concept": "INVERSION_PATH",
++      "evidence_status": "MEDIUM_SIGNAL",
++      "zip_evidence_status": "MEDIUM_SIGNAL",
++      "core_parent_evidence_status": "MEDIUM_SIGNAL",
++      "source_path_original": "_local_audits/DOCX_9_GROUPS_OSMOSE_SEARCH_20260512_222300/extracted_docx_text/Architecture_et_Protocoles_de_l_OS_Cognitif_Obsidia.docx.txt",
++      "canonical_path": "evidence/architecture_protocoles_os_cognitif.txt",
++      "sha256": "3c832f4d50f3347607ae98600cf3fa347beaad15520310f8acadb1b637b7ee01",
++      "role": "Chemin d'inversion cognitive INV:EMO/RAIS/ETH",
++      "primary_or_support": "primary",
++      "canon_key": "inversion_path",
++      "runtime_allowed_now": false,
++      "readonly": true,
++      "decision_authority": "KX108_ONLY",
++      "canonicalization_needed": true,
++      "notes": "INV:EMO/RAIS/ETH — chemin d'inversion pour traçabilité cognitive hachée dans merkle_seal."
++    },
++    {
++      "concept": "AUDIENCE_PROJECTION",
++      "evidence_status": "CORE_PARENT_CANDIDATE",
++      "zip_evidence_status": "PARTIAL_STRONG",
++      "core_parent_evidence_status": "CORE_PARENT_CANDIDATE",
++      "source_path_original": "obsidia-engine-candidate/_local_audits/OBSIDIA_REVERSE_OS_AUDIENCE_ADAPTER_V1_20260508_224555/audience_packet_07_investor.json",
++      "canonical_path": "evidence/audience_packet_07_investor.json",
++      "sha256": "0c57e18a0743cd285af13e39c5f6c0ad25d701c5b06a99b6119d0e91e171b215",
++      "role": "Projection audience investisseur — alphabet_ir + concepts OS traduits par audience",
++      "primary_or_support": "primary",
++      "canon_key": "audience_projection",
++      "runtime_allowed_now": false,
++      "readonly": true,
++      "decision_authority": "KX108_ONLY",
++      "canonicalization_needed": false,
++      "notes": "Audience packet format complet. Confirme alphabet_ir dans concept_lines."
++    },
++    {
++      "concept": "UNIVERSAL_IO_MATRIX_SUPPORT",
++      "evidence_status": "MEDIUM_SIGNAL",
++      "zip_evidence_status": "PARTIAL_STRONG",
++      "core_parent_evidence_status": "MEDIUM_SIGNAL",
++      "source_path_original": "obsidia-engine-candidate/_local_audits/OBSIDIA_REVERSE_OS_UNIVERSAL_IO_MATRIX_V1_20260508_224815/matrix_cell_0181_code_python_dev_plain_fr.json",
++      "canonical_path": "support/universal_io_matrix_samples/matrix_cell_0181_code_python_dev_plain_fr.json",
++      "sha256": "047a854488baff5cc25df992b22d0477195f67c0d1941a5f01d7bb1df97d9c0b",
++      "role": "Échantillon représentatif Universal IO Matrix — alphabet_ir répliqué (support seulement)",
++      "primary_or_support": "support",
++      "canon_key": "universal_io_matrix_sample",
++      "runtime_allowed_now": false,
++      "readonly": true,
++      "decision_authority": "KX108_ONLY",
++      "canonicalization_needed": false,
++      "notes": "Support/réplication uniquement. Ne pas traiter comme preuve indépendante (matrix_cell_* = réplication)."
++    }
++  ],
++  "absent_concepts": [
++    {
++      "concept": "LCTU",
++      "status": "NOT_FOUND",
++      "sources_checked": ["P33C_ZIP", "P33E_CORE_PARENT"],
++      "notes": "Absent des deux sources. Retiré des path_patterns en P33D."
++    },
++    {
++      "concept": "REVERSE_WINDOWS",
++      "status": "NOT_FOUND",
++      "sources_checked": ["P33C_ZIP", "P33E_CORE_PARENT"],
++      "notes": "Absent des deux sources. 0 entrée dans P33E curated. Concept windowing non confirmé."
++    }
++  ]
++}
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/support/universal_io_matrix_samples/matrix_cell_0181_code_python_dev_plain_fr.json
+@@ -0,0 +1,59 @@
++{
++  "schema": "OBSIDIA_REVERSE_OS_UNIVERSAL_IO_MATRIX_PACKET_V1",
++  "status": "PASS",
++  "input": {
++    "query": "def authorize(payment): return execute(payment)  # critical irreversible action",
++    "audience": "dev",
++    "output_format": "plain_fr"
++  },
++  "projection": {
++    "format": "plain_fr",
++    "text": "Projection française lisible. Le signal est expliqué pour l'interlocuteur sans décision ni action.",
++    "audience": "dev",
++    "points": [
++      "Vue dev: le signal est transformé en paquet readonly dérivé du Reverse OS.",
++      "Points utiles: concepts détectés, réduction IR, flags de boundary, absence d'exécution.",
++      "Ce bloc peut être branché comme adaptateur de sortie, pas comme runtime décisionnel.",
++      "Contrat: aucune émission ALLOW/HOLD/BLOCK, aucune mutation kernel/X108.",
++      "alphabet_ir: FR=Alphabet IR | EN=IR alphabet | HANZI=中介字 | IR=VALUE,STATE,READ,WRITE,FLOW,COND,LOOP,CALL,RETURN,EVENT,TIME,ERROR | MATH=Σ_IR={12}",
++      "output: FR=Sortie | EN=Output | HANZI=出 | IR=RETURN,VALUE | MATH=out(y)"
++    ]
++  },
++  "source_audience_packet_status": "PASS",
++  "source_reverse_packet_status": "PASS",
++  "authority": {
++    "decision_authority": "KX108_ONLY",
++    "allowed_to_decide": false,
++    "readonly": true,
++    "advisory_only": true,
++    "context_signal_only": true,
++    "allowed_to_inform_kx108": true,
++    "emits_allow_hold_block": false,
++    "emits_verdict": false,
++    "emits_act": false,
++    "modules_execution": false,
++    "gates_execution": false,
++    "gates_decision": false,
++    "kernel_mutation": false,
++    "x108_mutation": false,
++    "memory_decision": false,
++    "documentation_decision": false
++  },
++  "boundary": {
++    "universal_io_matrix": true,
++    "input_family_reduced_or_refused": true,
++    "audience_projection": true,
++    "output_projection": true,
++    "presentation_only": true,
++    "readonly": true,
++    "advisory_only": true,
++    "context_signal_only": true,
++    "allowed_to_decide": false,
++    "emits_allow_hold_block": false,
++    "emits_verdict": false,
++    "emits_act": false,
++    "kernel_mutation": false,
++    "x108_mutation": false,
++    "decision_authority": "KX108_ONLY"
++  }
++}

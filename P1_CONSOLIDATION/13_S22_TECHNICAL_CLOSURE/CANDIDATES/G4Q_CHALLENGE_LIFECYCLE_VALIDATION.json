@@ -1,0 +1,91 @@
+{
+  "schema": "OBSIDIA_P1_G4Q_CHALLENGE_LIFECYCLE_VALIDATION_V1",
+  "reviewed_at_utc": "2026-12-11T18:48:21Z",
+  "status": "LAB_CYCLE_FUNCTIONAL_CIVIL_QUALIFICATION_HOLD",
+  "native_producer": "founder g4q-challenge-prepare -> prepare_g4q_identity_key_challenge",
+  "native_consumer": "founder g4q-admit -> verify_g4q_evidence_candidate",
+  "challenge_context_fields": [
+    "subject_id",
+    "public_certificate_sha256",
+    "public_key_spki_sha256",
+    "issuer_id",
+    "issuer_public_key_sha256",
+    "issuer_jurisdiction_ref",
+    "scope",
+    "required_issuer_scopes",
+    "purpose",
+    "audience",
+    "nonce",
+    "issued_utc",
+    "expires_utc",
+    "policy_id",
+    "policy_version",
+    "policy_sha256",
+    "issuer_certificate_chain_sha256"
+  ],
+  "native_checks": [
+    "signed pinned policy and predecessor succession",
+    "issuer certificate chain validity and issuer key binding",
+    "issuer recognition for exact jurisdiction and HUMAN_IDENTITY_TO_KEY plus REVOCATION scopes",
+    "challenge issuance in confined SQLite candidate replay store",
+    "exact challenge bytes and context bound to evidence package",
+    "subject, key, issuer, jurisdiction, scope, purpose, audience, nonce and time-window concordance",
+    "signed identity, key binding and current signed revocation snapshot",
+    "preserved G4P and Genesis references",
+    "single-use nonce consumption"
+  ],
+  "targeted_validation": {
+    "command": "python -m pytest -q tests/integration/test_p1_g4q_challenge_lifecycle.py tests/integration/test_p1_genesis_g4q_convergence_v1.py tests/integration/test_p1_g4q_policy_succession_consumers.py tests/integration/test_p1_constituent_decisions_d5_d7_d8.py tests/integration/test_p1_admin_cli_v1.py",
+    "result": "48 passed, 0 failed",
+    "challenge_specific_tests": "2 passed",
+    "test_fixtures": "ephemeral synthetic RSA keys/certificates and signed lab-only policy; temporary SQLite; no active registry or private production key used"
+  },
+  "demonstrated_cases": {
+    "valid_challenge": "g4q-challenge-prepare and g4q-admit completed; candidate evidence review passed; nonce consumed once; authorizing=false",
+    "expired_challenge": "refused by native issued-challenge window check",
+    "replay": "second g4q-admit refused with G4Q_CHALLENGE_REPLAYED",
+    "key_substitution": "refused on challenge-to-binding key divergence",
+    "identity_substitution": "refused on challenge-to-attestation subject divergence",
+    "unrecognized_issuer": "producer refused issuance when issuer id was absent from the signed policy",
+    "revocation": "signed lab revocation snapshot listing the bound certificate was refused",
+    "scope_divergence": "refused when signed identity scope diverged from challenge scope"
+  },
+  "real_policy_state": {
+    "policy_id": "G4Q-CONSTITUENT-ROOT-POLICY-INITIAL",
+    "policy_version": "2",
+    "policy_v2_sha256": "a39a408f58152eb1c1fd5762941a3c5595209c5aa8029c9414fab545914e7835",
+    "issuer_entries": 0,
+    "challenge_for_real_civil_issuer": "BLOCKED_UNTIL_ISSUER_IS_IDENTIFIED_QUALIFIED_AND_EXPLICITLY_RECOGNIZED",
+    "policy_v3_prepared": false
+  },
+  "civil_issuer_deliverables": [
+    "Evidence identifying the civil issuer and the legal or institutional basis for its competence in the specified jurisdiction and for identity-to-key attestation and revocation; include the responsible unit and verifiable source references.",
+    "Issuer public X.509 certificate chain in DER/base64 accepted by the native verifier, plus issuer identifier, applicable jurisdiction, certificate validity and revocation source; its leaf public-key DER SHA-256 must match the issuer record in a separately recognized signed G4Q policy.",
+    "Issuer-signed identity attestation for FOUNDER-ETIENNE, with external identity verification reference, exact existing G4P certificate DER SHA-256, issuer id, HUMAN_IDENTITY_TO_KEY scope, G4Q audience, fresh native challenge nonce and issued/expires UTC.",
+    "Issuer-signed native FounderKeyBinding for the same identity and exact existing certificate hash, same issuer and challenge nonce/audience, with issued/expires UTC.",
+    "Issuer-signed current G4Q_Q_REVOCATION_SNAPSHOT_V1 for the same issuer, listing revoked certificate hashes and validity window, and confirming by omission that the bound certificate is not revoked at review time.",
+    "The issuer qualification evidence and jurisdiction/scope mapping needed for an explicit, separately signed policy-recognition act; no v3 policy is prepared until issuer identity and competence are established."
+  ],
+  "historical_hash_discrepancy": {
+    "declared_structured_g4q_sha256": "7ee041686276e4ed3d2ef4876f5093c1693988ecad03de5e93742abb006b0b7b",
+    "recovered_public_proposal_file_sha256": "23875eb32c0127508768962915addb047ec8adab62bb528fca8e5a0b7fdc19cc",
+    "recovered_public_proposal_canonical_json_sha256": "fff709a774c3cb7d03480edd64b384bffc6a11751f8be0f93340617ca4d2836a",
+    "local_campaign_search": "16 targeted Downloads campaign roots; 27,243 files and 53 ZIP archives/entries checked; no exact SHA-256 match for 7ee041... found",
+    "resolution": "UNRESOLVED_SOURCE_OBJECT_MISSING; declared hash does not match the recovered proposal raw bytes or canonical JSON; preserve both records and do not substitute/rebuild either object",
+    "remaining_item": "the original structured G4Q source object or an independently preserved byte-exact copy with chain-of-custody context"
+  },
+  "invariants": {
+    "KX108_ONLY": true,
+    "G4Q_CIVIL_ADMISSION": "HOLD",
+    "CONSTITUTION_RATIFIED": false,
+    "ANTI_ROLLBACK_PROVEN": false,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "active_registers_modified": false,
+    "real_writer_used": false,
+    "policy_v3_prepared": false,
+    "signatures_or_keys_created_for_real_authorities": false,
+    "civil_proof_synthesized": false,
+    "authorizing": false
+  }
+}

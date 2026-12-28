@@ -1,0 +1,148 @@
+{
+  "authority_granted": false,
+  "credential_or_session_token_exported": false,
+  "delegation_activated": false,
+  "execution_authorized": false,
+  "externally_verified_identity": false,
+  "identity_statuses_observed": [
+    "AFFILIATION_EXPIRED",
+    "CANDIDATE_PREPARED",
+    "EXPIRED_IDENTITY",
+    "EXPLICIT_PARENT_MANDATE_REQUIRED",
+    "EXTERNAL_PROOF_REQUIRED",
+    "INVALID_IDENTITY",
+    "LAB_FIXTURE_OPERATION_NOT_IN_ALLOWLIST",
+    "LAB_FIXTURE_READ_ONLY_RESULT",
+    "LAB_PROOF_OUTSIDE_QUALIFICATION_CONTEXT",
+    "ORGANIZATION_BINDING_HOLD",
+    "PASS",
+    "REPLAYED_DOCUMENTARY_RESULT",
+    "SESSION_OBSOLETE",
+    "UNKNOWN_IDENTITY",
+    "VERIFIED_LAB_IDENTITY"
+  ],
+  "local_identifiers_overlap": true,
+  "mandate_activated": false,
+  "native_c655_function_called": "evaluate_contextual_qualification_request",
+  "native_functions_called": [
+    "prepare_assignment_mandate_candidate"
+  ],
+  "organization_recognized": false,
+  "organization_references": [
+    "org:synthetic",
+    "org:synthetic-b"
+  ],
+  "permission_granted": false,
+  "registry_mutated": false,
+  "scenario_count": 18,
+  "scenarios": [
+    {
+      "identity": "VERIFIED_LAB_IDENTITY",
+      "observed_status": "LAB_FIXTURE_READ_ONLY_RESULT",
+      "result_hash": "2064e9537f254b4d8a6b1a30fbd60b48bb89d931707cdfe3adc72e94cad15995",
+      "scenario": "A_valid_lab_identity_consultation"
+    },
+    {
+      "mission_reference": "mission:admin-review",
+      "observed_status": "LAB_FIXTURE_READ_ONLY_RESULT",
+      "result_hash": "302fc7f5d13972a15380181ab4a790f1eb24fbfa35c9aad917c15b49afc35275",
+      "scenario": "I_correct_organization_mission_consultation"
+    },
+    {
+      "observed_status": "UNKNOWN_IDENTITY",
+      "reason": "IDENTITY_PROOF_MISSING",
+      "scenario": "B_missing_identity"
+    },
+    {
+      "observed_status": "INVALID_IDENTITY",
+      "reason": "ISSUER_SIGNATURE_INVALID",
+      "scenario": "C_invalid_or_altered_proof"
+    },
+    {
+      "observed_status": "EXPIRED_IDENTITY",
+      "reason": "IDENTITY_CREDENTIAL_EXPIRED",
+      "scenario": "D_expired_identity"
+    },
+    {
+      "identity": "VERIFIED_LAB_IDENTITY",
+      "observed_status": "AFFILIATION_UNKNOWN",
+      "scenario": "E_valid_identity_without_organization_binding"
+    },
+    {
+      "observed_status": "AFFILIATION_EXPIRED",
+      "reason": "ALL_DECLARED_ASSIGNMENTS_EXPIRED",
+      "scenario": "F_valid_identity_expired_assignment"
+    },
+    {
+      "observed_status": "ORGANIZATION_BINDING_HOLD",
+      "reason": "PROOF_CONTEXT_DIFFERS_FROM_SELECTED_ORGANIZATION",
+      "scenario": "G_wrong_organization_context"
+    },
+    {
+      "foreign_mission_absent": true,
+      "observed_status": "LAB_FIXTURE_READ_ONLY_RESULT",
+      "scenario": "H_duplicate_local_ids_isolated_by_tenant",
+      "selected_mission_present": true,
+      "selected_organization": "org:synthetic-b",
+      "selected_resource_owner": "org:synthetic-b"
+    },
+    {
+      "observed_status": "LAB_FIXTURE_READ_ONLY_RESULT",
+      "projected_transitions": [
+        "transition:replace-ada"
+      ],
+      "scenario": "J_assignment_projection",
+      "source_registry_mutated": false
+    },
+    {
+      "c655_registered": false,
+      "native_function": "prepare_assignment_mandate_candidate",
+      "observed_status": "EXPLICIT_PARENT_MANDATE_REQUIRED",
+      "scenario": "K_missing_parent_native_refusal"
+    },
+    {
+      "c655_called": true,
+      "c655_status": "UNQUALIFIED_HOLD",
+      "candidate_only": true,
+      "observed_status": "CANDIDATE_PREPARED",
+      "permission_active": false,
+      "registry_mutated": false,
+      "scenario": "L_native_parent_candidate_and_C655_readonly_review"
+    },
+    {
+      "observed_status": "LAB_FIXTURE_OPERATION_NOT_IN_ALLOWLIST",
+      "scenario": "M_unsupported_operational_operation"
+    },
+    {
+      "external_issuer_available": false,
+      "observed_status": "EXTERNAL_PROOF_REQUIRED",
+      "production_identity_attested": false,
+      "scenario": "N_external_identity_proof_required"
+    },
+    {
+      "credential_exported": false,
+      "observed_status": "PASS",
+      "receipt_sha256": "0f6cd1e6743ff06de3edd26c32ee8dffe0ac7e12cde41c6e04af09d91b366e7d",
+      "scenario": "O_redacted_documentary_receipt",
+      "session_reference_exported": false
+    },
+    {
+      "deterministic": true,
+      "observed_status": "REPLAYED_DOCUMENTARY_RESULT",
+      "scenario": "P_same_session_documentary_replay"
+    },
+    {
+      "observed_status": "SESSION_OBSOLETE",
+      "reason": "SESSION_SNAPSHOT_CHANGED",
+      "scenario": "Q_obsolete_session_snapshot"
+    },
+    {
+      "observed_status": "LAB_PROOF_OUTSIDE_QUALIFICATION_CONTEXT",
+      "reason": "LAB_MODE_REQUIRED",
+      "scenario": "R_lab_proof_outside_lab"
+    }
+  ],
+  "schema": "P1_BUILD06_SYNTHETIC_DEMONSTRATION_V1",
+  "sovereign_permission_granted": false,
+  "synthetic_keys_persisted": false
+}

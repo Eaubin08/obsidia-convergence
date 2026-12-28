@@ -1,0 +1,70 @@
+{
+  "campaign": "P1 application model discovery and user-facing reverse, 2026-12-15",
+  "predecessor_archive_sha256": "dc4ea03fba3c9c6da96c0b211fb4fd8fee79dd3b0c45761e4d28da4e8fe480b8",
+  "qualification": {
+    "tests": 130,
+    "passed": 130,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit": "P1_USER_MODELS_CONSOLIDATED_20261215.xml",
+    "previous_124_test_campaign_rerun": true,
+    "new_model_discovery_tests": 6
+  },
+  "families": "P1_APPLICATION_MODEL_FAMILY_MATRIX_20261215.json",
+  "journeys": "P1_APPLICATION_MODEL_JOURNEYS_MATRIX_20261215.json",
+  "reverse": "P1_USER_REVERSE_MATRIX_20261214.json",
+  "native_catalogue": "P1_APPLICATION_MODEL_NATIVE_CATALOGUE_20261215.json",
+  "uia_trace_reconciliation": "P1_UIA_TRACE_RECONCILIATION_20261215.json",
+  "atspi_plan": "P1_ATSPI_TARGETED_INSTALL_PLAN_20261215.json",
+  "implemented": [
+    "COM TypeLib registry discovery and ITypeLib/ITypeInfo read-only metadata extraction",
+    "WinRT WinMD metadata reading via System.Reflection.Metadata/PEReader",
+    "D-Bus introspection parser, XML structural reconstruction, fixed ListNames/GetId read-only calls",
+    "GObject Gio namespace metadata probe via PyGObject/GIRepository in WSL",
+    "UIA provider model adapter distinguishes available patterns from invoked calls"
+  ],
+  "not_qualified": [
+    "Office Excel/Word object models",
+    "AT-SPI app object and registry",
+    "Qt runtime model",
+    "LibreOffice UNO",
+    "Office document integration",
+    "spreadsheet formula recalculation",
+    "IDispatch dynamic member resolution",
+    "generic Win32 messages",
+    "ETW provider catalog"
+  ],
+  "safety": {
+    "COM_servers_instantiated": false,
+    "WinRT_classes_activated": false,
+    "GObject_members_invoked": false,
+    "DBus_non_allowlisted_methods_invoked": false,
+    "KX108_mother_modified": false,
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD"
+  },
+  "prior_UIA_issue": "historic count=2 remains unexplained; the prior five JUnit/trace links match; timeout occurred before object identification/invocation; no cause inferred",
+  "source_hashes": {
+    "obsidia_application_model_discovery_v1.py": "9f89eebbfa8d9a507c75e9b9ce83aac424c6f8ac5fa5f6df353bca6f44c738d6",
+    "obsidia_gobject_introspection_probe_v1.py": "0d04b75cffae11564f2cc85ec2518512472b6f5be1d5f80728ad06846e7f244c",
+    "tools/application_model/WinMDMetadataReader/Program.cs": "e01cc9e9f5593d3dd7bdbc46aa9b4f51c2d832ba502c66820d3b2d8b7fe516ff",
+    "tools/application_model/WinMDMetadataReader/WinMDMetadataReader.csproj": "cbda77be076f6ff67d1a510c950892ab127591d8dec1e78eb4f9a23d48b41661",
+    "tests/integration/test_application_model_discovery_v1.py": "8e38a14d242d4f64f21601d68f6eaa8f59aab2be409b7be4a86efff4b2f46b3e"
+  },
+  "extracted_replay": {
+    "status": "PASS",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit": "P1_APPLICATION_MODELS_EXTRACTED_REPLAY_20261215.xml",
+    "scope": [
+      "six generic application-model discovery profiles",
+      "controlled browser UIA/DOM profile",
+      "isolated WSL strace file path"
+    ],
+    "warning": "pywinauto emitted STA COM threading-mode warning during the passing UIA replay; no test assertion failed"
+  }
+}

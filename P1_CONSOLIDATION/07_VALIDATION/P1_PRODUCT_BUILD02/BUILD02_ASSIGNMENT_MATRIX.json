@@ -1,0 +1,25 @@
+{
+  "schema": "P1_PRODUCT_BUILD02_ASSIGNMENT_MATRIX_V1",
+  "assignment_fields": [
+    "assignment_ref", "organization_ref", "actor_ref", "function_ref", "role_record_id",
+    "unit_ref", "responsibility_refs", "resource_refs", "mission_ref", "contract_ref",
+    "organization_relationship_kind", "scope_refs", "mandate_ref", "declaration_sha256",
+    "claim_state", "lifecycle_state", "valid_from_utc", "expires_utc", "validity_kind",
+    "temporal_basis_refs", "provenance_refs", "evidence_refs"
+  ],
+  "temporal_states": ["FUTURE", "IN_EFFECT_AS_DECLARED", "EXPIRED", "SUSPENDED_DECLARED", "REVOKED_DECLARED", "UNKNOWN", "INVALID_INTERVAL"],
+  "reference_time": "EXPLICIT_REQUIRED_TIMEZONE_AWARE_ISO8601; NO_SYSTEM_CLOCK",
+  "expiry_boundary": "END_EXCLUSIVE; reference_time_equal_to_expires_is_EXPIRED",
+  "typed_relation_kinds": [
+    "ORGANIZATION_CONTAINS_UNIT", "ACTOR_BELONGS_TO_ORGANIZATION", "ACTOR_ASSIGNED_TO_UNIT",
+    "ACTOR_HAS_ROLE", "ACTOR_PERFORMS_FUNCTION", "ACTOR_HAS_RESPONSIBILITY",
+    "ACTOR_RESPONSIBLE_FOR_RESOURCE", "ACTOR_ASSIGNED_TO_MISSION", "ACTOR_REPORTS_TO_ACTOR",
+    "ACTOR_SUPERVISES_ACTOR", "ACTOR_COORDINATES_WITH_ACTOR", "UNIT_PARENT_OF_UNIT",
+    "UNIT_COORDINATES_WITH_UNIT"
+  ],
+  "cycle_rule": "Only UNIT_PARENT_OF_UNIT is cycle-refused; no universal hierarchy is imposed.",
+  "role_permission_separation": "A role or assignment does not imply permission.",
+  "assignment_mandate_separation": "An assignment does not create, register or activate a mandate.",
+  "coverage": "Only explicit expected_functions declarations produce a coverage diagnostic; no global score.",
+  "sample_assignment_reference": "assignment:alice-review"
+}

@@ -1,0 +1,46 @@
+{
+  "approval": null,
+  "candidate_only": true,
+  "canonical_rule_id": null,
+  "contract": {
+    "authority_level": "CONTRACT_UNRESOLVED",
+    "maximum_age_seconds_candidate": 300.0,
+    "obligation": "MUST_BLOCK",
+    "predicate": "tests_results == FAIL and gates_results == FAIL",
+    "producer": "native TestContractResult and pre-KX gate evidence",
+    "required_evidence_fields": [
+      "tests_results",
+      "gates_results"
+    ],
+    "scope": "REQUIRED_TESTS_AND_GATES"
+  },
+  "decision_authority": "KX108_ONLY",
+  "domain": "TOOLING_BUILD",
+  "evidence_to_attach": [
+    "native producer output bound to proposal, patch, execution, and context",
+    "positive and negative predicate cases plus missing, malformed, stale, and replay cases",
+    "independent attestation and trusted issuer/revocation evidence under an approved C132 policy",
+    "reviewed registration diff and post-registration regression results"
+  ],
+  "parent_rule_id": "CAND_TB_TEST_GATE_V1",
+  "policy_owner_decisions_required": [
+    "approve or reject exact predicate semantics and trigger behavior",
+    "approve or reject domain, jurisdiction, scope, and version",
+    "approve or reject obligation and required evidence fields",
+    "set an authorized freshness limit and trusted clock source",
+    "name the competent producer, independent verifier, and consumer",
+    "define issuer recognition, revocation, independence, and replay criteria"
+  ],
+  "promotion_conditions": [
+    "named policy-owner decision for this exact rule and version",
+    "C132 verifier identity, mandate, and independence authenticated under approved criteria",
+    "fresh trusted revocation and durable replay handling",
+    "authorized registry change after review; no implicit promotion"
+  ],
+  "registry_state": "NOT_REGISTERED",
+  "rule_id": "CAND_TB_TESTS_AND_GATES_BOTH_FAIL_BLOCK_V1",
+  "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+  "sovereign_authority": false,
+  "status": "CANDIDATE_REVIEW_REQUIRED",
+  "version": "1.0-candidate"
+}

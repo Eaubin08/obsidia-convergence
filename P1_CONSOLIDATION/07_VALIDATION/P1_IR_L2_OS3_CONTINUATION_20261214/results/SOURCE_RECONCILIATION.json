@@ -1,0 +1,67 @@
+{
+  "schema": "P1_IR_OS3_SOURCE_RECONCILIATION_V1",
+  "historical_pack": {
+    "path": "contracts/REVERSE_OS_INTERLANGUAGE_CANON_V1/evidence/reverse_os_interlanguage_canon_v1.json",
+    "sha256": "5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded",
+    "tokens": [
+      "VALUE",
+      "STATE",
+      "READ",
+      "WRITE",
+      "FLOW",
+      "COND",
+      "LOOP",
+      "CALL",
+      "RETURN",
+      "EVENT",
+      "TIME",
+      "ERROR"
+    ],
+    "token_payload_schemas": "NOT_DEFINED_IN_SPEC_FOUND"
+  },
+  "historical_producer": {
+    "desktop_path": "C:\\Users\\User\\Desktop\\OBSIDIA_REORGANISATION\\OBSIDURE\\SOURCES_GIT_WORKTREES\\G575_OBSIDURE_PC2_VERIFY\\apps\\obsidia_api\\routes\\os_trad_ir_reverse.py",
+    "sha256": "d2f1239e694921c9c6470e7ee407a54718b20ca547e89aa9b1bfe26832e90b0d",
+    "reported_sha256": "D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D",
+    "downloads_copy_sha256": "d2f1239e694921c9c6470e7ee407a54718b20ca547e89aa9b1bfe26832e90b0d",
+    "routes": [
+      "POST /api/os-trad/translate",
+      "POST /api/ir/candidate",
+      "POST /api/os-reverse/project"
+    ],
+    "depends_on": [
+      "FastAPI",
+      "Pydantic",
+      "safe_response",
+      "Brody risk adapter",
+      "lexical calibrator",
+      "optional language router",
+      "optional read-only reverse projection modules"
+    ],
+    "runtime_boundary": "Readonly; no act/verdict/kernel or X108 mutation"
+  },
+  "existing_client": {
+    "path": "assembly/g1_g2_runtime_v1/periphery/agents/agent_obsidure.py",
+    "class": "OSTradClient",
+    "adaptations": [
+      "explicit PARTIAL_BACKEND when translate succeeds but IR candidate is missing",
+      "project_readonly uses same client and checks historical readonly KX108_ONLY boundary",
+      "offline fallback remains OFFLINE"
+    ]
+  },
+  "missing_referenced_sources": [
+    "kernel_language_ir_alphabet_binding/obsidia_kernel_language_ir_alphabet_binding_v1.py",
+    "kernel_language_boundary_binding/obsidia_kernel_language_boundary_binding_v1.py",
+    "kx108_readonly_ingress/obsidia_kx108_readonly_ingress_v1.py",
+    "kernel_language_lean_skeleton/ObsidiaKernelLanguageBoundaryV1_1.lean"
+  ],
+  "found_at_referenced_path": false,
+  "p1_kx108_input_boundary": {
+    "source": "assembly/g1_g2_runtime_v1/scripts/obsidia_kx108_constitutional_input_contract_candidate_v1.py",
+    "status": "CANDIDATE_ONLY",
+    "consumed_by_kx108": false,
+    "authorization": null,
+    "semantic_qualification_performed": false,
+    "is_kernel_language_or_action_contract": false
+  }
+}

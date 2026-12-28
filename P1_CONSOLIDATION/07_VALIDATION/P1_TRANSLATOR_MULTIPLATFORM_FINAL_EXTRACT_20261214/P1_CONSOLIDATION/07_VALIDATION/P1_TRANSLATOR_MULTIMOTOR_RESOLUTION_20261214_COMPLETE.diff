@@ -1,0 +1,985 @@
+--- previous-pack/assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py
++++ current/assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py
+@@ -26,6 +26,7 @@
+ import wave
+ from io import BytesIO
+ from functools import partial
++from pathlib import Path
+ from typing import Any, Callable
+ 
+ from obsidia_ir_l2_v1 import (
+@@ -896,6 +897,85 @@
+             "effects": "TEMPORARY_LAB_FILES_ONLY", "qualification": "PROFILE_QUALIFICATION_REQUIRED"}
+ 
+ 
++def _ffmpeg_lossless_image_convert(value: Any, context: dict[str, Any], *,
++                                   source_format: str, target_format: str,
++                                   codec: str) -> bytes:
++    if type(value) is not bytes or not value or len(value) > 32_000_000:
++        raise TranslationCompositionError("IMAGE_BYTES_REQUIRED_OR_LIMIT")
++    if context.get("execution_scope") != "LABORATORY":
++        raise TranslationCompositionError("LABORATORY_SCOPE_REQUIRED")
++    ffmpeg = shutil.which("ffmpeg")
++    if not ffmpeg:
++        raise TranslationCompositionError("FFMPEG_NOT_AVAILABLE")
++    suffixes = {"PNG": ".png", "WEBP": ".webp"}
++    source_probe = _ffprobe_image_bytes(value, suffix=suffixes[source_format])
++    if not source_probe:
++        raise TranslationCompositionError("INVALID_TEST_INPUT:FFPROBE_SOURCE_IMAGE_REJECTED")
++    if source_probe["width"] * source_probe["height"] > 16_000_000:
++        raise TranslationCompositionError("IMAGE_PIXEL_LIMIT")
++    with tempfile.TemporaryDirectory(prefix="p1-ffmpeg-image-lab-") as temp_dir:
++        source = os.path.join(temp_dir, "input" + suffixes[source_format])
++        target = os.path.join(temp_dir, "output" + suffixes[target_format])
++        with open(source, "xb") as stream:
++            stream.write(value)
++        args = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
++                "-protocol_whitelist", "file", "-f", "image2", "-i", source,
++                "-map", "0:v:0", "-frames:v", "1", "-an", "-sn", "-dn",
++                "-threads", "1", "-c:v", codec]
++        if target_format == "WEBP":
++            args.extend(["-lossless", "1", "-compression_level", "4"])
++        args.extend(["-f", "image2", target])
++        try:
++            completed = subprocess.run(args, cwd=temp_dir, stdin=subprocess.DEVNULL,
++                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, shell=False,
++                timeout=20, check=False)
++        except Exception as exc:
++            raise TranslationCompositionError("FFMPEG_IMAGE_TRANSFORM_FAILED:" + type(exc).__name__) from exc
++        if completed.returncode != 0 or not os.path.isfile(target):
++            detail = completed.stderr[-1200:].decode("utf-8", errors="replace")
++            raise TranslationCompositionError("FFMPEG_IMAGE_TRANSFORM_REFUSED:" + detail[:600])
++        output_size = os.path.getsize(target)
++        if not 1 <= output_size <= 32_000_000:
++            raise TranslationCompositionError("IMAGE_OUTPUT_BYTES_LIMIT")
++        raw = Path(target).read_bytes()
++    target_probe = _ffprobe_image_bytes(raw, suffix=suffixes[target_format])
++    if (not target_probe or target_probe["width"] != source_probe["width"]
++            or target_probe["height"] != source_probe["height"]):
++        raise TranslationCompositionError("OUTPUT_VALIDATION_MISMATCH:FFPROBE_FORMAT_OR_DIMENSIONS")
++    return raw
++
++
++def _ffmpeg_image_edges() -> tuple[dict[str, Any], ...]:
++    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
++        return ()
++    version = _read_only_tool_probe(shutil.which("ffmpeg"), ("-hide_banner", "-version"))["summary"]
++    shared = {"engine": "FFMPEG_FIXED_LOSSLESS_IMAGE_PROFILE", "producer": "FFmpeg",
++        "engine_version": version, "loss": ["SOURCE_IMAGE_METADATA_NOT_PRESERVED"],
++        "required_context": {"execution_scope": "LABORATORY"},
++        "requires_approved_losses": ["SOURCE_IMAGE_METADATA_NOT_PRESERVED"],
++        "constraints": ["PNG and WEBP still images only", "16 million pixel limit",
++                         "20 second timeout", "temporary directory only", "local file protocol"],
++        "effects": "TEMPORARY_LAB_FILES_ONLY", "qualification": "PROFILE_QUALIFICATION_REQUIRED"}
++    return (
++        {**shared, "source": "IMAGE_BYTES:PNG", "target": "IMAGE_BYTES:WEBP",
++         "fn": partial(_ffmpeg_lossless_image_convert, source_format="PNG",
++                       target_format="WEBP", codec="libwebp"),
++         "inverse": "STRUCTURAL_INVERSE_FOR_LOSSLESS_WEBP_PIXELS",
++         "input_contract": {"representation": "IMAGE_BYTES:PNG", "python_type": "bytes",
++             "format": "PNG", "schema_id": "PILLOW_IMAGE_BYTES_CANDIDATE_V1", "max_bytes": 32_000_000},
++         "output_contract": {"representation": "IMAGE_BYTES:WEBP", "python_type": "bytes",
++             "format": "WEBP", "schema_id": "PILLOW_IMAGE_BYTES_CANDIDATE_V1", "max_bytes": 32_000_000}},
++        {**shared, "source": "IMAGE_BYTES:WEBP", "target": "IMAGE_BYTES:PNG",
++         "fn": partial(_ffmpeg_lossless_image_convert, source_format="WEBP",
++                       target_format="PNG", codec="png"),
++         "inverse": "STRUCTURAL_INVERSE_FOR_LOSSLESS_WEBP_PIXELS",
++         "input_contract": {"representation": "IMAGE_BYTES:WEBP", "python_type": "bytes",
++             "format": "WEBP", "schema_id": "PILLOW_IMAGE_BYTES_CANDIDATE_V1", "max_bytes": 32_000_000},
++         "output_contract": {"representation": "IMAGE_BYTES:PNG", "python_type": "bytes",
++             "format": "PNG", "schema_id": "PILLOW_IMAGE_BYTES_CANDIDATE_V1", "max_bytes": 32_000_000}},
++    )
++
++
+ def qualify_ffmpeg_wav_ogg_profile() -> dict[str, Any]:
+     """Run one fixed synthetic PCM WAV -> OGG Vorbis profile in a temp directory."""
+     ffmpeg = shutil.which("ffmpeg")
+@@ -932,92 +1012,483 @@
+                 "execution_scope": "SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY"}
+ 
+ 
++def qualify_ffmpeg_image_roundtrip_profile() -> dict[str, Any]:
++    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
++        return {"status": "UNSUPPORTED", "reason": "FFMPEG_OR_FFPROBE_NOT_INSTALLED"}
++    try:
++        encoders = {item["name"] for item in
++                    _ffmpeg_discovery_catalog(shutil.which("ffmpeg"), "encoders")["records"]}
++        if "libwebp" not in encoders or "png" not in encoders:
++            return {"status": "UNSUPPORTED", "reason": "REQUIRED_ENCODER_NOT_IN_NATIVE_CATALOGUE"}
++        from PIL import Image
++        fixture = BytesIO()
++        Image.new("RGBA", (16, 16), (40, 100, 180, 90)).save(fixture, format="PNG")
++        source = fixture.getvalue()
++        lab_context = {"execution_scope": "LABORATORY",
++            "allow_losses": ["SOURCE_IMAGE_METADATA_NOT_PRESERVED"],
++            "engine_allowlist": ["FFMPEG_FIXED_LOSSLESS_IMAGE_PROFILE"]}
++        forward = compose_translation(source_format="IMAGE_BYTES:PNG", target_format="IMAGE_BYTES:WEBP",
++            source=source, source_ref="lab:ffmpeg-png-webp-profile", context=lab_context)
++        backward = compose_translation(source_format="IMAGE_BYTES:WEBP", target_format="IMAGE_BYTES:PNG",
++            source=forward["result"], source_ref="lab:ffmpeg-webp-png-profile", context=lab_context)
++        verify_translation_composition(forward)
++        verify_translation_composition(backward)
++        with Image.open(BytesIO(source)) as left, Image.open(BytesIO(backward["result"])) as right:
++            left_rgba, right_rgba = left.convert("RGBA"), right.convert("RGBA")
++            pixel_equal = left_rgba.size == right_rgba.size and left_rgba.tobytes() == right_rgba.tobytes()
++        return {"status": "PROFILE_QUALIFIED" if pixel_equal else "OUTPUT_VALIDATION_MISMATCH",
++            "profile": "PNG_RGBA_16X16_TO_LOSSLESS_WEBP_AND_BACK",
++            "forward_engines": [edge["engine"] for edge in forward["path"]],
++            "reverse_engines": [edge["engine"] for edge in backward["path"]],
++            "forward_sha256": forward["result_sha256"], "reverse_sha256": backward["result_sha256"],
++            "source_sha256": _sha(source), "source_bytes_equal_after_roundtrip": source == backward["result"],
++            "decoded_rgba_pixels_equal": pixel_equal,
++            "reconstruction_class": "STRUCTURAL_INVERSE" if pixel_equal else "PARTIAL_PROJECTION",
++            "identity_of_source_bytes": "NOT_PRESERVED; CONTAINER/ENCODING/METADATA DIFFER",
++            "losses": ["SOURCE_IMAGE_METADATA_NOT_PRESERVED"],
++            "ffprobe_output_validation": True, "composition_envelope_verified": True,
++            "execution_scope": "SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY", "network_used": False}
++    except TranslationCompositionError as exc:
++        return {"status": classify_transformation_failure(exc)["category"],
++                "reason": str(exc), "execution_scope": "SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY"}
++
++
++def qualify_pillow_alpha_composition_profile() -> dict[str, Any]:
++    try:
++        from PIL import Image
++        fixture = BytesIO()
++        Image.new("RGBA", (16, 16), (240, 40, 20, 96)).save(fixture, format="PNG")
++        result = compose_translation(source_format="IMAGE_BYTES:PNG", target_format="IMAGE_BYTES:JPEG",
++            source=fixture.getvalue(), source_ref="lab:pillow-rgba-jpeg-profile",
++            context={"image_alpha_policy": "COMPOSITE", "image_background_rgb": [255, 255, 255],
++                     "allow_losses": ["IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"]})
++        verification = verify_translation_composition(result)
++        with Image.open(BytesIO(result["result"])) as output:
++            valid = output.format == "JPEG" and output.size == (16, 16) and output.mode == "RGB"
++        return {"status": "PROFILE_QUALIFIED" if valid else "OUTPUT_VALIDATION_MISMATCH",
++            "profile": "PNG_RGBA_16X16_TO_JPEG_EXPLICIT_WHITE_COMPOSITE",
++            "engines": [step["engine"] for step in result["path"]],
++            "losses": result["information_loss"], "native_envelope_verified": verification["status"],
++            "alpha_loss_policy_explicit": True, "source_mutated": False}
++    except TranslationCompositionError as exc:
++        return {"status": classify_transformation_failure(exc)["category"], "reason": str(exc)}
++
++
++_IMAGE_PROFILE_RULES = {
++    # Candidate profiles derived from Pillow's format plugin behavior and local probes.
++    # They do not claim to be canonical format specifications.
++    "ICO": [{"mode": "RGB", "size": (2, 2), "expect": (2, 2), "purpose": "small-baseline"},
++            {"mode": "RGBA", "size": (32, 32), "expect": (32, 32), "purpose": "adapted-icon-size"}],
++    "BLP": [{"mode": "RGB", "size": (16, 16), "expect": (16, 16), "purpose": "small-baseline"},
++            {"mode": "P", "size": (16, 16), "expect": (16, 16), "purpose": "palette-profile"}],
++    "XBM": [{"mode": "RGB", "size": (16, 16), "expect": (16, 16), "purpose": "small-baseline"},
++            {"mode": "1", "size": (16, 16), "expect": (16, 16), "purpose": "monochrome-profile"}],
++    "ICNS": [{"mode": "RGBA", "size": (2, 2), "expect": (2, 2), "purpose": "small-baseline"},
++             {"mode": "RGBA", "size": (512, 512), "expect": (1024, 1024), "purpose": "iconset-native-profile"}],
++    "MSP": [{"mode": "1", "size": (16, 16), "expect": (16, 16), "purpose": "monochrome-profile"}],
++    "PALM": [{"mode": "L", "size": (16, 16), "expect": (16, 16),
++              "save_options": {"bpp": 4}, "purpose": "grayscale-four-bit-profile"}],
++    "BLP2": [{"mode": "P", "size": (16, 16), "expect": (16, 16), "purpose": "palette-profile"}],
++    "GIF": [{"mode": "P", "size": (16, 16), "expect": (16, 16), "purpose": "palette-profile"}],
++    "JPEG": [{"mode": "RGB", "size": (16, 16), "expect": (16, 16), "purpose": "rgb-profile"}],
++    "PNG": [{"mode": "RGBA", "size": (16, 16), "expect": (16, 16), "purpose": "rgba-profile"}],
++    "WEBP": [{"mode": "RGBA", "size": (16, 16), "expect": (16, 16), "purpose": "rgba-profile"}],
++}
++_FFMPEG_IMAGE_FIXTURE_RECIPES = {
++    "BMP": ("bmp", ".bmp", "rgb24"), "GIF": ("gif", ".gif", "rgb24"),
++    "JPEG": ("mjpeg", ".jpg", "yuvj444p"), "PNG": ("png", ".png", "rgb24"),
++    "TIFF": ("tiff", ".tiff", "rgb24"), "WEBP": ("libwebp", ".webp", "rgb24"),
++    "PPM": ("ppm", ".ppm", "rgb24"), "QOI": ("qoi", ".qoi", "rgb24"),
++    "SGI": ("sgi", ".sgi", "rgb24"), "TGA": ("targa", ".tga", "rgb24"),
++    "XBM": ("xbm", ".xbm", "monob"),
++}
++_IMAGE_EXTENSIONS = {"ICO": {".ico"}, "CUR": {".cur"}, "ICNS": {".icns"},
++    "BLP": {".blp"}, "XBM": {".xbm"}, "JPEG": {".jpg", ".jpeg"},
++    "JPEG2000": {".jp2", ".j2k", ".jpx"}, "TIFF": {".tif", ".tiff"},
++    "PNG": {".png"}, "GIF": {".gif"}, "BMP": {".bmp"}, "WEBP": {".webp"},
++    "PPM": {".ppm"}, "PCX": {".pcx"}, "TGA": {".tga"}, "QOI": {".qoi"}}
++
++
++class _NamedBytesIO(BytesIO):
++    def __init__(self, name: str):
++        super().__init__()
++        self.name = name
++
++
++def _new_profile_image(mode: str, size: tuple[int, int]) -> Any:
++    from PIL import Image
++    colors: dict[str, Any] = {"RGB": (40, 100, 180), "RGBA": (40, 100, 180, 90),
++        "L": 80, "1": 1, "P": 1, "CMYK": (0, 80, 120, 0), "I;16": 1024}
++    image = Image.new(mode, size, colors.get(mode, (40, 100, 180)))
++    if mode == "P":
++        palette = [0, 0, 0] * 256
++        palette[3:6] = [40, 100, 180]
++        image.putpalette(palette)
++    return image
++
++
++def _profile_candidates(fmt: str) -> list[dict[str, Any]]:
++    if fmt in _IMAGE_PROFILE_RULES:
++        return [dict(item) for item in _IMAGE_PROFILE_RULES[fmt]]
++    return [{"mode": "RGB", "size": (16, 16), "expect": (16, 16), "purpose": "generic-rgb-profile"}]
++
++
++def _minimal_ppm(width: int = 16, height: int = 16) -> bytes:
++    pixels = bytearray()
++    for y in range(height):
++        for x in range(width):
++            pixels.extend(((x * 17) % 256, (y * 17) % 256, ((x + y) * 11) % 256))
++    return f"P6\n{width} {height}\n255\n".encode("ascii") + bytes(pixels)
++
++
++def _ffprobe_image_bytes(value: bytes, *, suffix: str) -> dict[str, Any] | None:
++    probe = shutil.which("ffprobe")
++    if not probe or type(value) is not bytes or len(value) > 32_000_000:
++        return None
++    with tempfile.TemporaryDirectory(prefix="p1-image-probe-") as temp_dir:
++        path = os.path.join(temp_dir, "fixture" + suffix)
++        with open(path, "xb") as stream:
++            stream.write(value)
++        args = [probe, "-v", "error", "-protocol_whitelist", "file", "-show_entries",
++                "stream=codec_name,width,height,pix_fmt:format=format_name", "-of", "json", path]
++        try:
++            completed = subprocess.run(args, cwd=temp_dir, stdin=subprocess.DEVNULL,
++                stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, timeout=8, check=False)
++            if completed.returncode != 0:
++                return None
++            data = json.loads(completed.stdout.decode("utf-8"))
++            stream = next((item for item in data.get("streams", []) if "width" in item), None)
++            if not stream:
++                return None
++            return {"format_names": data.get("format", {}).get("format_name", ""),
++                    "codec_name": stream.get("codec_name"), "width": stream.get("width"),
++                    "height": stream.get("height"), "pixel_format": stream.get("pix_fmt"),
++                    "producer": "FFPROBE_LOCAL_FILE"}
++        except Exception:
++            return None
++
++
++def _ffmpeg_image_fixture(fmt: str) -> dict[str, Any] | None:
++    recipe = _FFMPEG_IMAGE_FIXTURE_RECIPES.get(fmt)
++    ffmpeg = shutil.which("ffmpeg")
++    if not recipe or not ffmpeg:
++        return None
++    encoder, suffix, pixel_format = recipe
++    catalog = _ffmpeg_discovery_catalog(ffmpeg, "encoders")
++    if encoder not in {record["name"] for record in catalog["records"]}:
++        return {"status": "UNSUPPORTED", "reason": "ENCODER_NOT_IN_FFMPEG_CATALOGUE",
++                "engine": "FFmpeg", "encoder": encoder}
++    with tempfile.TemporaryDirectory(prefix="p1-image-fixture-") as temp_dir:
++        source = os.path.join(temp_dir, "input.ppm")
++        target = os.path.join(temp_dir, "output" + suffix)
++        with open(source, "xb") as stream:
++            stream.write(_minimal_ppm())
++        args = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
++                "-protocol_whitelist", "file", "-f", "image2", "-i", source,
++                "-frames:v", "1", "-threads", "1", "-c:v", encoder,
++                "-pix_fmt", pixel_format, "-f", "image2", target]
++        try:
++            completed = subprocess.run(args, cwd=temp_dir, stdin=subprocess.DEVNULL,
++                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, shell=False, timeout=12, check=False)
++            if completed.returncode != 0 or not os.path.isfile(target):
++                return {"status": "REFUSED", "reason": completed.stderr[-1200:].decode("utf-8", errors="replace"),
++                        "engine": "FFmpeg", "encoder": encoder}
++            size = os.path.getsize(target)
++            if size < 1 or size > 16_000_000:
++                return {"status": "REFUSED", "reason": "FIXTURE_SIZE_LIMIT", "engine": "FFmpeg"}
++            raw = Path(target).read_bytes()
++        except Exception as exc:
++            return {"status": "REFUSED", "reason": type(exc).__name__, "engine": "FFmpeg"}
++    probe = _ffprobe_image_bytes(raw, suffix=suffix)
++    if not probe or probe["width"] != 16 or probe["height"] != 16:
++        return {"status": "OUTPUT_VALIDATION_MISMATCH", "reason": "FFPROBE_FIXTURE_VALIDATION_FAILED",
++                "engine": "FFmpeg", "encoder": encoder}
++    return {"status": "FIXTURE_READY", "bytes": raw, "engine": "FFmpeg",
++            "engine_version": _read_only_tool_probe(ffmpeg, ("-hide_banner", "-version"))["summary"],
++            "codec": encoder, "sha256": hashlib.sha256(raw).hexdigest(),
++            "dimensions": [probe["width"], probe["height"]], "ffprobe": probe,
++            "provenance": "GENERATED_FROM_SYNTHETIC_PPM_WITH_FIXED_ALLOWLISTED_FFMPEG_RECIPE"}
++
++
++def _find_repo_image_fixture(fmt: str) -> dict[str, Any] | None:
++    extensions = _IMAGE_EXTENSIONS.get(fmt, set())
++    fixture_root = Path(__file__).resolve().parent / "tests" / "fixtures"
++    if not fixture_root.is_dir() or not extensions:
++        return None
++    candidates = []
++    for path in fixture_root.rglob("*"):
++        if path.is_file() and path.suffix.lower() in extensions:
++            try:
++                size = path.stat().st_size
++                if 0 < size <= 32_000_000:
++                    candidates.append((path, size))
++            except OSError:
++                pass
++        if len(candidates) >= 16:
++            break
++    if not candidates:
++        return None
++    path, _ = sorted(candidates, key=lambda item: (item[0].suffix.lower(), item[0].as_posix()))[0]
++    raw = path.read_bytes()
++    return {"status": "FIXTURE_CANDIDATE", "bytes": raw, "engine": "PACKAGED_REPOSITORY_FIXTURE",
++            "source_ref": path.relative_to(fixture_root).as_posix(),
++            "sha256": hashlib.sha256(raw).hexdigest(),
++            "provenance": "LOCAL_TEST_FIXTURE_NOT_EXTERNAL_ATTESTATION",
++            "ffprobe": _ffprobe_image_bytes(raw, suffix=path.suffix.lower())}
++
++
++def _generate_pillow_fixture(fmt: str) -> dict[str, Any]:
++    from PIL import Image
++    attempts = []
++    for profile in _profile_candidates(fmt):
++        mode, size = profile["mode"], profile["size"]
++        try:
++            image = _new_profile_image(mode, size)
++            output = _NamedBytesIO("p1_profile_fixture." + fmt.lower())
++            image.save(output, format=fmt, **profile.get("save_options", {}))
++            raw = output.getvalue()
++            if not raw or len(raw) > 16_000_000:
++                attempts.append({"profile": profile, "status": "SIZE_CONSTRAINT", "detail": "FIXTURE_SIZE_LIMIT"})
++                continue
++            expected = profile["expect"]
++            if fmt in Image.OPEN:
++                try:
++                    with Image.open(BytesIO(raw)) as decoded:
++                        decoded.load()
++                        actual_format, actual_size = decoded.format, decoded.size
++                except Exception as exc:
++                    attempts.append({"profile": profile, "status": "OUTPUT_VALIDATION_MISMATCH",
++                                     "detail": type(exc).__name__ + ":" + str(exc)[:300]})
++                    continue
++                if actual_format != fmt or actual_size != expected:
++                    attempts.append({"profile": profile, "status": "SIZE_CONSTRAINT" if actual_size != expected else "OUTPUT_VALIDATION_MISMATCH",
++                        "detail": {"format": actual_format, "size": list(actual_size), "expected_size": list(expected)}})
++                    continue
++            else:
++                # Encoder-only formats are not rejected for lacking a Pillow decoder.
++                # PALM's documented fixed header exposes dimensions and bit depth;
++                # this remains a header-level profile check, not an independent decode.
++                if fmt == "PALM":
++                    width, height = int.from_bytes(raw[0:2], "big"), int.from_bytes(raw[2:4], "big")
++                    if (len(raw) < 16 or [width, height] != list(expected)
++                            or raw[8] not in {1, 2, 4, 8}):
++                        attempts.append({"profile": profile, "status": "OUTPUT_VALIDATION_MISMATCH",
++                                         "detail": "PALM_HEADER_PROFILE_MISMATCH"})
++                        continue
++                else:
++                    attempts.append({"profile": profile, "status": "ENCODER_AVAILABLE_DECODER_UNAVAILABLE",
++                                     "detail": "ENCODER_OUTPUT_HAS_NO_REGISTERED_PILLOW_DECODER"})
++                    continue
++            probe = _ffprobe_image_bytes(raw, suffix="." + fmt.lower())
++            return {"status": "FIXTURE_READY", "bytes": raw, "engine": "PILLOW_ENCODER_FIXTURE_PROVIDER",
++                    "format": fmt, "mode": mode, "input_size": list(size),
++                    "decoded_size": list(profile["expect"]), "sha256": hashlib.sha256(raw).hexdigest(),
++                    "ffprobe": probe, "independent_fixture_validation": probe is not None,
++                    "provenance": "GENERATED_BY_PILLOW_ENCODER; DECODER_QUALIFIED_IN_SEPARATE_CALL",
++                    "output_validation": ("PILLOW_READBACK" if fmt in Image.OPEN else "FORMAT_HEADER_PROFILE_ONLY"),
++                    "generation_attempts": attempts}
++        except Exception as exc:
++            classified = classify_transformation_failure(exc, phase="ENCODER_FIXTURE_GENERATION")
++            attempts.append({"profile": profile, "status": classified["category"],
++                             "detail": classified["detail"]})
++    return {"status": "FIXTURE_UNAVAILABLE", "engine": "PILLOW_ENCODER_FIXTURE_PROVIDER",
++            "generation_attempts": attempts, "provenance": "NO_VALID_FIXTURE_PRODUCED"}
++
++
++def _decoder_fixture(fmt: str) -> dict[str, Any]:
++    candidates = _decoder_fixture_candidates(fmt)
++    return next((candidate for candidate in candidates
++                 if candidate.get("status") in {"FIXTURE_READY", "FIXTURE_CANDIDATE"}),
++                candidates[-1] if candidates else {"status": "FIXTURE_UNAVAILABLE", "format": fmt})
++
++
++def _decoder_fixture_candidates(fmt: str) -> list[dict[str, Any]]:
++    candidates: list[dict[str, Any]] = []
++    repository_fixture = _find_repo_image_fixture(fmt)
++    if repository_fixture and repository_fixture.get("ffprobe"):
++        candidates.append(repository_fixture)
++    ffmpeg_fixture = _ffmpeg_image_fixture(fmt)
++    if ffmpeg_fixture and ffmpeg_fixture.get("status") == "FIXTURE_READY":
++        candidates.append(ffmpeg_fixture)
++    pillow_fixture = _generate_pillow_fixture(fmt)
++    if pillow_fixture.get("status") == "FIXTURE_READY":
++        candidates.append(pillow_fixture)
++    if repository_fixture:
++        candidates.append(repository_fixture)
++    if not candidates:
++        candidates.append({"status": "FIXTURE_UNAVAILABLE", "format": fmt,
++            "classification": "FIXTURE_UNAVAILABLE",
++            "attempted_producers": [{key: value for key, value in candidate.items() if key != "bytes"}
++                                    for candidate in (repository_fixture, ffmpeg_fixture, pillow_fixture)
++                                    if candidate]})
++    return candidates
++
++
++def _test_one_pillow_decoder(fmt: str, fixture: dict[str, Any]) -> dict[str, Any]:
++    if fixture.get("status") not in {"FIXTURE_READY", "FIXTURE_CANDIDATE"}:
++        return {"family": "PILLOW_DECODER", "format": fmt, "status": "FIXTURE_UNAVAILABLE",
++                "classification": "FIXTURE_UNAVAILABLE", "fixture_generation": fixture}
++    try:
++        from PIL import Image
++        raw = fixture["bytes"]
++        with warnings.catch_warnings():
++            warnings.simplefilter("error", Image.DecompressionBombWarning)
++            with Image.open(BytesIO(raw)) as decoded:
++                decoded.load()
++                actual_format, actual_size, mode = decoded.format, decoded.size, decoded.mode
++        if actual_format != fmt:
++            return {"family": "PILLOW_DECODER", "format": fmt, "status": "INVALID_TEST_INPUT",
++                    "classification": "INVALID_TEST_INPUT", "detail": f"PILLOW_IDENTIFIED_{actual_format}",
++                    "fixture_producer": fixture.get("engine"), "fixture_sha256": fixture.get("sha256")}
++        expected_size = fixture.get("decoded_size", fixture.get("dimensions"))
++        if expected_size and list(actual_size) != list(expected_size):
++            return {"family": "PILLOW_DECODER", "format": fmt, "status": "OUTPUT_VALIDATION_MISMATCH",
++                    "classification": "OUTPUT_VALIDATION_MISMATCH",
++                    "detail": {"actual_size": list(actual_size), "expected_size": expected_size},
++                    "fixture_producer": fixture.get("engine"), "fixture_sha256": fixture.get("sha256")}
++        return {"family": "PILLOW_DECODER", "format": fmt, "status": "PROFILE_QUALIFIED",
++                "classification": "PROFILE_QUALIFIED", "test_status": "TESTED",
++                "mode_profile": mode, "dimensions": list(actual_size),
++                "fixture_producer": fixture.get("engine"),
++                "fixture_provenance": fixture.get("provenance"),
++                "fixture_sha256": fixture.get("sha256", hashlib.sha256(raw).hexdigest()),
++                "fixture_independent_validation": fixture.get("independent_fixture_validation",
++                    fixture.get("ffprobe") is not None),
++                "encoder_registered_in_pillow": fmt in Image.SAVE,
++                "losses": ["DECODER_PROFILE_DOES_NOT_QUALIFY_METADATA_OR_ALL_MODES"]}
++    except Exception as exc:
++        plugin = getattr(Image, "OPEN", {}).get(fmt, (None,))[0]
++        plugin_name = getattr(plugin, "__name__", "")
++        if "StubImageFile" in plugin_name:
++            status = "DEPENDENCY_MISSING"
++        elif fixture.get("engine") == "PILLOW_ENCODER_FIXTURE_PROVIDER" and not fixture.get("independent_fixture_validation"):
++            status = "INVALID_TEST_INPUT"
++        else:
++            status = "STRUCTURALLY_UNSUPPORTED"
++        return {"family": "PILLOW_DECODER", "format": fmt, "status": status,
++                "classification": status, "test_status": "TESTED",
++                "detail": type(exc).__name__ + ":" + str(exc)[:500],
++                "fixture_producer": fixture.get("engine"),
++                "fixture_sha256": fixture.get("sha256")}
++
++
+ def qualify_pillow_family_profiles() -> dict[str, Any]:
+-    """Qualify representative decoder/encoder profiles without the source×target product."""
++    """Separate fixture provenance, Pillow decoder profiles, and encoder profiles."""
+     try:
+         from PIL import Image
+         Image.init()
+     except Exception as exc:
+         return {"status": "UNSUPPORTED", "reason": "PILLOW_UNAVAILABLE:" + type(exc).__name__,
+-                "profiles": []}
+-    profiles: list[dict[str, Any]] = []
+-    for source_format in sorted(Image.OPEN):
+-        fixture = BytesIO()
+-        try:
+-            Image.new("RGB", (2, 2), (25, 100, 210)).save(fixture, format=source_format)
+-            with Image.open(BytesIO(fixture.getvalue())) as decoded:
+-                decoded.load()
+-                passed = decoded.format == source_format and decoded.size == (2, 2)
+-            profiles.append({"family": "PILLOW_DECODER", "format": source_format,
+-                "mode_profile": "RGB_2X2", "status": "PROFILE_QUALIFIED" if passed else "REFUSED",
+-                "test_status": "TESTED",
+-                "profile_qualification_status": "PROFILE_QUALIFIED" if passed else "REFUSED",
+-                "output_reopened": passed, "losses": ["SOURCE_METADATA_AND_LEXICAL_ENCODING_NOT_QUALIFIED"]})
+-        except Exception as exc:
+-            profiles.append({"family": "PILLOW_DECODER", "format": source_format,
+-                "mode_profile": "RGB_2X2", "status": "REFUSED", "test_status": "TESTED",
+-                "profile_qualification_status": "REFUSED",
+-                "reason": type(exc).__name__})
+-    representative_modes = ("RGB", "RGBA", "L", "P")
++                "decoder_profiles": [], "encoder_profiles": []}
++    fixtures = {fmt: _decoder_fixture_candidates(fmt) for fmt in sorted(Image.OPEN)}
++    decoder_profiles = []
++    for fmt in sorted(Image.OPEN):
++        attempts = []
++        qualified = None
++        last_test = None
++        for fixture in fixtures[fmt]:
++            last_test = _test_one_pillow_decoder(fmt, fixture)
++            attempts.append({"fixture_producer": fixture.get("engine"),
++                "fixture_sha256": fixture.get("sha256"), "status": last_test.get("status"),
++                "detail": last_test.get("detail")})
++            if last_test.get("status") == "PROFILE_QUALIFIED":
++                qualified = last_test
++                break
++        final_profile = qualified or last_test or {"family": "PILLOW_DECODER", "format": fmt,
++            "status": "FIXTURE_UNAVAILABLE", "classification": "FIXTURE_UNAVAILABLE"}
++        final_profile["fixture_producer_attempts"] = attempts
++        if final_profile.get("status") == "PROFILE_QUALIFIED" and fmt not in Image.SAVE:
++            final_profile["directional_classification"] = "DECODER_AVAILABLE_ENCODER_UNAVAILABLE"
++        decoder_profiles.append(final_profile)
++    encoder_profiles: list[dict[str, Any]] = []
+     for target_format in sorted(Image.SAVE):
+-        for mode in representative_modes:
+-            if target_format.upper() in {"JPEG", "JPG"} and mode in {"RGBA", "P"}:
+-                profiles.append({"family": "PILLOW_ENCODER", "format": target_format,
+-                    "mode_profile": mode, "status": "REFUSED", "test_status": "TESTED",
+-                    "profile_qualification_status": "REFUSED",
+-                    "reason": "ALPHA_OR_PALETTE_REQUIRES_EXPLICIT_MODE_POLICY"})
+-                continue
+-            fixture = BytesIO()
+-            try:
+-                image = Image.new(mode, (2, 2), 80 if mode in {"L", "P"} else
+-                                  (40, 100, 180, 90) if mode == "RGBA" else (40, 100, 180))
+-                if mode == "P":
+-                    palette = [0, 0, 0] * 256
+-                    palette[3:6] = [40, 100, 180]
+-                    image.putpalette(palette)
+-                image.save(fixture, format=target_format)
+-                with Image.open(BytesIO(fixture.getvalue())) as decoded:
+-                    decoded.load()
+-                    passed = decoded.format == target_format and decoded.size == (2, 2)
+-                profiles.append({"family": "PILLOW_ENCODER", "format": target_format,
+-                    "mode_profile": mode, "status": "PROFILE_QUALIFIED" if passed else "REFUSED",
+-                    "test_status": "TESTED",
+-                    "profile_qualification_status": "PROFILE_QUALIFIED" if passed else "REFUSED",
+-                    "output_reopened": passed,
+-                    "pixel_equivalence": "NOT_ASSERTED_FOR_LOSSY_OR_PALETTE_FORMATS",
+-                    "losses": ["METADATA_AND_FORMAT_SPECIFIC_FEATURES_NOT_QUALIFIED"]})
+-            except Exception as exc:
+-                profiles.append({"family": "PILLOW_ENCODER", "format": target_format,
+-                    "mode_profile": mode, "status": "REFUSED", "test_status": "TESTED",
+-                    "profile_qualification_status": "REFUSED", "reason": type(exc).__name__})
+-    qualified = sum(item["status"] == "PROFILE_QUALIFIED" for item in profiles)
+-    refused = sum(item["status"] == "REFUSED" for item in profiles)
+-    return {"status": "PROFILE_QUALIFICATION_COMPLETED", "profiles": profiles,
+-            "counts": {"tested": len(profiles), "profile_qualified": qualified,
+-                       "refused_or_unsupported": refused},
+-            "scope": "ONE_RGB_DECODER_FIXTURE_PER_OPEN_FORMAT_AND_FOUR_ENCODER_MODE_PROFILES_PER_SAVE_FORMAT",
++        generated = _generate_pillow_fixture(target_format)
++        attempts = generated.get("generation_attempts", [])
++        if generated.get("status") == "FIXTURE_READY":
++            profile = {key: generated[key] for key in ("mode", "input_size", "decoded_size") if key in generated}
++            encoder_profiles.append({"family": "PILLOW_ENCODER", "format": target_format,
++                "status": "PROFILE_QUALIFIED", "classification": "PROFILE_QUALIFIED",
++                "test_status": "TESTED", "profile": profile,
++                "output_sha256": generated["sha256"],
++                "output_validation": generated.get("output_validation",
++                    "FFPROBE_AND_PILLOW" if generated.get("ffprobe") else "PILLOW_READBACK"),
++                "fixture_generation_attempts": attempts,
++                "directional_classification": ("ENCODER_AVAILABLE_DECODER_UNAVAILABLE"
++                    if target_format not in Image.OPEN else "BOTH_DIRECTIONS_HAVE_REGISTERED_PROFILES"),
++                "information_not_qualified": ["ALL_MODES", "ALL_DIMENSIONS", "METADATA", "ALL_ENCODER_OPTIONS"]})
++        elif generated.get("status") == "ENCODER_AVAILABLE_DECODER_UNAVAILABLE":
++            encoder_profiles.append({"family": "PILLOW_ENCODER", "format": target_format,
++                "status": "ENCODER_AVAILABLE_DECODER_UNAVAILABLE",
++                "classification": "ENCODER_AVAILABLE_DECODER_UNAVAILABLE", "test_status": "TESTED",
++                "fixture_generation_attempts": attempts, "profile_qualified": False,
++                "encoder_execution_observed": True, "decoder_profile_available": False})
++        else:
++            attempted_statuses = [item.get("status") for item in attempts]
++            category = next((status for status in reversed(attempted_statuses)
++                             if status in {"MODE_CONVERSION_REQUIRED", "SIZE_CONSTRAINT", "DEPENDENCY_MISSING",
++                                           "OUTPUT_VALIDATION_MISMATCH", "INVALID_TEST_INPUT"}),
++                            "FIXTURE_UNAVAILABLE")
++            encoder_profiles.append({"family": "PILLOW_ENCODER", "format": target_format,
++                "status": category, "classification": category, "test_status": "TESTED",
++                "fixture_generation_attempts": attempts,
++                "profile_qualified": False,
++                "structurally_unsupported_demonstrated": False})
++    all_profiles = decoder_profiles + encoder_profiles
++    by_status = {}
++    for profile in all_profiles:
++        by_status[profile["status"]] = by_status.get(profile["status"], 0) + 1
++    fixture_provenance = {fmt: [{key: value for key, value in item.items() if key != "bytes"}
++                                for item in candidates]
++                          for fmt, candidates in fixtures.items()}
++    return {"status": "PROFILE_QUALIFICATION_COMPLETED",
++            "decoder_profiles": decoder_profiles, "encoder_profiles": encoder_profiles,
++            "fixture_generation": fixture_provenance,
++            "counts": {"decoder_profiles_discovered": len(Image.OPEN),
++                "decoder_profiles_tested": sum(item.get("test_status") == "TESTED" for item in decoder_profiles),
++                "decoder_profiles_qualified": sum(item["status"] == "PROFILE_QUALIFIED" for item in decoder_profiles),
++                "encoder_profiles_discovered": len(Image.SAVE),
++                "encoder_profiles_tested": len(encoder_profiles),
++                "encoder_profiles_qualified": sum(item["status"] == "PROFILE_QUALIFIED" for item in encoder_profiles),
++                "fixture_unavailable": sum(item["status"] == "FIXTURE_UNAVAILABLE" for item in decoder_profiles),
++                "status_counts": by_status},
++            "scope": "FORMAT_AWARE_CANDIDATE_PROFILES; FIXTURE_PRODUCTION_SEPARATE_FROM_DECODER_CALL; NO_SOURCE_TARGET_CARTESIAN_PRODUCT",
++            "engine_versions": {"pillow": importlib.metadata.version("pillow"),
++                "ffmpeg": (_read_only_tool_probe(shutil.which("ffmpeg"), ("-hide_banner", "-version"))["summary"]
++                           if shutil.which("ffmpeg") else None)},
+             "pair_qualification_claimed": False}
+ 
+ 
+ def qualify_industrial_profiles() -> dict[str, Any]:
+     """Run bounded family-profile qualification; no arbitrary commands or user files."""
+     pillow = qualify_pillow_family_profiles()
+-    ffmpeg = qualify_ffmpeg_wav_ogg_profile()
+-    families = [pillow]
+-    if ffmpeg.get("status") == "PROFILE_QUALIFIED":
+-        families.append({"family": "FFMPEG", **ffmpeg})
++    ffmpeg_audio = qualify_ffmpeg_wav_ogg_profile()
++    ffmpeg_image = qualify_ffmpeg_image_roundtrip_profile()
++    pillow_alpha = qualify_pillow_alpha_composition_profile()
++    decoder_qualified = pillow.get("counts", {}).get("decoder_profiles_qualified", 0)
++    encoder_qualified = pillow.get("counts", {}).get("encoder_profiles_qualified", 0)
++    decoder_tested = pillow.get("counts", {}).get("decoder_profiles_tested", 0)
++    encoder_tested = pillow.get("counts", {}).get("encoder_profiles_tested", 0)
++    families = [{"family": "PILLOW", **pillow}, {"family": "FFMPEG_AUDIO", **ffmpeg_audio},
++                {"family": "FFMPEG_IMAGE", **ffmpeg_image},
++                {"family": "PILLOW_ALPHA_COMPOSITION", **pillow_alpha}]
+     return {"schema": "P1_INDUSTRIAL_FAMILY_PROFILE_QUALIFICATION_CANDIDATE_V1",
+             "status": "PROFILE_QUALIFICATION_COMPLETED",
+-            "families": [{"family": "PILLOW", **pillow}, *families[1:]],
+-            "counts": {"families_tested": len(families),
+-                       "pillow_profiles_tested": pillow.get("counts", {}).get("tested", 0),
+-                       "pillow_profiles_qualified": pillow.get("counts", {}).get("profile_qualified", 0),
+-                       "ffmpeg_profiles_qualified": int(ffmpeg.get("status") == "PROFILE_QUALIFIED")},
++            "families": families,
++            "counts": {"decoder_profiles_tested": decoder_tested,
++                       "decoder_profiles_qualified": decoder_qualified,
++                       "encoder_profiles_tested": encoder_tested,
++                       "encoder_profiles_qualified": encoder_qualified,
++                       "pillow_profiles_tested": decoder_tested + encoder_tested,
++                       "pillow_profiles_qualified": decoder_qualified + encoder_qualified,
++                       "pillow_fixture_unavailable": pillow.get("counts", {}).get("fixture_unavailable", 0),
++                       "ffmpeg_audio_profile_qualified": int(ffmpeg_audio.get("status") == "PROFILE_QUALIFIED"),
++                       "ffmpeg_image_roundtrip_profile_qualified": int(ffmpeg_image.get("status") == "PROFILE_QUALIFIED"),
++                       "pillow_alpha_composition_profile_qualified": int(pillow_alpha.get("status") == "PROFILE_QUALIFIED")},
+             "authority": {"decision_authority": "KX108_ONLY", "allowed_to_act": False,
+                           "execution_authorized": False},
+             "external_files_modified": False, "network_used": False,
+             "limitations": ["Pillow source/target Cartesian pairs are not all qualified",
+-                            "Only the fixed FFmpeg WAV PCM to OGG Vorbis profile is exercised",
++                            "Only fixed FFmpeg WAV-to-OGG and PNG/WEBP profiles are exercised",
+                             "Profile qualification does not establish safety for arbitrary content"]}
+ 
+ 
+@@ -1059,8 +1530,9 @@
+         media = {kind: _ffmpeg_discovery_catalog(ffmpeg["path"], kind)
+                  for kind in ("formats", "muxers", "demuxers", "codecs", "encoders", "decoders", "filters")}
+         catalogues["ffmpeg"] = {**media,
+-                                 "conversion_edges_connected": 1,
+-                                 "conversion_profile": "WAV_PCM_TO_OGG_VORBIS_FIXED_LAB_RECIPE",
++                                 "conversion_edges_connected": 1 + len(_ffmpeg_image_edges()),
++                                 "conversion_profiles": ["WAV_PCM_TO_OGG_VORBIS_FIXED_LAB_RECIPE",
++                                     "PNG_TO_LOSSLESS_WEBP_AND_REVERSE_FIXED_LAB_RECIPES"],
+                                  "status": "CONNECTED_FIXED_PROFILE_UNQUALIFIED_UNTIL_REPLAY"}
+     edges = discover_transformation_edges()
+     return {"schema": "P1_INDUSTRIAL_TRANSFORMATION_DISCOVERY_CANDIDATE_V1",
+@@ -1082,7 +1554,7 @@
+     """Combine static adapters, Pillow family routes and one fixed FFmpeg lab recipe."""
+     edges = tuple(EDGES) + tuple(_image_dynamic_edges()) + tuple(_image_intermediate_edges())
+     if shutil.which("ffmpeg"):
+-        edges += (_ffmpeg_wav_ogg_edge(),)
++        edges += (_ffmpeg_wav_ogg_edge(),) + _ffmpeg_image_edges()
+     return edges
+ 
+ 
+@@ -1161,7 +1633,7 @@
+                        "image_intermediate_edges": sum(item["engine"] in {"PILLOW_IMAGE_DECODER", "PILLOW_IMAGE_ENCODER",
+                                                                             "PILLOW_ALPHA_COMPOSITOR", "PILLOW_RGB_MODE_CONVERTER"}
+                                                         for item in descriptors),
+-                       "ffmpeg_fixed_profiles": sum(item["engine"] == "FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE"
++                       "ffmpeg_fixed_profiles": sum(item["engine"].startswith("FFMPEG_FIXED_")
+                                                     for item in descriptors),
+                        "tested_in_snapshot": 0, "profile_qualified_in_snapshot": 0,
+                        "qualified_by_discovery": 0},
+@@ -1252,6 +1724,15 @@
+ 
+ 
+ def _edge_context_matches(edge: dict[str, Any], context: dict[str, Any]) -> bool:
++    allowlist = context.get("engine_allowlist")
++    if allowlist is not None and (type(allowlist) is not list or any(type(x) is not str for x in allowlist)
++                                  or edge.get("engine") not in allowlist):
++        return False
++    excluded = context.get("exclude_engines", [])
++    if type(excluded) is not list or any(type(x) is not str for x in excluded):
++        return False
++    if edge.get("engine") in excluded:
++        return False
+     requirements = edge.get("required_context", {})
+     if any(context.get(key) != value for key, value in requirements.items()):
+         return False
+@@ -1358,14 +1839,16 @@
+     raise TranslationCompositionError(f"TRANSLATION_PATH_UNAVAILABLE:{source}->{target}")
+ 
+ 
+-def _path(source: str, target: str, *, context: dict[str, Any] | None = None,
++def _path(source: str, target: str, *, edges: tuple[dict[str, Any], ...] | list[dict[str, Any]] | None = None,
++          context: dict[str, Any] | None = None,
+           initial_properties: set[str] | None = None) -> list[dict[str, Any]]:
+-    return select_transformation_path(source, target, context=context,
++    return select_transformation_path(source, target, edges=edges, context=context,
+                                       initial_properties=initial_properties)
+ 
+ 
+ def compose_translation(*, source_format: str, target_format: str, source: Any,
+-                        source_ref: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
++                        source_ref: str, context: dict[str, Any] | None = None,
++                        edges: tuple[dict[str, Any], ...] | list[dict[str, Any]] | None = None) -> dict[str, Any]:
+     """Run an allowlisted composable path; preserve per-edge evidence and losses."""
+     if (type(source_format) is not str or not source_format
+             or type(target_format) is not str or not target_format):
+@@ -1377,7 +1860,7 @@
+     ctx = dict(context or {})
+     ctx["source_ref"] = source_ref
+     initial_properties = _image_initial_properties(source_format, source)
+-    path = _path(source_format, target_format, context=ctx,
++    path = _path(source_format, target_format, edges=edges, context=ctx,
+                  initial_properties=initial_properties)
+     value = source
+     reports = []
+@@ -1388,7 +1871,22 @@
+         before_properties = sorted(profile_properties)
+         if not _edge_context_matches(edge, ctx) or not set(edge.get("requires_properties", [])).issubset(profile_properties):
+             raise TranslationCompositionError("TRANSLATION_EDGE_PRECONDITION_UNSATISFIED")
+-        value = edge["fn"](value, ctx)
++        try:
++            value = edge["fn"](value, ctx)
++        except Exception as exc:
++            try:
++                setattr(exc, "edge_engine", edge.get("engine", "UNKNOWN_ENGINE"))
++                setattr(exc, "edge_source", edge.get("source"))
++                setattr(exc, "edge_target", edge.get("target"))
++            except Exception:
++                pass
++            if isinstance(exc, TranslationCompositionError):
++                raise
++            wrapped = TranslationCompositionError("EDGE_TRANSFORMATION_FAILURE:" + type(exc).__name__)
++            wrapped.edge_engine = edge.get("engine", "UNKNOWN_ENGINE")
++            wrapped.edge_source = edge.get("source")
++            wrapped.edge_target = edge.get("target")
++            raise wrapped from exc
+         report = _edge_report(edge, before_value, value)
+         report["required_profile_properties"] = list(edge.get("requires_properties", []))
+         report["profile_properties_before"] = before_properties
+@@ -1546,9 +2044,122 @@
+             "semantic_equivalence_verified": False}
+ 
+ 
++def classify_transformation_failure(exc: BaseException, *, phase: str = "TRANSFORM") -> dict[str, Any]:
++    """Classify a concrete refusal without converting it into a structural impossibility claim."""
++    detail = str(exc)
++    token = detail.lower()
++    if "not installed" in token or "dependency" in token or "not available" in token:
++        category = "DEPENDENCY_MISSING"
++        action = "DISCOVER_OR_SELECT_ANOTHER_INSTALLED_ENGINE"
++    elif "alpha_policy_required" in token or "loss_not_approved" in token or "policy_required" in token:
++        category = "LOSS_POLICY_REQUIRED"
++        action = "REQUEST_AN_EXPLICIT_COMPATIBLE_LOSS_POLICY"
++    elif "pixel_limit" in token or "bytes_limit" in token or "duration_limit" in token or "size" in token:
++        category = "SIZE_CONSTRAINT"
++        action = "ADAPT_THE_PROFILE_WITHIN_DECLARED_RESOURCE_LIMITS"
++    elif "mode" in token or "palette" in token or "channel" in token:
++        category = "MODE_CONVERSION_REQUIRED"
++        action = "SEARCH_FOR_AN_EXPLICIT_MODE_OR_PALETTE_TRANSFORM"
++    elif "fixture" in token or "invalid_test_input" in token or "parse_refused" in token:
++        category = "INVALID_TEST_INPUT"
++        action = "VALIDATE_OR_REPLACE_THE_FIXTURE; DO_NOT_COUNT_AS_DECODER_FAILURE"
++    elif "no compatible" in token or "path_unavailable" in token:
++        category = "ALTERNATIVE_ENGINE_REQUIRED"
++        action = "SEARCH_OTHER_AVAILABLE_ENGINE_AND_INTERMEDIATE_REPRESENTATIONS"
++    elif "output_format_mismatch" in token or "output_validation" in token:
++        category = "OUTPUT_VALIDATION_MISMATCH"
++        action = "REJECT_OUTPUT_AND_RETAIN_TRANSFORM_PROOF"
++    else:
++        category = "UNRESOLVED_TRANSFORMATION_REFUSAL"
++        action = "RETAIN_TRACE_AND_DO_NOT_CLAIM_STRUCTURAL_UNSUPPORTED"
++    return {"category": category, "phase": phase, "detail": detail[:1000],
++            "engine": getattr(exc, "edge_engine", None), "next_action": action,
++            "structural_impossibility_demonstrated": False}
++
++
++def resolve_translation_with_alternatives(*, source_format: str, target_format: str,
++        source: Any, source_ref: str, context: dict[str, Any] | None = None,
++        max_attempts: int = 4,
++        edges: tuple[dict[str, Any], ...] | list[dict[str, Any]] | None = None) -> dict[str, Any]:
++    """Retry composed routes after a concrete engine refusal, excluding only that engine."""
++    if type(max_attempts) is not int or not 1 <= max_attempts <= 8:
++        raise TranslationCompositionError("ALTERNATIVE_ATTEMPT_LIMIT_INVALID")
++    ctx = dict(context or {})
++    excluded = list(ctx.get("exclude_engines", []))
++    if type(excluded) is not list or any(type(name) is not str for name in excluded):
++        raise TranslationCompositionError("EXCLUDED_ENGINE_LIST_INVALID")
++    attempts: list[dict[str, Any]] = []
++    for index in range(max_attempts):
++        attempt_context = {**ctx, "exclude_engines": list(excluded)}
++        try:
++            result = compose_translation(source_format=source_format, target_format=target_format,
++                source=source, source_ref=source_ref, context=attempt_context, edges=edges)
++            verify_translation_composition(result)
++            return {"status": "TRANSLATION_RESOLVED",
++                    "route_classification": "PRIMARY_ROUTE" if index == 0 else "ALTERNATIVE_ENGINE_ROUTE",
++                    "attempts": attempts + [{"attempt": index + 1, "status": "COMPOSED_AND_VERIFIED",
++                        "engines": [edge["engine"] for edge in result["path"]]}],
++                    "composition": result,
++                    "authority": {"decision_authority": "KX108_ONLY", "allowed_to_act": False,
++                                  "execution_authorized": False}}
++        except TranslationCompositionError as exc:
++            failure = classify_transformation_failure(exc)
++            engine = getattr(exc, "edge_engine", None)
++            attempts.append({"attempt": index + 1, "status": "REFUSED", **failure})
++            if not engine or engine in excluded:
++                break
++            excluded.append(engine)
++    return {"status": "NO_COMPATIBLE_ROUTE_FOUND",
++            "classification": "UNRESOLVED_AFTER_AVAILABLE_CANDIDATE_ROUTES",
++            "attempts": attempts,
++            "structural_impossibility_demonstrated": False,
++            "excluded_failed_engines": excluded,
++            "authority": {"decision_authority": "KX108_ONLY", "allowed_to_act": False,
++                          "execution_authorized": False}}
++
++
++def build_reconstruction_bundle(composition: Any, source: Any, *,
++                                source_retention_authorized: bool) -> dict[str, Any]:
++    """Create an in-memory RESTORE_FROM_PRESERVED_SOURCE bundle after explicit caller consent."""
++    if source_retention_authorized is not True:
++        raise TranslationCompositionError("SOURCE_RETENTION_CONSENT_REQUIRED")
++    verify_translation_composition(composition)
++    if _sha(source) != composition.get("source_sha256"):
++        raise TranslationCompositionError("RECONSTRUCTION_SOURCE_NOT_COMPOSITION_INPUT")
++    return {"schema": "P1_TRANSLATION_RECONSTRUCTION_BUNDLE_CANDIDATE_V1",
++        "reconstruction_class": "RESTORE_FROM_PRESERVED_SOURCE",
++        "source_representation": composition.get("source_format"),
++        "target_representation": composition.get("target_format"),
++        "source_sha256": composition.get("source_sha256"),
++        "target_sha256": composition.get("result_sha256"),
++        "source_payload": source,
++        "source_retention": "EXPLICIT_CALLER_AUTHORIZATION; IN_MEMORY_BUNDLE",
++        "integrity": "UNKEYED_HASH_CONSISTENCY_ONLY",
++        "intrinsic_inverse_claimed": False,
++        "information_loss_restored_by_transform_inverse": False}
++
++
++def restore_preserved_source(bundle: Any, transformed_target: Any) -> dict[str, Any]:
++    if (type(bundle) is not dict or bundle.get("schema") != "P1_TRANSLATION_RECONSTRUCTION_BUNDLE_CANDIDATE_V1"
++            or bundle.get("reconstruction_class") != "RESTORE_FROM_PRESERVED_SOURCE"):
++        raise TranslationCompositionError("RECONSTRUCTION_BUNDLE_INVALID")
++    if _sha(transformed_target) != bundle.get("target_sha256"):
++        raise TranslationCompositionError("RECONSTRUCTION_TARGET_BINDING_MISMATCH")
++    source = bundle.get("source_payload")
++    if _sha(source) != bundle.get("source_sha256"):
++        raise TranslationCompositionError("RECONSTRUCTION_SOURCE_DIGEST_MISMATCH")
++    return {"status": "SOURCE_RESTORED_FROM_PRESERVED_COPY",
++            "reconstruction_class": "RESTORE_FROM_PRESERVED_SOURCE",
++            "source": source, "source_sha256": bundle["source_sha256"],
++            "exact_source_bytes_or_value_restored": True,
++            "intrinsic_inverse": False, "authenticity": "NOT_ESTABLISHED"}
++
++
+ __all__ = ["CONTRACT_STATUS", "EDGES", "TranslationCompositionError",
+            "compose_translation", "python_static_transformation_graph",
+            "describe_transformation_catalogue", "discover_industrial_capabilities",
+            "discover_transformation_edges", "select_transformation_path",
+            "verify_translation_composition", "qualify_industrial_profiles",
+-           "qualify_pillow_family_profiles", "qualify_ffmpeg_wav_ogg_profile"]
++           "qualify_pillow_family_profiles", "qualify_ffmpeg_wav_ogg_profile",
++           "classify_transformation_failure", "resolve_translation_with_alternatives",
++           "build_reconstruction_bundle", "restore_preserved_source"]
+--- previous-pack/assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py
++++ current/assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py
+@@ -17,7 +17,9 @@
+     describe_transformation_catalogue, python_static_transformation_graph,
+     select_transformation_path,
+     verify_translation_composition,
+-    qualify_industrial_profiles,
++    qualify_industrial_profiles, qualify_pillow_family_profiles,
++    qualify_ffmpeg_image_roundtrip_profile, resolve_translation_with_alternatives,
++    build_reconstruction_bundle, restore_preserved_source,
+     _ffmpeg_discovery_catalog,
+ )
+ from obsidia_ir_l2_v1 import decode_ir_to_value
+@@ -151,7 +153,7 @@
+     ffmpeg = catalogue["engine_catalogues"].get("ffmpeg")
+     if ffmpeg is not None:
+         assert ffmpeg["status"] == "CONNECTED_FIXED_PROFILE_UNQUALIFIED_UNTIL_REPLAY"
+-        assert ffmpeg["conversion_edges_connected"] == 1
++        assert ffmpeg["conversion_edges_connected"] == 3
+         assert ffmpeg["formats"]["record_count"] > 100
+         assert ffmpeg["filters"]["record_count"] > 0
+         assert "-formats" in ffmpeg["formats"]["command_args"]
+@@ -322,10 +324,13 @@
+         with pytest.raises(TranslationCompositionError, match="TRANSLATION_PATH_UNAVAILABLE"):
+             compose_translation(source_format="WAV_BYTES", target_format="OGG_BYTES",
+                 source=fixture.getvalue(), source_ref="lab:ffmpeg-no-scope")
+-        assert result["counts"]["ffmpeg_profiles_qualified"] == 1
+-        ffmpeg = next(item for item in result["families"] if item.get("family") == "FFMPEG")
++        assert result["counts"]["ffmpeg_audio_profile_qualified"] == 1
++        ffmpeg = next(item for item in result["families"] if item.get("family") == "FFMPEG_AUDIO")
+         assert ffmpeg["composition_verified"] is True
+         assert ffmpeg["execution_scope"] == "SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY"
++        image = next(item for item in result["families"] if item.get("family") == "FFMPEG_IMAGE")
++        assert image["status"] == "PROFILE_QUALIFIED"
++        assert image["decoded_rgba_pixels_equal"] is True
+ 
+ 
+ def test_ffmpeg_discovery_collects_native_codec_and_directional_format_catalogues():
+@@ -335,7 +340,75 @@
+         pytest.skip("FFmpeg is not installed")
+     for kind in ("codecs", "encoders", "decoders", "muxers", "demuxers", "filters"):
+         assert ffmpeg[kind]["record_count"] > 0
+-    assert ffmpeg["conversion_profile"] == "WAV_PCM_TO_OGG_VORBIS_FIXED_LAB_RECIPE"
++    assert "WAV_PCM_TO_OGG_VORBIS_FIXED_LAB_RECIPE" in ffmpeg["conversion_profiles"]
++    assert "PNG_TO_LOSSLESS_WEBP_AND_REVERSE_FIXED_LAB_RECIPES" in ffmpeg["conversion_profiles"]
++
++
++def test_format_aware_pillow_profiles_adapt_ico_blp_xbm_and_icns():
++    result = qualify_pillow_family_profiles()
++    decoders = {item["format"]: item for item in result["decoder_profiles"]}
++    assert decoders["ICO"]["status"] == "PROFILE_QUALIFIED"
++    assert decoders["BLP"]["status"] == "PROFILE_QUALIFIED"
++    assert decoders["XBM"]["status"] == "PROFILE_QUALIFIED"
++    assert decoders["ICNS"]["status"] == "PROFILE_QUALIFIED"
++    assert decoders["ICO"]["dimensions"] == [32, 32]
++    assert decoders["BLP"]["mode_profile"] in {"P", "RGB", "RGBA"}
++    assert decoders["XBM"]["mode_profile"] == "1"
++    assert decoders["ICNS"]["dimensions"] == [1024, 1024]
++    assert decoders["MSP"]["mode_profile"] == "1"
++    encoders = {item["format"]: item for item in result["encoder_profiles"]}
++    assert encoders["MSP"]["status"] == "PROFILE_QUALIFIED"
++    assert encoders["PALM"]["status"] == "PROFILE_QUALIFIED"
++    assert encoders["PALM"]["output_validation"] == "FORMAT_HEADER_PROFILE_ONLY"
++    assert encoders["PALM"]["directional_classification"] == "ENCODER_AVAILABLE_DECODER_UNAVAILABLE"
++    assert result["pair_qualification_claimed"] is False
++    assert result["counts"]["fixture_unavailable"] > 0
++    assert all(item.get("structurally_unsupported_demonstrated") is False
++               for item in result["encoder_profiles"] if item["status"] != "PROFILE_QUALIFIED")
++
++
++def test_alternative_engine_retry_keeps_first_refusal_and_uses_second_engine():
++    def fail(_value, _context):
++        raise TranslationCompositionError("ENGINE_REFUSED_MODE_PROFILE")
++
++    def succeed(value, _context):
++        return {"converted": value}
++
++    def edge(engine, fn):
++        return {"source": "LAB_A", "target": "LAB_B", "engine": engine, "fn": fn,
++            "loss": [], "inverse": "EXACT_INVERSE_FOR_TEST_PROFILE",
++            "input_contract": {"representation": "LAB_A", "python_type": "dict",
++                               "schema_id": "same-input"},
++            "output_contract": {"representation": "LAB_B", "python_type": "dict",
++                                "schema_id": "same-output"}}
++
++    result = resolve_translation_with_alternatives(source_format="LAB_A", target_format="LAB_B",
++        source={"x": 1}, source_ref="lab:alternative-engine",
++        edges=[edge("ENGINE_A", fail), edge("ENGINE_B", succeed)])
++    assert result["status"] == "TRANSLATION_RESOLVED"
++    assert result["route_classification"] == "ALTERNATIVE_ENGINE_ROUTE"
++    assert result["attempts"][0]["engine"] == "ENGINE_A"
++    assert result["attempts"][-1]["engines"] == ["ENGINE_B"]
++    assert result["composition"]["result"] == {"converted": {"x": 1}}
++    assert result["authority"]["allowed_to_act"] is False
++
++
++def test_preserved_source_reconstruction_is_explicit_not_an_intrinsic_inverse():
++    source = b"synthetic-source-bytes"
++    composed = compose_translation(source_format="BYTES_A", target_format="BYTES_B",
++        source=source, source_ref="lab:preserved-source",
++        edges=[{"source": "BYTES_A", "target": "BYTES_B", "engine": "TEST_COPY",
++                "fn": lambda value, _context: value + b"-target", "loss": ["test-loss"],
++                "inverse": "NOT_GENERALLY_INVERTIBLE",
++                "input_contract": {"representation": "BYTES_A", "python_type": "bytes"},
++                "output_contract": {"representation": "BYTES_B", "python_type": "bytes"}}])
++    with pytest.raises(TranslationCompositionError, match="SOURCE_RETENTION_CONSENT_REQUIRED"):
++        build_reconstruction_bundle(composed, source, source_retention_authorized=False)
++    bundle = build_reconstruction_bundle(composed, source, source_retention_authorized=True)
++    restored = restore_preserved_source(bundle, composed["result"])
++    assert restored["source"] == source
++    assert restored["reconstruction_class"] == "RESTORE_FROM_PRESERVED_SOURCE"
++    assert restored["intrinsic_inverse"] is False
+ 
+ 
+ def test_python_docx_and_pypdf_extract_structures_without_external_conversion():

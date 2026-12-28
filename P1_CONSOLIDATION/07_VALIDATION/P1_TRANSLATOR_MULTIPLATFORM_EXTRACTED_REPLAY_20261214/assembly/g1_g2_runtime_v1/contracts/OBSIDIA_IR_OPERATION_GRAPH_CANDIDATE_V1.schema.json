@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidia.invalid/contracts/OBSIDIA_IR_OPERATION_GRAPH_CANDIDATE_V1.schema.json",
+  "title": "Obsidia IR Operation Graph Candidate V1",
+  "description": "P1 candidate structural view over verified IR trace events. This is not a historical canonical per-token payload contract. It preserves the historical twelve-token alphabet and adds no executable semantics.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "contract_status", "representation", "source_ir_sha256",
+    "source_spec_sha256", "profile", "source_ref", "capture_window",
+    "source", "ir_alphabet", "nodes", "relations", "unknowns",
+    "information_loss", "authority", "graph_sha256"
+  ],
+  "properties": {
+    "schema": {"const": "OBSIDIA_IR_OPERATION_GRAPH_CANDIDATE_V1"},
+    "contract_status": {"const": "P1_CANDIDATE_NOT_HISTORICAL_CANON"},
+    "representation": {"const": "EVENT_OPERATION_GRAPH"},
+    "source_ir_sha256": {"$ref": "#/$defs/sha256"},
+    "source_spec_sha256": {"const": "5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded"},
+    "profile": {"type": "string", "minLength": 1},
+    "source_ref": {"type": "string", "minLength": 1},
+    "capture_window": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false,
+         "required": ["started_ns", "ended_ns"],
+         "properties": {"started_ns": {"type": "integer"}, "ended_ns": {"type": "integer"}}}
+      ]
+    },
+    "source": {"type": "object"},
+    "ir_alphabet": {
+      "const": ["CALL", "COND", "ERROR", "EVENT", "FLOW", "LOOP",
+                "READ", "RETURN", "STATE", "TIME", "VALUE", "WRITE"]
+    },
+    "nodes": {
+      "type": "array", "minItems": 1, "maxItems": 4096,
+      "items": {"$ref": "#/$defs/node"}
+    },
+    "relations": {
+      "type": "array", "maxItems": 4095,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["from_node", "to_node", "relation", "causal"],
+        "properties": {
+          "from_node": {"type": "string"},
+          "to_node": {"type": "string"},
+          "relation": {"const": "NEXT_IN_CAPTURE_ORDER_NOT_CAUSALITY"},
+          "causal": {"const": false}
+        }
+      }
+    },
+    "unknowns": {"type": "array", "items": {"type": "string"}},
+    "information_loss": {"type": "array", "items": {"type": "string"}},
+    "authority": {
+      "type": "object",
+      "required": ["decision_authority", "allowed_to_decide", "allowed_to_act", "execution_authorized", "readonly"],
+      "properties": {
+        "decision_authority": {"const": "KX108_ONLY"},
+        "allowed_to_decide": {"const": false},
+        "allowed_to_act": {"const": false},
+        "execution_authorized": {"const": false},
+        "readonly": {"const": true}
+      }
+    },
+    "graph_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "node": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sequence", "primitive", "source_ref", "capture", "payload", "phase", "epistemic_status"],
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 0},
+        "primitive": {"enum": ["VALUE", "STATE", "READ", "WRITE", "FLOW", "COND", "LOOP", "CALL", "RETURN", "EVENT", "TIME", "ERROR"]},
+        "source_ref": {"type": "string", "minLength": 1},
+        "capture": {"type": "string", "minLength": 1},
+        "payload": {},
+        "phase": {"enum": ["BEFORE_CAPTURE", "DURING_EXECUTION", "AFTER_CAPTURE", "PHASE_UNKNOWN"]},
+        "epistemic_status": {"type": "string"},
+        "observed_monotonic_ns": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

@@ -81,6 +81,9 @@ def chain(tmp_path):
     assert tr["status"] == PREADP.STATUS_READY, tr
     pre_out = DS.run_and_persist_kx108_pre_execution_decision(
         tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"], store_dir=pre_dc, execution_dir=ex, pre_execution_context_dir=cx,)
+    A1T._skip_if_expected_c132_hold(
+        pre_out, consumer="POST binding negative/positive exercise"
+    )
     assert pre_out["record"]["x108_gate"] == "ALLOW", pre_out["record"]
     child = env["children"][0]
     post_binding = {

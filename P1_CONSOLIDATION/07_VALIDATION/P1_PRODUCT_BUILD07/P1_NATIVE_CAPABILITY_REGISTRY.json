@@ -1,0 +1,14 @@
+﻿{
+  "schema": "P1_NATIVE_CAPABILITY_REGISTRY_V1",
+  "authority": "NON_SOVEREIGN",
+  "capabilities": [
+    {"id":"MISSION_CONTRACT_VALIDATION","status":"IMPLEMENTED_AND_TESTED","module":"obsidia_product_governed_execution_v1.validate_mission_contract"},
+    {"id":"OPERATION_EFFECT_CONTROL","status":"IMPLEMENTED_AND_TESTED","module":"obsidia_product_governed_execution_v1.evaluate_operation"},
+    {"id":"CONDITIONAL_NATIVE_INVOCATION","status":"IMPLEMENTED_AND_TESTED","module":"obsidia_product_governed_execution_v1.invoke_native"},
+    {"id":"SOURCE_BOUND_CHECKPOINT","status":"IMPLEMENTED_AND_TESTED","module":"obsidia_product_governed_execution_v1.make_checkpoint/verify_checkpoint"},
+    {"id":"REVIEWED_EXECUTOR_SUBSTITUTION_CANDIDATE","status":"IMPLEMENTED_AND_TESTED","module":"obsidia_product_governed_execution_v1.substitute_executor"},
+    {"id":"PRE_KX108_POST_BINDER_END_TO_END","status":"HOLD","reason":"Native preconditions and exact human EAH authorization absent; no synthetic invocation permitted."},
+    {"id":"CLIENT_REAL_EFFECT","status":"PROHIBITED","reason":"NO_CLIENT_REAL_EFFECT invariant"}
+  ],
+  "invariants": {"KX108_ONLY":true,"KX108_AUTHORITY":"UNCHANGED","SIGMA_AUTHORITY":"CONSULTATIVE_ONLY","BRODY_SOVEREIGNTY":"NONE","OBSIDURE_SOVEREIGNTY":"NONE","FRONTEND_AUTHORITY":"NONE","NO_CLIENT_REAL_EFFECT":true,"FREEZE":"HOLD","RELEASE":"HOLD","VOIE_B":"HOLD"}
+}

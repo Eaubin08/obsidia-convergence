@@ -1,0 +1,41 @@
+{
+  "result_status": "CANDIDATE_NATIVE_CONSTRUCTOR_ROUNDTRIP_TESTED; profile-bounded; authenticity and runtime behavior not established",
+  "results": [
+    {
+      "assertions": [
+        "full parsed contract equals grammar reconstruction",
+        "contract reconstruction structural_roundtrip true",
+        "method not invoked; object not created",
+        "Gio native parser accepts reconstructed XML when WSL validator is accessible"
+      ],
+      "behavioral_equivalence": false,
+      "byte_identity": false,
+      "fidelity": "STRUCTURAL_CONTRACT_SUBSET",
+      "native_validation": "NATIVE_PARSE_ACCEPTED by GLIB_GIO_DBUS_NODE_INFO; signal argument direction enforced; duplicate method-name uniqueness not enforced by this parser",
+      "profile": "DBus introspection contract -> typed grammar tree -> DBus contract -> XML",
+      "reconstruction": "P1 reconstruct_dbus_introspection_xml constructor; native Gio validator",
+      "source": "synthetic native protocol fixture parsed by P1 parser; graph decomposition contains typed scalar/container nodes, member identities and CONTAINS relations",
+      "source_copy_used_for_reconstruction": false
+    },
+    {
+      "fidelity": "EXACT_TYPED_TREE_STRUCTURE_FOR_SUPPORTED_JSON_VALUES",
+      "limitations": [
+        "not hidden native runtime semantics",
+        "no cyclic object graph",
+        "non-finite floats refused"
+      ],
+      "profile": "nested JSON-compatible application contract -> typed grammar terms -> reconstructed structure",
+      "source_copy_used_for_reconstruction": false,
+      "types": [
+        "null",
+        "boolean",
+        "integer",
+        "decimal",
+        "string",
+        "object",
+        "array"
+      ]
+    }
+  ],
+  "schema": "P1_IR_NATIVE_ROUNDTRIP_RESULTS_V1"
+}

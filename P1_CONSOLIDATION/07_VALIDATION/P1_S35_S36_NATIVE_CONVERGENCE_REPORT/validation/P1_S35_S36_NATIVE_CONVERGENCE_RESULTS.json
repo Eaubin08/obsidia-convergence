@@ -1,0 +1,72 @@
+{
+  "schema": "P1_S35_S36_NATIVE_CONVERGENCE_REPORT_V1",
+  "updated_utc": "2026-12-13T19:33:06Z",
+  "verdict": "PARTIAL_BUILD_INTEGRATED_QUALIFICATION_HOLD",
+  "branch": "repair/p1-governed-build-convergence",
+  "head": "064c3e87192b84cb9d7bea2770ac70c83f8f8882",
+  "working_tree_baseline": "The canonical worktree already contained extensive modified and untracked WIP before this mission. No reset, stash, commit, push, or cleanup was performed.",
+  "construction": {
+    "c2_native_wal": "C2 now obtains one already-verified/consumed native ticket, verifies both committed nonce rows, persists the native K1 authenticated WAL with C2 identity binding before mutation, and leaves uncertain WAL in quarantine.",
+    "physical_write": "C2 apply and sealed rollback use native K1 stable Windows handle write primitives; pre/post image hash and target identity are measured.",
+    "finality": "K1 FINALIZING fence precedes POST. Positive path uses K1 finality/terminal receipts. Negative path requires authenticated POST HOLD/BLOCK, verified persisted rollback result and a C2-authenticated negative terminal receipt; K1 lifecycle remains FINALIZING.",
+    "recovery": "C2 startup reconciles a valid authenticated negative terminal with authentic POST, persisted rollback receipt and measured preimage; PREPARED WAL delegates to K1 recovery; any ambiguous or unreceipted FINALIZING WAL stays HOLD.",
+    "s33": "D1 pinned runtime source hashes match 5/5; S33-D2 External Intake remains present and authorizing=false. Current S33-facing test groups passed."
+  },
+  "qualification": {
+    "native_global": "732 passed, 124 skipped, 146 subtests passed, 0 failed; latest log P1_S35_S36_NATIVE_GLOBAL_CURRENT.log.",
+    "native_targeted": "66 passed, 78 skipped, 0 failed; latest log P1_S35_S36_NATIVE_TARGETED_CURRENT.log.",
+    "c2_d6_d7_targeted": "18 passed, 78 skipped, 0 failed; 78 skips depend on authentic PRE ALLOW.",
+    "s33_native_connections": "67 passed, 0 failed; P1_S33_NATIVE_CONNECTIONS_TARGETED_CURRENT.log.",
+    "s33_core_targeted": "39 passed, 0 failed in earlier targeted run; included External Intake, D5/D7/D8 and G4Q interfaces.",
+    "constitutional_volume": "7 passed, 0 failed in current bounded run; no disposition status was promoted.",
+    "c2_wal_bridge_unit": "5 passed, 0 failed.",
+    "skip_suite_replay": "52 passed, 124 skipped, 0 failed; all 124 historical S35 nodeids matched current JUnit entries."
+  },
+  "historical_qualification": {
+    "s35_a_lab": "223/223 from supplied report; experimental lab qualification only.",
+    "s33_d1_lab": "D1 archive pins 5 runtime files; current hashes match 5/5. Its own manifest records 74 local passes against a full-native target of 78, and explicitly says production_qualification=false, independent_attestation=false, anti_rollback_proven=false.",
+    "s33_d2_lab": "15/15 receipt in local validation folder; authorizing=false, external_independence_verified=false.",
+    "b2h2a": "Promotion artifacts pre-existed; not reinstalled. Current global tests do not upgrade their physical authority level."
+  },
+  "skip_reconciliation": {
+    "historical_nodeids": 124,
+    "current_nodeids_matched": 124,
+    "current_skips_retained": 124,
+    "reason_counts": {
+      "C2/K1 historical allow fixtures": 101,
+      "POST/PRE binding needs ALLOW PRE": 21,
+      "unrelated-action denial needs ALLOW PRE": 1,
+      "PRE ALLOW exercise needs ALLOW PRE": 1
+    },
+    "matrix": "P1_S35_S36_SKIP_RECONCILIATION_124.json",
+    "blocker": "The authentic canonical PRE is HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE without independent C132 measurements. No SKIP was deleted and no ALLOW synthesized.",
+    "unreplayed_historical_assertions": "13 replacement demonstrations and 6 historical POST assertions remain dependent on this PRE/C132 prerequisite."
+  },
+  "proof_levels": {
+    "local_build": "implemented in canonical runtime; global and targeted unit/integration suites pass as listed",
+    "experimental_lab": "historical D1/D2/D6/D7/S35 evidence only",
+    "native_global": "732 PASS, 124 conditional SKIP",
+    "physical_windows_c2": "NOT_DEMONSTRATED",
+    "independent_external_attestation": "MISSING",
+    "anti_rollback": "K1 positive native finality reused; C2 negative finality and receipt reconciliation implemented; Windows crash/restart qualification and global anti-rollback proof are not demonstrated."
+  },
+  "external_dependencies": [
+    {
+      "dependency": "Independent C132 measurement/attestation bound to a genuine PRE input",
+      "blocks": "All 124 conditional journeys and any real C2 ACT/POST replay",
+      "status": "MISSING; canonical PRE remains HOLD."
+    },
+    {
+      "dependency": "Recognized sovereign/key authority for any external admission or founder decision",
+      "blocks": "sovereign admission/ratification only; does not block local construction",
+      "status": "Not supplied or inferred."
+    }
+  ],
+  "internal_remaining_blockers": [
+    "Physical C2 D6/D7, interruption/restart and concurrency qualification under genuine PRE ALLOW is not demonstrated.",
+    "13 replacement demonstrations and 6 historical POST assertions are not replayed individually because the PRE/C132 prerequisite is missing.",
+    "No independent attestation or global anti-rollback proof."
+  ],
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD"
+}

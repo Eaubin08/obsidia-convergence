@@ -1,0 +1,96 @@
+{
+  "campaign": "P1 native operational reconstruction continuation, 2026-12-14",
+  "prior_archive_sha256": "036bd8f7ceaa750cd4e6d9017d9c78db2ba3cda4f56848fc98c8956b1fcc120a",
+  "qualification_status": "PARTIAL_INTERMITTENT_UIA_FAILURE",
+  "consolidated_junit": {
+    "path": "P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_CONSOLIDATED.xml",
+    "tests": 123,
+    "passed": 122,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failure": {
+    "test": "test_controlled_browser_dom_and_windows_uia_share_structural_ir",
+    "observed": "local UIA counter was 2, expected 1",
+    "assertion_weakened": false,
+    "isolated_replay": {
+      "path": "P1_TRANSLATOR_UIA_REPLAY_20261214.xml",
+      "tests": 1,
+      "passed": 1,
+      "failures": 0
+    }
+  },
+  "llvm": {
+    "verifier": "LLVMVerifyModule with LLVMReturnStatusAction",
+    "native_diagnostic_preserved": true,
+    "non_dominating_use_refused_before_projection": true,
+    "process_abort": false,
+    "invoke_successors_projected": true,
+    "program_executed": false
+  },
+  "mlir": {
+    "scope_isolation_test_passed": true,
+    "same_ssa_names_in_separate_functions_not_linked": true,
+    "unresolved_scope_relations_remain_unknown": true,
+    "native_c_api_binding_available": false
+  },
+  "wasm": {
+    "lld_version": "Ubuntu LLD 18.1.3",
+    "chain": "LLVM IR -> relocatable wasm object -> wasm-ld final module -> WABT validation -> WAT -> WABT validation after re-encoding",
+    "qualified_on_controlled_fixture": true,
+    "module_instantiated": false,
+    "code_executed": false,
+    "operation_records_to_wat": "bounded structural reconstruction, not original-source or byte-identical inverse"
+  },
+  "wabt_projection": {
+    "native_sections": [
+      "type",
+      "import",
+      "function",
+      "table",
+      "memory",
+      "global",
+      "export",
+      "code"
+    ],
+    "candidate_relations": [
+      "control region open/close",
+      "else to if",
+      "branch depth target",
+      "direct call target"
+    ],
+    "module_instantiated": false
+  },
+  "ir_tokens_exercised_across_complementary_sources": [
+    "VALUE",
+    "STATE",
+    "READ",
+    "WRITE",
+    "FLOW",
+    "COND",
+    "LOOP",
+    "CALL",
+    "RETURN",
+    "EVENT",
+    "TIME",
+    "ERROR"
+  ],
+  "coverage_note": "Complementary producer coverage; not all tokens are established by each family. Relations are candidate structural bindings; order is not causality.",
+  "source_sha256": {
+    "obsidia_translation_composition_v1.py": "e79c3a0588031fd8d6262773348b1e8042cf7cf872f10e794ebb5fbcf5cc6c28",
+    "obsidia_llvm_native_binding_v1.py": "fe7c756d3a47ea996739e310c2e486da42f2e516dca4eee19b80caf6c7f52cd1",
+    "obsidia_industrial_operation_projection_v1.py": "a8bec206deaf2013b563a068de806af56accddf419709ffdea94b5d2142a4e73",
+    "obsidia_ir_trace_v1.py": "41bb2975817c86dc24767e638f99a816f3fda0d903b4e25537bf182d39114ff3",
+    "obsidia_windows_ui_dom_adapter_v1.py": "5d02a117ac24b9dd770c44340ef171843f1ae0cbd3c14657b0c376fdd747540b",
+    "tests/integration/test_translation_composition_v1.py": "c3cbe03c8a1c87c6075385cd2b8a3efe6d97895479ad195956310d692cf4ae4e",
+    "tests/integration/test_windows_ui_dom_adapter_v1.py": "57e669f3dc091559fb05d12638affb5a4be9acd3ffab5355caecb55804003c3d"
+  },
+  "authority": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "kx108_mother_modified": false,
+    "arbitrary_program_or_module_execution": false
+  }
+}

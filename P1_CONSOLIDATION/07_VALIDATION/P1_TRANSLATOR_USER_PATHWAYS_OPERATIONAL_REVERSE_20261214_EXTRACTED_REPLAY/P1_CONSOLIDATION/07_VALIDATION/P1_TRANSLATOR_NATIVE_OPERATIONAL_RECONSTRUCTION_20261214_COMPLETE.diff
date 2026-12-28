@@ -1,0 +1,1796 @@
+--- a/P1_CONSOLIDATION/00_DIRECTION/CHECKPOINT_GLOBAL.json
++++ b/P1_CONSOLIDATION/00_DIRECTION/CHECKPOINT_GLOBAL.json
+@@ -13217,7 +13217,8 @@
+     "FREEZE": "HOLD",
+     "RELEASE": "HOLD",
+     "commit_or_push": false,
+-    "kx108_mother_modified": false
++    "kx108_mother_modified": false,
++    "module_execution": false
+   },
+   "expanded_catalogue": {
+     "not_qualified": 5,
+@@ -13226,21 +13227,21 @@
+     "status": "PARTIAL"
+   },
+   "extracted_archive_replay": {
+-    "replay_report": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_LLVM_MLIR_WASM_CONVERGENCE_20261214_EXTRACTED_REPLAY.json",
+-    "replayed_archive_sha256": "dcb15991dfa50157e30ee9aadb333babb05c8e1cccd4d9a1dd134d2afce885f8",
++    "status": "PASS",
++    "replayed_archive_sha256": "cb06eb3ff7a3e7f7e9c6b18e87661ea72114fabb41262ce39fa68e6c51e1c351",
+     "source_and_test_hashes_match_extracted_payload": true,
+-    "status": "PASS",
+     "tests": {
++      "tests": 5,
++      "passed": 5,
++      "failures": 0,
+       "errors": 0,
+-      "failures": 0,
+-      "skipped": 0,
+-      "tests": 85
+-    }
++      "skipped": 0
++    },
++    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_EXTRACTED_REPLAY.xml",
++    "replay_report": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_EXTRACTED_REPLAY.json"
+   },
+   "ir_operational_projection": {
+-    "status": "native candidate projections qualified for exercised fixtures",
+-    "causality_claimed": false,
+-    "execution_performed": false,
++    "status": "qualified candidate projections over exercised native profiles; not universal bindings",
+     "historical_alphabet_tokens_used": [
+       "VALUE",
+       "STATE",
+@@ -13250,16 +13251,20 @@
+       "COND",
+       "LOOP",
+       "CALL",
+-      "RETURN"
+-    ],
+-    "not_represented": [
++      "RETURN",
+       "EVENT",
+       "TIME",
+       "ERROR"
+     ],
+-    "llvm_parser": "LLVM C API",
+-    "mlir_parser": "MLIR native generic printer after verification",
+-    "wasm_parser": "WABT validation and native disassembly"
++    "not_represented_per_family": "Primitive coverage is complementary; no family is claimed to cover all 12.",
++    "causality_claimed": false,
++    "execution_performed": false,
++    "event_source": "Chromium DOM event from controlled local UIA lab interaction",
++    "time_source": "Playwright browser monotonic performance clock; milliseconds; chronology is not causality",
++    "error_sources": [
++      "LLVM native verifier diagnostic",
++      "verified local trace error records"
++    ]
+   },
+   "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_PROJECTION_TARGETED_20261214.xml",
+   "llvm": {
+@@ -13275,12 +13280,16 @@
+     }
+   },
+   "llvm_wasm": {
+-    "backend": "wasm32 available",
+-    "final_linked_module": "NOT_CLAIMED",
+-    "relocatable_object_to_wabt_projection": "qualified",
+-    "wasm_ld": "NOT_INSTALLED"
++    "backend": "LLVM wasm32",
++    "wasm_ld": "Ubuntu LLD 18.1.3",
++    "final_linked_module": "QUALIFIED_ON_CONTROLLED_FIXTURE",
++    "chain": "LLVM IR -> relocatable wasm object -> wasm-ld final module -> WABT validation -> WAT -> WABT validation after re-encoding",
++    "module_instantiated": false,
++    "code_executed": false,
++    "source_executed": false,
++    "reconstruction": "bounded structural reconstruction, not original-source or byte-identical inverse"
+   },
+-  "matrix_sha256": "e10edc4a7417adbc774f01b870015d68260f48c9792e88ac09a6e4c8eaa88563",
++  "matrix_sha256": "190685b5c1d300b1b1f343af3d786b265c4d35be67ce09eaa4c5176036008ead",
+   "mlir": {
+     "claim": "not whole-dialect qualification",
+     "dialects_discovered": 44,
+@@ -13288,12 +13297,14 @@
+     "representative_profiles_tested": 11
+   },
+   "native_test_suite": {
+-    "status": "PASS",
+-    "tests": 89,
+-    "passed": 89,
+-    "failures": 0,
++    "status": "PARTIAL_INTERMITTENT_UIA_REPLAY_PASS",
++    "tests": 123,
++    "passed": 122,
++    "failures": 1,
+     "errors": 0,
+-    "skipped": 0
++    "skipped": 0,
++    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_CONSOLIDATED.xml",
++    "replay_note": "Full-suite UIA observed counter 2 instead of 1; unchanged test passed isolated replay 1/1. Assertion preserved; investigate intermittent fixture/UIA double invocation."
+   },
+   "pandoc_reader_writer_profiles": {
+     "qualified": 12,
+@@ -13304,7 +13315,7 @@
+   "qualification_report": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_LLVM_MLIR_WASM_CONVERGENCE_20261214_QUALIFICATION.json",
+   "runtime": "assembly/g1_g2_runtime_v1",
+   "source_sha256": "154efcbc47f60140bfe62b84c4f3595be285bdebea9db35ceb751045bc815f48",
+-  "status": "NATIVE_OPERATIONAL_PROJECTION_QUALIFIED_WITH_CANDIDATE_BINDINGS",
++  "status": "NATIVE_OPERATIONAL_TRANSLATOR_CONVERGENCE_PARTIAL_UIA_INTERMITTENT",
+   "tests_sha256": "5573deb596af15018b85bca93307a116bb1521a918ce7704a648016ebb568b3b",
+   "wabt_binaryen": {
+     "profiles_tested": 24,
+@@ -13317,9 +13328,13 @@
+     "refused_or_unavailable": 0
+   },
+   "source_hashes": {
+-    "obsidia_translation_composition_v1.py": "154efcbc47f60140bfe62b84c4f3595be285bdebea9db35ceb751045bc815f48",
+-    "obsidia_llvm_native_binding_v1.py": "f22c6a047953cea91ac44203a7041c63b5bf89558c71b6a15d2a511587114b10",
+-    "obsidia_industrial_operation_projection_v1.py": "276fe008616bb109a9465627d3cd78de3b0475a1e3632da91bdbbbee91962f31"
++    "obsidia_translation_composition_v1.py": "e79c3a0588031fd8d6262773348b1e8042cf7cf872f10e794ebb5fbcf5cc6c28",
++    "obsidia_llvm_native_binding_v1.py": "fe7c756d3a47ea996739e310c2e486da42f2e516dca4eee19b80caf6c7f52cd1",
++    "obsidia_industrial_operation_projection_v1.py": "a8bec206deaf2013b563a068de806af56accddf419709ffdea94b5d2142a4e73",
++    "obsidia_ir_trace_v1.py": "41bb2975817c86dc24767e638f99a816f3fda0d903b4e25537bf182d39114ff3",
++    "obsidia_windows_ui_dom_adapter_v1.py": "5d02a117ac24b9dd770c44340ef171843f1ae0cbd3c14657b0c376fdd747540b",
++    "tests/integration/test_translation_composition_v1.py": "c3cbe03c8a1c87c6075385cd2b8a3efe6d97895479ad195956310d692cf4ae4e",
++    "tests/integration/test_windows_ui_dom_adapter_v1.py": "57e669f3dc091559fb05d12638affb5a4be9acd3ffab5355caecb55804003c3d"
+   },
+   "wasm_ld_simulation": {
+     "command": "apt-get --simulate install lld",
+@@ -13335,6 +13350,52 @@
+     "package_metadata": "lld-18 archive 1,371,582 bytes; installed-size 5,148 KiB; package lld is a small metapackage",
+     "simulation_tail": "  lld-18\nThe following NEW packages will be installed:\n  lld lld-18\n0 upgraded, 2 newly installed, 0 to remove and 206 not upgraded.\nInst lld-18 (1:18.1.3-1ubuntu1 Ubuntu:24.04/noble-updates [amd64])\nInst lld (1:18.0-59~exp2 Ubuntu:24.04/noble [amd64])\nConf lld-18 (1:18.1.3-1ubuntu1 Ubuntu:24.04/noble-updates [amd64])\nConf lld (1:18.0-59~exp2 Ubuntu:24.04/noble [amd64])"
+   },
+-  "latest_report": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_PROJECTION_20261214.json"
++  "latest_report": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_QUALIFICATION.json",
++  "llvm_verifier": {
++    "api": "LLVMVerifyModule",
++    "action": "LLVMReturnStatusAction",
++    "native_diagnostics_preserved": true,
++    "rejects_non_dominating_use_before_projection": true,
++    "process_abort": false,
++    "invoke_successors_projected": true
++  },
++  "wabt_native_structure": {
++    "sections_preserved": [
++      "type",
++      "import",
++      "function",
++      "table",
++      "memory",
++      "global",
++      "export",
++      "code"
++    ],
++    "relations_candidate": [
++      "control region open/close",
++      "else to if",
++      "branch depth target",
++      "direct call target"
++    ],
++    "unknowns_preserved": true,
++    "reconstruction_refuses_unsupported_sections": true,
++    "module_instantiated": false
++  },
++  "mlir_native_scope": {
++    "verification": "native MLIR verifier and generic operation printer",
++    "function_and_region_scope_isolated": true,
++    "same_ssa_spelling_across_sibling_functions_does_not_create_def_use_edge": true,
++    "unresolved_nested_scopes_remain_unknown": true,
++    "mlir_c_api_binding_available": false
++  },
++  "targeted_uia_replay": {
++    "status": "PASS",
++    "tests": 1,
++    "passed": 1,
++    "failures": 0,
++    "errors": 0,
++    "skipped": 0,
++    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_UIA_REPLAY_20261214.xml"
++  },
++  "final_qualification_report": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_QUALIFICATION.json"
+ }
+ }
+--- a/P1_CONSOLIDATION/02_ARCHITECTURE/PRODUCT_1_CAPABILITY_MATRIX.md
++++ b/P1_CONSOLIDATION/02_ARCHITECTURE/PRODUCT_1_CAPABILITY_MATRIX.md
+@@ -205,3 +205,18 @@
+ ## Native operational projections / 14 December 2026
+ 
+ LLVM IR now uses the LLVM C API parser and native module iterators for a candidate operational projection. MLIR uses the verified generic operation printer; WebAssembly uses WABT validation and native disassembly. All mappings remain candidate bindings. The current targeted suite reports 89 PASS, 0 failures, 0 errors, 0 skips. No code or module was executed. MLIR coverage remains 11 representative profiles of 44 discovered dialects; LLVM pass coverage remains 59 qualified of 64 sampled. KX108_ONLY; FREEZE=HOLD; RELEASE=HOLD.
++
++
++## Convergence operationnelle native LLVM / MLIR / WebAssembly - 14 decembre 2026
++
++Le binding LLVM C API verifie le module avec `LLVMVerifyModule` avant projection, retourne les diagnostics sans arreter le processus et represente les successeurs des terminateurs natifs pris en charge, dont `invoke`. Le test de non-dominance est refuse avec diagnostic natif. La projection statique ne pretend pas a l execution.
++
++WABT conserve les entrees natives des sections de module (types, imports, fonctions, tables, memoire, globals, exports et code) et projette des relations candidates de regions `block`/`loop`/`if`, `else`, branches par profondeur et appels directs. La reconstruction WAT reste bornee aux profils pris en charge; les modules avec sections importees, memoire, table ou globals sont refuses par le reconstructeur actuel. Aucun module n est instancie ou execute.
++
++La chaine LLVM IR -> objet WASM relogeable -> `wasm-ld` 18.1.3 -> module lie -> validation WABT -> WAT -> validation du reencodage a ete qualifiee sur fixture. La reconstruction depuis les enregistrements operationnels WABT et la validation native reussissent pour le profil borne; ce resultat n est ni une identite octet a octet, ni une reconstruction du code source original.
++
++MLIR separe desormais les portees de fonctions/regions exercees et ne relie pas des noms SSA homonymes de fonctions independantes. Les cas de portees imbriquees non resolus restent explicitement inconnus; aucun binding C MLIR exploitable n a ete detecte dans le profil courant.
++
++EVENT et TIME sont captures par l evenement DOM Chromium et son horloge monotone de performance sur interaction de laboratoire UIA; ERROR est represente a partir de diagnostics natifs LLVM et des erreurs verifiees des traces. Les douze noms IR sont utilises par des producteurs complementaires, mais toutes les primitives ne sont pas couvertes par chaque famille et les relations restent candidates. Aucun lien temporel ne vaut preuve de causalite.
++
++Qualification consolidee : 122/123 tests passent dans la campagne complete; un controle UIA a observe un compteur a 2 au lieu de 1, puis le rejeu isole du meme test a reussi (1/1). L assertion n a pas ete affaiblie. La campagne est rapportee comme partielle avec un defaut intermittent de fixture/UIA encore a stabiliser. KX108_ONLY; FREEZE=HOLD; RELEASE=HOLD.
+--- /dev/null
++++ b/P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_CONSOLIDATED.xml
+@@ -0,0 +1,108 @@
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="123" time="308.880" timestamp="2026-12-14T22:03:13.838686+01:00" hostname="DESKTOP-Q5MD7J7"><testcase classname="tests.integration.test_translation_composition_v1" name="test_python_source_uses_cpython_ast_and_bytecode_without_execution" time="3.180" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_python_static_graph_exposes_candidate_ast_calls_and_lexical_name_flow" time="0.002" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_html_lxml_dom_composes_into_historical_ir_and_marks_candidate_relation" time="0.426" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_html_ir_reverse_projection_is_structural_not_browser_rendering" time="1.276" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_json_ir_roundtrip_preserves_structure_but_not_lexical_text" time="0.836" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_composition_verifier_rejects_tampered_result" time="0.399" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_composition_verifier_rejects_authority_injection" time="0.403" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_composition_verifier_links_result_to_last_edge_even_when_result_hash_is_resealed" time="0.417" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_composition_verifier_rejects_resealed_intermediate_hash_discontinuity" time="0.450" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_composition_verifier_binds_declared_target_to_last_edge" time="0.458" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_composition_verifier_reconciles_cumulative_losses_and_path_cost" time="0.835" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_discovery_reads_local_image_engine_registry_without_qualifying_all_pairs" time="2.484" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_discovery_uses_fixed_readonly_tool_probes_and_retains_unconnected_status" time="5.274" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_pillow_converts_image_bytes_in_memory_through_discovered_format_edge" time="0.746" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_pandas_reads_csv_and_openpyxl_workbook_to_tabular_ir" time="2.259" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_pandas_to_pyarrow_composition_converts_csv_to_arrow_and_then_ir" time="0.502" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_discovered_catalogue_records_contracts_version_loss_and_qualification_separately" time="0.353" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_path_selection_prefers_lower_declared_loss_over_fewer_edges" time="0.002" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_path_search_keeps_alternate_contract_states_at_same_representation" time="0.002" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_png_rgba_to_jpeg_requires_explicit_alpha_loss_policy_and_composites" time="0.980" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_composition_verifier_rejects_modified_profile_preconditions" time="0.375" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_ffmpeg_filter_catalog_parser_accepts_two_and_three_flag_versions" time="0.001" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_automated_profile_qualification_is_bounded_and_not_cartesian" time="109.204" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_ffmpeg_discovery_collects_native_codec_and_directional_format_catalogues" time="4.153" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_format_aware_pillow_profiles_adapt_ico_blp_xbm_and_icns" time="6.112" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_alternative_engine_retry_keeps_first_refusal_and_uses_second_engine" time="0.002" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_alternative_search_excludes_failed_edge_not_its_other_engine_transformations" time="0.002" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_preserved_source_reconstruction_is_explicit_not_an_intrinsic_inverse" time="0.001" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl2_environment_ir_and_cross_platform_json_paths" time="3.517" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_python_ast_parses_without_executing_fixture" time="0.454" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_installed_lexers_and_structural_parsers_compose_to_ir[PYTHON_SOURCE-PYGMENTS_PYTHON_TOKENS-value = 3  # structural token probe\n]" time="0.501" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_installed_lexers_and_structural_parsers_compose_to_ir[JAVASCRIPT_SOURCE-PYGMENTS_JAVASCRIPT_TOKENS-const value = 3;\n]" time="0.501" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_installed_lexers_and_structural_parsers_compose_to_ir[C_SOURCE-PYGMENTS_C_TOKENS-int value(void) { return 3; }\n]" time="0.428" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_installed_lexers_and_structural_parsers_compose_to_ir[MARKDOWN_TEXT-MARKDOWN_IT_STRUCTURE-# Heading\n\nA **small** paragraph.\n]" time="0.580" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_installed_lexers_and_structural_parsers_compose_to_ir[YAML_TEXT-PYYAML_NODE_GRAPH-base: &amp;base\n  item: 3\ncopy: *base\n]" time="0.820" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_node_syntax_check_does_not_execute_javascript" time="0.610" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_platform_catalogue_separates_windows_wsl_and_unavailable_targets" time="1.142" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_GCC_PREPROCESSED]" time="0.367" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_GCC_GIMPLE]" time="0.420" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_GCC_RTL]" time="0.425" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_GCC_ASSEMBLY]" time="0.410" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_ELF_OBJECT]" time="0.467" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_ELF_HEADER]" time="0.417" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_ELF_SYMBOLS]" time="0.433" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_ELF_SECTIONS]" time="0.411" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_ELF_RELOCATIONS]" time="0.430" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_ELF_DISASSEMBLY]" time="0.412" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_ELF_STRINGS]" time="0.464" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_GCC_DEPENDENCIES]" time="0.529" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wsl_gcc_binutils_family_profiles_are_bounded_and_do_not_execute[LINUX_FILE_TYPE]" time="0.496" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_existing_elf_object_projects_directly_without_requiring_source" time="1.014" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_existing_coff_object_projects_directly_without_requiring_source" time="0.746" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_gcc_lab_profiles_refuse_inline_assembler_file_access[int add(void) { __asm__(&quot;.include /etc/passwd&quot;); return 0; }\n-LINUX_ELF_OBJECT-gcc_target-LINUX_ELF_OBJECT-WSL2_GCC_BINUTILS_FIXED_PROFILE]" time="0.231" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_gcc_lab_profiles_refuse_inline_assembler_file_access[int add(void) { __asm__(&quot;.include C:/Users/User/secret&quot;); return 0; }\n-WINDOWS_COFF_OBJECT-gcc_target-WINDOWS_COFF_OBJECT-WINDOWS_MINGW_GCC_BINUTILS_FIXED_PROFILE]" time="0.230" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_GCC_PREPROCESSED]" time="0.286" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_GCC_GIMPLE]" time="0.341" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_GCC_RTL]" time="0.327" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_GCC_ASSEMBLY]" time="0.301" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_COFF_OBJECT]" time="0.336" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_COFF_HEADER]" time="0.355" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_COFF_SYMBOLS]" time="0.356" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_COFF_SECTIONS]" time="0.409" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_COFF_RELOCATIONS]" time="0.373" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_COFF_DISASSEMBLY]" time="0.367" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_GCC_DEPENDENCIES]" time="0.286" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_windows_mingw_gcc_binutils_family_profiles_are_bounded[WINDOWS_COFF_FILE_TYPE]" time="0.409" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_cross_platform_gcc_to_ir_routes_preserve_pe_elf_distinction" time="1.600" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_python_docx_and_pypdf_extract_structures_without_external_conversion" time="0.803" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_openapi_declaration_composes_to_ir_without_claiming_observed_exchange" time="0.288" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_sqlite_plan_is_read_only_in_memory_and_composes_to_ir" time="0.289" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_sql_mutating_statements_are_refused[DELETE FROM items]" time="0.300" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_sql_mutating_statements_are_refused[INSERT INTO items VALUES (1)]" time="0.246" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_unknown_or_incompatible_translation_route_fails_closed" time="0.225" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wabt_edge_discovery_is_independent_of_document_adapter_context" time="0.001" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_pandoc_edge_discovery_preserves_fixed_reader_and_writer_context" time="0.002" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_pandoc_fixed_reader_refuses_context_mismatch_before_transport" time="0.001" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_pandoc_discriminating_reader_matrix_qualifies_actual_ast_markers" time="8.724" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_installed_wsl_family_qualification_is_explicit_about_availability" time="58.396" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_catalogue_selected_native_pass_pipeline_composes_and_records_parameters" time="0.611" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_adapter_rejects_pass_names_absent_from_native_catalogue" time="0.514" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_native_multistage_roundtrips_and_existing_object_projections" time="4.346" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_mlir_lowering_composes_to_native_llvm_bitcode" time="0.708" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_wasm_backend_composes_with_wabt_object_projection_without_linking" time="0.709" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_lld_wabt_complete_link_validation_wat_and_reencoding_chain" time="2.952" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_native_operations_project_to_historical_ir_primitives_without_execution" time="1.202" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_c_api_rejects_invalid_ir_even_if_operation_words_appear" time="1.024" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_c_api_verifier_rejects_non_dominating_use_and_projects_native_error" time="1.179" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_invoke_successors_are_preserved_as_static_exception_edges" time="2.047" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_operation_route_uses_local_native_api_without_wsl_profile" time="3.940" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_mlir_native_operation_projection_uses_generic_printer_and_candidate_bindings" time="0.728" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wabt_native_operation_projection_preserves_static_wasm_instructions" time="3.528" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wabt_projection_preserves_native_module_sections_and_control_relations" time="1.355" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_verified_ir_trace_events_time_and_errors_compose_without_epistemic_relabeling" time="0.953" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_native_catalogue_qualification_runs_bounded_cross_family_profiles" time="42.590" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_local_lab_transition_captures_call_return_probe_and_state_change" time="0.002" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_lab_exception_is_captured_as_error_without_hiding_failure" time="0.001" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_trace_integrity_and_provenance_tampering_are_rejected" time="0.002" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_probe_cannot_introduce_a_second_ir_token" time="0.001" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_probe_snapshots_nested_payload_at_observation_time" time="0.001" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_unknown_capture_provenance_never_qualifies_as_observed" time="0.001" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_rehashed_declared_probe_cannot_be_promoted_to_observed" time="0.001" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_cond_cannot_claim_lab_probe_provenance_after_rehash" time="0.001" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_capture_and_probe_events_share_monotonic_order_with_pre_and_post_phases" time="0.002" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_ast_and_bytecode_distinguish_static_condition_from_taken_branch_and_iterations" time="0.005" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_ast_bytecode_represents_empty_loop_termination_with_zero_iterations" time="0.002" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_existing_os3_client_fallback_is_explicitly_offline" time="0.227" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_os3_reverse_remote_endpoint_is_refused_without_network_request" time="0.000" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_verified_ir_is_projected_through_existing_os3_client_without_forwarding_raw_ir" time="0.000" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_os3_client_exception_does_not_claim_transmission_or_consumption" time="0.000" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_os3_handoff_sends_reversible_ir_operation_graph_but_no_consumption_claim" time="0.001" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_os3_consumption_is_claimed_only_after_digest_linked_readonly_receipt" time="0.000" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_os3_digest_without_consumed_status_is_not_a_consumption_receipt" time="0.000" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_historical_os3_route_consumes_and_acknowledges_verified_p1_graph" time="0.799" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_historical_os3_route_refuses_graph_with_valid_graph_hash_but_wrong_ir_hash" time="0.780" /><testcase classname="tests.integration.test_ir_trace_and_os3_binding_v1" name="test_tampered_ir_stays_hold_and_never_reaches_os3_client" time="0.001" /><testcase classname="tests.integration.test_ir_operation_graph_v1" name="test_all_historical_primitives_survive_reversible_operation_graph_projection" time="0.002" /><testcase classname="tests.integration.test_ir_operation_graph_v1" name="test_operation_graph_roundtrip_preserves_ir_hash_and_does_not_run_write_or_call" time="0.001" /><testcase classname="tests.integration.test_ir_operation_graph_v1" name="test_operation_graph_matches_candidate_json_schema" time="0.128" /><testcase classname="tests.integration.test_ir_operation_graph_v1" name="test_operation_graph_rejects_rehashed_or_unhashed_structural_tampering[payload]" time="0.001" /><testcase classname="tests.integration.test_ir_operation_graph_v1" name="test_operation_graph_rejects_rehashed_or_unhashed_structural_tampering[relations]" time="0.001" /><testcase classname="tests.integration.test_ir_operation_graph_v1" name="test_operation_graph_rejects_rehashed_or_unhashed_structural_tampering[primitive]" time="0.001" /><testcase classname="tests.integration.test_ir_operation_graph_v1" name="test_operation_graph_rejects_rehashed_or_unhashed_structural_tampering[order]" time="0.001" /><testcase classname="tests.integration.test_windows_ui_dom_adapter_v1" name="test_controlled_browser_dom_and_windows_uia_share_structural_ir" time="5.606"><failure message="AssertionError: assert '2' == '1'&#10;  &#10;  - 1&#10;  + 2">def test_controlled_browser_dom_and_windows_uia_share_structural_ir():
++        from playwright.sync_api import sync_playwright
++        from pywinauto import Desktop
++    
++        from obsidia_ir_l2_v1 import IR_TOKENS, decode_ir_to_value
++        from obsidia_windows_ui_dom_adapter_v1 import (
++            capture_browser_accessibility_tree,
++            capture_browser_dom,
++            capture_browser_dom_event_trace,
++            capture_windows_uia_window,
++            install_browser_dom_event_observer,
++        )
++    
++        browser = None
++        with sync_playwright() as playwright:
++            try:
++                candidates = sorted((Path(os.environ["LOCALAPPDATA"]) / "ms-playwright").glob(
++                    "chromium-*/chrome-win64/chrome.exe"))
++                if not candidates:
++                    pytest.fail("PLAYWRIGHT_CHROMIUM_BINARY_NOT_INSTALLED")
++                browser = playwright.chromium.launch(executable_path=str(candidates[-1]), headless=False,
++                    args=["--no-first-run", "--disable-features=msEdgeSidebarV2"])
++                page = browser.new_page()
++                page.set_content("""
++                  &lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;title&gt;P1 UI Automation Lab&lt;/title&gt;&lt;/head&gt;
++                  &lt;body&gt;&lt;main role="main"&gt;&lt;h1&gt;Local counter&lt;/h1&gt;
++                  &lt;button id="increment" aria-label="Increment counter"&gt;Increment&lt;/button&gt;
++                  &lt;output id="count" aria-live="polite"&gt;0&lt;/output&gt;&lt;/main&gt;
++                  &lt;script&gt;document.querySelector('#increment').addEventListener('click', () =&gt; {
++                    const output = document.querySelector('#count');
++                    output.textContent = String(Number(output.textContent) + 1);
++                  });&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
++                """)
++                install_browser_dom_event_observer(page)
++                dom_before = capture_browser_dom(page, source_ref="lab:dom:before")
++                ax_before = capture_browser_accessibility_tree(page, source_ref="lab:ax:before")
++    
++                desktop = Desktop(backend="uia")
++                window = desktop.window(title_re=r".*P1 UI Automation Lab.*")
++                window.wait("exists visible enabled", timeout=15)
++                uia_before = capture_windows_uia_window(window.wrapper_object(),
++                                                        source_ref="lab:uia:before")
++                button = window.child_window(title="Increment counter", control_type="Button")
++                if not button.exists(timeout=5):
++                    button = window.child_window(title="Increment", control_type="Button")
++                button.wait("exists visible enabled", timeout=5)
++                button.invoke()
++                page.wait_for_function("document.querySelector('#count').textContent === '1'",
++                                       timeout=5000)
++    
++                dom_after = capture_browser_dom(page, source_ref="lab:dom:after")
++                ax_after = capture_browser_accessibility_tree(page, source_ref="lab:ax:after")
++                uia_after = capture_windows_uia_window(window.wrapper_object(),
++                                                       source_ref="lab:uia:after")
++                event_trace = capture_browser_dom_event_trace(
++                    page, source_ref="lab:dom:events")
++                from obsidia_translation_composition_v1 import compose_translation
++                event_projection=compose_translation(source_format="IR_TRACE",
++                    target_format="IR_OPERATIONAL_STRUCTURE",source=event_trace["ir"],
++                    source_ref="lab:dom-event-operational-projection",context={"execution_scope":"LABORATORY"})
++    
++                before_value = decode_ir_to_value(dom_before["ir"])
++                after_value = decode_ir_to_value(dom_after["ir"])
++                assert before_value["root"]["tag"] == "html"
++                assert after_value["root"]["tag"] == "html"
++                def find_by_id(node, node_id):
++                    if node.get("attributes", {}).get("id") == node_id:
++                        return node
++                    for child in node.get("children", []):
++                        found = find_by_id(child, node_id)
++                        if found is not None:
++                            return found
++                    return None
++                assert find_by_id(before_value["root"], "count")["text"] == "0"
++                assert find_by_id(after_value["root"], "count")["text"] == "1"
++                assert "BROWSER_DOM_PROVIDER_CAPTURE_CLAIM" == dom_after["ir"]["source"]["provenance"]
++                assert dom_after["ir"]["source"]["provenance"].endswith("CLAIM")
++                assert set(node["primitive"] for node in dom_after["ir"]["nodes"]) &lt;= IR_TOKENS
++                assert ax_before["provider"] == "CHROMIUM_CDP_ACCESSIBILITY"
++                assert ax_after["snapshot"]["node_count"] &gt;= 1
++                assert any(node["role"] == "button" and node["name"] == "Increment counter"
++                           for node in ax_before["snapshot"]["nodes"])
++                assert uia_before["provider"] == uia_after["provider"] == "WINDOWS_UI_AUTOMATION"
++                assert any(item["control_type"] == "Button"
++                           for item in uia_after["snapshot"]["controls"])
++                assert any("Invoke" in item["available_action_patterns"]
++                           for item in uia_after["snapshot"]["controls"]
++                           if item["control_type"] == "Button")
++                assert "EVENT" in event_trace["verification"]["primitives"]
++                assert "TIME" in event_trace["verification"]["primitives"]
++                projected_trace=event_projection["result"]["native_output"]
++                assert projected_trace["primitive_counts"]["EVENT"]&gt;=1
++                assert projected_trace["primitive_counts"]["TIME"]&gt;=1
++                assert all(item["unit"]=="milliseconds" and
++                           item["capture"]=="PLAYWRIGHT_DOM_PERFORMANCE_CLOCK"
++                           for item in projected_trace["time_sources"])
++                assert projected_trace["relations_semantic"]=="NEXT_IN_CAPTURE_ORDER_NOT_CAUSALITY"
++                assert any(item["event_type"] == "click"
++                           and item["target"]["id"] == "increment"
++                           for item in page.evaluate("() =&gt; window.__p1DomEvents"))
++                assert event_trace["verification"]["chronology_qualification"] == "ORDER_NOT_QUALIFIED"
++&gt;               assert page.locator("#count").inner_text() == "1"
++E               AssertionError: assert '2' == '1'
++E                 
++E                 - 1
++E                 + 2
++
++tests\integration\test_windows_ui_dom_adapter_v1.py:116: AssertionError</failure></testcase></testsuite></testsuites>
+--- /dev/null
++++ b/P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_EXTRACTED_REPLAY.json
+@@ -0,0 +1,12 @@
++{
++  "status": "PASS",
++  "replayed_archive_sha256": "cb06eb3ff7a3e7f7e9c6b18e87661ea72114fabb41262ce39fa68e6c51e1c351",
++  "source_and_test_hashes_match_extracted_payload": true,
++  "tests": 5,
++  "passed": 5,
++  "failures": 0,
++  "errors": 0,
++  "skipped": 0,
++  "junit": "P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_EXTRACTED_REPLAY.xml",
++  "scope": "LLVM verifier, Invoke successors, MLIR scope isolation, complete LLD link/WABT chain, WABT native sections and control relations"
++}
+--- /dev/null
++++ b/P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_EXTRACTED_REPLAY.xml
+@@ -0,0 +1 @@
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="5" time="7.495" timestamp="2026-12-14T22:13:36.498109+01:00" hostname="DESKTOP-Q5MD7J7"><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_c_api_verifier_rejects_non_dominating_use_and_projects_native_error" time="2.984" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_invoke_successors_are_preserved_as_static_exception_edges" time="1.104" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_mlir_native_operation_projection_uses_generic_printer_and_candidate_bindings" time="0.382" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_llvm_lld_wabt_complete_link_validation_wat_and_reencoding_chain" time="2.134" /><testcase classname="tests.integration.test_translation_composition_v1" name="test_wabt_projection_preserves_native_module_sections_and_control_relations" time="0.644" /></testsuite></testsuites>
+--- /dev/null
++++ b/P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_QUALIFICATION.json
+@@ -0,0 +1,108 @@
++{
++  "campaign": "P1 native operational reconstruction continuation, 2026-12-14",
++  "prior_archive_sha256": "036bd8f7ceaa750cd4e6d9017d9c78db2ba3cda4f56848fc98c8956b1fcc120a",
++  "qualification_status": "PARTIAL_INTERMITTENT_UIA_FAILURE",
++  "consolidated_junit": {
++    "path": "P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_CONSOLIDATED.xml",
++    "tests": 123,
++    "passed": 122,
++    "failures": 1,
++    "errors": 0,
++    "skipped": 0
++  },
++  "failure": {
++    "test": "test_controlled_browser_dom_and_windows_uia_share_structural_ir",
++    "observed": "local UIA counter was 2, expected 1",
++    "assertion_weakened": false,
++    "isolated_replay": {
++      "path": "P1_TRANSLATOR_UIA_REPLAY_20261214.xml",
++      "tests": 1,
++      "passed": 1,
++      "failures": 0
++    }
++  },
++  "llvm": {
++    "verifier": "LLVMVerifyModule with LLVMReturnStatusAction",
++    "native_diagnostic_preserved": true,
++    "non_dominating_use_refused_before_projection": true,
++    "process_abort": false,
++    "invoke_successors_projected": true,
++    "program_executed": false
++  },
++  "mlir": {
++    "scope_isolation_test_passed": true,
++    "same_ssa_names_in_separate_functions_not_linked": true,
++    "unresolved_scope_relations_remain_unknown": true,
++    "native_c_api_binding_available": false
++  },
++  "wasm": {
++    "lld_version": "Ubuntu LLD 18.1.3",
++    "chain": "LLVM IR -> relocatable wasm object -> wasm-ld final module -> WABT validation -> WAT -> WABT validation after re-encoding",
++    "qualified_on_controlled_fixture": true,
++    "module_instantiated": false,
++    "code_executed": false,
++    "operation_records_to_wat": "bounded structural reconstruction, not original-source or byte-identical inverse"
++  },
++  "wabt_projection": {
++    "native_sections": [
++      "type",
++      "import",
++      "function",
++      "table",
++      "memory",
++      "global",
++      "export",
++      "code"
++    ],
++    "candidate_relations": [
++      "control region open/close",
++      "else to if",
++      "branch depth target",
++      "direct call target"
++    ],
++    "module_instantiated": false
++  },
++  "ir_tokens_exercised_across_complementary_sources": [
++    "VALUE",
++    "STATE",
++    "READ",
++    "WRITE",
++    "FLOW",
++    "COND",
++    "LOOP",
++    "CALL",
++    "RETURN",
++    "EVENT",
++    "TIME",
++    "ERROR"
++  ],
++  "coverage_note": "Complementary producer coverage; not all tokens are established by each family. Relations are candidate structural bindings; order is not causality.",
++  "source_sha256": {
++    "obsidia_translation_composition_v1.py": "e79c3a0588031fd8d6262773348b1e8042cf7cf872f10e794ebb5fbcf5cc6c28",
++    "obsidia_llvm_native_binding_v1.py": "fe7c756d3a47ea996739e310c2e486da42f2e516dca4eee19b80caf6c7f52cd1",
++    "obsidia_industrial_operation_projection_v1.py": "a8bec206deaf2013b563a068de806af56accddf419709ffdea94b5d2142a4e73",
++    "obsidia_ir_trace_v1.py": "41bb2975817c86dc24767e638f99a816f3fda0d903b4e25537bf182d39114ff3",
++    "obsidia_windows_ui_dom_adapter_v1.py": "5d02a117ac24b9dd770c44340ef171843f1ae0cbd3c14657b0c376fdd747540b",
++    "tests/integration/test_translation_composition_v1.py": "c3cbe03c8a1c87c6075385cd2b8a3efe6d97895479ad195956310d692cf4ae4e",
++    "tests/integration/test_windows_ui_dom_adapter_v1.py": "57e669f3dc091559fb05d12638affb5a4be9acd3ffab5355caecb55804003c3d"
++  },
++  "authority": {
++    "KX108_ONLY": true,
++    "FREEZE": "HOLD",
++    "RELEASE": "HOLD",
++    "kx108_mother_modified": false,
++    "arbitrary_program_or_module_execution": false
++  },
++  "extracted_replay": {
++    "status": "PASS",
++    "tests": 5,
++    "passed": 5,
++    "failures": 0,
++    "errors": 0,
++    "skipped": 0,
++    "junit": "P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_FINAL_EXTRACTED_REPLAY.xml",
++    "replayed_archive_sha256": "cb06eb3ff7a3e7f7e9c6b18e87661ea72114fabb41262ce39fa68e6c51e1c351",
++    "scope": "LLVM verifier, Invoke successors, MLIR scope isolation, complete LLD link/WABT chain, WABT native sections and control relations",
++    "note": "The final archive update after this replay adds only this receipt/report and regenerates checkpoint/report manifests; runtime sources and tests are unchanged."
++  }
++}
+--- a/P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_README.md
++++ b/P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_README.md
+@@ -1,11 +1,13 @@
+-# P1 native operational projection and industrial reconstruction
+-
+-Base archive SHA256: `6c75a60c95f2830e61813fc1eaccdf6a524cb8df88fd73bdf0d9c14909697d9a`.
+-
+-This package carries forward the complete audited archive and includes the changed runtime sources, tests, complete delta, qualification results, JUnit, checkpoint and matrix. LLVM uses LLVM C API module parsing and iterators. MLIR uses native verified generic operation printing. WebAssembly uses WABT validation and disassembly.
+-
+-Qualification: 89 PASS, 0 failures, 0 errors, 0 skips. LLVM fixture exercised VALUE, STATE, READ, WRITE, FLOW, COND, LOOP, CALL and RETURN as candidate bindings; EVENT, TIME and ERROR remain unrepresented. MLIR/WASM mappings are candidate-only. No source program or WASM module was executed or instantiated. No causal relation is claimed.
+-
+-Coverage remains bounded: 318 LLVM passes discovered, 64 sampled, 59 qualified; 44 MLIR dialects discovered, 11 representative profiles qualified. `wasm-ld` is missing. APT simulation indicates packages `lld-18` and `lld`; actual installation needs sudo and was not performed. Windows C: free space was approximately 113.8 GB; WSL root reported approximately 1.0 TB available.
+-
+-Authority status: `KX108_ONLY`, `FREEZE=HOLD`, `RELEASE=HOLD`. KX108 mother unchanged; no commit/push.
++P1 Native Operational Reconstruction - final continuation package
++
++Base audited archive SHA256: 036bd8f7ceaa750cd4e6d9017d9c78db2ba3cda4f56848fc98c8956b1fcc120a
++
++Preserves all 105 base entries; replaces updated runtime sources/tests; updates checkpoint and capability matrix; includes complete delta, qualification report, JUnit receipts and manifest. Prior archive remains unchanged.
++
++Consolidated campaign: 123 tests, 122 passed, one failed, zero errors/skips. Sole full-suite failure: controlled UIA browser fixture count 2 versus 1. Unchanged assertion passed isolated replay (1/1). Separate extracted replay passed 5/5 for LLVM verifier, Invoke successors, MLIR scope isolation, complete LLD link/WABT chain, WABT native sections/control relations. Campaign status remains PARTIAL until UIA fixture stability.
++
++Bounded behaviors include LLVMVerifyModule native refusal, Invoke successors, MLIR function-scope isolation, WABT module/control projection, and LLVM IR -> relocatable wasm object -> wasm-ld 18.1.3 -> linked module validation -> WAT -> re-encoded module validation. No analyzed source or WASM module was executed or instantiated. WAT reconstruction uses projected operation records for the tested subset; it is structural, not source reconstruction or byte identity.
++
++IR primitive coverage is complementary; no family covers all 12. Static structures, captured events, timestamps, diagnostics, candidate relations, and runtime execution remain distinct. No causality or authority is inferred. No accessible MLIR C API binding was detected. Unresolved scopes/relations stay unknown. WABT reconstruction refuses unsupported module sections.
++
++KX108_ONLY; FREEZE=HOLD; RELEASE=HOLD; KX108 mother unchanged; no commit/push; no arbitrary source/module execution.
+--- /dev/null
++++ b/P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_UIA_REPLAY_20261214.xml
+@@ -0,0 +1 @@
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="6.406" timestamp="2026-12-14T22:08:34.592932+01:00" hostname="DESKTOP-Q5MD7J7"><testcase classname="tests.integration.test_windows_ui_dom_adapter_v1" name="test_controlled_browser_dom_and_windows_uia_share_structural_ir" time="6.355" /></testsuite></testsuites>
+--- a/assembly/g1_g2_runtime_v1/obsidia_industrial_operation_projection_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_industrial_operation_projection_v1.py
+@@ -20,6 +20,8 @@
+ 
+ _MLIR_OP = re.compile(r'^\s*(?P<results>(?:%[-\w.$#]+(?:\s*,\s*%[-\w.$#]+)*\s*=\s*)?)"(?P<name>[\w.]+)"')
+ _SSA = re.compile(r'%[-\w.$#]+')
++_MLIR_BLOCK = re.compile(r'^\s*\^(?P<label>[-\w.$#]+)(?:\((?P<args>.*)\))?:\s*$')
++_MLIR_SUCCESSOR = re.compile(r'\^[-\w.$#]+')
+ _MLIR_TOKEN = {
+     "arith.constant": "VALUE", "func.call": "CALL", "func.call_indirect": "CALL",
+     "func.return": "RETURN", "llvm.call": "CALL", "llvm.return": "RETURN",
+@@ -44,8 +46,49 @@
+     operations: list[dict[str, Any]] = []
+     nodes: list[dict[str, Any]] = []
+     relations: list[dict[str, Any]] = []
+-    definitions: dict[str, str] = {}
++    regions: list[dict[str, Any]] = []
++    blocks: list[dict[str, Any]] = []
++    frames: list[dict[str, Any]] = [{"scope_id":"mlir-region:root", "parent":None, "definitions":{}}]
++    blocks_by_scope: dict[tuple[str,str],str] = {}
++    pending_successors: list[tuple[str,str,str,str,int]] = []
++
++    def resolve_visible(scope_id: str, name: str) -> str | None:
++        frame=next((item for item in reversed(frames) if item["scope_id"]==scope_id),None)
++        while frame:
++            found=frame["definitions"].get(name)
++            if found: return found
++            parent=frame["parent"]
++            frame=next((item for item in reversed(frames) if item["scope_id"]==parent),None)
++        return None
++
+     for line_no, line in enumerate(text.splitlines(), 1):
++        stripped=line.lstrip()
++        if stripped.startswith("})") and len(frames)>1:
++            frames.pop()
++        scope_id=frames[-1]["scope_id"]
++        block_match=_MLIR_BLOCK.match(line)
++        if block_match:
++            label=block_match.group("label")
++            block_id=f"{scope_id}:block:{label}"
++            blocks_by_scope[(scope_id,label)]=block_id
++            arg_text=block_match.group("args") or ""
++            arg_names=_SSA.findall(arg_text)
++            args=[]
++            for arg_index,arg_name in enumerate(arg_names):
++                value_id=f"{block_id}:arg:{arg_index}:{arg_name}"
++                frames[-1]["definitions"][arg_name]=value_id
++                args.append({"native_id":value_id,"native_name":arg_name,"argument_index":arg_index,
++                    "native_type_text":arg_text})
++                nodes.append({"node_id":f"irn_{len(nodes)}","primitive":"VALUE",
++                    "payload":{"native_value_id":value_id,"native_value":arg_name,
++                        "value_class":"MLIR_BLOCK_ARGUMENT","block_id":block_id,
++                        "native_type_text":arg_text},
++                    "source_ref":f"{source_ref}#line:{line_no}",
++                    "epistemic_status":"NATIVE_MLIR_REGION_ARGUMENT_STATIC",
++                    "execution_performed":False})
++            blocks.append({"native_id":block_id,"native_label":label,"region_id":scope_id,
++                "arguments":args,"printer_line":line_no})
++            continue
+         match = _MLIR_OP.match(line)
+         if not match:
+             continue
+@@ -66,15 +109,19 @@
+                         operand_text = tail[1:index]
+                         break
+         operands = _SSA.findall(operand_text)
+-        row = {"native_id": op_id, "native_operation": op_name,
++        successors=[label[1:] for label in _MLIR_SUCCESSOR.findall(operand_text)]
++        row = {"native_id": op_id, "region_id":scope_id,"native_operation": op_name,
+             "native_line": line[:8192], "printer_line": line_no,
+             "native_results": names, "native_operands": operands,
++            "native_successors":successors,
++            "native_type_and_attribute_text":tail[:4096],
+             "mapping_status": "CANDIDATE_TOKEN_MAPPING" if op_name in _MLIR_TOKEN else "NATIVE_ONLY_UNMAPPED"}
+         operations.append(row)
+         for result in names:
+-            definitions[result] = op_id
++            value_id=f"{scope_id}:value:{op_id}:{result}"
++            frames[-1]["definitions"][result]=value_id
+             nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": "VALUE",
+-                "payload": {"native_value": result, "defining_operation": op_id,
++                "payload": {"native_value_id":value_id,"native_value": result, "defining_operation": op_id,
+                     "native_operation": op_name}, "source_ref": f"{source_ref}#line:{line_no}",
+                 "epistemic_status": "NATIVE_MLIR_PRINTER_STRUCTURE_STATIC",
+                 "execution_performed": False})
+@@ -88,10 +135,37 @@
+                 "epistemic_status": "CANDIDATE_BINDING_FROM_NATIVE_MLIR_OPERATION",
+                 "execution_performed": False})
+         for operand in operands:
+-            if operand in definitions:
+-                relations.append({"from_native_id": op_id, "to_native_id": definitions[operand],
++            definition=resolve_visible(scope_id,operand)
++            if definition:
++                relations.append({"from_native_id": op_id, "to_native_id": definition,
+                     "relation": "MLIR_NATIVE_RESULT_OPERAND_REFERENCE", "canonical": False,
+                     "causal": False, "operand": operand})
++        for successor_index,label in enumerate(successors):
++            if blocks_by_scope.get((scope_id,label)):
++                relations.append({"from_native_id":op_id,"to_native_id":blocks_by_scope[(scope_id,label)],
++                    "relation":"MLIR_NATIVE_BLOCK_SUCCESSOR","canonical":False,"causal":False,
++                    "successor_index":successor_index})
++            else:
++                pending_successors.append((op_id,scope_id,label,op_name,successor_index))
++        region_count=line.count("({")
++        for region_index in range(region_count):
++            region_id=f"mlir-region:{op_id}:{region_index}"
++            regions.append({"native_id":region_id,"owner_operation_id":op_id,
++                "region_index":region_index,"scope_resolution":"CANDIDATE_FROM_NATIVE_GENERIC_PRINTER"})
++            if region_count==1:
++                frames.append({"scope_id":region_id,"parent":scope_id,"definitions":{}})
++            else:
++                # The generic printer may emit multiple sibling regions on one
++                # header. Without native C bindings, do not guess their lexical
++                # scope/order; retain them and mark relations unknown.
++                regions[-1]["scope_resolution"]="MULTIPLE_REGIONS_SCOPE_UNKNOWN"
++                frames.append({"scope_id":region_id,"parent":None,"definitions":{}})
++    for op_id,scope_id,label,op_name,successor_index in pending_successors:
++        target=blocks_by_scope.get((scope_id,label))
++        if target:
++            relations.append({"from_native_id":op_id,"to_native_id":target,
++                "relation":"MLIR_NATIVE_BLOCK_SUCCESSOR","canonical":False,"causal":False,
++                "successor_index":successor_index})
+     if not operations:
+         raise NativeProjectionError("MLIR_GENERIC_OPERATION_STRUCTURE_NOT_FOUND")
+     counts = {token: sum(node["primitive"] == token for node in nodes) for token in IR_TOKENS}
+@@ -101,24 +175,37 @@
+         "source_representation": "MLIR_GENERIC_OPERATION_TEXT", "source_ref": source_ref,
+         "source_sha256": hashlib.sha256(text.encode()).hexdigest(),
+         "native_operation_count": len(operations), "native_operations": operations,
+-        "relationships": relations, "nodes": nodes, "primitive_counts": counts,
++        "regions":regions,"blocks":blocks,"relationships": relations, "nodes": nodes, "primitive_counts": counts,
+         "unrepresented_primitives": [token for token, count in counts.items() if not count],
+         "native_printer_text_preserved": text, "source_executed": False,
+         "authority": {"decision_authority": "KX108_ONLY", "allowed_to_decide": False,
+             "allowed_to_act": False, "execution_authorized": False, "readonly": True},
+         "unknowns": ["NATIVE_PRINTER_LINES_ARE_NOT_RUNTIME_OBSERVATIONS",
+             "UNMAPPED_DIALECT_OPERATIONS_RETAINED_WITHOUT_TOKEN_MAPPING",
+-            "CANDIDATE_MAPPINGS_REQUIRE_CONTRACT_QUALIFICATION", "NO_CAUSALITY_CLAIM"]})
++            "CANDIDATE_MAPPINGS_REQUIRE_CONTRACT_QUALIFICATION", "NO_CAUSALITY_CLAIM",
++            "MULTIPLE_SIBLING_REGION_SCOPES_REMAIN_UNKNOWN_WITHOUT_MLIR_C_BINDINGS"]})
+ 
+ 
+ _WASM_FUNCTION = re.compile(r"^\s*[0-9a-fA-F]+\s+func\[(\d+)\](?:\s+<([^>]+)>)?:\s*$")
+ _WASM_INSTRUCTION = re.compile(
+     r"^\s*[0-9a-fA-F]+:\s+((?:[0-9a-fA-F]{2}\s+)+)\|\s*([a-z][a-z0-9_.]*)\s*(.*?)\s*$")
++_WASM_SECTION = re.compile(r"^\s*(Type|Import|Function|Table|Memory|Global|Export|Start|Element|Code|Data|Custom)\[(\d+)\]:\s*$")
++_WASM_TYPE = re.compile(r"^\s*-\s*type\[(\d+)\]\s*\((.*?)\)\s*->\s*(.+?)\s*$")
++_WASM_FUNCTION_RECORD = re.compile(r"^\s*-\s*func\[(\d+)\]\s+sig=(\d+)(?:\s+<([^>]+)>)?")
++_WASM_EXPORT = re.compile(r'^\s*-\s*(func|global|table|memory)\[(\d+)\].*?->\s*"([^"]+)"')
+ _WASM_TOKEN = {"call": "CALL", "call_indirect": "CALL", "return": "RETURN",
+     "br": "FLOW", "br_table": "FLOW", "br_if": "COND", "if": "COND",
+     "loop": "LOOP", "i32.load": "READ", "i64.load": "READ", "f32.load": "READ",
+     "f64.load": "READ", "i32.store": "WRITE", "i64.store": "WRITE",
+     "f32.store": "WRITE", "f64.store": "WRITE"}
++_WASM_OPCODE_BYTE = {"call":"10","call_indirect":"11","return":"0f","br":"0c",
++    "br_if":"0d","br_table":"0e","block":"02","loop":"03","if":"04",
++    "else":"05","end":"0b","local.get":"20","local.set":"21","local.tee":"22",
++    "global.get":"23","global.set":"24","i32.const":"41","i64.const":"42",
++    "f32.const":"43","f64.const":"44","i32.add":"6a","i32.sub":"6b",
++    "i32.mul":"6c","i64.add":"7c","i64.sub":"7d","i64.mul":"7e",
++    "i32.load":"28","i64.load":"29","f32.load":"2a","f64.load":"2b",
++    "i32.store":"36","i64.store":"37","f32.store":"38","f64.store":"39"}
+ 
+ 
+ def project_wabt_disassembly(text: str, *, source_ref: str) -> dict[str, Any]:
+@@ -127,8 +214,49 @@
+     functions: list[dict[str, Any]] = []
+     instructions: list[dict[str, Any]] = []
+     nodes: list[dict[str, Any]] = []
++    sections: list[dict[str, Any]] = []
++    section_entries: list[dict[str, Any]] = []
++    operation_relations: list[dict[str, Any]] = []
++    types: list[dict[str, Any]] = []
++    exports: list[dict[str, Any]] = []
++    function_signatures: list[dict[str, Any]] = []
++    current_section: str | None = None
+     current: dict[str, Any] | None = None
+     for line_no, line in enumerate(text.splitlines(), 1):
++        section_match=_WASM_SECTION.match(line)
++        if section_match:
++            current_section=section_match.group(1).lower()
++            sections.append({"name":current_section,"entry_count":int(section_match.group(2)),"printer_line":line_no})
++            continue
++        # Preserve WABT's native section rows instead of reducing a module to
++        # type/function/export counts. Parsed indices remain references into
++        # the module; names alone are never used as identities.
++        if current_section and line.lstrip().startswith("-"):
++            native_line=line.strip()
++            entry_match=re.match(r"^-\s*(?:(func|global|table|memory|type|param|result|local)\[(\d+)\])?\s*(.*)$",native_line)
++            section_entries.append({"section":current_section,
++                "ordinal":sum(1 for entry in section_entries if entry["section"]==current_section),
++                "native_kind":entry_match.group(1) if entry_match else None,
++                "native_index":int(entry_match.group(2)) if entry_match and entry_match.group(2) else None,
++                "native_line":native_line,"printer_line":line_no,
++                "references":re.findall(r"\b(?:sig|type|func|global|table|memory|offset|initial|max)=([^\s,]+)",native_line)})
++        if current_section=="type":
++            type_match=_WASM_TYPE.match(line)
++            if type_match:
++                params=[part.strip() for part in type_match.group(2).split(",") if part.strip()]
++                result=type_match.group(3).strip()
++                types.append({"index":int(type_match.group(1)),"params":params,
++                    "results":[] if result in {"", "void"} else [result],"native_type_text":line.strip()})
++        if current_section=="function":
++            function_record=_WASM_FUNCTION_RECORD.match(line)
++            if function_record:
++                function_signatures.append({"index":int(function_record.group(1)),
++                    "type_index":int(function_record.group(2)),"native_name":function_record.group(3)})
++        if current_section=="export":
++            export_match=_WASM_EXPORT.match(line)
++            if export_match:
++                exports.append({"kind":export_match.group(1),"index":int(export_match.group(2)),
++                    "name":export_match.group(3),"native_line":line.strip()})
+         function_match = _WASM_FUNCTION.match(line)
+         if function_match:
+             current = {"native_id": f"wasm-func:{function_match.group(1)}",
+@@ -140,13 +268,20 @@
+             continue
+         machine_bytes = match.group(1).split()
+         mnemonic, immediate = match.group(2), match.group(3)
++        first_opcode=machine_bytes[0].lower() if machine_bytes else None
++        expected_opcode=_WASM_OPCODE_BYTE.get(mnemonic)
++        mapping_status=("OPCODE_BYTE_AND_NATIVE_MNEMONIC_MATCH" if expected_opcode==first_opcode else
++            "NATIVE_ONLY_UNMAPPED" if expected_opcode is None else "OPCODE_BYTE_MNEMONIC_MISMATCH")
+         native_id = f"{current['native_id']}:inst:{len(instructions)}"
+         row = {"native_id": native_id, "function_id": current["native_id"],
+             "machine_bytes": machine_bytes, "native_opcode": mnemonic,
+             "native_immediate": immediate, "disassembly_line": line[:4096],
++            "opcode_byte":first_opcode,"opcode_mapping_status":mapping_status,
+             "printer_line": line_no, "executed": False}
+         instructions.append(row)
+-        token = _WASM_TOKEN.get(mnemonic)
++        if expected_opcode and expected_opcode!=first_opcode:
++            raise NativeProjectionError("WASM_OPCODE_BYTE_MNEMONIC_MISMATCH")
++        token = _WASM_TOKEN.get(mnemonic) if mapping_status=="OPCODE_BYTE_AND_NATIVE_MNEMONIC_MATCH" else None
+         if token:
+             nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": token,
+                 "payload": {"native_instruction_id": native_id, "function_id": current["native_id"],
+@@ -163,12 +298,60 @@
+                 "execution_performed": False})
+     if not functions or not instructions:
+         raise NativeProjectionError("WASM_FUNCTION_DISASSEMBLY_STRUCTURE_NOT_FOUND")
++    function_by_index={item["index"]:item for item in functions}
++    for signature in function_signatures:
++        if signature["index"] in function_by_index:
++            function_by_index[signature["index"]].update({"type_index":signature["type_index"],
++                "function_section_name":signature.get("native_name")})
++    # Derive only relations exposed by WABT's decoded opcode stream. This is
++    # structural control information, not runtime execution or causality.
++    controls_by_function: dict[str,list[dict[str,Any]]] = {}
++    for row in instructions:
++        function_id=row["function_id"]
++        stack=controls_by_function.setdefault(function_id,[])
++        opcode=row["native_opcode"]
++        immediate=row["native_immediate"].strip()
++        if opcode in {"block","loop","if"}:
++            primitive={"block":"WASM_CONTROL_BLOCK","loop":"WASM_CONTROL_LOOP","if":"WASM_CONTROL_IF"}[opcode]
++            node={"native_id":row["native_id"],"kind":primitive,"closed_by":None}
++            operation_relations.append({"from_native_id":row["native_id"],"to_native_id":row["native_id"],
++                "relation":"WASM_NATIVE_CONTROL_REGION_OPEN","region_kind":primitive})
++            stack.append(node)
++        elif opcode=="else":
++            if stack and stack[-1]["kind"]=="WASM_CONTROL_IF":
++                operation_relations.append({"from_native_id":row["native_id"],"to_native_id":stack[-1]["native_id"],
++                    "relation":"WASM_NATIVE_ELSE_FOR_IF"})
++            else:
++                operation_relations.append({"from_native_id":row["native_id"],"to_native_id":None,
++                    "relation":"WASM_NATIVE_CONTROL_RELATION_UNKNOWN","reason":"ELSE_WITHOUT_OPEN_IF"})
++        elif opcode=="end":
++            if stack:
++                opened=stack.pop(); opened["closed_by"]=row["native_id"]
++                operation_relations.append({"from_native_id":row["native_id"],"to_native_id":opened["native_id"],
++                    "relation":"WASM_NATIVE_CONTROL_REGION_CLOSE"})
++        elif opcode in {"br","br_if","br_table"}:
++            depths=[int(value) for value in re.findall(r"(?<![A-Za-z_])\d+",immediate)]
++            if depths and all(depth < len(stack) for depth in depths):
++                for depth in depths:
++                    operation_relations.append({"from_native_id":row["native_id"],
++                        "to_native_id":stack[-1-depth]["native_id"],"relation":"WASM_NATIVE_BRANCH_DEPTH_TARGET",
++                        "depth":depth,"conditional":opcode!="br"})
++            else:
++                operation_relations.append({"from_native_id":row["native_id"],"to_native_id":None,
++                    "relation":"WASM_NATIVE_CONTROL_RELATION_UNKNOWN","reason":"BRANCH_DEPTH_UNRESOLVED"})
++        elif opcode in {"call","call_indirect"}:
++            target=re.match(r"(\d+)",immediate)
++            operation_relations.append({"from_native_id":row["native_id"],
++                "to_native_id":f"wasm-func:{target.group(1)}" if target and opcode=="call" else None,
++                "relation":"WASM_NATIVE_DIRECT_CALL_TARGET" if target and opcode=="call" else "WASM_NATIVE_INDIRECT_CALL_TARGET_UNKNOWN"})
+     counts = {token: sum(node["primitive"] == token for node in nodes) for token in IR_TOKENS}
+     return _seal({"schema": "P1_WASM_OPERATION_PROJECTION_CANDIDATE_V1",
+         "contract_status": "CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
+         "source_ir_spec_sha256": IR_SOURCE_SPEC_SHA256, "ir_alphabet": sorted(IR_TOKENS),
+         "source_representation": "WASM_NATIVE_DISASSEMBLY", "source_ref": source_ref,
+-        "source_sha256": hashlib.sha256(text.encode()).hexdigest(), "functions": functions,
++        "source_sha256": hashlib.sha256(text.encode()).hexdigest(), "sections":sections,
++        "section_entries":section_entries,"operation_relations":operation_relations,
++        "types":types,"exports":exports,"functions": functions,
+         "instructions": instructions, "nodes": nodes, "primitive_counts": counts,
+         "unrepresented_primitives": [token for token, count in counts.items() if not count],
+         "native_disassembly_preserved": text, "module_instantiated": False, "code_executed": False,
+@@ -177,3 +360,135 @@
+         "unknowns": ["STATIC_DISASSEMBLY_DOES_NOT_ESTABLISH_DYNAMIC_EXECUTION",
+             "WABT_TEXT_IS_A_NATIVE_PROJECTION_NOT_A_CAUSAL_TRACE",
+             "CANDIDATE_OPCODE_BINDINGS_REQUIRE_CONTRACT_QUALIFICATION", "NO_CAUSALITY_CLAIM"]})
++
++
++_WAT_ALLOWED_OPCODE_TYPES={"local.get","local.set","local.tee","global.get","global.set",
++    "i32.const","i64.const","f32.const","f64.const","i32.add","i32.sub","i32.mul",
++    "i64.add","i64.sub","i64.mul","call","return","br","br_if","block","loop","if","else","end",
++    "i32.load","i64.load","f32.load","f64.load","i32.store","i64.store","f32.store","f64.store"}
++
++
++def reconstruct_wat_from_operation_projection(projection: Any) -> dict[str, Any]:
++    """Rebuild a bounded WAT subset from the projected native records alone."""
++    if type(projection) is dict and projection.get("representation")=="IR_OPERATIONAL_STRUCTURE":
++        projection=projection.get("native_output")
++    if type(projection) is not dict or projection.get("schema")!="P1_WASM_OPERATION_PROJECTION_CANDIDATE_V1":
++        raise NativeProjectionError("WASM_OPERATION_PROJECTION_REQUIRED")
++    supplied=projection.get("projection_sha256")
++    body={key:value for key,value in projection.items() if key!="projection_sha256"}
++    expected=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
++    if supplied!=expected or projection.get("source_representation")!="WASM_NATIVE_DISASSEMBLY":
++        raise NativeProjectionError("WASM_OPERATION_PROJECTION_DIGEST_OR_SOURCE_INVALID")
++    forbidden={"import","memory","table","global","start","element","data"}
++    if any(section.get("name") in forbidden for section in projection.get("sections",[])):
++        raise NativeProjectionError("WASM_STRUCTURAL_RECONSTRUCTION_UNSUPPORTED_SECTION")
++    types=projection.get("types"); functions=projection.get("functions")
++    instructions=projection.get("instructions"); exports=projection.get("exports")
++    if type(types) is not list or type(functions) is not list or type(instructions) is not list:
++        raise NativeProjectionError("WASM_STRUCTURAL_RECONSTRUCTION_RECORDS_MISSING")
++    type_by_index={item.get("index"):item for item in types}
++    rows_by_function: dict[int,list[dict[str,Any]]]={}
++    for row in instructions:
++        try: func_index=int(row["function_id"].split(":",1)[1])
++        except Exception as exc: raise NativeProjectionError("WASM_FUNCTION_REFERENCE_INVALID") from exc
++        rows_by_function.setdefault(func_index,[]).append(row)
++    if [fn.get("index") for fn in functions]!=sorted(fn.get("index") for fn in functions):
++        raise NativeProjectionError("WASM_FUNCTION_ORDER_UNSUPPORTED")
++    aliases={fn["index"]:f"$p1_func_{fn['index']}" for fn in functions}
++    lines=["(module"]
++    for type_row in types:
++        params=type_row.get("params",[]); results=type_row.get("results",[])
++        if any(value not in {"i32","i64","f32","f64"} for value in params+results):
++            raise NativeProjectionError("WASM_STRUCTURAL_RECONSTRUCTION_TYPE_UNSUPPORTED")
++        rendered="(type $p1_type_{} (func".format(type_row["index"])
++        if params: rendered+=" (param "+" ".join(params)+")"
++        if results: rendered+=" (result "+" ".join(results)+")"
++        lines.append("  "+rendered+"))")
++    for fn in functions:
++        index=fn.get("index"); type_index=fn.get("type_index"); signature=type_by_index.get(type_index)
++        if type(signature) is not dict or index not in rows_by_function:
++            raise NativeProjectionError("WASM_FUNCTION_TYPE_OR_BODY_UNAVAILABLE")
++        lines.append(f"  (func {aliases[index]} (type $p1_type_{type_index})")
++        body_rows=rows_by_function[index]
++        if body_rows and body_rows[-1].get("native_opcode")=="end": body_rows=body_rows[:-1]
++        for row in body_rows:
++            opcode=row.get("native_opcode"); immediate=row.get("native_immediate","").strip()
++            machine_bytes=row.get("machine_bytes",[]); expected_opcode=_WASM_OPCODE_BYTE.get(opcode)
++            if opcode not in _WAT_ALLOWED_OPCODE_TYPES or not machine_bytes or machine_bytes[0].lower()!=expected_opcode:
++                raise NativeProjectionError("WASM_STRUCTURAL_RECONSTRUCTION_OPCODE_UNSUPPORTED")
++            if opcode in {"call","br","br_if","local.get","local.set","local.tee","global.get","global.set"}:
++                if not re.fullmatch(r"\d+",immediate):
++                    raise NativeProjectionError("WASM_STRUCTURAL_RECONSTRUCTION_IMMEDIATE_UNSUPPORTED")
++            elif opcode.endswith(".const"):
++                if not re.fullmatch(r"-?\d+(?:\.\d+)?",immediate):
++                    raise NativeProjectionError("WASM_STRUCTURAL_RECONSTRUCTION_CONSTANT_UNSUPPORTED")
++            elif opcode in {"i32.load","i64.load","f32.load","f64.load","i32.store","i64.store","f32.store","f64.store"}:
++                if immediate and not re.fullmatch(r"(?:offset=\d+\s+)?align=\d+",immediate):
++                    raise NativeProjectionError("WASM_STRUCTURAL_RECONSTRUCTION_MEMORY_ARGUMENT_UNSUPPORTED")
++            elif immediate:
++                raise NativeProjectionError("WASM_STRUCTURAL_RECONSTRUCTION_UNEXPECTED_IMMEDIATE")
++            lines.append("    "+opcode+(" "+immediate if immediate else ""))
++        lines.append("  )")
++    for export in exports or []:
++        if export.get("kind")!="func" or export.get("index") not in aliases:
++            raise NativeProjectionError("WASM_STRUCTURAL_RECONSTRUCTION_EXPORT_UNSUPPORTED")
++        name=json.dumps(export["name"],ensure_ascii=True)
++        lines.append(f"  (export {name} (func {aliases[export['index']]}))")
++    lines.append(")")
++    wat="\n".join(lines)+"\n"
++    return {"representation":"WAT_TEXT","native_output":wat,
++        "producer":"P1_STRUCTURAL_WASM_WAT_RECONSTRUCTOR_FROM_IR_RECORDS",
++        "reconstruction_class":"STRUCTURAL_RECONSTRUCTION","source_original_used":False,
++        "source_bytes_used":False,"module_instantiated":False,"code_executed":False,
++        "execution_authorized":False,"allowed_to_act":False,
++        "information_loss":["CUSTOM_SECTIONS_OR_UNSUPPORTED_SECTIONS_REFUSED_OR_NOT_RECONSTRUCTED",
++            "BINARY_ENCODING_AND_ORIGINAL_SECTION_LAYOUT_NOT_RECONSTRUCTED"],
++        "validation_required":"WABT_NATIVE_VALIDATION"}
++
++
++def project_verified_trace_to_ir_operation_structure(value: Any) -> dict[str, Any]:
++    """Reuse verified native/lab trace producers without relabeling evidence."""
++    from obsidia_ir_operation_graph_v1 import (IROperationGraphError, operation_graph_to_trace,
++        trace_to_operation_graph, verify_ir_operation_graph)
++    from obsidia_ir_trace_v1 import IRTraceError, verify_trace_ir
++    try:
++        if type(value) is dict and value.get("representation")=="EVENT_OPERATION_GRAPH":
++            verify_ir_operation_graph(value)
++            trace=operation_graph_to_trace(value)
++        else:
++            trace=value
++            verify_trace_ir(trace)
++            value=trace_to_operation_graph(trace)
++            verify_ir_operation_graph(value)
++    except (IRTraceError,IROperationGraphError,TypeError) as exc:
++        raise NativeProjectionError("VERIFIED_IR_TRACE_OR_EVENT_GRAPH_REQUIRED:"+str(exc)) from exc
++    events=trace["events"]
++    nodes=[{"node_id":f"irn_{index}","primitive":event["primitive"],
++        "payload":event["payload"],"source_ref":event["source_ref"],
++        "capture":event["capture"],"phase":event["phase"],
++        "epistemic_status":event["epistemic_status"],
++        "observed_monotonic_ns":event.get("observed_monotonic_ns")} for index,event in enumerate(events)]
++    counts={token:sum(event["primitive"]==token for event in events) for token in IR_TOKENS}
++    clock_sources=[]
++    for event in events:
++        if event["primitive"]=="TIME":
++            payload=event.get("payload")
++            clock_sources.append({"capture":event["capture"],"observed_monotonic_ns":event.get("observed_monotonic_ns"),
++                "started_ns":payload.get("started_ns") if type(payload) is dict else None,
++                "ended_ns":payload.get("ended_ns") if type(payload) is dict else None,
++                "clock_domain":payload.get("clock_domain") if type(payload) is dict else None,
++                "unit":(payload.get("unit") if type(payload) is dict and type(payload.get("unit")) is str
++                    else "nanoseconds" if event["capture"]=="LOCAL_MONOTONIC_CLOCK" else "producer-defined")})
++    return _seal({"schema":"P1_VERIFIED_TRACE_OPERATION_PROJECTION_CANDIDATE_V1",
++        "contract_status":"REUSED_VERIFIED_TRACE_WITH_CANDIDATE_GRAPH_RELATIONS",
++        "source_ir_spec_sha256":IR_SOURCE_SPEC_SHA256,"ir_alphabet":sorted(IR_TOKENS),
++        "source_representation":"OBSIDIA_IR_L2_STRUCTURAL_V1","source_ir_sha256":trace["ir_sha256"],
++        "source_authenticity":trace["source"].get("authenticity"),
++        "source_provenance_status":trace["source"].get("provenance"),
++        "events":nodes,"relations":value["relations"],"primitive_counts":counts,
++        "primitives_exercised":sorted(token for token,count in counts.items() if count),
++        "time_sources":clock_sources,"capture_window":trace.get("capture_window"),
++        "relations_semantic":"NEXT_IN_CAPTURE_ORDER_NOT_CAUSALITY",
++        "unknowns":["SOURCE_AUTHENTICITY_IS_NOT_INFERRED","CAPTURE_ORDER_IS_NOT_CAUSALITY",
++            "PROBE_DECLARATIONS_RETAIN_THEIR_ORIGINAL_EPISTEMIC_STATUS"],
++        "execution_performed_by_projection":False,"authority":trace["authority"]})
+--- a/assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py
+@@ -12,6 +12,7 @@
+ import dis
+ import inspect
+ import json
++import math
+ import sys
+ import textwrap
+ import time
+@@ -40,6 +41,7 @@
+     "HTTPX_RESPONSE_EVENT_HOOK": ({"RETURN"}, "OBSERVED_IN_LOCAL_LAB"),
+     "HTTPX_TRANSPORT_ERROR": ({"ERROR"}, "OBSERVED_IN_LOCAL_LAB"),
+     "PLAYWRIGHT_DOM_EVENT_LISTENER": ({"EVENT"}, "OBSERVED_IN_LOCAL_LAB"),
++    "PLAYWRIGHT_DOM_PERFORMANCE_CLOCK": ({"TIME"}, "OBSERVED_IN_LOCAL_LAB"),
+ }
+ _TRACE_PROFILES = {
+     "LOCAL_PYTHON_TRANSITION_TRACE_V1",
+@@ -464,6 +466,13 @@
+                 or type(payload.get("target")) is not dict
+                 or type(payload.get("browser_sequence")) is not int):
+             raise IRTraceError("IR_TRACE_DOM_EVENT_PAYLOAD_INVALID")
++    if capture == "PLAYWRIGHT_DOM_PERFORMANCE_CLOCK":
++        value_ms=payload.get("value_ms") if type(payload) is dict else None
++        if (type(payload) is not dict or payload.get("clock_domain")!="BROWSER_PERFORMANCE_MONOTONIC"
++                or type(value_ms) not in (int,float) or not math.isfinite(value_ms) or value_ms<0
++                or type(payload.get("event_sequence")) is not int or payload["event_sequence"]<0
++                or payload.get("unit")!="milliseconds"):
++            raise IRTraceError("IR_TRACE_BROWSER_CLOCK_PAYLOAD_INVALID")
+     if capture == "PYTHON_OPCODE_TRACE":
+         if (type(payload) is not dict or type(payload.get("opcode")) is not str
+                 or type(payload.get("offset")) is not int):
+--- a/assembly/g1_g2_runtime_v1/obsidia_llvm_native_binding_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_llvm_native_binding_v1.py
+@@ -18,6 +18,28 @@
+ 
+ class LLVMNativeBindingError(ValueError):
+     pass
++
++
++def native_diagnostic_to_ir_error(diagnostic: str, *, source_ref: str, producer: str) -> dict[str, Any]:
++    """Project a captured tool diagnostic as a candidate ERROR record."""
++    if type(diagnostic) is not str or not diagnostic.strip() or len(diagnostic) > 4096:
++        raise LLVMNativeBindingError("NATIVE_DIAGNOSTIC_INVALID")
++    if type(source_ref) is not str or not source_ref.strip() or type(producer) is not str or not producer.strip():
++        raise LLVMNativeBindingError("NATIVE_DIAGNOSTIC_PROVENANCE_INVALID")
++    body = {"schema":"P1_NATIVE_DIAGNOSTIC_ERROR_CANDIDATE_V1",
++        "source_ir_spec_sha256":IR_SOURCE_SPEC_SHA256,"ir_alphabet":sorted(IR_TOKENS),
++        "node":{"node_id":"irn_error_0","primitive":"ERROR","payload":{
++            "producer":producer,"diagnostic_text":diagnostic,"diagnostic_sha256":hashlib.sha256(diagnostic.encode()).hexdigest()},
++            "source_ref":source_ref,"epistemic_status":"NATIVE_TOOL_DIAGNOSTIC_CAPTURED",
++            "execution_performed":False},
++        "contract_status":"CANDIDATE_DIAGNOSTIC_BINDING_NOT_CANONICAL_VERDICT",
++        "authority":{"decision_authority":"KX108_ONLY","allowed_to_decide":False,
++            "allowed_to_act":False,"execution_authorized":False,"readonly":True},
++        "unknowns":["DIAGNOSTIC_DOES_NOT_ESTABLISH_CAUSALITY_OR_KX108_VERDICT",
++            "LOCAL_TOOL_OUTPUT_IS_NOT_AN_INDEPENDENT_ATTESTATION"]}
++    body["projection_sha256"] = hashlib.sha256(json.dumps(body,sort_keys=True,
++        separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
++    return body
+ 
+ 
+ def find_llvm_c_api_library() -> str | None:
+@@ -53,6 +75,8 @@
+                           [ctypes.c_char_p, z, ctypes.c_char_p])
+     parse = _bind(lib, "LLVMParseIRInContext", ctypes.c_int,
+                   [p, p, ctypes.POINTER(p), ctypes.POINTER(p)])
++    verify_module = _bind(lib, "LLVMVerifyModule", ctypes.c_int,
++                  [p, ctypes.c_int, ctypes.POINTER(p)])
+     dispose_module = _bind(lib, "LLVMDisposeModule", None, [p])
+     dispose_message = _bind(lib, "LLVMDisposeMessage", None, [p])
+     first_fn = _bind(lib, "LLVMGetFirstFunction", p, [p])
+@@ -83,6 +107,7 @@
+         "CallInst", "InvokeInst", "CallBrInst", "ReturnInst", "BranchInst",
+         "SwitchInst", "IndirectBrInst", "LoadInst", "StoreInst", "Argument",
+         "ConstantInt", "ConstantFP", "Function", "GlobalVariable",
++        "CatchSwitchInst", "CatchReturnInst", "CleanupReturnInst",
+     )
+     predicates = {}
+     for name in predicate_names:
+@@ -129,6 +154,15 @@
+             if message:
+                 dispose_message(message)
+             raise LLVMNativeBindingError("LLVM_NATIVE_PARSE_REFUSED:" + diagnostic)
++        verify_message=p()
++        # LLVMReturnStatusAction=2: request the native verifier diagnostic and
++        # return; never select the aborting verifier mode in this runtime.
++        verify_status=verify_module(module,2,ctypes.byref(verify_message))
++        if verify_status:
++            diagnostic=text_from_cstring(verify_message)[:1200]
++            if verify_message: dispose_message(verify_message)
++            raise LLVMNativeBindingError("LLVM_NATIVE_VERIFY_REFUSED:"+diagnostic)
++        if verify_message: dispose_message(verify_message)
+ 
+         functions: list[dict[str, Any]] = []
+         blocks: list[dict[str, Any]] = []
+@@ -276,14 +310,20 @@
+                     is_branch = bool(predicates["BranchInst"](instruction))
+                     is_switch = bool(predicates["SwitchInst"](instruction))
+                     is_indirect = bool(predicates["IndirectBrInst"](instruction))
++                    successor_predicates=("InvokeInst","CallBrInst","CatchSwitchInst",
++                        "CatchReturnInst","CleanupReturnInst")
++                    exceptional_successor=any(predicates.get(name) and predicates[name](instruction)
++                        for name in successor_predicates)
+                     successors = []
+-                    if is_branch or is_switch or is_indirect:
++                    if is_branch or is_switch or is_indirect or exceptional_successor:
+                         for succ_index in range(int(successor_count(instruction))):
+                             succ = block_ids.get(key(successor(instruction, succ_index)))
+                             successors.append(succ)
+                             relations.append({"from_native_id": bid, "to_native_id": succ,
+                                 "via_instruction": iid, "relation": "LLVM_CFG_SUCCESSOR",
+-                                "canonical": False, "causal": False})
++                                "canonical": False, "causal": False,
++                                "native_terminator_class":"EXCEPTION_OR_INDIRECT_CONTROL" if exceptional_successor else "DIRECT_CONTROL",
++                                "successor_index":succ_index})
+                             row.setdefault("ir_flow_node_ids", []).append(add_primitive("FLOW", {
+                                 "from_block_id": bid, "to_block_id": succ, "instruction_id": iid,
+                                 "successor_index": succ_index, "executed": False}, f"{iid}:succ:{succ_index}"))
+--- a/assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py
+@@ -1083,12 +1083,15 @@
+ 
+ def _object_bytes_from_compiler_receipt(value: Any, *, expected_representation: str,
+                                         expected_format: str, expected_magic: bytes,
+-                                        max_bytes: int = 8_000_000) -> tuple[bytes, str]:
++                                        max_bytes: int = 8_000_000,
++                                        expected_linked: bool | None = False) -> tuple[bytes, str]:
+     if type(value) is not dict or value.get("representation") != expected_representation:
+         raise TranslationCompositionError("TYPED_COMPILER_OBJECT_RECEIPT_REQUIRED")
+     native = value.get("native_output")
+     if (type(native) is not dict or native.get("format") != expected_format
+-            or value.get("source_executed") is not False or value.get("linked") is not False):
++            or value.get("source_executed") is not False
++            or (expected_linked is not None and value.get("linked") is not expected_linked)
++            or (expected_representation=="WASM_BINARY" and value.get("module_instantiated") is not False)):
+         raise TranslationCompositionError("COMPILER_OBJECT_RECEIPT_PROFILE_MISMATCH")
+     encoded = native.get("bytes_base64")
+     if type(encoded) is not str or len(encoded) > ((max_bytes + 2) // 3) * 4 + 8:
+@@ -1225,6 +1228,21 @@
+   if len(p.stdout)>2000000: refuse("LLVM_OBJECT_OUTPUT_LIMIT")
+   out=p.stdout
+   print(json.dumps({"representation":target,"native_output":out.decode(errors="replace").replace(td,"<LAB_TEMP>"),"producer":"LLVM_NATIVE_OBJECT_TOOL","input_object_sha256":hashlib.sha256(raw).hexdigest(),"source_executed":False,"linked":False,"temporary_files_removed":True,"epistemic_status":"NATIVE_TOOL_OUTPUT_CAPTURED","process_isolation":"FIXED_TOOL_TEMPORARY_FILE_BOUNDS; OS_SANDBOX_NOT_ESTABLISHED"},sort_keys=True,separators=(",",":"))); raise SystemExit(0)
++elif target=="WASM_BINARY" and source_format=="WASM_RELOCATABLE_OBJECT":
++ if raw is None or len(raw)>8000000 or not raw.startswith(b"\x00asm\x01\x00\x00\x00"): refuse("LLVM_WASM_RELOCATABLE_OBJECT_INVALID")
++ tool=shutil.which("wasm-ld")
++ if not tool: refuse("WASM_LD_UNAVAILABLE")
++ with tempfile.TemporaryDirectory(prefix="p1-wasm-link-lab-") as td:
++  obj=pathlib.Path(td)/"fixture.o"; out=pathlib.Path(td)/"module.wasm"; obj.write_bytes(raw)
++  args=[tool,"--no-entry","--export-all","--no-gc-sections","-o",str(out),str(obj)]
++  env={"PATH":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","HOME":td,"TMPDIR":td,"LC_ALL":"C","LANG":"C"}
++  p=subprocess.run(args,cwd=td,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,shell=False,timeout=15,check=False)
++  if p.returncode: refuse("WASM_LD_LINK_REFUSED:"+p.stderr.decode(errors="replace")[-700:])
++  if not out.is_file() or out.stat().st_size>8000000: refuse("WASM_LD_OUTPUT_LIMIT_OR_MISSING")
++  linked=out.read_bytes()
++  if not linked.startswith(b"\x00asm\x01\x00\x00\x00"): refuse("WASM_LD_FINAL_MODULE_MAGIC_INVALID")
++  version=subprocess.run([tool,"--version"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,shell=False,timeout=5,check=False).stdout.decode(errors="replace").splitlines()[0]
++  print(json.dumps({"representation":"WASM_BINARY","native_output":{"format":"WASM_BINARY_BYTES_BASE64","length":len(linked),"sha256":hashlib.sha256(linked).hexdigest(),"bytes_base64":base64.b64encode(linked).decode("ascii")},"producer":"LLVM_LLD_WASM_NATIVE_LINKER","tool":"wasm-ld","tool_version":version,"tool_args":args[1:-1],"source_sha256":hashlib.sha256(raw).hexdigest(),"output_sha256":hashlib.sha256(linked).hexdigest(),"source_executed":False,"linked":True,"module_instantiated":False,"temporary_files_removed":True,"epistemic_status":"NATIVE_LINKER_OUTPUT_CAPTURED","process_isolation":"FIXED_TOOL_ARGUMENTS_BOUNDED_TEMPORARY_OBJECT; OS_SANDBOX_NOT_ESTABLISHED"},sort_keys=True,separators=(",",":"))); raise SystemExit(0)
+ else: refuse("LLVM_FIXED_SOURCE_TARGET_PAIR_UNSUPPORTED")
+ tool=shutil.which(args[0])
+ if not tool: refuse("LLVM_TOOL_UNAVAILABLE:"+args[0])
+@@ -1316,11 +1334,17 @@
+     text=receipt.get("native_output") if receipt and receipt.get("representation")=="LLVM_IR_TEXT" else value
+     if type(text) is not str or len(text.encode("utf-8"))>2_000_000:
+         raise TranslationCompositionError("LLVM_OPERATION_PROJECTION_INPUT_INVALID")
+-    from obsidia_llvm_native_binding_v1 import LLVMNativeBindingError, find_llvm_c_api_library, project_llvm_ir_text
++    from obsidia_llvm_native_binding_v1 import (LLVMNativeBindingError, find_llvm_c_api_library,
++        native_diagnostic_to_ir_error, project_llvm_ir_text)
+     local_library=find_llvm_c_api_library()
+     if local_library:
+         try: body=project_llvm_ir_text(text,source_ref=context.get("source_ref","input:llvm-ir"))
+-        except LLVMNativeBindingError as exc: raise TranslationCompositionError(str(exc)) from exc
++        except LLVMNativeBindingError as exc:
++            error=TranslationCompositionError(str(exc))
++            if str(exc).startswith(("LLVM_NATIVE_PARSE_REFUSED:","LLVM_NATIVE_VERIFY_REFUSED:")):
++                error.native_error_ir_candidate=native_diagnostic_to_ir_error(str(exc),
++                    source_ref=context.get("source_ref","input:llvm-ir"),producer="LLVM_C_API_PARSE_OR_VERIFY")
++            raise error from exc
+         body["parser_platform"]="LOCAL_NATIVE_LLVM_LIBRARY"
+     else:
+         profile=discover_wsl_linux_environment()
+@@ -1349,7 +1373,12 @@
+         try: output=json.loads(result.stdout.decode("utf-8"))
+         except Exception as exc: raise TranslationCompositionError("LLVM_C_API_PROJECTION_RECEIPT_INVALID") from exc
+         if output.get("status")!="NATIVE_PARSE_AND_PROJECTION_PASS":
+-            raise TranslationCompositionError(str(output.get("diagnostic","LLVM_NATIVE_PARSE_REFUSED"))[:900])
++            diagnostic=str(output.get("diagnostic","LLVM_NATIVE_PARSE_REFUSED"))[:1200]
++            error=TranslationCompositionError(diagnostic)
++            if diagnostic.startswith(("LLVM_NATIVE_PARSE_REFUSED:","LLVM_NATIVE_VERIFY_REFUSED:")):
++                error.native_error_ir_candidate=native_diagnostic_to_ir_error(diagnostic,
++                    source_ref=context.get("source_ref","input:llvm-ir"),producer="LLVM_C_API_PARSE_OR_VERIFY")
++            raise error
+         body=output["projection"]
+         body["parser_platform"]="WSL2_GUEST_NATIVE_LLVM_LIBRARY"
+         body["parser"]["llvm_profile_version"]=profile.get("tools",{}).get("llvm-as",{}).get("version_line")
+@@ -1384,6 +1413,38 @@
+         "output_contract":{"representation":"IR_OPERATIONAL_STRUCTURE","python_type":"dict","schema_id":"P1_IR_OPERATION_PROJECTION_CANDIDATE_V2"},
+         "constraints":["LLVM C API parser and native module iteration","No source execution","Candidate historical-token binding","No causal or semantic authority"],
+         "preconditions":["Locally loadable LLVM shared library","LABORATORY scope"]},)
++
++
++def _verified_ir_trace_to_operation_projection(value: Any, context: dict[str, Any]) -> dict[str, Any]:
++    if context.get("execution_scope")!="LABORATORY":
++        raise TranslationCompositionError("LABORATORY_SCOPE_REQUIRED")
++    from obsidia_industrial_operation_projection_v1 import NativeProjectionError, project_verified_trace_to_ir_operation_structure
++    try:
++        body=project_verified_trace_to_ir_operation_structure(value)
++    except NativeProjectionError as exc:
++        raise TranslationCompositionError(str(exc)) from exc
++    return {"representation":"IR_OPERATIONAL_STRUCTURE","native_output":body,
++        "producer":"HISTORICAL_IR_TRACE_AND_OPERATION_GRAPH_PRODUCERS",
++        "source_sha256":body["source_ir_sha256"],"source_executed_by_projection":False,
++        "execution_authorized":False,"allowed_to_act":False}
++
++
++def _verified_ir_trace_projection_edges() -> tuple[dict[str,Any],...]:
++    return tuple({"source":source,"target":"IR_OPERATIONAL_STRUCTURE",
++        "engine":"HISTORICAL_IR_TRACE_OPERATION_GRAPH_VERIFIED_BINDING",
++        "fn":_verified_ir_trace_to_operation_projection,
++        "loss":[],"inverse":"IR_OPERATIONAL_STRUCTURE_TO_EVENT_OPERATION_GRAPH_AND_TRACE_ROUNDTRIP_VERIFIED_BY_NATIVE_ORGANS",
++        "platform_profile_id":"IR_L2_SHARED_HISTORICAL_ALPHABET_V1",
++        "profile_id":"VERIFIED_IR_TRACE_TO_OPERATIONAL_STRUCTURE_V1",
++        "required_context":{"execution_scope":"LABORATORY"},
++        "input_contract":{"representation":source,"python_type":"dict",
++            "schema_id":"OBSIDIA_IR_L2_STRUCTURAL_V1" if source=="IR_TRACE" else "OBSIDIA_IR_OPERATION_GRAPH_CANDIDATE_V1"},
++        "output_contract":{"representation":"IR_OPERATIONAL_STRUCTURE","python_type":"dict",
++            "schema_id":"P1_VERIFIED_TRACE_OPERATION_PROJECTION_CANDIDATE_V1"},
++        "constraints":["Calls existing trace and graph verifiers","No evidence relabeling",
++            "Capture order is not causality","No execution during projection"],
++        "preconditions":["Source trace/graph cryptographically self-consistent under existing verifier","LABORATORY scope"]}
++        for source in ("IR_TRACE","EVENT_OPERATION_GRAPH"))
+ 
+ 
+ def _wsl_llvm_edges(profile: dict[str, Any]) -> tuple[dict[str, Any], ...]:
+@@ -1408,6 +1469,7 @@
+         ("LLVM_ASSEMBLY", "LLVM_ELF_OBJECT", ("llvm-mc",)),
+         ("LLVM_IR_TEXT", "WASM_RELOCATABLE_OBJECT", ("llc",)),
+         ("LLVM_OPTIMIZED_IR_TEXT", "WASM_RELOCATABLE_OBJECT", ("llc",)),
++        ("WASM_RELOCATABLE_OBJECT", "WASM_BINARY", ("wasm-ld",)),
+         ("LLVM_ELF_OBJECT", "LLVM_OBJECT_SYMBOLS", ("llvm-nm",)),
+         ("LLVM_ELF_OBJECT", "LLVM_OBJECT_DISASSEMBLY", ("llvm-objdump",)),
+         ("LLVM_ELF_OBJECT", "LLVM_OBJECT_METADATA", ("llvm-readobj",)),
+@@ -1417,6 +1479,7 @@
+         if not all(tools.get(name, {}).get("status") == "AVAILABLE" for name in needed_tools):
+             continue
+         schema = "P1_" + target + "_CANDIDATE_V1"
++        linking=source=="WASM_RELOCATABLE_OBJECT" and target=="WASM_BINARY"
+         edges.append({"source": source, "target": target,
+             "engine": "WSL2_LLVM_CLANG_FIXED_FAMILY_ADAPTER",
+             "fn": partial(_wsl_llvm_transform, source_format=source, target=target),
+@@ -1432,9 +1495,12 @@
+                 "max_bytes": 2_000_000 if source in {"LLVM_IR_TEXT", "LLVM_OPTIMIZED_IR_TEXT", "LLVM_ASSEMBLY"} else 256_000 if source == "C_SOURCE" else 8_000_000},
+             "output_contract": {"representation": target, "python_type": "dict", "schema_id": schema,
+                 "transformation_parameters": ["llvm_passes"] if target in {"LLVM_OPTIMIZED_IR_TEXT", "LLVM_OPTIMIZED_BITCODE"} else []},
+-            "constraints": ["Fixed LLVM tools and arguments", "No shell", "No source execution or linking",
++            "constraints": (["Fixed wasm-ld arguments: --no-entry --export-all --no-gc-sections",
++                "No shell or source execution", "15 second timeout", "8 MB object and module caps",
++                "Temporary object and module only", "OS sandbox not established for linker invocation"]
++                if linking else ["Fixed LLVM tools and arguments", "No shell", "No source execution or linking",
+                 "No include or inline-assembler directives", "15 second timeout", "8 MB output cap",
+-                "Temporary object file only", "OS sandbox not established for compiler invocation"],
++                "Temporary object file only", "OS sandbox not established for compiler invocation"]),
+             "preconditions": ["LABORATORY scope", "Versioned WSL2 toolchain profile",
+                 "Output validation or downstream parser is required"]})
+         edges.append({"source": target, "target": "IR_VALUE",
+@@ -1645,7 +1711,8 @@
+         text = value
+     elif source_format in {"WASM_BINARY", "WASM_RELOCATABLE_OBJECT"}:
+         raw, _ = _object_bytes_from_compiler_receipt(value, expected_representation=source_format,
+-            expected_format=source_format+"_BYTES_BASE64", expected_magic=b"\0asm", max_bytes=8_000_000)
++            expected_format=source_format+"_BYTES_BASE64", expected_magic=b"\0asm", max_bytes=8_000_000,
++            expected_linked=None if source_format=="WASM_BINARY" else False)
+     else:
+         raise TranslationCompositionError("WASM_SOURCE_FORMAT_UNSUPPORTED")
+     profile = discover_wsl_linux_environment()
+@@ -1710,7 +1777,35 @@
+             "constraints":["WABT validator and native disassembler", "No module instantiation or execution",
+                 "Candidate opcode mappings only", "No causal or authority semantics"],
+             "preconditions":["Versioned WABT tools", "LABORATORY scope"]})
++        edges.append({"source":"IR_OPERATIONAL_STRUCTURE","target":"WAT_TEXT",
++            "engine":"P1_STRUCTURAL_WASM_WAT_RECONSTRUCTOR_FROM_IR_RECORDS","fn":_wasm_ir_to_wat_text,
++            "loss":["BINARY_ENCODING_AND_ORIGINAL_SECTION_LAYOUT_NOT_RECONSTRUCTED"],
++            "inverse":"BOUNDED_STRUCTURAL_RECONSTRUCTION; NOT_SOURCE_RESTORATION_OR_CAUSAL_INVERSION",
++            "platform_profile_id":"IR_L2_SHARED_HISTORICAL_ALPHABET_V1",
++            "profile_id":"WABT_IR_RECORDS_TO_WAT_STRUCTURAL_RECONSTRUCTION_V1",
++            "required_context":{"execution_scope":"LABORATORY"},
++            "input_contract":{"representation":"IR_OPERATIONAL_STRUCTURE","python_type":"dict",
++                "schema_id":"P1_WASM_OPERATION_PROJECTION_CANDIDATE_V1"},
++            "output_contract":{"representation":"WAT_TEXT","python_type":"dict",
++                "schema_id":"P1_WAT_STRUCTURAL_RECONSTRUCTION_CANDIDATE_V1"},
++            "constraints":["Uses projected function/type/opcode/immediate/export records only",
++                "No original source bytes or module bytes consumed", "Unsupported sections/opcodes refused",
++                "Native WABT validation required", "No module instantiation or execution"],
++            "preconditions":["Compatible verified WABT operation projection", "LABORATORY scope"]})
+     return tuple(edges)
++
++
++def _wasm_ir_to_wat_text(value: Any, context: dict[str, Any]) -> dict[str, Any]:
++    if context.get("execution_scope")!="LABORATORY":
++        raise TranslationCompositionError("LABORATORY_SCOPE_REQUIRED")
++    from obsidia_industrial_operation_projection_v1 import NativeProjectionError, reconstruct_wat_from_operation_projection
++    try:
++        reconstructed=reconstruct_wat_from_operation_projection(value)
++    except NativeProjectionError as exc:
++        raise TranslationCompositionError(str(exc)) from exc
++    return {**reconstructed,"source_sha256":_sha(value),
++        "epistemic_status":"STRUCTURAL_RECONSTRUCTION_FROM_PROJECTED_NATIVE_RECORDS",
++        "decision_authority":"KX108_ONLY"}
+ 
+ 
+ def _wsl_wasm_to_operation_projection(value: Any, context: dict[str, Any]) -> dict[str, Any]:
+@@ -3710,6 +3805,7 @@
+         edges += (_ffmpeg_wav_ogg_edge(),) + _ffmpeg_image_edges()
+     edges += _linux_platform_edges()
+     edges += _local_llvm_operation_projection_edges()
++    edges += _verified_ir_trace_projection_edges()
+     edges += _windows_compiler_edges()
+     edges += _windows_wasm_edges()
+     return edges
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/obsidia_windows_ui_dom_adapter_v1.py
+@@ -0,0 +1,225 @@
++"""Read structural properties from browser DOM/AX and Windows UI Automation.
++
++All outputs are observations or provider claims from an explicitly controlled
++local lab. The adapter does not infer a business meaning or authorize action.
++"""
++from __future__ import annotations
++
++from typing import Any
++from urllib.parse import urlparse
++
++from obsidia_ir_l2_v1 import encode_value_to_ir
++from obsidia_ir_trace_v1 import encode_trace_events, verify_trace_ir
++
++
++_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
++_DOM_SCRIPT = r"""() => {
++  const maxNodes = 1000;
++  let count = 0;
++  function walk(el) {
++    if (!el || count >= maxNodes) return null;
++    count += 1;
++    const attrs = {};
++    for (const key of ["id", "role", "aria-label", "aria-labelledby", "name",
++                       "type", "value", "disabled", "checked", "href"]) {
++      if (el.hasAttribute && el.hasAttribute(key)) attrs[key] = el.getAttribute(key);
++    }
++    const node = {
++      node_type: el.nodeType === Node.DOCUMENT_NODE ? "DOCUMENT" : "ELEMENT",
++      tag: el.tagName ? el.tagName.toLowerCase() : "#document",
++      attributes: attrs,
++      text: (el.children && el.children.length) ? "" :
++            ((el.textContent || "").trim().slice(0, 256)),
++      children: []
++    };
++    if (el.children) {
++      for (const child of el.children) {
++        const result = walk(child);
++        if (result) node.children.push(result);
++        if (count >= maxNodes) break;
++      }
++    }
++    return node;
++  }
++  return {url: location.href, title: document.title,
++          ready_state: document.readyState,
++          root: walk(document.documentElement), truncated: count >= maxNodes};
++}"""
++_INSTALL_EVENT_OBSERVER = r"""() => {
++  if (window.__p1DomEvents) return;
++  window.__p1DomEvents = [];
++  let sequence = 0;
++  const record = (eventType, target, detail = {}) => {
++    window.__p1DomEvents.push({
++      event_type: eventType,
++      browser_sequence: sequence++,
++      browser_monotonic_ms: performance.now(),
++      target: {
++        tag: target && target.tagName ? target.tagName.toLowerCase() : null,
++        id: target && target.id ? target.id : null,
++        role: target && target.getAttribute ? target.getAttribute("role") : null,
++        aria_label: target && target.getAttribute ? target.getAttribute("aria-label") : null
++      },
++      detail
++    });
++  };
++  for (const eventType of ["click", "input", "change", "submit"]) {
++    document.addEventListener(eventType, event => record(eventType, event.target, {
++      default_prevented: event.defaultPrevented,
++      button: typeof event.button === "number" ? event.button : null
++    }), true);
++  }
++  const observer = new MutationObserver(records => {
++    for (const item of records) record("DOM_MUTATION", item.target, {
++      mutation_type: item.type,
++      attribute_name: item.attributeName,
++      added_nodes: item.addedNodes ? item.addedNodes.length : 0,
++      removed_nodes: item.removedNodes ? item.removedNodes.length : 0
++    });
++  });
++  observer.observe(document.documentElement, {
++    subtree: true, childList: true, attributes: true, characterData: true
++  });
++}"""
++
++
++def _check_local_page(page: Any) -> None:
++    url = urlparse(str(page.url))
++    if url.scheme == "about" and url.path == "blank":
++        return
++    if url.scheme not in {"http", "https"} or (url.hostname or "").lower() not in _LOCAL_HOSTS:
++        raise ValueError("UI_DOM_TARGET_NOT_LOCAL_LAB")
++
++
++def capture_browser_dom(page: Any, *, source_ref: str) -> dict[str, Any]:
++    """Use the browser DOM API to capture a bounded tree from a local page."""
++    _check_local_page(page)
++    snapshot = page.evaluate(_DOM_SCRIPT)
++    return {"snapshot": snapshot,
++            "ir": encode_value_to_ir(snapshot, source_ref=source_ref,
++                media_type="application/vnd.p1.browser-dom+json",
++                source_provenance="BROWSER_DOM_PROVIDER_CAPTURE_CLAIM"),
++            "provider": "PLAYWRIGHT_BROWSER_DOM",
++            "authenticity": "NOT_AUTHENTICATED",
++            "execution_authorized": False,
++            "decision_authority": "KX108_ONLY"}
++
++
++def install_browser_dom_event_observer(page: Any) -> None:
++    """Install native DOM event/MutationObserver listeners on a local lab page."""
++    _check_local_page(page)
++    page.evaluate(_INSTALL_EVENT_OBSERVER)
++
++
++def capture_browser_dom_event_trace(page: Any, *, source_ref: str) -> dict[str, Any]:
++    _check_local_page(page)
++    captured = page.evaluate("() => window.__p1DomEvents || []")
++    if type(captured) is not list or not captured:
++        raise ValueError("BROWSER_DOM_EVENTS_EMPTY")
++    events = []
++    for index,item in enumerate(captured):
++        events.append({"primitive":"EVENT","source_ref":f"{source_ref}#{index}:event",
++            "payload":item,"capture":"PLAYWRIGHT_DOM_EVENT_LISTENER","phase":"PHASE_UNKNOWN"})
++        if type(item) is dict and type(item.get("browser_sequence")) is int:
++            events.append({"primitive":"TIME","source_ref":f"{source_ref}#{index}:browser-clock",
++                "payload":{"clock_domain":"BROWSER_PERFORMANCE_MONOTONIC",
++                    "value_ms":item.get("browser_monotonic_ms"),"unit":"milliseconds",
++                    "event_sequence":item["browser_sequence"]},
++                "capture":"PLAYWRIGHT_DOM_PERFORMANCE_CLOCK","phase":"PHASE_UNKNOWN"})
++    ir = encode_trace_events(events, source_ref=source_ref,
++                             profile="BROWSER_DOM_EVENT_CAPTURE_V1")
++    return {"ir": ir, "verification": verify_trace_ir(ir),
++            "browser_sequence_observed": True,
++            "host_clock_order_qualified": False,
++            "authenticity": "NOT_AUTHENTICATED",
++            "execution_authorized": False,
++            "decision_authority": "KX108_ONLY"}
++
++
++def capture_browser_accessibility_tree(page: Any, *, source_ref: str) -> dict[str, Any]:
++    """Read Chromium's accessibility tree over the documented CDP interface."""
++    _check_local_page(page)
++    session = page.context.new_cdp_session(page)
++    try:
++        result = session.send("Accessibility.getFullAXTree")
++    finally:
++        session.detach()
++    nodes = []
++    for node in result.get("nodes", [])[:2000]:
++        props = {}
++        for item in node.get("properties", []):
++            name, value = item.get("name"), item.get("value", {})
++            if name in {"disabled", "checked", "focusable", "focused", "selected",
++                        "expanded", "required", "invalid", "value"}:
++                props[name] = value.get("value") if type(value) is dict else value
++        nodes.append({"node_id": str(node.get("nodeId", "")),
++                      "role": node.get("role", {}).get("value"),
++                      "name": node.get("name", {}).get("value"),
++                      "properties": props,
++                      "child_ids": [str(child) for child in node.get("childIds", [])]})
++    snapshot = {"url": str(page.url), "tree_provider": "CHROMIUM_CDP_ACCESSIBILITY",
++                "nodes": nodes, "node_count": len(result.get("nodes", [])),
++                "truncated": len(result.get("nodes", [])) > len(nodes)}
++    return {"snapshot": snapshot,
++            "ir": encode_value_to_ir(snapshot, source_ref=source_ref,
++                media_type="application/vnd.p1.browser-accessibility+json",
++                source_provenance="BROWSER_DOM_PROVIDER_CAPTURE_CLAIM"),
++            "provider": "CHROMIUM_CDP_ACCESSIBILITY",
++            "authenticity": "NOT_AUTHENTICATED",
++            "execution_authorized": False,
++            "decision_authority": "KX108_ONLY"}
++
++
++def capture_windows_uia_window(window: Any, *, source_ref: str) -> dict[str, Any]:
++    """Read bounded UIA control properties through pywinauto's UIA backend."""
++    try:
++        from pywinauto.base_wrapper import BaseWrapper
++    except ImportError as exc:
++        raise RuntimeError("PYWINAUTO_UIA_REQUIRED") from exc
++    if not isinstance(window, BaseWrapper):
++        raise TypeError("PYWINAUTO_WRAPPER_REQUIRED")
++    try:
++        element = window.element_info
++        controls = []
++        for child in window.descendants()[:1000]:
++            info = child.element_info
++            patterns = []
++            element = getattr(info, "_element", None)
++            for pattern_id, pattern_name in ((10000, "Invoke"), (10001, "Selection"),
++                                             (10002, "Value"), (10005, "ExpandCollapse"),
++                                             (10015, "Toggle")):
++                try:
++                    element.GetCurrentPattern(pattern_id)
++                    patterns.append(pattern_name)
++                except Exception:
++                    continue
++            controls.append({
++                "control_type": getattr(info, "control_type", None),
++                "name": getattr(info, "name", None),
++                "automation_id": getattr(info, "automation_id", None),
++                "class_name": getattr(info, "class_name", None),
++                "enabled": getattr(info, "enabled", None),
++                "visible": getattr(info, "visible", None),
++                "available_action_patterns": patterns,
++                "rectangle": str(getattr(info, "rectangle", "")),
++            })
++        snapshot = {"window": {"title": getattr(element, "name", None),
++                               "control_type": getattr(element, "control_type", None),
++                               "automation_id": getattr(element, "automation_id", None),
++                               "class_name": getattr(element, "class_name", None)},
++                    "controls": controls, "provider": "WINDOWS_UI_AUTOMATION"}
++    except Exception as exc:
++        raise RuntimeError(f"WINDOWS_UIA_CAPTURE_FAILED:{type(exc).__name__}") from exc
++    return {"snapshot": snapshot,
++            "ir": encode_value_to_ir(snapshot, source_ref=source_ref,
++                media_type="application/vnd.p1.windows-uia+json",
++                source_provenance="WINDOWS_UIA_PROVIDER_CAPTURE_CLAIM"),
++            "provider": "WINDOWS_UI_AUTOMATION",
++            "authenticity": "NOT_AUTHENTICATED",
++            "execution_authorized": False,
++            "decision_authority": "KX108_ONLY"}
++
++
++__all__ = ["capture_browser_dom", "capture_browser_accessibility_tree",
++           "install_browser_dom_event_observer", "capture_browser_dom_event_trace",
++           "capture_windows_uia_window"]
+--- a/assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py
++++ b/assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py
+@@ -817,7 +817,7 @@
+     tools = {name: {"status": "AVAILABLE", "version_line": "fixture-version"}
+              for name in ("wat2wasm", "wasm2wat", "wasm-validate", "wasm-objdump", "wasm-opt")}
+     edges = _wsl_wasm_edges({"tools": tools, "platform_profile_id": "fixture-wsl"})
+-    assert len(edges) == 13
++    assert len(edges) == 14
+     assert any(edge["target"]=="IR_OPERATIONAL_STRUCTURE" and
+         edge["engine"]=="WABT_NATIVE_DISASSEMBLY_CANDIDATE_BINDING" for edge in edges)
+     assert all(edge["required_context"] == {"execution_scope": "LABORATORY"}
+@@ -963,9 +963,35 @@
+         "WASM_RELOCATABLE_OBJECT","WASM_OBJECT_DISASSEMBLY"]
+     assert "format wasm" in result["result"]["native_output"]
+     assert "linking" in result["result"]["native_output"]
+-    assert profile["tools"].get("wasm-ld",{}).get("status")=="NOT_INSTALLED"
++    assert profile["tools"].get("wasm-ld",{}).get("status")=="AVAILABLE"
+     assert all("NOT_FINAL_MODULE" in loss for loss in result["information_loss"]
+         if "TARGET_SPECIFIC_OBJECT" in loss)
++
++
++def test_llvm_lld_wabt_complete_link_validation_wat_and_reencoding_chain():
++    profile=discover_wsl_linux_environment()
++    tools=profile.get("tools",{})
++    if tools.get("wasm-ld",{}).get("status")!="AVAILABLE" or tools.get("wasm-validate",{}).get("status")!="AVAILABLE":
++        pytest.skip("LLD and WABT are required for the native WebAssembly linking chain")
++    source="define i32 @sum(i32 %a, i32 %b) { %v = add i32 %a, %b ret i32 %v }\n"
++    linked=compose_translation(source_format="LLVM_IR_TEXT",target_format="WASM_BINARY",
++        source=source,source_ref="lab:llvm-lld-final-module",context={"execution_scope":"LABORATORY"})
++    verify_translation_composition(linked)
++    assert [edge["target_format"] for edge in linked["path"]]==["WASM_RELOCATABLE_OBJECT","WASM_BINARY"]
++    assert linked["result"]["linked"] is True
++    assert linked["result"]["module_instantiated"] is False
++    validation=compose_translation(source_format="WASM_BINARY",target_format="WASM_VALIDATION_REPORT",
++        source=linked["result"],source_ref="lab:linked-wasm-validation",context={"execution_scope":"LABORATORY"})
++    assert validation["result"]["native_output"]["valid"] is True
++    wat=compose_translation(source_format="WASM_BINARY",target_format="WAT_TEXT",
++        source=linked["result"],source_ref="lab:linked-wasm-wat",context={"execution_scope":"LABORATORY"})
++    assert "(module" in wat["result"]["native_output"]
++    reencoded=compose_translation(source_format="WAT_TEXT",target_format="WASM_BINARY",
++        source=wat["result"]["native_output"],source_ref="lab:wasm-wat-roundtrip",context={"execution_scope":"LABORATORY"})
++    check=compose_translation(source_format="WASM_BINARY",target_format="WASM_VALIDATION_REPORT",
++        source=reencoded["result"],source_ref="lab:wasm-reencoded-validation",context={"execution_scope":"LABORATORY"})
++    assert check["result"]["native_output"]["valid"] is True
++    assert reencoded["result"]["module_instantiated"] is False
+ 
+ 
+ def test_llvm_native_operations_project_to_historical_ir_primitives_without_execution():
+@@ -979,7 +1005,7 @@
+         "0:\n  store i32 %r, i32* %ptr\n  ret i32 %r\n"
+         "no:\n  ret i32 %v\n}\n"
+         "declare i32 @callee(i32)\n"
+-        "define void @spin() {\nloop: br label %loop\n}\n")
++        "define void @spin() {\nentry: br label %loop\nloop: br label %loop\n}\n")
+     result=compose_translation(source_format="LLVM_IR_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
+         source=source,source_ref="lab:llvm-ir-operation-binding",context={"execution_scope":"LABORATORY"})
+     projection=result["result"]["native_output"]
+@@ -1014,6 +1040,34 @@
+             source=invalid,source_ref="lab:llvm-invalid-ir-refusal",context={"execution_scope":"LABORATORY"})
+ 
+ 
++def test_llvm_c_api_verifier_rejects_non_dominating_use_and_projects_native_error():
++    invalid=("define i32 @bad(i1 %cond) {\nentry:\n  br i1 %cond, label %left, label %merge\n"
++        "left:\n  %x = add i32 1, 2\n  br label %merge\nmerge:\n  ret i32 %x\n}\n")
++    with pytest.raises(TranslationCompositionError,match="LLVM_NATIVE_VERIFY_REFUSED") as caught:
++        compose_translation(source_format="LLVM_IR_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
++            source=invalid,source_ref="lab:llvm-dominance-verifier",context={"execution_scope":"LABORATORY"})
++    candidate=caught.value.native_error_ir_candidate
++    assert candidate["node"]["primitive"]=="ERROR"
++    assert candidate["node"]["epistemic_status"]=="NATIVE_TOOL_DIAGNOSTIC_CAPTURED"
++    assert "does not dominate all uses" in candidate["node"]["payload"]["diagnostic_text"].lower()
++    assert candidate["authority"]["allowed_to_act"] is False
++
++
++def test_llvm_invoke_successors_are_preserved_as_static_exception_edges():
++    source=("declare i32 @may_throw()\ndeclare i32 @__gxx_personality_v0(...)\n"
++        "define i32 @invoke_probe() personality ptr @__gxx_personality_v0 {\nentry:\n"
++        "  %v = invoke i32 @may_throw() to label %ok unwind label %lpad\n"
++        "ok:\n  ret i32 %v\nlpad:\n  %lp = landingpad { ptr, i32 } cleanup\n  ret i32 0\n}\n")
++    result=compose_translation(source_format="LLVM_IR_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
++        source=source,source_ref="lab:llvm-invoke-successors",context={"execution_scope":"LABORATORY"})
++    projection=result["result"]["native_output"]
++    invoke=next(row for row in projection["native_module"]["instructions"]
++        if "invoke" in row["native_text"])
++    assert len(invoke["successor_block_ids"])==2
++    assert all(successor in {block["native_id"] for block in projection["native_module"]["basic_blocks"]}
++        for successor in invoke["successor_block_ids"])
++
++
+ def test_llvm_operation_route_uses_local_native_api_without_wsl_profile():
+     profile=discover_wsl_linux_environment()
+     if profile.get("status")!="PROFILE_CAPTURED": pytest.skip("Ubuntu WSL is required to exercise the Linux-native subprocess")
+@@ -1042,15 +1096,27 @@
+         pytest.skip("Ubuntu WSL MLIR tools are required")
+     source=("module {\n  func.func @add(%arg0: i32) -> i32 {\n"
+         "    %c1 = arith.constant 1 : i32\n    %0 = arith.addi %arg0, %c1 : i32\n"
+-        "    func.return %0 : i32\n  }\n}\n")
++        "    func.return %0 : i32\n  }\n"
++        "  func.func @identity(%0: i32) -> i32 {\n    func.return %0 : i32\n  }\n}\n")
+     result=compose_translation(source_format="MLIR_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
+         source=source,source_ref="lab:mlir-native-op-projection",context={"execution_scope":"LABORATORY"})
+     projection=result["result"]["native_output"]
+     assert projection["contract_status"]=="CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON"
+     assert projection["native_verification_performed"] is True
+-    assert projection["primitive_counts"]["RETURN"]==1
++    assert projection["primitive_counts"]["RETURN"]==2
+     assert projection["primitive_counts"]["VALUE"]>=2
+     assert "arith.addi" in projection["native_printer_text_preserved"]
++    function_rows=[row for row in projection["native_operations"] if row["native_operation"]=="func.func"]
++    assert len(function_rows)==2
++    identity_region=next(region["native_id"] for region in projection["regions"]
++        if region["owner_operation_id"]==function_rows[1]["native_id"])
++    identity_block=next(block for block in projection["blocks"] if block["region_id"]==identity_region)
++    identity_return=next(row for row in projection["native_operations"]
++        if row["native_operation"]=="func.return" and row["region_id"]==identity_region)
++    identity_target=next(relation["to_native_id"] for relation in projection["relationships"]
++        if relation["from_native_id"]==identity_return["native_id"] and
++        relation["relation"]=="MLIR_NATIVE_RESULT_OPERAND_REFERENCE")
++    assert identity_target in {arg["native_id"] for arg in identity_block["arguments"]}
+     assert result["result"]["source_executed"] is False
+     assert result["result"]["allowed_to_act"] is False
+ 
+@@ -1065,9 +1131,83 @@
+     projection=result["result"]["native_output"]
+     assert projection["contract_status"]=="CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON"
+     assert projection["functions"] and projection["instructions"]
++    assert projection["types"] and projection["exports"]
+     assert any(row["native_opcode"]=="i32.add" for row in projection["instructions"])
+     assert projection["module_instantiated"] is False and projection["code_executed"] is False
+     assert result["result"]["allowed_to_act"] is False
++    rebuilt=compose_translation(source_format="IR_OPERATIONAL_STRUCTURE",target_format="WAT_TEXT",
++        source=result["result"],source_ref="lab:wabt-ir-record-reconstruction",context={"execution_scope":"LABORATORY"})
++    assert rebuilt["result"]["reconstruction_class"]=="STRUCTURAL_RECONSTRUCTION"
++    assert rebuilt["result"]["source_original_used"] is False
++    compiled=compose_translation(source_format="WAT_TEXT",target_format="WASM_BINARY",
++        source=rebuilt["result"]["native_output"],source_ref="lab:wabt-reconstructed-wat",context={"execution_scope":"LABORATORY"})
++    validated=compose_translation(source_format="WASM_BINARY",target_format="WASM_VALIDATION_REPORT",
++        source=compiled["result"],source_ref="lab:wabt-reconstructed-wasm-validation",context={"execution_scope":"LABORATORY"})
++    assert validated["result"]["native_output"]["valid"] is True
++    assert compiled["result"]["module_instantiated"] is False
++
++
++def test_wabt_projection_preserves_native_module_sections_and_control_relations():
++    profile=discover_wsl_linux_environment()
++    if profile.get("tools",{}).get("wasm-objdump",{}).get("status")!="AVAILABLE":
++        pytest.skip("Ubuntu WSL WABT tools are required")
++    source='''(module
++      (type $host_type (func (result i32)))
++      (import "env" "host" (func $host (type $host_type)))
++      (table 1 1 funcref)
++      (memory 1 2)
++      (global $g (mut i32) (i32.const 0))
++      (func $f (export "f") (param i32) (result i32)
++        (block
++          (local.get 0)
++          (br_if 0))
++        (if (result i32) (local.get 0)
++          (then (call $host))
++          (else (i32.const 7))))
++      (export "mem" (memory 0)))'''
++    result=compose_translation(source_format="WAT_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
++        source=source,source_ref="lab:wabt-module-structure",context={"execution_scope":"LABORATORY"})
++    projection=result["result"]["native_output"]
++    sections={row["name"] for row in projection["sections"]}
++    assert {"import","table","memory","global","export","code"} <= sections
++    native_entries=projection["section_entries"]
++    assert any(row["section"]=="import" and "env.host" in row["native_line"] for row in native_entries)
++    assert any(row["section"]=="memory" and "initial=1" in row["native_line"] for row in native_entries)
++    assert any(row["section"]=="table" and "funcref" in row["native_line"] for row in native_entries)
++    relations=projection["operation_relations"]
++    assert any(row["relation"]=="WASM_NATIVE_CONTROL_REGION_OPEN" and row.get("region_kind")=="WASM_CONTROL_IF" for row in relations)
++    assert any(row["relation"]=="WASM_NATIVE_ELSE_FOR_IF" for row in relations)
++    assert any(row["relation"]=="WASM_NATIVE_BRANCH_DEPTH_TARGET" and row["depth"]==0 for row in relations)
++    assert any(row["relation"]=="WASM_NATIVE_DIRECT_CALL_TARGET" for row in relations)
++    assert projection["module_instantiated"] is False and projection["code_executed"] is False
++    assert result["result"]["allowed_to_act"] is False
++
++
++def test_verified_ir_trace_events_time_and_errors_compose_without_epistemic_relabeling():
++    from obsidia_ir_trace_v1 import LabProbe,capture_python_transition
++    probe=LabProbe()
++    def lab_action():
++        probe.emit("EVENT",source_ref="lab:probe:event",payload={"event":"state-change"})
++        return "ok"
++    _,trace=capture_python_transition(lab_action,source_ref="lab:trace:event-time",probe=probe)
++    projected=compose_translation(source_format="IR_TRACE",target_format="IR_OPERATIONAL_STRUCTURE",
++        source=trace,source_ref="lab:verified-trace-projection",context={"execution_scope":"LABORATORY"})
++    body=projected["result"]["native_output"]
++    assert body["primitive_counts"]["EVENT"]==1
++    assert body["primitive_counts"]["TIME"]==1
++    event=next(item for item in body["events"] if item["primitive"]=="EVENT")
++    assert event["epistemic_status"]=="APPLICATION_PROBE_CAPTURED_NOT_AUTHENTICATED"
++    assert body["time_sources"][0]["unit"]=="nanoseconds"
++    assert body["relations_semantic"]=="NEXT_IN_CAPTURE_ORDER_NOT_CAUSALITY"
++
++    def lab_failure():
++        raise ValueError("controlled lab failure")
++    _,error_trace=capture_python_transition(lab_failure,source_ref="lab:trace:error")
++    error_projection=compose_translation(source_format="IR_TRACE",target_format="IR_OPERATIONAL_STRUCTURE",
++        source=error_trace,source_ref="lab:verified-error-trace",context={"execution_scope":"LABORATORY"})
++    error_body=error_projection["result"]["native_output"]
++    assert error_body["primitive_counts"]["ERROR"]==1
++    assert next(item for item in error_body["events"] if item["primitive"]=="ERROR")["epistemic_status"]=="OBSERVED_IN_LOCAL_LAB"
+ 
+ 
+ def test_native_catalogue_qualification_runs_bounded_cross_family_profiles():
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/tests/integration/test_windows_ui_dom_adapter_v1.py
+@@ -0,0 +1,119 @@
++from __future__ import annotations
++
++import sys
++import os
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++import pytest
++
++pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows UI Automation lab")
++
++
++def test_controlled_browser_dom_and_windows_uia_share_structural_ir():
++    from playwright.sync_api import sync_playwright
++    from pywinauto import Desktop
++
++    from obsidia_ir_l2_v1 import IR_TOKENS, decode_ir_to_value
++    from obsidia_windows_ui_dom_adapter_v1 import (
++        capture_browser_accessibility_tree,
++        capture_browser_dom,
++        capture_browser_dom_event_trace,
++        capture_windows_uia_window,
++        install_browser_dom_event_observer,
++    )
++
++    browser = None
++    with sync_playwright() as playwright:
++        try:
++            candidates = sorted((Path(os.environ["LOCALAPPDATA"]) / "ms-playwright").glob(
++                "chromium-*/chrome-win64/chrome.exe"))
++            if not candidates:
++                pytest.fail("PLAYWRIGHT_CHROMIUM_BINARY_NOT_INSTALLED")
++            browser = playwright.chromium.launch(executable_path=str(candidates[-1]), headless=False,
++                args=["--no-first-run", "--disable-features=msEdgeSidebarV2"])
++            page = browser.new_page()
++            page.set_content("""
++              <!doctype html><html><head><title>P1 UI Automation Lab</title></head>
++              <body><main role="main"><h1>Local counter</h1>
++              <button id="increment" aria-label="Increment counter">Increment</button>
++              <output id="count" aria-live="polite">0</output></main>
++              <script>document.querySelector('#increment').addEventListener('click', () => {
++                const output = document.querySelector('#count');
++                output.textContent = String(Number(output.textContent) + 1);
++              });</script></body></html>
++            """)
++            install_browser_dom_event_observer(page)
++            dom_before = capture_browser_dom(page, source_ref="lab:dom:before")
++            ax_before = capture_browser_accessibility_tree(page, source_ref="lab:ax:before")
++
++            desktop = Desktop(backend="uia")
++            window = desktop.window(title_re=r".*P1 UI Automation Lab.*")
++            window.wait("exists visible enabled", timeout=15)
++            uia_before = capture_windows_uia_window(window.wrapper_object(),
++                                                    source_ref="lab:uia:before")
++            button = window.child_window(title="Increment counter", control_type="Button")
++            if not button.exists(timeout=5):
++                button = window.child_window(title="Increment", control_type="Button")
++            button.wait("exists visible enabled", timeout=5)
++            button.invoke()
++            page.wait_for_function("document.querySelector('#count').textContent === '1'",
++                                   timeout=5000)
++
++            dom_after = capture_browser_dom(page, source_ref="lab:dom:after")
++            ax_after = capture_browser_accessibility_tree(page, source_ref="lab:ax:after")
++            uia_after = capture_windows_uia_window(window.wrapper_object(),
++                                                   source_ref="lab:uia:after")
++            event_trace = capture_browser_dom_event_trace(
++                page, source_ref="lab:dom:events")
++            from obsidia_translation_composition_v1 import compose_translation
++            event_projection=compose_translation(source_format="IR_TRACE",
++                target_format="IR_OPERATIONAL_STRUCTURE",source=event_trace["ir"],
++                source_ref="lab:dom-event-operational-projection",context={"execution_scope":"LABORATORY"})
++
++            before_value = decode_ir_to_value(dom_before["ir"])
++            after_value = decode_ir_to_value(dom_after["ir"])
++            assert before_value["root"]["tag"] == "html"
++            assert after_value["root"]["tag"] == "html"
++            def find_by_id(node, node_id):
++                if node.get("attributes", {}).get("id") == node_id:
++                    return node
++                for child in node.get("children", []):
++                    found = find_by_id(child, node_id)
++                    if found is not None:
++                        return found
++                return None
++            assert find_by_id(before_value["root"], "count")["text"] == "0"
++            assert find_by_id(after_value["root"], "count")["text"] == "1"
++            assert "BROWSER_DOM_PROVIDER_CAPTURE_CLAIM" == dom_after["ir"]["source"]["provenance"]
++            assert dom_after["ir"]["source"]["provenance"].endswith("CLAIM")
++            assert set(node["primitive"] for node in dom_after["ir"]["nodes"]) <= IR_TOKENS
++            assert ax_before["provider"] == "CHROMIUM_CDP_ACCESSIBILITY"
++            assert ax_after["snapshot"]["node_count"] >= 1
++            assert any(node["role"] == "button" and node["name"] == "Increment counter"
++                       for node in ax_before["snapshot"]["nodes"])
++            assert uia_before["provider"] == uia_after["provider"] == "WINDOWS_UI_AUTOMATION"
++            assert any(item["control_type"] == "Button"
++                       for item in uia_after["snapshot"]["controls"])
++            assert any("Invoke" in item["available_action_patterns"]
++                       for item in uia_after["snapshot"]["controls"]
++                       if item["control_type"] == "Button")
++            assert "EVENT" in event_trace["verification"]["primitives"]
++            assert "TIME" in event_trace["verification"]["primitives"]
++            projected_trace=event_projection["result"]["native_output"]
++            assert projected_trace["primitive_counts"]["EVENT"]>=1
++            assert projected_trace["primitive_counts"]["TIME"]>=1
++            assert all(item["unit"]=="milliseconds" and
++                       item["capture"]=="PLAYWRIGHT_DOM_PERFORMANCE_CLOCK"
++                       for item in projected_trace["time_sources"])
++            assert projected_trace["relations_semantic"]=="NEXT_IN_CAPTURE_ORDER_NOT_CAUSALITY"
++            assert any(item["event_type"] == "click"
++                       and item["target"]["id"] == "increment"
++                       for item in page.evaluate("() => window.__p1DomEvents"))
++            assert event_trace["verification"]["chronology_qualification"] == "ORDER_NOT_QUALIFIED"
++            assert page.locator("#count").inner_text() == "1"
++        finally:
++            if browser is not None:
++                browser.close()

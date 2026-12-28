@@ -1,9 +1,117 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, NamedTuple
+from contextvars import ContextVar
+from dataclasses import fields
+import math
+import time
 from ..base import BaseAgent
 from ..contracts import AgentVote, Domain, EcomState, Layer, Severity
-from periphery.ecom_attestation import get_or_verify_state_attestation
+from periphery.ecom_attestation import (
+    ECOM_BUSINESS_METRIC_NAMES, EcomSourceAttestation,
+    get_or_verify_state_attestation as _verify_single,
+    is_ecom_source_key_revoked, load_ecom_consumed_nonces,
+)
+
+
+class _EcomSnapshot(NamedTuple):
+    session_id: str | None
+    attestation: EcomSourceAttestation | None
+    metrics: tuple
+
+    def __getattr__(self, name):
+        if name in ECOM_BUSINESS_METRIC_NAMES:
+            return self.metrics[ECOM_BUSINESS_METRIC_NAMES.index(name)]
+        raise AttributeError(name)
+
+
+def _capture_ecom_state(state):
+    # Copy only the signed input fields; no paths, caches or caller statuses.
+    session = getattr(state, "session_id", None)
+    att = getattr(state, "attestation", None)
+    invalid = False
+    if type(att) is EcomSourceAttestation:
+        values = {f.name: getattr(att, f.name) for f in fields(EcomSourceAttestation)}
+        if all(type(v) in (str, int, float) for v in values.values()):
+            att = EcomSourceAttestation(**values)
+        else:
+            att, invalid = None, True
+    elif att is not None and type(att).__name__ != "SmartAttribute":
+        att, invalid = None, True
+    else:
+        att = None
+    metrics = []
+    for name in ECOM_BUSINESS_METRIC_NAMES:
+        value = getattr(state, name, None)
+        if value is None or isinstance(value, list):
+            metrics.append(None)
+            continue
+        try:
+            valid = (type(value) is bool if name == "stock_ok" else
+                     type(value) in (int, float) and math.isfinite(value))
+        except (OverflowError, TypeError):
+            valid = False
+        invalid |= not valid
+        metrics.append(value if valid else None)
+    return _EcomSnapshot(session if type(session) is str else None,
+                         att, tuple(metrics)), invalid
+
+
+class _EvaluationScope:
+    def __init__(self, snapshot, result):
+        self.snapshot = snapshot
+        self.result = result
+        self.active = True
+
+
+_current_scope = ContextVar("ecom_evaluation_scope", default=None)
+
+
+def get_or_verify_state_attestation(state):
+    scope = _current_scope.get()
+    if scope is not None and scope.active and state is scope.snapshot:
+        return scope.result
+    # Standalone agent calls cannot inherit or manufacture an admission.
+    return _verify_single(state)
+
+
+def evaluate_ecom_agents(state, *, nonce_store_path=None, revocation_store_path=None):
+    """Consume exactly once per synchronous evaluation; votes are consultative.
+
+    Host paths must be supplied by the trusted caller, never by state. No
+    reusable admission or mutable cache escapes this function. A new call
+    (including an identical state) must pass the native nonce gate again.
+    """
+    snapshot, invalid = _capture_ecom_state(state)
+    if invalid:
+        result = ("INVALID", "ECOM_SNAPSHOT_INVALID", None)
+    else:
+        result = _verify_single(snapshot, nonce_store_path=nonce_store_path,
+                                revocation_store_path=revocation_store_path)
+    scope = _EvaluationScope(snapshot, result)
+    token = _current_scope.set(scope)
+    try:
+        votes = [a.evaluate(snapshot) for a in build_ecom_agents()]
+        # If revoked or expired during the evaluation, discard qualified votes.
+        # Never consume the nonce again or roll back its durable consumption.
+        if result[0] == "VERIFIED":
+            att = snapshot.attestation
+            revoked, error = is_ecom_source_key_revoked(
+                att.source_id, att.key_id, store_path=revocation_store_path)
+            try:
+                record = load_ecom_consumed_nonces(nonce_store_path).get(att.nonce)
+                persisted = (record is not None and record.get("session_id") == snapshot.session_id
+                             and record.get("source_id") == att.source_id)
+            except Exception:
+                persisted = False
+            if revoked or error or not persisted or not att.is_fresh(time.time()):
+                scope.result = ("INVALID", "ECOM_ADMISSION_NO_LONGER_CURRENT", None)
+                votes = [a.evaluate(snapshot) for a in build_ecom_agents()]
+        return votes
+    finally:
+        scope.active = False
+        _current_scope.reset(token)
+
 
 
 def _is_qualified_num(val: Any) -> bool:

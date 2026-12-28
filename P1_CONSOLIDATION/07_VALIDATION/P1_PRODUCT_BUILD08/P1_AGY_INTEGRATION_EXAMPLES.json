@@ -1,0 +1,11 @@
+﻿{
+  "schema":"P1_BUILD08_AGY_EXAMPLES_V1",
+  "version":"1.0 additive to BUILD07",
+  "examples":[
+    {"input":"synthetic organization entities/relations/facts","operation":"analyze_structure","expected":"sourced findings plus explicit UNKNOWN facts"},
+    {"input":{"producer":"Brody","producer_version":null},"operation":"consult_producer without callable","expected":"PRODUCER_UNAVAILABLE and authorizing=false"},
+    {"input":"two candidates with incomplete metrics","operation":"compare_candidates","expected":"partial criterion values, no universal ranking"},
+    {"input":"candidate removes protected function","operation":"evaluate_synthetic_effects","expected":"REJECTED_CONSERVATION_VIOLATION"},
+    {"input":"reviewed safe candidate","operation":"to_mission_candidate","expected":"BUILD07 mission candidate with authorization NOT_GRANTED"}
+  ]
+}

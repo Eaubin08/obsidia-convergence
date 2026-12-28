@@ -1,0 +1,825 @@
+S32_RUNTIME_HASHES_VERIFIED=56
+S35_REPORT_DIR=/tmp/s35a/report
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 17 items
+
+test_qualification_pre.py::test_first_candidate_native_pre_allow 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+DETACHED_CANDIDATE_PRE_ALLOW=True; PRODUCTION_AUTHORITY=False; TARGET_UNCHANGED=True
+PASSED
+test_qualification_pre.py::test_replay_holds 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[no_profile] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[production_guard] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[missing_measure] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[duplicate_measure] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[v1_version] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[tampered_signature] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[signed_other_state] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[bad_pin] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[unsigned_profile] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[missing_lineage] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[production_pin] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[no_lab_root] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_qualification_pre.py::test_refusal[physical_drift] PASSED
+test_historical_pre.py::test_original_pre_allow_assertions 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_historical_pre.py::test_original_unrelated_action_denial_assertions 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+
+------------ generated xml file: /tmp/p1-s35a-pre-93zvn61o/PRE.xml -------------
+============================== 17 passed in 5.39s ==============================
+PRE_PASS=17/17
+PRE_FAIL=0
+PRE_ERROR=0
+PRE_SKIP=0
+PRE_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 21 items / 6 deselected / 15 selected
+
+test_historical_post.py::test_historical_post[test_a_pre_id_missing_rejected_no_kernel_call] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_historical_post.py::test_historical_post[test_a2_pre_id_empty_rejected] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_historical_post.py::test_historical_post[test_b_pre_record_integrity_invalid_rejected] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_historical_post.py::test_historical_post[test_c_referenced_record_is_post_phase_rejected] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_historical_post.py::test_historical_post[test_h_post_binding_eah_mismatch_rejected] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_historical_post.py::test_historical_post[test_i_tampered_envelope_eah_drift_rejected] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_historical_post.py::test_historical_post[test_i2_missing_post_binding_field_rejected] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_historical_post.py::test_historical_post[test_j2_kernel_invoked_exactly_once] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_historical_post.py::test_historical_post[test_19_pre_record_hash_bound_from_reloaded_record] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_historical_post.py::test_historical_post[test_19b_changing_pre_bytes_rejects_linked_post] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_historical_post.py::test_historical_post[test_11_linked_post_record_fields] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_historical_post.py::test_historical_post[test_22b_post_hold_must_rollback] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_HOLD | Integrity: 0.8 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_HOLD | Gate: HOLD | Integrity: 0.8 | Governance: 0.75 | Readiness: 0.77 | Severity: S2
+PASSED
+test_historical_post.py::test_historical_post[test_22c_post_block_must_rollback] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=False
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.74 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BLOCK | Gate: BLOCK | Integrity: 0.74 | Governance: 0.95 | Readiness: 0.83 | Severity: S4
+PASSED
+test_historical_post.py::test_historical_post[test_23e_invalid_post_record_must_rollback] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_historical_post.py::test_historical_post[test_25b_disposition_never_writes] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+
+- generated xml file: /tmp/p1-s35a-post_historical-_u7dtfuz/POST_HISTORICAL.xml -
+======================= 15 passed, 6 deselected in 4.86s =======================
+POST_HISTORICAL_PASS=15/15
+POST_HISTORICAL_FAIL=0
+POST_HISTORICAL_ERROR=0
+POST_HISTORICAL_SKIP=0
+POST_HISTORICAL_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 24 items
+
+test_post_qualification.py::test_j_positive_post 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_qualification.py::test_22_disposition 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_qualification.py::test_post_refusals[state] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_qualification.py::test_post_refusals[binding] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_qualification.py::test_post_refusals[target_drift] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_qualification.py::test_post_refusals[missing_profile] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_qualification.py::test_post_refusals[missing_measure] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_post_qualification.py::test_post_refusals[pre_measure_reuse] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_post_qualification.py::test_post_refusals[production_guard] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_post_qualification.py::test_post_refusals[replay] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_post_qualification.py::test_post_evidence_refusals[result_deleted] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_qualification.py::test_post_evidence_refusals[result_rehashed] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_qualification.py::test_post_evidence_refusals[bad_policy] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_post_qualification.py::test_post_evidence_refusals[signature] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_post_qualification.py::test_post_evidence_refusals[failed_contract] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_refusal_reconciliation.py::test_original_tamper_refuses_before_kernel[x108_gate-HOLD] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_refusal_reconciliation.py::test_original_tamper_refuses_before_kernel[x108_gate-BLOCK] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_refusal_reconciliation.py::test_original_tamper_refuses_before_kernel[approval_id-some-other-approval] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_refusal_reconciliation.py::test_original_tamper_refuses_before_kernel[execution_authority_hash-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_refusal_reconciliation.py::test_d_e_authentic_pre_hold 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_post_refusal_reconciliation.py::test_f_authentic_pre_other_approval 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_refusal_reconciliation.py::test_g_authentic_pre_other_eah 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_post_refusal_reconciliation.py::test_23f_authentic_unlinked_post_holds 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+test_post_refusal_reconciliation.py::test_23f_unsigned_legacy_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: HOLD | Gate: HOLD | Integrity: 0.95 | Governance: 0.95 | Readiness: 0.95 | Severity: S2
+PASSED
+
+- generated xml file: /tmp/p1-s35a-post_reconciliation-6u7qs6__/POST_RECONCILIATION.xml -
+============================= 24 passed in 11.22s ==============================
+POST_RECONCILIATION_PASS=24/24
+POST_RECONCILIATION_FAIL=0
+POST_RECONCILIATION_ERROR=0
+POST_RECONCILIATION_SKIP=0
+POST_RECONCILIATION_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 11 items / 1 deselected / 10 selected
+
+test_k1_evidence.py::test_original_ticket_loses_signed_measurement_binding 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_evidence.py::test_exact_ticket_issue_consume_and_no_measurement_replay 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_evidence.py::test_rehydration_refusals[missing] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_evidence.py::test_rehydration_refusals[changed] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_evidence.py::test_rehydration_refusals[reordered] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_evidence.py::test_rehydration_refusals[other_record] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_evidence.py::test_rehydration_refusals[no_context] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_evidence.py::test_rehydration_refusals[other_source] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_evidence.py::test_rehydration_refusals[target_drift] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_evidence.py::test_rehydration_refusals[other_action] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+
+------ generated xml file: /tmp/p1-s35a-k1_ticket-uv300puv/K1_TICKET.xml -------
+======================= 10 passed, 1 deselected in 4.70s =======================
+K1_TICKET_PASS=10/10
+K1_TICKET_FAIL=0
+K1_TICKET_ERROR=0
+K1_TICKET_SKIP=0
+K1_TICKET_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 56 items / 49 deselected / 7 selected
+
+test_k1_historical.py::test_changed_canonical_source_is_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_historical.py::test_crash_after_authorization_before_write_preserves_target 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_historical.py::test_delete_is_not_authorized_by_single_write_pre 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_historical.py::test_head_drift_after_authorization_is_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_historical.py::test_k1_unresolved_wal_blocks_valid_pre_reentry 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_historical.py::test_multiple_operations_fail_closed 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_k1_historical.py::test_unapproved_patch_bytes_refused_before_write 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+
+-- generated xml file: /tmp/p1-s35a-k1_historical-c1afc88o/K1_HISTORICAL.xml ---
+======================= 7 passed, 49 deselected in 2.76s =======================
+K1_HISTORICAL_PASS=7/7
+K1_HISTORICAL_FAIL=0
+K1_HISTORICAL_ERROR=0
+K1_HISTORICAL_SKIP=0
+K1_HISTORICAL_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 16 items
+
+test_c2_pilot.py::test_native_c2_preflight 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_physical_transaction 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+C2_NATIVE_PHYSICAL_PRE_POST_LAB_ONLY=True
+PASSED
+test_c2_pilot.py::test_c2_failed_contract_rollback 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+test_c2_pilot.py::test_c2_refusal_before_mutation[source_drift] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_refusal_before_mutation[target_drift] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_refusal_before_mutation[pre_tamper] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_refusal_before_mutation[approval_tamper] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_repeat_refuses_changed_preimage 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_bare_failure_signal_cannot_restore_after_allow 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_receipt_seal_failure_holds_without_fabricated_post 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_injection_actual_physical_seam[before_replace] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_injection_actual_physical_seam[after_replace] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_injection_actual_physical_seam[foreign_bytes] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_batchless_contract_bound_to_null_only 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_c2_seal_tamper_after_translation_quarantines 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_pilot.py::test_git_head_and_index_unchanged 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+
+---- generated xml file: /tmp/p1-s35a-c2_d4_pilot-sm3136x0/C2_D4_PILOT.xml -----
+============================== 16 passed in 7.54s ==============================
+C2_D4_PILOT_PASS=16/16
+C2_D4_PILOT_FAIL=0
+C2_D4_PILOT_ERROR=0
+C2_D4_PILOT_SKIP=0
+C2_D4_PILOT_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 9 items
+
+test_c2_reconciliation.py::test_source_independence_on_authentic_negative_post[deleted] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+test_c2_reconciliation.py::test_source_independence_on_authentic_negative_post[changed] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+test_c2_reconciliation.py::test_bare_signal_after_positive_post_never_authorizes_restore[deleted] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_reconciliation.py::test_bare_signal_after_positive_post_never_authorizes_restore[changed] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_reconciliation.py::test_real_c2_failure_seam[before_replace] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_reconciliation.py::test_real_c2_failure_seam[after_replace] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_reconciliation.py::test_real_c2_failure_seam[foreign_bytes] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_reconciliation.py::test_real_c2_failure_seam[raise_on_write] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_reconciliation.py::test_seal_failure_keeps_recovery_evidence_but_no_authority 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+
+- generated xml file: /tmp/p1-s35a-c2_d5_reconciliation-4yonc8ct/C2_D5_RECONCILIATION.xml -
+============================== 9 passed in 4.52s ===============================
+C2_D5_RECONCILIATION_PASS=9/9
+C2_D5_RECONCILIATION_FAIL=0
+C2_D5_RECONCILIATION_ERROR=0
+C2_D5_RECONCILIATION_SKIP=0
+C2_D5_RECONCILIATION_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 11 items / 1 deselected / 10 selected
+
+test_missing_k1_binding.py::test_consumption_revalidates_changed_precondition_before_nonce 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_binding.py::test_unapproved_action_is_never_issued[action_id] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_binding.py::test_unapproved_action_is_never_issued[content] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_binding.py::test_unapproved_action_is_never_issued[path] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_binding.py::test_unapproved_action_is_never_issued[scope] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_binding.py::test_unapproved_action_is_never_issued[base_sha] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_binding.py::test_unapproved_action_is_never_issued[worktree] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_binding.py::test_unapproved_action_is_never_issued[type] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_binding.py::test_unapproved_action_is_never_issued[multi] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_binding.py::test_unapproved_action_is_never_issued[missing_evidence] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+
+- generated xml file: /tmp/p1-s35a-shared_k1_binding-_swsv6xx/SHARED_K1_BINDING.xml -
+======================= 10 passed, 1 deselected in 3.80s =======================
+SHARED_K1_BINDING_PASS=10/10
+SHARED_K1_BINDING_FAIL=0
+SHARED_K1_BINDING_ERROR=0
+SHARED_K1_BINDING_SKIP=0
+SHARED_K1_BINDING_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 12 items / 1 deselected / 11 selected
+
+test_missing_k1_ticket.py::test_record_altered_after_issuance_is_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_ticket.py::test_forged_record_with_recomputed_structural_hash_is_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_ticket.py::test_input_binding_mismatch_is_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_ticket.py::test_scope_outside_the_decision_domain_is_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_ticket.py::test_verified_non_allow_decision_cannot_authorize 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=k1-session | approval=PENDING | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_HOLD | Integrity: 0.82 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_HOLD | Gate: HOLD | Integrity: 0.82 | Governance: 0.75 | Readiness: 0.78 | Severity: S2
+PASSED
+test_missing_k1_ticket.py::test_expired_ticket_is_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_ticket.py::test_consumed_nonce_is_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_ticket.py::test_a_decision_backs_a_single_execution 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_ticket.py::test_unauthenticated_legacy_record_is_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_ticket.py::test_unavailable_decision_store_fails_closed 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_missing_k1_ticket.py::test_verified_allow_decision_is_usable_once_with_its_provenance 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+
+- generated xml file: /tmp/p1-s35a-shared_k1_tickets-ad6u_gb1/SHARED_K1_TICKETS.xml -
+======================= 11 passed, 1 deselected in 4.54s =======================
+SHARED_K1_TICKETS_PASS=11/11
+SHARED_K1_TICKETS_FAIL=0
+SHARED_K1_TICKETS_ERROR=0
+SHARED_K1_TICKETS_SKIP=0
+SHARED_K1_TICKETS_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 31 items / 14 deselected / 17 selected
+
+test_c2_recovery.py::test_prepare_native_wal 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_recovery.py::test_wal_replay_refusal 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_recovery.py::test_fence_disables_recovery 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_recovery.py::test_unprepared_never_recovers 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_recovery.py::test_changed_source_before_wal_refused 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_recovery.py::test_existing_post_store_blocks_recovery 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_recovery.py::test_no_physical_on_nonwindows_or_invalid_binding 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_recovery.py::test_wal_auth_before_post_fence 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_recovery.py::test_c2_requires_recovery_profile 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_negative_terminal.py::test_negative_review_native_post_and_result 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+test_c2_negative_terminal.py::test_negative_review_rejects_substituted_link[sealed_apply_receipt_hash] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+test_c2_negative_terminal.py::test_negative_review_rejects_substituted_link[sealed_rollback_evidence_hash] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+test_c2_negative_terminal.py::test_negative_review_rejects_substituted_link[kx108_input_translation_hash] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+test_c2_negative_terminal.py::test_negative_review_rejects_substituted_link[test_contract_result_id] 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+test_c2_negative_terminal.py::test_negative_review_rejects_allow 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_c2_negative_terminal.py::test_negative_review_rejects_ambiguous_store 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+test_c2_negative_terminal.py::test_terminal_authentication_only 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: BUILD_BLOCK | Integrity: 0.72 | Severity: S4
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: BUILD_BLOCK | Gate: BLOCK | Integrity: 0.72 | Governance: 0.95 | Readiness: 0.82 | Severity: S4
+PASSED
+
+------ generated xml file: /tmp/p1-s35a-c2_d7_wal-kss8c3xj/C2_D7_WAL.xml -------
+====================== 17 passed, 14 deselected in 7.33s =======================
+C2_D7_WAL_PASS=17/17
+C2_D7_WAL_FAIL=0
+C2_D7_WAL_ERROR=0
+C2_D7_WAL_SKIP=0
+C2_D7_WAL_EXIT_CODE=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+rootdir: /tmp/s35a/pack
+collecting ... collected 2 items
+
+test_s35_cross_rail.py::test_c2_reservation_blocks_second_k1_ticket 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+test_s35_cross_rail.py::test_k1_reservation_blocks_c2_prepare 🔍 [KERNEL_TRACE] ToolingBuildState active: session=child-5819d5ddd36934813cf1f288 | approval=APPROVED | worktree=True
+🔍 [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2
+🔍 [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+PASSED
+
+- generated xml file: /tmp/p1-s35a-cross_rail_reservation-0mvr5d4m/CROSS_RAIL_RESERVATION.xml -
+============================== 2 passed in 0.98s ===============================
+CROSS_RAIL_RESERVATION_PASS=2/2
+CROSS_RAIL_RESERVATION_FAIL=0
+CROSS_RAIL_RESERVATION_ERROR=0
+CROSS_RAIL_RESERVATION_SKIP=0
+CROSS_RAIL_RESERVATION_EXIT_CODE=0
+S35_SELECTED_PASS=138/138
+S35_SELECTED_ALL_PASS=True
+CHECKED_RUNTIME_SOURCES_UNCHANGED=True
+NATIVE_HISTORICAL_SKIP_LIFTED=0
+PRODUCTION_INSTALLATION=False
+PRODUCTION_AUTHORITY=False
+INDEPENDENT_ATTESTATION=False
+ANTI_ROLLBACK_PROVEN=False
+KX108_ONLY
+FREEZE=HOLD
+RELEASE=HOLD
+S35_REPORT_DIR=/tmp/s35a/report

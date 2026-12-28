@@ -1,0 +1,50 @@
+{
+  "rules": [
+    {
+      "condition": "all links share compatible identity scope and declared containment semantics",
+      "direct_edge_preserved": true,
+      "from": "CONTAINS",
+      "native_observation_claimed": false,
+      "path_composition": "CONTAINS_TRANSITIVE_CANDIDATE"
+    },
+    {
+      "condition": "path has length >= 2; retain path witness",
+      "from": "CONTROL_SUCCESSOR",
+      "native_observation_claimed": false,
+      "not": "CONTROL_SUCCESSOR",
+      "path_composition": "CONTROL_REACHABLE"
+    },
+    {
+      "condition": "definition/use scope and dependency kind are compatible",
+      "direct_edge_preserved": true,
+      "from": "DATA_DEPENDENCY",
+      "native_observation_claimed": false,
+      "path_composition": "DATA_DEPENDENCY_TRANSITIVE_CANDIDATE"
+    },
+    {
+      "causality_inferred": false,
+      "condition": "same declared clock/capture domain and comparator is transitive",
+      "from": "ORDERED_AFTER",
+      "path_composition": "ORDERED_AFTER_TRANSITIVE_CANDIDATE"
+    },
+    {
+      "condition": "same equivalence relation, profile, and domain",
+      "from": "EQUIVALENT_TO",
+      "native_observation_claimed": false,
+      "path_composition": "EQUIVALENT_TO_TRANSITIVE_ONLY_WITH_SAME_FIDELITY_CONTRACT"
+    },
+    {
+      "condition": "same nominal type graph and language rule",
+      "cycles": "refuse or report separately",
+      "from": "INHERITS",
+      "path_composition": "INHERITS_TRANSITIVE_CANDIDATE"
+    }
+  ],
+  "schema": "IR_RELATION_DERIVATION_RULES_V1",
+  "status": "CANDIDATE_PARTIAL_ALGEBRA",
+  "unproved": [
+    "general relation closure validity",
+    "all native relation kinds share transitivity",
+    "chronology entails causality"
+  ]
+}

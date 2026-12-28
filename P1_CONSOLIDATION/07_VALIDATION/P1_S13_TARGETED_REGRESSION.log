@@ -1,0 +1,20 @@
+P1-S13 targeted validation record ? final pass
+Completed: 2026-12-08 UTC
+Branch: repair/p1-governed-build-convergence
+HEAD: 064c3e87192b84cb9d7bea2770ac70c83f8f8882
+
+Compilation command:
+python -m py_compile scripts/obsidia_os_authority_bindings_v1.py scripts/obsidia_p1_vertical_convergence_v1.py scripts/obsidia_cognitive_runtime_bridge_v1.py scripts/obsidia_build.py scripts/obsidia_governed_build_convergence_v1.py obsidia_os4_registry_sigma_bridge_v1.py periphery/agents/agent_obsidure.py
+Result: PASS
+
+Targeted integrated command (15 suites):
+python -m pytest -q tests/integration/test_p1_s13_native_convergence.py tests/integration/test_p1_s12_authority_jurisdiction_convergence.py tests/integration/test_p1_s11_native_mandate_lifecycle.py tests/integration/test_p1_r08_vertical_convergence.py tests/integration/test_p1_r07d_native_consumers_v1.py tests/integration/test_os4_registry_sigma_bridge_v1.py tests/integration/test_p1_r06_transaction_convergence_v1.py tests/integration/test_p1_r06b_candidate_wiring_v1.py tests/integration/test_p1_s4_authority_chain_v1.py tests/integration/test_p1_s9_extensible_contextual_rules.py tests/integration/test_p1_genesis_g4q_convergence_v1.py tests/integration/test_p1_admin_cli_v1.py tests/integration/test_p1_r07b_constitution_connections_v1.py tests/cli/test_kx108_pre_execution_gate_v0.py tests/cli/test_kx108_post_pre_binding_v0.py
+Result: 146 passed, 0 failed, 0 errors, 22 skipped.
+
+Authentic local OS3 producer check:
+python -m pytest -q tests/integration/test_p1_r07d_native_consumers_v1.py::test_os3_p1_client_calls_authentic_historical_producer_in_loopback_confinement
+Result: 1 passed. Producer source was local; no PC2 access occurred.
+
+Observed fixes: package-safe OS0 native import; unsigned PRE request persists the hashed candidate context and marks it not consumed by KX108; OS3 binding inventory distinguishes context binding from unrecognized remote producer.
+
+The 22 skipped tests remain skipped. The prior global runtime result remains S9: 497 PASS, 0 FAIL, 0 ERRORS, 130 SKIP; the 124 C132 conditional paths remain unproven. No global runtime rerun in S13. No production transfer, sovereign registry mutation, KX108 approval, Writer call, host permission change, new signature or nonce replay. Laboratory C655 keys/nonces and temporary Git/HOLD stores only.

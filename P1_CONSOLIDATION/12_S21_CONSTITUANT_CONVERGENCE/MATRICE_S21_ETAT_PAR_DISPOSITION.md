@@ -1,0 +1,19 @@
+# P1-S21 — État par disposition et niveau de preuve
+
+La matrice de référence couvre 105 dispositions. S21 ne promeut aucun statut agrégé : 25 restent `FUNCTIONALLY_DEMONSTRATED`, 0 `FORMALLY_PROVEN`, et les autres répartitions sont conservées de R08. Les tests de laboratoire ne constituent ni reconnaissance souveraine, ni authenticité historique, ni autorisation.
+
+| Disposition/famille | Construction technique | Raccordement natif | Démonstration fonctionnelle S21 | Qualification des preuves | Activation |
+|---|---|---|---|---|---|
+| Article 2 | Dimensions d’action/effets déjà implémentées | Caisson → bridge natif déjà présent | Couverture ciblée R07D/R07E revalidée avec suite native | Candidat local, faits/autorité non authentifiés | HOLD; aucune décision d’illicéité ou d’exécution |
+| Article 5 / D10 | Acte canonique distinct préparé, interdictions et limites reprises du registre | Workflow signature constituante natif documenté | Contenu égal au texte source; aucune signature exécutée | Acte non signé; compétence, identité/clé restent à qualifier | Non ratifié; aucun pouvoir activé |
+| Article 6 | Dimensions d’intention, action, effets et preuve déjà implémentées | Caisson → bridge natif déjà présent | Couverture ciblée R07D/R07E revalidée avec suite native | Candidat local; aucun verdict inféré | HOLD |
+| Article 17 | Séparation des classes d’identité et G4Q existants | G4Q/registre/mandat, sans admission courante | Conditions et limites consolidées; preuve externe non disponible | Attestation d’émetteur, liaison clé et révocation non reconnues pour ce cas | `G4Q_CIVIL_ADMISSION=HOLD` |
+| Article 18 | Gate S20 préservé; identité, cognition et apprentissage distincts | F10 + résolveurs C875 candidats | S20 7 tests relancés; pas de payload libéré | Preuves synthétiques, sources `LOCAL_CANDIDATE_NOT_AUTHENTICATED` | HOLD |
+| Article 19 / D11 | Acte D11 borné; six dimensions conservées | Formalisation via signature native préparée | Octets D11 identiques au registre | Non signé; formules et mappings historiques non présumés | HOLD |
+| Articles 25/26/27 | Provenance, Sigma/C132 et chaînes C655/C675/C875 réutilisés | Résolveurs et contrôles candidats | Conditions opérationnelles explicitement séparées des preuves externes | Capacité source, policy anonymisation et mandat d’organisation restent à reconnaître | HOLD avant l’usage affecté |
+| Article 44 / D12 | Acte D12 borné; aucun pourcentage/droit individuel créé | Formalisation via signature native préparée | Octets D12 identiques au registre | Non signé; hypothèse historique 20 % exclue | HOLD |
+| Articles 18/60 | Candidat S20 préservé pour domaines mémoriels distincts | Gate de restauration C875; association contextualisée | S20 tests ciblés relancés | Mandats synthetiques/candidats, pas d’autorité active | HOLD |
+| Article 52 | Spine, PRE/POST, Sigma et C132 existent comme contrats/outils candidats | Aucun témoin externe admis dans cette preuve | Procédure externe consolidée, aucun témoin simulé | Preuve indépendante actuelle et anti-rollback hors stockage local indisponibles | HOLD |
+| Article 65 | Adaptateur candidat de continuité personnelle | F10 `build_fractal_checkpoint`, validation et association; gate S20 réutilisé | Test synthétique revalide association, conservation de provenance et refus des droits non actifs / transfert juridictionnel | S19/S20 lab; C875 n’a pas de mandat actif et le contexte exact de restauration ne couvre pas encore le changement de casquette | `IMPLEMENTED_NOT_CONNECTED` maintenu |
+
+La procédure unique de signature, reconnaissance et preuves externes est `PROCEDURE_UNIQUE_HUMAINE_ET_COMMANDES.md`. Les limitations documentées n’imposent pas de finir tout Brody/X138/X143 ni les futures législations contextuelles avant une commercialisation P1 limitée au périmètre publié; elles interdisent seulement l’usage affecté tant que ses preuves requises manquent.

@@ -1,0 +1,113 @@
+{
+  "dbus": {
+    "candidate_count": 9,
+    "native_refused": 9,
+    "records": [
+      {
+        "candidate": "(",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": "a",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": "a{sv",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": "?",
+        "diagnostic": "'NoneType' object has no attribute 'format_string'",
+        "diagnostic_type": "AttributeError",
+        "status": "NATIVE_GLIB_REFUSED_AS_VALUE"
+      },
+      {
+        "candidate": "a{vv}",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": "a{sv}x",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": {
+          "signature": "(i)",
+          "values": "('not-an-integer',)"
+        },
+        "diagnostic": "Must be number, not str",
+        "diagnostic_type": "TypeError",
+        "status": "NATIVE_GLIB_REFUSED"
+      },
+      {
+        "candidate": {
+          "signature": "(ii)",
+          "values": "(1,)"
+        },
+        "diagnostic": "Tuple mismatches value's number of elements (ii) (1,)",
+        "diagnostic_type": "TypeError",
+        "status": "NATIVE_GLIB_REFUSED"
+      },
+      {
+        "candidate": {
+          "signature": "(s)",
+          "values": "(None,)"
+        },
+        "diagnostic": "Argument 0 does not allow None as a value",
+        "diagnostic_type": "TypeError",
+        "status": "NATIVE_GLIB_REFUSED"
+      }
+    ]
+  },
+  "formation_constructor_cases": [
+    {
+      "case": "unknown_family",
+      "details": "UNQUALIFIED_UNKNOWN_FAMILY",
+      "expected": "TRANSPORTABLE_UNKNOWN_FAMILY",
+      "passed": true,
+      "result": "TRANSPORTABLE_UNKNOWN_FAMILY"
+    },
+    {
+      "case": "empty_identity",
+      "details": "SOURCE_IDENTITY_EMPTY_OR_INVALID",
+      "expected": "REFUSED",
+      "passed": true,
+      "result": "REFUSED"
+    },
+    {
+      "case": "empty_native_type",
+      "details": "NATIVE_PARAMETER_TYPE_ABSENT_OR_MALFORMED",
+      "expected": "REFUSED",
+      "passed": true,
+      "result": "REFUSED"
+    },
+    {
+      "case": "fake_direction",
+      "details": "PARAMETER_DIRECTION_INVALID",
+      "expected": "REFUSED",
+      "passed": true,
+      "result": "REFUSED"
+    },
+    {
+      "case": "fake_optional",
+      "details": "PARAMETER_OPTIONALITY_INVALID",
+      "expected": "REFUSED",
+      "passed": true,
+      "result": "REFUSED"
+    }
+  ],
+  "learning_loop": [
+    "native metadata extraction",
+    "candidate structural rule",
+    "bounded profile generation",
+    "native Gio validator",
+    "refusals retained"
+  ],
+  "schema": "IR_NATIVE_VALIDATOR_LEARNING_V2",
+  "status": "BOUNDED_GENERATOR_AND_NATIVE_VALIDATOR_REUSE",
+  "universal_grammar_claim": false
+}

@@ -1,0 +1,103 @@
+{
+  "campaign": "P1 user pathways and operational reverse, 2026-12-14",
+  "scope": "Codex 1 user/application/OS pathways only; no Codex 2 worktree changes",
+  "assertions": "Preserved",
+  "journeys": [
+    {
+      "id": "browser_dom_uia",
+      "source": "Controlled local Chromium DOM button and count state",
+      "path": [
+        "DOM object/property snapshot",
+        "Windows UIA Invoke call",
+        "DOM click event",
+        "MutationObserver change",
+        "resulting DOM state",
+        "structural IR"
+      ],
+      "status": "QUALIFIED_LOCAL_LAB",
+      "replays": 5,
+      "junit": "P1_TRANSLATOR_NATIVE_OPERATIONAL_RECONSTRUCTION_20261214_CONSOLIDATED.xml",
+      "limits": [
+        "Historical counter=2 failure cause remains unproven; it was not reproduced in instrumented runs.",
+        "UIA and DOM candidate correspondence did not establish object identity.",
+        "Capture order is not causality.",
+        "No real application action or authorization claim."
+      ]
+    },
+    {
+      "id": "browser_dom_reverse_html",
+      "source": "Captured DOM structural IR subset",
+      "target": "HTML structural representation via existing composition serializer",
+      "status": "QUALIFIED_BOUNDED_STRUCTURAL_PROJECTION",
+      "evidence": "UIA targeted reverse test included in 124-test JUnit",
+      "losses": [
+        "Original lexical HTML",
+        "CSSOM/layout and geometry",
+        "Browser rendering",
+        "DOM node distinctions outside represented subset"
+      ],
+      "execution": "No browser action or rendering during reverse projection"
+    },
+    {
+      "id": "wsl_chroot_file_strace",
+      "source": "Controlled static fixture in disposable chroot",
+      "path": [
+        "initial file state",
+        "openat/write/close",
+        "openat/read/close",
+        "final file state",
+        "IR trace/composition"
+      ],
+      "status": "QUALIFIED_WSL2_LAB_PROFILE",
+      "native_observation": "strace timestamps and durations; file content and before/after hashes",
+      "limits": [
+        "Ubuntu WSL2 guest, not native Linux desktop qualification.",
+        "No inotify event was observed; EVENT is not claimed.",
+        "Chronology is not causality.",
+        "Fixture confined to temporary chroot and bounded namespaces/resources."
+      ]
+    },
+    {
+      "id": "dbus_atspi",
+      "status": "DISCOVERED_PARTIAL_NOT_APP_QUALIFIED",
+      "observed": [
+        "User D-Bus session bus",
+        "org.a11y.Bus introspection/status"
+      ],
+      "missing": [
+        "org.a11y.atspi.Registry",
+        "pyatspi / GI Atspi binding",
+        "accessible application object"
+      ],
+      "next_condition": "Install/launch AT-SPI components only if explicitly scoped; no accessibility app object qualified in this pass."
+    },
+    {
+      "id": "document_data_http_families",
+      "status": "EXISTING_ADAPTERS_RETAINED_AND_INCLUDED_IN_CONSOLIDATED_REGRESSION",
+      "families": [
+        "OpenAPI/HTTP",
+        "SQLite",
+        "PDF",
+        "DOCX",
+        "XLSX",
+        "Markdown/HTML"
+      ],
+      "evidence": "same consolidated JUnit; this pass did not claim new application integrations."
+    }
+  ],
+  "detected_but_not_qualified": [
+    "Direct Win32 message operations",
+    "ETW",
+    "COM/OLE and WinRT",
+    "Office COM / LibreOffice UNO",
+    "Spreadsheet formula dependency recalculation",
+    "Linux desktop AT-SPI action path"
+  ],
+  "invariants": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "arbitrary_execution": false,
+    "authority_from_translation": false
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "analysis": {
+    "status": "ANALYZED",
+    "schema": "P1_STRUCTURAL_ANALYSIS_V1",
+    "model_sha256": "17bb38534f8c273a18f564faeed93320b4a02f5dc78200557e1f30439b083e2d",
+    "scope": "synthetic-org-a",
+    "findings": [
+      {
+        "kind": "TASK_BLOCKED",
+        "status": "VERIFIED",
+        "entity": "task-intake",
+        "sources": [
+          "fixture:queue"
+        ]
+      },
+      {
+        "kind": "RESOURCE_UNAVAILABLE",
+        "status": "VERIFIED",
+        "entity": "resource-reviewer",
+        "sources": [
+          "fixture:roster"
+        ]
+      },
+      {
+        "kind": "RESPONSIBILITY_UNASSIGNED",
+        "status": "VERIFIED",
+        "entity": "responsibility-owner",
+        "sources": [
+          "fixture:org"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "subject": "review_capacity",
+        "epistemic_state": "UNKNOWN"
+      }
+    ],
+    "authorizing": false
+  },
+  "comparison": {
+    "schema": "P1_OPTIMIZATION_COMPARISON_V1",
+    "criteria": [
+      {
+        "id": "duration",
+        "origin": "fixture-protocol"
+      },
+      {
+        "id": "cost",
+        "origin": "unknown",
+        "weight": null
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "org-resequence",
+        "criteria": {
+          "duration": {
+            "value": 7,
+            "origin": "fixture-protocol",
+            "weight": null,
+            "status": "KNOWN"
+          },
+          "cost": {
+            "value": null,
+            "origin": "unknown",
+            "weight": null,
+            "status": "UNKNOWN"
+          }
+        },
+        "incompatible_constraints": [],
+        "admissible_for_review": true,
+        "authorizing": false
+      },
+      {
+        "candidate_id": "org-add-reviewer",
+        "criteria": {
+          "duration": {
+            "value": 9,
+            "origin": "fixture-protocol",
+            "weight": null,
+            "status": "KNOWN"
+          },
+          "cost": {
+            "value": null,
+            "origin": "unknown",
+            "weight": null,
+            "status": "UNKNOWN"
+          }
+        },
+        "incompatible_constraints": [],
+        "admissible_for_review": true,
+        "authorizing": false
+      }
+    ],
+    "ranking": null,
+    "ranking_reason": "NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION",
+    "authorizing": false
+  },
+  "mission_candidate": {
+    "status": "MISSION_CANDIDATE",
+    "mission": {
+      "mission_id": "org-resequence",
+      "objective": "reduce synthetic intake blockage",
+      "scope": [
+        "intake",
+        "review"
+      ],
+      "agent": "UNASSIGNED_PENDING_GOVERNANCE",
+      "tools": [
+        "queue-lab"
+      ],
+      "skills": [],
+      "resources": [
+        "resource-reviewer"
+      ],
+      "environment": "isolated-synthetic",
+      "source_refs": [
+        "fixture:queue",
+        "fixture:workflow"
+      ],
+      "effect_policy": "NO_CLIENT_REAL_EFFECT",
+      "tasks": [
+        "task-intake",
+        "task-review"
+      ],
+      "dependencies": [
+        "reviewer availability"
+      ],
+      "controls": [],
+      "acceptance": [
+        "blocked_tasks=0"
+      ],
+      "resume_conditions": [
+        "source fixture hashes unchanged"
+      ],
+      "candidate_sha256": "528e86dc1e8bc281ac0c7898003c76b08203c33fb011e02a713d5b83fe053f68",
+      "authorization": "NOT_GRANTED"
+    },
+    "validation": {
+      "valid": true,
+      "contract_sha256": "8300861a86f0529ab97d8665bf74c1d6bee1ae3f2fedd8b5dac220ad066e9f6b"
+    },
+    "authorizing": false
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "authority_granted": false,
+  "automatic_reassignment": false,
+  "automatic_revocation": false,
+  "direct_impacts": [
+    {
+      "affected_tasks": [
+        {
+          "task_reference": "task:intake",
+          "via": [
+            {
+              "reference": "actor:ada",
+              "relation": "TASK_ACTOR"
+            }
+          ]
+        }
+      ],
+      "impact": "DIRECT",
+      "justification_path": [
+        {
+          "from": "PROPOSED_CHANGE",
+          "to": "mission:admin-review",
+          "via": [
+            {
+              "reference": "actor:ada",
+              "relation": "MISSION_ACTOR_CANDIDATE"
+            },
+            {
+              "task_reference": "task:intake",
+              "via": [
+                {
+                  "reference": "actor:ada",
+                  "relation": "TASK_ACTOR"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mission_reference": "mission:admin-review",
+      "requires_review": true
+    }
+  ],
+  "execution_performed": false,
+  "impact_hash": "621c090b77a28a7cbe77972f03b33891b107d2a8906b959a3e2965a91519389b",
+  "impact_kind": "PROJECTED_STATE",
+  "indirect_impacts": [],
+  "permission_granted": false,
+  "potential_impacts": [
+    {
+      "impact": "POTENTIAL",
+      "reason": "BUILD03 organization transitions and mission references require a joined projection for indirect paths.",
+      "state": "NOT_COMPUTED"
+    }
+  ],
+  "schema": "P1_MISSION_CHANGE_IMPACT_V1",
+  "status": "ANALYZED",
+  "unknowns": []
+}

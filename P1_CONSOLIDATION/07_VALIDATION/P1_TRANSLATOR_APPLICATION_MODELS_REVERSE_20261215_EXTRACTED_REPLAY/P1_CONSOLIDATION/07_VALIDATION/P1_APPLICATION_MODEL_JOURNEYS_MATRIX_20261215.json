@@ -1,0 +1,75 @@
+{
+  "campaign": "P1 application models and user pathways, 2026-12-15",
+  "paths": [
+    {
+      "family": "COM TypeLib",
+      "path": [
+        "registered LIBID/version/path",
+        "ITypeLib",
+        "ITypeInfo types/function/variable descriptors",
+        "bounded model JSON",
+        "historical IR L2"
+      ],
+      "status": "QUALIFIED_METADATA_READ",
+      "invocation": "none"
+    },
+    {
+      "family": "WinRT",
+      "path": [
+        "Windows.Foundation.winmd",
+        "PEReader/System.Reflection.Metadata",
+        "type/method/parameter/property/event/interface declarations",
+        "bounded model JSON",
+        "historical IR L2 sample"
+      ],
+      "status": "QUALIFIED_METADATA_READ",
+      "activation": "none"
+    },
+    {
+      "family": "D-Bus",
+      "path": [
+        "session service/object",
+        "native introspection XML",
+        "method/signature/signal/property contract",
+        "fixed ListNames read-only call",
+        "native return",
+        "IR L2"
+      ],
+      "status": "QUALIFIED_READ_ONLY_LAB",
+      "observed_event": "no signal subscription; signals declared only"
+    },
+    {
+      "family": "GObject/GIRepository",
+      "path": [
+        "Gio typelib",
+        "objects/interfaces/methods/properties/signals",
+        "contract JSON",
+        "IR L2"
+      ],
+      "status": "QUALIFIED_METADATA_READ",
+      "methods_invoked": false
+    },
+    {
+      "family": "Windows UIA",
+      "path": [
+        "UIA object properties and provider-local RuntimeId",
+        "advertised patterns",
+        "controlled Invoke",
+        "DOM click/mutation observer",
+        "before/after state"
+      ],
+      "status": "EXISTING_CONTROLLED_LAB_PROFILE",
+      "object_match_to_DOM": "NO_MATCH_ESTABLISHED",
+      "historical_count_2": "unexplained"
+    }
+  ],
+  "shared_ir_alphabet": "historical 12 tokens only",
+  "composition": "existing JSON text->IR L2 and existing composition engine",
+  "invariants": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "discovery_grants_authority": false,
+    "arbitrary_invocation": false
+  }
+}

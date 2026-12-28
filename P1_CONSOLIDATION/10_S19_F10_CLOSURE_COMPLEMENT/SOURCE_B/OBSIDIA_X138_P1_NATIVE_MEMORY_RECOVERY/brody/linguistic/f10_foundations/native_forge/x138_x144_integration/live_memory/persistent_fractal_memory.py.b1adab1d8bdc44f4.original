@@ -1,0 +1,1564 @@
+
+"""Persistent fractal session checkpoints.
+
+Technical persistence only.
+No automatic promotion or knowledge admission.
+"""
+
+from pathlib import Path
+from copy import deepcopy
+from collections import defaultdict, deque
+
+import hashlib
+import json
+import os
+import re
+import tempfile
+
+from .live_session_memory import (
+    project_live_session_graph,
+    _resolve,
+)
+
+
+SCHEMA = "F10_FRACTAL_CHECKPOINT_V1"
+
+MAX_BYTES = 16 * 1024 * 1024
+MAX_LINKS = 4096
+MAX_NODES = 8192
+
+ATTRIBUTES = {
+    "source",
+    "target",
+    "type",
+    "strength",
+    "direction",
+    "evidence",
+    "governance",
+}
+
+
+def _encode(value):
+
+    return json.dumps(
+        value,
+        sort_keys=True,
+        ensure_ascii=False,
+        allow_nan=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def _digest(value):
+
+    return hashlib.sha256(
+        _encode(value)
+    ).hexdigest()
+
+
+def _root():
+
+    for parent in Path(__file__).resolve().parents:
+
+        if (
+            parent
+            / "brody/orchestration/session_orchestrator.py"
+        ).is_file():
+
+            return parent
+
+    raise RuntimeError("CANONICAL_ROOT_UNRESOLVED")
+
+
+def _store():
+
+    root = _root().resolve()
+
+    path = (
+        root
+        / "data/native_memory/fractal_checkpoints"
+    ).resolve()
+
+    if not path.is_relative_to(root):
+
+        raise ValueError("FRACTAL_STORE_OUTSIDE_ROOT")
+
+    return path
+
+
+def _identifier(value):
+
+    if (
+        not isinstance(value, str)
+        or not 1 <= len(value) <= 256
+    ):
+
+        raise ValueError("MEMORY_IDENTIFIER_INVALID")
+
+    return value
+
+
+def _checkpoint_path(checkpoint_id):
+
+    if not isinstance(checkpoint_id, str):
+
+        raise TypeError("CHECKPOINT_ID_INVALID")
+
+    if not re.fullmatch(
+        r"[0-9a-f]{64}",
+        checkpoint_id,
+    ):
+
+        raise ValueError("CHECKPOINT_ID_INVALID")
+
+    base = _store()
+
+    path = (
+        base / (checkpoint_id + ".json")
+    ).resolve()
+
+    if path.parent != base:
+
+        raise ValueError("CHECKPOINT_PATH_INVALID")
+
+    return path
+
+
+def _validate_links(links):
+
+    if (
+        not isinstance(links, list)
+        or len(links) > MAX_LINKS
+    ):
+
+        raise ValueError("FRACTAL_LINK_BUDGET_INVALID")
+
+    for link in links:
+
+        if not isinstance(link, dict):
+
+            raise TypeError("FRACTAL_LINK_INVALID")
+
+        if not ATTRIBUTES <= set(link):
+
+            raise ValueError("FRACTAL_ATTRIBUTES_MISSING")
+
+        for key in ATTRIBUTES:
+
+            if (
+                not isinstance(link[key], str)
+                or not link[key].strip()
+                or len(link[key]) > 8192
+            ):
+
+                raise ValueError(
+                    "FRACTAL_ATTRIBUTE_INVALID:" + key
+                )
+
+        if link["governance"] != "KX108_ONLY":
+
+            raise ValueError("FRACTAL_AUTHORITY_INVALID")
+
+    validate = _resolve(
+        "brody.memory.fractal",
+        "validate_and_filter_fractal_links",
+    )
+
+    accepted, rejected = validate(
+        deepcopy(links),
+        require_verified_evidence=True,
+    )
+
+    rows = [
+        item.to_dict()
+        for item in accepted
+    ]
+
+    if len(rows) != len(links) or rejected:
+
+        raise ValueError("NATIVE_FRACTAL_VALIDATION_REJECTED")
+
+    nodes = {
+        node
+        for row in rows
+        for node in (
+            row["source"],
+            row["target"],
+        )
+    }
+
+    if len(nodes) > MAX_NODES:
+
+        raise ValueError("FRACTAL_NODE_BUDGET_EXCEEDED")
+
+    return rows
+
+
+# ==================================================
+# CHECKPOINT CONSTRUCTION
+# ==================================================
+
+def build_fractal_checkpoint(active_session):
+
+    session_id = _identifier(
+        getattr(active_session, "session_id", None)
+    )
+
+    graph = project_live_session_graph(
+        active_session
+    )
+
+    if graph.get("status") not in {
+        "LIVE_SESSION_GRAPH_AVAILABLE",
+        "EMPTY_SESSION_GRAPH",
+    }:
+
+        return {
+            "status": "HOLD",
+            "reason": "LIVE_GRAPH_UNAVAILABLE",
+            "projection": graph,
+        }
+
+    links = _validate_links(
+        graph["global_links"]
+    )
+
+    body = {
+        "schema": SCHEMA,
+
+        "origin_session_id": session_id,
+
+        "links": links,
+
+        "links_sha256": _digest(links),
+
+        "session_ledger_sha256":
+            graph["session_ledger_sha256"],
+
+        "proof_references": sorted({
+            link["evidence"]
+            for link in links
+        }),
+
+        "proof_authenticity_verified": False,
+
+        "knowledge_admission": False,
+
+        "method_promotion": False,
+
+        "decision_authority": "KX108_ONLY",
+
+        "execution_authorized": False,
+    }
+
+    return {
+        "status": "CHECKPOINT_CANDIDATE",
+
+        "checkpoint_id": _digest(body),
+
+        "body": body,
+
+        "disk_write_performed": False,
+
+        "automatic_admission": False,
+
+        "decision_authority": "KX108_ONLY",
+    }
+
+
+# ==================================================
+# CHECKPOINT INTEGRITY
+# ==================================================
+
+def validate_checkpoint(checkpoint):
+
+    if not isinstance(checkpoint, dict):
+
+        raise TypeError("CHECKPOINT_MAPPING_REQUIRED")
+
+    body = checkpoint.get("body")
+
+    if not isinstance(body, dict):
+
+        raise TypeError("CHECKPOINT_BODY_REQUIRED")
+
+    if body.get("schema") != SCHEMA:
+
+        raise ValueError("CHECKPOINT_SCHEMA_INVALID")
+
+    checkpoint_id = checkpoint.get(
+        "checkpoint_id"
+    )
+
+    if _digest(body) != checkpoint_id:
+
+        raise ValueError("CHECKPOINT_HASH_INVALID")
+
+    _identifier(body["origin_session_id"])
+
+    if body.get("decision_authority") != "KX108_ONLY":
+
+        raise ValueError("CHECKPOINT_AUTHORITY_INVALID")
+
+    for field in (
+        "proof_authenticity_verified",
+        "knowledge_admission",
+        "method_promotion",
+        "execution_authorized",
+    ):
+
+        if body.get(field) is not False:
+
+            raise ValueError(
+                "CHECKPOINT_BOUNDARY_INVALID:" + field
+            )
+
+    links = body["links"]
+
+    if _digest(links) != body["links_sha256"]:
+
+        raise ValueError("CHECKPOINT_LINK_HASH_INVALID")
+
+    _validate_links(links)
+
+    expected_refs = sorted({
+        row["evidence"]
+        for row in links
+    })
+
+    if body.get("proof_references") != expected_refs:
+
+        raise ValueError("CHECKPOINT_PROVENANCE_INVALID")
+
+    return deepcopy(body)
+
+
+# ==================================================
+# EXPLICIT TECHNICAL PERSISTENCE
+# ==================================================
+
+def persist_fractal_checkpoint(
+    checkpoint,
+    *,
+    explicit_local_save=False,
+):
+
+    if explicit_local_save is not True:
+
+        return {
+            "status": "HOLD",
+            "reason": "EXPLICIT_LOCAL_SAVE_REQUIRED",
+            "disk_write_performed": False,
+        }
+
+    body = validate_checkpoint(
+        checkpoint
+    )
+
+    checkpoint_id = checkpoint["checkpoint_id"]
+
+    record = {
+        "checkpoint_id": checkpoint_id,
+        "body": body,
+    }
+
+    raw = _encode(record)
+
+    if len(raw) > MAX_BYTES:
+
+        raise ValueError("CHECKPOINT_SIZE_LIMIT")
+
+    path = _checkpoint_path(
+        checkpoint_id
+    )
+
+    if path.exists():
+
+        if path.read_bytes() != raw:
+
+            raise ValueError(
+                "EXISTING_CHECKPOINT_DIVERGENCE"
+            )
+
+        return {
+            "status": "CHECKPOINT_ALREADY_PRESENT",
+            "checkpoint_id": checkpoint_id,
+            "disk_write_performed": False,
+            "knowledge_admission": False,
+            "decision_authority": "KX108_ONLY",
+        }
+
+    path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=".fractal-",
+        suffix=".tmp",
+        dir=path.parent,
+    )
+
+    temporary = Path(temporary_name)
+
+    try:
+
+        with os.fdopen(fd, "wb") as stream:
+
+            stream.write(raw)
+
+            stream.flush()
+
+            os.fsync(stream.fileno())
+
+        # Publish immutable content without replacing
+        # an existing checkpoint.
+
+        try:
+
+            os.link(temporary, path)
+
+            written = True
+
+        except FileExistsError:
+
+            if path.read_bytes() != raw:
+
+                raise ValueError(
+                    "CONCURRENT_CHECKPOINT_DIVERGENCE"
+                )
+
+            written = False
+
+        return {
+            "status": "CHECKPOINT_PERSISTED",
+            "checkpoint_id": checkpoint_id,
+            "disk_write_performed": written,
+            "knowledge_admission": False,
+            "method_promotion": False,
+            "decision_authority": "KX108_ONLY",
+        }
+
+    finally:
+
+        if temporary.exists():
+
+            temporary.unlink()
+
+
+# ==================================================
+# RELOAD WITHOUT AUTOMATIC KNOWLEDGE ADMISSION
+# ==================================================
+
+def reload_fractal_checkpoint(checkpoint_id):
+
+    path = _checkpoint_path(checkpoint_id)
+
+    if not path.is_file():
+
+        return {
+            "status": "HOLD",
+            "reason": "CHECKPOINT_NOT_FOUND",
+        }
+
+    with path.open("rb") as stream:
+
+        raw = stream.read(MAX_BYTES + 1)
+
+    if len(raw) > MAX_BYTES:
+
+        raise ValueError("CHECKPOINT_SIZE_LIMIT")
+
+    record = json.loads(raw)
+
+    body = validate_checkpoint(record)
+
+    if record["checkpoint_id"] != checkpoint_id:
+
+        raise ValueError("CHECKPOINT_ID_DIVERGENCE")
+
+    return {
+        "status": "CHECKPOINT_RELOADED",
+
+        "checkpoint_id": checkpoint_id,
+
+        "body": body,
+
+        "disk_read_performed": True,
+
+        "session_ledger_mutated": False,
+
+        "knowledge_admission": False,
+
+        "proof_authenticity_verified": False,
+
+        "decision_authority": "KX108_ONLY",
+    }
+
+
+# ==================================================
+# CROSS-SESSION CANDIDATE PROJECTION
+# ==================================================
+
+def project_checkpoint_continuity(
+    active_session,
+    checkpoint_id,
+):
+
+    restored = reload_fractal_checkpoint(
+        checkpoint_id
+    )
+
+    if restored["status"] != "CHECKPOINT_RELOADED":
+
+        return restored
+
+    ledger = getattr(
+        active_session,
+        "cognitive_ledger",
+        None,
+    )
+
+    if not isinstance(ledger, dict):
+
+        return {
+            "status": "HOLD",
+            "reason": "CURRENT_SESSION_LEDGER_UNAVAILABLE",
+        }
+
+    before = _digest(ledger)
+
+    active_values = ledger.get("active_proofs", [])
+    rejected_values = ledger.get("rejected_proofs", [])
+
+    for values in (active_values, rejected_values):
+
+        if not isinstance(values, (tuple, list)):
+
+            raise TypeError("SESSION_PROOF_LIST_INVALID")
+
+        if any(not isinstance(value, str) for value in values):
+
+            raise ValueError("SESSION_PROOF_REFERENCE_INVALID")
+
+    active = set(active_values)
+    rejected = set(rejected_values)
+
+    accepted = []
+    held = []
+
+    for row in restored["body"]["links"]:
+
+        evidence = row["evidence"]
+
+        if evidence in rejected:
+
+            held.append({
+                "link": row,
+                "reason": "CURRENT_SESSION_PROOF_REJECTED",
+            })
+
+        elif evidence not in active:
+
+            held.append({
+                "link": row,
+                "reason": "CURRENT_SESSION_PROOF_NOT_ACTIVE",
+            })
+
+        else:
+
+            accepted.append(row)
+
+    if before != _digest(
+        active_session.cognitive_ledger
+    ):
+
+        raise RuntimeError("SESSION_LEDGER_CHANGED")
+
+    return {
+        "schema": "F10_FRACTAL_CONTINUITY_CONTEXT_V1",
+
+        "status": "CONTINUITY_CANDIDATES_AVAILABLE",
+
+        "checkpoint_id": checkpoint_id,
+
+        "origin_session_id":
+            restored["body"]["origin_session_id"],
+
+        "current_session_id":
+            getattr(active_session, "session_id", None),
+
+        "eligible_links": accepted,
+
+        "held_links": held,
+
+        "eligible_link_count": len(accepted),
+
+        "held_link_count": len(held),
+
+        "current_proof_references_checked": True,
+
+        "proof_authenticity_verified": False,
+
+        "session_ledger_mutated": False,
+
+        "automatic_relation_admission": False,
+
+        "decision_authority": "KX108_ONLY",
+
+        "execution_authorized": False,
+
+        "memory_write": False,
+    }
+
+
+# ==================================================
+# EXPLICIT SESSION CHECKPOINT ASSOCIATION
+# ==================================================
+
+def associate_checkpoint(
+    active_session,
+    checkpoint_id,
+):
+
+    restored = reload_fractal_checkpoint(
+        checkpoint_id
+    )
+
+    if restored["status"] != "CHECKPOINT_RELOADED":
+
+        return restored
+
+    # Process-local association only.
+    # No mutation of the native cognitive ledger.
+
+    active_session.f10_fractal_checkpoint_id = checkpoint_id
+
+    return {
+        "status": "SESSION_CHECKPOINT_ASSOCIATED",
+        "checkpoint_id": checkpoint_id,
+        "knowledge_admission": False,
+        "session_ledger_mutated": False,
+        "decision_authority": "KX108_ONLY",
+    }
+
+
+
+def _session_checkpoint_digest(value):
+
+    import hashlib
+    import json
+
+    return hashlib.sha256(
+
+        json.dumps(
+
+            value,
+
+            sort_keys=True,
+
+            ensure_ascii=False,
+
+            allow_nan=False,
+
+            separators=(",", ":"),
+
+        ).encode("utf-8")
+
+    ).hexdigest()
+
+
+def _session_checkpoint_hold(reason, **details):
+
+    return {
+
+        "status": "HOLD",
+
+        "reason": reason,
+
+        **details,
+
+        "decision_authority": "KX108_ONLY",
+
+        "execution_authorized": False,
+
+        "memory_write": False,
+
+        "knowledge_admission": False,
+
+        "method_promotion": False,
+    }
+
+
+def _session_checkpoint_root():
+
+    from pathlib import Path
+
+    for directory in Path(__file__).resolve().parents:
+
+        if (
+            (directory / "brody").is_dir()
+
+            and (directory / "periphery").is_dir()
+        ):
+
+            return (
+
+                directory
+
+                / "data"
+
+                / "native_memory"
+
+                / "fractal_checkpoints"
+
+                / "session_associations"
+            )
+
+    raise RuntimeError(
+        "CANONICAL_REPOSITORY_NOT_FOUND"
+    )
+
+
+def _session_checkpoint_directory(session_id):
+
+    import hashlib
+
+    if (
+        not isinstance(session_id, str)
+        or not session_id
+        or len(session_id) > 1024
+    ):
+
+        raise ValueError("SESSION_ID_INVALID")
+
+    identity = hashlib.sha256(
+
+        session_id.encode("utf-8")
+
+    ).hexdigest()
+
+    return _session_checkpoint_root() / identity
+
+
+def _session_checkpoint_identifier(value):
+
+    import re
+
+    return (
+
+        isinstance(value, str)
+
+        and re.fullmatch(
+            r"[0-9a-f]{64}",
+            value,
+        ) is not None
+    )
+
+
+def validate_session_checkpoint_association(record):
+
+    if not isinstance(record, dict):
+
+        raise ValueError(
+            "SESSION_ASSOCIATION_MAPPING_REQUIRED"
+        )
+
+    body = record.get("body")
+
+    if not isinstance(body, dict):
+
+        raise ValueError(
+            "SESSION_ASSOCIATION_BODY_REQUIRED"
+        )
+
+    if record.get("association_id") != (
+        _session_checkpoint_digest(body)
+    ):
+
+        raise ValueError(
+            "SESSION_ASSOCIATION_HASH_INVALID"
+        )
+
+    if body.get("schema") != (
+        "F10_SESSION_CHECKPOINT_ASSOCIATION_V1"
+    ):
+
+        raise ValueError(
+            "SESSION_ASSOCIATION_SCHEMA_INVALID"
+        )
+
+    _session_checkpoint_directory(
+        body.get("session_id")
+    )
+
+    if not _session_checkpoint_identifier(
+        body.get("checkpoint_id")
+    ):
+
+        raise ValueError(
+            "CHECKPOINT_IDENTIFIER_INVALID"
+        )
+
+    parent = body.get("previous_association_id")
+
+    if parent is not None:
+
+        if not _session_checkpoint_identifier(parent):
+
+            raise ValueError(
+                "PREVIOUS_ASSOCIATION_ID_INVALID"
+            )
+
+    sequence = body.get("sequence")
+
+    if type(sequence) is not int or sequence < 1:
+
+        raise ValueError(
+            "SESSION_ASSOCIATION_SEQUENCE_INVALID"
+        )
+
+    if (sequence == 1) != (parent is None):
+
+        raise ValueError(
+            "SESSION_ASSOCIATION_PARENT_REQUIRED"
+        )
+
+    if body.get("decision_authority") != "KX108_ONLY":
+
+        raise ValueError(
+            "SESSION_ASSOCIATION_AUTHORITY_INVALID"
+        )
+
+    for field in (
+
+        "memory_write",
+
+        "knowledge_admission",
+
+        "method_promotion",
+
+        "execution_authorized",
+    ):
+
+        if body.get(field) is not False:
+
+            raise ValueError(
+                "SESSION_ASSOCIATION_BOUNDARY_INVALID:"
+                + field
+            )
+
+    return body
+
+
+# ==================================================
+# 3. RELOAD EXISTING SESSION ASSOCIATION CHAIN
+# ==================================================
+
+def reload_session_checkpoint_association(session_id):
+
+    import json
+
+    try:
+
+        directory = _session_checkpoint_directory(
+            session_id
+        )
+
+        if not directory.is_dir():
+
+            return _session_checkpoint_hold(
+                "NO_PERSISTED_SESSION_ASSOCIATION"
+            )
+
+        paths = sorted(directory.glob("*.json"))
+
+        if not paths:
+
+            return _session_checkpoint_hold(
+                "NO_PERSISTED_SESSION_ASSOCIATION"
+            )
+
+        if len(paths) > 10000:
+
+            return _session_checkpoint_hold(
+                "SESSION_ASSOCIATION_HISTORY_BUDGET"
+            )
+
+        records = {}
+
+        for path in paths:
+
+            with path.open("rb") as stream:
+
+                raw = stream.read(65537)
+
+            if len(raw) > 65536:
+
+                return _session_checkpoint_hold(
+                    "SESSION_ASSOCIATION_SIZE_LIMIT"
+                )
+
+            record = json.loads(raw.decode("utf-8"))
+
+            body = validate_session_checkpoint_association(
+                record
+            )
+
+            identifier = record["association_id"]
+
+            if path.stem != identifier:
+
+                return _session_checkpoint_hold(
+                    "SESSION_ASSOCIATION_FILENAME_DIVERGENCE"
+                )
+
+            if body["session_id"] != session_id:
+
+                return _session_checkpoint_hold(
+                    "SESSION_ASSOCIATION_IDENTITY_DIVERGENCE"
+                )
+
+            records[identifier] = record
+
+        roots = []
+
+        children = {}
+
+        for identifier, record in records.items():
+
+            body = record["body"]
+
+            parent = body["previous_association_id"]
+
+            if parent is None:
+
+                roots.append(identifier)
+
+                continue
+
+            if parent not in records:
+
+                return _session_checkpoint_hold(
+                    "SESSION_ASSOCIATION_PARENT_MISSING"
+                )
+
+            if body["sequence"] != (
+
+                records[parent]["body"]["sequence"] + 1
+            ):
+
+                return _session_checkpoint_hold(
+                    "SESSION_ASSOCIATION_SEQUENCE_DIVERGENCE"
+                )
+
+            children.setdefault(
+                parent, []
+            ).append(identifier)
+
+        if len(roots) != 1:
+
+            return _session_checkpoint_hold(
+                "SESSION_ASSOCIATION_ROOT_DIVERGENCE"
+            )
+
+        current = roots[0]
+
+        visited = set()
+
+        while True:
+
+            if current in visited:
+
+                return _session_checkpoint_hold(
+                    "SESSION_ASSOCIATION_CYCLE"
+                )
+
+            visited.add(current)
+
+            successors = children.get(current, [])
+
+            if not successors:
+                break
+
+            if len(successors) != 1:
+
+                return _session_checkpoint_hold(
+                    "SESSION_ASSOCIATION_CONCURRENT_BRANCHES"
+                )
+
+            current = successors[0]
+
+        if len(visited) != len(records):
+
+            return _session_checkpoint_hold(
+                "SESSION_ASSOCIATION_DISCONNECTED_HISTORY"
+            )
+
+        record = records[current]
+
+        checkpoint_id = record["body"]["checkpoint_id"]
+
+        checkpoint = reload_fractal_checkpoint(
+            checkpoint_id
+        )
+
+        if checkpoint.get("status") != (
+            "CHECKPOINT_RELOADED"
+        ):
+
+            return _session_checkpoint_hold(
+
+                "PERSISTED_CHECKPOINT_UNAVAILABLE",
+
+                checkpoint=checkpoint,
+            )
+
+        checkpoint_body = checkpoint.get("body")
+
+        if not isinstance(checkpoint_body, dict):
+
+            return _session_checkpoint_hold(
+                "CHECKPOINT_BODY_REQUIRED"
+            )
+
+        if checkpoint_body.get(
+            "origin_session_id"
+        ) != session_id:
+
+            return _session_checkpoint_hold(
+                "CHECKPOINT_SESSION_DIVERGENCE"
+            )
+
+        return {
+
+            "status":
+                "SESSION_CHECKPOINT_ASSOCIATION_RELOADED",
+
+            "association":
+                record,
+
+            "checkpoint_id":
+                checkpoint_id,
+
+            "checkpoint":
+                checkpoint,
+
+            "association_history_count":
+                len(records),
+
+            "session_identity_bound":
+                True,
+
+            "knowledge_admission":
+                False,
+
+            "decision_authority":
+                "KX108_ONLY",
+
+            "execution_authorized":
+                False,
+
+            "memory_write":
+                False,
+
+            "method_promotion":
+                False,
+        }
+
+    except Exception as exc:
+
+        return _session_checkpoint_hold(
+
+            type(exc).__name__,
+
+            detail=str(exc)[:2048],
+        )
+
+
+# ==================================================
+# 4. SAVE SESSION CHECKPOINT WITH EXPLICIT CONSENT
+# ==================================================
+
+def persist_session_checkpoint_association(
+    active_session,
+    *,
+    explicit_local_save=False,
+):
+
+    import json
+    import os
+    import tempfile
+
+    try:
+
+        if explicit_local_save is not True:
+
+            return _session_checkpoint_hold(
+                "EXPLICIT_LOCAL_SAVE_REQUIRED"
+            )
+
+        session_id = getattr(
+            active_session,
+            "session_id",
+            None,
+        )
+
+        directory = _session_checkpoint_directory(
+            session_id
+        )
+
+        previous = reload_session_checkpoint_association(
+            session_id
+        )
+
+        if previous.get("status") == (
+            "SESSION_CHECKPOINT_ASSOCIATION_RELOADED"
+        ):
+
+            parent_id = previous[
+                "association"
+            ]["association_id"]
+
+            sequence = (
+
+                previous["association"]
+                ["body"]["sequence"] + 1
+            )
+
+        elif previous.get("reason") == (
+            "NO_PERSISTED_SESSION_ASSOCIATION"
+        ):
+
+            parent_id = None
+
+            sequence = 1
+
+        else:
+
+            return _session_checkpoint_hold(
+
+                "PREVIOUS_SESSION_ASSOCIATION_UNRESOLVED",
+
+                previous=previous,
+            )
+
+        checkpoint = build_fractal_checkpoint(
+            active_session
+        )
+
+        checkpoint_body = validate_checkpoint(
+            checkpoint
+        )
+
+        if checkpoint_body.get(
+            "origin_session_id"
+        ) != session_id:
+
+            return _session_checkpoint_hold(
+                "CHECKPOINT_SESSION_IDENTITY_INVALID"
+            )
+
+        checkpoint_id = checkpoint.get(
+            "checkpoint_id"
+        )
+
+        if not _session_checkpoint_identifier(
+            checkpoint_id
+        ):
+
+            return _session_checkpoint_hold(
+                "CHECKPOINT_IDENTIFIER_INVALID"
+            )
+
+        if previous.get("checkpoint_id") == checkpoint_id:
+
+            associated = associate_checkpoint(
+
+                active_session,
+
+                checkpoint_id,
+            )
+
+            return {
+
+                "status":
+                    "SESSION_CHECKPOINT_ALREADY_ASSOCIATED",
+
+                "checkpoint_id":
+                    checkpoint_id,
+
+                "association":
+                    previous["association"],
+
+                "live_association":
+                    associated,
+
+                "knowledge_admission":
+                    False,
+
+                "decision_authority":
+                    "KX108_ONLY",
+
+                "execution_authorized":
+                    False,
+
+                "memory_write":
+                    False,
+
+                "method_promotion":
+                    False,
+            }
+
+        saved = persist_fractal_checkpoint(
+
+            checkpoint,
+
+            explicit_local_save=True,
+        )
+
+        if saved.get("status") not in {
+
+            "CHECKPOINT_PERSISTED",
+
+            "CHECKPOINT_ALREADY_PRESENT",
+        }:
+
+            return _session_checkpoint_hold(
+
+                "NATIVE_CHECKPOINT_SAVE_HELD",
+
+                persistence=saved,
+            )
+
+        reloaded = reload_fractal_checkpoint(
+            checkpoint_id
+        )
+
+        if reloaded.get("status") != (
+            "CHECKPOINT_RELOADED"
+        ):
+
+            return _session_checkpoint_hold(
+                "NATIVE_CHECKPOINT_RELOAD_HELD"
+            )
+
+        body = {
+
+            "schema":
+                "F10_SESSION_CHECKPOINT_ASSOCIATION_V1",
+
+            "session_id":
+                session_id,
+
+            "checkpoint_id":
+                checkpoint_id,
+
+            "previous_association_id":
+                parent_id,
+
+            "sequence":
+                sequence,
+
+            "decision_authority":
+                "KX108_ONLY",
+
+            "execution_authorized":
+                False,
+
+            "memory_write":
+                False,
+
+            "knowledge_admission":
+                False,
+
+            "method_promotion":
+                False,
+        }
+
+        identifier = _session_checkpoint_digest(body)
+
+        record = {
+
+            "association_id":
+                identifier,
+
+            "body":
+                body,
+        }
+
+        validate_session_checkpoint_association(record)
+
+        directory.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        path = directory / (identifier + ".json")
+
+        raw = json.dumps(
+
+            record,
+
+            ensure_ascii=False,
+
+            sort_keys=True,
+
+            allow_nan=False,
+
+            separators=(",", ":"),
+
+        ).encode("utf-8")
+
+        # Immutable publication.
+        # Never overwrite an existing association.
+
+        temporary = None
+
+        try:
+
+            with tempfile.NamedTemporaryFile(
+
+                mode="wb",
+
+                dir=directory,
+
+                suffix=".tmp",
+
+                delete=False,
+
+            ) as stream:
+
+                temporary = stream.name
+
+                stream.write(raw)
+
+                stream.flush()
+
+                os.fsync(stream.fileno())
+
+            try:
+
+                os.link(temporary, path)
+
+            except FileExistsError:
+
+                if path.read_bytes() != raw:
+
+                    return _session_checkpoint_hold(
+                        "SESSION_ASSOCIATION_CONTENT_COLLISION"
+                    )
+
+        finally:
+
+            if temporary is not None:
+
+                try:
+                    os.unlink(temporary)
+
+                except FileNotFoundError:
+                    pass
+
+        # Detect conflicting branches instead of
+        # silently selecting the last writer.
+
+        verified = reload_session_checkpoint_association(
+            session_id
+        )
+
+        if verified.get("status") != (
+            "SESSION_CHECKPOINT_ASSOCIATION_RELOADED"
+        ):
+
+            return _session_checkpoint_hold(
+
+                "SESSION_ASSOCIATION_PUBLICATION_UNRESOLVED",
+
+                reload_result=verified,
+            )
+
+        if verified["association"]["association_id"] != (
+            identifier
+        ):
+
+            return _session_checkpoint_hold(
+                "SESSION_ASSOCIATION_HEAD_CHANGED"
+            )
+
+        associated = associate_checkpoint(
+
+            active_session,
+
+            checkpoint_id,
+        )
+
+        return {
+
+            "status":
+                "SESSION_CHECKPOINT_ASSOCIATION_PERSISTED",
+
+            "checkpoint_id":
+                checkpoint_id,
+
+            "association":
+                record,
+
+            "checkpoint_persistence":
+                saved,
+
+            "live_association":
+                associated,
+
+            "technical_persistence_performed":
+                True,
+
+            "knowledge_admission":
+                False,
+
+            "decision_authority":
+                "KX108_ONLY",
+
+            "execution_authorized":
+                False,
+
+            "memory_write":
+                False,
+
+            "method_promotion":
+                False,
+        }
+
+    except Exception as exc:
+
+        return _session_checkpoint_hold(
+
+            type(exc).__name__,
+
+            detail=str(exc)[:2048],
+        )
+
+
+# ==================================================
+# 5. REHYDRATE CHECKPOINT REFERENCE IN LIVE SESSION
+# ==================================================
+
+def rehydrate_session_checkpoint_reference(
+    active_session,
+):
+
+    try:
+
+        session_id = getattr(
+            active_session,
+            "session_id",
+            None,
+        )
+
+        loaded = reload_session_checkpoint_association(
+            session_id
+        )
+
+        if loaded.get("status") != (
+            "SESSION_CHECKPOINT_ASSOCIATION_RELOADED"
+        ):
+
+            return loaded
+
+        checkpoint_id = loaded["checkpoint_id"]
+
+        current = getattr(
+
+            active_session,
+
+            "f10_fractal_checkpoint_id",
+
+            None,
+        )
+
+        if current not in {None, checkpoint_id}:
+
+            return _session_checkpoint_hold(
+                "LIVE_CHECKPOINT_REFERENCE_DIVERGENCE"
+            )
+
+        association = associate_checkpoint(
+
+            active_session,
+
+            checkpoint_id,
+        )
+
+        if getattr(
+
+            active_session,
+
+            "f10_fractal_checkpoint_id",
+
+            None,
+
+        ) != checkpoint_id:
+
+            return _session_checkpoint_hold(
+                "LIVE_CHECKPOINT_ASSOCIATION_FAILED"
+            )
+
+        projection = project_checkpoint_continuity(
+
+            active_session,
+
+            checkpoint_id,
+        )
+
+        return {
+
+            "status":
+                "SESSION_CHECKPOINT_REFERENCE_REHYDRATED",
+
+            "session_id":
+                session_id,
+
+            "checkpoint_id":
+                checkpoint_id,
+
+            "association":
+                loaded["association"],
+
+            "live_association":
+                association,
+
+            "continuity_projection":
+                projection,
+
+            "persistent_reference_reloaded":
+                True,
+
+            "cognitive_ledger_restored":
+                False,
+
+            "proof_authority_restored":
+                False,
+
+            "automatic_knowledge_admission":
+                False,
+
+            "decision_authority":
+                "KX108_ONLY",
+
+            "execution_authorized":
+                False,
+
+            "memory_write":
+                False,
+
+            "method_promotion":
+                False,
+        }
+
+    except Exception as exc:
+
+        return _session_checkpoint_hold(
+
+            type(exc).__name__,
+
+            detail=str(exc)[:2048],
+        )

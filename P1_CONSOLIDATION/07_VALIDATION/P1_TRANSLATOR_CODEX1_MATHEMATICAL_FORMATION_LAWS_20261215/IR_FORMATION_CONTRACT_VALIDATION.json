@@ -1,0 +1,48 @@
+{
+  "all_passed": true,
+  "boundary": "known family with opaque type descriptors establishes structural signature formation only; unknown family never receives native qualification",
+  "cases": [
+    {
+      "case": "unknown_family",
+      "details": "UNQUALIFIED_UNKNOWN_FAMILY",
+      "expected": "TRANSPORTABLE_UNKNOWN_FAMILY",
+      "passed": true,
+      "result": "TRANSPORTABLE_UNKNOWN_FAMILY"
+    },
+    {
+      "case": "empty_identity",
+      "details": "SOURCE_IDENTITY_EMPTY_OR_INVALID",
+      "expected": "REFUSED",
+      "passed": true,
+      "result": "REFUSED"
+    },
+    {
+      "case": "empty_native_type",
+      "details": "NATIVE_PARAMETER_TYPE_ABSENT_OR_MALFORMED",
+      "expected": "REFUSED",
+      "passed": true,
+      "result": "REFUSED"
+    },
+    {
+      "case": "fake_direction",
+      "details": "PARAMETER_DIRECTION_INVALID",
+      "expected": "REFUSED",
+      "passed": true,
+      "result": "REFUSED"
+    },
+    {
+      "case": "fake_optional",
+      "details": "PARAMETER_OPTIONALITY_INVALID",
+      "expected": "REFUSED",
+      "passed": true,
+      "result": "REFUSED"
+    }
+  ],
+  "constructor": "common_ordered_signature",
+  "qualification_levels": [
+    "TRANSPORTABLE",
+    "WELL_FORMED_NATIVE_TYPES_OPAQUE",
+    "SEMANTICALLY_QUALIFIED"
+  ],
+  "schema": "IR_FORMATION_CONTRACT_VALIDATION_V2"
+}

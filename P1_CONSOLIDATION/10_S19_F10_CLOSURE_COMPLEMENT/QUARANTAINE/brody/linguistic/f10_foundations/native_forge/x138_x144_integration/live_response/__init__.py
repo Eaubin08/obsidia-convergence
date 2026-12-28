@@ -1,0 +1,1 @@
+"""Native response construction integration."""

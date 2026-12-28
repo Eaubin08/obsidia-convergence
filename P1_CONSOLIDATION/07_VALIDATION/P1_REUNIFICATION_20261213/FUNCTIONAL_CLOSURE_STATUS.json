@@ -1,0 +1,258 @@
+{
+  "schema": "P1_FUNCTIONAL_CLOSURE_STATUS_V1",
+  "as_of": "2026-12-13",
+  "runtime": "assembly/g1_g2_runtime_v1",
+  "s35_a": {
+    "passed": 203,
+    "expected": 223,
+    "all_selected_pass": false,
+    "campaigns": {
+      "PRE": {
+        "pass": 17,
+        "expected": 17,
+        "failed": [],
+        "errors": []
+      },
+      "POST_HISTORICAL": {
+        "pass": 15,
+        "expected": 15,
+        "failed": [],
+        "errors": []
+      },
+      "POST_RECONCILIATION": {
+        "pass": 24,
+        "expected": 24,
+        "failed": [],
+        "errors": []
+      },
+      "K1_TICKET": {
+        "pass": 10,
+        "expected": 11,
+        "failed": [
+          "test_original_ticket_loses_signed_measurement_binding"
+        ],
+        "errors": []
+      },
+      "K1_HISTORICAL": {
+        "pass": 56,
+        "expected": 56,
+        "failed": [],
+        "errors": []
+      },
+      "C2_D4_PILOT": {
+        "pass": 11,
+        "expected": 16,
+        "failed": [
+          "test_c2_failed_contract_rollback",
+          "test_c2_injection_actual_physical_seam[before_replace]",
+          "test_c2_injection_actual_physical_seam[after_replace]",
+          "test_c2_injection_actual_physical_seam[foreign_bytes]",
+          "test_c2_seal_tamper_after_translation_quarantines"
+        ],
+        "errors": []
+      },
+      "C2_D5_RECONCILIATION": {
+        "pass": 3,
+        "expected": 9,
+        "failed": [
+          "test_source_independence_on_authentic_negative_post[deleted]",
+          "test_source_independence_on_authentic_negative_post[changed]",
+          "test_real_c2_failure_seam[before_replace]",
+          "test_real_c2_failure_seam[after_replace]",
+          "test_real_c2_failure_seam[foreign_bytes]",
+          "test_real_c2_failure_seam[raise_on_write]"
+        ],
+        "errors": []
+      },
+      "SHARED_K1_BINDING": {
+        "pass": 11,
+        "expected": 11,
+        "failed": [],
+        "errors": []
+      },
+      "SHARED_K1_TICKETS": {
+        "pass": 12,
+        "expected": 12,
+        "failed": [],
+        "errors": []
+      },
+      "C2_D7_WAL": {
+        "pass": 23,
+        "expected": 30,
+        "failed": [],
+        "errors": [
+          "test_negative_review_native_post_and_result",
+          "test_negative_review_rejects_substituted_link[sealed_apply_receipt_hash]",
+          "test_negative_review_rejects_substituted_link[sealed_rollback_evidence_hash]",
+          "test_negative_review_rejects_substituted_link[kx108_input_translation_hash]",
+          "test_negative_review_rejects_substituted_link[test_contract_result_id]",
+          "test_negative_review_rejects_ambiguous_store",
+          "test_terminal_authentication_only"
+        ]
+      },
+      "CROSS_RAIL_RESERVATION": {
+        "pass": 2,
+        "expected": 2,
+        "failed": [],
+        "errors": []
+      },
+      "C2_CONSOLIDATED_ORIGINAL_BODIES": {
+        "pass": 19,
+        "expected": 20,
+        "failed": [
+          "test_30_no_canonical_mutation_and_stores_untouched"
+        ],
+        "errors": []
+      }
+    }
+  },
+  "b2h_qualification": {
+    "B2H1_Q": "22/22",
+    "B2H2A": "40/40",
+    "combined_pass": 62,
+    "outcomes": {
+      "PASS": 62,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 0
+    }
+  },
+  "native_global": {
+    "pass": 732,
+    "skip": 124,
+    "subtests": 146,
+    "failed": 0,
+    "source": "P1_NATIVE_GLOBAL_FUNCTIONAL_CLOSURE_FINAL.log"
+  },
+  "targeted_post_correction": {
+    "test": "test_30_no_canonical_mutation_and_stores_untouched",
+    "pass": 1,
+    "expected": 1
+  },
+  "production_fixes": [
+    "C2 shared Writer claim projected to strict four-field shared reservation schema.",
+    "C2 WAL evidence uses sealed_rollback_evidence_id already bound in c2_binding, removing undefined variable."
+  ],
+  "qualification_fixture_fixes": [
+    "C2 fixtures create isolated native ticket stores and deterministic child ids matching the sovereign ticket contract.",
+    "S35 PRE candidate hash binds pre_c132_evidence when present as current canonical store does.",
+    "B2H fault injection follows current WAL flush helper; AST ordering assertion checks reservation-before-write without requiring adjacent try blocks."
+  ],
+  "failed_nodes": {
+    "K1_TICKET": [
+      {
+        "class": "test_k1_evidence",
+        "name": "test_original_ticket_loses_signed_measurement_binding",
+        "outcome": "FAILURE"
+      }
+    ],
+    "C2_D4_PILOT": [
+      {
+        "class": "test_c2_pilot",
+        "name": "test_c2_failed_contract_rollback",
+        "outcome": "FAILURE"
+      },
+      {
+        "class": "test_c2_pilot",
+        "name": "test_c2_injection_actual_physical_seam[before_replace]",
+        "outcome": "FAILURE"
+      },
+      {
+        "class": "test_c2_pilot",
+        "name": "test_c2_injection_actual_physical_seam[after_replace]",
+        "outcome": "FAILURE"
+      },
+      {
+        "class": "test_c2_pilot",
+        "name": "test_c2_injection_actual_physical_seam[foreign_bytes]",
+        "outcome": "FAILURE"
+      },
+      {
+        "class": "test_c2_pilot",
+        "name": "test_c2_seal_tamper_after_translation_quarantines",
+        "outcome": "FAILURE"
+      }
+    ],
+    "C2_D5_RECONCILIATION": [
+      {
+        "class": "test_c2_reconciliation",
+        "name": "test_source_independence_on_authentic_negative_post[deleted]",
+        "outcome": "FAILURE"
+      },
+      {
+        "class": "test_c2_reconciliation",
+        "name": "test_source_independence_on_authentic_negative_post[changed]",
+        "outcome": "FAILURE"
+      },
+      {
+        "class": "test_c2_reconciliation",
+        "name": "test_real_c2_failure_seam[before_replace]",
+        "outcome": "FAILURE"
+      },
+      {
+        "class": "test_c2_reconciliation",
+        "name": "test_real_c2_failure_seam[after_replace]",
+        "outcome": "FAILURE"
+      },
+      {
+        "class": "test_c2_reconciliation",
+        "name": "test_real_c2_failure_seam[foreign_bytes]",
+        "outcome": "FAILURE"
+      },
+      {
+        "class": "test_c2_reconciliation",
+        "name": "test_real_c2_failure_seam[raise_on_write]",
+        "outcome": "FAILURE"
+      }
+    ],
+    "C2_D7_WAL": [
+      {
+        "class": "test_c2_negative_terminal",
+        "name": "test_negative_review_native_post_and_result",
+        "outcome": "ERROR"
+      },
+      {
+        "class": "test_c2_negative_terminal",
+        "name": "test_negative_review_rejects_substituted_link[sealed_apply_receipt_hash]",
+        "outcome": "ERROR"
+      },
+      {
+        "class": "test_c2_negative_terminal",
+        "name": "test_negative_review_rejects_substituted_link[sealed_rollback_evidence_hash]",
+        "outcome": "ERROR"
+      },
+      {
+        "class": "test_c2_negative_terminal",
+        "name": "test_negative_review_rejects_substituted_link[kx108_input_translation_hash]",
+        "outcome": "ERROR"
+      },
+      {
+        "class": "test_c2_negative_terminal",
+        "name": "test_negative_review_rejects_substituted_link[test_contract_result_id]",
+        "outcome": "ERROR"
+      },
+      {
+        "class": "test_c2_negative_terminal",
+        "name": "test_negative_review_rejects_ambiguous_store",
+        "outcome": "ERROR"
+      },
+      {
+        "class": "test_c2_negative_terminal",
+        "name": "test_terminal_authentication_only",
+        "outcome": "ERROR"
+      }
+    ],
+    "C2_CONSOLIDATED_ORIGINAL_BODIES": [
+      {
+        "class": "test_s35_c2_consolidated",
+        "name": "test_30_no_canonical_mutation_and_stores_untouched",
+        "outcome": "FAILURE"
+      }
+    ]
+  },
+  "b1_b2g_replay": "NOT_COMPLETED",
+  "release": "HOLD",
+  "freeze": "HOLD",
+  "authority": "KX108_ONLY",
+  "completion": "PARTIAL_FUNCTIONAL_CONVERGENCE"
+}

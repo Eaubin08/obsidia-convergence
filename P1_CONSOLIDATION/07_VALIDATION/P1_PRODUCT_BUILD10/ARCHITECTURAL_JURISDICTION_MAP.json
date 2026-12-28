@@ -1,0 +1,330 @@
+{
+  "schema": "P1_BUILD10_ARCHITECTURAL_JURISDICTION_MAP_V1",
+  "source_sha256": "d0a293ab7b3cb8fc4e31b1c8493c25a7f468464be857ee40574fba24c49f0f2d",
+  "layers": [
+    {
+      "layer_id": "OS0",
+      "reported_responsibility": "Moteur",
+      "implementation": [
+        "scripts/obsidia_build.py::cmd_plan",
+        "scripts/obsidia_build.py::cmd_execute"
+      ],
+      "input_output_relation": "objectif/état de build → plan/résultat candidat",
+      "authority": "KX108_ONLY gate is required for governed execution",
+      "effects": "candidate build functions; no authority self-created",
+      "limitations": [
+        "build gate is not bypassed",
+        "no BUILD10 client effect"
+      ],
+      "status": "RUNTIME_INTERFACE_CANDIDATE",
+      "sources": [
+        "P1_R07B_OS_AUTHORITY_BINDINGS.md",
+        "P1_R07C_OS_INTEGRATION_REPORT.md"
+      ]
+    },
+    {
+      "layer_id": "OS1",
+      "reported_responsibility": "Cognition",
+      "implementation": [
+        "scripts/obsidia_cognitive_runtime_bridge_v1.py::run_isolated_cognitive_p1_pipeline",
+        "SigmaReadonlySignal"
+      ],
+      "input_output_relation": "observation/context → isolated proposal/read-only signal",
+      "authority": "consultative only",
+      "effects": "proposal/context only",
+      "limitations": [
+        "no native memory persistence",
+        "no verdict or execution",
+        "gate may refuse ingestion"
+      ],
+      "status": "RUNTIME_INTERFACE_CANDIDATE",
+      "sources": [
+        "P1_R07B_OS_AUTHORITY_BINDINGS.md",
+        "P1_R07C_OS_INTEGRATION_REPORT.md"
+      ]
+    },
+    {
+      "layer_id": "OS2",
+      "reported_responsibility": "Interfaces et capacités MCP",
+      "implementation": [
+        "no exact MCP runtime module identified under assembly/g1_g2_runtime_v1",
+        "historical MCPToolAccess adapter cited by R07C"
+      ],
+      "input_output_relation": "MCP contract/interface not established in P1 runtime",
+      "authority": "none inferred",
+      "effects": "no live MCP call in BUILD10",
+      "limitations": [
+        "not evidence that MCP is absent from all Obsidia systems",
+        "no consent or mutation authority inferred"
+      ],
+      "status": "EXTERNAL_DEPENDENCY_INTERFACE_NOT_IDENTIFIED",
+      "sources": [
+        "P1_R07B_OS_AUTHORITY_BINDINGS.md",
+        "P1_R07C_OS_INTEGRATION_REPORT.md"
+      ]
+    },
+    {
+      "layer_id": "OS3",
+      "reported_responsibility": "Reverse/translator client",
+      "implementation": [
+        "periphery/agents/agent_obsidure.py::OSTradClient",
+        "external historical route reference apps/obsidia_api/routes/os_trad_ir_reverse.py"
+      ],
+      "input_output_relation": "request → untrusted translation/IR candidate",
+      "authority": "no approval or verdict",
+      "effects": "not invoked by BUILD09 or BUILD10",
+      "limitations": [
+        "source route not integrated to P1 runtime",
+        "Codex 1/2 own fundamental translator work"
+      ],
+      "status": "EXTERNAL_DEPENDENCY_NOT_CONNECTED",
+      "sources": [
+        "P1_R07B_OS_AUTHORITY_BINDINGS.md",
+        "P1_R07C_OS_INTEGRATION_REPORT.md"
+      ]
+    },
+    {
+      "layer_id": "OS4",
+      "reported_responsibility": "Traduction/bridge Sigma read-only",
+      "implementation": [
+        "obsidia_domain_translator_v0.py::translate_domain_observation",
+        "obsidia_os4_registry_sigma_bridge_v1.py::evaluate_os4_registry_sigma_readonly"
+      ],
+      "input_output_relation": "observation → unknown/unverified canonical object → Sigma read-only",
+      "authority": "KX108_ONLY",
+      "effects": "read-only candidate observation",
+      "limitations": [
+        "translation does not prove observation, rule, or kernel authority",
+        "no ACT"
+      ],
+      "status": "READONLY_SIGMA_BRIDGE_CANDIDATE",
+      "sources": [
+        "P1_R07B_OS_AUTHORITY_BINDINGS.md",
+        "P1_R07C_OS_INTEGRATION_REPORT.md"
+      ]
+    }
+  ],
+  "organs": [
+    {
+      "organ_id": "Genesis",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "G4P",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "G4Q",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "C655",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "C675",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "C875",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "C132",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "EAH",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "Binder",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "PRE",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "KX108",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "POST",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "Brody",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "Sigma",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "Obsidure",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    },
+    {
+      "organ_id": "Mémoire",
+      "status": "DOCUMENTED_ORGAN_REFERENCE",
+      "source_ref": "existing console docs map",
+      "authority_activated": false,
+      "runtime_invocation": "see constitutional organs registry"
+    }
+  ],
+  "organizational_charters": {
+    "override_constitutional_invariants_allowed": false,
+    "new_charter_status": "CANDIDATE_SUBJECT_TO_NATIVE_CONTRACTS"
+  },
+  "runtime_components": [
+    {
+      "component": "Kernel",
+      "status": "KX108-controlled path; no BUILD10 kernel modification",
+      "authority": "KX108_ONLY",
+      "integration": "native governed rails reused; no execution in integrated demo",
+      "source": "BUILD07/09 native invocation and precondition matrices"
+    },
+    {
+      "component": "KX108",
+      "status": "AUTHORITY_UNCHANGED",
+      "authority": "KX108_ONLY",
+      "integration": "authentic positive path held; native test-only HOLD and refusal preserved",
+      "source": "BUILD09 NATIVE_INVOCATION_MATRIX.json"
+    },
+    {
+      "component": "PRE",
+      "status": "HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE",
+      "authority": "KX108_ONLY",
+      "integration": "no integrated positive invocation; test path reported authentic HOLD",
+      "source": "BUILD09 matrix and skip closure"
+    },
+    {
+      "component": "POST",
+      "status": "negative missing-binding guard invoked",
+      "authority": "KX108_ONLY",
+      "integration": "REJECTED before kernel; positive path not invoked",
+      "source": "BUILD09 NATIVE_INVOCATION_MATRIX.json"
+    },
+    {
+      "component": "Binder",
+      "status": "NOT_REACHED",
+      "authority": "none activated",
+      "integration": "canonical eligible receipt absent",
+      "source": "BUILD09 NATIVE_PRECONDITION_CLOSURE_MATRIX.json"
+    },
+    {
+      "component": "Writer",
+      "status": "NOT_INVOKED",
+      "authority": "KX108 path required",
+      "integration": "no real patch or client write",
+      "source": "BUILD07/09 receipts"
+    },
+    {
+      "component": "Brody",
+      "status": "not directly invoked by BUILD08/09 integrated product path",
+      "authority": "consultative/no sovereignty",
+      "integration": "no qualified direct interface used",
+      "source": "BUILD08 NATIVE_INVOCATION_MATRIX.json"
+    },
+    {
+      "component": "Sigma",
+      "status": "consultative native measurement path exercised in test-only HOLD",
+      "authority": "CONSULTATIVE_ONLY",
+      "integration": "no authority transfer",
+      "source": "BUILD09 NATIVE_INVOCATION_MATRIX.json"
+    },
+    {
+      "component": "Obsidure",
+      "status": "synthetic candidate invoked in BUILD09",
+      "authority": "OBSIDURE_SOVEREIGNTY_NONE",
+      "integration": "in-memory construction/repair; patch NOT_APPLIED",
+      "source": "BUILD09 reports and receipt"
+    },
+    {
+      "component": "Fractal memory",
+      "status": "named historical organ; interface/current qualification not established by BUILD10",
+      "authority": "none inferred",
+      "integration": "not invoked",
+      "source": "existing architecture map"
+    },
+    {
+      "component": "F10",
+      "status": "external/independent closure not qualified by BUILD10",
+      "authority": "none inferred",
+      "integration": "not invoked",
+      "source": "CHECKPOINT_GLOBAL and intervention procedure"
+    },
+    {
+      "component": "Universal translator",
+      "status": "EXTERNAL_DEPENDENCY",
+      "authority": "none",
+      "integration": "not invoked",
+      "source": "UNIVERSAL_TRANSLATOR_DEPENDENCIES.json"
+    },
+    {
+      "component": "Proofs/Replay",
+      "status": "test/hash/replay functions available; no sovereign decision",
+      "authority": "none",
+      "integration": "BUILD10 evidence and archive hashes verified",
+      "source": "BUILD10 SHA256_MANIFEST.json"
+    },
+    {
+      "component": "Company Model",
+      "status": "BUILD01–06 historic contract family; current full constitutional application not requalified",
+      "authority": "none by data model",
+      "integration": "read-only evidence linkage",
+      "source": "BUILD01–06 reports; BUILD10 convergence matrix"
+    }
+  ],
+  "limits": [
+    "The source map does not define a universal executable OS hierarchy.",
+    "No OS definition is inferred beyond cited R07B/R07C records.",
+    "No sovereignty is assigned by this index."
+  ]
+}

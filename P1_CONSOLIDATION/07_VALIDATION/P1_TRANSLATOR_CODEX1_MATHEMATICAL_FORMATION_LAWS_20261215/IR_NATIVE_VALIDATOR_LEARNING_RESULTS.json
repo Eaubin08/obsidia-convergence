@@ -1,0 +1,26 @@
+{
+  "invalid_structures_generated": 0,
+  "native_validators": [
+    {
+      "accepted_profiles": 34,
+      "input": "serialized message octets",
+      "invalid_message_profiles_refused": 4,
+      "rejected_profiles": 0,
+      "scope": "listed typed bodies and endian profiles",
+      "validator": "Gio.DBusMessage.new_from_blob"
+    },
+    {
+      "input": "local registered type library file",
+      "scope": "metadata decode only; records refusals",
+      "validator": "LoadTypeLibEx(REGKIND_NONE)"
+    },
+    {
+      "input": "Windows WinMD files",
+      "scope": "metadata read only",
+      "validator": "System.Reflection.Metadata/PEReader"
+    }
+  ],
+  "no_universal_acceptance_claim": true,
+  "reason": "this extraction pass uses native readers and binary roundtrips; no invalid native files were written or loaded",
+  "schema": "IR_NATIVE_VALIDATOR_LEARNING_RESULTS_V1"
+}

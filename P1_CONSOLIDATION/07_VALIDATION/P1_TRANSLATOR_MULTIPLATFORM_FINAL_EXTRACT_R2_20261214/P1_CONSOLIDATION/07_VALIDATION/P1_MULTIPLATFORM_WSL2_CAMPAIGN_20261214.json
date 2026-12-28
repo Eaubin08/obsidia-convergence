@@ -1,0 +1,250 @@
+{
+  "schema": "P1_MULTIPLATFORM_INDUSTRIAL_CAMPAIGN_V1",
+  "date": "2026-12-14",
+  "status": "PARTIAL_PROFILE_QUALIFICATION",
+  "test_campaign": {
+    "suites": [
+      "tests/integration/test_ir_l2_structural_v1.py",
+      "tests/integration/test_product_structural_router_v1.py",
+      "tests/integration/test_translation_composition_v1.py"
+    ],
+    "tests": 103,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_MULTIPLATFORM_INDUSTRIAL_20261214.xml"
+  },
+  "qualified_profiles": {
+    "decoder_profiles_tested": 21,
+    "decoder_profiles_qualified": 21,
+    "encoder_profiles_tested": 28,
+    "encoder_profiles_qualified": 21,
+    "pillow_profiles_tested": 49,
+    "pillow_profiles_qualified": 42,
+    "pillow_fixture_unavailable": 21,
+    "ffmpeg_audio_profile_qualified": 1,
+    "ffmpeg_image_roundtrip_profile_qualified": 1,
+    "pillow_alpha_composition_profile_qualified": 1,
+    "windows_compiler_profiles_qualified": 12,
+    "linux_wsl_compiler_profiles_qualified": 13,
+    "cross_platform_compositions_qualified": 2,
+    "multiplatform_profiles_tested": 36,
+    "multiplatform_profiles_qualified": 36
+  },
+  "platforms": {
+    "windows_host": {
+      "status": "PROFILE_CAPTURED",
+      "claim": "Windows host; existing MinGW/Node routes tested"
+    },
+    "linux_wsl": {
+      "status": "PROFILE_CAPTURED",
+      "distribution": "Ubuntu 24.04.4 LTS",
+      "tool_versions": {
+        "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+        "llvm-config": "18.1.3",
+        "opt": "Ubuntu LLVM version 18.1.3",
+        "mlir-opt-18": "Ubuntu LLVM version 18.1.3",
+        "gdb": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+        "strace": "strace -- version 6.8",
+        "pandoc": "pandoc 3.1.3",
+        "wasm2wat": "1.0.34",
+        "wasm-opt": "wasm-opt version 108"
+      },
+      "claim": "WSL2_GUEST_NOT_NATIVE_LINUX_QUALIFICATION"
+    }
+  },
+  "shared_ir": {
+    "alphabet": "Historical IR L2 12-token alphabet; no second IR",
+    "cross_platform_compositions_qualified": 2,
+    "routes": [
+      "Windows COFF -> shared IR -> WSL Python JSON",
+      "WSL ELF -> shared IR -> Windows Python JSON"
+    ],
+    "binary_interchangeability": "NOT_CLAIMED; COFF/PE-targeted and ELF are distinct"
+  },
+  "wsl_industrial_interfaces": {
+    "compiler_representations": [
+      "preprocessed source",
+      "GIMPLE",
+      "RTL",
+      "assembly",
+      "ELF object",
+      "ELF header",
+      "symbols",
+      "sections",
+      "relocations",
+      "disassembly",
+      "strings",
+      "dependencies",
+      "file type"
+    ],
+    "other_connected_families": [
+      "Python AST (parse only)",
+      "Pygments Python/JavaScript/C tokens",
+      "Markdown-it CommonMark structure",
+      "PyYAML safe compose node graph",
+      "Node.js syntax check only",
+      "/proc readonly snapshots",
+      "POSIX filesystem metadata",
+      "/mnt/c filesystem availability"
+    ],
+    "source_execution": false,
+    "compiled_programs_executed": false,
+    "packages_installed": false
+  },
+  "qualification_levels": {
+    "discovered": "Fixed native tool and library inventory on Windows host and Ubuntu WSL2 guest",
+    "available": "Versioned GCC/binutils, Python, Node/npm, parsing libraries and readonly OS interfaces; newly authorized LLVM/MLIR/GDB/strace/Pandoc/WABT/Binaryen packages are not installed yet",
+    "connected": "Family adapters registered in the existing composition engine",
+    "tested": {
+      "tests": 103,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "profile_qualified": {
+      "decoder_profiles_tested": 21,
+      "decoder_profiles_qualified": 21,
+      "encoder_profiles_tested": 28,
+      "encoder_profiles_qualified": 21,
+      "pillow_profiles_tested": 49,
+      "pillow_profiles_qualified": 42,
+      "pillow_fixture_unavailable": 21,
+      "ffmpeg_audio_profile_qualified": 1,
+      "ffmpeg_image_roundtrip_profile_qualified": 1,
+      "pillow_alpha_composition_profile_qualified": 1,
+      "windows_compiler_profiles_qualified": 12,
+      "linux_wsl_compiler_profiles_qualified": 13,
+      "cross_platform_compositions_qualified": 2,
+      "multiplatform_profiles_tested": 36,
+      "multiplatform_profiles_qualified": 36
+    },
+    "native_linux": "NOT_QUALIFIED",
+    "macos_android_ios": "NOT_DETECTED_OR_QUALIFIED"
+  },
+  "targeted_install_plan": {
+    "source": "User-reported installation independently checked by dpkg-query and native version probes",
+    "authorized_by_user": true,
+    "installation_completed": true,
+    "command": "sudo apt-get install clang llvm mlir-18-tools gdb strace pandoc wabt binaryen",
+    "packages": {
+      "binaryen": {
+        "version": "108-1",
+        "status": "install ok installed"
+      },
+      "clang": {
+        "version": "1:18.0-59~exp2",
+        "status": "install ok installed"
+      },
+      "gdb": {
+        "version": "15.1-1ubuntu1~24.04.1",
+        "status": "install ok installed"
+      },
+      "llvm": {
+        "version": "1:18.0-59~exp2",
+        "status": "install ok installed"
+      },
+      "mlir-18-tools": {
+        "version": "1:18.1.3-1ubuntu1",
+        "status": "install ok installed"
+      },
+      "pandoc": {
+        "version": "3.1.3+ds-2",
+        "status": "install ok installed"
+      },
+      "strace": {
+        "version": "6.8-0ubuntu2",
+        "status": "install ok installed"
+      },
+      "wabt": {
+        "version": "1.0.34+dsfg2+~cs1.0.32-1ubuntu2",
+        "status": "install ok installed"
+      }
+    },
+    "estimated_download_bytes": 160918580,
+    "estimated_download_mib": 153.5,
+    "estimated_additional_disk_mib": 839.8,
+    "estimated_new_packages": 31,
+    "notes": "Estimates were from the local apt simulation before installation; exact final package closure may vary. Qualification probes did not install packages."
+  },
+  "evidence": {
+    "qualification": "P1_TRANSLATOR_INDUSTRIAL_FAMILY_PROFILE_QUALIFICATION_20261214.json",
+    "qualification_sha256": "cbeafcdb9a0bcc79f65c2993a8f09dcb865dab0ea465c525a44b8533196f864a",
+    "junit": "P1_TRANSLATOR_MULTIPLATFORM_INDUSTRIAL_20261214.xml",
+    "runtime_source": "assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py",
+    "test_source": "assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py",
+    "extracted_replay_junit_sha256": "73bc65eaf34623cfe01ab6a818b866845bd66d6622bc01aa6e4a7ae364a978ed",
+    "extracted_replay_log_sha256": "2227d2509a30ffa12a43984e6023a314f4534135e408e0ab26bd0f85a40903a0",
+    "runtime_source_sha256": "efc881417d07d0495c56d2169cb75d1d1d82002a40321cc0060d1d20f8885164",
+    "test_source_sha256": "126b7f6483e28a7cff6d49aaad088774045bc0dbcc5d7a68eaed269941d77f79"
+  },
+  "authority": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "kx108_mother_modified": false,
+    "commit_or_push": false,
+    "package_install_authorized": true,
+    "package_install_completed": true
+  },
+  "extracted_pack_replay": {
+    "status": "PENDING_FINAL_REPLAY",
+    "tests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_MULTIPLATFORM_EXTRACTED_REPLAY_20261214.xml",
+    "historical_ir_pack_files_included": 13,
+    "historical_manifest_verified": true
+  },
+  "industrial_families": {
+    "status": "PARTIAL_PROFILE_QUALIFICATION",
+    "prepared_profiles_tested": 17,
+    "prepared_profiles_qualified": 17,
+    "expanded_profiles_tested": 106,
+    "expanded_profiles_qualified": 101,
+    "expanded_profiles_refused_or_unavailable": 5,
+    "llvm_pass_names_detected": 318,
+    "llvm_pass_profiles_tested": 64,
+    "llvm_pass_profiles_qualified": 59,
+    "mlir_dialects_discovered": 44,
+    "mlir_dialects_qualified_in_corpus": [
+      "arith",
+      "func",
+      "llvm",
+      "memref",
+      "scf",
+      "tensor",
+      "vector"
+    ],
+    "mlir_corpus_profiles_qualified": 6,
+    "pandoc_matrix_profiles_qualified": 12,
+    "wabt_binaryen_profiles_qualified": 24,
+    "gdb_strace_lab": "PROFILE_QUALIFIED",
+    "tool_catalogues_captured": 13,
+    "native_profiles_tested": 123,
+    "native_profiles_qualified": 118,
+    "native_profiles_refused_or_unavailable": 5
+  },
+  "native_tool_catalogues": {
+    "status": "CATALOGUES_CAPTURED",
+    "catalogue_count": 13,
+    "report": "P1_CONSOLIDATION/07_VALIDATION/P1_WSL_INDUSTRIAL_NATIVE_CATALOGUES_20261214.json",
+    "captured_names": [
+      "llvm_passes",
+      "llvm_targets",
+      "llvm_config_targets",
+      "mlir_dialects",
+      "mlir_passes",
+      "pandoc_readers",
+      "pandoc_writers",
+      "pandoc_extensions",
+      "wabt_wasm_to_wat",
+      "wabt_wat_to_wasm",
+      "binaryen_optimizer",
+      "gdb_features",
+      "strace_features"
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "branch": "repair/p1-governed-build-convergence",
+  "contract_references": [
+    {
+      "contract": "OBSIDIA_V01_COMPANY_MODEL_V0",
+      "path": "assembly/g1_g2_runtime_v1/periphery/company_model_v0.py",
+      "sha256": "26afd80795cc3711e386583479e63b87a11965ba247172310b8ae24a9bfd29a1"
+    },
+    {
+      "contract": "canonical_hash",
+      "path": "assembly/g1_g2_runtime_v1/periphery/company_model_compat_v0.py",
+      "sha256": "c51bc1a0e03265d4c00c7713155ea4a7a16d3cf1d396b1a540332be1dee78753"
+    }
+  ],
+  "head": "064c3e87192b84cb9d7bea2770ac70c83f8f8882",
+  "historical_comparison": {
+    "c0_c1_reference": "6d0b5c57bfe76bcfbd0bb74565abaca20a3959c6",
+    "c0_c1_reference_commit_present": false,
+    "c1_archive_path_candidates": {
+      "aubin_desktop_available": false,
+      "current_profile_equivalent_available": false
+    },
+    "c2_reference": "fa8fc05cf30ac1ef69839316c8e1bd8fbcd2e703",
+    "c2_reference_commit_present": false,
+    "company_model_source_path_available": false,
+    "compatibility_sha256_expected": "c51bc1a0e03265d4c00c7713155ea4a7a16d3cf1d396b1a540332be1dee78753",
+    "local_company_model_module_sha256": "26afd80795cc3711e386583479e63b87a11965ba247172310b8ae24a9bfd29a1",
+    "match": false,
+    "provided_company_model_sha256": "a591ece9fe2e27d45167528c467f84e7d0b36f0c49776bf47884dabf14453b1e",
+    "router_dependency": "NONE_FOR_BUILD01",
+    "router_historical_sha256": "51b3e8af686ed125175afde3c32145570450e04d530dd67394e74a59dc1846bc",
+    "router_local_sha256": "f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a",
+    "router_match": "RECENT_ARCHIVE_VARIANT; DIFFERS_FROM_HISTORICAL_ADMINISTRATIVE_VARIANT",
+    "router_recent_sha256": "f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a"
+  },
+  "new_files": {
+    "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD01/BUILD01_EXAMPLE_INPUT.json": {
+      "role": "synthetic C1 snapshots and native verification",
+      "sha256": "68264bbec9d90dd1c7c81d0f0dc02766bc32b66b1a9228a73d7fce57cb8d3651"
+    },
+    "P1_CONSOLIDATION/07_VALIDATION/P1_PRODUCT_BUILD01/BUILD01_EXAMPLE_OUTPUT.json": {
+      "role": "profile outputs for baseline and corrected variants",
+      "sha256": "fef230b7b001d2d3648a10c75028d226d84095d9fb2e542273d540115763ddf7"
+    },
+    "assembly/g1_g2_runtime_v1/obsidia_product_organization_completeness_v1.py": {
+      "role": "implementation",
+      "sha256": "9c837b167a3ee9591bcf5eed341f0682e11e79d1390a88ba3b05a04ea33e9608"
+    },
+    "assembly/g1_g2_runtime_v1/tests/integration/test_p1_product_organization_completeness_v1.py": {
+      "role": "dedicated integration tests",
+      "sha256": "c013e02a525ce305ae665abfe8ef2cfb896e23cd1485373e09458de5bd5a8329"
+    }
+  },
+  "repository": "C:\\Users\\User\\obsidia-convergence-p1-build-repair",
+  "schema": "P1_PRODUCT_BUILD01_SOURCE_MANIFEST_V1",
+  "shared_dependencies": {
+    "assembly/g1_g2_runtime_v1/obsidia_organization_admin_intake_v1.py": {
+      "after": "5f9cfde9068e2293fc73a8db0e212cae38e87b56025667bb4f3efc99a453646f",
+      "before": "5f9cfde9068e2293fc73a8db0e212cae38e87b56025667bb4f3efc99a453646f",
+      "used": "historical suite only"
+    },
+    "assembly/g1_g2_runtime_v1/obsidia_product_structural_router_v1.py": {
+      "after": "f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a",
+      "before": "f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a",
+      "used": "not imported by BUILD01; historical suite only"
+    },
+    "assembly/g1_g2_runtime_v1/obsidia_product_translator_v1.py": {
+      "after": "84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e",
+      "before": "84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e",
+      "used": "not imported by BUILD01"
+    },
+    "assembly/g1_g2_runtime_v1/periphery/company_model_compat_v0.py": {
+      "after": "c51bc1a0e03265d4c00c7713155ea4a7a16d3cf1d396b1a540332be1dee78753",
+      "before": "c51bc1a0e03265d4c00c7713155ea4a7a16d3cf1d396b1a540332be1dee78753",
+      "used": "native canonical hash"
+    },
+    "assembly/g1_g2_runtime_v1/periphery/company_model_v0.py": {
+      "after": "26afd80795cc3711e386583479e63b87a11965ba247172310b8ae24a9bfd29a1",
+      "before": "26afd80795cc3711e386583479e63b87a11965ba247172310b8ae24a9bfd29a1",
+      "used": "native C1 snapshot and claim verifier"
+    },
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_constitutional_jurisdiction_v1.py": {
+      "after": "692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53",
+      "before": "692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53",
+      "used": "not imported by BUILD01; dependency fingerprint monitor"
+    }
+  },
+  "worktree_scope": "Created only new BUILD01 source, tests, and dedicated proof/package files. Existing WIP left untouched."
+}

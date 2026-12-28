@@ -1,0 +1,83 @@
+{
+  "candidate_results": [
+    {
+      "candidate": {
+        "arity": 1,
+        "parameter_types": [
+          "u8"
+        ]
+      },
+      "matcher_result": true,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    },
+    {
+      "candidate": {
+        "arity": 2,
+        "parameter_types": [
+          "ptr",
+          "bool"
+        ]
+      },
+      "matcher_result": true,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    },
+    {
+      "candidate": {
+        "arity": 1,
+        "parameter_types": [
+          false
+        ]
+      },
+      "matcher_result": false,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    },
+    {
+      "candidate": {
+        "arity": 1,
+        "parameter_types": [
+          {
+            "unknown": 1
+          }
+        ]
+      },
+      "matcher_result": false,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    },
+    {
+      "candidate": {
+        "arity": 3,
+        "parameter_types": [
+          "i8",
+          "i16",
+          "i32"
+        ]
+      },
+      "matcher_result": false,
+      "qualification": "OBSERVED_KIND_AND_BOUNDED_LENGTH_MATCH_ONLY"
+    }
+  ],
+  "constraint_families": [
+    "FIELD_EQUALS_LIST_LENGTH",
+    "FIELD_EQUALS_FIELD",
+    "FIELD_LESS_EQUAL_FIELD",
+    "LIST_LENGTH_EQUALS_LIST_LENGTH",
+    "LIST_ELEMENTS_UNIQUE",
+    "FIELD_MEMBER_OF_LIST"
+  ],
+  "false_acceptances_observed_in_supplied_recursive_counterexamples": 0,
+  "induced_constraints": [
+    {
+      "formal_proof": false,
+      "kind": "FIELD_EQUALS_LIST_LENGTH",
+      "left_path": "/arity",
+      "native_contract": false,
+      "right_path": "/parameter_types",
+      "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
+      "training_examples": 2
+    }
+  ],
+  "induction_status": "FINITE_OBSERVATION_CANDIDATES_ONLY",
+  "native_contracts_used": false,
+  "schema": "IR_GENERATIVE_CONSTRAINT_INDUCTION_V1",
+  "universal_validity_claim": false
+}

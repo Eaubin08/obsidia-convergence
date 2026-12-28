@@ -1,0 +1,1776 @@
+--- a/assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py
+@@ -1309,118 +1309,81 @@
+ 
+ 
+ def _llvm_ir_to_operation_projection(value: Any, context: dict[str, Any]) -> dict[str, Any]:
+-    """Project explicit LLVM textual operations into historical IR tokens.
+-
+-    This is a bounded P1 candidate binding, not a historical IR graph contract.
+-    It maps only syntax directly present in the LLVM IR text and makes no
+-    execution, semantic, temporal, or causal claim.
+-    """
++    """Use LLVM's parser and C API iterators; prefer local native LLVM over WSL."""
++    if context.get("execution_scope") != "LABORATORY":
++        raise TranslationCompositionError("LABORATORY_SCOPE_REQUIRED")
+     receipt=value if type(value) is dict else None
+     text=receipt.get("native_output") if receipt and receipt.get("representation")=="LLVM_IR_TEXT" else value
+     if type(text) is not str or len(text.encode("utf-8"))>2_000_000:
+         raise TranslationCompositionError("LLVM_OPERATION_PROJECTION_INPUT_INVALID")
+-    nodes=[]; relations=[]; block_by_function={}; current_function=None; current_block=None
+-    value_nodes={}; block_nodes={}
+-    def add(primitive: str, payload: dict[str, Any], line: int) -> str:
+-        if primitive not in IR_TOKENS: raise TranslationCompositionError("IR_HISTORICAL_TOKEN_MISMATCH")
+-        node_id=f"n{len(nodes)}"
+-        nodes.append({"node_id":node_id,"sequence":len(nodes),"primitive":primitive,
+-            "payload":payload,"source_ref":f"{context.get('source_ref','input:llvm-ir')}#line:{line}",
+-            "producer":"LLVM_TEXTUAL_IR_STRUCTURE","epistemic_status":"STRUCTURE_PRESENT_IN_INPUT_TEXT",
+-            "execution_performed":False})
+-        if current_function is not None and not (primitive=="FLOW" and payload.get("structure")=="LLVM_BASIC_BLOCK"):
+-            if current_block is not None:
+-                relations.append({"from_node":node_id,"to_node":block_nodes[(current_function,current_block)],
+-                    "relation":"CONTAINED_IN_BASIC_BLOCK_CANDIDATE","basis":"LLVM_LABEL_SCOPE_IN_TEXT",
+-                    "causal":False,"canonical":False})
+-        return node_id
+-    def block_node(label: str, line: int) -> str:
+-        key=(current_function,label)
+-        if key not in block_nodes:
+-            block_nodes[key]=add("FLOW",{"structure":"LLVM_BASIC_BLOCK","function":current_function,
+-                "label":label,"declaration_line":line,"executed":False},line)
+-        return block_nodes[key]
+-    lines=text.splitlines()
+-    if len(lines)>100_000: raise TranslationCompositionError("LLVM_OPERATION_PROJECTION_LINE_LIMIT")
+-    for line_no,line in enumerate(lines,1):
+-        if len(line)>8192: raise TranslationCompositionError("LLVM_OPERATION_PROJECTION_LINE_LIMIT")
+-        fm=re.match(r"\s*define\b.*?@([^ (]+)\s*\(",line)
+-        if fm:
+-            current_function=fm.group(1); current_block="entry"; block_by_function[current_function]=set()
+-            block_by_function[current_function].add(current_block); block_node(current_block,line_no); continue
+-        if current_function is None: continue
+-        if re.match(r"\s*}\s*$",line): current_function=None; current_block=None; continue
+-        lm=re.match(r"^([A-Za-z$._][\w$.-]*):(?:\s*;.*)?$",line.strip())
+-        if lm:
+-            current_block=lm.group(1); block_by_function.setdefault(current_function,set()).add(current_block)
+-            block_node(current_block,line_no); continue
+-        stripped=line.strip()
+-        if not stripped or stripped.startswith(";"): continue
+-        assignment=re.match(r"(%[-\w.$]+)\s*=\s*(.*)$",stripped)
+-        result_name=assignment.group(1) if assignment else None
+-        opcode_text=assignment.group(2) if assignment else stripped
+-        op_node=None
+-        if re.search(r"\bcall\b",opcode_text):
+-            callee=re.search(r"@([^ (]+)\s*\(",opcode_text)
+-            op_node=add("CALL",{"operation":"call","callee":callee.group(1) if callee else None,
+-                "indirect":callee is None,"result":result_name,"llvm_text":stripped[:4096]},line_no)
+-        if re.match(r"ret\b",opcode_text):
+-            op_node=add("RETURN",{"operation":"ret","llvm_text":stripped[:4096]},line_no)
+-        branch_targets=re.findall(r"label\s+%([-\w.$]+)",opcode_text) if re.match(r"(?:br|switch)\b",opcode_text) else []
+-        if re.match(r"br\s+i1\b|switch\b",opcode_text):
+-            cond=re.search(r"(?:br\s+i1|switch\s+i\d+)\s+(%[-\w.$]+)",opcode_text)
+-            op_node=add("COND",{"operation":"conditional_branch","condition":cond.group(1) if cond else None,
+-                "targets":branch_targets,"llvm_text":stripped[:4096],"branch_taken":None},line_no)
+-        elif re.match(r"br\s+label\b",opcode_text):
+-            op_node=add("FLOW",{"operation":"branch","targets":branch_targets,
+-                "llvm_text":stripped[:4096],"executed":False},line_no)
+-        if re.search(r"\bload\b",opcode_text):
+-            op_node=add("READ",{"operation":"load","result":result_name,
+-                "llvm_text":stripped[:4096]},line_no)
+-        if re.match(r"store\b",opcode_text):
+-            op_node=add("WRITE",{"operation":"store","llvm_text":stripped[:4096],
+-                "mutation_executed":False},line_no)
+-        if result_name:
+-            value_id=value_nodes.get((current_function,result_name))
+-            if value_id is None:
+-                value_id=add("VALUE",{"ssa_name":result_name,"function":current_function,
+-                    "definition_line":line_no,"type_and_definition_text":stripped[:4096]},line_no)
+-                value_nodes[(current_function,result_name)]=value_id
+-            if op_node:
+-                relations.append({"from_node":op_node,"to_node":value_id,"relation":"DEFINES_SSA_VALUE_CANDIDATE",
+-                    "basis":"LLVM_RESULT_ASSIGNMENT_SYNTAX","causal":False,"canonical":False})
+-        for ref in dict.fromkeys(re.findall(r"%[-\w.$]+",opcode_text)):
+-            key=(current_function,ref)
+-            value_id=value_nodes.get(key)
+-            if value_id is None:
+-                value_id=add("VALUE",{"ssa_name":ref,"function":current_function,
+-                    "definition_line":None,"reference_only":True},line_no)
+-                value_nodes[key]=value_id
+-            if op_node and value_id!=op_node:
+-                relations.append({"from_node":op_node,"to_node":value_id,"relation":"REFERENCES_SSA_VALUE_CANDIDATE",
+-                    "basis":"LLVM_VALUE_REFERENCE_SYNTAX","causal":False,"canonical":False})
+-        if op_node and branch_targets:
+-            for label in branch_targets:
+-                relations.append({"from_node":op_node,"to_label":{"function":current_function,"label":label},
+-                    "relation":"CONTROL_FLOW_SUCCESSOR_CANDIDATE","basis":"LLVM_BRANCH_TARGET_SYNTAX",
+-                    "causal":False,"canonical":False})
+-    primitive_counts={token:sum(node["primitive"]==token for node in nodes) for token in sorted(IR_TOKENS)}
+-    body={"schema":"P1_IR_OPERATION_PROJECTION_CANDIDATE_V1",
+-        "contract_status":"CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
+-        "source_ir_spec_sha256":IR_SOURCE_SPEC_SHA256,"ir_alphabet":sorted(IR_TOKENS),
+-        "source_representation":"LLVM_IR_TEXT","source_sha256":hashlib.sha256(text.encode("utf-8")).hexdigest(),
+-        "source_epistemic_status":receipt.get("epistemic_status") if receipt else "INPUT_TEXT_DECLARED_OR_PROVIDED",
+-        "producer":"LLVM_NATIVE_COMPILER_TEXTUAL_IR","nodes":nodes,"relations":relations,
+-        "primitive_counts":primitive_counts,"unrepresented_primitives":[token for token,count in primitive_counts.items() if not count],
+-        "unknowns":["NO_PROGRAM_EXECUTION_OBSERVED","SEMANTIC_INTENT_NOT_INFERRED","CONTROL_FLOW_NOT_DYNAMICALLY_TAKEN",
+-            "IR_RELATIONS_ARE_CANDIDATE_BINDING_NOT_HISTORICAL_CANON","NO_CAUSALITY_CLAIM"],
+-        "information_loss":["LLVM_METADATA_AND_DEBUG_INFORMATION_NOT_PROJECTED","UNSUPPORTED_LLVM_INSTRUCTIONS_REMAIN_IN_SOURCE_TEXT"],
+-        "authority":{"decision_authority":"KX108_ONLY","allowed_to_decide":False,"allowed_to_act":False,
+-            "execution_authorized":False,"readonly":True},"source_executed":False}
+-    body["projection_sha256"]=_sha(body)
++    from obsidia_llvm_native_binding_v1 import LLVMNativeBindingError, find_llvm_c_api_library, project_llvm_ir_text
++    local_library=find_llvm_c_api_library()
++    if local_library:
++        try: body=project_llvm_ir_text(text,source_ref=context.get("source_ref","input:llvm-ir"))
++        except LLVMNativeBindingError as exc: raise TranslationCompositionError(str(exc)) from exc
++        body["parser_platform"]="LOCAL_NATIVE_LLVM_LIBRARY"
++    else:
++        profile=discover_wsl_linux_environment()
++        if profile.get("status")!="PROFILE_CAPTURED" or profile.get("tools",{}).get("llvm-as",{}).get("status")!="AVAILABLE":
++            raise TranslationCompositionError("LLVM_C_API_LIBRARY_UNAVAILABLE_NO_WSL_FALLBACK")
++        runtime_path=Path(__file__).resolve()
++        if not runtime_path.drive:
++            raise TranslationCompositionError("WSL_RUNTIME_PATH_MAPPING_UNAVAILABLE")
++        wsl_path=f"/mnt/{runtime_path.drive[0].lower()}/"+"/".join(runtime_path.parts[1:])
++        script=("import sys,json\n"
++            "sys.path.insert(0,"+repr(wsl_path)+")\n"
++            "from obsidia_llvm_native_binding_v1 import project_llvm_ir_text,LLVMNativeBindingError\n"
++            "r=json.load(sys.stdin)\n"
++            "try:\n"
++            " p=project_llvm_ir_text(r['text'],source_ref=r['source_ref'])\n"
++            " print(json.dumps({'status':'NATIVE_PARSE_AND_PROJECTION_PASS','projection':p},ensure_ascii=False,separators=(',',':')))\n"
++            "except LLVMNativeBindingError as e:\n"
++            " print(json.dumps({'status':'NATIVE_PARSE_REFUSED','diagnostic':str(e)}))\n")
++        request=json.dumps({"text":text,"source_ref":context.get("source_ref","input:llvm-ir")},
++            ensure_ascii=False,separators=(",",":" )).encode("utf-8")
++        result=_wsl_fixed_command(["--distribution",profile["distribution_entry"]["name"],
++            "--exec","python3","-c",script],stdin=request,timeout=30)
++        if result.returncode:
++            raise TranslationCompositionError("LLVM_C_API_PROJECTION_FAILED:"+
++                _decode_wsl_text(result.stderr or result.stdout)[-800:])
++        try: output=json.loads(result.stdout.decode("utf-8"))
++        except Exception as exc: raise TranslationCompositionError("LLVM_C_API_PROJECTION_RECEIPT_INVALID") from exc
++        if output.get("status")!="NATIVE_PARSE_AND_PROJECTION_PASS":
++            raise TranslationCompositionError(str(output.get("diagnostic","LLVM_NATIVE_PARSE_REFUSED"))[:900])
++        body=output["projection"]
++        body["parser_platform"]="WSL2_GUEST_NATIVE_LLVM_LIBRARY"
++        body["parser"]["llvm_profile_version"]=profile.get("tools",{}).get("llvm-as",{}).get("version_line")
++    if (type(body) is not dict or body.get("source_ir_spec_sha256")!=IR_SOURCE_SPEC_SHA256
++            or body.get("ir_alphabet")!=sorted(IR_TOKENS)
++            or body.get("source_sha256")!=hashlib.sha256(text.encode("utf-8")).hexdigest()
++            or body.get("source_text_preserved")!=text):
++        raise TranslationCompositionError("LLVM_C_API_PROJECTION_CONTRACT_MISMATCH")
++    body["source_epistemic_status"]=(receipt.get("epistemic_status") if receipt else "INPUT_TEXT_DECLARED_OR_PROVIDED")
++    body["projection_sha256"]=_sha({k:v for k,v in body.items() if k!="projection_sha256"})
+     return {"representation":"IR_OPERATIONAL_STRUCTURE","native_output":body,
+-        "source_sha256":body["source_sha256"],"producer":"P1_CANDIDATE_LLVM_TO_HISTORICAL_IR_TOKEN_BINDING",
++        "source_sha256":body["source_sha256"],"producer":"LLVM_NATIVE_C_API_TO_HISTORICAL_TOKEN_CANDIDATE_BINDING",
+         "source_executed":False,"execution_authorized":False,"allowed_to_act":False}
++
++
++def _local_llvm_c_api_library() -> str | None:
++    from obsidia_llvm_native_binding_v1 import find_llvm_c_api_library
++    return find_llvm_c_api_library()
++
++
++def _local_llvm_operation_projection_edges() -> tuple[dict[str, Any], ...]:
++    library=_local_llvm_c_api_library()
++    if not library: return ()
++    return ({"source":"LLVM_IR_TEXT","target":"IR_OPERATIONAL_STRUCTURE",
++        "engine":"LOCAL_NATIVE_LLVM_C_API_OPERATION_PROJECTION","fn":_llvm_ir_to_operation_projection,
++        "loss":["ONLY_NATIVE_C_API_STRUCTURES_MAPPED_TO_CANDIDATE_IR_TOKENS","UNMAPPED_LLVM_OPERATIONS_RETAINED_AS_NATIVE_STRUCTURE"],
++        "inverse":"EXACT_LLVM_IR_SOURCE_PRESERVED_IN_PROJECTION; NOT_INVERSION_OF_COMPILATION",
++        "engine_version":library,"platform_profile_id":"LOCAL_LLVM_C_API_PROFILE_V1",
++        "profile_id":"LLVM_C_API_OPERATION_BINDING_V2",
++        "required_context":{"execution_scope":"LABORATORY"},
++        "input_contract":{"representation":"LLVM_IR_TEXT","python_type":"dict","schema_id":"P1_LLVM_IR_TEXT_CANDIDATE_V1","max_bytes":2_000_000},
++        "output_contract":{"representation":"IR_OPERATIONAL_STRUCTURE","python_type":"dict","schema_id":"P1_IR_OPERATION_PROJECTION_CANDIDATE_V2"},
++        "constraints":["LLVM C API parser and native module iteration","No source execution","Candidate historical-token binding","No causal or semantic authority"],
++        "preconditions":["Locally loadable LLVM shared library","LABORATORY scope"]},)
+ 
+ 
+ def _wsl_llvm_edges(profile: dict[str, Any]) -> tuple[dict[str, Any], ...]:
+@@ -1482,21 +1445,22 @@
+             "input_contract": {"representation": target, "python_type": "dict", "schema_id": schema},
+             "output_contract": {"representation": "IR_VALUE", "python_type": "dict",
+                 "schema_id": "OBSIDIA_IR_L2_STRUCTURAL_V1"}})
+-    edges.append({"source":"LLVM_IR_TEXT","target":"IR_OPERATIONAL_STRUCTURE",
++    if not _local_llvm_c_api_library(): edges.append({"source":"LLVM_IR_TEXT","target":"IR_OPERATIONAL_STRUCTURE",
+         "engine":"P1_CANDIDATE_LLVM_IR_TO_HISTORICAL_TOKEN_BINDING",
+         "fn":_llvm_ir_to_operation_projection,
+-        "loss":["ONLY_EXPLICIT_LLVM_CALL_RETURN_BRANCH_LOAD_STORE_AND_SSA_SYNTAX_MAPPED",
+-            "NO_RUNTIME_EVENTS_OR_CAUSALITY_INFERRED"],
+-        "inverse":"CANDIDATE_PROJECTION_ONLY; ORIGINAL_LLVM_IR_TEXT_RETAINED_IN_SOURCE_RECEIPT",
++        "loss":["ONLY_NATIVE_LLVM_C_API_STRUCTURES_MAPPED_TO_CANDIDATE_IR_TOKENS",
++            "UNMAPPED_LLVM_OPERATIONS_RETAINED_AS_NATIVE_STRUCTURE"],
++        "inverse":"EXACT_LLVM_IR_SOURCE_PRESERVED_IN_PROJECTION; NOT_INVERSION_OF_COMPILATION",
+         "platform_profile_id":"IR_L2_SHARED_HISTORICAL_ALPHABET_V1",
++        "profile_id":"WSL_LLVM_C_API_OPERATION_BINDING_V2",
+         "required_context":{"execution_scope":"LABORATORY"},
+         "input_contract":{"representation":"LLVM_IR_TEXT","python_type":"dict",
+             "schema_id":"P1_LLVM_IR_TEXT_CANDIDATE_V1","max_bytes":2_000_000},
+         "output_contract":{"representation":"IR_OPERATIONAL_STRUCTURE","python_type":"dict",
+-            "schema_id":"P1_IR_OPERATION_PROJECTION_CANDIDATE_V1"},
+-        "constraints":["Historical 12-token alphabet only","Relations explicitly candidate","No code execution",
++            "schema_id":"P1_IR_OPERATION_PROJECTION_CANDIDATE_V2"},
++        "constraints":["Native LLVM C API parser and module iteration","No code execution","Candidate mappings only",
+             "No action or authority semantics"],
+-        "preconditions":["Bounded LLVM textual IR","LABORATORY scope"]})
++        "preconditions":["Versioned Ubuntu WSL2 LLVM C API library","LABORATORY scope"]})
+     target_catalogue=tools.get("clang-target-catalogue",{})
+     if target_catalogue.get("status")=="CAPTURED" and re.search(r"(?m)^\s*wasm32\s+",target_catalogue.get("output","")):
+         for source in ("LLVM_IR_TEXT","LLVM_OPTIMIZED_IR_TEXT"):
+@@ -1593,7 +1557,48 @@
+             "input_contract": {"representation": target, "python_type": "dict", "schema_id": schema},
+             "output_contract": {"representation": "IR_VALUE", "python_type": "dict",
+                 "schema_id": "OBSIDIA_IR_L2_STRUCTURAL_V1"}})
++    if tools.get("mlir-opt-18", {}).get("status") == "AVAILABLE":
++        edges.append({"source":"MLIR_TEXT","target":"IR_OPERATIONAL_STRUCTURE",
++            "engine":"MLIR_NATIVE_GENERIC_PRINTER_CANDIDATE_BINDING","fn":_mlir_ir_to_operation_projection,
++            "loss":["DIALECT_OPERATIONS_WITHOUT_EXPLICIT_TOKEN_BINDING_REMAIN_NATIVE_ONLY"],
++            "inverse":"NATIVE_GENERIC_OPERATION_TEXT_PRESERVED; NOT_CAUSAL_OR_RUNTIME_INVERSE",
++            "engine_version":tools["mlir-opt-18"].get("version_line"),
++            "platform_profile_id":profile.get("platform_profile_id"),
++            "profile_id":"MLIR_NATIVE_OPERATION_STRUCTURE_CANDIDATE_V1",
++            "required_context":{"execution_scope":"LABORATORY"},
++            "input_contract":{"representation":"MLIR_TEXT","python_type":"str",
++                "schema_id":"P1_MLIR_TEXT_CANDIDATE_V1","max_bytes":2_000_000},
++            "output_contract":{"representation":"IR_OPERATIONAL_STRUCTURE","python_type":"dict",
++                "schema_id":"P1_MLIR_OPERATION_PROJECTION_CANDIDATE_V1"},
++            "constraints":["MLIR native verifier and generic printer", "No source execution",
++                "Candidate operation mappings only", "No causal or authority semantics"],
++            "preconditions":["Versioned MLIR native tools", "LABORATORY scope"]})
+     return tuple(edges)
++
++
++def _mlir_ir_to_operation_projection(value: Any, context: dict[str, Any]) -> dict[str, Any]:
++    if context.get("execution_scope") != "LABORATORY":
++        raise TranslationCompositionError("LABORATORY_SCOPE_REQUIRED")
++    receipt=value if type(value) is dict else None
++    source=receipt.get("native_output") if receipt and receipt.get("representation")=="MLIR_TEXT" else value
++    if type(source) is not str:
++        raise TranslationCompositionError("MLIR_NATIVE_TEXT_REQUIRED")
++    canonical=_wsl_mlir_transform(source,context,source_format="MLIR_TEXT",target="MLIR_CANONICALIZED_TEXT")
++    from obsidia_industrial_operation_projection_v1 import NativeProjectionError, project_mlir_generic_operation_text
++    try:
++        projection=project_mlir_generic_operation_text(canonical["native_output"],
++            source_ref=context.get("source_ref","input:mlir-native"))
++    except NativeProjectionError as exc:
++        raise TranslationCompositionError(str(exc)) from exc
++    projection.update({"input_source_sha256":canonical.get("source_sha256"),
++        "native_canonical_output_sha256":canonical.get("output_sha256"),
++        "native_tool":canonical.get("tool"),"native_tool_version":canonical.get("engine_version"),
++        "native_verification_performed":True,"canonicalization_performed":True,
++        "parser_platform":canonical.get("platform_profile_id")})
++    projection["projection_sha256"]=_sha({k:v for k,v in projection.items() if k!="projection_sha256"})
++    return {"representation":"IR_OPERATIONAL_STRUCTURE","native_output":projection,
++        "source_sha256":canonical.get("source_sha256"),"producer":"MLIR_NATIVE_GENERIC_PRINTER_CANDIDATE_BINDING",
++        "source_executed":False,"execution_authorized":False,"allowed_to_act":False}
+ 
+ 
+ _WSL_WASM_TRANSFORM_SCRIPT = r'''import base64,hashlib,json,pathlib,shutil,subprocess,sys,tempfile
+@@ -1689,7 +1694,49 @@
+             "inverse":"IR_VALUE_DECODE_WHEN_VALID","platform_profile_id":"IR_L2_SHARED_HISTORICAL_ALPHABET_V1",
+             "input_contract":{"representation":target,"python_type":"dict","schema_id":schema},
+             "output_contract":{"representation":"IR_VALUE","python_type":"dict","schema_id":"OBSIDIA_IR_L2_STRUCTURAL_V1"}})
++    if tools.get("wasm-objdump", {}).get("status") == "AVAILABLE":
++        edges.append({"source":"WASM_BINARY","target":"IR_OPERATIONAL_STRUCTURE",
++            "engine":"WABT_NATIVE_DISASSEMBLY_CANDIDATE_BINDING","fn":_wsl_wasm_to_operation_projection,
++            "loss":["UNMAPPED_WASM_OPCODE_AND_MODULE_METADATA_RETAINED_IN_NATIVE_DISASSEMBLY"],
++            "inverse":"NATIVE_DISASSEMBLY_PRESERVED; NOT_MODULE_RECONSTRUCTION",
++            "engine_version":tools["wasm-objdump"].get("version_line"),
++            "platform_profile_id":profile.get("platform_profile_id"),
++            "profile_id":"WABT_NATIVE_OPERATION_STRUCTURE_CANDIDATE_V1",
++            "required_context":{"execution_scope":"LABORATORY"},
++            "input_contract":{"representation":"WASM_BINARY","python_type":"dict",
++                "schema_id":"P1_WASM_BINARY_CANDIDATE_V1","max_bytes":8_000_000},
++            "output_contract":{"representation":"IR_OPERATIONAL_STRUCTURE","python_type":"dict",
++                "schema_id":"P1_WASM_OPERATION_PROJECTION_CANDIDATE_V1"},
++            "constraints":["WABT validator and native disassembler", "No module instantiation or execution",
++                "Candidate opcode mappings only", "No causal or authority semantics"],
++            "preconditions":["Versioned WABT tools", "LABORATORY scope"]})
+     return tuple(edges)
++
++
++def _wsl_wasm_to_operation_projection(value: Any, context: dict[str, Any]) -> dict[str, Any]:
++    if context.get("execution_scope") != "LABORATORY":
++        raise TranslationCompositionError("LABORATORY_SCOPE_REQUIRED")
++    receipt=value if type(value) is dict else None
++    source=receipt.get("native_output") if receipt and receipt.get("representation")=="WASM_BINARY" else value
++    if type(source) is not dict:
++        raise TranslationCompositionError("WASM_TYPED_BINARY_REQUIRED")
++    typed_source=receipt if receipt else source
++    validation=_wsl_wasm_transform(typed_source,context,source_format="WASM_BINARY",target="WASM_VALIDATION_REPORT")
++    disassembly=_wsl_wasm_transform(typed_source,context,source_format="WASM_BINARY",target="WASM_MODULE_DISASSEMBLY")
++    from obsidia_industrial_operation_projection_v1 import NativeProjectionError, project_wabt_disassembly
++    try:
++        projection=project_wabt_disassembly(disassembly["native_output"],
++            source_ref=context.get("source_ref","input:wasm-native"))
++    except NativeProjectionError as exc:
++        raise TranslationCompositionError(str(exc)) from exc
++    projection.update({"input_binary_sha256":disassembly.get("source_sha256"),
++        "native_disassembly_sha256":disassembly.get("output_sha256"),
++        "native_tool":"wasm-objdump","native_tool_version":disassembly.get("tool_version"),
++        "validation_precondition":validation.get("native_output"), "parser_platform":disassembly.get("platform_profile_id")})
++    projection["projection_sha256"]=_sha({k:v for k,v in projection.items() if k!="projection_sha256"})
++    return {"representation":"IR_OPERATIONAL_STRUCTURE","native_output":projection,
++        "source_sha256":disassembly.get("source_sha256"),"producer":"WABT_NATIVE_DISASSEMBLY_CANDIDATE_BINDING",
++        "source_executed":False,"module_instantiated":False,"execution_authorized":False,"allowed_to_act":False}
+ 
+ 
+ _WINDOWS_NODE_WASM_VALIDATE = r'''let s="";process.stdin.setEncoding("utf8");process.stdin.on("data",x=>s+=x);process.stdin.on("end",async()=>{try{const b=Buffer.from(s.trim(),"base64");const m=await WebAssembly.compile(b);process.stdout.write(JSON.stringify({valid:true,imports:WebAssembly.Module.imports(m),exports:WebAssembly.Module.exports(m),module_instantiated:false,code_executed:false}))}catch(e){process.stderr.write(String(e).slice(0,500));process.exitCode=2}});'''
+@@ -3662,6 +3709,7 @@
+     if shutil.which("ffmpeg"):
+         edges += (_ffmpeg_wav_ogg_edge(),) + _ffmpeg_image_edges()
+     edges += _linux_platform_edges()
++    edges += _local_llvm_operation_projection_edges()
+     edges += _windows_compiler_edges()
+     edges += _windows_wasm_edges()
+     return edges
+--- a/assembly/g1_g2_runtime_v1/obsidia_llvm_native_binding_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_llvm_native_binding_v1.py
+@@ -0,0 +1,390 @@
++"""LLVM C API based, read-only structural projection for P1.
++
++This consumes LLVM's own module parser and iterators.  It does not interpret
++the LLVM text with regular expressions and never executes a module.  Its
++primitive mapping is explicitly a P1 candidate binding, not a historical IR
++graph contract.
++"""
++from __future__ import annotations
++
++import ctypes
++import ctypes.util
++import hashlib
++import json
++from typing import Any
++
++from obsidia_ir_l2_v1 import IR_SOURCE_SPEC_SHA256, IR_TOKENS
++
++
++class LLVMNativeBindingError(ValueError):
++    pass
++
++
++def find_llvm_c_api_library() -> str | None:
++    for name in ("LLVM-21", "LLVM-20", "LLVM-19", "LLVM-18", "LLVM-17", "LLVM-16", "LLVM"):
++        candidate = ctypes.util.find_library(name)
++        if candidate:
++            return candidate
++    return None
++
++
++def _bind(lib: Any, name: str, restype: Any, argtypes: list[Any]) -> Any:
++    fn = getattr(lib, name)
++    fn.restype = restype
++    fn.argtypes = argtypes
++    return fn
++
++
++def project_llvm_ir_text(text: str, *, source_ref: str) -> dict[str, Any]:
++    if type(text) is not str or len(text.encode("utf-8")) > 2_000_000 or "\0" in text:
++        raise LLVMNativeBindingError("LLVM_C_API_INPUT_LIMIT")
++    if type(source_ref) is not str or not source_ref.strip() or len(source_ref) > 1024:
++        raise LLVMNativeBindingError("LLVM_C_API_SOURCE_REF_INVALID")
++    library = find_llvm_c_api_library()
++    if not library:
++        raise LLVMNativeBindingError("LLVM_C_API_LIBRARY_UNAVAILABLE")
++
++    p = ctypes.c_void_p
++    z = ctypes.c_size_t
++    lib = ctypes.CDLL(library)
++    context_create = _bind(lib, "LLVMContextCreate", p, [])
++    context_dispose = _bind(lib, "LLVMContextDispose", None, [p])
++    buffer_create = _bind(lib, "LLVMCreateMemoryBufferWithMemoryRangeCopy", p,
++                          [ctypes.c_char_p, z, ctypes.c_char_p])
++    parse = _bind(lib, "LLVMParseIRInContext", ctypes.c_int,
++                  [p, p, ctypes.POINTER(p), ctypes.POINTER(p)])
++    dispose_module = _bind(lib, "LLVMDisposeModule", None, [p])
++    dispose_message = _bind(lib, "LLVMDisposeMessage", None, [p])
++    first_fn = _bind(lib, "LLVMGetFirstFunction", p, [p])
++    next_fn = _bind(lib, "LLVMGetNextFunction", p, [p])
++    first_arg = _bind(lib, "LLVMGetFirstParam", p, [p])
++    next_arg = _bind(lib, "LLVMGetNextParam", p, [p])
++    first_block = _bind(lib, "LLVMGetFirstBasicBlock", p, [p])
++    next_block = _bind(lib, "LLVMGetNextBasicBlock", p, [p])
++    first_inst = _bind(lib, "LLVMGetFirstInstruction", p, [p])
++    next_inst = _bind(lib, "LLVMGetNextInstruction", p, [p])
++    num_operands = _bind(lib, "LLVMGetNumOperands", ctypes.c_int, [p])
++    get_operand = _bind(lib, "LLVMGetOperand", p, [p, ctypes.c_uint])
++    type_of = _bind(lib, "LLVMTypeOf", p, [p])
++    type_kind = _bind(lib, "LLVMGetTypeKind", ctypes.c_int, [p])
++    print_type = _bind(lib, "LLVMPrintTypeToString", p, [p])
++    print_value = _bind(lib, "LLVMPrintValueToString", p, [p])
++    get_opcode = _bind(lib, "LLVMGetInstructionOpcode", ctypes.c_int, [p])
++    value_kind = _bind(lib, "LLVMGetValueKind", ctypes.c_int, [p])
++    get_name = _bind(lib, "LLVMGetValueName2", p, [p, ctypes.POINTER(z)])
++    block_name = _bind(lib, "LLVMGetBasicBlockName", ctypes.c_char_p, [p])
++    successor_count = _bind(lib, "LLVMGetNumSuccessors", ctypes.c_uint, [p])
++    successor = _bind(lib, "LLVMGetSuccessor", p, [p, ctypes.c_uint])
++    first_global = _bind(lib, "LLVMGetFirstGlobal", p, [p])
++    next_global = _bind(lib, "LLVMGetNextGlobal", p, [p])
++    initializer = _bind(lib, "LLVMGetInitializer", p, [p])
++
++    predicate_names = (
++        "CallInst", "InvokeInst", "CallBrInst", "ReturnInst", "BranchInst",
++        "SwitchInst", "IndirectBrInst", "LoadInst", "StoreInst", "Argument",
++        "ConstantInt", "ConstantFP", "Function", "GlobalVariable",
++    )
++    predicates = {}
++    for name in predicate_names:
++        try:
++            predicates[name] = _bind(lib, "LLVMIsA" + name, p, [p])
++        except AttributeError:
++            continue
++
++    def key(value: Any) -> int:
++        return int(value or 0)
++
++    def text_from_cstring(value: Any) -> str:
++        return ctypes.string_at(value).decode("utf-8", "replace") if value else ""
++
++    def name_of(value: Any) -> str:
++        length = z(0)
++        ptr = get_name(value, ctypes.byref(length))
++        return ctypes.string_at(ptr, length.value).decode("utf-8", "replace") if ptr and length.value else ""
++
++    def render(fn: Any, value: Any) -> str:
++        ptr = fn(value)
++        if not ptr:
++            return ""
++        try:
++            return ctypes.string_at(ptr).decode("utf-8", "replace")
++        finally:
++            dispose_message(ptr)
++
++    def type_name(value: Any) -> str | None:
++        try:
++            return render(print_type, type_of(value))
++        except Exception:
++            return None
++
++    context = context_create()
++    module = p()
++    message = p()
++    raw = text.encode("utf-8")
++    try:
++        memory = buffer_create(raw, len(raw), b"p1-lab-llvm-ir")
++        parse_status = parse(context, memory, ctypes.byref(module), ctypes.byref(message))
++        if parse_status:
++            diagnostic = text_from_cstring(message)[:1200]
++            if message:
++                dispose_message(message)
++            raise LLVMNativeBindingError("LLVM_NATIVE_PARSE_REFUSED:" + diagnostic)
++
++        functions: list[dict[str, Any]] = []
++        blocks: list[dict[str, Any]] = []
++        instructions: list[dict[str, Any]] = []
++        values: list[dict[str, Any]] = []
++        globals_: list[dict[str, Any]] = []
++        relations: list[dict[str, Any]] = []
++        ir_nodes: list[dict[str, Any]] = []
++        fn_ids: dict[int, str] = {}
++        block_ids: dict[int, str] = {}
++        value_ids: dict[int, str] = {}
++
++        def add_primitive(token: str, payload: dict[str, Any], source_suffix: str) -> str:
++            if token not in IR_TOKENS:
++                raise LLVMNativeBindingError("IR_HISTORICAL_TOKEN_MISMATCH")
++            if len(ir_nodes) >= 16000:
++                raise LLVMNativeBindingError("LLVM_C_API_NODE_LIMIT")
++            node_id = f"irn_{len(ir_nodes)}"
++            ir_nodes.append({"node_id": node_id, "sequence": len(ir_nodes), "primitive": token,
++                "payload": payload, "source_ref": source_ref + "#" + source_suffix,
++                "epistemic_status": "NATIVE_LLVM_STRUCTURE_PARSED_STATICALLY",
++                "execution_performed": False})
++            return node_id
++
++        # Pre-register every native identity before emitting any edge. LLVM
++        # blocks commonly branch forward and SSA operands can refer to values
++        # defined later (for example PHI nodes and loop back-edges).
++        function_ptrs: list[Any] = []
++        function = first_fn(module)
++        while function:
++            function_ptrs.append(function)
++            function = next_fn(function)
++        for function_index, function in enumerate(function_ptrs):
++            fname = name_of(function) or "<anonymous>"
++            fn_ids[key(function)] = f"fn:{function_index}:{fname}"
++            argument = first_arg(function)
++            arg_index = 0
++            while argument:
++                value_ids[key(argument)] = f"{fn_ids[key(function)]}:arg:{arg_index}"
++                arg_index += 1
++                argument = next_arg(argument)
++            block = first_block(function)
++            block_index = 0
++            while block:
++                bid = f"{fn_ids[key(function)]}:bb:{block_index}"
++                block_ids[key(block)] = bid
++                instruction = first_inst(block)
++                instruction_index = 0
++                while instruction:
++                    iid = f"{bid}:inst:{instruction_index}"
++                    if type_name(instruction) != "void":
++                        value_ids[key(instruction)] = iid
++                    instruction_index += 1
++                    instruction = next_inst(instruction)
++                block_index += 1
++                block = next_block(block)
++
++        function = first_fn(module)
++        while function:
++            fname = name_of(function) or "<anonymous>"
++            fid = fn_ids[key(function)]
++            blocks_for_function = bool(first_block(function))
++            functions.append({"native_id": fid, "native_name": fname,
++                "native_value_kind": int(value_kind(function)), "native_type": type_name(function),
++                "declaration": not blocks_for_function})
++            argument = first_arg(function)
++            arg_index = 0
++            while argument:
++                aid = f"{fid}:arg:{arg_index}"
++                value_ids[key(argument)] = aid
++                atype = type_name(argument)
++                values.append({"native_id": aid, "native_class": "ARGUMENT", "native_name": name_of(argument),
++                    "native_value_kind": int(value_kind(argument)), "native_type": atype,
++                    "function_id": fid, "argument_index": arg_index})
++                add_primitive("VALUE", {"native_value_id": aid, "value_class": "FUNCTION_ARGUMENT",
++                    "native_type": atype, "native_name": name_of(argument)}, aid)
++                arg_index += 1
++                argument = next_arg(argument)
++
++            block = first_block(function)
++            block_index = 0
++            while block:
++                bid = f"{fid}:bb:{block_index}"
++                block_ids[key(block)] = bid
++                bname = text_from_cstring(block_name(block))
++                blocks.append({"native_id": bid, "native_name": bname, "native_index": block_index,
++                    "function_id": fid, "label_is_numeric_or_unnamed": not bool(bname)})
++                add_primitive("FLOW", {"native_block_id": bid, "function_id": fid,
++                    "native_name": bname, "block_index": block_index, "executed": False}, bid)
++                instruction = first_inst(block)
++                instruction_index = 0
++                while instruction:
++                    iid = f"{bid}:inst:{instruction_index}"
++                    opcode = int(get_opcode(instruction))
++                    printed = render(print_value, instruction).strip()
++                    itype = type_name(instruction)
++                    row = {"native_id": iid, "native_opcode_enum": opcode,
++                        "native_text": printed[:8192], "native_type": itype, "block_id": bid,
++                        "function_id": fid, "operand_ids": [], "successor_block_ids": []}
++                    if itype != "void":
++                        value_ids[key(instruction)] = iid
++                        values.append({"native_id": iid, "native_class": "INSTRUCTION_RESULT",
++                            "native_name": name_of(instruction), "native_value_kind": int(value_kind(instruction)),
++                            "native_type": itype, "instruction_id": iid})
++                        row["ir_value_node_id"] = add_primitive("VALUE", {
++                            "native_value_id": iid, "value_class": "INSTRUCTION_RESULT",
++                            "native_type": itype, "native_name": name_of(instruction)}, iid)
++                    for operand_index in range(max(0, int(num_operands(instruction)))):
++                        operand = get_operand(instruction, operand_index)
++                        operand_key = key(operand)
++                        if operand_key in block_ids:
++                            operand_class, native_id = "BASIC_BLOCK", block_ids[operand_key]
++                        elif operand_key in value_ids:
++                            operand_class, native_id = "SSA_VALUE", value_ids[operand_key]
++                        elif predicates.get("Argument") and predicates["Argument"](operand):
++                            operand_class, native_id = "ARGUMENT", value_ids.get(operand_key)
++                        elif predicates.get("ConstantInt") and predicates["ConstantInt"](operand):
++                            operand_class, native_id = "CONSTANT_INTEGER", None
++                        elif predicates.get("ConstantFP") and predicates["ConstantFP"](operand):
++                            operand_class, native_id = "CONSTANT_FLOAT", None
++                        elif predicates.get("Function") and predicates["Function"](operand):
++                            operand_class, native_id = "FUNCTION", fn_ids.get(operand_key)
++                        elif predicates.get("GlobalVariable") and predicates["GlobalVariable"](operand):
++                            operand_class, native_id = "GLOBAL_VARIABLE", None
++                        else:
++                            operand_class, native_id = "OTHER_NATIVE_VALUE", None
++                        operand_row = {"index": operand_index, "native_class": operand_class,
++                            "native_id": native_id, "native_value_kind": int(value_kind(operand)),
++                            "native_type": None if operand_class == "BASIC_BLOCK" else type_name(operand)}
++                        if operand_class in {"CONSTANT_INTEGER", "CONSTANT_FLOAT", "OTHER_NATIVE_VALUE", "GLOBAL_VARIABLE"}:
++                            operand_row["native_text"] = render(print_value, operand)[:2048]
++                        row["operand_ids"].append(operand_row)
++                        if native_id and operand_class in {"SSA_VALUE", "ARGUMENT"}:
++                            relations.append({"from_native_id": iid, "to_native_id": native_id,
++                                "relation": "LLVM_OPERAND_USES_VALUE", "canonical": False, "causal": False})
++
++                    mapped = None
++                    for predicate in ("CallInst", "InvokeInst", "CallBrInst"):
++                        if predicates.get(predicate) and predicates[predicate](instruction):
++                            mapped = "CALL"
++                            break
++                    if mapped is None and predicates["ReturnInst"](instruction): mapped = "RETURN"
++                    if mapped is None and predicates["LoadInst"](instruction): mapped = "READ"
++                    if mapped is None and predicates["StoreInst"](instruction): mapped = "WRITE"
++                    is_branch = bool(predicates["BranchInst"](instruction))
++                    is_switch = bool(predicates["SwitchInst"](instruction))
++                    is_indirect = bool(predicates["IndirectBrInst"](instruction))
++                    successors = []
++                    if is_branch or is_switch or is_indirect:
++                        for succ_index in range(int(successor_count(instruction))):
++                            succ = block_ids.get(key(successor(instruction, succ_index)))
++                            successors.append(succ)
++                            relations.append({"from_native_id": bid, "to_native_id": succ,
++                                "via_instruction": iid, "relation": "LLVM_CFG_SUCCESSOR",
++                                "canonical": False, "causal": False})
++                            row.setdefault("ir_flow_node_ids", []).append(add_primitive("FLOW", {
++                                "from_block_id": bid, "to_block_id": succ, "instruction_id": iid,
++                                "successor_index": succ_index, "executed": False}, f"{iid}:succ:{succ_index}"))
++                    row["successor_block_ids"] = successors
++                    if mapped is None and (is_switch or (is_branch and len(successors) > 1)):
++                        mapped = "COND"
++                    elif mapped is None and (is_branch or is_indirect or successors):
++                        mapped = "FLOW"
++                    if mapped:
++                        payload = {"native_instruction_id": iid, "native_opcode_enum": opcode,
++                            "native_instruction_text": printed[:8192], "native_type": itype,
++                            "function_id": fid, "block_id": bid, "successors": successors,
++                            "executed": False, "mutation_executed": False if mapped == "WRITE" else None}
++                        row["ir_operation_node_id"] = add_primitive(mapped, payload, iid)
++                    else:
++                        row["ir_mapping_status"] = "NATIVE_OPERATION_RETAINED_NOT_MAPPED_TO_IR_TOKEN"
++                    relations.append({"from_native_id": bid, "to_native_id": iid,
++                        "relation": "LLVM_BLOCK_CONTAINS_INSTRUCTION", "canonical": False, "causal": False})
++                    instructions.append(row)
++                    instruction_index += 1
++                    instruction = next_inst(instruction)
++                block_index += 1
++                block = next_block(block)
++            function = next_fn(function)
++
++        global_value = first_global(module)
++        global_index = 0
++        while global_value:
++            gid = f"global:{global_index}:{name_of(global_value) or '<anonymous>'}"
++            init = initializer(global_value)
++            globals_.append({"native_id": gid, "native_name": name_of(global_value),
++                "native_type": type_name(global_value),
++                "initializer_native_text": render(print_value, init)[:2048] if init else None,
++                "runtime_state_observed": False})
++            add_primitive("STATE", {"native_global_id": gid, "native_type": type_name(global_value),
++                "initializer_declared": bool(init), "runtime_state_observed": False}, gid)
++            global_index += 1
++            global_value = next_global(global_value)
++
++        adjacency = {row["native_id"]: [] for row in blocks}
++        for relation in relations:
++            if relation["relation"] == "LLVM_CFG_SUCCESSOR" and relation["to_native_id"] in adjacency:
++                adjacency[relation["from_native_id"]].append(relation["to_native_id"])
++        index = 0
++        stack: list[str] = []
++        on_stack: set[str] = set()
++        indices: dict[str, int] = {}
++        lowlinks: dict[str, int] = {}
++        cycles: list[list[str]] = []
++        def visit(node: str) -> None:
++            nonlocal index
++            indices[node] = lowlinks[node] = index
++            index += 1
++            stack.append(node)
++            on_stack.add(node)
++            for dest in adjacency.get(node, []):
++                if dest not in indices:
++                    visit(dest)
++                    lowlinks[node] = min(lowlinks[node], lowlinks[dest])
++                elif dest in on_stack:
++                    lowlinks[node] = min(lowlinks[node], indices[dest])
++            if lowlinks[node] == indices[node]:
++                component = []
++                while True:
++                    dest = stack.pop()
++                    on_stack.remove(dest)
++                    component.append(dest)
++                    if dest == node: break
++                if len(component) > 1 or node in adjacency.get(node, []):
++                    cycles.append(sorted(component))
++        for block_id in adjacency:
++            if block_id not in indices: visit(block_id)
++        for cycle_index, component in enumerate(cycles):
++            add_primitive("LOOP", {"structure": "LLVM_CFG_STRONGLY_CONNECTED_COMPONENT",
++                "block_ids": component, "dynamic_iterations_observed": False}, f"loop-scc:{cycle_index}")
++
++        tokens = ("VALUE", "STATE", "READ", "WRITE", "FLOW", "COND", "LOOP",
++                  "CALL", "RETURN", "EVENT", "TIME", "ERROR")
++        counts = {token: sum(node["primitive"] == token for node in ir_nodes) for token in tokens}
++        body = {"schema": "P1_IR_OPERATION_PROJECTION_CANDIDATE_V2",
++            "contract_status": "CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
++            "source_ir_spec_sha256": IR_SOURCE_SPEC_SHA256, "ir_alphabet": sorted(IR_TOKENS),
++            "source_representation": "LLVM_IR_TEXT", "source_ref": source_ref,
++            "source_sha256": hashlib.sha256(raw).hexdigest(), "source_text_preserved": text,
++            "parser": {"api": "LLVM_C_API", "library": library, "parse_status": "LLVM_MODULE_PARSED"},
++            "native_module": {"functions": functions, "globals": globals_, "basic_blocks": blocks,
++                "instructions": instructions, "values": values, "relationships": relations},
++            "nodes": ir_nodes, "primitive_counts": counts,
++            "unrepresented_primitives": [token for token, count in counts.items() if not count],
++            "unmapped_instruction_count": sum("ir_mapping_status" in row for row in instructions),
++            "unknowns": ["NO_PROGRAM_EXECUTION_OBSERVED", "STATIC_CFG_CYCLE_DOES_NOT_MEAN_DYNAMIC_LOOP_EXECUTED",
++                "IR_RELATIONS_REMAIN_CANDIDATE_BINDINGS", "NO_CAUSALITY_CLAIM",
++                "GLOBAL_STATE_IS_DECLARATION_NOT_RUNTIME_SNAPSHOT"],
++            "information_loss": ["LLVM_METADATA_AND_DEBUG_INFORMATION_NOT_MAPPED_TO_HISTORICAL_PRIMITIVES",
++                "UNSUPPORTED_OPCODE_MEANINGS_REMAIN_IN_NATIVE_MODULE_AND_INSTRUCTION_RECORDS"],
++            "authority": {"decision_authority": "KX108_ONLY", "allowed_to_decide": False,
++                "allowed_to_act": False, "execution_authorized": False, "readonly": True},
++            "source_executed": False}
++        body["projection_sha256"] = hashlib.sha256(json.dumps(body, sort_keys=True,
++            separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
++        return body
++    finally:
++        if module: dispose_module(module)
++        context_dispose(context)
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/obsidia_llvm_native_binding_v1.py
+@@ -0,0 +1,390 @@
++"""LLVM C API based, read-only structural projection for P1.
++
++This consumes LLVM's own module parser and iterators.  It does not interpret
++the LLVM text with regular expressions and never executes a module.  Its
++primitive mapping is explicitly a P1 candidate binding, not a historical IR
++graph contract.
++"""
++from __future__ import annotations
++
++import ctypes
++import ctypes.util
++import hashlib
++import json
++from typing import Any
++
++from obsidia_ir_l2_v1 import IR_SOURCE_SPEC_SHA256, IR_TOKENS
++
++
++class LLVMNativeBindingError(ValueError):
++    pass
++
++
++def find_llvm_c_api_library() -> str | None:
++    for name in ("LLVM-21", "LLVM-20", "LLVM-19", "LLVM-18", "LLVM-17", "LLVM-16", "LLVM"):
++        candidate = ctypes.util.find_library(name)
++        if candidate:
++            return candidate
++    return None
++
++
++def _bind(lib: Any, name: str, restype: Any, argtypes: list[Any]) -> Any:
++    fn = getattr(lib, name)
++    fn.restype = restype
++    fn.argtypes = argtypes
++    return fn
++
++
++def project_llvm_ir_text(text: str, *, source_ref: str) -> dict[str, Any]:
++    if type(text) is not str or len(text.encode("utf-8")) > 2_000_000 or "\0" in text:
++        raise LLVMNativeBindingError("LLVM_C_API_INPUT_LIMIT")
++    if type(source_ref) is not str or not source_ref.strip() or len(source_ref) > 1024:
++        raise LLVMNativeBindingError("LLVM_C_API_SOURCE_REF_INVALID")
++    library = find_llvm_c_api_library()
++    if not library:
++        raise LLVMNativeBindingError("LLVM_C_API_LIBRARY_UNAVAILABLE")
++
++    p = ctypes.c_void_p
++    z = ctypes.c_size_t
++    lib = ctypes.CDLL(library)
++    context_create = _bind(lib, "LLVMContextCreate", p, [])
++    context_dispose = _bind(lib, "LLVMContextDispose", None, [p])
++    buffer_create = _bind(lib, "LLVMCreateMemoryBufferWithMemoryRangeCopy", p,
++                          [ctypes.c_char_p, z, ctypes.c_char_p])
++    parse = _bind(lib, "LLVMParseIRInContext", ctypes.c_int,
++                  [p, p, ctypes.POINTER(p), ctypes.POINTER(p)])
++    dispose_module = _bind(lib, "LLVMDisposeModule", None, [p])
++    dispose_message = _bind(lib, "LLVMDisposeMessage", None, [p])
++    first_fn = _bind(lib, "LLVMGetFirstFunction", p, [p])
++    next_fn = _bind(lib, "LLVMGetNextFunction", p, [p])
++    first_arg = _bind(lib, "LLVMGetFirstParam", p, [p])
++    next_arg = _bind(lib, "LLVMGetNextParam", p, [p])
++    first_block = _bind(lib, "LLVMGetFirstBasicBlock", p, [p])
++    next_block = _bind(lib, "LLVMGetNextBasicBlock", p, [p])
++    first_inst = _bind(lib, "LLVMGetFirstInstruction", p, [p])
++    next_inst = _bind(lib, "LLVMGetNextInstruction", p, [p])
++    num_operands = _bind(lib, "LLVMGetNumOperands", ctypes.c_int, [p])
++    get_operand = _bind(lib, "LLVMGetOperand", p, [p, ctypes.c_uint])
++    type_of = _bind(lib, "LLVMTypeOf", p, [p])
++    type_kind = _bind(lib, "LLVMGetTypeKind", ctypes.c_int, [p])
++    print_type = _bind(lib, "LLVMPrintTypeToString", p, [p])
++    print_value = _bind(lib, "LLVMPrintValueToString", p, [p])
++    get_opcode = _bind(lib, "LLVMGetInstructionOpcode", ctypes.c_int, [p])
++    value_kind = _bind(lib, "LLVMGetValueKind", ctypes.c_int, [p])
++    get_name = _bind(lib, "LLVMGetValueName2", p, [p, ctypes.POINTER(z)])
++    block_name = _bind(lib, "LLVMGetBasicBlockName", ctypes.c_char_p, [p])
++    successor_count = _bind(lib, "LLVMGetNumSuccessors", ctypes.c_uint, [p])
++    successor = _bind(lib, "LLVMGetSuccessor", p, [p, ctypes.c_uint])
++    first_global = _bind(lib, "LLVMGetFirstGlobal", p, [p])
++    next_global = _bind(lib, "LLVMGetNextGlobal", p, [p])
++    initializer = _bind(lib, "LLVMGetInitializer", p, [p])
++
++    predicate_names = (
++        "CallInst", "InvokeInst", "CallBrInst", "ReturnInst", "BranchInst",
++        "SwitchInst", "IndirectBrInst", "LoadInst", "StoreInst", "Argument",
++        "ConstantInt", "ConstantFP", "Function", "GlobalVariable",
++    )
++    predicates = {}
++    for name in predicate_names:
++        try:
++            predicates[name] = _bind(lib, "LLVMIsA" + name, p, [p])
++        except AttributeError:
++            continue
++
++    def key(value: Any) -> int:
++        return int(value or 0)
++
++    def text_from_cstring(value: Any) -> str:
++        return ctypes.string_at(value).decode("utf-8", "replace") if value else ""
++
++    def name_of(value: Any) -> str:
++        length = z(0)
++        ptr = get_name(value, ctypes.byref(length))
++        return ctypes.string_at(ptr, length.value).decode("utf-8", "replace") if ptr and length.value else ""
++
++    def render(fn: Any, value: Any) -> str:
++        ptr = fn(value)
++        if not ptr:
++            return ""
++        try:
++            return ctypes.string_at(ptr).decode("utf-8", "replace")
++        finally:
++            dispose_message(ptr)
++
++    def type_name(value: Any) -> str | None:
++        try:
++            return render(print_type, type_of(value))
++        except Exception:
++            return None
++
++    context = context_create()
++    module = p()
++    message = p()
++    raw = text.encode("utf-8")
++    try:
++        memory = buffer_create(raw, len(raw), b"p1-lab-llvm-ir")
++        parse_status = parse(context, memory, ctypes.byref(module), ctypes.byref(message))
++        if parse_status:
++            diagnostic = text_from_cstring(message)[:1200]
++            if message:
++                dispose_message(message)
++            raise LLVMNativeBindingError("LLVM_NATIVE_PARSE_REFUSED:" + diagnostic)
++
++        functions: list[dict[str, Any]] = []
++        blocks: list[dict[str, Any]] = []
++        instructions: list[dict[str, Any]] = []
++        values: list[dict[str, Any]] = []
++        globals_: list[dict[str, Any]] = []
++        relations: list[dict[str, Any]] = []
++        ir_nodes: list[dict[str, Any]] = []
++        fn_ids: dict[int, str] = {}
++        block_ids: dict[int, str] = {}
++        value_ids: dict[int, str] = {}
++
++        def add_primitive(token: str, payload: dict[str, Any], source_suffix: str) -> str:
++            if token not in IR_TOKENS:
++                raise LLVMNativeBindingError("IR_HISTORICAL_TOKEN_MISMATCH")
++            if len(ir_nodes) >= 16000:
++                raise LLVMNativeBindingError("LLVM_C_API_NODE_LIMIT")
++            node_id = f"irn_{len(ir_nodes)}"
++            ir_nodes.append({"node_id": node_id, "sequence": len(ir_nodes), "primitive": token,
++                "payload": payload, "source_ref": source_ref + "#" + source_suffix,
++                "epistemic_status": "NATIVE_LLVM_STRUCTURE_PARSED_STATICALLY",
++                "execution_performed": False})
++            return node_id
++
++        # Pre-register every native identity before emitting any edge. LLVM
++        # blocks commonly branch forward and SSA operands can refer to values
++        # defined later (for example PHI nodes and loop back-edges).
++        function_ptrs: list[Any] = []
++        function = first_fn(module)
++        while function:
++            function_ptrs.append(function)
++            function = next_fn(function)
++        for function_index, function in enumerate(function_ptrs):
++            fname = name_of(function) or "<anonymous>"
++            fn_ids[key(function)] = f"fn:{function_index}:{fname}"
++            argument = first_arg(function)
++            arg_index = 0
++            while argument:
++                value_ids[key(argument)] = f"{fn_ids[key(function)]}:arg:{arg_index}"
++                arg_index += 1
++                argument = next_arg(argument)
++            block = first_block(function)
++            block_index = 0
++            while block:
++                bid = f"{fn_ids[key(function)]}:bb:{block_index}"
++                block_ids[key(block)] = bid
++                instruction = first_inst(block)
++                instruction_index = 0
++                while instruction:
++                    iid = f"{bid}:inst:{instruction_index}"
++                    if type_name(instruction) != "void":
++                        value_ids[key(instruction)] = iid
++                    instruction_index += 1
++                    instruction = next_inst(instruction)
++                block_index += 1
++                block = next_block(block)
++
++        function = first_fn(module)
++        while function:
++            fname = name_of(function) or "<anonymous>"
++            fid = fn_ids[key(function)]
++            blocks_for_function = bool(first_block(function))
++            functions.append({"native_id": fid, "native_name": fname,
++                "native_value_kind": int(value_kind(function)), "native_type": type_name(function),
++                "declaration": not blocks_for_function})
++            argument = first_arg(function)
++            arg_index = 0
++            while argument:
++                aid = f"{fid}:arg:{arg_index}"
++                value_ids[key(argument)] = aid
++                atype = type_name(argument)
++                values.append({"native_id": aid, "native_class": "ARGUMENT", "native_name": name_of(argument),
++                    "native_value_kind": int(value_kind(argument)), "native_type": atype,
++                    "function_id": fid, "argument_index": arg_index})
++                add_primitive("VALUE", {"native_value_id": aid, "value_class": "FUNCTION_ARGUMENT",
++                    "native_type": atype, "native_name": name_of(argument)}, aid)
++                arg_index += 1
++                argument = next_arg(argument)
++
++            block = first_block(function)
++            block_index = 0
++            while block:
++                bid = f"{fid}:bb:{block_index}"
++                block_ids[key(block)] = bid
++                bname = text_from_cstring(block_name(block))
++                blocks.append({"native_id": bid, "native_name": bname, "native_index": block_index,
++                    "function_id": fid, "label_is_numeric_or_unnamed": not bool(bname)})
++                add_primitive("FLOW", {"native_block_id": bid, "function_id": fid,
++                    "native_name": bname, "block_index": block_index, "executed": False}, bid)
++                instruction = first_inst(block)
++                instruction_index = 0
++                while instruction:
++                    iid = f"{bid}:inst:{instruction_index}"
++                    opcode = int(get_opcode(instruction))
++                    printed = render(print_value, instruction).strip()
++                    itype = type_name(instruction)
++                    row = {"native_id": iid, "native_opcode_enum": opcode,
++                        "native_text": printed[:8192], "native_type": itype, "block_id": bid,
++                        "function_id": fid, "operand_ids": [], "successor_block_ids": []}
++                    if itype != "void":
++                        value_ids[key(instruction)] = iid
++                        values.append({"native_id": iid, "native_class": "INSTRUCTION_RESULT",
++                            "native_name": name_of(instruction), "native_value_kind": int(value_kind(instruction)),
++                            "native_type": itype, "instruction_id": iid})
++                        row["ir_value_node_id"] = add_primitive("VALUE", {
++                            "native_value_id": iid, "value_class": "INSTRUCTION_RESULT",
++                            "native_type": itype, "native_name": name_of(instruction)}, iid)
++                    for operand_index in range(max(0, int(num_operands(instruction)))):
++                        operand = get_operand(instruction, operand_index)
++                        operand_key = key(operand)
++                        if operand_key in block_ids:
++                            operand_class, native_id = "BASIC_BLOCK", block_ids[operand_key]
++                        elif operand_key in value_ids:
++                            operand_class, native_id = "SSA_VALUE", value_ids[operand_key]
++                        elif predicates.get("Argument") and predicates["Argument"](operand):
++                            operand_class, native_id = "ARGUMENT", value_ids.get(operand_key)
++                        elif predicates.get("ConstantInt") and predicates["ConstantInt"](operand):
++                            operand_class, native_id = "CONSTANT_INTEGER", None
++                        elif predicates.get("ConstantFP") and predicates["ConstantFP"](operand):
++                            operand_class, native_id = "CONSTANT_FLOAT", None
++                        elif predicates.get("Function") and predicates["Function"](operand):
++                            operand_class, native_id = "FUNCTION", fn_ids.get(operand_key)
++                        elif predicates.get("GlobalVariable") and predicates["GlobalVariable"](operand):
++                            operand_class, native_id = "GLOBAL_VARIABLE", None
++                        else:
++                            operand_class, native_id = "OTHER_NATIVE_VALUE", None
++                        operand_row = {"index": operand_index, "native_class": operand_class,
++                            "native_id": native_id, "native_value_kind": int(value_kind(operand)),
++                            "native_type": None if operand_class == "BASIC_BLOCK" else type_name(operand)}
++                        if operand_class in {"CONSTANT_INTEGER", "CONSTANT_FLOAT", "OTHER_NATIVE_VALUE", "GLOBAL_VARIABLE"}:
++                            operand_row["native_text"] = render(print_value, operand)[:2048]
++                        row["operand_ids"].append(operand_row)
++                        if native_id and operand_class in {"SSA_VALUE", "ARGUMENT"}:
++                            relations.append({"from_native_id": iid, "to_native_id": native_id,
++                                "relation": "LLVM_OPERAND_USES_VALUE", "canonical": False, "causal": False})
++
++                    mapped = None
++                    for predicate in ("CallInst", "InvokeInst", "CallBrInst"):
++                        if predicates.get(predicate) and predicates[predicate](instruction):
++                            mapped = "CALL"
++                            break
++                    if mapped is None and predicates["ReturnInst"](instruction): mapped = "RETURN"
++                    if mapped is None and predicates["LoadInst"](instruction): mapped = "READ"
++                    if mapped is None and predicates["StoreInst"](instruction): mapped = "WRITE"
++                    is_branch = bool(predicates["BranchInst"](instruction))
++                    is_switch = bool(predicates["SwitchInst"](instruction))
++                    is_indirect = bool(predicates["IndirectBrInst"](instruction))
++                    successors = []
++                    if is_branch or is_switch or is_indirect:
++                        for succ_index in range(int(successor_count(instruction))):
++                            succ = block_ids.get(key(successor(instruction, succ_index)))
++                            successors.append(succ)
++                            relations.append({"from_native_id": bid, "to_native_id": succ,
++                                "via_instruction": iid, "relation": "LLVM_CFG_SUCCESSOR",
++                                "canonical": False, "causal": False})
++                            row.setdefault("ir_flow_node_ids", []).append(add_primitive("FLOW", {
++                                "from_block_id": bid, "to_block_id": succ, "instruction_id": iid,
++                                "successor_index": succ_index, "executed": False}, f"{iid}:succ:{succ_index}"))
++                    row["successor_block_ids"] = successors
++                    if mapped is None and (is_switch or (is_branch and len(successors) > 1)):
++                        mapped = "COND"
++                    elif mapped is None and (is_branch or is_indirect or successors):
++                        mapped = "FLOW"
++                    if mapped:
++                        payload = {"native_instruction_id": iid, "native_opcode_enum": opcode,
++                            "native_instruction_text": printed[:8192], "native_type": itype,
++                            "function_id": fid, "block_id": bid, "successors": successors,
++                            "executed": False, "mutation_executed": False if mapped == "WRITE" else None}
++                        row["ir_operation_node_id"] = add_primitive(mapped, payload, iid)
++                    else:
++                        row["ir_mapping_status"] = "NATIVE_OPERATION_RETAINED_NOT_MAPPED_TO_IR_TOKEN"
++                    relations.append({"from_native_id": bid, "to_native_id": iid,
++                        "relation": "LLVM_BLOCK_CONTAINS_INSTRUCTION", "canonical": False, "causal": False})
++                    instructions.append(row)
++                    instruction_index += 1
++                    instruction = next_inst(instruction)
++                block_index += 1
++                block = next_block(block)
++            function = next_fn(function)
++
++        global_value = first_global(module)
++        global_index = 0
++        while global_value:
++            gid = f"global:{global_index}:{name_of(global_value) or '<anonymous>'}"
++            init = initializer(global_value)
++            globals_.append({"native_id": gid, "native_name": name_of(global_value),
++                "native_type": type_name(global_value),
++                "initializer_native_text": render(print_value, init)[:2048] if init else None,
++                "runtime_state_observed": False})
++            add_primitive("STATE", {"native_global_id": gid, "native_type": type_name(global_value),
++                "initializer_declared": bool(init), "runtime_state_observed": False}, gid)
++            global_index += 1
++            global_value = next_global(global_value)
++
++        adjacency = {row["native_id"]: [] for row in blocks}
++        for relation in relations:
++            if relation["relation"] == "LLVM_CFG_SUCCESSOR" and relation["to_native_id"] in adjacency:
++                adjacency[relation["from_native_id"]].append(relation["to_native_id"])
++        index = 0
++        stack: list[str] = []
++        on_stack: set[str] = set()
++        indices: dict[str, int] = {}
++        lowlinks: dict[str, int] = {}
++        cycles: list[list[str]] = []
++        def visit(node: str) -> None:
++            nonlocal index
++            indices[node] = lowlinks[node] = index
++            index += 1
++            stack.append(node)
++            on_stack.add(node)
++            for dest in adjacency.get(node, []):
++                if dest not in indices:
++                    visit(dest)
++                    lowlinks[node] = min(lowlinks[node], lowlinks[dest])
++                elif dest in on_stack:
++                    lowlinks[node] = min(lowlinks[node], indices[dest])
++            if lowlinks[node] == indices[node]:
++                component = []
++                while True:
++                    dest = stack.pop()
++                    on_stack.remove(dest)
++                    component.append(dest)
++                    if dest == node: break
++                if len(component) > 1 or node in adjacency.get(node, []):
++                    cycles.append(sorted(component))
++        for block_id in adjacency:
++            if block_id not in indices: visit(block_id)
++        for cycle_index, component in enumerate(cycles):
++            add_primitive("LOOP", {"structure": "LLVM_CFG_STRONGLY_CONNECTED_COMPONENT",
++                "block_ids": component, "dynamic_iterations_observed": False}, f"loop-scc:{cycle_index}")
++
++        tokens = ("VALUE", "STATE", "READ", "WRITE", "FLOW", "COND", "LOOP",
++                  "CALL", "RETURN", "EVENT", "TIME", "ERROR")
++        counts = {token: sum(node["primitive"] == token for node in ir_nodes) for token in tokens}
++        body = {"schema": "P1_IR_OPERATION_PROJECTION_CANDIDATE_V2",
++            "contract_status": "CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
++            "source_ir_spec_sha256": IR_SOURCE_SPEC_SHA256, "ir_alphabet": sorted(IR_TOKENS),
++            "source_representation": "LLVM_IR_TEXT", "source_ref": source_ref,
++            "source_sha256": hashlib.sha256(raw).hexdigest(), "source_text_preserved": text,
++            "parser": {"api": "LLVM_C_API", "library": library, "parse_status": "LLVM_MODULE_PARSED"},
++            "native_module": {"functions": functions, "globals": globals_, "basic_blocks": blocks,
++                "instructions": instructions, "values": values, "relationships": relations},
++            "nodes": ir_nodes, "primitive_counts": counts,
++            "unrepresented_primitives": [token for token, count in counts.items() if not count],
++            "unmapped_instruction_count": sum("ir_mapping_status" in row for row in instructions),
++            "unknowns": ["NO_PROGRAM_EXECUTION_OBSERVED", "STATIC_CFG_CYCLE_DOES_NOT_MEAN_DYNAMIC_LOOP_EXECUTED",
++                "IR_RELATIONS_REMAIN_CANDIDATE_BINDINGS", "NO_CAUSALITY_CLAIM",
++                "GLOBAL_STATE_IS_DECLARATION_NOT_RUNTIME_SNAPSHOT"],
++            "information_loss": ["LLVM_METADATA_AND_DEBUG_INFORMATION_NOT_MAPPED_TO_HISTORICAL_PRIMITIVES",
++                "UNSUPPORTED_OPCODE_MEANINGS_REMAIN_IN_NATIVE_MODULE_AND_INSTRUCTION_RECORDS"],
++            "authority": {"decision_authority": "KX108_ONLY", "allowed_to_decide": False,
++                "allowed_to_act": False, "execution_authorized": False, "readonly": True},
++            "source_executed": False}
++        body["projection_sha256"] = hashlib.sha256(json.dumps(body, sort_keys=True,
++            separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
++        return body
++    finally:
++        if module: dispose_module(module)
++        context_dispose(context)
+--- a/assembly/g1_g2_runtime_v1/obsidia_industrial_operation_projection_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_industrial_operation_projection_v1.py
+@@ -0,0 +1,179 @@
++"""Bounded candidate bindings over native MLIR and WABT textual projections.
++
++The source is first parsed/verified and printed by the vendor tool. These
++extractors consume only the resulting generic MLIR printer / WABT disassembly;
++they do not parse source languages or execute modules. Mappings are candidates.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import re
++from typing import Any
++
++from obsidia_ir_l2_v1 import IR_SOURCE_SPEC_SHA256, IR_TOKENS
++
++
++class NativeProjectionError(ValueError):
++    pass
++
++
++_MLIR_OP = re.compile(r'^\s*(?P<results>(?:%[-\w.$#]+(?:\s*,\s*%[-\w.$#]+)*\s*=\s*)?)"(?P<name>[\w.]+)"')
++_SSA = re.compile(r'%[-\w.$#]+')
++_MLIR_TOKEN = {
++    "arith.constant": "VALUE", "func.call": "CALL", "func.call_indirect": "CALL",
++    "func.return": "RETURN", "llvm.call": "CALL", "llvm.return": "RETURN",
++    "cf.br": "FLOW", "cf.cond_br": "COND", "cf.switch": "COND",
++    "scf.for": "LOOP", "scf.while": "LOOP", "scf.parallel": "LOOP",
++    "memref.load": "READ", "memref.store": "WRITE",
++    "llvm.load": "READ", "llvm.store": "WRITE",
++}
++
++
++def _seal(body: dict[str, Any]) -> dict[str, Any]:
++    body["projection_sha256"] = hashlib.sha256(json.dumps(body, sort_keys=True,
++        separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
++    return body
++
++
++def project_mlir_generic_operation_text(text: str, *, source_ref: str) -> dict[str, Any]:
++    if type(text) is not str or len(text.encode("utf-8")) > 2_000_000 or "\0" in text:
++        raise NativeProjectionError("MLIR_NATIVE_PRINT_LIMIT")
++    if type(source_ref) is not str or not source_ref.strip():
++        raise NativeProjectionError("MLIR_SOURCE_REF_INVALID")
++    operations: list[dict[str, Any]] = []
++    nodes: list[dict[str, Any]] = []
++    relations: list[dict[str, Any]] = []
++    definitions: dict[str, str] = {}
++    for line_no, line in enumerate(text.splitlines(), 1):
++        match = _MLIR_OP.match(line)
++        if not match:
++            continue
++        names = _SSA.findall(match.group("results"))
++        op_id = f"mlir-op:{len(operations)}"
++        op_name = match.group("name")
++        # Operands are read only from the first generic operand list. Attributes
++        # and type signatures are retained verbatim and never mistaken for uses.
++        tail = line[match.end():]
++        operand_text = ""
++        if tail.startswith("("):
++            depth = 0
++            for index, char in enumerate(tail):
++                if char == "(": depth += 1
++                elif char == ")":
++                    depth -= 1
++                    if depth == 0:
++                        operand_text = tail[1:index]
++                        break
++        operands = _SSA.findall(operand_text)
++        row = {"native_id": op_id, "native_operation": op_name,
++            "native_line": line[:8192], "printer_line": line_no,
++            "native_results": names, "native_operands": operands,
++            "mapping_status": "CANDIDATE_TOKEN_MAPPING" if op_name in _MLIR_TOKEN else "NATIVE_ONLY_UNMAPPED"}
++        operations.append(row)
++        for result in names:
++            definitions[result] = op_id
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": "VALUE",
++                "payload": {"native_value": result, "defining_operation": op_id,
++                    "native_operation": op_name}, "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "NATIVE_MLIR_PRINTER_STRUCTURE_STATIC",
++                "execution_performed": False})
++        token = _MLIR_TOKEN.get(op_name)
++        if token:
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": token,
++                "payload": {"native_operation_id": op_id, "native_operation": op_name,
++                    "native_line": line[:8192], "executed": False,
++                    "mutation_executed": False if token == "WRITE" else None},
++                "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "CANDIDATE_BINDING_FROM_NATIVE_MLIR_OPERATION",
++                "execution_performed": False})
++        for operand in operands:
++            if operand in definitions:
++                relations.append({"from_native_id": op_id, "to_native_id": definitions[operand],
++                    "relation": "MLIR_NATIVE_RESULT_OPERAND_REFERENCE", "canonical": False,
++                    "causal": False, "operand": operand})
++    if not operations:
++        raise NativeProjectionError("MLIR_GENERIC_OPERATION_STRUCTURE_NOT_FOUND")
++    counts = {token: sum(node["primitive"] == token for node in nodes) for token in IR_TOKENS}
++    return _seal({"schema": "P1_MLIR_OPERATION_PROJECTION_CANDIDATE_V1",
++        "contract_status": "CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
++        "source_ir_spec_sha256": IR_SOURCE_SPEC_SHA256, "ir_alphabet": sorted(IR_TOKENS),
++        "source_representation": "MLIR_GENERIC_OPERATION_TEXT", "source_ref": source_ref,
++        "source_sha256": hashlib.sha256(text.encode()).hexdigest(),
++        "native_operation_count": len(operations), "native_operations": operations,
++        "relationships": relations, "nodes": nodes, "primitive_counts": counts,
++        "unrepresented_primitives": [token for token, count in counts.items() if not count],
++        "native_printer_text_preserved": text, "source_executed": False,
++        "authority": {"decision_authority": "KX108_ONLY", "allowed_to_decide": False,
++            "allowed_to_act": False, "execution_authorized": False, "readonly": True},
++        "unknowns": ["NATIVE_PRINTER_LINES_ARE_NOT_RUNTIME_OBSERVATIONS",
++            "UNMAPPED_DIALECT_OPERATIONS_RETAINED_WITHOUT_TOKEN_MAPPING",
++            "CANDIDATE_MAPPINGS_REQUIRE_CONTRACT_QUALIFICATION", "NO_CAUSALITY_CLAIM"]})
++
++
++_WASM_FUNCTION = re.compile(r"^\s*[0-9a-fA-F]+\s+func\[(\d+)\](?:\s+<([^>]+)>)?:\s*$")
++_WASM_INSTRUCTION = re.compile(
++    r"^\s*[0-9a-fA-F]+:\s+((?:[0-9a-fA-F]{2}\s+)+)\|\s*([a-z][a-z0-9_.]*)\s*(.*?)\s*$")
++_WASM_TOKEN = {"call": "CALL", "call_indirect": "CALL", "return": "RETURN",
++    "br": "FLOW", "br_table": "FLOW", "br_if": "COND", "if": "COND",
++    "loop": "LOOP", "i32.load": "READ", "i64.load": "READ", "f32.load": "READ",
++    "f64.load": "READ", "i32.store": "WRITE", "i64.store": "WRITE",
++    "f32.store": "WRITE", "f64.store": "WRITE"}
++
++
++def project_wabt_disassembly(text: str, *, source_ref: str) -> dict[str, Any]:
++    if type(text) is not str or len(text.encode("utf-8")) > 2_000_000 or "\0" in text:
++        raise NativeProjectionError("WASM_NATIVE_DISASSEMBLY_LIMIT")
++    functions: list[dict[str, Any]] = []
++    instructions: list[dict[str, Any]] = []
++    nodes: list[dict[str, Any]] = []
++    current: dict[str, Any] | None = None
++    for line_no, line in enumerate(text.splitlines(), 1):
++        function_match = _WASM_FUNCTION.match(line)
++        if function_match:
++            current = {"native_id": f"wasm-func:{function_match.group(1)}",
++                "index": int(function_match.group(1)), "native_name": function_match.group(2)}
++            functions.append(current)
++            continue
++        match = _WASM_INSTRUCTION.match(line)
++        if not match or current is None:
++            continue
++        machine_bytes = match.group(1).split()
++        mnemonic, immediate = match.group(2), match.group(3)
++        native_id = f"{current['native_id']}:inst:{len(instructions)}"
++        row = {"native_id": native_id, "function_id": current["native_id"],
++            "machine_bytes": machine_bytes, "native_opcode": mnemonic,
++            "native_immediate": immediate, "disassembly_line": line[:4096],
++            "printer_line": line_no, "executed": False}
++        instructions.append(row)
++        token = _WASM_TOKEN.get(mnemonic)
++        if token:
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": token,
++                "payload": {"native_instruction_id": native_id, "function_id": current["native_id"],
++                    "opcode": mnemonic, "immediate": immediate, "executed": False,
++                    "mutation_executed": False if token == "WRITE" else None},
++                "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "CANDIDATE_BINDING_FROM_WABT_DISASSEMBLY",
++                "execution_performed": False})
++        if mnemonic.endswith(".const") or mnemonic.startswith(("local.", "global.")):
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": "VALUE",
++                "payload": {"native_instruction_id": native_id, "opcode": mnemonic,
++                    "immediate": immediate}, "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "NATIVE_WASM_INSTRUCTION_STATIC",
++                "execution_performed": False})
++    if not functions or not instructions:
++        raise NativeProjectionError("WASM_FUNCTION_DISASSEMBLY_STRUCTURE_NOT_FOUND")
++    counts = {token: sum(node["primitive"] == token for node in nodes) for token in IR_TOKENS}
++    return _seal({"schema": "P1_WASM_OPERATION_PROJECTION_CANDIDATE_V1",
++        "contract_status": "CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
++        "source_ir_spec_sha256": IR_SOURCE_SPEC_SHA256, "ir_alphabet": sorted(IR_TOKENS),
++        "source_representation": "WASM_NATIVE_DISASSEMBLY", "source_ref": source_ref,
++        "source_sha256": hashlib.sha256(text.encode()).hexdigest(), "functions": functions,
++        "instructions": instructions, "nodes": nodes, "primitive_counts": counts,
++        "unrepresented_primitives": [token for token, count in counts.items() if not count],
++        "native_disassembly_preserved": text, "module_instantiated": False, "code_executed": False,
++        "authority": {"decision_authority": "KX108_ONLY", "allowed_to_decide": False,
++            "allowed_to_act": False, "execution_authorized": False, "readonly": True},
++        "unknowns": ["STATIC_DISASSEMBLY_DOES_NOT_ESTABLISH_DYNAMIC_EXECUTION",
++            "WABT_TEXT_IS_A_NATIVE_PROJECTION_NOT_A_CAUSAL_TRACE",
++            "CANDIDATE_OPCODE_BINDINGS_REQUIRE_CONTRACT_QUALIFICATION", "NO_CAUSALITY_CLAIM"]})
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/obsidia_industrial_operation_projection_v1.py
+@@ -0,0 +1,179 @@
++"""Bounded candidate bindings over native MLIR and WABT textual projections.
++
++The source is first parsed/verified and printed by the vendor tool. These
++extractors consume only the resulting generic MLIR printer / WABT disassembly;
++they do not parse source languages or execute modules. Mappings are candidates.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import re
++from typing import Any
++
++from obsidia_ir_l2_v1 import IR_SOURCE_SPEC_SHA256, IR_TOKENS
++
++
++class NativeProjectionError(ValueError):
++    pass
++
++
++_MLIR_OP = re.compile(r'^\s*(?P<results>(?:%[-\w.$#]+(?:\s*,\s*%[-\w.$#]+)*\s*=\s*)?)"(?P<name>[\w.]+)"')
++_SSA = re.compile(r'%[-\w.$#]+')
++_MLIR_TOKEN = {
++    "arith.constant": "VALUE", "func.call": "CALL", "func.call_indirect": "CALL",
++    "func.return": "RETURN", "llvm.call": "CALL", "llvm.return": "RETURN",
++    "cf.br": "FLOW", "cf.cond_br": "COND", "cf.switch": "COND",
++    "scf.for": "LOOP", "scf.while": "LOOP", "scf.parallel": "LOOP",
++    "memref.load": "READ", "memref.store": "WRITE",
++    "llvm.load": "READ", "llvm.store": "WRITE",
++}
++
++
++def _seal(body: dict[str, Any]) -> dict[str, Any]:
++    body["projection_sha256"] = hashlib.sha256(json.dumps(body, sort_keys=True,
++        separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
++    return body
++
++
++def project_mlir_generic_operation_text(text: str, *, source_ref: str) -> dict[str, Any]:
++    if type(text) is not str or len(text.encode("utf-8")) > 2_000_000 or "\0" in text:
++        raise NativeProjectionError("MLIR_NATIVE_PRINT_LIMIT")
++    if type(source_ref) is not str or not source_ref.strip():
++        raise NativeProjectionError("MLIR_SOURCE_REF_INVALID")
++    operations: list[dict[str, Any]] = []
++    nodes: list[dict[str, Any]] = []
++    relations: list[dict[str, Any]] = []
++    definitions: dict[str, str] = {}
++    for line_no, line in enumerate(text.splitlines(), 1):
++        match = _MLIR_OP.match(line)
++        if not match:
++            continue
++        names = _SSA.findall(match.group("results"))
++        op_id = f"mlir-op:{len(operations)}"
++        op_name = match.group("name")
++        # Operands are read only from the first generic operand list. Attributes
++        # and type signatures are retained verbatim and never mistaken for uses.
++        tail = line[match.end():]
++        operand_text = ""
++        if tail.startswith("("):
++            depth = 0
++            for index, char in enumerate(tail):
++                if char == "(": depth += 1
++                elif char == ")":
++                    depth -= 1
++                    if depth == 0:
++                        operand_text = tail[1:index]
++                        break
++        operands = _SSA.findall(operand_text)
++        row = {"native_id": op_id, "native_operation": op_name,
++            "native_line": line[:8192], "printer_line": line_no,
++            "native_results": names, "native_operands": operands,
++            "mapping_status": "CANDIDATE_TOKEN_MAPPING" if op_name in _MLIR_TOKEN else "NATIVE_ONLY_UNMAPPED"}
++        operations.append(row)
++        for result in names:
++            definitions[result] = op_id
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": "VALUE",
++                "payload": {"native_value": result, "defining_operation": op_id,
++                    "native_operation": op_name}, "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "NATIVE_MLIR_PRINTER_STRUCTURE_STATIC",
++                "execution_performed": False})
++        token = _MLIR_TOKEN.get(op_name)
++        if token:
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": token,
++                "payload": {"native_operation_id": op_id, "native_operation": op_name,
++                    "native_line": line[:8192], "executed": False,
++                    "mutation_executed": False if token == "WRITE" else None},
++                "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "CANDIDATE_BINDING_FROM_NATIVE_MLIR_OPERATION",
++                "execution_performed": False})
++        for operand in operands:
++            if operand in definitions:
++                relations.append({"from_native_id": op_id, "to_native_id": definitions[operand],
++                    "relation": "MLIR_NATIVE_RESULT_OPERAND_REFERENCE", "canonical": False,
++                    "causal": False, "operand": operand})
++    if not operations:
++        raise NativeProjectionError("MLIR_GENERIC_OPERATION_STRUCTURE_NOT_FOUND")
++    counts = {token: sum(node["primitive"] == token for node in nodes) for token in IR_TOKENS}
++    return _seal({"schema": "P1_MLIR_OPERATION_PROJECTION_CANDIDATE_V1",
++        "contract_status": "CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
++        "source_ir_spec_sha256": IR_SOURCE_SPEC_SHA256, "ir_alphabet": sorted(IR_TOKENS),
++        "source_representation": "MLIR_GENERIC_OPERATION_TEXT", "source_ref": source_ref,
++        "source_sha256": hashlib.sha256(text.encode()).hexdigest(),
++        "native_operation_count": len(operations), "native_operations": operations,
++        "relationships": relations, "nodes": nodes, "primitive_counts": counts,
++        "unrepresented_primitives": [token for token, count in counts.items() if not count],
++        "native_printer_text_preserved": text, "source_executed": False,
++        "authority": {"decision_authority": "KX108_ONLY", "allowed_to_decide": False,
++            "allowed_to_act": False, "execution_authorized": False, "readonly": True},
++        "unknowns": ["NATIVE_PRINTER_LINES_ARE_NOT_RUNTIME_OBSERVATIONS",
++            "UNMAPPED_DIALECT_OPERATIONS_RETAINED_WITHOUT_TOKEN_MAPPING",
++            "CANDIDATE_MAPPINGS_REQUIRE_CONTRACT_QUALIFICATION", "NO_CAUSALITY_CLAIM"]})
++
++
++_WASM_FUNCTION = re.compile(r"^\s*[0-9a-fA-F]+\s+func\[(\d+)\](?:\s+<([^>]+)>)?:\s*$")
++_WASM_INSTRUCTION = re.compile(
++    r"^\s*[0-9a-fA-F]+:\s+((?:[0-9a-fA-F]{2}\s+)+)\|\s*([a-z][a-z0-9_.]*)\s*(.*?)\s*$")
++_WASM_TOKEN = {"call": "CALL", "call_indirect": "CALL", "return": "RETURN",
++    "br": "FLOW", "br_table": "FLOW", "br_if": "COND", "if": "COND",
++    "loop": "LOOP", "i32.load": "READ", "i64.load": "READ", "f32.load": "READ",
++    "f64.load": "READ", "i32.store": "WRITE", "i64.store": "WRITE",
++    "f32.store": "WRITE", "f64.store": "WRITE"}
++
++
++def project_wabt_disassembly(text: str, *, source_ref: str) -> dict[str, Any]:
++    if type(text) is not str or len(text.encode("utf-8")) > 2_000_000 or "\0" in text:
++        raise NativeProjectionError("WASM_NATIVE_DISASSEMBLY_LIMIT")
++    functions: list[dict[str, Any]] = []
++    instructions: list[dict[str, Any]] = []
++    nodes: list[dict[str, Any]] = []
++    current: dict[str, Any] | None = None
++    for line_no, line in enumerate(text.splitlines(), 1):
++        function_match = _WASM_FUNCTION.match(line)
++        if function_match:
++            current = {"native_id": f"wasm-func:{function_match.group(1)}",
++                "index": int(function_match.group(1)), "native_name": function_match.group(2)}
++            functions.append(current)
++            continue
++        match = _WASM_INSTRUCTION.match(line)
++        if not match or current is None:
++            continue
++        machine_bytes = match.group(1).split()
++        mnemonic, immediate = match.group(2), match.group(3)
++        native_id = f"{current['native_id']}:inst:{len(instructions)}"
++        row = {"native_id": native_id, "function_id": current["native_id"],
++            "machine_bytes": machine_bytes, "native_opcode": mnemonic,
++            "native_immediate": immediate, "disassembly_line": line[:4096],
++            "printer_line": line_no, "executed": False}
++        instructions.append(row)
++        token = _WASM_TOKEN.get(mnemonic)
++        if token:
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": token,
++                "payload": {"native_instruction_id": native_id, "function_id": current["native_id"],
++                    "opcode": mnemonic, "immediate": immediate, "executed": False,
++                    "mutation_executed": False if token == "WRITE" else None},
++                "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "CANDIDATE_BINDING_FROM_WABT_DISASSEMBLY",
++                "execution_performed": False})
++        if mnemonic.endswith(".const") or mnemonic.startswith(("local.", "global.")):
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": "VALUE",
++                "payload": {"native_instruction_id": native_id, "opcode": mnemonic,
++                    "immediate": immediate}, "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "NATIVE_WASM_INSTRUCTION_STATIC",
++                "execution_performed": False})
++    if not functions or not instructions:
++        raise NativeProjectionError("WASM_FUNCTION_DISASSEMBLY_STRUCTURE_NOT_FOUND")
++    counts = {token: sum(node["primitive"] == token for node in nodes) for token in IR_TOKENS}
++    return _seal({"schema": "P1_WASM_OPERATION_PROJECTION_CANDIDATE_V1",
++        "contract_status": "CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
++        "source_ir_spec_sha256": IR_SOURCE_SPEC_SHA256, "ir_alphabet": sorted(IR_TOKENS),
++        "source_representation": "WASM_NATIVE_DISASSEMBLY", "source_ref": source_ref,
++        "source_sha256": hashlib.sha256(text.encode()).hexdigest(), "functions": functions,
++        "instructions": instructions, "nodes": nodes, "primitive_counts": counts,
++        "unrepresented_primitives": [token for token, count in counts.items() if not count],
++        "native_disassembly_preserved": text, "module_instantiated": False, "code_executed": False,
++        "authority": {"decision_authority": "KX108_ONLY", "allowed_to_decide": False,
++            "allowed_to_act": False, "execution_authorized": False, "readonly": True},
++        "unknowns": ["STATIC_DISASSEMBLY_DOES_NOT_ESTABLISH_DYNAMIC_EXECUTION",
++            "WABT_TEXT_IS_A_NATIVE_PROJECTION_NOT_A_CAUSAL_TRACE",
++            "CANDIDATE_OPCODE_BINDINGS_REQUIRE_CONTRACT_QUALIFICATION", "NO_CAUSALITY_CLAIM"]})
+--- a/assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py
++++ b/assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py
+@@ -817,7 +817,9 @@
+     tools = {name: {"status": "AVAILABLE", "version_line": "fixture-version"}
+              for name in ("wat2wasm", "wasm2wat", "wasm-validate", "wasm-objdump", "wasm-opt")}
+     edges = _wsl_wasm_edges({"tools": tools, "platform_profile_id": "fixture-wsl"})
+-    assert len(edges) == 12
++    assert len(edges) == 13
++    assert any(edge["target"]=="IR_OPERATIONAL_STRUCTURE" and
++        edge["engine"]=="WABT_NATIVE_DISASSEMBLY_CANDIDATE_BINDING" for edge in edges)
+     assert all(edge["required_context"] == {"execution_scope": "LABORATORY"}
+                for edge in edges if edge["engine"] == "WSL2_WABT_BINARYEN_FIXED_FAMILY_ADAPTER")
+ 
+@@ -968,11 +970,12 @@
+ 
+ def test_llvm_native_operations_project_to_historical_ir_primitives_without_execution():
+     source=("define i32 @read_then_call(i32* %ptr, i32 %arg) {\n"
+-        "entry:\n  %v = load i32, i32* %ptr\n"
++        "entry:\n  %sum = add i32 %arg, 1 ; load call\n"
++        "  %v = load i32, i32* %ptr\n"
+         "  %r = call i32 @callee(i32 %arg)\n"
+         "  %cond = icmp eq i32 %v, %r\n"
+-        "  br i1 true, label %yes, label %no\n"
+-        "yes:\n  store i32 %r, i32* %ptr\n  ret i32 %r\n"
++        "  br i1 true, label %0, label %no\n"
++        "0:\n  store i32 %r, i32* %ptr\n  ret i32 %r\n"
+         "no:\n  ret i32 %v\n}\n"
+         "declare i32 @callee(i32)\n")
+     result=compose_translation(source_format="LLVM_IR_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
+@@ -981,11 +984,86 @@
+     assert projection["contract_status"]=="CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON"
+     assert projection["source_ir_spec_sha256"]=="5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded"
+     assert {node["primitive"] for node in projection["nodes"]}>={"VALUE","FLOW","READ","WRITE","CALL","RETURN","COND"}
++    assert projection["primitive_counts"]["READ"]==1
++    assert projection["primitive_counts"]["CALL"]==1
++    assert any(block["label_is_numeric_or_unnamed"] for block in projection["native_module"]["basic_blocks"])
++    assert all(value["native_class"]!="BASIC_BLOCK" for value in projection["native_module"]["values"])
++    native_blocks={block["native_id"] for block in projection["native_module"]["basic_blocks"]}
++    assert all(successor in native_blocks for instruction in projection["native_module"]["instructions"]
++        for successor in instruction["successor_block_ids"])
++    assert any(operand["native_class"]=="BASIC_BLOCK" and operand["native_id"] in native_blocks
++        for instruction in projection["native_module"]["instructions"] for operand in instruction["operand_ids"])
++    assert any(relation["relation"]=="LLVM_OPERAND_USES_VALUE"
++        for relation in projection["native_module"]["relationships"])
++    assert projection["source_text_preserved"]==source
+     assert all(relation.get("causal") is False and relation.get("canonical") is False
+-        for relation in projection["relations"])
++        for relation in projection["native_module"]["relationships"])
+     assert projection["authority"]=={"decision_authority":"KX108_ONLY","allowed_to_decide":False,
+         "allowed_to_act":False,"execution_authorized":False,"readonly":True}
+     assert result["result"]["source_executed"] is False
++
++
++def test_llvm_c_api_rejects_invalid_ir_even_if_operation_words_appear():
++    invalid="define i32 @bad() { entry: %x = add i32, call\n ret i32 0 }\n"
++    with pytest.raises(TranslationCompositionError,match="LLVM_NATIVE_PARSE_REFUSED"):
++        compose_translation(source_format="LLVM_IR_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
++            source=invalid,source_ref="lab:llvm-invalid-ir-refusal",context={"execution_scope":"LABORATORY"})
++
++
++def test_llvm_operation_route_uses_local_native_api_without_wsl_profile():
++    profile=discover_wsl_linux_environment()
++    if profile.get("status")!="PROFILE_CAPTURED": pytest.skip("Ubuntu WSL is required to exercise the Linux-native subprocess")
++    root_windows=str(ROOT.resolve()).replace("\\", "/")
++    drive, root_relative = root_windows.split(":/", 1)
++    root_wsl=f"/mnt/{drive.lower()}/{root_relative}"
++    script=("import sys,json;sys.path.insert(0,sys.argv[1]);import obsidia_translation_composition_v1 as m;"
++        "m.discover_wsl_linux_environment=lambda:{'status':'UNAVAILABLE'};"
++        "s='define i32 @f(i32 %x) { entry: %a = add i32 %x, 1 ; load call\\n ret i32 %a }\\n';"
++        "r=m.compose_translation(source_format='LLVM_IR_TEXT',target_format='IR_OPERATIONAL_STRUCTURE',"
++        "source=s,source_ref='lab:llvm-public-native-route',context={'execution_scope':'LABORATORY'});"
++        "print(json.dumps({'engines':[x['engine'] for x in r['path']],"
++        "'counts':r['result']['native_output']['primitive_counts'],"
++        "'parser':r['result']['native_output']['parser_platform']}))")
++    run=__import__('obsidia_translation_composition_v1')._wsl_fixed_command(
++        ["--distribution",profile["distribution_entry"]["name"],"--exec","python3","-c",script,root_wsl],timeout=35)
++    assert run.returncode==0,run.stderr.decode(errors="replace")[-600:]
++    result=json.loads(run.stdout.decode("utf-8"))
++    assert result["engines"]==["LOCAL_NATIVE_LLVM_C_API_OPERATION_PROJECTION"]
++    assert result["parser"]=="LOCAL_NATIVE_LLVM_LIBRARY"
++
++
++def test_mlir_native_operation_projection_uses_generic_printer_and_candidate_bindings():
++    profile=discover_wsl_linux_environment()
++    if profile.get("tools",{}).get("mlir-opt-18",{}).get("status")!="AVAILABLE":
++        pytest.skip("Ubuntu WSL MLIR tools are required")
++    source=("module {\n  func.func @add(%arg0: i32) -> i32 {\n"
++        "    %c1 = arith.constant 1 : i32\n    %0 = arith.addi %arg0, %c1 : i32\n"
++        "    func.return %0 : i32\n  }\n}\n")
++    result=compose_translation(source_format="MLIR_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
++        source=source,source_ref="lab:mlir-native-op-projection",context={"execution_scope":"LABORATORY"})
++    projection=result["result"]["native_output"]
++    assert projection["contract_status"]=="CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON"
++    assert projection["native_verification_performed"] is True
++    assert projection["primitive_counts"]["RETURN"]==1
++    assert projection["primitive_counts"]["VALUE"]>=2
++    assert "arith.addi" in projection["native_printer_text_preserved"]
++    assert result["result"]["source_executed"] is False
++    assert result["result"]["allowed_to_act"] is False
++
++
++def test_wabt_native_operation_projection_preserves_static_wasm_instructions():
++    profile=discover_wsl_linux_environment()
++    if profile.get("tools",{}).get("wasm-objdump",{}).get("status")!="AVAILABLE":
++        pytest.skip("Ubuntu WSL WABT tools are required")
++    source='(module (func $f (param i32) (result i32) local.get 0 i32.const 1 i32.add) (export "f" (func $f)))'
++    result=compose_translation(source_format="WAT_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
++        source=source,source_ref="lab:wabt-native-op-projection",context={"execution_scope":"LABORATORY"})
++    projection=result["result"]["native_output"]
++    assert projection["contract_status"]=="CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON"
++    assert projection["functions"] and projection["instructions"]
++    assert any(row["native_opcode"]=="i32.add" for row in projection["instructions"])
++    assert projection["module_instantiated"] is False and projection["code_executed"] is False
++    assert result["result"]["allowed_to_act"] is False
+ 
+ 
+ def test_native_catalogue_qualification_runs_bounded_cross_family_profiles():
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/obsidia_industrial_operation_projection_v1.py
+@@ -0,0 +1,179 @@
++"""Bounded candidate bindings over native MLIR and WABT textual projections.
++
++The source is first parsed/verified and printed by the vendor tool. These
++extractors consume only the resulting generic MLIR printer / WABT disassembly;
++they do not parse source languages or execute modules. Mappings are candidates.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import re
++from typing import Any
++
++from obsidia_ir_l2_v1 import IR_SOURCE_SPEC_SHA256, IR_TOKENS
++
++
++class NativeProjectionError(ValueError):
++    pass
++
++
++_MLIR_OP = re.compile(r'^\s*(?P<results>(?:%[-\w.$#]+(?:\s*,\s*%[-\w.$#]+)*\s*=\s*)?)"(?P<name>[\w.]+)"')
++_SSA = re.compile(r'%[-\w.$#]+')
++_MLIR_TOKEN = {
++    "arith.constant": "VALUE", "func.call": "CALL", "func.call_indirect": "CALL",
++    "func.return": "RETURN", "llvm.call": "CALL", "llvm.return": "RETURN",
++    "cf.br": "FLOW", "cf.cond_br": "COND", "cf.switch": "COND",
++    "scf.for": "LOOP", "scf.while": "LOOP", "scf.parallel": "LOOP",
++    "memref.load": "READ", "memref.store": "WRITE",
++    "llvm.load": "READ", "llvm.store": "WRITE",
++}
++
++
++def _seal(body: dict[str, Any]) -> dict[str, Any]:
++    body["projection_sha256"] = hashlib.sha256(json.dumps(body, sort_keys=True,
++        separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
++    return body
++
++
++def project_mlir_generic_operation_text(text: str, *, source_ref: str) -> dict[str, Any]:
++    if type(text) is not str or len(text.encode("utf-8")) > 2_000_000 or "\0" in text:
++        raise NativeProjectionError("MLIR_NATIVE_PRINT_LIMIT")
++    if type(source_ref) is not str or not source_ref.strip():
++        raise NativeProjectionError("MLIR_SOURCE_REF_INVALID")
++    operations: list[dict[str, Any]] = []
++    nodes: list[dict[str, Any]] = []
++    relations: list[dict[str, Any]] = []
++    definitions: dict[str, str] = {}
++    for line_no, line in enumerate(text.splitlines(), 1):
++        match = _MLIR_OP.match(line)
++        if not match:
++            continue
++        names = _SSA.findall(match.group("results"))
++        op_id = f"mlir-op:{len(operations)}"
++        op_name = match.group("name")
++        # Operands are read only from the first generic operand list. Attributes
++        # and type signatures are retained verbatim and never mistaken for uses.
++        tail = line[match.end():]
++        operand_text = ""
++        if tail.startswith("("):
++            depth = 0
++            for index, char in enumerate(tail):
++                if char == "(": depth += 1
++                elif char == ")":
++                    depth -= 1
++                    if depth == 0:
++                        operand_text = tail[1:index]
++                        break
++        operands = _SSA.findall(operand_text)
++        row = {"native_id": op_id, "native_operation": op_name,
++            "native_line": line[:8192], "printer_line": line_no,
++            "native_results": names, "native_operands": operands,
++            "mapping_status": "CANDIDATE_TOKEN_MAPPING" if op_name in _MLIR_TOKEN else "NATIVE_ONLY_UNMAPPED"}
++        operations.append(row)
++        for result in names:
++            definitions[result] = op_id
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": "VALUE",
++                "payload": {"native_value": result, "defining_operation": op_id,
++                    "native_operation": op_name}, "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "NATIVE_MLIR_PRINTER_STRUCTURE_STATIC",
++                "execution_performed": False})
++        token = _MLIR_TOKEN.get(op_name)
++        if token:
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": token,
++                "payload": {"native_operation_id": op_id, "native_operation": op_name,
++                    "native_line": line[:8192], "executed": False,
++                    "mutation_executed": False if token == "WRITE" else None},
++                "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "CANDIDATE_BINDING_FROM_NATIVE_MLIR_OPERATION",
++                "execution_performed": False})
++        for operand in operands:
++            if operand in definitions:
++                relations.append({"from_native_id": op_id, "to_native_id": definitions[operand],
++                    "relation": "MLIR_NATIVE_RESULT_OPERAND_REFERENCE", "canonical": False,
++                    "causal": False, "operand": operand})
++    if not operations:
++        raise NativeProjectionError("MLIR_GENERIC_OPERATION_STRUCTURE_NOT_FOUND")
++    counts = {token: sum(node["primitive"] == token for node in nodes) for token in IR_TOKENS}
++    return _seal({"schema": "P1_MLIR_OPERATION_PROJECTION_CANDIDATE_V1",
++        "contract_status": "CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
++        "source_ir_spec_sha256": IR_SOURCE_SPEC_SHA256, "ir_alphabet": sorted(IR_TOKENS),
++        "source_representation": "MLIR_GENERIC_OPERATION_TEXT", "source_ref": source_ref,
++        "source_sha256": hashlib.sha256(text.encode()).hexdigest(),
++        "native_operation_count": len(operations), "native_operations": operations,
++        "relationships": relations, "nodes": nodes, "primitive_counts": counts,
++        "unrepresented_primitives": [token for token, count in counts.items() if not count],
++        "native_printer_text_preserved": text, "source_executed": False,
++        "authority": {"decision_authority": "KX108_ONLY", "allowed_to_decide": False,
++            "allowed_to_act": False, "execution_authorized": False, "readonly": True},
++        "unknowns": ["NATIVE_PRINTER_LINES_ARE_NOT_RUNTIME_OBSERVATIONS",
++            "UNMAPPED_DIALECT_OPERATIONS_RETAINED_WITHOUT_TOKEN_MAPPING",
++            "CANDIDATE_MAPPINGS_REQUIRE_CONTRACT_QUALIFICATION", "NO_CAUSALITY_CLAIM"]})
++
++
++_WASM_FUNCTION = re.compile(r"^\s*[0-9a-fA-F]+\s+func\[(\d+)\](?:\s+<([^>]+)>)?:\s*$")
++_WASM_INSTRUCTION = re.compile(
++    r"^\s*[0-9a-fA-F]+:\s+((?:[0-9a-fA-F]{2}\s+)+)\|\s*([a-z][a-z0-9_.]*)\s*(.*?)\s*$")
++_WASM_TOKEN = {"call": "CALL", "call_indirect": "CALL", "return": "RETURN",
++    "br": "FLOW", "br_table": "FLOW", "br_if": "COND", "if": "COND",
++    "loop": "LOOP", "i32.load": "READ", "i64.load": "READ", "f32.load": "READ",
++    "f64.load": "READ", "i32.store": "WRITE", "i64.store": "WRITE",
++    "f32.store": "WRITE", "f64.store": "WRITE"}
++
++
++def project_wabt_disassembly(text: str, *, source_ref: str) -> dict[str, Any]:
++    if type(text) is not str or len(text.encode("utf-8")) > 2_000_000 or "\0" in text:
++        raise NativeProjectionError("WASM_NATIVE_DISASSEMBLY_LIMIT")
++    functions: list[dict[str, Any]] = []
++    instructions: list[dict[str, Any]] = []
++    nodes: list[dict[str, Any]] = []
++    current: dict[str, Any] | None = None
++    for line_no, line in enumerate(text.splitlines(), 1):
++        function_match = _WASM_FUNCTION.match(line)
++        if function_match:
++            current = {"native_id": f"wasm-func:{function_match.group(1)}",
++                "index": int(function_match.group(1)), "native_name": function_match.group(2)}
++            functions.append(current)
++            continue
++        match = _WASM_INSTRUCTION.match(line)
++        if not match or current is None:
++            continue
++        machine_bytes = match.group(1).split()
++        mnemonic, immediate = match.group(2), match.group(3)
++        native_id = f"{current['native_id']}:inst:{len(instructions)}"
++        row = {"native_id": native_id, "function_id": current["native_id"],
++            "machine_bytes": machine_bytes, "native_opcode": mnemonic,
++            "native_immediate": immediate, "disassembly_line": line[:4096],
++            "printer_line": line_no, "executed": False}
++        instructions.append(row)
++        token = _WASM_TOKEN.get(mnemonic)
++        if token:
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": token,
++                "payload": {"native_instruction_id": native_id, "function_id": current["native_id"],
++                    "opcode": mnemonic, "immediate": immediate, "executed": False,
++                    "mutation_executed": False if token == "WRITE" else None},
++                "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "CANDIDATE_BINDING_FROM_WABT_DISASSEMBLY",
++                "execution_performed": False})
++        if mnemonic.endswith(".const") or mnemonic.startswith(("local.", "global.")):
++            nodes.append({"node_id": f"irn_{len(nodes)}", "primitive": "VALUE",
++                "payload": {"native_instruction_id": native_id, "opcode": mnemonic,
++                    "immediate": immediate}, "source_ref": f"{source_ref}#line:{line_no}",
++                "epistemic_status": "NATIVE_WASM_INSTRUCTION_STATIC",
++                "execution_performed": False})
++    if not functions or not instructions:
++        raise NativeProjectionError("WASM_FUNCTION_DISASSEMBLY_STRUCTURE_NOT_FOUND")
++    counts = {token: sum(node["primitive"] == token for node in nodes) for token in IR_TOKENS}
++    return _seal({"schema": "P1_WASM_OPERATION_PROJECTION_CANDIDATE_V1",
++        "contract_status": "CANDIDATE_BINDING_NOT_HISTORICAL_GRAPH_CANON",
++        "source_ir_spec_sha256": IR_SOURCE_SPEC_SHA256, "ir_alphabet": sorted(IR_TOKENS),
++        "source_representation": "WASM_NATIVE_DISASSEMBLY", "source_ref": source_ref,
++        "source_sha256": hashlib.sha256(text.encode()).hexdigest(), "functions": functions,
++        "instructions": instructions, "nodes": nodes, "primitive_counts": counts,
++        "unrepresented_primitives": [token for token, count in counts.items() if not count],
++        "native_disassembly_preserved": text, "module_instantiated": False, "code_executed": False,
++        "authority": {"decision_authority": "KX108_ONLY", "allowed_to_decide": False,
++            "allowed_to_act": False, "execution_authorized": False, "readonly": True},
++        "unknowns": ["STATIC_DISASSEMBLY_DOES_NOT_ESTABLISH_DYNAMIC_EXECUTION",
++            "WABT_TEXT_IS_A_NATIVE_PROJECTION_NOT_A_CAUSAL_TRACE",
++            "CANDIDATE_OPCODE_BINDINGS_REQUIRE_CONTRACT_QUALIFICATION", "NO_CAUSALITY_CLAIM"]})

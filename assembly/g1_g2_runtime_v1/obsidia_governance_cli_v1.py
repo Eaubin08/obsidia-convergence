@@ -160,6 +160,50 @@ def dispatch_command(command: str, *, payload: Any = None,
             "input_provenance": "CALLER_SUPPLIED_UNATTESTED",
             "readonly": True, "release_authorized": False,
         }
+    if command == "product-intake":
+        try:
+            from obsidia_domain_translator_v0 import canonicalize_product_request
+            result = canonicalize_product_request(payload)
+        except Exception:
+            return _hold("PRODUCT_REQUEST_CANONICALIZATION_FAILED")
+        if type(result) is dict and result.get("status") == "HOLD":
+            return {
+                "schema_version": "OBSIDIA_GOVERNANCE_CLI_V1",
+                **result,
+                "decision_authority": "KX108_ONLY",
+                "readonly": True,
+                "action_ticket_issued": False,
+                "execution_authorized": False,
+                "target_mutated": False,
+                "release_authorized": False,
+            }
+        if (type(result) is not dict
+                or result.get("execution_authorized") is not False
+                or result.get("decision_authority") != "KX108_ONLY"
+                or result.get("readonly") is not True
+                or result.get("action_ticket_issued") is not False):
+            return _hold("PRODUCT_INTAKE_BOUNDARY_INVALID")
+        return result
+    if command == "product-translate":
+        if (type(payload) is not dict
+                or set(payload) != {"request", "domain_contract", "organization_context"}):
+            return _hold("PRODUCT_TRANSLATION_INPUT_SCHEMA_INVALID")
+        try:
+            from obsidia_product_translator_v1 import translate_product_request
+            result = translate_product_request(
+                request=payload["request"],
+                domain_contract=payload["domain_contract"],
+                organization_context=payload["organization_context"],
+            )
+        except Exception:
+            return _hold("PRODUCT_TRANSLATION_FAILED")
+        if (type(result) is not dict
+                or result.get("decision_authority") != "KX108_ONLY"
+                or result.get("execution_authorized") is not False
+                or result.get("readonly") is not True
+                or result.get("action_ticket_issued") is not False):
+            return _hold("PRODUCT_TRANSLATION_BOUNDARY_INVALID")
+        return result
     if command == "os4-evaluate":
         if not isinstance(payload, dict):
             return _hold("OS4_INPUT_NOT_OBJECT")
@@ -196,10 +240,22 @@ def dispatch_command(command: str, *, payload: Any = None,
             "release_authorized": False,
         }
     if command == "os4-registry-evaluate":
-        if type(payload) is not dict or set(payload) != {"observation", "registry"}:
+        required_payload = {"observation", "registry"}
+        optional_payload = {"constitutional_context", "c655_authority_request"}
+        if (type(payload) is not dict or not required_payload <= set(payload)
+                or not set(payload) <= required_payload | optional_payload):
             return _hold("OS4_REGISTRY_INPUT_SCHEMA_INVALID")
         if type(payload["observation"]) is not dict or type(payload["registry"]) is not dict:
             return _hold("OS4_REGISTRY_INPUT_TYPES_INVALID")
+        if ("constitutional_context" in payload
+                and type(payload["constitutional_context"]) is not dict):
+            return _hold("OS4_REGISTRY_CONSTITUTIONAL_CONTEXT_TYPE_INVALID")
+        if ("c655_authority_request" in payload
+                and type(payload["c655_authority_request"]) is not dict):
+            return _hold("OS4_REGISTRY_C655_REQUEST_TYPE_INVALID")
+        if ("c655_authority_request" in payload
+                and "constitutional_context" not in payload):
+            return _hold("OS4_REGISTRY_C655_REQUIRES_CONSTITUTIONAL_CONTEXT")
         try:
             import contextlib
             import io
@@ -210,6 +266,8 @@ def dispatch_command(command: str, *, payload: Any = None,
                 result = evaluate_os4_registry_sigma_readonly(
                     payload["observation"],
                     payload["registry"],
+                    constitutional_context=payload.get("constitutional_context"),
+                    c655_authority_request=payload.get("c655_authority_request"),
                 )
         except Exception:
             return _hold("OS4_REGISTRY_EVALUATION_FAILED")
@@ -237,6 +295,32 @@ def dispatch_command(command: str, *, payload: Any = None,
             "target_mutated": False,
             "release_authorized": False,
         }
+    if command == "c875-jurisdiction-pair":
+        if (type(payload) is not dict
+                or set(payload) != {"source_request", "destination_request"}
+                or type(payload.get("source_request")) is not dict
+                or type(payload.get("destination_request")) is not dict):
+            return _hold("C875_RECIPROCAL_INPUT_SCHEMA_INVALID")
+        try:
+            from scripts.obsidia_p1_vertical_convergence_v1 import (
+                resolve_c875_reciprocal_jurisdictions,
+            )
+            result = resolve_c875_reciprocal_jurisdictions(
+                source_request=payload["source_request"],
+                destination_request=payload["destination_request"],
+            )
+        except Exception:
+            return _hold("C875_RECIPROCAL_REVIEW_FAILED")
+        if (type(result) is not dict
+                or result.get("schema") != "OBSIDIA_C875_RECIPROCAL_JURISDICTION_REVIEW_V1"
+                or result.get("authorizing") is not False
+                or result.get("execution_authorized") is not False
+                or result.get("rights_union_performed") is not False
+                or result.get("precedence_assigned") is not False):
+            return _hold("C875_RECIPROCAL_BOUNDARY_INVALID")
+        return {"schema_version": "OBSIDIA_GOVERNANCE_CLI_V1", **result,
+                "readonly": True, "release_authorized": False,
+                "action_ticket_issued": False, "target_mutated": False}
     if command == "merkle":
         if (type(sha256_digests) is not list or not 1 <= len(sha256_digests) <= 512):
             return _hold("MERKLE_DIGESTS_COUNT_INVALID")
@@ -274,6 +358,18 @@ def main(argv: list[str] | None = None) -> int:
     sigma = subs.add_parser("sigma-tooling", help="Avis Sigma tooling_build; aucune autorisation")
     sigma.add_argument("--stdin", action="store_true", required=True,
                        help="Lire un JSON strict depuis STDIN")
+    product = subs.add_parser(
+        "product-intake",
+        help="Canonicalise une demande client en candidat non autorisant",
+    )
+    product.add_argument("--stdin", action="store_true", required=True,
+                         help="Lire une demande Product 1 en JSON strict depuis STDIN")
+    product_translate = subs.add_parser(
+        "product-translate",
+        help="Traduit une demande selon un contrat de domaine explicite vers OS4 en lecture seule",
+    )
+    product_translate.add_argument("--stdin", action="store_true", required=True,
+                                   help="Lire demande, contrat et contexte Product 1 en JSON strict")
     os4 = subs.add_parser("os4-evaluate", help="Observation OS4 consultative, HOLD")
     os4.add_argument("--stdin", action="store_true", required=True,
                      help="Lire une observation JSON stricte depuis STDIN")
@@ -285,6 +381,12 @@ def main(argv: list[str] | None = None) -> int:
         "--stdin", action="store_true", required=True,
         help="Lire {observation, registry} en JSON strict depuis STDIN",
     )
+    pair = subs.add_parser(
+        "c875-jurisdiction-pair",
+        help="Résout séparément deux chaînes C875; aucun arbitrage ni transfert",
+    )
+    pair.add_argument("--stdin", action="store_true", required=True,
+                      help="Lire source_request et destination_request en JSON strict")
     merkle = subs.add_parser("merkle", help="Calcule une racine Merkle sans sceller")
     merkle.add_argument("--sha256", action="append", required=True)
     execute = subs.add_parser("execute", help="Vérifie que l'exécution reste HOLD")
@@ -294,10 +396,12 @@ def main(argv: list[str] | None = None) -> int:
     r8.add_argument("--stores-dir", required=True)
     args = parser.parse_args(argv)
     payload = None
-    if args.command in ("sigma-tooling", "os4-evaluate", "os4-registry-evaluate"):
+    if args.command in ("sigma-tooling", "product-intake", "product-translate", "os4-evaluate",
+                        "os4-registry-evaluate", "c875-jurisdiction-pair"):
         payload, error = _read_stdin_json()
         if error is not None:
-            if args.command in ("os4-evaluate", "os4-registry-evaluate"):
+            if args.command in ("os4-evaluate", "os4-registry-evaluate", "c875-jurisdiction-pair",
+                                "product-translate"):
                 error = "OS4_" + error
             result = _hold(error)
             print(json.dumps(result, ensure_ascii=True, sort_keys=True, separators=(",", ":")))

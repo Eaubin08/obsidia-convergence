@@ -1,0 +1,40 @@
+--- P1_S35_A_CONSOLIDATED_QUALIFICATION_LAB.zip:test_c2_pilot.py
++++ P1_REUNIFICATION_20261213/S35_A_LAB/test_c2_pilot.py
+@@ -59,15 +59,16 @@
+ 
+ @pytest.mark.parametrize('fault',['before_replace','after_replace','foreign_bytes'])
+ def test_c2_injection_actual_physical_seam(cworld,monkeypatch,fault):
+-    w=cworld;real=os.replace;seen=[];target=w['target_abs']
+-    def inject(src,dst,*a,**k):
+-        if Path(dst)==target:
++    from sigma.tooling import governed_bounded_apply as K1
++    w=cworld;real=K1._k1_physical_write_bytes;seen=[];target=w['target_abs']
++    def inject(path,content,attestation,root):
++        if Path(path)==target:
+             seen.append(fault)
+-            if fault=='after_replace':real(src,dst,*a,**k)
++            if fault=='after_replace':real(path,content,attestation,root)
+             elif fault=='foreign_bytes':target.write_bytes(b'foreign')
+             raise OSError('detached physical failure injection')
+-        return real(src,dst,*a,**k)
+-    monkeypatch.setattr(os,'replace',inject)
++        return real(path,content,attestation,root)
++    monkeypatch.setattr(K1,'_k1_physical_write_bytes',inject)
+     r=run_c2(w,monkeypatch);ga=w['m'].GA
+     assert seen==[fault],r
+     expected={'before_replace':(ga.GOVERNED_REMEDIATION_APPLY_REJECTED_NO_MUTATION,w['old']),'after_replace':(ga.GOVERNED_REMEDIATION_ROLLBACK_FAILED_QUARANTINE,w['new']),'foreign_bytes':(ga.GOVERNED_REMEDIATION_APPLY_STATE_UNKNOWN_QUARANTINE,b'foreign')}[fault]
+@@ -93,7 +94,8 @@
+         return r
+     monkeypatch.setattr(adapter,'translate_evidence_to_tooling_build_state',mutate)
+     r=run_c2(w,monkeypatch)
+-    assert seen and r['status']==w['m'].GA.GOVERNED_REMEDIATION_ROLLBACK_FAILED_QUARANTINE,r
++    assert seen and r['status']==w['m'].GA.GOVERNED_REMEDIATION_APPLY_STATE_UNKNOWN_QUARANTINE,r
++    # Tampered sealed evidence leaves application state unknown; quarantine is not rollback proof.
+     assert w['target_abs'].read_bytes()==w['new'] and w['store'].count()==9
+ 
+ def test_git_head_and_index_unchanged(cworld,monkeypatch):
+@@ -104,3 +106,4 @@
+     r=run_c2(w,monkeypatch);assert r['kx108_post_gate']=='ALLOW'
+     assert git('rev-parse','HEAD')==before and git('diff','--cached','--name-only')==index==b''
+     assert git('diff','--name-only').decode().strip()==w['child']['target_path']
++

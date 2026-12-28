@@ -1,0 +1,77 @@
+{
+  "candidate_concepts": [
+    {
+      "concept": "ENTITY",
+      "finding": "not irreducible; identity may be an attribute/reference term, but token-only projection loses it",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "candidate schema or primitive",
+      "minimum_candidate_structure": "scoped identity/reference construct"
+    },
+    {
+      "concept": "TYPE",
+      "finding": "candidate: COM/WinMD/GI descriptors distinguish native types beyond VALUE token",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "type system",
+      "minimum_candidate_structure": "type term with constructor, parameters, nullability, units and constraints"
+    },
+    {
+      "concept": "RELATION",
+      "finding": "candidate: FLOW is not established as synonym for containment, implementation or dependency",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "relation grammar",
+      "minimum_candidate_structure": "n-ary or binary typed relation with domain/range, scope and evidence"
+    },
+    {
+      "concept": "STRUCTURE",
+      "finding": "candidate: hierarchical source schemas and payloads currently carry structure",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "grammar",
+      "minimum_candidate_structure": "ordered/unordered composition and field ownership"
+    },
+    {
+      "concept": "OPERATION",
+      "finding": "not a new primitive established",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "composition of CALL/READ/WRITE/RETURN/ERROR plus type/relations",
+      "minimum_candidate_structure": "signature + preconditions + effects + result/error contract"
+    },
+    {
+      "concept": "CONSTRAINT",
+      "finding": "not yet canonically specified",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "type/schema metadata; COND reserved for branch condition unless canon says otherwise",
+      "minimum_candidate_structure": "typed predicate with scope and enforcement stage"
+    },
+    {
+      "concept": "REFERENCE",
+      "finding": "candidate only; object vs copy distinction is critical",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "relation plus identity/type attributes",
+      "minimum_candidate_structure": "scoped name or identity link, optionally resolvable"
+    },
+    {
+      "concept": "LIFECYCLE",
+      "finding": "candidate composition; completeness of observations needed",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "STATE + EVENT + typed transition relations",
+      "minimum_candidate_structure": "create/update/destroy events over stable identity"
+    },
+    {
+      "concept": "SYNC",
+      "finding": "candidate; capture order alone insufficient",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "relation and operation-result grammar",
+      "minimum_candidate_structure": "happens-before, completion, cancellation, lock/ownership constraints"
+    },
+    {
+      "concept": "TRANSFORM",
+      "finding": "candidate composition; requires explicit reverse fidelity contract",
+      "irreducibility_status": "NOT_ESTABLISHED",
+      "likely_level": "CALL/READ/WRITE/RETURN plus transformation metadata",
+      "minimum_candidate_structure": "source/target representations, operation, loss and inverse class"
+    }
+  ],
+  "historical_alphabet_unchanged": true,
+  "minimality_claim": "none; composition grammar and fidelity semantics are not yet fixed",
+  "schema": "P1_IR_MINIMAL_PRIMITIVES_RESEARCH_V1"
+}

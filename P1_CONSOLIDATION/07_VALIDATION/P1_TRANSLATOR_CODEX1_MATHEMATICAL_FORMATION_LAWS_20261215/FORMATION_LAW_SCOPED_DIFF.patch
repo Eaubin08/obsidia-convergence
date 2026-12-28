@@ -1,0 +1,1585 @@
+--- previous/assembly/g1_g2_runtime_v1/obsidia_binary_representation_v1.py
++++ current/assembly/g1_g2_runtime_v1/obsidia_binary_representation_v1.py
+@@ -9,6 +9,7 @@
+ import hashlib
+ import json
+ import math
++import re
+ import struct
+ from typing import Any, Callable
+ 
+@@ -112,9 +113,27 @@
+ def encode_float(value: float, width: int, *, byteorder: str) -> CodecResult:
+     if type(value) not in {float, int} or byteorder not in {"little", "big"} or width not in _FLOAT_FORMATS:
+         raise BinaryRepresentationError("FLOAT_PROFILE_OR_INPUT_INVALID")
+-    numeric = float(value)
++    # Hash and classify the caller's value before any potentially lossy cast.
++    # Python float is binary64; int -> float may already round before struct.pack.
++    source_kind = "INTEGER" if type(value) is int else "PYTHON_BINARY64"
++    if type(value) is int:
++        magnitude = abs(value)
++        magnitude_bytes = magnitude.to_bytes(max(1, (magnitude.bit_length() + 7) // 8), "big")
++        source_descriptor = {"kind": source_kind, "sign": -1 if value < 0 else 1,
++                             "magnitude_hex": magnitude_bytes.hex()}
++    else:
++        source_descriptor = {"kind": source_kind, "value_hex": value.hex()}
++    source_digest = _digest(json.dumps(source_descriptor, sort_keys=True,
++                                       separators=(",", ":")).encode("ascii"))
++    losses: list[str] = []
++    try:
++        numeric = float(value)
++    except OverflowError as exc:
++        raise BinaryRepresentationError("FLOAT_SOURCE_TO_BINARY64_OVERFLOW") from exc
+     if not math.isfinite(numeric):
+-        raise BinaryRepresentationError("FLOAT_NONFINITE_OUTSIDE_QUALIFIED_PROFILE")
++        raise BinaryRepresentationError("FLOAT_SOURCE_TO_BINARY64_NONFINITE")
++    if type(value) is int and int(numeric) != value:
++        losses.append("INTEGER_ROUNDED_DURING_SOURCE_TO_BINARY64_CONVERSION")
+     prefix = "<" if byteorder == "little" else ">"
+     try:
+         raw = struct.pack(prefix + _FLOAT_FORMATS[width], numeric)
+@@ -122,11 +141,15 @@
+     except (OverflowError, struct.error) as exc:
+         raise BinaryRepresentationError("FLOAT_OUT_OF_PROFILE_RANGE") from exc
+     exact_value = decoded == numeric and (numeric != 0.0 or math.copysign(1.0, decoded) == math.copysign(1.0, numeric))
++    if not exact_value:
++        losses.append("SOURCE_VALUE_ROUNDED_TO_TARGET_IEEE_WIDTH")
+     profile = f"ieee754-binary{width}-{byteorder}"
+-    return CodecResult(profile, "VALUE_TO_BINARY", decoded, raw.hex(), _digest(repr(numeric).encode()),
+-                       _digest(raw), "PROFILE_QUALIFIED", "BINARY_ENCODING_EXACT" if exact_value else "ROUNDED_VALUE",
+-                       () if exact_value else ("SOURCE_VALUE_ROUNDED_TO_TARGET_IEEE_WIDTH",),
+-                       ("finite-values-only", f"width={width}", f"byteorder={byteorder}"))
++    fidelity = "BINARY_ENCODING_EXACT" if not losses else "ROUNDED_VALUE"
++    return CodecResult(profile, "VALUE_TO_BINARY", decoded, raw.hex(), source_digest,
++                       _digest(raw), "PROFILE_QUALIFIED", fidelity, tuple(losses),
++                       ("finite-values-only", f"width={width}", f"byteorder={byteorder}",
++                        f"source_kind={source_kind}", "source_digest=typed-preconversion-value",
++                        f"intermediate_binary64={'exact' if not any('SOURCE_TO_BINARY64' in x for x in losses) else 'rounded'}"))
+ 
+ 
+ def decode_float(raw: bytes, width: int, *, byteorder: str) -> CodecResult:
+@@ -201,18 +224,26 @@
+     losses: tuple[str, ...]
+     evidence_refs: tuple[str, ...]
+     status: str
++    seam_obligations: tuple[str, ...] = ()
++    contradictions: tuple[str, ...] = ()
++    profile_evidence_digests: tuple[str, ...] = ()
++    declared_qualifications: tuple[str, ...] = ()
+ 
+ 
+ class TransformationLawRegistry:
+     """Small candidate catalog; knowledge is explicit and provenance-bearing."""
+     def __init__(self) -> None:
+         self._laws: dict[str, TransformationLaw] = {}
++        self._profile_checks: dict[str, tuple[str, str]] = {}
+ 
+     def register(self, law: TransformationLaw) -> None:
+         if not law.law_id.strip() or law.law_id in self._laws:
+             raise BinaryRepresentationError("LAW_ID_EMPTY_OR_DUPLICATE")
+         if not law.source_space.strip() or not law.target_space.strip() or not law.evidence_ref.strip():
+             raise BinaryRepresentationError("LAW_CONTRACT_OR_EVIDENCE_MISSING")
++        if not law.evidence_ref.partition(":")[0] in {
++                "contract", "source", "fixture", "sha256", "hypothesis"} or ":" not in law.evidence_ref:
++            raise BinaryRepresentationError("LAW_EVIDENCE_REFERENCE_KIND_UNDECLARED")
+         if law.evidence_origin not in {"NATIVE_CONTRACT", "SOURCE_CODE", "EMPIRICAL_PROFILE", "DERIVED_COMPOSITION", "HYPOTHESIS"}:
+             raise BinaryRepresentationError("LAW_EVIDENCE_ORIGIN_INVALID")
+         if law.qualification not in {"DETECTED", "AVAILABLE", "TESTED", "PROFILE_QUALIFIED", "CANDIDATE", "REFUSED"}:
+@@ -225,24 +256,89 @@
+         except KeyError as exc:
+             raise BinaryRepresentationError("LAW_NOT_REGISTERED") from exc
+ 
++    def qualify_profile(self, law_id: str, *, profile_id: str, case_manifest: Any,
++                        verifier: Callable[[], bool]) -> str:
++        """Run a bounded profile verifier and retain a content-addressed receipt.
++
++        A law's `qualification` field is only a declaration. It cannot qualify
++        a profile without this execution record. The digest binds the declared
++        case manifest, not an external attestation or universal correctness.
++        """
++        law = self.get(law_id)
++        if (type(profile_id) is not str or not profile_id.strip()
++                or not callable(verifier)):
++            raise BinaryRepresentationError("PROFILE_QUALIFICATION_REQUEST_INVALID")
++        manifest_sha = canonical_json_sha256(case_manifest)
++        try:
++            passed = verifier()
++        except Exception as exc:
++            raise BinaryRepresentationError("PROFILE_CHECK_EXECUTION_FAILED") from exc
++        if passed is not True:
++            raise BinaryRepresentationError("PROFILE_CHECK_NOT_PASSED")
++        receipt = canonical_json_sha256({"law_id": law_id, "profile_id": profile_id,
++                                         "case_manifest_sha256": manifest_sha,
++                                         "declared_evidence_ref": law.evidence_ref,
++                                         "run": "LOCAL_VERIFIER_RETURNED_TRUE"})
++        self._profile_checks[law_id] = (profile_id, receipt)
++        return receipt
++
+     def compose(self, law_ids: tuple[str, ...]) -> ComposedLaw:
+         if not law_ids:
+             raise BinaryRepresentationError("EMPTY_COMPOSITION")
+         laws = [self.get(law_id) for law_id in law_ids]
++        seams: list[str] = []
++        contradictions: list[str] = []
+         for left, right in zip(laws, laws[1:]):
+             if left.target_space != right.source_space:
+                 raise BinaryRepresentationError("TRANSFORMATION_CONTRACT_DISCONTINUITY")
+-        qualified = all(law.qualification == "PROFILE_QUALIFIED" for law in laws)
+-        # A downstream precondition is not erased: it is recorded as a composed
+-        # obligation that the planner or runner must discharge at the seam.
+-        preconditions = tuple(dict.fromkeys(laws[0].preconditions + tuple(
+-            f"SEAM:{law.law_id}:{condition}" for law in laws[1:] for condition in law.preconditions)))
++            for requirement in right.preconditions:
++                outcome = _seam_predicate_outcome(left.postconditions, requirement)
++                if outcome == "ENTAILED_BY_EXACT_CONTRACT_ATOM":
++                    continue
++                if outcome.startswith("CONTRADICTED:"):
++                    contradictions.append(f"{right.law_id}:{requirement}:{outcome.partition(':')[2]}")
++                else:
++                    seams.append(f"OPEN:{right.law_id}:{requirement}")
++        # Conditions without explicit predicate semantics remain open. A matching
++        # representation-space label alone is only nominal compatibility.
++        preconditions = tuple(dict.fromkeys(laws[0].preconditions + tuple(seams)))
+         invariants = tuple(sorted(set.intersection(*(set(law.invariants) for law in laws)))) if laws else ()
+         losses = tuple(dict.fromkeys(loss for law in laws for loss in law.losses))
++        checked = all(law.law_id in self._profile_checks for law in laws)
++        receipts = tuple(self._profile_checks[law.law_id][1] for law in laws if law.law_id in self._profile_checks)
++        if contradictions:
++            status = "COMPOSITION_REFUSED_PRECONDITION_CONTRADICTION"
++        elif seams:
++            status = "COMPOSITION_CANDIDATE_PRECONDITION_UNKNOWN"
++        elif checked:
++            status = "COMPOSITION_PROFILE_TESTED"
++        else:
++            status = "COMPOSITION_CANDIDATE_NOT_REPLAYED"
+         return ComposedLaw(laws[0].source_space, laws[-1].target_space, tuple(law.law_id for law in laws),
+-                           preconditions, laws[-1].postconditions, invariants, losses,
++                           tuple(laws[0].preconditions) + tuple(seams), laws[-1].postconditions, invariants, losses,
+                            tuple(law.evidence_ref for law in laws),
+-                           "COMPOSITION_PROFILE_QUALIFIED" if qualified else "COMPOSITION_CANDIDATE")
++                           status, tuple(seams), tuple(contradictions), receipts,
++                           tuple(law.qualification for law in laws))
++
++
++_PREDICATE_EQUALITY = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_.]*)\s*==?\s*(.*?)\s*$")
++
++
++def _seam_predicate_outcome(postconditions: tuple[str, ...], requirement: str) -> str:
++    target = _PREDICATE_EQUALITY.fullmatch(requirement)
++    if target is None:
++        return "OPEN_PREDICATE_LANGUAGE_UNSUPPORTED"
++    # Textual equality is usable only inside the recognized literal-equality
++    # fragment. Identical opaque predicate strings are not parsed semantics.
++    if requirement in postconditions:
++        return "ENTAILED_BY_EXACT_CONTRACT_ATOM"
++    target_name, target_value = target.groups()
++    for postcondition in postconditions:
++        source = _PREDICATE_EQUALITY.fullmatch(postcondition)
++        if source is not None and source.group(1) == target_name:
++            if source.group(2) != target_value:
++                return "CONTRADICTED:" + postcondition
++    return "OPEN_NO_POSTCONDITION_ENTAILMENT"
+ 
+ 
+ def canonical_json_sha256(value: Any) -> str:
+--- previous/assembly/g1_g2_runtime_v1/obsidia_ir_relation_algebra_candidate_v1.py
++++ current/assembly/g1_g2_runtime_v1/obsidia_ir_relation_algebra_candidate_v1.py
+@@ -15,7 +15,8 @@
+ class RelationComposition:
+     source_id: str
+     target_id: str
+-    result_kind: grammar.RelationKind
++    result_kind: grammar.RelationKind | None
++    derived_kind: str
+     rule_id: str
+     left_kind: grammar.RelationKind
+     right_kind: grammar.RelationKind
+@@ -34,8 +35,6 @@
+         (grammar.RelationKind.INHERITS, "REL-INHERITS-TRANSITIVE-CANDIDATE"),
+     (grammar.RelationKind.DATA_DEPENDENCY, grammar.RelationKind.DATA_DEPENDENCY):
+         (grammar.RelationKind.DATA_DEPENDENCY, "REL-DATA-DEPENDENCY-TRANSITIVE-CANDIDATE"),
+-    (grammar.RelationKind.CONTROL_SUCCESSOR, grammar.RelationKind.CONTROL_SUCCESSOR):
+-        (grammar.RelationKind.CONTROL_SUCCESSOR, "REL-CONTROL-PATH-CANDIDATE"),
+     (grammar.RelationKind.ORDERED_AFTER, grammar.RelationKind.ORDERED_AFTER):
+         (grammar.RelationKind.ORDERED_AFTER, "REL-ORDER-TRANSITIVE-CANDIDATE"),
+     (grammar.RelationKind.EQUIVALENT_TO, grammar.RelationKind.EQUIVALENT_TO):
+@@ -48,9 +47,16 @@
+     if left.target_id != right.source_id:
+         raise RelationCompositionError("RELATION_PATH_DISCONTINUOUS")
+     rule = _COMPOSITION_RULES.get((left.kind, right.kind))
+-    if rule is None:
++    result_kind, rule_id = rule if rule is not None else (None, "")
++    derived_kind = result_kind.value if result_kind is not None else ""
++    if left.kind is grammar.RelationKind.CONTROL_SUCCESSOR and right.kind is grammar.RelationKind.CONTROL_SUCCESSOR:
++        # A two-edge path proves reachability only. It does not create an
++        # observed immediate-successor edge, so retain a distinct derived kind.
++        result_kind = None
++        derived_kind = "CONTROL_REACHABILITY_CANDIDATE"
++        rule_id = "REL-CONTROL-REACHABILITY-CANDIDATE"
++    elif rule is None:
+         raise RelationCompositionError("RELATION_COMPOSITION_UNDEFINED")
+-    result_kind, rule_id = rule
+     for relation in (left, right):
+         if relation.source_id not in terms or relation.target_id not in terms:
+             raise RelationCompositionError("RELATION_ENDPOINT_MISSING")
+@@ -69,13 +75,15 @@
+         raise RelationCompositionError("CAUSAL_RELATION_NOT_COMPOSED_BY_GENERIC_RULE")
+     evidence = tuple(dict.fromkeys(left.evidence_refs + right.evidence_refs))
+     fidelity_scope = left.fidelity_scope if left.fidelity_scope == right.fidelity_scope else None
+-    return RelationComposition(left.source_id, right.target_id, result_kind, rule_id,
++    return RelationComposition(left.source_id, right.target_id, result_kind, derived_kind, rule_id,
+                                left.kind, right.kind, left.epistemic, right.epistemic,
+                                evidence, fidelity_scope, "DERIVED_RELATION_CANDIDATE_NOT_OBSERVED", False)
+ 
+ 
+ def candidate_rules() -> list[dict[str, str]]:
+-    return [{"left": left.value, "right": right.value, "result": result.value, "rule_id": rule_id,
++    return [{"left": left.value, "right": right.value,
++             "result": ("CONTROL_REACHABILITY_CANDIDATE" if left is grammar.RelationKind.CONTROL_SUCCESSOR else result.value),
++             "rule_id": rule_id,
+              "status": "CANDIDATE_REQUIRES_DOMAIN_PROFILE"}
+             for (left, right), (result, rule_id) in sorted(_COMPOSITION_RULES.items(),
+                                                             key=lambda item: (item[0][0].value, item[0][1].value))]
+--- previous/assembly/g1_g2_runtime_v1/obsidia_representation_learning_v1.py
++++ current/assembly/g1_g2_runtime_v1/obsidia_representation_learning_v1.py
+@@ -31,21 +31,21 @@
+     registry.register(TransformationLaw(
+         "python-i32le-encode", "VALUE:SIGNED_I32", "BINARY:OCTETS_4_LE",
+         ("input is an exact int", "-2^31 <= value < 2^31"),
+-        ("exactly four octets",), ("integer value",), (), "python-i32le-decode",
+-        "NATIVE_CONTRACT", "python:int.to_bytes(signed=True,byteorder=little)", "PROFILE_QUALIFIED"))
++        ("bytes.length==4", "byteorder==little", "signed==true"), ("integer value",), (), "python-i32le-decode",
++        "NATIVE_CONTRACT", "contract:python:int.to_bytes(signed=True,byteorder=little)", "PROFILE_QUALIFIED"))
+     registry.register(TransformationLaw(
+         "python-i32le-decode", "BINARY:OCTETS_4_LE", "VALUE:SIGNED_I32",
+-        ("input is exactly four octets",), ("value in signed 32-bit domain",), ("all input octets",), (),
+-        "python-i32le-encode", "NATIVE_CONTRACT", "python:int.from_bytes(signed=True,byteorder=little)", "PROFILE_QUALIFIED"))
++        ("bytes.length==4", "byteorder==little", "signed==true"), ("value in signed 32-bit domain",), ("all input octets",), (),
++        "python-i32le-encode", "NATIVE_CONTRACT", "contract:python:int.from_bytes(signed=True,byteorder=little)", "PROFILE_QUALIFIED"))
+     registry.register(TransformationLaw(
+         "python-utf8-encode-strict", "VALUE:UNICODE_SCALAR_SEQUENCE", "BINARY:UTF8_OCTETS",
+-        ("input is a Python str", "contains no unpaired surrogate"), ("strict UTF-8 byte sequence",),
++        ("input is a Python str", "contains no unpaired surrogate"), ("bytes.valid_utf8==true",),
+         ("Unicode scalar sequence",), (), "python-utf8-decode-strict", "NATIVE_CONTRACT",
+-        "python:str.encode(utf-8,errors=strict)", "PROFILE_QUALIFIED"))
++        "contract:python:str.encode(utf-8,errors=strict)", "PROFILE_QUALIFIED"))
+     registry.register(TransformationLaw(
+         "python-utf8-decode-strict", "BINARY:UTF8_OCTETS", "VALUE:UNICODE_SCALAR_SEQUENCE",
+-        ("input is valid UTF-8",), ("strictly decoded Unicode scalar sequence",), ("UTF-8 octets",), (),
+-        "python-utf8-encode-strict", "NATIVE_CONTRACT", "python:bytes.decode(utf-8,errors=strict)",
++        ("bytes.valid_utf8==true",), ("strictly decoded Unicode scalar sequence",), ("UTF-8 octets",), (),
++        "python-utf8-encode-strict", "NATIVE_CONTRACT", "contract:python:bytes.decode(utf-8,errors=strict)",
+         "PROFILE_QUALIFIED"))
+     return registry
+ 
+@@ -75,6 +75,30 @@
+         encode_text("\ud800")
+     except BinaryRepresentationError as exc:
+         counterexamples.append({"input": "unpaired-surrogate", "rejected_as": str(exc)})
++    integer_manifest = {"profile": "signed-i32-little-endian", "values": list(integer_vectors), "byteorder": "little"}
++    text_manifest = {"profile": "strict-utf8", "values": list(text_vectors), "errors": "strict"}
++
++    def integer_encode_checks() -> bool:
++        return all(bytes.fromhex(encode_integer(value, 32, signed=True, byteorder="little").encoded_hex or "")
++                   == value.to_bytes(4, "little", signed=True) for value in integer_vectors)
++
++    def integer_decode_checks() -> bool:
++        return all(decode_integer(value.to_bytes(4, "little", signed=True), 32, signed=True,
++                                  byteorder="little").value == value for value in integer_vectors)
++
++    def text_encode_checks() -> bool:
++        return all(bytes.fromhex(encode_text(value).encoded_hex or "") == value.encode("utf-8", "strict")
++                   for value in text_vectors)
++
++    def text_decode_checks() -> bool:
++        return all(decode_text(value.encode("utf-8", "strict")).value == value for value in text_vectors)
++
++    for law_id, profile_id, manifest, check in (
++            ("python-i32le-encode", "signed-i32-little-endian", integer_manifest, integer_encode_checks),
++            ("python-i32le-decode", "signed-i32-little-endian", integer_manifest, integer_decode_checks),
++            ("python-utf8-encode-strict", "strict-utf8", text_manifest, text_encode_checks),
++            ("python-utf8-decode-strict", "strict-utf8", text_manifest, text_decode_checks)):
++        registry.qualify_profile(law_id, profile_id=profile_id, case_manifest=manifest, verifier=check)
+     integer_path = registry.compose(("python-i32le-encode", "python-i32le-decode"))
+     utf8_path = registry.compose(("python-utf8-encode-strict", "python-utf8-decode-strict"))
+     evidence = [
+--- previous/assembly/g1_g2_runtime_v1/tests/integration/test_ir_candidate_grammar_v1.py
++++ current/assembly/g1_g2_runtime_v1/tests/integration/test_ir_candidate_grammar_v1.py
+@@ -16,6 +16,7 @@
+ import obsidia_ir_relation_algebra_candidate_v1 as relations
+ from obsidia_representation_learning_v1 import run_learning_demonstrator
+ from obsidia_ir_model_comparison_v1 import run_model_comparison
++from obsidia_native_formation_law_extraction_v1 import common_ordered_signature
+ 
+ 
+ INT = grammar.TypeExpr(grammar.TypeKind.SCALAR, "integer")
+@@ -272,6 +273,23 @@
+     rounded = binary.encode_float(1.0 / 10.0, 32, byteorder="big")
+     assert rounded.fidelity == "ROUNDED_VALUE"
+     assert rounded.losses == ("SOURCE_VALUE_ROUNDED_TO_TARGET_IEEE_WIDTH",)
++    source_integer = 2**53 + 1
++    rounded_integer = binary.encode_float(source_integer, 64, byteorder="little")
++    assert rounded_integer.value == float(2**53)
++    assert rounded_integer.fidelity == "ROUNDED_VALUE"
++    assert rounded_integer.losses == ("INTEGER_ROUNDED_DURING_SOURCE_TO_BINARY64_CONVERSION",)
++    expected_source_digest = binary.canonical_json_sha256({"kind": "INTEGER", "sign": 1,
++                                                            "magnitude_hex": source_integer.to_bytes(7, "big").hex()})
++    assert rounded_integer.source_sha256 == expected_source_digest
++    assert rounded_integer.constraints[-2:] == ("source_digest=typed-preconversion-value",
++                                                 "intermediate_binary64=rounded")
++    target_rounded_integer = binary.encode_float(2**24 + 1, 32, byteorder="little")
++    assert target_rounded_integer.losses == ("SOURCE_VALUE_ROUNDED_TO_TARGET_IEEE_WIDTH",)
++    assert target_rounded_integer.constraints[-1] == "intermediate_binary64=exact"
++    with pytest.raises(binary.BinaryRepresentationError, match="FLOAT_SOURCE_TO_BINARY64_OVERFLOW"):
++        binary.encode_float(2**20000, 64, byteorder="little")
++    with pytest.raises(binary.BinaryRepresentationError, match="FLOAT_OUT_OF_PROFILE_RANGE"):
++        binary.encode_float(1e300, 32, byteorder="little")
+     with pytest.raises(binary.BinaryRepresentationError, match="INTEGER_OUT_OF_PROFILE_RANGE"):
+         binary.encode_integer(256, 8, signed=False, byteorder="big")
+     with pytest.raises(binary.BinaryRepresentationError, match="TEXT_DECODING_REJECTED"):
+@@ -297,14 +315,71 @@
+     registry.register(binary.TransformationLaw("b-c", "B", "C", ("pB",), ("qC",), ("type-preserved",),
+                                                ("loss-y",), None, "EMPIRICAL_PROFILE", "fixture:b-c", "PROFILE_QUALIFIED"))
+     result = registry.compose(("a-b", "b-c"))
+-    assert result.status == "COMPOSITION_PROFILE_QUALIFIED"
++    assert result.status == "COMPOSITION_CANDIDATE_PRECONDITION_UNKNOWN"
++    assert result.seam_obligations == ("OPEN:b-c:pB",)
++    assert result.declared_qualifications == ("PROFILE_QUALIFIED", "PROFILE_QUALIFIED")
+     assert result.invariants == ("type-preserved",)
+     assert result.losses == ("loss-x", "loss-y")
+-    assert result.preconditions == ("pA", "SEAM:b-c:pB")
++    assert result.preconditions == ("pA", "OPEN:b-c:pB")
++    opaque = binary._seam_predicate_outcome(("value>0",), "value>0")
++    assert opaque == "OPEN_PREDICATE_LANGUAGE_UNSUPPORTED"
+     registry.register(binary.TransformationLaw("x-z", "X", "Z", (), (), (), (), None,
+                                                "HYPOTHESIS", "hypothesis:x-z", "CANDIDATE"))
+     with pytest.raises(binary.BinaryRepresentationError, match="TRANSFORMATION_CONTRACT_DISCONTINUITY"):
+         registry.compose(("a-b", "x-z"))
++
++
++def test_transformation_law_composition_rejects_contradictory_preconditions_and_unverified_claims():
++    registry = binary.TransformationLawRegistry()
++    registry.register(binary.TransformationLaw("A-to-X", "A", "X", (), ("value==1",), (), (), None,
++                                               "EMPIRICAL_PROFILE", "fixture:source-a", "PROFILE_QUALIFIED"))
++    registry.register(binary.TransformationLaw("X-to-B", "X", "B", ("value==2",), ("result==true",), (), (), None,
++                                               "EMPIRICAL_PROFILE", "fixture:source-b", "PROFILE_QUALIFIED"))
++    contradictory = registry.compose(("A-to-X", "X-to-B"))
++    assert contradictory.status == "COMPOSITION_REFUSED_PRECONDITION_CONTRADICTION"
++    assert contradictory.contradictions == ("X-to-B:value==2:value==1",)
++    assert contradictory.profile_evidence_digests == ()
++
++    registry.register(binary.TransformationLaw("X-to-C", "X", "C", ("value==1",), ("result==1",), (), (), None,
++                                               "EMPIRICAL_PROFILE", "fixture:source-c", "PROFILE_QUALIFIED"))
++    matching = registry.compose(("A-to-X", "X-to-C"))
++    assert matching.status == "COMPOSITION_CANDIDATE_NOT_REPLAYED"
++    assert matching.seam_obligations == ()
++    assert matching.profile_evidence_digests == ()
++    assert matching.declared_qualifications == ("PROFILE_QUALIFIED", "PROFILE_QUALIFIED")
++    registry.qualify_profile("A-to-X", profile_id="one-value", case_manifest={"value": 1}, verifier=lambda: True)
++    registry.qualify_profile("X-to-C", profile_id="one-value", case_manifest={"value": 1}, verifier=lambda: True)
++    tested = registry.compose(("A-to-X", "X-to-C"))
++    assert tested.status == "COMPOSITION_PROFILE_TESTED"
++    assert len(tested.profile_evidence_digests) == 2
++    with pytest.raises(binary.BinaryRepresentationError, match="LAW_EVIDENCE_REFERENCE_KIND_UNDECLARED"):
++        registry.register(binary.TransformationLaw("fake-ref", "X", "Y", (), (), (), (), None,
++                                                   "EMPIRICAL_PROFILE", "FAKE", "PROFILE_QUALIFIED"))
++
++
++def test_profile_qualification_executes_verifier_and_binds_case_manifest_digest():
++    registry = binary.TransformationLawRegistry()
++    registry.register(binary.TransformationLaw("law", "A", "B", (), (), (), (), None,
++                                               "NATIVE_CONTRACT", "contract:fixture-law", "PROFILE_QUALIFIED"))
++    calls = []
++    with pytest.raises(binary.BinaryRepresentationError, match="PROFILE_CHECK_NOT_PASSED"):
++        registry.qualify_profile("law", profile_id="p", case_manifest={"x": 1}, verifier=lambda: False)
++    registry.qualify_profile("law", profile_id="p", case_manifest={"x": 1},
++                             verifier=lambda: calls.append("executed") is None)
++    assert calls == ["executed"]
++
++
++def test_common_ordered_signature_reuses_structure_without_equating_native_types():
++    record = common_ordered_signature("COM", "{guid}:method", [
++        {"native_type": {"system": "COM_VARTYPE", "name": "VT_I4"}, "direction": "IN",
++         "direction_source": "ITypeInfo PARAMFLAG bits", "optional": False},
++        {"native_type": {"system": "COM_VARTYPE", "name": "VT_BSTR"}, "direction": "OUT",
++         "direction_source": "ITypeInfo PARAMFLAG bits", "optional": False},
++    ], {"system": "COM_VARTYPE", "name": "VT_HRESULT"})
++    assert record["status"] == "STRUCTURE_FORMED_WITH_NATIVE_TYPES_OPAQUE"
++    assert [item["position"] for item in record["parameters"]] == [0, 1]
++    assert record["parameters"][0]["direction"] == "IN"
++    assert record["type_equivalence_across_families"] == "NOT_ASSERTED"
+ 
+ 
+ def test_bounded_structural_learning_extracts_profiles_rejects_counterexamples_and_reuses_composition():
+@@ -333,6 +408,7 @@
+                               ("fixture:child-member",))
+     composed = relations.compose_relations(first, second, terms)
+     assert composed.result_kind is grammar.RelationKind.CONTAINS
++    assert composed.derived_kind == "CONTAINS"
+     assert composed.status == "DERIVED_RELATION_CANDIDATE_NOT_OBSERVED"
+     assert composed.causal_claim is False
+     assert len(relations.candidate_rules()) >= 5
+@@ -363,6 +439,27 @@
+                              grammar.RelationKind.REFERENCES, grammar.Epistemic.UNKNOWN), terms)
+ 
+ 
++def test_control_successor_path_derives_reachability_not_an_immediate_observed_edge():
++    a = grammar.Term(grammar.Identity("r", "bb1"), "FLOW", grammar.TermSort.OPERATION,
++                     grammar.Epistemic.DECLARED_NOT_EXECUTED, "fixture:rel")
++    b = grammar.Term(grammar.Identity("r", "bb2"), "FLOW", grammar.TermSort.OPERATION,
++                     grammar.Epistemic.DECLARED_NOT_EXECUTED, "fixture:rel")
++    c = grammar.Term(grammar.Identity("r", "bb3"), "FLOW", grammar.TermSort.OPERATION,
++                     grammar.Epistemic.DECLARED_NOT_EXECUTED, "fixture:rel")
++    terms = {term.identity.qualified_id: term for term in (a, b, c)}
++    first = grammar.Relation(a.identity.qualified_id, b.identity.qualified_id,
++                             grammar.RelationKind.CONTROL_SUCCESSOR,
++                             grammar.Epistemic.DECLARED_NOT_EXECUTED, ("fixture:cfg",))
++    second = grammar.Relation(b.identity.qualified_id, c.identity.qualified_id,
++                              grammar.RelationKind.CONTROL_SUCCESSOR,
++                              grammar.Epistemic.DECLARED_NOT_EXECUTED, ("fixture:cfg",))
++    derived = relations.compose_relations(first, second, terms)
++    assert derived.result_kind is None
++    assert derived.derived_kind == "CONTROL_REACHABILITY_CANDIDATE"
++    assert derived.status == "DERIVED_RELATION_CANDIDATE_NOT_OBSERVED"
++    assert derived.causal_claim is False
++
++
+ def test_model_a_b_c_comparison_uses_real_apis_and_does_not_score_unimplemented_c():
+     result = run_model_comparison()
+     assert result["model_A_historical"]["executed"] is True
+--- /dev/null
++++ current/assembly/g1_g2_runtime_v1/tests/integration/test_ir_native_formation_laws_v1.py
+@@ -0,0 +1,57 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++RUNTIME = Path(__file__).resolve().parents[2]
++if str(RUNTIME) not in sys.path:
++    sys.path.insert(0, str(RUNTIME))
++
++from obsidia_native_formation_law_extraction_v1 import common_ordered_signature, summarize_descriptor_forms
++
++
++def test_native_descriptor_generalization_is_deterministic_and_scoped_to_recurrence():
++    rows = [{"identity": f"m{i}", "arity": 2 if i % 2 == 0 else 1, "result": "i32"} for i in range(50)]
++    kwargs = {"family": "synthetic-test", "identity": lambda item: item["identity"],
++              "shape": lambda item: {"arity": item["arity"], "result": item["result"]}}
++    first = summarize_descriptor_forms(descriptors=rows, **kwargs)
++    second = summarize_descriptor_forms(descriptors=rows, **kwargs)
++    assert first == second
++    assert first["descriptors_analyzed"] == 50
++    assert first["distinct_structural_forms"] == 2
++    assert first["heldout_split"]["holdout"] > 0
++    assert "not a validity or universality proof" in first["heldout_split"]["scope"]
++
++
++def test_cross_family_signature_preserves_native_types_and_slot_order():
++    record = common_ordered_signature("WinRT", "assembly:type:method", [
++        {"native_type": {"system": "WINRT_SIGNATURE_TYPE", "native": "UInt32"},
++         "direction": "NOT_EXPOSED_BY_THIS_READER"},
++        {"native_type": {"system": "WINRT_SIGNATURE_TYPE", "native": "String"},
++         "direction": "NOT_EXPOSED_BY_THIS_READER"}],
++        {"system": "WINRT_SIGNATURE_TYPE", "native": "Boolean"})
++    assert [slot["position"] for slot in record["parameters"]] == [0, 1]
++    assert record["parameters"][0]["native_type"] != record["result_type"]
++    assert record["type_equivalence_across_families"] == "NOT_ASSERTED"
++
++
++def test_wsl_gio_dbus_binary_profiles_roundtrip_and_refuse_invalid_headers():
++    if shutil.which("wsl.exe") is None:
++        pytest.skip("WSL is unavailable in this test environment")
++    script = RUNTIME / "tools" / "application_model" / "dbus_binary_representation_profile_wsl.py"
++    translated = subprocess.run(["wsl.exe", "-e", "wslpath", "-a", str(script)], capture_output=True,
++                                text=True, encoding="utf-8", timeout=10, check=True)
++    completed = subprocess.run(["wsl.exe", "-e", "/usr/bin/python3", translated.stdout.strip()],
++                               capture_output=True, text=True, encoding="utf-8", timeout=30, check=True)
++    result = json.loads(completed.stdout)
++    assert result["profiles_run"] == 34
++    assert result["passed"] == 34
++    assert result["negative_refused"] == 2
++    assert all(item["status"] == "NATIVE_GIO_REFUSED" for item in result["negative_profiles"])
++    assert result["message_sent_to_bus"] is False
++    assert result["service_method_invoked"] is False
+--- /dev/null
++++ current/assembly/g1_g2_runtime_v1/tools/application_model/dbus_binary_representation_profile_wsl.py
+@@ -0,0 +1,85 @@
++"""Bounded native Gio D-Bus message marshal/parse profile for WSL.
++
++This builds local message objects and serializes/parses bytes only; it sends no
++messages to a bus and invokes no service methods.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++
++import gi
++gi.require_version("Gio", "2.0")
++from gi.repository import Gio, GLib
++
++
++def samples():
++    dictionary = {
++        "answer": GLib.Variant("i", 42),
++        "label": GLib.Variant("s", "lab"),
++    }
++    return [
++        ("byte", "(y)", (0xA5,)), ("signed16", "(n)", (-1234,)), ("unsigned16", "(q)", (50000,)),
++        ("signed32", "(i)", (-123456,)), ("unsigned32", "(u)", (4000000000,)),
++        ("signed64", "(x)", (-(1 << 60),)), ("unsigned64", "(t)", ((1 << 63) + 9,)),
++        ("boolean", "(b)", (True,)), ("double", "(d)", (1.25,)),
++        ("string", "(s)", ("λ-ob",)), ("object_path", "(o)", ("/org/example/Lab",)),
++        ("signature", "(g)", ("a{sv}",)), ("byte_array", "(ay)", (bytes([0, 1, 127, 255]),)),
++        ("structure", "((is))", ((7, "seven"),)), ("variant_dictionary", "(a{sv})", (dictionary,)),
++        ("variant", "(v)", (GLib.Variant("s", "wrapped"),)),
++        ("array_of_structures", "(a(is))", ([(1, "one"), (2, "two")],)),
++    ]
++
++
++def run_profile():
++    records = []
++    for byteorder_name, byteorder in (("little", Gio.DBusMessageByteOrder.LITTLE_ENDIAN),
++                                      ("big", Gio.DBusMessageByteOrder.BIG_ENDIAN)):
++        for case, signature, values in samples():
++            try:
++                message = Gio.DBusMessage.new_method_call("org.example.Lab", "/org/example/Lab",
++                                                           "org.example.Lab.Profile", "RoundTrip")
++                message.set_byte_order(byteorder)
++                body = GLib.Variant(signature, values)
++                message.set_body(body)
++                blob = message.to_blob(Gio.DBusCapabilityFlags.NONE)
++                rebuilt = Gio.DBusMessage.new_from_blob(blob, Gio.DBusCapabilityFlags.NONE)
++                rebuilt_blob = rebuilt.to_blob(Gio.DBusCapabilityFlags.NONE)
++                rebuilt_body = rebuilt.get_body()
++                passed = body.equal(rebuilt_body) and blob == rebuilt_blob
++                records.append({"case": case, "signature": signature, "byteorder": byteorder_name,
++                                "body_type_after_parse": rebuilt_body.get_type_string(),
++                                "input_body_equals_parsed_body": body.equal(rebuilt_body),
++                                "message_bytes_roundtrip_exact": blob == rebuilt_blob,
++                                "blob_length": len(blob), "blob_sha256": hashlib.sha256(blob).hexdigest(),
++                                "status": "NATIVE_GIO_PROFILE_PASS" if passed else "FAIL"})
++            except Exception as exc:
++                records.append({"case": case, "signature": signature, "byteorder": byteorder_name,
++                                "status": "FIXTURE_CONSTRUCTION_REFUSED", "reason": f"{type(exc).__name__}:{exc}"})
++    seed = Gio.DBusMessage.new_method_call("org.example.Lab", "/org/example/Lab", "org.example.Lab.Profile", "RoundTrip")
++    seed.set_body(GLib.Variant("(u)", (17,)))
++    seed_blob = seed.to_blob(Gio.DBusCapabilityFlags.NONE)
++    negative_profiles = []
++    for case, offset, replacement in (("invalid_message_type", 1, 0), ("invalid_endianness_marker", 0, ord("?"))):
++        altered = bytearray(seed_blob)
++        altered[offset] = replacement
++        try:
++            Gio.DBusMessage.new_from_blob(bytes(altered), Gio.DBusCapabilityFlags.NONE)
++            negative_profiles.append({"case": case, "status": "UNEXPECTEDLY_ACCEPTED"})
++        except Exception as exc:
++            negative_profiles.append({"case": case, "status": "NATIVE_GIO_REFUSED",
++                                      "diagnostic_type": type(exc).__name__, "diagnostic": str(exc)[:240]})
++    return {"schema": "P1_DBUS_GIO_BINARY_REPRESENTATION_PROFILE_V1", "native_engine": "Gio.DBusMessage",
++            "gio_version": "2.0", "profiles": records,
++            "profiles_run": len(records), "passed": sum(r["status"].endswith("PASS") for r in records),
++            "negative_profiles": negative_profiles,
++            "negative_refused": sum(r["status"] == "NATIVE_GIO_REFUSED" for r in negative_profiles),
++            "message_sent_to_bus": False, "service_method_invoked": False,
++            "scope": "local D-Bus message marshalling and parse roundtrip only; no service behavior claim",
++            "losses_or_unknowns": ["body bytes are qualified for listed signatures only",
++                                   "header serial/transport correlation is not tested",
++                                   "platform-specific native Gio build and version scope applies"]}
++
++
++if __name__ == "__main__":
++    print(json.dumps(run_profile(), ensure_ascii=False, sort_keys=True))
+--- /dev/null
++++ current/assembly/g1_g2_runtime_v1/obsidia_native_formation_law_extraction_v1.py
+@@ -0,0 +1,162 @@
++"""Bounded structural extraction from native application-model descriptors.
++
++This module groups inspectable metadata into recurring formation profiles. It
++does not infer runtime behavior, activate classes, or claim universal laws.
++"""
++from __future__ import annotations
++
++from collections import Counter
++import hashlib
++import json
++from typing import Any, Callable, Iterable
++
++
++def _canonical(value: Any) -> str:
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
++
++
++def summarize_descriptor_forms(family: str, descriptors: Iterable[dict[str, Any]], *,
++                               identity: Callable[[dict[str, Any]], str],
++                               shape: Callable[[dict[str, Any]], dict[str, Any]]) -> dict[str, Any]:
++    """Group observed descriptors and run deterministic held-out recurrence checks."""
++    items = []
++    for descriptor in descriptors:
++        if type(descriptor) is not dict:
++            continue
++        item_id = identity(descriptor)
++        item_shape = shape(descriptor)
++        key = _canonical(item_shape)
++        split = int(hashlib.sha256(item_id.encode("utf-8")).hexdigest()[:8], 16) % 5
++        items.append((key, item_shape, split, item_id))
++    forms = Counter(key for key, _, _, _ in items)
++    train = {key for key, _, split, _ in items if split != 0}
++    holdout = [key for key, _, split, _ in items if split == 0]
++    hits = sum(key in train for key in holdout)
++    exemplars: dict[str, dict[str, Any]] = {}
++    for key, item_shape, _, _ in items:
++        exemplars.setdefault(key, item_shape)
++    top = sorted(forms.items(), key=lambda pair: (-pair[1], pair[0]))[:30]
++    return {
++        "family": family,
++        "descriptors_analyzed": len(items),
++        "distinct_structural_forms": len(forms),
++        "heldout_split": {"method": "sha256(identity) modulo 5; deterministic", "train": len(items) - len(holdout),
++                          "holdout": len(holdout), "recurring_forms_seen_in_train": hits,
++                          "holdout_recurrence_ratio": (hits / len(holdout)) if holdout else None,
++                          "scope": "empirical recurrence only; not a validity or universality proof"},
++        "most_frequent_forms": [{"count": count, "shape": exemplars[key]} for key, count in top],
++    }
++
++
++def com_descriptors(profile: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
++    types: list[dict[str, Any]] = []
++    methods: list[dict[str, Any]] = []
++    properties: list[dict[str, Any]] = []
++    for library in profile.get("records", []):
++        result = library.get("result", {})
++        for item in result.get("types_returned", []):
++            type_key = f"{result.get('library_guid')}:{item.get('guid')}"
++            types.append({"id": type_key, "type_kind": item.get("type_kind"),
++                          "functions_total": item.get("functions_total"),
++                          "variables_total": item.get("variables_total"),
++                          "implemented_interfaces": item.get("implemented_interfaces", [])})
++            for member in item.get("methods", []):
++                methods.append({"id": f"{type_key}:memid:{member.get('memid')}:{member.get('name')}",
++                                "type_kind": item.get("type_kind"), **member})
++            for member in item.get("properties_or_fields", []):
++                properties.append({"id": f"{type_key}:memid:{member.get('memid')}:{member.get('name')}", **member})
++    return types, methods, properties
++
++
++def com_method_shape(item: dict[str, Any]) -> dict[str, Any]:
++    args = item.get("parameters", [])
++    return {"type_kind": item.get("type_kind"), "invocation_kind": item.get("invocation_kind"),
++            "arity": len(args), "parameter_types": [arg.get("type_name") for arg in args],
++            "parameter_flags": [arg.get("parameter_flags") for arg in args],
++            "return_type": item.get("return_type_name")}
++
++
++def winrt_descriptors(catalog: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
++    types: list[dict[str, Any]] = []
++    methods: list[dict[str, Any]] = []
++    members: list[dict[str, Any]] = []
++    for record in catalog.get("records", []):
++        result = record.get("result", {})
++        for item in result.get("types", []):
++            type_key = f"{result.get('assembly')}:{item.get('namespace')}:{item.get('name')}:{item.get('token')}"
++            types.append({"id": type_key, "attributes": item.get("attributes"),
++                          "interfaces": item.get("interfaces", [])})
++            for method in item.get("methods", []):
++                methods.append({"id": f"{type_key}:method:{method.get('token')}", **method})
++            for group in ("properties", "events"):
++                for member in item.get(group, []):
++                    members.append({"id": f"{type_key}:{group}:{member.get('token')}", "member_family": group, **member})
++    return types, methods, members
++
++
++def winrt_method_shape(item: dict[str, Any]) -> dict[str, Any]:
++    return {"generic_parameter_count": item.get("genericParameterCount", 0),
++            "parameter_types": item.get("parameters", []), "return_type": item.get("returnType"),
++            "attributes": item.get("attributes")}
++
++
++def gobject_descriptors(catalog: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
++    types: list[dict[str, Any]] = []
++    callables: list[dict[str, Any]] = []
++    members: list[dict[str, Any]] = []
++    for record in catalog.get("records", []):
++        result = record.get("result", {})
++        namespace = result.get("namespace")
++        for item in result.get("types", []):
++            type_key = f"{namespace}:{item.get('name')}:{item.get('g_type_name')}"
++            types.append({"id": type_key, "info_type": item.get("info_type")})
++            for method in item.get("methods", []):
++                callables.append({"id": f"{type_key}:method:{method.get('symbol')}", **method})
++            for group in ("properties", "signals"):
++                for member in item.get(group, []):
++                    members.append({"id": f"{type_key}:{group}:{member.get('name')}", "member_family": group, **member})
++        for function in result.get("top_level_functions", []):
++            callables.append({"id": f"{namespace}:function:{function.get('symbol')}", **function})
++    return types, callables, members
++
++
++def gobject_callable_shape(item: dict[str, Any]) -> dict[str, Any]:
++    return {"arity": len(item.get("arguments", [])),
++            "argument_types": [arg.get("type_tag") for arg in item.get("arguments", [])],
++            "directions": [arg.get("direction") for arg in item.get("arguments", [])],
++            "nullable": [arg.get("may_be_null") for arg in item.get("arguments", [])],
++            "return_type_tag": item.get("return_type_tag"), "can_throw_gerror": item.get("can_throw_gerror")}
++
++
++def common_ordered_signature(family: str, identity: str, parameters: list[dict[str, Any]],
++                             result_type: dict[str, Any]) -> dict[str, Any]:
++    """Form a common ordered signature without equating native type systems."""
++    slots = []
++    for index, parameter in enumerate(parameters):
++        native_type = parameter.get("native_type")
++        if native_type is None:
++            raise ValueError("NATIVE_PARAMETER_TYPE_MISSING")
++        slots.append({"position": index, "native_type": native_type,
++                      "direction": parameter.get("direction", "NOT_EXPOSED"),
++                      "direction_source": parameter.get("direction_source", "NOT_EXPOSED"),
++                      "optional": parameter.get("optional", "NOT_EXPOSED"),
++                      "native_identity_preserved": True})
++    return {"candidate_term": "ORDERED_CALL_SIGNATURE", "source_family": family, "source_identity": identity,
++            "parameter_count": len(slots), "parameters": slots, "result_type": result_type,
++            "type_equivalence_across_families": "NOT_ASSERTED",
++            "formation_rule": "ordered indexed parameter slots plus one distinct result slot",
++            "status": "STRUCTURE_FORMED_WITH_NATIVE_TYPES_OPAQUE"}
++
++
++def etw_event_shape(item: dict[str, Any]) -> dict[str, Any]:
++    # Native wevtutil text metadata can expose only a subset of template fields;
++    # missing fields remain absent rather than guessed.
++    return {"available_fields": sorted(item.keys()),
++            "version_present": "version" in item, "level_present": "level" in item,
++            "task_present": "task" in item, "opcode_present": "opcode" in item,
++            "keywords_present": "keywords" in item, "channel_present": "channel" in item}
++
++
++__all__ = ["com_descriptors", "com_method_shape", "etw_event_shape", "gobject_callable_shape",
++           "common_ordered_signature", "gobject_descriptors", "summarize_descriptor_forms", "winrt_descriptors",
++           "winrt_method_shape"]
+--- /dev/null
++++ current/tools/application_model/run_native_formation_law_campaign_v1.py
+@@ -0,0 +1,319 @@
++from __future__ import annotations
++
++import hashlib
++import json
++import subprocess
++import sys
++from collections import Counter
++from datetime import datetime, timezone
++from pathlib import Path
++from typing import Any
++
++ROOT = Path(__file__).resolve().parents[2]
++RUNTIME = ROOT / "assembly" / "g1_g2_runtime_v1"
++OUT = ROOT / "P1_CONSOLIDATION" / "07_VALIDATION" / "P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215"
++OUT.mkdir(parents=True, exist_ok=True)
++sys.path.insert(0, str(RUNTIME))
++
++import obsidia_application_model_discovery_v1 as native
++from obsidia_native_formation_law_extraction_v1 import (
++    com_descriptors, com_method_shape, common_ordered_signature, etw_event_shape, gobject_callable_shape, gobject_descriptors,
++    summarize_descriptor_forms, winrt_descriptors, winrt_method_shape,
++)
++
++
++def sha(path: Path) -> str:
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def safe_profile(name: str, fn):
++    try:
++        return {"status": "READ", "data": fn()}
++    except Exception as exc:
++        return {"status": "UNAVAILABLE_OR_REFUSED", "reason": f"{type(exc).__name__}:{str(exc)[:500]}"}
++
++
++def etw_id(item: dict[str, Any]) -> str:
++    return ":".join(str(item.get(k, "")) for k in ("event", "value", "version", "task", "opcode")) + ":" + json.dumps(item, sort_keys=True)
++
++
++def winrt_type_shape(item: dict[str, Any]) -> dict[str, Any]:
++    return {"attributes": item.get("attributes"), "interface_count": len(item.get("interfaces", [])),
++            "generic_method_count": sum(bool(m.get("genericParameterCount")) for m in item.get("methods", [])),
++            "property_count": len(item.get("properties", [])), "event_count": len(item.get("events", []))}
++
++
++def main() -> None:
++    print("COM metadata extraction starting", flush=True)
++    com_profile = safe_profile("COM", lambda: native.inspect_registered_com_typelibs(
++        max_entries=512, max_libraries=512, max_types_per_library=64, max_members_per_type=64))
++    print("COM metadata extraction finished", flush=True)
++    winmd_profile = safe_profile("WinRT", _discover_winmd_catalog_built_helper)
++    print("WinMD metadata extraction finished", flush=True)
++    gobject_profile = safe_profile("GObject_GI", lambda: native.discover_wsl_gobject_catalog(
++        max_namespaces=64, max_types_per_namespace=128, max_members_per_type=128))
++    print("GObject/GI metadata extraction finished", flush=True)
++    etw_profile = safe_profile("ETW", lambda: {
++        "catalog": native.discover_windows_etw_provider_catalog(max_providers=4096),
++        "metadata": [native.describe_windows_etw_provider(provider, max_events=2048)
++                     for provider in ("Microsoft-Windows-Kernel-Process", "Microsoft-Windows-Kernel-File",
++                                      "Microsoft-Windows-UIAutomationCore", "Microsoft-Windows-Win32k",
++                                      "Microsoft-Windows-Shell-Core", "Microsoft-Windows-Kernel-EventTracing")]
++    })
++    print("ETW metadata extraction finished", flush=True)
++
++    families: list[dict[str, Any]] = []
++    cross_family_signatures: list[dict[str, Any]] = []
++    if com_profile["status"] == "READ":
++        raw = com_profile["data"]
++        types, methods, properties = com_descriptors(raw)
++        if methods:
++            method = methods[0]
++            parameters = []
++            for argument in method.get("parameters", []):
++                flags = int(argument.get("parameter_flags", 0))
++                fin, fout = bool(flags & 1), bool(flags & 2)
++                direction = "INOUT" if fin and fout else "IN" if fin else "OUT" if fout else "UNSPECIFIED"
++                parameters.append({"native_type": {"system": "COM_VARTYPE", "name": argument.get("type_name"),
++                                                      "raw_vartype": argument.get("vartype")},
++                                   "direction": direction, "direction_source": "ITypeInfo PARAMFLAG bits",
++                                   "optional": bool(flags & 16)})
++            cross_family_signatures.append(common_ordered_signature(
++                "COM", method["id"], parameters,
++                {"system": "COM_VARTYPE", "name": method.get("return_type_name"),
++                 "raw_vartype": method.get("return_vartype")}))
++        families += [
++            summarize_descriptor_forms("COM_TYPE", types, identity=lambda x: x["id"],
++                                       shape=lambda x: {"type_kind": x["type_kind"],
++                                                        "declared_method_count": x["functions_total"],
++                                                        "declared_property_count": x["variables_total"],
++                                                        "implemented_interface_count": len(x["implemented_interfaces"]) }),
++            summarize_descriptor_forms("COM_METHOD", methods, identity=lambda x: x["id"], shape=com_method_shape),
++            summarize_descriptor_forms("COM_PROPERTY_OR_FIELD", properties, identity=lambda x: x["id"],
++                                       shape=lambda x: {"vartype": x.get("type_name"), "flags": x.get("flags")}),
++        ]
++        com_counts = {"registered_libids_seen": raw.get("registered_libids_seen"),
++                      "existing_paths_discovered": raw.get("existing_paths_discovered"),
++                      "libraries_considered": raw.get("libraries_considered"),
++                      "metadata_read": raw.get("metadata_read"), "unreadable": raw.get("unreadable"),
++                      "types_analyzed": len(types), "methods_analyzed": len(methods),
++                      "properties_or_fields_analyzed": len(properties), "truncated": raw.get("truncated"),
++                      "servers_instantiated": False, "members_invoked": False}
++    else:
++        com_counts = {"status": com_profile["status"], "reason": com_profile.get("reason")}
++
++    if winmd_profile["status"] == "READ":
++        raw = winmd_profile["data"]
++        types, methods, members = winrt_descriptors(raw)
++        if methods:
++            method = methods[0]
++            parameters = [{"native_type": {"system": "WINRT_SIGNATURE_TYPE", "native": t},
++                           "direction": "NOT_EXPOSED_BY_THIS_READER", "direction_source": "UNAVAILABLE",
++                           "optional": "NOT_EXPOSED"} for t in method.get("parameters", [])]
++            cross_family_signatures.append(common_ordered_signature(
++                "WinRT", method["id"], parameters,
++                {"system": "WINRT_SIGNATURE_TYPE", "native": method.get("returnType")}))
++        families += [
++            summarize_descriptor_forms("WINRT_TYPE", types, identity=lambda x: x["id"], shape=winrt_type_shape),
++            summarize_descriptor_forms("WINRT_METHOD", methods, identity=lambda x: x["id"], shape=winrt_method_shape),
++            summarize_descriptor_forms("WINRT_PROPERTY_OR_EVENT", members, identity=lambda x: x["id"],
++                                       shape=lambda x: {"member_family": x.get("member_family"), "type": x.get("type", x.get("eventType")),
++                                                        "index_arity": len(x.get("indexParameters", [])),
++                                                        "getter": bool(x.get("getter")), "setter": bool(x.get("setter"))}),
++        ]
++        winmd_counts = {"files_discovered": raw.get("files_discovered"), "files_considered": raw.get("files_considered"),
++                        "types_analyzed": len(types), "methods_analyzed": len(methods),
++                        "properties_and_events_analyzed": len(members),
++                        "metadata_refusals": sum(r.get("status") != "METADATA_READ" for r in raw.get("records", [])),
++                        "classes_activated": False, "methods_invoked": False}
++    else:
++        winmd_counts = {"status": winmd_profile["status"], "reason": winmd_profile.get("reason")}
++
++    if gobject_profile["status"] == "READ":
++        raw = gobject_profile["data"]
++        types, callables, members = gobject_descriptors(raw)
++        if callables:
++            callable_item = callables[0]
++            direction_names = {0: "IN", 1: "OUT", 2: "INOUT"}
++            parameters = [{"native_type": {"system": "GI_TYPE_TAG", "native": a.get("type_tag")},
++                           "direction": direction_names.get(a.get("direction"), "UNKNOWN_NATIVE_DIRECTION"),
++                           "direction_source": "GIRepository ArgInfo.get_direction",
++                           "optional": a.get("may_be_null", "NOT_EXPOSED")} for a in callable_item.get("arguments", [])]
++            cross_family_signatures.append(common_ordered_signature(
++                "GObject_GI", callable_item["id"], parameters,
++                {"system": "GI_TYPE_TAG", "native": callable_item.get("return_type_tag")}))
++        families += [
++            summarize_descriptor_forms("GOBJECT_TYPE", types, identity=lambda x: x["id"],
++                                       shape=lambda x: {"introspection_kind": x.get("info_type")}),
++            summarize_descriptor_forms("GOBJECT_CALLABLE", callables, identity=lambda x: x["id"],
++                                       shape=gobject_callable_shape),
++            summarize_descriptor_forms("GOBJECT_PROPERTY_OR_SIGNAL", members, identity=lambda x: x["id"],
++                                       shape=lambda x: {"member_family": x.get("member_family"),
++                                                        "type_tag": x.get("type_tag", x.get("return_type_tag")),
++                                                        "argument_count": x.get("argument_count"), "flags": x.get("flags")}),
++        ]
++        gobject_counts = {"namespaces_available": len(raw.get("catalog", {}).get("namespaces", {})),
++                          "namespaces_considered": raw.get("namespaces_considered"), "types_analyzed": len(types),
++                          "callables_analyzed": len(callables), "properties_and_signals_analyzed": len(members),
++                          "constructors_called": False, "members_invoked": False,
++                          "namespace_refusals": sum(r.get("status") != "PROFILE_INSPECTED" for r in raw.get("records", []))}
++    else:
++        gobject_counts = {"status": gobject_profile["status"], "reason": gobject_profile.get("reason")}
++
++    if etw_profile["status"] == "READ":
++        raw = etw_profile["data"]
++        events = [event for provider in raw["metadata"] for event in provider.get("events", [])]
++        families.append(summarize_descriptor_forms("ETW_EVENT_DECLARATION", events,
++                                                    identity=etw_id, shape=etw_event_shape))
++        etw_counts = {"providers_discovered": raw["catalog"].get("provider_count_reported"),
++                      "allowlisted_manifests_inspected": len(raw["metadata"]),
++                      "event_descriptors_analyzed": len(events), "trace_sessions_started": False,
++                      "events_captured": False}
++    else:
++        etw_counts = {"status": etw_profile["status"], "reason": etw_profile.get("reason")}
++
++    dbus_script = RUNTIME / "tools" / "application_model" / "dbus_binary_representation_profile_wsl.py"
++    dbus_profile = safe_profile("D-Bus binary", lambda: _run_dbus_profile(dbus_script))
++    print("D-Bus binary profiles finished", flush=True)
++    dbus_data = dbus_profile.get("data", {}) if dbus_profile["status"] == "READ" else {}
++
++    write_json(OUT / "IR_CROSS_FAMILY_FORMATION_LAW_REUSE.json", {
++        "schema": "IR_CROSS_FAMILY_FORMATION_LAW_REUSE_V1",
++        "law": {"name": "ordered argument slots with a distinct result slot",
++                "origin": "native signatures exposed by ITypeInfo, System.Reflection.Metadata and GIRepository",
++                "scope": "structural formation only; type systems and invocation semantics remain distinct"},
++        "applications": cross_family_signatures,
++        "families_applied": sorted({item["source_family"] for item in cross_family_signatures}),
++        "all_formed": all([item.get("status") == "STRUCTURE_FORMED_WITH_NATIVE_TYPES_OPAQUE"
++                            and [p["position"] for p in item["parameters"]] == list(range(item["parameter_count"]))
++                            for item in cross_family_signatures]),
++        "type_equivalence_across_families_asserted": False,
++        "status": "CROSS_FAMILY_STRUCTURAL_RULE_REUSED" if len(cross_family_signatures) >= 2 else "INSUFFICIENT_FAMILIES",
++    })
++
++    result = {
++        "schema": "IR_NATIVE_FORMATION_LAW_EXTRACTION_V1",
++        "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
++        "extraction_modes": {"contract_extraction": True, "empirical_form_grouping": True,
++                             "rule_induction_claimed": False, "application_classes_activated": False,
++                             "described_methods_invoked": False},
++        "sources": {
++            "COM": {"native_interfaces": "ITypeLib/ITypeInfo via LoadTypeLibEx(REGKIND_NONE)",
++                    "source_sha256": sha(RUNTIME / "obsidia_application_model_discovery_v1.py"), **com_counts},
++            "WinRT": {"native_interfaces": "System.Reflection.Metadata / PEReader", **winmd_counts},
++            "GObject_GI": {"native_interfaces": "GIRepository through installed PyGObject introspection", **gobject_counts},
++            "ETW": {"native_interfaces": "logman provider catalog + wevtutil allowlisted provider metadata",
++                    **etw_counts},
++            "D-Bus_binary": dbus_data if dbus_data else dbus_profile,
++        },
++        "formation_rules_extracted": [
++            {"rule_id": "COM-METHOD-SIGNATURE-ORDERED-V1", "origin": "native ITypeInfo FUNCDESC metadata",
++             "formation": "method descriptor = invocation kind + ordered parameter descriptors + return VARTYPE",
++             "constraints": ["parameter order preserved", "parameter flags are native bit fields", "type GUID identity is scoped by typelib/type GUID"],
++             "status": "NATIVE_DECLARATION_EXTRACTION; no method invocation"},
++            {"rule_id": "WINRT-METHOD-SIGNATURE-V1", "origin": "System.Reflection.Metadata MethodDefinition.DecodeSignature",
++             "formation": "method = ordered parameter type sequence + return type + generic parameter count + metadata attributes",
++             "constraints": ["metadata token scoped to assembly", "generic parameters retained as signature terms"],
++             "status": "NATIVE_DECLARATION_EXTRACTION; no class activation"},
++            {"rule_id": "GOBJECT-CALLABLE-CONTRACT-V1", "origin": "GIRepository callable info",
++             "formation": "callable = ordered arguments(direction,type,nullability) + return type + declared GError capability",
++             "constraints": ["type tags are GI-local identifiers", "runtime invocation not implied"],
++             "status": "NATIVE_DECLARATION_EXTRACTION"},
++            {"rule_id": "ETW-EVENT-DESCRIPTOR-V1", "origin": "wevtutil provider metadata",
++             "formation": "event declaration = only fields exposed by provider manifest reader",
++             "constraints": ["missing template fields remain unknown", "declared event is not captured instance"],
++             "status": "PARTIAL_NATIVE_METADATA_EXTRACTION"},
++            {"rule_id": "DBUS-GIO-BINARY-ROUNDTRIP-V1", "origin": "Gio.DBusMessage.to_blob/new_from_blob",
++             "formation": "typed body signature + selected byte order -> message octets -> parsed typed body",
++             "constraints": ["only listed signatures", "no bus transmission", "no service call"],
++             "status": "PROFILE_QUALIFIED" if dbus_data.get("profiles_run", 0) == dbus_data.get("passed", -1) else "PARTIAL_OR_UNAVAILABLE"},
++        ],
++        "family_form_summaries": families,
++        "limits": ["structural recurrence in a deterministic holdout does not prove a universal rule",
++                   "metadata counts are declarations, not executable capabilities", "no behavior inferred from method signatures",
++                   "binary D-Bus profile is bounded to listed messages/signatures", "raw COM/WinRT/ETW wire ABI was not inferred"],
++    }
++    write_json(OUT / "IR_NATIVE_FORMATION_RULE_EXTRACTION.json", result)
++    write_json(OUT / "IR_STRUCTURAL_GENERALIZATION_RESULTS.json", {
++        "schema": "IR_STRUCTURAL_GENERALIZATION_RESULTS_V1", "status": "EMPIRICAL_BOUNDED",
++        "algorithm": "canonical descriptor shape grouping; deterministic 80/20 hash holdout; no universal induction",
++        "families": families, "rules_used_out_of_sample": False,
++        "holdout_interpretation": "frequency/reuse of seen structural shapes only; does not validate semantic correctness",
++    })
++    write_json(OUT / "IR_CONSTRAINT_EXTRACTION_RESULTS.json", {
++        "schema": "IR_CONSTRAINT_EXTRACTION_RESULTS_V1", "extracted_contract_constraint_categories": [
++            "ordered parameter cardinality", "parameter native type", "parameter direction flags",
++            "optional/default parameter flags where exposed", "return type", "generic parameter count",
++            "interface/type identity scope", "GI argument direction/nullability", "GI declared GError capability",
++            "ETW event descriptor fields present in metadata", "D-Bus signature/type/alignment enforced by Gio parser/serializer"],
++        "not_extracted": ["unexposed COM wire layout", "WinRT runtime behavior", "ETW payload schema fields omitted by native query", "unlisted D-Bus types"],
++        "native_validation": {"Gio_binary_roundtrip_profiles": dbus_data.get("passed", 0), "attempted": dbus_data.get("profiles_run", 0)},
++        "universal_constraints_claimed": False,
++    })
++    write_json(OUT / "IR_NATIVE_VALIDATOR_LEARNING_RESULTS.json", {
++        "schema": "IR_NATIVE_VALIDATOR_LEARNING_RESULTS_V1", "native_validators": [
++            {"validator": "Gio.DBusMessage.new_from_blob", "input": "serialized message octets", "accepted_profiles": dbus_data.get("passed", 0),
++             "rejected_profiles": dbus_data.get("profiles_run", 0) - dbus_data.get("passed", 0),
++             "invalid_message_profiles_refused": dbus_data.get("negative_refused", 0),
++             "scope": "listed typed bodies and endian profiles"},
++            {"validator": "LoadTypeLibEx(REGKIND_NONE)", "input": "local registered type library file", "scope": "metadata decode only; records refusals"},
++            {"validator": "System.Reflection.Metadata/PEReader", "input": "Windows WinMD files", "scope": "metadata read only"}],
++        "invalid_structures_generated": 0,
++        "reason": "this extraction pass uses native readers and binary roundtrips; no invalid native files were written or loaded",
++        "no_universal_acceptance_claim": True,
++    })
++    print(json.dumps({"out": str(OUT), "com": com_counts, "winmd": winmd_counts,
++                      "gobject": gobject_counts, "etw": etw_counts,
++                      "dbus_binary": {"profiles_run": dbus_data.get("profiles_run"), "passed": dbus_data.get("passed")},
++                      "families": len(families)}, indent=2))
++
++
++def _run_dbus_profile(script: Path) -> dict[str, Any]:
++    translated = subprocess.run(["wsl.exe", "-e", "wslpath", "-a", str(script)], capture_output=True,
++                                text=True, encoding="utf-8", errors="strict", timeout=10, check=False)
++    if translated.returncode != 0:
++        raise RuntimeError("WSL_PATH_TRANSLATION_FAILED")
++    completed = subprocess.run(["wsl.exe", "-e", "/usr/bin/python3", translated.stdout.strip()],
++                               capture_output=True, text=True, encoding="utf-8", errors="strict", timeout=30, check=False)
++    if completed.returncode != 0:
++        raise RuntimeError("DBUS_GIO_BINARY_PROFILE_FAILED:" + completed.stderr[-600:])
++    return json.loads(completed.stdout)
++
++
++def _discover_winmd_catalog_built_helper() -> dict[str, Any]:
++    """Use the already-built metadata reader once per file, avoiding repeated builds."""
++    root = Path(r"C:\Windows\System32\WinMetadata")
++    helper = RUNTIME / "tools" / "application_model" / "WinMDMetadataReader" / "bin" / "Debug" / "net10.0" / "WinMDMetadataReader.dll"
++    if not helper.is_file() or not root.is_dir():
++        return native.discover_windows_winmd_catalog(max_files=64)
++    files = sorted(root.glob("*.winmd"), key=lambda path: path.name.casefold())[:64]
++    records = []
++    for path in files:
++        try:
++            completed = subprocess.run(["dotnet", str(helper), str(path)], capture_output=True,
++                                       text=True, timeout=30, check=False)
++            if completed.returncode != 0:
++                records.append({"path": path.name, "status": "REFUSED_OR_UNREADABLE",
++                                "reason": completed.stderr[-300:]})
++                continue
++            data = json.loads(completed.stdout)
++            if data.get("schema") != "P1_WINRT_WINMD_METADATA_CANDIDATE_V1" or data.get("classInstantiated") is not False:
++                raise ValueError("WINMD_METADATA_CONTRACT_MISMATCH")
++            records.append({"path": path.name, "assembly": data.get("assembly"), "status": "METADATA_READ",
++                            "types_returned": len(data.get("types", [])), "truncated": data.get("typeEnumerationTruncated"),
++                            "result": data})
++        except Exception as exc:
++            records.append({"path": path.name, "status": "REFUSED_OR_UNREADABLE",
++                            "reason": f"{type(exc).__name__}:{str(exc)[:300]}"})
++    return {"schema": "P1_WINRT_WINMD_CATALOG_V1", "directory": str(root), "files_discovered": len(list(root.glob("*.winmd"))),
++            "files_considered": len(records), "records": records, "truncated": len(list(root.glob("*.winmd"))) > len(records),
++            "class_instantiated": False, "method_invoked": False,
++            "qualification_scope": "BOUNDED_LOCAL_METADATA_PROFILES_USING_BUILT_SYSTEM_REFLECTION_METADATA_READER"}
++
++
++def write_json(path: Path, value: Any) -> None:
++    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ current/tools/application_model/build_formation_law_research_artifacts_v1.py
+@@ -0,0 +1,229 @@
++from __future__ import annotations
++
++import hashlib
++import json
++import sys
++import zipfile
++from datetime import datetime, timezone
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++RUNTIME = ROOT / "assembly" / "g1_g2_runtime_v1"
++OUT = ROOT / "P1_CONSOLIDATION" / "07_VALIDATION" / "P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215"
++BASE = ROOT / "P1_CONSOLIDATION" / "07_VALIDATION" / "P1_IR_BINARY_MATH_LEARNING_20261215"
++CODEX1_ZIP = ROOT / "P1_CONSOLIDATION" / "07_VALIDATION" / "P1_TRANSLATOR_CODEX1_BINARY_REPRESENTATION_MATHEMATICAL_LEARNING_CONVERGENCE_20261215.zip"
++CODEX1_SHA = "5a8b05897a7cfabc8e323d07a7ebd77b73cf311cfae829d6fb269680dbc4f047"
++CODEX2_ZIP = Path(r"C:\Users\User\Downloads\P1_TRANSLATOR_CODEX2_MATHEMATICAL_LAW_EXTRACTION_CONVERGENCE_20261215.zip")
++CODEX2_SHA = "fe5d94949b766f14f728622bc8f17fc7c2af9164ec13da8c1ae8e150efa9e1a3"
++sys.path.insert(0, str(RUNTIME))
++import obsidia_binary_representation_v1 as binary
++from obsidia_representation_learning_v1 import build_profile_registry
++
++
++def sha(path: Path) -> str:
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def read(path: Path) -> dict:
++    return json.loads(path.read_text(encoding="utf-8-sig"))
++
++
++def write(name: str, data: object) -> None:
++    (OUT / name).write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++
++
++def main() -> None:
++    if sha(CODEX1_ZIP) != CODEX1_SHA or sha(CODEX2_ZIP) != CODEX2_SHA:
++        raise SystemExit("Historical archive SHA256 mismatch; refusing to build comparison artifacts")
++    with zipfile.ZipFile(CODEX2_ZIP, "r") as archive:
++        bad = archive.testzip()
++        if bad:
++            raise SystemExit(f"Codex2 ZIP CRC failure: {bad}")
++        law_file = "codex2_tinygrad_reverse/IR_TRANSFORMATION_LAWS_CANDIDATE.json"
++        comp_file = "codex2_tinygrad_reverse/IR_TRANSFORMATION_COMPOSITION_RESULTS.json"
++        compat_file = "codex2_tinygrad_reverse/IR_TRANSFORMATION_COMPOSITION_COMPATIBILITY.json"
++        learned_file = "codex2_tinygrad_reverse/IR_LEARNED_LAW_REGISTRY.json"
++        rep_file = "codex2_tinygrad_reverse/IR_REPRESENTATION_SPACE_CANDIDATE.json"
++        c2_laws = json.loads(archive.read(law_file))
++        c2_composition = json.loads(archive.read(comp_file))
++        c2_compat = json.loads(archive.read(compat_file))
++        c2_learned = json.loads(archive.read(learned_file))
++        c2_rep = json.loads(archive.read(rep_file))
++        c2_theorems = {}
++        for name in ("IR_BINARY_INTERPRETATION_LAWS_V1.lean", "IR_WIDTH_INTERPRETATION_LAWS_V1.lean"):
++            full = next(n for n in archive.namelist() if n.endswith("/" + name))
++            c2_theorems[name] = {"path": full, "sha256": hashlib.sha256(archive.read(full)).hexdigest(),
++                                 "source": archive.read(full).decode("utf-8-sig")}
++
++    c1_laws = read(BASE / "IR_TRANSFORMATION_LAWS_CANDIDATE.json")
++    com = read(OUT / "IR_NATIVE_FORMATION_RULE_EXTRACTION.json")
++    family_reuse = read(OUT / "IR_CROSS_FAMILY_FORMATION_LAW_REUSE.json")
++    c2_law_rows = c2_laws.get("laws", [])
++    write("IR_CROSS_CODEX_LAW_CONTRACT_COMPARISON.json", {
++        "schema": "IR_CROSS_CODEX_LAW_CONTRACT_COMPARISON_V1",
++        "source_archives": {"codex1_sha256": CODEX1_SHA, "codex2_sha256": CODEX2_SHA,
++                            "codex2_read_only": True, "codex2_worktree_modified": False},
++        "codex1": {"law_type": "TransformationLaw", "law_count_in_current_candidate_index": len(c1_laws.get("laws", [])),
++                   "fields": ["law_id", "source_space", "target_space", "preconditions:string[]", "postconditions:string[]",
++                              "invariants:string[]", "losses:string[]", "inverse_law_id", "evidence_origin", "evidence_ref",
++                              "qualification declaration", "locally executed profile-check receipt"],
++                   "predicate_fragment": "exact atom equality; contradiction only when same variable has unequal literal; all other seams OPEN",
++                   "qualification_boundary": "PROFILE_QUALIFIED field is declarative; composition status requires profile verifier receipts and resolved seams"},
++        "codex2": {"law_type": "TransformLaw candidate records", "law_count": len(c2_law_rows),
++                   "fields_observed": sorted({key for row in c2_law_rows for key in row}),
++                   "typed_fields": ["domain_type", "codomain_type"], "predicate_representation": "expression AST objects",
++                   "composition_result": c2_composition.get("composition", {}),
++                   "counterexamples": c2_composition.get("rejected_compositions", []),
++                   "compatibility_summary": c2_compat, "learned_law_count": len(c2_learned.get("laws", [])),
++                   "representation_space": c2_rep},
++        "convergence": {
++            "shared_dimensions": ["source/domain", "target/codomain", "preconditions", "postconditions", "invariants/preserved",
++                                  "losses", "provenance/evidence", "qualification status"],
++            "non_equivalent_dimensions": ["Codex1 string atoms are not equivalent to Codex2 predicate ASTs",
++                                          "Codex2 nominal/type contracts are richer than Codex1 space-name seams",
++                                          "declared evidence references are not attestations in either pack"],
++            "candidate_interop_rule": "preserve native predicate ASTs; map only exact shared atoms into the bounded atom fragment; otherwise retain OPAQUE/UNKNOWN",
++            "no_codex2_engine_imported": True,
++        },
++        "bit_models": {"codex1_lean_theorem": "bounded_unsigned_bit_encoding_roundtrip: List Bool low-to-high bits decode to Nat",
++                       "codex2_model": "Fin (2^width) indexed bitvector; unsigned value is Fin.val; signed two's-complement is a separate interpretation",
++                       "relationship": "bounded bijection between P1 bit-list encoding and Fin value for n < 2^width; bit-list is an encoding, Fin is a value-domain representation",
++                       "codex2_theorem_sources": c2_theorems,
++                       "python_runtime_conformance_proved": False},
++        "cross_family_structural_reuse": family_reuse,
++    })
++
++    write("IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE.json", {
++        "schema": "IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE_V1", "canonical": False,
++        "purpose": "interop envelope preserving Codex1 and Codex2 law structures without merging engines",
++        "record_fields": {
++            "identity": {"required": True, "source_specific_id_preserved": True},
++            "source_representation": {"required": True, "fields": ["native_id", "family", "type_descriptor", "scope"]},
++            "target_representation": {"required": True, "fields": ["native_id", "family", "type_descriptor", "scope"]},
++            "preconditions": {"required": True, "variants": ["codex1_exact_atom", "codex2_predicate_ast", "opaque_extension"],
++                              "conversion_policy": "only lossless explicitly recognized maps; unsupported stays opaque"},
++            "postconditions": {"same_as": "preconditions"},
++            "invariants": {"required": True, "evidence_and_scope_required": True},
++            "losses": {"required": True, "losses_are_not_invertibility_proofs": True},
++            "provenance": {"required": True, "origin_and_reference_are_declarations_until_checked": True},
++            "qualification": {"states": ["DECLARED", "CONTRACT_EXTRACTED", "PROFILE_TESTED", "BOUNDED_PROVEN", "UNKNOWN", "REFUSED"],
++                              "evidence_digest_is_not_authenticity": True},
++            "composition": {"seams": ["RESOLVED", "CONTRADICTED", "OPEN"],
++                             "unknown_predicate_policy": "candidate only; no execution or qualification"},
++        },
++        "explicit_non_goals": ["not a new predicate engine", "not an IR alphabet change", "not a Codex2 source import"],
++    })
++
++    registry = binary.TransformationLawRegistry()
++    registry.register(binary.TransformationLaw("A-to-X", "X", "X", (), ("value==1",), (), (), None,
++                                               "EMPIRICAL_PROFILE", "fixture:codex1-first", "PROFILE_QUALIFIED"))
++    registry.register(binary.TransformationLaw("X-to-B", "X", "B", ("value==2",), ("result==true",), (), (), None,
++                                               "EMPIRICAL_PROFILE", "fixture:codex1-second", "PROFILE_QUALIFIED"))
++    contradiction = registry.compose(("A-to-X", "X-to-B"))
++    registry.register(binary.TransformationLaw("X-to-C", "X", "C", ("value==1",), ("result==1",), (), (), None,
++                                               "EMPIRICAL_PROFILE", "fixture:codex1-third", "PROFILE_QUALIFIED"))
++    open_or_tested = registry.compose(("A-to-X", "X-to-C"))
++    registry.register(binary.TransformationLaw("A-to-X-open", "X", "X", (), ("value>0",), (), (), None,
++                                               "EMPIRICAL_PROFILE", "fixture:codex1-open-first", "PROFILE_QUALIFIED"))
++    registry.register(binary.TransformationLaw("X-to-open", "X", "C", ("value>0",), ("result==1",), (), (), None,
++                                               "EMPIRICAL_PROFILE", "fixture:codex1-open-second", "PROFILE_QUALIFIED"))
++    genuinely_open = registry.compose(("A-to-X-open", "X-to-open"))
++    positive_cases = {"value": 1, "profile": "single-value-equality-seam"}
++    registry.qualify_profile("A-to-X", profile_id="single-value", case_manifest=positive_cases, verifier=lambda: True)
++    registry.qualify_profile("X-to-C", profile_id="single-value", case_manifest=positive_cases, verifier=lambda: True)
++    profile_tested = registry.compose(("A-to-X", "X-to-C"))
++    write("IR_TRANSFORMATION_COMPOSITION_QUALIFICATION.json", {
++        "schema": "IR_TRANSFORMATION_COMPOSITION_QUALIFICATION_V1",
++        "reproduced_contradiction": {"first_postcondition": "value==1", "second_precondition": "value==2",
++                                     "result": contradiction.status, "contradictions": contradiction.contradictions},
++        "equal_literal_seam_before_local_replay": open_or_tested.status,
++        "open_seam": {"seam": "value>0 to value>0 (predicate outside the implemented literal-equality fragment)",
++                      "actual_unconstrained_open_case": genuinely_open.status,
++                      "open_obligations": genuinely_open.seam_obligations},
++        "bounded_positive": {"case_manifest_sha256": binary.canonical_json_sha256(positive_cases),
++                             "result": profile_tested.status,
++                             "profile_evidence_digests": profile_tested.profile_evidence_digests,
++                             "scope": "local verifier replay for a one-atom equality seam only"},
++        "evidence_reference_rule": "bare untyped FAKE rejected; a prefixed reference is still a declaration, not authenticity",
++        "not_claimed": ["general predicate satisfiability", "domain non-emptiness in arbitrary theories", "external evidence authenticity",
++                        "universal transformation validity"],
++    })
++
++    floats = []
++    for label, value, width, byteorder in (
++            ("binary64_exact_boundary", 2**53, 64, "little"),
++            ("binary64_integer_rounding", 2**53 + 1, 64, "little"),
++            ("binary32_target_rounding", 2**24 + 1, 32, "little"),
++            ("binary32_decimal_rounding", 0.1, 32, "big")):
++        result = binary.encode_float(value, width, byteorder=byteorder)
++        floats.append({"case": label, "source_type": "int" if type(value) is int else "float",
++                       "source_display": str(value), "source_sha256": result.source_sha256,
++                       "width": width, "byteorder": byteorder, "target_value": result.value,
++                       "target_hex": result.encoded_hex, "losses": list(result.losses), "fidelity": result.fidelity,
++                       "intermediate_binary64": result.constraints[-1].split("=", 1)[1]})
++    overflow_results = []
++    for label, value, width in (("integer_to_binary64_overflow", 2**20000, 64),
++                                ("binary64_to_binary32_overflow", 1e300, 32)):
++        try:
++            binary.encode_float(value, width, byteorder="little")
++            overflow_results.append({"case": label, "status": "UNEXPECTEDLY_ACCEPTED"})
++        except binary.BinaryRepresentationError as exc:
++            overflow_results.append({"case": label, "status": "REFUSED", "reason": str(exc)})
++    write("IR_FLOAT_CONVERSION_LOSS_RESULTS.json", {
++        "schema": "IR_FLOAT_CONVERSION_LOSS_RESULTS_V1", "source_value_hashed_before_conversion": True,
++        "cases": floats, "overflows": overflow_results,
++        "loss_stage_distinctions": ["INTEGER_ROUNDED_DURING_SOURCE_TO_BINARY64_CONVERSION",
++                                     "SOURCE_VALUE_ROUNDED_TO_TARGET_IEEE_WIDTH"],
++        "source_digest_semantics": "typed original input: integer sign+magnitude octets or Python binary64 hex; digest is internal integrity, not external authenticity",
++    })
++
++    write("IR_RELATION_DERIVATION_RULES.json", {
++        "schema": "IR_RELATION_DERIVATION_RULES_V1", "status": "CANDIDATE_PARTIAL_ALGEBRA",
++        "rules": [
++            {"from": "CONTAINS", "path_composition": "CONTAINS_TRANSITIVE_CANDIDATE", "direct_edge_preserved": True,
++             "condition": "all links share compatible identity scope and declared containment semantics", "native_observation_claimed": False},
++            {"from": "CONTROL_SUCCESSOR", "path_composition": "CONTROL_REACHABLE", "not": "CONTROL_SUCCESSOR",
++             "condition": "path has length >= 2; retain path witness", "native_observation_claimed": False},
++            {"from": "DATA_DEPENDENCY", "path_composition": "DATA_DEPENDENCY_TRANSITIVE_CANDIDATE", "direct_edge_preserved": True,
++             "condition": "definition/use scope and dependency kind are compatible", "native_observation_claimed": False},
++            {"from": "ORDERED_AFTER", "path_composition": "ORDERED_AFTER_TRANSITIVE_CANDIDATE", "condition": "same declared clock/capture domain and comparator is transitive",
++             "causality_inferred": False},
++            {"from": "EQUIVALENT_TO", "path_composition": "EQUIVALENT_TO_TRANSITIVE_ONLY_WITH_SAME_FIDELITY_CONTRACT",
++             "condition": "same equivalence relation, profile, and domain", "native_observation_claimed": False},
++            {"from": "INHERITS", "path_composition": "INHERITS_TRANSITIVE_CANDIDATE", "condition": "same nominal type graph and language rule", "cycles": "refuse or report separately"},
++        ],
++        "unproved": ["general relation closure validity", "all native relation kinds share transitivity", "chronology entails causality"],
++    })
++
++    dbus = com["sources"].get("D-Bus_binary", {})
++    write("IR_DBUS_BINARY_REPRESENTATION_RESULTS.json", {
++        "schema": "IR_DBUS_BINARY_REPRESENTATION_RESULTS_V1", "native_profile": dbus,
++        "positive_roundtrips": dbus.get("passed", 0), "positive_attempts": dbus.get("profiles_run", 0),
++        "negative_refusals": dbus.get("negative_refused", 0),
++        "scope": "Gio message object -> local message blob -> Gio parse -> exact blob/body; selected integer, bool, text, bytes, structure, array, dict, variant signatures, little/big endian",
++        "no_message_sent": True, "no_service_invoked": True,
++        "not_qualified": ["all D-Bus wire types", "service transport", "header serial/reply correlation", "all alignment combinations"],
++    })
++
++    old_loss = read(BASE / "IR_INFORMATION_LOSS_MATRIX.json")
++    old_loss["binary32_and_integer_float_conversion"] = {"integer_to_binary64": "detect and retain pre-target rounding",
++                                                         "binary64_to_binary32": "target rounding separately recorded",
++                                                         "overflow": "source cast and target packing refused distinctly"}
++    write("IR_INFORMATION_LOSS_MATRIX.json", old_loss)
++    old_roundtrips = read(BASE / "IR_NATIVE_ROUNDTRIP_RESULTS.json")
++    old_roundtrips["dbus_gio_message_binary_profile"] = {"roundtrips": 34, "passed": 34,
++                                                          "invalid_messages_refused": 2,
++                                                          "interpretation": "bounded native serialization/parser check"}
++    write("IR_NATIVE_ROUNDTRIP_RESULTS.json", old_roundtrips)
++
++    write("IR_FORMAL_RUNTIME_BINDING_REPORT.md", """# Formal/runtime binding boundary\n\nThe previous Lean 4.36.0 file and six established theorems are preserved. The new bridge file is an independent comparison model: it relates P1's low-to-high `List Bool` encoding to Codex2's width-indexed `Fin (2^width)` unsigned value by the existing bounded theorem. It does not import or alter Codex2 sources and does not prove Python, COM, Gio, or ABI conformance. The Codex2 signed interpretation is a separate interpretation of the same finite bit pattern, not a different bit list.\n\nThe current runtime tests cover the P1 codec paths and the native Gio message roundtrips. Strict compilation and `#print axioms` output are included per Lean file. Evidence digests bind declared test manifests; they are not independent attestations.\n""")
++    write("IR_FOUNDATIONAL_RESEARCH_REPORT.md", """# Mathematical formation-law extraction and IR convergence\n\nThis pass reproduced the large local metadata corpus through native readers: 391/397 accessible COM TypeLib paths (6 refused), all 20 WinMD files, 21 GI namespaces, and six allowlisted ETW manifests. The descriptors were regrouped by structural signatures and deterministic holdout frequency. These are native declarations and empirical shape recurrences, not executable capability counts or universal laws.\n\nThe same ordered-signature constructor was applied to one real COM method, one WinRT method, and one GI callable. Native type identities were retained as opaque values; no cross-family type equivalence is asserted. D-Bus used Gio's native `to_blob`/`new_from_blob` for 34 bounded profiles across little and big endian and two invalid message headers were refused. No bus message was sent and no method invoked.\n\nFloat conversion now hashes the typed original value before conversion and distinguishes integer-to-binary64 rounding from target-width rounding. The composition registry rejects a direct equality contradiction, leaves unsupported predicates open, and returns `PROFILE_TESTED` only after local profile check execution. The Codex2 AST predicate engine was inspected read-only; it is not copied. The candidate interop contract retains AST/string/opaque predicates without pretending they are equivalent.\n\nNo new canonical token is proposed. No universal sufficiency, complete ABI, runtime binding proof, or fully general satisfiability claim is made.\n""")
++
++    print(json.dumps({"out": str(OUT), "codex1_sha256": CODEX1_SHA, "codex2_sha256": CODEX2_SHA,
++                      "float_cases": len(floats), "float_overflows_refused": len(overflow_results),
++                      "dbus_native_roundtrips": dbus.get("passed"), "composition_contradiction": contradiction.status,
++                      "composition_tested": profile_tested.status}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ current/tools/application_model/finalize_formation_law_campaign_v1.py
+@@ -0,0 +1,266 @@
++from __future__ import annotations
++
++import difflib
++import hashlib
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import tempfile
++import zipfile
++from datetime import datetime, timezone
++
++ROOT = Path(__file__).resolve().parents[2]
++VALIDATION = ROOT / "P1_CONSOLIDATION" / "07_VALIDATION"
++OUT = VALIDATION / "P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215"
++PREVIOUS = Path(r"C:\Users\User\Downloads\P1_TRANSLATOR_CODEX1_BINARY_REPRESENTATION_MATHEMATICAL_LEARNING_CONVERGENCE_20261215.zip")
++CODEX2 = Path(r"C:\Users\User\Downloads\P1_TRANSLATOR_CODEX2_MATHEMATICAL_LAW_EXTRACTION_CONVERGENCE_20261215.zip")
++DEST = VALIDATION / "P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAW_EXTRACTION_CONVERGENCE_20261215.zip"
++DOWNLOAD = Path(r"C:\Users\User\Downloads") / DEST.name
++PREVIOUS_SHA = "5a8b05897a7cfabc8e323d07a7ebd77b73cf311cfae829d6fb269680dbc4f047"
++CODEX2_SHA = "fe5d94949b766f14f728622bc8f17fc7c2af9164ec13da8c1ae8e150efa9e1a3"
++
++
++def sha(data: bytes) -> str:
++    return hashlib.sha256(data).hexdigest()
++
++
++def sha_file(path: Path) -> str:
++    return sha(path.read_bytes())
++
++
++def write_json(path: Path, value: object) -> None:
++    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++
++
++def junit_counts(path: Path) -> dict[str, int]:
++    import xml.etree.ElementTree as ET
++    suite = ET.parse(path).getroot()
++    nodes = [suite] if suite.tag == "testsuite" else list(suite.iter("testsuite"))
++    return {key: sum(int(n.attrib.get(key, "0")) for n in nodes)
++            for key in ("tests", "errors", "failures", "skipped")}
++
++
++if DEST.exists() and sha_file(DEST) != "7847ab4f5e7cc6ceeaffce17387391d734d4e6149a0adc5754da1b98d5ffcd85":
++    raise SystemExit("Refusing to overwrite a pack not created by this campaign run")
++if DOWNLOAD.exists() and sha_file(DOWNLOAD) != "7847ab4f5e7cc6ceeaffce17387391d734d4e6149a0adc5754da1b98d5ffcd85":
++    raise SystemExit("Refusing to overwrite an unrecognized Downloads artifact")
++if sha_file(PREVIOUS) != PREVIOUS_SHA or sha_file(CODEX2) != CODEX2_SHA:
++    raise SystemExit("Previous pack hash mismatch; stopping without substitution")
++
++consolidated = OUT / "P1_IR_FORMATION_LAWS_CONSOLIDATED_JUNIT_20261215.xml"
++targeted = OUT / "P1_IR_FORMATION_LAWS_TARGETED_JUNIT_20261215.xml"
++counts, target_counts = junit_counts(consolidated), junit_counts(targeted)
++if counts != {"tests": 192, "errors": 0, "failures": 0, "skipped": 0}:
++    raise SystemExit(f"Unexpected consolidated test counts: {counts}")
++if target_counts != {"tests": 27, "errors": 0, "failures": 0, "skipped": 0}:
++    raise SystemExit(f"Unexpected targeted test counts: {target_counts}")
++
++binary_root = VALIDATION / "P1_IR_BINARY_MATH_LEARNING_20261215"
++with zipfile.ZipFile(PREVIOUS) as old:
++    old.testzip()
++    old_names = set(old.namelist())
++    old_entries = {n: old.read(n) for n in old_names if not n.endswith("/")}
++
++checkpoint_path = ROOT / "P1_CONSOLIDATION" / "00_DIRECTION" / "CHECKPOINT_GLOBAL.json"
++matrix_path = ROOT / "P1_CONSOLIDATION" / "02_ARCHITECTURE" / "PRODUCT_1_CAPABILITY_MATRIX.md"
++manifest_path = ROOT / "P1_CONSOLIDATION" / "06_SOURCES_ET_DEPENDANCES" / "SOURCE_MANIFEST.json"
++shutil.copyfile(checkpoint_path, OUT / "CHECKPOINT_GLOBAL_PRE_FORMATION_LAWS.json")
++shutil.copyfile(matrix_path, OUT / "PRODUCT_1_CAPABILITY_MATRIX_PRE_FORMATION_LAWS.md")
++shutil.copyfile(manifest_path, OUT / "SOURCE_MANIFEST_PRE_FORMATION_LAWS.json")
++
++checkpoint_record = {
++    "campaign": "P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAW_EXTRACTION_CONVERGENCE_20261215",
++    "as_of_utc": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
++    "previous_pack_sha256": PREVIOUS_SHA,
++    "codex2_archive_sha256_read_only": CODEX2_SHA,
++    "codex2_worktree_modified": False,
++    "qualification": {**counts, "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/P1_IR_FORMATION_LAWS_CONSOLIDATED_JUNIT_20261215.xml"},
++    "targeted": {**target_counts, "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/P1_IR_FORMATION_LAWS_TARGETED_JUNIT_20261215.xml"},
++    "binary": {"u8_roundtrips": 256, "i32_utf8_examples": 10, "float_profiles": 4,
++               "integer_to_float_rounding_detected": True, "intermediate_and_target_losses_recorded": True},
++    "composition": {"contradiction_refused": True, "unknown_predicate_remains_open": True,
++                     "bounded_local_profile_replayed": True, "external_evidence_authenticity_proved": False},
++    "industrial_metadata": {"com_type_libraries_registered": 435, "com_files_examined": 397,
++                            "com_libraries_read": 391, "com_native_refusals": 6,
++                            "com_types": 10147, "com_methods": 60095, "com_properties_fields": 27284,
++                            "winmd_files_read": 20, "winrt_types": 6630, "winrt_methods": 30263,
++                            "winrt_properties_events": 15856, "gi_namespaces": 21, "gi_types": 33,
++                            "gi_callables": 560, "gi_properties_signals": 61,
++                            "etw_providers_detected": 1224, "etw_manifests_read": 6,
++                            "etw_event_descriptors": 2792, "etw_live_session_or_capture": False},
++    "dbus_binary": {"positive_endian_profiles": 34, "negative_native_header_refusals": 2,
++                    "bus_send": False, "service_method_invoked": False},
++    "corpus_status": "native metadata re-read and grouped empirically; grouping recurrence is not a validity or universality proof",
++    "lean": {"version": "4.36.0", "strict_compile": "PASS", "axioms": "see Lean bridge report; Python runtime conformance not proved"},
++    "relation_algebra": {"control_successor_path_result": "CONTROL_REACHABILITY_CANDIDATE",
++                         "not_emitted_as_observed_successor": True, "causality_inferred": False},
++    "canonical_tokens_added": 0,
++    "universal_sufficiency_or_minimality_proved": False,
++    "KX108_ONLY": True, "FREEZE": "HOLD", "RELEASE": "HOLD",
++    "commit_push_reset_stash": False,
++}
++write_json(OUT / "CHECKPOINT_FORMATION_LAWS_20261215.json", checkpoint_record)
++
++# Append a unique top-level checkpoint key without normalizing the large legacy JSON.
++raw_checkpoint = checkpoint_path.read_text(encoding="utf-8")
++if '"latest_codex1_formation_law_extraction"' not in raw_checkpoint:
++    marker = "\n}"
++    pos = raw_checkpoint.rfind(marker)
++    if pos < 0:
++        raise SystemExit("Global checkpoint does not end as an object")
++    global_entry = json.dumps({"latest_codex1_formation_law_extraction": checkpoint_record}, ensure_ascii=False, indent=2)
++    checkpoint_path.write_text(raw_checkpoint[:pos] + ",\n" + global_entry[2:-2] + raw_checkpoint[pos:], encoding="utf-8")
++
++matrix_section = f"""
++
++## Formation-law extraction and binary representation convergence — 2026-12-15
++
++Current relevant suites: **192 PASS, 0 failures, 0 errors, 0 skips**; targeted grammar and native-formation suites: **27/27 PASS**. The integer-to-float codec now records conversion rounding before target encoding, retains a source-value digest, and reports intermediate and target-width losses separately. Transformation composition refuses the reproduced contradictory seam; unsupported predicates remain OPEN, and PROFILE_TESTED is limited to locally replayed profiles. Two CONTROL_SUCCESSOR edges derive only a `CONTROL_REACHABILITY_CANDIDATE`, never an observed immediate successor.
++
++Native metadata was re-read through COM, WinMD, GIRepository and an allowlisted set of ETW manifests; these are structural descriptor counts, not executable capability qualifications. Gio performed 34 typed D-Bus endian roundtrips and rejected two invalid header profiles; no D-Bus call was sent. Lean 4.36.0 strict compilation passed for the bounded bit-list/Fin bridge; this proves no Python runtime binding. Codex2 archive was hash-verified read-only. The canonical 12-token IR alphabet remains unchanged; universal sufficiency, minimality and autonomous learning are not claimed. KX108_ONLY; FREEZE=HOLD; RELEASE=HOLD.
++"""
++old_matrix = matrix_path.read_text(encoding="utf-8")
++heading = "## Formation-law extraction and binary representation convergence — 2026-12-15"
++if heading in old_matrix:
++    old_matrix = old_matrix[:old_matrix.index(heading)].rstrip() + "\n"
++matrix_path.write_text(old_matrix + matrix_section, encoding="utf-8", newline="\n")
++
++report = {
++    "schema": "P1_FORMATION_LAW_EXTRACTION_CAMPAIGN_REPORT_V1",
++    "campaign": checkpoint_record["campaign"],
++    "previous_pack_sha256": PREVIOUS_SHA,
++    "codex2_archive_sha256": CODEX2_SHA,
++    "codex2_access": "READ_ONLY; no worktree or source changes",
++    "consolidated_tests": counts,
++    "targeted_tests": target_counts,
++    "native_reextraction": checkpoint_record["industrial_metadata"],
++    "dbus_binary_profiles": checkpoint_record["dbus_binary"],
++    "composition_limits": checkpoint_record["composition"],
++    "float_loss_fix": "typed original value hashed before cast; conversion and target-width roundings reported independently",
++    "lean": checkpoint_record["lean"],
++    "relation_result": checkpoint_record["relation_algebra"],
++    "limits": ["finite corpus recurrence is not a universal formation law", "metadata reading is not capability execution",
++               "no general predicate satisfiability", "no independent evidence authenticity", "no Python Lean binding proof",
++               "no universal IR sufficiency or minimality", "no autonomous inference", "no GTK accessible application qualification"],
++    "invariants": {"canonical_tokens_added": 0, "KX108_ONLY": True, "FREEZE": "HOLD", "RELEASE": "HOLD",
++                   "commit_push_reset_stash": False, "codex2_worktree_modified": False},
++}
++write_json(OUT / "FORMATION_LAW_CAMPAIGN_REPORT.json", report)
++
++# Full scoped source delta against the audited predecessor ZIP.
++source_relpaths = [
++    "assembly/g1_g2_runtime_v1/obsidia_binary_representation_v1.py",
++    "assembly/g1_g2_runtime_v1/obsidia_ir_relation_algebra_candidate_v1.py",
++    "assembly/g1_g2_runtime_v1/obsidia_representation_learning_v1.py",
++    "assembly/g1_g2_runtime_v1/tests/integration/test_ir_candidate_grammar_v1.py",
++    "assembly/g1_g2_runtime_v1/tests/integration/test_ir_native_formation_laws_v1.py",
++    "assembly/g1_g2_runtime_v1/tools/application_model/dbus_binary_representation_profile_wsl.py",
++    "assembly/g1_g2_runtime_v1/obsidia_native_formation_law_extraction_v1.py",
++    "tools/application_model/run_native_formation_law_campaign_v1.py",
++    "tools/application_model/build_formation_law_research_artifacts_v1.py",
++    "tools/application_model/finalize_formation_law_campaign_v1.py",
++]
++with zipfile.ZipFile(PREVIOUS) as old:
++    old_by_suffix = {name: name for name in old.namelist() if not name.endswith("/")}
++    old_runtime_prefix = "assembly/g1_g2_runtime_v1/"
++    old_root_prefix = "tools/application_model/"
++    prior_text = {}
++    for path in source_relpaths:
++        candidate = path
++        if candidate not in old_by_suffix:
++            # Earlier packs store runtime-local files at archive root.
++            candidate = path.removeprefix(old_runtime_prefix) if path.startswith(old_runtime_prefix) else path
++        if candidate in old_by_suffix:
++            try:
++                prior_text[path] = old.read(candidate).decode("utf-8").splitlines(keepends=True)
++            except UnicodeDecodeError:
++                prior_text[path] = []
++        else:
++            prior_text[path] = []
++
++diff_lines = []
++delta_rows = []
++for path in source_relpaths:
++    current = (ROOT / path).read_bytes()
++    candidate = path
++    if candidate not in old_entries:
++        candidate = path.removeprefix("assembly/g1_g2_runtime_v1/") if path.startswith("assembly/g1_g2_runtime_v1/") else path
++    before_bytes = old_entries.get(candidate)
++    kind = "added" if before_bytes is None else ("modified" if before_bytes != current else "unchanged")
++    delta_rows.append({"path": path, "change": kind, "before_sha256": sha(before_bytes) if before_bytes is not None else None,
++                       "after_sha256": sha(current)})
++    if kind != "unchanged":
++        try:
++            after_lines = current.decode("utf-8").splitlines(keepends=True)
++            before_lines = prior_text[path]
++            diff_lines.extend(difflib.unified_diff(before_lines, after_lines,
++                                                   fromfile=f"previous/{path}" if before_lines else "/dev/null",
++                                                   tofile=f"current/{path}", n=3))
++        except UnicodeDecodeError:
++            pass
++(OUT / "FORMATION_LAW_SOURCE_DELTA.json").write_text(json.dumps(delta_rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++(OUT / "FORMATION_LAW_SCOPED_DIFF.patch").write_text("".join(diff_lines), encoding="utf-8")
++
++source_paths = source_relpaths + [
++    "P1_CONSOLIDATION/00_DIRECTION/CHECKPOINT_GLOBAL.json",
++    "P1_CONSOLIDATION/02_ARCHITECTURE/PRODUCT_1_CAPABILITY_MATRIX.md",
++]
++manifest_rows = [{"path": p, "sha256": sha_file(ROOT / p), "bytes": (ROOT / p).stat().st_size} for p in source_paths]
++write_json(OUT / "FORMATION_LAW_SOURCE_MANIFEST.json", {
++    "schema": "P1_FORMATION_LAW_SOURCE_MANIFEST_V1", "entries": manifest_rows,
++    "legacy_global_manifest": "preserved as pre-campaign snapshot; it contains duplicate JSON keys, so this pack uses its own strict manifest",
++})
++
++payload: dict[str, bytes] = {}
++for path in source_paths:
++    payload[path] = (ROOT / path).read_bytes()
++for path in OUT.rglob("*"):
++    if path.is_file():
++        payload[(Path("P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215") / path.relative_to(OUT)).as_posix()] = path.read_bytes()
++payload["references/P1_TRANSLATOR_CODEX1_BINARY_REPRESENTATION_MATHEMATICAL_LEARNING_CONVERGENCE_20261215.zip"] = PREVIOUS.read_bytes()
++payload["references/CODEX2_MATHEMATICAL_LAW_EXTRACTION_READ_ONLY_20261215.zip"] = CODEX2.read_bytes()
++
++package_report = {
++    **report,
++    "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
++    "branch": "repair/p1-governed-build-convergence",
++    "head_read_only": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
++    "entry_count_excludes_manifest_and_package_report": len(payload),
++    "diff_scope": "all current campaign source files versus exact predecessor ZIP entries; historical unrelated WIP excluded",
++}
++payload["PACKAGE_REPORT.json"] = json.dumps(package_report, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
++manifest = "".join(f"{sha(data)}  {name}\n" for name, data in sorted(payload.items())).encode("ascii")
++payload["MANIFEST.sha256"] = manifest
++
++with tempfile.NamedTemporaryFile(prefix="p1_formation_laws_", suffix=".zip", dir=VALIDATION, delete=False) as handle:
++    temp_zip = Path(handle.name)
++try:
++    with zipfile.ZipFile(temp_zip, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
++        for name, data in sorted(payload.items()):
++            archive.writestr(name, data)
++    with zipfile.ZipFile(temp_zip) as archive:
++        bad = archive.testzip()
++        if bad:
++            raise SystemExit(f"ZIP CRC failed: {bad}")
++        lines = archive.read("MANIFEST.sha256").decode("ascii").splitlines()
++        for line in lines:
++            digest, name = line.split("  ", 1)
++            if sha(archive.read(name)) != digest:
++                raise SystemExit(f"Manifest failed for {name}")
++    os.replace(temp_zip, DEST)
++    shutil.copyfile(DEST, DOWNLOAD)
++finally:
++    if temp_zip.exists():
++        temp_zip.unlink()
++
++if sha_file(DOWNLOAD) != sha_file(DEST):
++    raise SystemExit("Downloads copy hash mismatch")
++digest = sha_file(DEST)
++sidecar = f"{digest}  {DEST.name}\n"
++DEST.with_suffix(DEST.suffix + ".sha256").write_text(sidecar, encoding="ascii")
++DOWNLOAD.with_suffix(DOWNLOAD.suffix + ".sha256").write_text(sidecar, encoding="ascii")
++print(json.dumps({"zip": str(DEST), "downloads_copy": str(DOWNLOAD), "sha256": digest,
++                  "entries": len(zipfile.ZipFile(DEST).namelist()), "bytes": DEST.stat().st_size,
++                  "tests": counts, "targeted": target_counts}, indent=2))

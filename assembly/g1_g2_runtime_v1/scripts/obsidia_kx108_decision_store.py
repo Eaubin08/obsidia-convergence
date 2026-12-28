@@ -268,6 +268,8 @@ def _record_bound_fields_for(record: dict) -> tuple:
     if phase == AGENT_PRE_DECISION_PHASE:
         return _AGENT_PRE_RECORD_BOUND_FIELDS
     if phase == PRE_DECISION_PHASE:
+        if "pre_c132_evidence" in record:
+            return _PRE_RECORD_BOUND_FIELDS + ("pre_c132_evidence",)
         return _PRE_RECORD_BOUND_FIELDS
     if phase == POST_DECISION_PHASE and record.get("kx108_pre_decision_record_id"):
         if record.get("sealed_apply_receipt_id"):
@@ -582,6 +584,11 @@ def run_and_persist_kx108_pre_execution_decision(
     pre_execution_context_dir: Optional[Path] = None,
     repo_root: Optional[Path] = None,
     derived_authority_context=None,
+    rule_measurements=None,
+    expected_measurement_bindings=None,
+    c132_replay_store=None,
+    c132_expected_policy_sha256=None,
+    c132_policy_predecessors=None,
 ) -> dict:
     """
     Chemin de production PRE-EXECUTION — phase 1 du gate KX108 deux phases.
@@ -608,7 +615,32 @@ def run_and_persist_kx108_pre_execution_decision(
     """
     binding_error = _validate_pre_binding_context(pre_binding_context)
     if binding_error:
-        return {"status": "REJECTED", "reason": binding_error}
+        return {"status": "REJECTED", "classification": "REFUSED_BEFORE_KERNEL",
+                "reason": binding_error, "kx108_kernel_call_count": 0,
+                "native_authenticated_verdict": False, "decision_record_persisted": False}
+
+    # Freeze the supplied C132 translation inputs before any native evaluation.
+    # The receipt binds this exact JSON value in addition to the translation hash.
+    pre_c132_evidence = None
+    if rule_measurements:
+        try:
+            if not isinstance(rule_measurements, (list, tuple)) or not isinstance(expected_measurement_bindings, dict):
+                raise ValueError("C132_INPUT_SHAPE")
+            rows = [dataclasses.asdict(v) if dataclasses.is_dataclass(v) else v for v in rule_measurements]
+            if not all(isinstance(v, dict) for v in rows):
+                raise ValueError("C132_ROW_SHAPE")
+            encoded = json.dumps({"measurements": rows, "bindings": expected_measurement_bindings},
+                                 sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            if len(encoded.encode("utf-8")) > 2 * 1024 * 1024:
+                raise ValueError("C132_EVIDENCE_SIZE")
+            pre_c132_evidence = json.loads(encoded)
+            pipeline_inputs = json.loads(encoded)
+            rule_measurements = pipeline_inputs["measurements"]
+            expected_measurement_bindings = pipeline_inputs["bindings"]
+        except (TypeError, ValueError, OverflowError, RecursionError):
+            return {"status": "REJECTED", "classification": "REFUSED_BEFORE_KERNEL",
+                    "reason": "PRE_C132_EVIDENCE_NOT_SERIALIZABLE", "kx108_kernel_call_count": 0,
+                    "native_authenticated_verdict": False, "decision_record_persisted": False}
 
     # P0: only canonical, reloaded and verified PRE evidence is admissible.
     # No caller-provided approval flag or synthetic binding is sufficient.
@@ -624,42 +656,88 @@ def run_and_persist_kx108_pre_execution_decision(
             pre_execution_context_dir=pre_execution_context_dir,
             repo_root=repo_root,
             derived_authority_context=derived_authority_context,
+            rule_measurements=rule_measurements,
+            expected_measurement_bindings=expected_measurement_bindings,
         )
     except Exception as exc:
         return {
             "status": "REJECTED",
+            "classification": "REFUSED_BEFORE_KERNEL",
             "reason": "PRE_EVIDENCE_VERIFICATION_UNAVAILABLE:"
                       + type(exc).__name__,
             "kx108_kernel_call_count": 0,
+            "native_authenticated_verdict": False,
+            "decision_record_persisted": False,
         }
 
     if verified.get("status") != "READY_FOR_KX108_PRE_SUBMISSION":
         return {
             "status": "REJECTED",
+            "classification": "REFUSED_BEFORE_KERNEL",
             "reason": "PRE_EVIDENCE_NOT_READY:"
                       + str(verified.get("reason")),
             "kx108_kernel_call_count": 0,
+            "native_authenticated_verdict": False,
+            "decision_record_persisted": False,
         }
 
     if verified.get("pre_binding_context") != pre_binding_context:
         return {
             "status": "REJECTED",
+            "classification": "REFUSED_BEFORE_KERNEL",
             "reason": "PRE_EVIDENCE_BINDING_MISMATCH",
             "kx108_kernel_call_count": 0,
+            "native_authenticated_verdict": False,
+            "decision_record_persisted": False,
         }
 
     if verified.get("pre_tooling_build_state_kwargs") != pre_tooling_build_state_kwargs:
         return {
             "status": "REJECTED",
+            "classification": "REFUSED_BEFORE_KERNEL",
             "reason": "PRE_EVIDENCE_STATE_MISMATCH",
             "kx108_kernel_call_count": 0,
+            "native_authenticated_verdict": False,
+            "decision_record_persisted": False,
         }
+
+    if pre_c132_evidence is not None:
+        from scripts.obsidia_tooling_build_phase_contract_v2 import review_pre_definition
+        E = _batch_execution_module()
+        phase_review = review_pre_definition(E._load_execution(pre_binding_context["batch_execution_id"], execution_dir),
+                                             pre_binding_context, pre_tooling_build_state_kwargs)
+        if phase_review.get("status") != "CANDIDATE_REVIEW_READY":
+            return {"status": "REJECTED", "classification": "REFUSED_BEFORE_KERNEL",
+                    "reason": "PRE_PHASE_CONTRACT:" + phase_review["reason"], "kx108_kernel_call_count": 0,
+                    "native_authenticated_verdict": False, "decision_record_persisted": False}
 
     from sigma.contracts import ToolingBuildState
     from sigma.protocols import run_tooling_build_pipeline
 
     state = ToolingBuildState(**pre_tooling_build_state_kwargs)
-    decision = run_tooling_build_pipeline(state)  # EXACTEMENT UNE FOIS
+    # The host owns the durable store and policy selection. No implicit
+    # creation/reset, no path selected from the measurement or PRE payload.
+    c132_kwargs = {}
+    if any(v is not None for v in (c132_replay_store, c132_expected_policy_sha256, c132_policy_predecessors)):
+        c132_kwargs = dict(c132_replay_store=c132_replay_store,
+            c132_expected_policy_sha256=c132_expected_policy_sha256,
+            c132_policy_predecessors=c132_policy_predecessors)
+    if pre_c132_evidence is not None:
+        from scripts.obsidia_tooling_build_phase_rules_v2 import uses_phase_version, expected_observation, build_context
+        if uses_phase_version(rule_measurements):
+            try:
+                observed = expected_observation(pre_tooling_build_state_kwargs, pre_binding_context,
+                                                phase_review, phase=PRE_DECISION_PHASE)
+                c132_kwargs["phase_rule_context"] = build_context(observed, rule_measurements)
+            except (TypeError, ValueError, KeyError, AttributeError, OverflowError, RecursionError):
+                return {"status":"REJECTED", "classification":"REFUSED_BEFORE_KERNEL",
+                        "reason":"PRE_PHASE_RULE_CONTEXT_INVALID", "kx108_kernel_call_count":0,
+                        "native_authenticated_verdict":False, "decision_record_persisted":False}
+    decision = run_tooling_build_pipeline(
+        state, rule_measurements=rule_measurements,
+        expected_measurement_bindings=expected_measurement_bindings,
+        **c132_kwargs,
+    )  # EXACTEMENT UNE FOIS
     envelope = dataclasses.asdict(decision)
 
     record: dict = {
@@ -681,6 +759,9 @@ def run_and_persist_kx108_pre_execution_decision(
         "canonical_envelope": envelope,
     }
 
+    if pre_c132_evidence is not None:
+        record["pre_c132_evidence"] = pre_c132_evidence
+
     identity_seed = {k: record[k] for k in _PRE_BINDING_CONTEXT_FIELDS}
     identity_seed["decision_phase"] = PRE_DECISION_PHASE
     identity_seed["canonical_envelope"] = envelope
@@ -691,8 +772,16 @@ def run_and_persist_kx108_pre_execution_decision(
     store_result = store_kx108_decision_record(record, store_dir)
     reloaded = load_kx108_decision_record(record["decision_record_id"], store_dir)
     verify_ok, verify_reason = verify_kx108_decision_record_authenticity(reloaded)
+    # Authenticity verification already performs structural/hash validation
+    # before checking the kernel authenticator and canonical-envelope binding.
+    native_authenticated_verdict = bool(verify_ok)
 
     return {
+        "classification": "AUTHENTICATED_NATIVE_VERDICT" if native_authenticated_verdict
+                          else "NATIVE_RESULT_NOT_AUTHENTICATED",
+        "kx108_kernel_call_count": 1,
+        "native_authenticated_verdict": native_authenticated_verdict,
+        "decision_record_persisted": bool(reloaded),
         "decision_record_id": record["decision_record_id"],
         "decision_phase": PRE_DECISION_PHASE,
         "x108_gate": record["x108_gate"],
@@ -950,6 +1039,9 @@ def run_and_persist_kx108_post_execution_decision(
     pre_decision_store_dir: Optional[Path] = None,
     post_decision_store_dir: Optional[Path] = None,
     sealed_evidence_link: Optional[dict] = None,
+    *, rule_measurements=None, expected_measurement_bindings=None,
+    c132_replay_store=None, c132_expected_policy_sha256=None,
+    c132_policy_predecessors=None, phase_result_dir: Optional[Path] = None,
 ) -> dict:
     """
     Chemin de production POST-EXECUTION lié à la décision KX108_PRE exacte (D1).
@@ -1030,6 +1122,19 @@ def run_and_persist_kx108_post_execution_decision(
         return {"status": "REJECTED", "reason": "POST_BINDING_EXECUTION_AUTHORITY_HASH_MISMATCH",
                 "kx108_kernel_call_count": 0}
 
+    # Bind the same PRE action and test obligation, not just its envelope.
+    for field, reason in (
+        ("batch_execution_id", "KX108_PRE_BATCH_ID_MISMATCH"),
+        ("child_execution_id", "KX108_PRE_CHILD_ID_MISMATCH"),
+        ("test_contract_hash", "KX108_PRE_TEST_CONTRACT_HASH_MISMATCH"),
+    ):
+        if pre.get(field) != binding_context.get(field):
+            return {"status": "REJECTED", "reason": reason,
+                    "kx108_kernel_call_count": 0}
+    if envelope.get("test_contract_hash") != binding_context.get("test_contract_hash"):
+        return {"status": "REJECTED", "reason": "POST_BINDING_TEST_CONTRACT_HASH_MISMATCH",
+                "kx108_kernel_call_count": 0}
+
     # Hash PRE dérivé du record RECHARGÉ — jamais de l'appelant.
     kx108_pre_decision_record_hash = pre["decision_record_hash"]
 
@@ -1038,7 +1143,49 @@ def run_and_persist_kx108_post_execution_decision(
     from sigma.protocols import run_tooling_build_pipeline
 
     state = ToolingBuildState(**tooling_build_state_kwargs)
-    decision = run_tooling_build_pipeline(state)  # EXACTEMENT UNE FOIS
+    # Optional evidence transport only: the native Guard retains all authority.
+    # No detached qualification profile, no default trust root or replay store.
+    evidence = (rule_measurements, expected_measurement_bindings,
+                c132_replay_store, c132_expected_policy_sha256, c132_policy_predecessors)
+    if all(value is None for value in evidence):
+        decision = run_tooling_build_pipeline(state)  # EXACTEMENT UNE FOIS
+    else:
+        if (not isinstance(rule_measurements, (list, tuple)) or not rule_measurements
+                or not isinstance(expected_measurement_bindings, dict)
+                or expected_measurement_bindings.get("batch_execution_id") != binding_context["batch_execution_id"]
+                or c132_replay_store is None
+                or not isinstance(c132_expected_policy_sha256, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", c132_expected_policy_sha256)
+                or not isinstance(c132_policy_predecessors, (list, tuple))):
+            return {"status": "REJECTED", "reason": "POST_C132_CONTEXT_INCOMPLETE_OR_MISMATCHED",
+                    "kx108_kernel_call_count": 0}
+        from scripts.obsidia_tooling_build_phase_contract_v2 import review_measured_post
+        phase_review = review_measured_post(envelope, binding_context, pre,
+                                             tooling_build_state_kwargs, phase_result_dir)
+        if phase_review.get("structural_valid") is not True:
+            return {"status": "REJECTED", "reason": "POST_PHASE_CONTRACT:" + phase_review["reason"],
+                    "kx108_kernel_call_count": 0}
+        from scripts.obsidia_tooling_build_phase_rules_v2 import uses_phase_version, expected_observation, build_context
+        phase_kwargs = {}
+        if uses_phase_version(rule_measurements):
+            try:
+                from scripts.obsidia_tooling_build_phase_rules_v2 import freeze_lot
+                rule_measurements = freeze_lot(rule_measurements)
+                observed = expected_observation(tooling_build_state_kwargs, binding_context,
+                                                phase_review, phase=POST_DECISION_PHASE,
+                                                pre=pre, sealed_link=sealed_link)
+                phase_kwargs["phase_rule_context"] = build_context(observed, rule_measurements)
+            except (TypeError, ValueError, KeyError, AttributeError, OverflowError, RecursionError):
+                return {"status":"REJECTED", "reason":"POST_PHASE_RULE_CONTEXT_INVALID",
+                        "kx108_kernel_call_count":0}
+        decision = run_tooling_build_pipeline(
+            state, rule_measurements=rule_measurements,
+            expected_measurement_bindings=expected_measurement_bindings,
+            c132_replay_store=c132_replay_store,
+            c132_expected_policy_sha256=c132_expected_policy_sha256,
+            c132_policy_predecessors=c132_policy_predecessors,
+            **phase_kwargs,
+        )  # EXACTEMENT UNE FOIS
     envelope_dec = dataclasses.asdict(decision)
 
     record: dict = {

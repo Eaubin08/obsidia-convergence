@@ -1,0 +1,944 @@
+{
+  "created_utc": "2026-12-08T09:49:03.538666+00:00",
+  "explicitly_preserved_references": [
+    {
+      "id": "G4P_PC2_REPORTED_VERIFICATION",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/g4p/native_possession_result_pc2.json",
+      "sha256": "6261864f7b0480ec129f634fdd72073d2646f3433f9eab9aa5a5c4e9bbdd26fe",
+      "status": "PC2 reports cryptographic verification and fresh-at-consumption; local hash matches; current freshness not established; verifier identity unauthenticated; nonce not replayed."
+    },
+    {
+      "id": "T93",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r08/genesis/founder_declaration_candidate.json",
+      "sha256": "e1c05f2c1b17b8c83a307a91ee9c52eae945dba9e521f3426ca7e11acd82b023",
+      "status": "Candidate declaration preserved byte-for-byte; unsigned."
+    },
+    {
+      "id": "T95",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r08/genesis/genesis_g4q_transition_candidate.json",
+      "sha256": "489935f42061449f501906ae412fc76daf04610b3f4b0f267e1b2c5f3095ecb5",
+      "status": "Original transition preserved byte-for-byte; includes hash-matched historical G4P report."
+    },
+    {
+      "id": "T98B",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/constituent_signature_response.json",
+      "sha256": "b71c5656fefafc5aabe1b8c44c5f0c48cb91b481568d2fc991110e315ba238e7",
+      "status": "Human-provided signature response preserved; no new signing."
+    },
+    {
+      "id": "T98B_DOSSIER",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/constituent_signature_dossier.json",
+      "sha256": "8fd7e285fcc1fec5c50edd5c7d0620661d5ccaeacfe3377be5f232cb86915f7a",
+      "status": "Original one-hour dossier expired 2026-12-03T21:31:22.537844Z; preserved and not reused."
+    },
+    {
+      "id": "T98B_PACKAGE",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/constituent_signature_package.json",
+      "sha256": "6b821fa29552b69553ecb9bccfa4b2b408a57159a316f73fdb57957c25d26997",
+      "status": "Imported package preserved; source response is not overwritten."
+    },
+    {
+      "id": "T99",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/constituent_signature_verification_receipt.json",
+      "sha256": "872c4b4692c9f4eaa71f009586cc0179db7adc2824338aed4ba00192c4a1aef9",
+      "status": "Cryptographic signature reported valid at 2026-12-03T20:39:37Z; local candidate nonce consumed; not authority."
+    },
+    {
+      "id": "T100",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/genesis_g4q_transition_with_signature_candidate.json",
+      "sha256": "1f62e8ed8d3aa570041f7efd63647602bbcd86e21a4054e13a1f93f25bc6ecc3",
+      "status": "Original transition preserved byte-for-byte; signature validity retained; blockers remain; historical G4P propagation defect fixed in transition producer for future reconstructions."
+    },
+    {
+      "id": "T97_REPLAY_STORE",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/constituent_signature_replay.sqlite",
+      "sha256": "190b2548bfc9f93143bb9b804c96fea0eaccab89ec30c143509c4974a5624bf7",
+      "status": "Protected local anti-replay store; hash only; not opened, copied, reset, or mutated by consolidation."
+    }
+  ],
+  "items": [
+    {
+      "bytes": 673,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/g4p/fresh_challenge.json",
+      "schema": "OBSIDIA_G4P_INDEPENDENT_CHALLENGE_V1",
+      "sha256": "fb6760764b084dd317e60d19aae1bb836fae52c42f794ab8e34217f320b9f9a3"
+    },
+    {
+      "authorizing": false,
+      "bytes": 799,
+      "fresh_possession": true,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/g4p/native_possession_result_pc2.json",
+      "sha256": "6261864f7b0480ec129f634fdd72073d2646f3433f9eab9aa5a5c4e9bbdd26fe",
+      "status": "FRESH_G4P_POSSESSION_CRYPTOGRAPHICALLY_VERIFIED_UNTRUSTED"
+    },
+    {
+      "bytes": 2192,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/sigma_qualification/cand_tb_action_evidence_hold_v1.json",
+      "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+      "sha256": "a6a5402fb6b5daf9dc23ae655d6f729732d237f2a0e4c624f651e99e20754822",
+      "status": "CANDIDATE_REVIEW_REQUIRED"
+    },
+    {
+      "bytes": 2250,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/sigma_qualification/cand_tb_action_forbidden_block_v1.json",
+      "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+      "sha256": "bb03007b2c8d0ec7d6b1c36e7467243d748918d3b581747300efc505b8e6e29d",
+      "status": "CANDIDATE_REVIEW_REQUIRED"
+    },
+    {
+      "bytes": 2089,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/sigma_qualification/cand_tb_scope_drift_hold_v1.json",
+      "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+      "sha256": "8ad1eb5c4657bfbc6b7ecb6336f2a9cc8798e4b30605103b543db140bf731a4b",
+      "status": "CANDIDATE_REVIEW_REQUIRED"
+    },
+    {
+      "bytes": 2065,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/sigma_qualification/cand_tb_scope_evidence_hold_v1.json",
+      "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+      "sha256": "16eeaba15ec7502bcf12e783664a860b344467fad10a3bf3c149212f42077be9",
+      "status": "CANDIDATE_REVIEW_REQUIRED"
+    },
+    {
+      "bytes": 2046,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/sigma_qualification/cand_tb_scope_protected_path_block_v1.json",
+      "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+      "sha256": "0d5dd8c769f958c1eae7160c3593174cd53ef4dc0b0298174b96bb108805c24a",
+      "status": "CANDIDATE_REVIEW_REQUIRED"
+    },
+    {
+      "bytes": 2230,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/sigma_qualification/cand_tb_session_contradiction_block_v1.json",
+      "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+      "sha256": "c0f18decdd039851578e70f01af59246e772a1f4357c1c6c0374a9c78bf5503b",
+      "status": "CANDIDATE_REVIEW_REQUIRED"
+    },
+    {
+      "bytes": 2205,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/sigma_qualification/cand_tb_session_evidence_hold_v1.json",
+      "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+      "sha256": "d072ffd5dd00c5529236010c1638871280f917e48215de8d657043d431b61562",
+      "status": "CANDIDATE_REVIEW_REQUIRED"
+    },
+    {
+      "bytes": 2068,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/sigma_qualification/cand_tb_test_or_gate_not_pass_hold_v1.json",
+      "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+      "sha256": "6126cf3ebd9db9b4ae856e37ab72d5a2c58d9501724da56a18c7650880812c7b",
+      "status": "CANDIDATE_REVIEW_REQUIRED"
+    },
+    {
+      "bytes": 2075,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/sigma_qualification/cand_tb_tests_and_gates_both_fail_block_v1.json",
+      "schema": "P1_TOOLING_BUILD_ATOMIC_RULE_QUALIFICATION_PACKET_V1",
+      "sha256": "7523cd4e9bdf385ae3c0ce45955a530c2dcbc5509d8aea5a869f0138b83f8a5b",
+      "status": "CANDIDATE_REVIEW_REQUIRED"
+    },
+    {
+      "bytes": 909,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r06b/writer_isolation_candidate.json",
+      "schema": "OBSIDIA_GOVERNED_WRITER_ISOLATION_CANDIDATE_V1",
+      "sha256": "2b5c52191e8f65a33a2d30b3a79bccd4fd6af68a146d9bcf905c078c838f45cd",
+      "sovereign_activation": false,
+      "status": "CANDIDATE_CONFIGURATION_ONLY"
+    },
+    {
+      "authorizing": false,
+      "bytes": 1396,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r07a/g4p/pc2_receipt_import_candidate.json",
+      "schema": "OBSIDIA_G4P_POSSESSION_RECEIPT_IMPORT_V1",
+      "sha256": "5de636fab09debddff1ca82de49b8d51df6f7bdd763f9a5017276d3041e3d729",
+      "status": "IMPORTED_HASH_MATCHED_VERIFIER_REPORT_UNAUTHENTICATED"
+    },
+    {
+      "authorizing": false,
+      "bytes": 1220,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r08/genesis/founder_declaration_candidate.json",
+      "schema": "OBSIDIA_FOUNDER_CONSTITUENT_DECLARATION_CANDIDATE_V1",
+      "sha256": "e1c05f2c1b17b8c83a307a91ee9c52eae945dba9e521f3426ca7e11acd82b023",
+      "sovereign_activation": false,
+      "status": "PREPARED_UNSIGNED_CANDIDATE"
+    },
+    {
+      "authorizing": false,
+      "bytes": 10687,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_r08/genesis/genesis_g4q_transition_candidate.json",
+      "schema": "OBSIDIA_P1_GENESIS_G4Q_TRANSITION_CANDIDATE_V1",
+      "sha256": "489935f42061449f501906ae412fc76daf04610b3f4b0f267e1b2c5f3095ecb5",
+      "sovereign_activation": false,
+      "status": "PREPARED_WITH_BLOCKERS"
+    },
+    {
+      "authorizing": false,
+      "bytes": 4474,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/constituent_signature_dossier.json",
+      "schema": "OBSIDIA_FOUNDER_CONSTITUENT_SIGNATURE_DOSSIER_V1",
+      "sha256": "8fd7e285fcc1fec5c50edd5c7d0620661d5ccaeacfe3377be5f232cb86915f7a",
+      "status": "PREPARED_AWAITING_HUMAN_SIGNATURE"
+    },
+    {
+      "authorizing": false,
+      "bytes": 5772,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/constituent_signature_package.json",
+      "schema": "OBSIDIA_FOUNDER_CONSTITUENT_SIGNATURE_PACKAGE_V1",
+      "sha256": "6b821fa29552b69553ecb9bccfa4b2b408a57159a316f73fdb57957c25d26997",
+      "status": "IMPORTED_UNVERIFIED"
+    },
+    {
+      "bytes": 1051,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/constituent_signature_response.json",
+      "schema": "OBSIDIA_FOUNDER_CONSTITUENT_SIGNATURE_RESPONSE_V1",
+      "sha256": "b71c5656fefafc5aabe1b8c44c5f0c48cb91b481568d2fc991110e315ba238e7"
+    },
+    {
+      "authorizing": false,
+      "bytes": 1885,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/constituent_signature_verification_receipt.json",
+      "schema": "OBSIDIA_FOUNDER_CONSTITUENT_SIGNATURE_VERIFICATION_RECEIPT_V1",
+      "sha256": "872c4b4692c9f4eaa71f009586cc0179db7adc2824338aed4ba00192c4a1aef9",
+      "status": "CONSTITUENT_SIGNATURE_CRYPTOGRAPHICALLY_VALID"
+    },
+    {
+      "authorizing": false,
+      "bytes": 11660,
+      "kind": "candidate_artifact",
+      "path": "assembly/g1_g2_runtime_v1/candidate_artifacts/p1_t97/genesis_g4q_transition_with_signature_candidate.json",
+      "schema": "OBSIDIA_P1_GENESIS_G4Q_TRANSITION_CANDIDATE_V1",
+      "sha256": "1f62e8ed8d3aa570041f7efd63647602bbcd86e21a4054e13a1f93f25bc6ecc3",
+      "sovereign_activation": false,
+      "status": "PREPARED_WITH_BLOCKERS"
+    },
+    {
+      "id": "P1_S2_CANDIDATE_INTEGRATION",
+      "kind": "validation_log",
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_CANDIDATE_REGRESSION_44d9c2825712445c96251125915fc536.log",
+      "bytes": 1118,
+      "sha256": "5f5244e0de11721496ebdeae8587d0f10fdd9b4036002ee1ec68f52871aa1e7b",
+      "status": "PASS_WITH_CONDITIONAL_SKIPS",
+      "summary": "420 passed, 5 skipped, 146 subtests; synthetic candidate integration only",
+      "authorizing": false,
+      "sovereign_activation": false
+    },
+    {
+      "id": "P1_S2_GLOBAL_RUNTIME",
+      "kind": "validation_log",
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_b59bba03512d4117ab8a6435abd760d3.log",
+      "bytes": 1590,
+      "sha256": "3d20eaf113f38be8a7191d450f1a58d29ce0025e78b23deb396ffd29718fef5d",
+      "status": "PASS_WITH_CONDITIONAL_SKIPS",
+      "summary": "478 passed, 130 skipped, 146 subtests; zero failures/errors; skipped cases preserve HOLD/absent-source conditions",
+      "authorizing": false,
+      "sovereign_activation": false
+    },
+    {
+      "id": "P1_S2_TARGETED_FIXES",
+      "kind": "validation_log",
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_70081a7305674e048e52667247be5ea8.log",
+      "bytes": 256,
+      "sha256": "3872129dc1a0c533c189528fe2b9bdb7be1b9f656a6f8bc2cccc00c1efceeb7f",
+      "status": "PASS_WITH_CONDITIONAL_SKIPS",
+      "summary": "1 pass, 3 conditional skips",
+      "authorizing": false,
+      "sovereign_activation": false
+    },
+    {
+      "id": "P1_S2_CONDITIONAL_FIXTURES",
+      "kind": "validation_log",
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_9d8d851b864047038eb27a5e8b864298.log",
+      "bytes": 236,
+      "sha256": "6fae184598e004e34c9a836976ac939fbfb333e206a520f9edebcb1e48e87704",
+      "status": "CONDITIONAL_SKIPS",
+      "summary": "4 cases skipped with exact C132/source prerequisites",
+      "authorizing": false,
+      "sovereign_activation": false
+    },
+    {
+      "id": "P1_S2_K1_BASELINE_GUARD",
+      "kind": "validation_log",
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_c9385e8c74f144df83503975491c8d93.log",
+      "bytes": 236,
+      "sha256": "1050f9812f409fd35a74bbb2a0fa358e3333cf81daaadf2d70cb69d47f5d1476",
+      "status": "PASS",
+      "summary": "1 pass; additive C132 propagation and authenticity contract verified",
+      "authorizing": false,
+      "sovereign_activation": false
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_CANDIDATE_REGRESSION_8383d5f1dbf74f25b5b2358bd682cbb1.log",
+      "kind": "regression_run_log",
+      "sha256": "1c05c00a93a95a511634f35b1c0179a80b265d89c115ec4de19f9041a5376389",
+      "bytes": 1096,
+      "status": "candidate_validation_only",
+      "p1_s4": true
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_b43126eb188948d1a17d2211b3aa8356.log",
+      "kind": "regression_run_log",
+      "sha256": "e52d86b5ed10fddacf790cd4f459f95f7530bbfcb63f820ac1e789ceb0725db2",
+      "bytes": 1606,
+      "status": "candidate_validation_only",
+      "p1_s4": true
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_CANDIDATE_REGRESSION_a65e19e1ac824a8eac94f0444c091f6c.log",
+      "kind": "regression_run_log",
+      "sha256": "d8a68a035916f2ae009f809829cfcde368d9c24c51af0832ebbaf5d73b7c82c3",
+      "bytes": 1258,
+      "status": "candidate_validation_only",
+      "p1_s4": true
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_b96922f834704dc99b3427dffa34e4fe.log",
+      "kind": "regression_run_log",
+      "sha256": "ae8f2260e688f2d8d18ad708dd62ebec4e3d46e87a204f40227f12eaedb46284",
+      "bytes": 1606,
+      "status": "candidate_validation_only",
+      "p1_s4": true
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_CANDIDATE_REGRESSION_2cfa472061474ddfa25bf43a57821888.log",
+      "kind": "regression_run_log",
+      "sha256": "35fee17cd188ae1ddebd36cd23dd067e30a31cb6084f0b0b64a7b939f487e6cb",
+      "bytes": 1258,
+      "status": "candidate_validation_only",
+      "p1_s4": true
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_0d90110890564c889188bede43ebc2c3.log",
+      "kind": "regression_run_log",
+      "sha256": "9d150379e9f38795c4eb4c56ac1739f201ebe21806016f8a38a127c7479efb21",
+      "bytes": 1606,
+      "status": "candidate_validation_only",
+      "p1_s4": true
+    },
+    {
+      "path": "P1_CONSOLIDATION/04_PREUVES/P1_S9_EXTENSIBILITY_LAB_RESULT.json",
+      "kind": "synthetic_extensibility_lab_result",
+      "sha256": "53023096250ae06312abaf9d9d0239d43c1dc1d7d3db335e0d894ceccb0175a9",
+      "bytes": 2448,
+      "status": "candidate_synthetic_only",
+      "sovereign_evidence": false
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_S9_REGRESSION_SUMMARY_20261208.log",
+      "kind": "regression_run_summary",
+      "sha256": "77a00486a3ddb169b31856650140805d12d1d588dc76bbb1affbef445442eb59",
+      "bytes": 857,
+      "status": "candidate_validation_only",
+      "P1_S9": true
+    },
+    {
+      "id": "BRODY_F10_LOCAL_CANDIDATE_ARCHIVE_S18",
+      "path": "C:\\Users\\User\\Downloads\\OBSIDIA_BRODY_F10_LOCAL_CANDIDATE_20261210_120754_780.zip",
+      "sha256": "450bc42cd480c8546527fd276a997fa99d000eb71d99dea0cb15b34d3af03460",
+      "status": "INTEGRITY_VERIFIED_AGAINST_SUPPLIED_MANIFEST; LOCAL_CANDIDATE_NOT_AUTHENTICATED; INTEGRATION_UNAUTHORIZED",
+      "manifest_sha256": "8240ac515c915aef03234d654c47b58db616d97972521c86e53ea4c724586c73",
+      "quarantine_path": "C:\\Users\\User\\ObsidiaP1Quarantine\\S18_F10_LOCAL_CANDIDATE_20261210_120754_780",
+      "files": 179,
+      "ast_pass": 179,
+      "functionality": "NOT_DEMONSTRATED: package init and pinned binding dependencies missing; no persistence invoked"
+    },
+    {
+      "bytes": 4960,
+      "kind": "report",
+      "path": "P1_CONSOLIDATION/10_S19_F10_CLOSURE_COMPLEMENT/S19_DEMONSTRATION.md",
+      "schema": "P1_S19_NATIVE_MEMORY_DEMONSTRATION_V1",
+      "sha256": "33204085fc5bd49a279bb87016274bc097fa4c67632d725ad56501c6a1f422c0"
+    },
+    {
+      "bytes": 7194,
+      "kind": "result",
+      "path": "P1_CONSOLIDATION/10_S19_F10_CLOSURE_COMPLEMENT/S19_RESULT.json",
+      "schema": "P1_S19_NATIVE_MEMORY_DEMONSTRATION_V1",
+      "sha256": "506f0fb3388234dab19a01ec0b119d7b69771759461e749f0705b24937492a98"
+    },
+    {
+      "bytes": 22473,
+      "kind": "selection_manifest",
+      "path": "P1_CONSOLIDATION/10_S19_F10_CLOSURE_COMPLEMENT/DEMO_ENV/SELECTION_MANIFEST.json",
+      "schema": "P1_S19_DEMO_SELECTION_MANIFEST_V1",
+      "sha256": "99db6e610a3bfbdcaaf847ac9f56f103e8ab4f474d5b9140251d8e747ceed081"
+    },
+    {
+      "bytes": 1964,
+      "kind": "result",
+      "path": "P1_CONSOLIDATION/12_S21_CONSTITUANT_CONVERGENCE/S21_RESULT.json",
+      "schema": "P1_S21_CONSTITUANT_CONVERGENCE_RESULT_V1",
+      "sha256": "ebbe8b97367ac2218db3cca67ba123b53f72d3d5d472db7d119d5b0a80fb8174"
+    },
+    {
+      "bytes": 744,
+      "kind": "validation",
+      "path": "P1_CONSOLIDATION/12_S21_CONSTITUANT_CONVERGENCE/VALIDATION_S21_RESULTS.json",
+      "schema": "P1_S21_VALIDATION_RESULTS_V1",
+      "sha256": "4484c2a0748b8a7ab31e7ff9c85e7a305d1917bfc3ece2d75cdaf7498a165848"
+    },
+    {
+      "bytes": 21646,
+      "kind": "integrity",
+      "path": "P1_CONSOLIDATION/12_S21_CONSTITUANT_CONVERGENCE/SOURCE_SCOPE_INTEGRITY_RESULT.json",
+      "schema": "P1_SOURCE_SCOPE_INTEGRITY_RESULT_V1",
+      "sha256": "0043cdf9acaa78478c5168fbe3b9efef3e1c826d7faad7f508b194d4cc31ab6d"
+    },
+    {
+      "bytes": 3529,
+      "kind": "unsigned_constituent_act",
+      "path": "P1_CONSOLIDATION/12_S21_CONSTITUANT_CONVERGENCE/ACTE_D10_D12_CANDIDAT.json",
+      "schema": "P1_CONSTITUENT_ACT_CANDIDATE_V1",
+      "sha256": "2334bd6d707e152f018739f086b4d28067f15c423f588b3f380a79d67531bcad"
+    },
+    {
+      "bytes": 2025,
+      "kind": "result",
+      "path": "P1_CONSOLIDATION/13_S22_TECHNICAL_CLOSURE/S22_RESULT.json",
+      "schema": "P1_S22_TECHNICAL_CLOSURE_RESULT_V1",
+      "sha256": "5df8baed91b417626467da5eb78e093100e679b27efef940ecd6f74675f922ba"
+    },
+    {
+      "bytes": 11742,
+      "kind": "report",
+      "path": "P1_CONSOLIDATION/13_S22_TECHNICAL_CLOSURE/S22_CLOTURE_TECHNIQUE.md",
+      "schema": "P1_S22_TECHNICAL_CLOSURE_REPORT",
+      "sha256": "487c4c52917dffdf480366be78babf7ed39c732e05d3a66d5d13c1455a32a19a"
+    },
+    {
+      "bytes": 281063,
+      "kind": "native_runtime_source",
+      "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_constitutional_jurisdiction_v1.py",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53"
+    },
+    {
+      "bytes": 52869,
+      "kind": "native_consumer_source",
+      "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_cognitive_runtime_bridge_v1.py",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "c64fdcd1282120011b1a4d3cef1b27311a8bb6aca195a5fa91242d31337dd1bb"
+    },
+    {
+      "bytes": 11315,
+      "kind": "targeted_tests",
+      "path": "assembly/g1_g2_runtime_v1/tests/integration/test_p1_s31_article11_semantic_neutrality.py",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "aafaf50f33545754684046c5a5f33c15391ef5d7ddca339103f53cfe58205798"
+    },
+    {
+      "bytes": 11123,
+      "kind": "functional_lab_result",
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_ARTICLE11_SEMANTIC_NEUTRALITY_LAB_RESULT_S31_20261212.json",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "05a1a15d035f2d53e3b2d9124e5a02bdf40a7b7cbec6cbab3ed53b0c45130d0b"
+    },
+    {
+      "bytes": 202,
+      "kind": "targeted_validation_log",
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_S31_TARGETED_CLOSURE_20261212.log",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "af21297cd033ea238a5a222c3bc771268e3ed9abb31aa9cf0040549304ec86ee"
+    },
+    {
+      "bytes": 40986,
+      "kind": "global_regression_log",
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_S31_20261212.log",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "d1dc392185f4dd22f31ef8c09e5a757620d8ef5620660eed09eff7bb7ab6ceb8"
+    },
+    {
+      "bytes": 129704,
+      "kind": "unique_disposition_reconciliation",
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_DISPOSITION_RECONCILIATION_S31_20261212.json",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "0dc88ce2f4faba72a57c99d71a6a17022bbd321776a991c32ce14a90acdcccf7"
+    },
+    {
+      "bytes": 338631,
+      "kind": "current_constitutional_matrix",
+      "path": "P1_CONSOLIDATION/01_CONSTITUTION/CONSTITUTION_IMPLEMENTATION_MATRIX.md",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "51dd011f0610184437a38c95136dcaf74b600e6fc2607730ef23c074355a8564"
+    },
+    {
+      "bytes": 32959,
+      "kind": "consolidated_report",
+      "path": "P1_CONSOLIDATION/09_CLOTURE/RAPPORT_CONSOLIDE_P1.md",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "e006eb961ef7389a66d6afa31d0dd24f96ec7857425c5860b5138c875d7f0c91"
+    },
+    {
+      "bytes": 572313,
+      "kind": "global_checkpoint",
+      "path": "P1_CONSOLIDATION/00_DIRECTION/CHECKPOINT_GLOBAL.json",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "b4911cfc156f75caa8ba4a9eab1d5f5b0cf2095a1f8891ab335aaf140f18f0ff"
+    },
+    {
+      "bytes": 72494,
+      "kind": "real_state",
+      "path": "P1_CONSOLIDATION/00_DIRECTION/ETAT_REEL_P1.json",
+      "schema": "P1_S31_ARTICLE11_NEUTRALITY_CLOSURE_V1",
+      "sha256": "f13871ae102c0977ebdc2f65cb9cb76cc7b533d270efda1ca55936d06d008bb6"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/RECONCILIATION.md",
+      "kind": "reunification_audit",
+      "schema": "P1_REUNIFICATION_INTEGRALE_V1",
+      "bytes": 5256,
+      "sha256": "96b4ba1ded86c5ff344b51811fc4656683c76ed50aa746c7321ba64e9fe56449"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/FINAL_VALIDATION_RESULTS.json",
+      "kind": "qualification_result",
+      "schema": "P1_REUNIFICATION_VALIDATION_RESULTS_V1",
+      "bytes": 10579,
+      "sha256": "6febeb29bfcfd304e3832f71d09d360793fb65b0cfcf97747cf20ca6b3df4bc4"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/SOURCE_ARCHIVES/ARCHIVE_SHA256_MANIFEST.json",
+      "kind": "preserved_source_archives",
+      "schema": "P1_REUNIFICATION_SOURCE_ARCHIVES_V1",
+      "bytes": 7684,
+      "sha256": "83f4e444af27e76253e262a54c617aad24ac7c729a9c8bcc199c62ab18443292"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/P1_REUNIFICATION_SHA256_MANIFEST.json",
+      "kind": "evidence_hash_manifest",
+      "schema": "P1_REUNIFICATION_SHA256_V1",
+      "bytes": 29346,
+      "sha256": "9ea1167d9380a106da79cffbabb139b9fac348b735785af638a96f3ca1363ed7"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/NATIVE_GLOBAL_REGRESSION.log",
+      "kind": "native_test_log",
+      "schema": "PYTEST_GLOBAL_WINDOWS",
+      "bytes": 37900,
+      "sha256": "1a64f6fe9e28153ec029eb60a1160189110bac441e7bc01102a95782110ebd5d"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/S35_A_UNIFIED_RUNTIME_RESULT/QUALIFICATION_REPORT.json",
+      "kind": "lab_qualification_result",
+      "schema": "P1_S35_A_CONSOLIDATED_QUALIFICATION_V1",
+      "bytes": 42384,
+      "sha256": "1edcb65410b8f7eefd0d3260155c60633e3b0d2a5148e38bce039bebdb8e9562"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/BLOCKERS_REMAINING.md",
+      "kind": "remaining_blockers",
+      "schema": "P1_REUNIFICATION_BLOCKERS_V1",
+      "bytes": 5638,
+      "sha256": "4d5e2579f5cffee069aefe66300f96e051b4d959688468f8b9c3402d5e414ef6"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/VERDICT_TECHNIQUE_S35_S36.md",
+      "kind": "technical_verdict",
+      "schema": "P1_S35_S36_REUNIFICATION_V1",
+      "bytes": 1632,
+      "sha256": "5499bce23b1fd112382e79251518cba2421519896daa0276410f30be40b7178a"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/QUALIFICATION_TEST_DEDUP_INDEX.json",
+      "kind": "deduplicated_qualification_tests",
+      "schema": "P1_QUALIFICATION_TEST_EXACT_HASH_DEDUP_V1",
+      "bytes": 116016,
+      "sha256": "40d4249c8d3990618f6dcea5507db1568e6353ae2b2193388718f9aa6228e5f1"
+    }
+  ],
+  "preservation": "Original evidence remains at source paths. Hash match establishes byte integrity only, not signer, civil identity, freshness or authority.",
+  "schema": "OBSIDIA_P1_EVIDENCE_INDEX_V1",
+  "updated_utc": "2026-12-13T23:59:00+01:00",
+  "p1_s3_external_proof_status": {
+    "as_of_utc": "2026-12-08T11:51:37.6284603Z",
+    "historic_g4p": {
+      "source_machine_authentication": "not established",
+      "anti_rollback": "not demonstrated",
+      "current_freshness": "not established",
+      "sha256": "6261864f7b0480ec129f634fdd72073d2646f3433f9eab9aa5a5c4e9bbdd26fe",
+      "available": true,
+      "verification": "historically cryptographically verified; fresh at original verification only"
+    },
+    "genesis": {
+      "new_signature_created": false,
+      "t98b": "preserved human signature; historical verification, exact original scope/hash, consumed nonce",
+      "t99_t100": "preserved; T95->T100 history link retained",
+      "t93": "preserved unsigned declaration candidate"
+    },
+    "g4q": {
+      "native_challenge_producer": false,
+      "revocation_snapshot": "no current signed trusted snapshot",
+      "founder_key_binding": "absent",
+      "issuer_policy_recognized": false,
+      "civil_identity": "no recognized issuer proof"
+    },
+    "c132": {
+      "durable_rollback_resistant_replay_consumer": "absent",
+      "review_cli": "cryptographic check may return untrusted; issuer_policy_recognized=false",
+      "attestation": "absent"
+    },
+    "pc2": {
+      "obsidure_synth_session": "absent local historical test source; no authenticated provenance in local runtime/import/git",
+      "brody_f10_transfer_required": false,
+      "required_for_current_technical_closure": false
+    },
+    "conditional_paths": "P1_CONSOLIDATION/07_VALIDATION/PARCOURS_CONDITIONNELS_C132.json"
+  },
+  "p1_s4_validation": {
+    "candidate_log": "P1_CONSOLIDATION/07_VALIDATION/P1_CANDIDATE_REGRESSION_2cfa472061474ddfa25bf43a57821888.log",
+    "candidate_sha256": "35fee17cd188ae1ddebd36cd23dd067e30a31cb6084f0b0b64a7b939f487e6cb",
+    "global_log": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_0d90110890564c889188bede43ebc2c3.log",
+    "global_sha256": "9d150379e9f38795c4eb4c56ac1739f201ebe21806016f8a38a127c7479efb21",
+    "historical_evidence_rewritten": false,
+    "real_signature_or_challenge_created": false,
+    "synthetic_c132_lab_exercise": "VERIFIED_LAB_ONLY; isolated generated keys and fixture; duplicate nonce rejected; independence is not authenticated"
+  },
+  "p1_s5_validation": [
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_CANDIDATE_REGRESSION_17d1eb25e6964cbaa65dbf82ea0855d9.log",
+      "sha256": "ae4e426323b2eb7f8cd7cc78148a78a6825e3c2f8ae66962776b3311da12a79a",
+      "kind": "candidate_regression_log",
+      "status": "427 PASS, 5 SKIP, no failures; candidate only",
+      "real_signature_or_nonce_used": false
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_afaf1604aab142a09df9acc147bdf74f.log",
+      "sha256": "7a98cbb4ee55bb7177b897f6f5e055854baac98bb1f5057412fcdd692f0a286d",
+      "kind": "runtime_regression_log",
+      "status": "485 PASS, 130 SKIP; 124 C132 paths remain conditional",
+      "real_signature_or_nonce_used": false
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/tests/integration/test_p1_genesis_g4q_convergence_v1.py",
+      "sha256": "d7dae18512e967e3ad3582d29e311ffd77217adce63ee69fc23732c1309565d0",
+      "kind": "synthetic_integration_test_source",
+      "status": "native C655 event and authentic C675 publisher exercised in isolated temporary lab; later mandate extension divergence rejected",
+      "real_signature_or_nonce_used": false
+    }
+  ],
+  "p1_s6": [
+    {
+      "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_sigma_rule_measurements_v1.py",
+      "sha256": "de9147e849e58c0210050e21004d74fab5d94a29ae49ac5ca50a6e82533ed961",
+      "kind": "implementation_or_test_source",
+      "status": "modified for S6"
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_vertical_convergence_v1.py",
+      "sha256": "0d34fbb4e75051865681af8884b06a789630f763b19f40d8d7bcc8c455f1039c",
+      "kind": "implementation_or_test_source",
+      "status": "modified for S6"
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/tests/integration/test_p1_s4_authority_chain_v1.py",
+      "sha256": "c4552c573b8a288d626f903f60858a539583b6516f0e36bf1523ab135cd29afd",
+      "kind": "implementation_or_test_source",
+      "status": "modified for S6"
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/tests/integration/test_p1_genesis_g4q_convergence_v1.py",
+      "sha256": "7a806a8293affe38e20934b51cbfdefb20549f70c82210a556e5870501663539",
+      "kind": "implementation_or_test_source",
+      "status": "modified for S6"
+    },
+    {
+      "path": "P1_CONSOLIDATION/RAPPORT_TECHNIQUE_P1_S6.md",
+      "sha256": "782f2513068aee435f3c208e68a03b801b8d39b65e38ae5686a4d76e5de71d7d",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/DECISIONS_FONDATEUR_A_TRANCHER.md",
+      "sha256": "949ba7cdbe09b3c38c56ed6f90aa5b8f74a428083b388573a7ecedd645775c2b",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/PREUVES_EXTERNES_A_OBTENIR.md",
+      "sha256": "2287f2bc0548b591b113e39b06efb93bf88f14b3fb4dfc4742cd8dabb275a7af",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/PROCEDURE_REPRISE_P1_S7.md",
+      "sha256": "73391586d603ba949833c26fd2c9a2e8c9a35e727b1dd5b15146c8234fc8a17c",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/08_INTERVENTIONS_HUMAINES/PROCEDURE_UNIQUE_INTERVENTIONS_HUMAINES.md",
+      "sha256": "9a630a8626a37bbc818f232cbd0f3735912e6c1e65ae7b1b58cc6e7d5b0db909",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/09_CLOTURE/BLOCAGES_REELS_RESTANTS.md",
+      "sha256": "7abbfdb1632c55b8cc79e6c5b6c0aa628d562f73d70ed0a8163ea099ac40440a",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/09_CLOTURE/RAPPORT_CONSOLIDE_P1.md",
+      "sha256": "12a6fdad51a32c5f402414e50e3b290352d15fc703876357484c6a3d46747014",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/DECISIONS_FONDATEUR_A_TRANCHER.md",
+      "sha256": "949ba7cdbe09b3c38c56ed6f90aa5b8f74a428083b388573a7ecedd645775c2b",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/PREUVES_EXTERNES_A_OBTENIR.md",
+      "sha256": "2287f2bc0548b591b113e39b06efb93bf88f14b3fb4dfc4742cd8dabb275a7af",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/PROCEDURE_REPRISE_P1_S7.md",
+      "sha256": "73391586d603ba949833c26fd2c9a2e8c9a35e727b1dd5b15146c8234fc8a17c",
+      "kind": "S6 decision/proof/recovery deliverable",
+      "status": "candidate preparation, not an authority or proof"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_S6_TARGETED_REGRESSION_1e279a928b994902ae6a94468ce556db.log",
+      "sha256": "90bce4ebd5be0f0d1d2e55dfa393ec0679f357ed782d32e67500e2b870d6bee5",
+      "kind": "superseded targeted test attempt",
+      "status": "failure identified C875 timestamp variable collision; corrected before final run"
+    },
+    {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_S6_TARGETED_REGRESSION_67b407b9d226409f90bc8be43b2bd113.log",
+      "sha256": "3bf52bead81a24b0e19da0f216c4b0a3e944cac5dce2147055dde5384ab8d651",
+      "kind": "final targeted integrated test log",
+      "status": "22 PASS, no failures/errors; synthetic laboratory only"
+    }
+  ],
+  "p1_s8_validation": {
+    "scope": "synthetic candidate code paths",
+    "targeted_contract_and_R07E_tests": "11 passed",
+    "all_P1_integration_modules": "164 passed",
+    "subtests_passed": 13,
+    "validation_log": "P1_CONSOLIDATION/07_VALIDATION/P1_S8_CANDIDATE_REGRESSION_20261208.log",
+    "legal_or_constitutional_compliance_proof": false,
+    "sovereign_activation_proof": false,
+    "C132_conditional_paths_demonstrated": false,
+    "C132_conditional_path_count": 124
+  },
+  "p1_s9_validation": {
+    "scope": "synthetic candidate code paths plus integrated P1/runtime regression",
+    "candidate_rule_lab": "PASS_NON_SOVEREIGN",
+    "contradiction_rejection": "PASS",
+    "P1_integration": {
+      "passed": 169,
+      "failed": 0,
+      "errors": 0,
+      "subtests_passed": 13
+    },
+    "runtime_global": {
+      "passed": 497,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 130,
+      "subtests_passed": 146
+    },
+    "C132_conditional_paths": {
+      "count": 124,
+      "status": "NOT_DEMONSTRATED"
+    },
+    "legal_or_constitutional_compliance_proof": false,
+    "sovereign_activation_proof": false
+  },
+  "p1_s18": {
+    "updated_utc": "2026-12-10T11:23:37Z",
+    "archive_sha256": "450bc42cd480c8546527fd276a997fa99d000eb71d99dea0cb15b34d3af03460",
+    "manifest_sha256": "8240ac515c915aef03234d654c47b58db616d97972521c86e53ea4c724586c73",
+    "quarantine_path": "C:\\Users\\User\\ObsidiaP1Quarantine\\S18_F10_LOCAL_CANDIDATE_20261210_120754_780",
+    "cryptographic_source_authentication": false
+  },
+  "p1_s19": {
+    "source_archives": [
+      "aec3203b7c60af527b30a83957648e00d43a6e0758f65da4292985bc805b410a",
+      "89434417728cf7f823a24f1f7494a2ff15846e0c13decec758f2022f4af8719d"
+    ],
+    "selected_native_tests": "18_PASS_0_FAIL",
+    "checkpoint_id": "3a75ffcc230a6b0141c21f09badd7610313916f99112e69d06656a6dcd1455e6",
+    "native_cognitive_join": "MEMORY_INFLUENCED_NATIVE_JOIN_AVAILABLE",
+    "historical_certified_pass_count_reused": 0,
+    "result_sha256": "506f0fb3388234dab19a01ec0b119d7b69771759461e749f0705b24937492a98",
+    "selection_manifest_sha256": "99db6e610a3bfbdcaaf847ac9f56f103e8ab4f474d5b9140251d8e747ceed081"
+  },
+  "p1_s20": {
+    "result": "P1_CONSOLIDATION/11_S20_MEMORY_CONSTITUTIONAL_CLOSURE/S20_RESULT.json",
+    "result_sha256": "9483926358ac40f44ff301de904baf6fb4c25a5d7dae2fbe5d35a0d94f779b0e",
+    "runtime_log": "P1_CONSOLIDATION/11_S20_MEMORY_CONSTITUTIONAL_CLOSURE/VALIDATION_P1_S20_RUNTIME.log",
+    "runtime_log_sha256": "67802b7baf568f02de9bee2a4fd5386f1002a316c3f8e21fbe6cdf3d359dec7a",
+    "x143_log": "P1_CONSOLIDATION/11_S20_MEMORY_CONSTITUTIONAL_CLOSURE/VALIDATION_P1_S20_X143.log",
+    "x143_log_sha256": "fedadd77fbb07f11ecd5782fddb788ccedf95ff2e2b95d09ec37f959d6d6a8f4",
+    "counts": {
+      "p1_runtime_pass": 39,
+      "p1_runtime_fail": 0,
+      "p1_runtime_skip": 0,
+      "x143_pass": 18,
+      "x143_fail": 0
+    },
+    "synthetic_lab_only": true,
+    "historical_certified_pass_reused": 0,
+    "global_regression_rerun": false
+  },
+  "p1_s21": {
+    "status": "38 P1 PASS and 18 X143 PASS; candidate-only; no activation",
+    "items": [
+      "P1_CONSOLIDATION/12_S21_CONSTITUANT_CONVERGENCE/S21_RESULT.json",
+      "P1_CONSOLIDATION/12_S21_CONSTITUANT_CONVERGENCE/VALIDATION_S21_RESULTS.json",
+      "P1_CONSOLIDATION/12_S21_CONSTITUANT_CONVERGENCE/SOURCE_SCOPE_INTEGRITY_RESULT.json",
+      "P1_CONSOLIDATION/12_S21_CONSTITUANT_CONVERGENCE/ACTE_D10_D12_CANDIDAT.json"
+    ],
+    "source_scope": "59/59 matching",
+    "signature": "none created",
+    "official_maturity_promoted": false
+  },
+  "p1_s22": {
+    "status": "296 P1 tests + 13 subtests and 18 X143 selected tests pass; no activation",
+    "items": [
+      "P1_CONSOLIDATION/13_S22_TECHNICAL_CLOSURE/S22_RESULT.json",
+      "P1_CONSOLIDATION/13_S22_TECHNICAL_CLOSURE/S22_CLOTURE_TECHNIQUE.md"
+    ],
+    "source_archive_collection_reopened": false,
+    "official_functional_promotions": 0
+  },
+  "p1_d10_d12_signature_closure": {
+    "status": "PERSONALLY_SIGNED_AND_CRYPTOGRAPHICALLY_VERIFIED",
+    "receipt_digest": "f1ceddfb800ccdcae6fd3a5afc0f7b06a9f4c3e975ed32bfa3a1042de88bb587",
+    "receipt_file_sha256": "5d3200a0a2a55f96d4dda032f1eaa0c627ee86e25a9db52e6aa9add1601ab502",
+    "artifact_manifest": "P1_CONSOLIDATION/14_D10_D12_SIGNATURE_CLOSURE/ARTEFACTS_SHA256.json",
+    "report": "P1_CONSOLIDATION/14_D10_D12_SIGNATURE_CLOSURE/D10_D12_SIGNATURE_CLOSURE.md",
+    "signature_verify_rerun": false,
+    "authority_qualification": "NOT_ESTABLISHED"
+  },
+  "p1_s22_source_recognition_translation": {
+    "status": "PENDING_EXPLICIT_SCOPE_RECOGNITION",
+    "construction_scope_status": "IN_SCOPE_NON_EXECUTING_CONSTRUCTION_REFERENCE",
+    "scope_sha256": "957e257acb6fa4759611e62baf0c45826db5fd9c574ab6817d59108309e000a7",
+    "files_checked": 59,
+    "files_matching": 59,
+    "authority_qualification": "CONSTITUENT_ROOT_PINNED_AND_D1_D8_POLICY_AUTHENTICATED",
+    "native_pin_consumed": true,
+    "native_g4q_policy": {
+      "status": "CRYPTOGRAPHICALLY_VERIFIED_PINNED_POLICY_CANDIDATE",
+      "cryptographic_signature_valid": true,
+      "root_recognized": true,
+      "authorizing": false,
+      "sovereign_activation": false,
+      "root_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+      "policy_sha256": "ad692ff005f534921962d571584700c2b661bd3a5df594c049b8e60771f69a70"
+    },
+    "native_module": {
+      "origin": "C:\\Users\\User\\obsidia-convergence-p1-build-repair\\assembly\\g1_g2_runtime_v1\\scripts\\obsidia_p1_genesis_g4q_v1.py",
+      "sha256": "e1ee2ab89df3d032c3546ee8058fd3320e6b2cb5c12374a7dbb68f04ce93dda7",
+      "pinned_root_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2"
+    },
+    "policy_artifact": {
+      "path": "C:\\Users\\User\\obsidia-convergence-p1-build-repair\\P1_CONSOLIDATION\\03_AUTORITES\\G4Q_CONSTITUENT_ROOT_SIGNED_POLICY_CANDIDATE.json",
+      "sha256": "750b09195d4d998a5a61285554c4eefffc15d4f14b57bdbdaef50618f5e71982",
+      "imported_status_label": "IMPORTED_CRYPTOGRAPHICALLY_VALID_UNRECOGNIZED_CANDIDATE",
+      "policy_id": "G4Q-CONSTITUENT-ROOT-POLICY-INITIAL"
+    },
+    "blockers": [],
+    "recognition_recorded": false,
+    "remaining_condition": "EXPLICIT_SCOPE_RECOGNITION_ATTESTATION",
+    "historical_git_provenance": "NOT_ESTABLISHED",
+    "integration_authorized": false,
+    "execution_admissibility": "KX108_ONLY",
+    "G4Q_CIVIL_ADMISSION": "HOLD",
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "sources_activated": false,
+    "integrity_result": "P1_CONSOLIDATION/12_S21_CONSTITUANT_CONVERGENCE/SOURCE_SCOPE_INTEGRITY_RESULT.json"
+  },
+  "p1_s31_article11_neutrality_closure": {
+    "status": "105/105 unique dispositions have bounded functional demonstration records; Article 11 newly demonstrated in S31. Global regression 706 PASS, 0 FAIL, 0 ERROR, 130 SKIP, 146 subtests PASS.",
+    "result": "P1_CONSOLIDATION/07_VALIDATION/P1_DISPOSITION_RECONCILIATION_S31_20261212.json",
+    "lab_result": "P1_CONSOLIDATION/07_VALIDATION/P1_ARTICLE11_SEMANTIC_NEUTRALITY_LAB_RESULT_S31_20261212.json",
+    "targeted_log": "P1_CONSOLIDATION/07_VALIDATION/P1_S31_TARGETED_CLOSURE_20261212.log",
+    "global_log": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_S31_20261212.log",
+    "new_test_functions": 4,
+    "targeted_pass": 5,
+    "scope_limit": "Bound synthetic corpus only; no universal bias absence, source qualification, formal proof, ratification or activation inferred.",
+    "operational_activation": false,
+    "ANTI_ROLLBACK_PROVEN": false,
+    "G4Q_CIVIL_ADMISSION": "HOLD",
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD"
+  },
+  "p1_reunification_integrale_20261213": {
+    "status": "PARTIAL_CONVERGENCE",
+    "evidence_root": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213",
+    "runtime_head": "064c3e87192b84cb9d7bea2770ac70c83f8f8882",
+    "archive_count": 42,
+    "temporary_assembly_files_compared": 2617,
+    "temporary_assembly_comparison_rows": 5287,
+    "archive_artifacts_compared": 1358,
+    "delta_paths_compared": 86,
+    "unique_test_hashes": 53,
+    "test_archive_references": 270,
+    "native_global": {
+      "pass": 732,
+      "skip": 124,
+      "subtests_pass": 146,
+      "fail": 0,
+      "exit_code": 0
+    },
+    "targeted_native": {
+      "pass": 20,
+      "fail": 0,
+      "exit_code": 0
+    },
+    "s35_a_lab_replay": {
+      "expected": 223,
+      "pass": 187,
+      "fail": 29,
+      "errors": 7,
+      "skip": 0
+    },
+    "b2h2a_replay": {
+      "PASS": 34,
+      "FAILURE": 6
+    },
+    "b2h1_q_replay": {
+      "FAILURE": 6,
+      "PASS": 16
+    },
+    "authority": "KX108_ONLY",
+    "freeze": "HOLD",
+    "release": "HOLD"
+  },
+  "p1_reunification_functional_closure_20261213": {
+    "status": "PARTIAL_FUNCTIONAL_CONVERGENCE",
+    "evidence": "P1_CONSOLIDATION/07_VALIDATION/P1_REUNIFICATION_20261213/FUNCTIONAL_CLOSURE_STATUS.json",
+    "s35_a": "203/223 official replay; 1 focused fixture case passed after correction",
+    "b2h1_q": "22/22",
+    "b2h2a": "40/40",
+    "native_global": "732 PASS, 124 SKIP, 146 subtests PASS",
+    "b1_b2g": "NOT_REPLAYED",
+    "freeze": "HOLD",
+    "release": "HOLD",
+    "authority": "KX108_ONLY"
+  }
+}

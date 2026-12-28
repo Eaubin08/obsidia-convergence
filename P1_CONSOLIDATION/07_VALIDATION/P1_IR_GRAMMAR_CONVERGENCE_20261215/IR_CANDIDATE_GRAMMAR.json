@@ -1,0 +1,73 @@
+{
+  "candidate_operator_kinds": [
+    "ARITHMETIC_BINARY",
+    "ARITHMETIC_UNARY",
+    "PROPERTY_READ",
+    "PROPERTY_WRITE",
+    "CONVERSION",
+    "ALLOCATION",
+    "DESTRUCTION",
+    "TRANSFER",
+    "METHOD_DECLARATION",
+    "METHOD_INVOCATION",
+    "ASYNC_START",
+    "ASYNC_COMPLETION",
+    "DOCUMENT_TRANSFORM",
+    "REDUCTION",
+    "SYNCHRONIZATION",
+    "CUSTOM_NATIVE"
+  ],
+  "composition": "candidate signatures compose only when left output type equals right input type; losses and native preconditions must be propagated by a future adapter binding",
+  "execution": "none; CALL/WRITE terms are descriptions, not instructions",
+  "formation_rules": [
+    "qualified identity is percent-escaped scope::percent-escaped local_id; repeated local names in different scopes are legal",
+    "operator operands and relation endpoints resolve only by qualified identity",
+    "arithmetic binary operands share a complete candidate TypeExpr",
+    "relation endpoints satisfy relation-specific domain/range sorts",
+    "declaration, availability, invocation, observation and execution remain different Epistemic values",
+    "CAUSES requires observed relation plus evidence references; EQUIVALENT_TO requires a stated fidelity scope",
+    "operand graph cycles require an explicit LOOP representation; a Python object cycle is rejected",
+    "native trees are decomposed into record/array/scalar terms, member keys/indices and CONTAINS relations; no opaque whole-tree payload"
+  ],
+  "historical_alphabet": [
+    "VALUE",
+    "STATE",
+    "READ",
+    "WRITE",
+    "FLOW",
+    "COND",
+    "LOOP",
+    "CALL",
+    "RETURN",
+    "EVENT",
+    "TIME",
+    "ERROR"
+  ],
+  "limitations": [
+    "candidate operator vocabulary is not canonical",
+    "primitive-sort mapping and loss profiles need cross-family contracts",
+    "generic native-tree binding preserves JSON-compatible structure, not hidden runtime behavior",
+    "not every COM/WinRT/AT-SPI/ETW field has an adapter mapping yet"
+  ],
+  "productions": {
+    "atom": "STRING | INTEGER | BOOLEAN | NULL | DECIMAL",
+    "constraint": "kind, scoped subject, bounds, unit, native contract reference",
+    "operator": "candidate operator kind, native name, ordered typed arguments, result type, preconditions, effects, target/completion references",
+    "relation": "qualified source and target identities, typed relation kind, epistemic phase, evidence refs, fidelity scope",
+    "term": "ScopedIdentity × historical primitive × sort × epistemic phase × provenance × optional TypeExpr × optional Operator × typed attributes",
+    "type_expr": "kind, native name, recursive arguments, dimensions, unit, nullability, cardinality bounds"
+  },
+  "schema": "P1_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+  "status": "ISOLATED_CANDIDATE_NOT_HISTORICAL_CANON",
+  "term_sorts": [
+    "ENTITY",
+    "STRUCTURE",
+    "TYPE",
+    "VALUE",
+    "STATE",
+    "OPERATION",
+    "EVENT",
+    "EXPRESSION",
+    "RESOURCE"
+  ]
+}

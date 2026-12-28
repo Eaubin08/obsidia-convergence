@@ -1,0 +1,277 @@
+{
+  "authority_granted": false,
+  "company_model_snapshot_reference": "79acd3cca8c45af0181e140b39695583b65c32f805036a7062a7f1524035fd9b",
+  "hierarchy_policy": "MULTIPLE_TYPED_RELATIONS_ALLOWED; CYCLE CHECK ONLY FOR UNIT_PARENT_OF_UNIT",
+  "organization_reference": "org:acme",
+  "representable_unit_kinds": [
+    "ORGANIZATION",
+    "GROUP",
+    "ENTITY",
+    "SUBSIDIARY",
+    "ESTABLISHMENT",
+    "DIRECTORATE",
+    "DEPARTMENT",
+    "SERVICE",
+    "TEAM",
+    "PROJECT",
+    "WORKING_GROUP",
+    "FUNCTIONAL_UNIT",
+    "TECHNICAL_UNIT",
+    "TEMPORARY_STRUCTURE",
+    "UNKNOWN"
+  ],
+  "schema": "P1_PRODUCT_BUILD03_ORGANIZATION_STRUCTURE_V1",
+  "state_kind": "DECLARED_STATE",
+  "structure": {
+    "multiple_parenting_allowed": true,
+    "relations": [
+      {
+        "claim_state": "DECLARED",
+        "evidence_refs": [
+          "evidence:resource-owner"
+        ],
+        "from_ref": "unit:it",
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:resource-owner"
+        ],
+        "relation_kind": "UNIT_RESPONSIBLE_FOR_RESOURCE",
+        "relation_ref": "relation:dependency-it-directory",
+        "temporal_status": "UNKNOWN",
+        "to_ref": "resource:directory",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "claim_state": "DECLARED",
+        "evidence_refs": [
+          "evidence:root"
+        ],
+        "from_ref": "unit:organization-root",
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:root"
+        ],
+        "relation_kind": "UNIT_BELONGS_TO_ORGANIZATION",
+        "relation_ref": "relation:organization-membership",
+        "temporal_status": "UNKNOWN",
+        "to_ref": "org:acme",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "claim_state": "DECLARED",
+        "evidence_refs": [
+          "evidence:org-chart"
+        ],
+        "from_ref": "unit:direction",
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:org-chart"
+        ],
+        "relation_kind": "UNIT_PARENT_OF_UNIT",
+        "relation_ref": "relation:parent-0",
+        "temporal_status": "UNKNOWN",
+        "to_ref": "unit:it",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "claim_state": "DECLARED",
+        "evidence_refs": [
+          "evidence:org-chart"
+        ],
+        "from_ref": "unit:direction",
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:org-chart"
+        ],
+        "relation_kind": "UNIT_PARENT_OF_UNIT",
+        "relation_ref": "relation:parent-1",
+        "temporal_status": "UNKNOWN",
+        "to_ref": "unit:admin",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "claim_state": "DECLARED",
+        "evidence_refs": [
+          "evidence:org-chart"
+        ],
+        "from_ref": "unit:direction",
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:org-chart"
+        ],
+        "relation_kind": "UNIT_PARENT_OF_UNIT",
+        "relation_ref": "relation:parent-2",
+        "temporal_status": "UNKNOWN",
+        "to_ref": "unit:sales",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "claim_state": "DECLARED",
+        "evidence_refs": [
+          "evidence:org-chart"
+        ],
+        "from_ref": "unit:direction",
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:org-chart"
+        ],
+        "relation_kind": "UNIT_PARENT_OF_UNIT",
+        "relation_ref": "relation:parent-3",
+        "temporal_status": "UNKNOWN",
+        "to_ref": "unit:ops",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "claim_state": "DECLARED",
+        "evidence_refs": [
+          "evidence:org-chart"
+        ],
+        "from_ref": "unit:organization-root",
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:org-chart"
+        ],
+        "relation_kind": "UNIT_PARENT_OF_UNIT",
+        "relation_ref": "relation:root-direction",
+        "temporal_status": "UNKNOWN",
+        "to_ref": "unit:direction",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      }
+    ],
+    "state_kind": "DECLARED_STATE",
+    "units": [
+      {
+        "actor_refs": [],
+        "claim_state": "DECLARED",
+        "evidence_refs": [],
+        "function_refs": [],
+        "in_effect_assignment_refs": [
+          "assignment:admin"
+        ],
+        "label_ref": null,
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:admin"
+        ],
+        "resource_refs": [],
+        "state": "DECLARED_ACTIVE",
+        "temporal_status": "UNKNOWN",
+        "unit_kind": "DEPARTMENT",
+        "unit_ref": "unit:admin",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "actor_refs": [],
+        "claim_state": "DECLARED",
+        "evidence_refs": [],
+        "function_refs": [],
+        "in_effect_assignment_refs": [],
+        "label_ref": null,
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:direction"
+        ],
+        "resource_refs": [],
+        "state": "DECLARED_ACTIVE",
+        "temporal_status": "UNKNOWN",
+        "unit_kind": "ENTITY",
+        "unit_ref": "unit:direction",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "actor_refs": [],
+        "claim_state": "DECLARED",
+        "evidence_refs": [],
+        "function_refs": [],
+        "in_effect_assignment_refs": [
+          "assignment:it-lead",
+          "assignment:vendor"
+        ],
+        "label_ref": null,
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:it"
+        ],
+        "resource_refs": [],
+        "state": "DECLARED_ACTIVE",
+        "temporal_status": "UNKNOWN",
+        "unit_kind": "SERVICE",
+        "unit_ref": "unit:it",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "actor_refs": [],
+        "claim_state": "DECLARED",
+        "evidence_refs": [],
+        "function_refs": [],
+        "in_effect_assignment_refs": [
+          "assignment:agent-a"
+        ],
+        "label_ref": null,
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:ops"
+        ],
+        "resource_refs": [],
+        "state": "DECLARED_ACTIVE",
+        "temporal_status": "UNKNOWN",
+        "unit_kind": "TEAM",
+        "unit_ref": "unit:ops",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "actor_refs": [],
+        "claim_state": "DECLARED",
+        "evidence_refs": [],
+        "function_refs": [],
+        "in_effect_assignment_refs": [],
+        "label_ref": null,
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:organization-root"
+        ],
+        "resource_refs": [],
+        "state": "DECLARED_ACTIVE",
+        "temporal_status": "UNKNOWN",
+        "unit_kind": "ORGANIZATION",
+        "unit_ref": "unit:organization-root",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      },
+      {
+        "actor_refs": [],
+        "claim_state": "DECLARED",
+        "evidence_refs": [],
+        "function_refs": [],
+        "in_effect_assignment_refs": [
+          "assignment:agent-b-sales",
+          "assignment:sales"
+        ],
+        "label_ref": null,
+        "organization_ref": "org:acme",
+        "provenance_refs": [
+          "fixture:sales"
+        ],
+        "resource_refs": [],
+        "state": "DECLARED_ACTIVE",
+        "temporal_status": "UNKNOWN",
+        "unit_kind": "TEAM",
+        "unit_ref": "unit:sales",
+        "valid_from_utc": null,
+        "valid_until_utc": null
+      }
+    ]
+  },
+  "synthetic_example": "A"
+}

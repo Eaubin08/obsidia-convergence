@@ -1,0 +1,112 @@
+{
+  "schema": "P1_OPTIMIZATION_COMPARISON_REPORT_V1",
+  "organizational": {
+    "schema": "P1_OPTIMIZATION_COMPARISON_V1",
+    "criteria": [
+      {
+        "id": "duration",
+        "origin": "fixture-protocol"
+      },
+      {
+        "id": "cost",
+        "origin": "unknown",
+        "weight": null
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "org-resequence",
+        "criteria": {
+          "duration": {
+            "value": 7,
+            "origin": "fixture-protocol",
+            "weight": null,
+            "status": "KNOWN"
+          },
+          "cost": {
+            "value": null,
+            "origin": "unknown",
+            "weight": null,
+            "status": "UNKNOWN"
+          }
+        },
+        "incompatible_constraints": [],
+        "admissible_for_review": true,
+        "authorizing": false
+      },
+      {
+        "candidate_id": "org-add-reviewer",
+        "criteria": {
+          "duration": {
+            "value": 9,
+            "origin": "fixture-protocol",
+            "weight": null,
+            "status": "KNOWN"
+          },
+          "cost": {
+            "value": null,
+            "origin": "unknown",
+            "weight": null,
+            "status": "UNKNOWN"
+          }
+        },
+        "incompatible_constraints": [],
+        "admissible_for_review": true,
+        "authorizing": false
+      }
+    ],
+    "ranking": null,
+    "ranking_reason": "NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION",
+    "authorizing": false
+  },
+  "conservation": {
+    "schema": "P1_OPTIMIZATION_COMPARISON_V1",
+    "criteria": [
+      {
+        "id": "steps",
+        "origin": "fixture-measurement"
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "heritage-drop-variant",
+        "criteria": {
+          "steps": {
+            "value": 2,
+            "origin": "fixture-measurement",
+            "weight": null,
+            "status": "KNOWN"
+          }
+        },
+        "incompatible_constraints": [
+          "retain-variant-handler"
+        ],
+        "admissible_for_review": false,
+        "authorizing": false
+      },
+      {
+        "candidate_id": "heritage-cache-shared-parse",
+        "criteria": {
+          "steps": {
+            "value": 6,
+            "origin": "fixture-measurement",
+            "weight": null,
+            "status": "KNOWN"
+          }
+        },
+        "incompatible_constraints": [],
+        "admissible_for_review": true,
+        "authorizing": false
+      }
+    ],
+    "ranking": null,
+    "ranking_reason": "NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION",
+    "authorizing": false
+  },
+  "principles": {
+    "ranking": null,
+    "universal_weights": false,
+    "missing_metrics": "UNKNOWN",
+    "better_score_is_authorization": false
+  }
+}

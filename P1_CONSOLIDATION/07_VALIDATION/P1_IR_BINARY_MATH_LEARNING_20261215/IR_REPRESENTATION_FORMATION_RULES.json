@@ -1,0 +1,55 @@
+{
+  "invalid_forms_are_rejected_not_repaired": true,
+  "rules": [
+    {
+      "domain": "identity",
+      "id": "FORM-SCOPED-IDENTITY",
+      "rule": "scope and local_id are nonempty strings; uniqueness is within scope",
+      "status": "IMPLEMENTED_TESTED"
+    },
+    {
+      "domain": "TypeExpr",
+      "id": "FORM-RECURSIVE-TYPE",
+      "rule": "constructor arity, dimensions and cardinalities obey type-kind constraints",
+      "status": "IMPLEMENTED_TESTED"
+    },
+    {
+      "domain": "native scalar",
+      "id": "FORM-ATOM-TYPING",
+      "rule": "native atom kind must agree with scalar type",
+      "status": "IMPLEMENTED_TESTED"
+    },
+    {
+      "domain": "operator",
+      "id": "FORM-OPERATOR-ARGS",
+      "rule": "positions are contiguous and profile-specific arity/modes apply",
+      "status": "PARTIAL_PROFILE_RULES"
+    },
+    {
+      "domain": "operator",
+      "id": "FORM-ARITHMETIC-ADD-SUB",
+      "rule": "exactly two IN operands; arbitrary precision integer only; explicit matching result type; effects restricted",
+      "status": "CANDIDATE_PROFILE_TESTED; bounded integer overflow and floating point unqualified"
+    },
+    {
+      "domain": "relation",
+      "id": "FORM-RELATION-DOMAIN",
+      "rule": "relation endpoints satisfy relation-specific source and target sorts",
+      "status": "IMPLEMENTED_TESTED"
+    },
+    {
+      "domain": "text codec",
+      "id": "FORM-UTF8-STRICT",
+      "rule": "reject invalid Unicode scalar input and invalid byte sequences; no normalization",
+      "status": "PROFILE_QUALIFIED_FOR_TEST_VECTORS"
+    },
+    {
+      "domain": "integer codec",
+      "id": "FORM-I32",
+      "rule": "width, signedness and byte order determine range and encoding",
+      "status": "BOUNDARY_AND_VECTOR_TESTED"
+    }
+  ],
+  "schema": "P1_IR_REPRESENTATION_FORMATION_RULES_V1",
+  "status": "CANDIDATE_RULES"
+}

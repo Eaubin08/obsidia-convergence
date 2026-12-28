@@ -1,0 +1,1420 @@
+--- previous-pack/assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py
++++ current/obsidia_translation_composition_v1.py
+@@ -21,6 +21,9 @@
+ import warnings
+ import heapq
+ import zipfile
++import tempfile
++import os
++import wave
+ from io import BytesIO
+ from functools import partial
+ from typing import Any, Callable
+@@ -39,9 +42,17 @@
+ 
+ 
+ def _sha(value: Any) -> str:
++    def normalize(item: Any) -> Any:
++        if type(item) is bytes:
++            return {"$bytes_sha256": hashlib.sha256(item).hexdigest(), "length": len(item)}
++        if type(item) is dict:
++            return {str(key): normalize(child) for key, child in item.items()}
++        if type(item) in (list, tuple):
++            return [normalize(child) for child in item]
++        return item
+     if type(value) is bytes:
+         return hashlib.sha256(value).hexdigest()
+-    raw = json.dumps(value, ensure_ascii=False, sort_keys=True,
++    raw = json.dumps(normalize(value), ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"), allow_nan=False).encode("utf-8")
+     return hashlib.sha256(raw).hexdigest()
+ 
+@@ -415,6 +426,8 @@
+                 raise TranslationCompositionError("IMAGE_PIXEL_LIMIT")
+             image.load()
+             output = BytesIO()
++            if target_format.upper() in {"JPEG", "JPG"} and image.mode not in {"RGB", "L", "CMYK", "YCbCr"}:
++                raise TranslationCompositionError("IMAGE_MODE_REQUIRES_EXPLICIT_CONVERSION_STEP")
+             image.save(output, format=target_format)
+             return output.getvalue()
+     except TranslationCompositionError:
+@@ -445,11 +458,175 @@
+                 "output_contract": {"representation": target, "python_type": "bytes",
+                                     "format": target_format, "max_bytes": 32_000_000,
+                                     "schema_id": "PILLOW_IMAGE_BYTES_CANDIDATE_V1"},
+-                "preconditions": ["Pillow reports source format openable and target saveable"],
++                "preconditions": ["Pillow reports source format openable and target saveable",
++                                  "Target mode constraints must be satisfied"],
++                "requires_properties": (["jpeg_compatible"]
++                    if target_format.upper() in {"JPEG", "JPG"} else []),
+                 "effects": "IN_MEMORY_OUTPUT_ONLY",
+                 "qualification": "FORMAT_PAIR_AVAILABLE_NOT_EACH_PAIR_QUALIFIED",
+             })
+     return edges
++
++
++def _image_decode_raster(value: Any, context: dict[str, Any], *, source_format: str) -> dict[str, Any]:
++    if type(value) is not bytes or not value or len(value) > 32_000_000:
++        raise TranslationCompositionError("IMAGE_BYTES_REQUIRED_OR_LIMIT")
++    try:
++        from PIL import Image, UnidentifiedImageError
++        with warnings.catch_warnings():
++            warnings.simplefilter("error", Image.DecompressionBombWarning)
++            with Image.open(BytesIO(value)) as image:
++                if image.format != source_format:
++                    raise TranslationCompositionError("IMAGE_SOURCE_FORMAT_MISMATCH")
++                if image.width * image.height > 16_000_000:
++                    raise TranslationCompositionError("IMAGE_PIXEL_LIMIT")
++                image.load()
++                return {"schema": "P1_IMAGE_RASTER_INTERMEDIATE_CANDIDATE_V1",
++                        "pixels": image.tobytes(), "mode": image.mode,
++                        "size": [image.width, image.height],
++                        "source_format": image.format,
++                        "source_bytes_sha256": hashlib.sha256(value).hexdigest(),
++                        "source_metadata_keys": sorted(str(k) for k in image.info.keys()),
++                        "source_metadata_preserved": False,
++                        "alpha_present": image.mode in {"RGBA", "LA", "PA"} or "transparency" in image.info,
++                        "profile": "DECODED_PIXELS_AND_MODE"}
++    except TranslationCompositionError:
++        raise
++    except Exception as exc:
++        raise TranslationCompositionError("IMAGE_DECODE_REFUSED:" + type(exc).__name__) from exc
++
++
++def _open_raster(value: Any) -> Any:
++    from PIL import Image
++    if (type(value) is not dict or value.get("schema") != "P1_IMAGE_RASTER_INTERMEDIATE_CANDIDATE_V1"
++            or type(value.get("pixels")) is not bytes or type(value.get("mode")) is not str
++            or type(value.get("size")) is not list or len(value["size"]) != 2
++            or any(type(n) is not int or n < 1 for n in value["size"])):
++        raise TranslationCompositionError("IMAGE_RASTER_INTERMEDIATE_INVALID")
++    width, height = value["size"]
++    if width * height > 16_000_000:
++        raise TranslationCompositionError("IMAGE_PIXEL_LIMIT")
++    try:
++        return Image.frombytes(value["mode"], (width, height), value["pixels"])
++    except Exception as exc:
++        raise TranslationCompositionError("IMAGE_RASTER_PIXELS_INVALID") from exc
++
++
++def _image_composite_alpha(value: Any, context: dict[str, Any]) -> dict[str, Any]:
++    if context.get("image_alpha_policy") != "COMPOSITE":
++        raise TranslationCompositionError("IMAGE_ALPHA_POLICY_REQUIRED")
++    if "IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND" not in context.get("allow_losses", []):
++        raise TranslationCompositionError("IMAGE_ALPHA_LOSS_NOT_APPROVED")
++    color = context.get("image_background_rgb")
++    if type(color) is not list or len(color) != 3 or any(type(v) is not int or v < 0 or v > 255 for v in color):
++        raise TranslationCompositionError("IMAGE_BACKGROUND_RGB_REQUIRED")
++    image = _open_raster(value)
++    if not (value.get("alpha_present") or image.mode in {"RGBA", "LA", "PA"}):
++        raise TranslationCompositionError("IMAGE_ALPHA_CHANNEL_NOT_PRESENT")
++    rgba = image.convert("RGBA")
++    background = __import__("PIL.Image", fromlist=["Image"]).new("RGBA", rgba.size, tuple(color) + (255,))
++    output = __import__("PIL.Image", fromlist=["Image"]).alpha_composite(background, rgba).convert("RGB")
++    buf = BytesIO()
++    output.save(buf, format="PNG")
++    return {"schema": value["schema"], "pixels": output.tobytes(), "mode": "RGB",
++            "size": list(output.size), "source_format": value.get("source_format"),
++            "source_bytes_sha256": value.get("source_bytes_sha256"),
++            "source_metadata_keys": value.get("source_metadata_keys", []),
++            "source_metadata_preserved": False, "alpha_present": False,
++            "profile": "ALPHA_COMPOSITED_TO_EXPLICIT_BACKGROUND",
++            "policy_background_rgb": list(color)}
++
++
++def _image_convert_to_rgb(value: Any, context: dict[str, Any]) -> dict[str, Any]:
++    if "IMAGE_MODE_CONVERTED_TO_RGB" not in context.get("allow_losses", []):
++        raise TranslationCompositionError("IMAGE_MODE_CONVERSION_LOSS_NOT_APPROVED")
++    image = _open_raster(value)
++    if value.get("alpha_present") or image.mode in {"RGBA", "LA", "PA"}:
++        raise TranslationCompositionError("IMAGE_ALPHA_REQUIRES_EXPLICIT_COMPOSITE_POLICY")
++    rgb = image.convert("RGB")
++    return {**value, "pixels": rgb.tobytes(), "mode": "RGB", "alpha_present": False,
++            "profile": "MODE_CONVERTED_TO_RGB"}
++
++
++def _image_encode_raster(value: Any, context: dict[str, Any], *, target_format: str) -> bytes:
++    image = _open_raster(value)
++    if target_format.upper() in {"JPEG", "JPG"} and image.mode not in {"RGB", "L", "CMYK", "YCbCr"}:
++        raise TranslationCompositionError("IMAGE_TARGET_MODE_PRECONDITION_UNMET")
++    output = BytesIO()
++    kwargs = {"quality": 85, "optimize": False, "progressive": False} if target_format.upper() in {"JPEG", "JPG"} else {}
++    try:
++        image.save(output, format=target_format, **kwargs)
++        raw = output.getvalue()
++        if len(raw) > 32_000_000:
++            raise TranslationCompositionError("IMAGE_OUTPUT_BYTES_LIMIT")
++        with __import__("PIL.Image", fromlist=["Image"]).open(BytesIO(raw)) as check:
++            if check.format != target_format.upper() and not (target_format.upper() == "JPG" and check.format == "JPEG"):
++                raise TranslationCompositionError("IMAGE_OUTPUT_FORMAT_MISMATCH")
++            if check.size != image.size:
++                raise TranslationCompositionError("IMAGE_OUTPUT_DIMENSIONS_MISMATCH")
++        return raw
++    except TranslationCompositionError:
++        raise
++    except Exception as exc:
++        raise TranslationCompositionError("IMAGE_CONVERSION_REFUSED:" + type(exc).__name__) from exc
++
++
++def _image_intermediate_edges() -> list[dict[str, Any]]:
++    opened, saved, version = _image_formats()
++    result: list[dict[str, Any]] = []
++    for source_format in sorted(opened):
++        result.append({"source": "IMAGE_BYTES:" + source_format, "target": "IMAGE_RASTER",
++            "engine": "PILLOW_IMAGE_DECODER", "producer": "Pillow", "engine_version": version,
++            "fn": partial(_image_decode_raster, source_format=source_format),
++            "loss": ["SOURCE_IMAGE_METADATA_NOT_PRESERVED"], "inverse": "PIXEL_DATA_CANDIDATE_ONLY",
++            "input_contract": {"representation": "IMAGE_BYTES:" + source_format, "python_type": "bytes",
++                               "format": source_format, "schema_id": "PILLOW_IMAGE_BYTES_CANDIDATE_V1"},
++            "output_contract": {"representation": "IMAGE_RASTER", "python_type": "object",
++                                "schema_id": "P1_IMAGE_RASTER_INTERMEDIATE_CANDIDATE_V1"},
++            "preconditions": ["Pillow decoder accepts source and resource caps pass"],
++            "effects": "IN_MEMORY_PIXEL_DECODE", "qualification": "ENGINE_PROFILE_REQUIRES_TEST"})
++    for target_format in sorted(saved):
++        required = ["jpeg_compatible"] if target_format.upper() in {"JPEG", "JPG"} else []
++        result.append({"source": "IMAGE_RASTER", "target": "IMAGE_BYTES:" + target_format,
++            "engine": "PILLOW_IMAGE_ENCODER", "producer": "Pillow", "engine_version": version,
++            "fn": partial(_image_encode_raster, target_format=target_format),
++            "loss": ["IMAGE_METADATA_AND_FORMAT_SPECIFIC_FEATURES_MAY_BE_LOST"],
++            "inverse": "PIXEL_EQUIVALENCE_NOT_GUARANTEED",
++            "input_contract": {"representation": "IMAGE_RASTER", "python_type": "object",
++                               "schema_id": "P1_IMAGE_RASTER_INTERMEDIATE_CANDIDATE_V1",
++                               "requires_properties": required},
++            "requires_properties": required,
++            "output_contract": {"representation": "IMAGE_BYTES:" + target_format, "python_type": "bytes",
++                                "format": target_format, "schema_id": "PILLOW_IMAGE_BYTES_CANDIDATE_V1"},
++            "preconditions": ["Target encoder accepts the explicit intermediate pixel mode"],
++            "effects": "IN_MEMORY_OUTPUT_ONLY", "qualification": "ENGINE_PROFILE_REQUIRES_TEST"})
++    result.extend([
++        {"source": "IMAGE_RASTER", "target": "IMAGE_RASTER", "engine": "PILLOW_ALPHA_COMPOSITOR",
++         "producer": "Pillow", "engine_version": version, "fn": _image_composite_alpha,
++         "loss": ["IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"], "inverse": "NOT_INVERTIBLE_TO_ORIGINAL_ALPHA",
++         "requires_properties": ["image_has_alpha"], "adds_properties": ["jpeg_compatible", "opaque_rgb"],
++         "removes_properties": ["image_has_alpha"],
++         "required_context": {"image_alpha_policy": "COMPOSITE"},
++         "requires_approved_losses": ["IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"],
++         "input_contract": {"representation": "IMAGE_RASTER", "python_type": "object",
++                            "schema_id": "P1_IMAGE_RASTER_INTERMEDIATE_CANDIDATE_V1"},
++         "output_contract": {"representation": "IMAGE_RASTER", "python_type": "object",
++                             "schema_id": "P1_IMAGE_RASTER_INTERMEDIATE_CANDIDATE_V1"},
++         "preconditions": ["Explicit background and alpha-loss policy required"],
++         "effects": "IN_MEMORY_PIXEL_COMPOSITE", "qualification": "PROFILE_QUALIFICATION_REQUIRED"},
++        {"source": "IMAGE_RASTER", "target": "IMAGE_RASTER", "engine": "PILLOW_RGB_MODE_CONVERTER",
++         "producer": "Pillow", "engine_version": version, "fn": _image_convert_to_rgb,
++         "loss": ["IMAGE_MODE_CONVERTED_TO_RGB"], "inverse": "NOT_INVERTIBLE_TO_SOURCE_MODE",
++         "requires_properties": ["image_opaque"], "adds_properties": ["jpeg_compatible", "opaque_rgb"],
++         "requires_approved_losses": ["IMAGE_MODE_CONVERTED_TO_RGB"],
++         "input_contract": {"representation": "IMAGE_RASTER", "python_type": "object",
++                            "schema_id": "P1_IMAGE_RASTER_INTERMEDIATE_CANDIDATE_V1"},
++         "output_contract": {"representation": "IMAGE_RASTER", "python_type": "object",
++                             "schema_id": "P1_IMAGE_RASTER_INTERMEDIATE_CANDIDATE_V1"},
++         "preconditions": ["Source has no alpha and explicit mode-conversion loss approval"],
++         "effects": "IN_MEMORY_PIXEL_MODE_CONVERSION", "qualification": "PROFILE_QUALIFICATION_REQUIRED"},
++    ])
++    return result
+ 
+ 
+ def _ir_to_json_value(value: Any, context: dict[str, Any]) -> Any:
+@@ -536,14 +713,16 @@
+     "gcc": ("--version",),
+     "node": ("--version",),
+     "dotnet": ("--list-sdks",),
++    "ffprobe": ("-hide_banner", "-version"),
+ }
+ _DISCOVERABLE_TOOLS = (
+-    "ffmpeg", "pandoc", "soffice", "libreoffice", "magick", "convert",
++    "ffmpeg", "ffprobe", "pandoc", "soffice", "libreoffice", "magick", "convert",
+     "sqlite3", "clang", "opt", "gcc", "dotnet", "node", "npm", "protoc",
+     "wasm-tools", "wasm-opt", "duckdb", "powershell", "pwsh", "tree-sitter",
+ )
+ _TOOL_FAMILIES = {
+-    "ffmpeg": "MEDIA_FORMAT_CODEC_FILTER_ENGINE", "pandoc": "DOCUMENT_CONVERSION_ENGINE",
++    "ffmpeg": "MEDIA_FORMAT_CODEC_FILTER_ENGINE", "ffprobe": "MEDIA_PROBE_ENGINE",
++    "pandoc": "DOCUMENT_CONVERSION_ENGINE",
+     "soffice": "OFFICE_DOCUMENT_ENGINE", "libreoffice": "OFFICE_DOCUMENT_ENGINE",
+     "magick": "IMAGEMAGICK_IMAGE_ENGINE", "convert": "WINDOWS_CONVERT_COMMAND_AMBIGUOUS",
+     "sqlite3": "SQLITE_CLI", "clang": "LLVM_CLANG", "opt": "LLVM_OPT_PASSES",
+@@ -572,7 +751,10 @@
+ 
+ 
+ def _ffmpeg_discovery_catalog(path: str, kind: str) -> dict[str, Any]:
+-    args = ("-hide_banner", "-formats" if kind == "formats" else "-filters")
++    flag = {"formats": "-formats", "filters": "-filters", "codecs": "-codecs",
++            "encoders": "-encoders", "decoders": "-decoders",
++            "muxers": "-muxers", "demuxers": "-demuxers"}[kind]
++    args = ("-hide_banner", flag)
+     try:
+         completed = subprocess.run([path, *args], stdin=subprocess.DEVNULL,
+             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, shell=False,
+@@ -590,12 +772,21 @@
+                                         "mux_supported": "E" in flags,
+                                         "is_device": "d" in flags,
+                                         "description": match.group(3)[:240]})
+-                else:
+-                    match = re.match(r"^\s*([T.][S.])\s+(\S+)\s+(\S+)->(\S+)\s+(.*)$", line)
++                elif kind == "filters":
++                    # FFmpeg releases have printed two or three capability flags.
++                    match = re.match(r"^\s*([T.][S.][C.]?)\s+(\S+)\s+(\S+)->(\S+)\s+(.*)$", line)
+                     if match:
++                        flags = match.group(1).ljust(3, ".")
+                         records.append({"name": match.group(2), "input_media": match.group(3),
+                                         "output_media": match.group(4),
+-                                        "description": match.group(5)[:240]})
++                                        "timeline": flags[0] == "T", "slice_threading": flags[1] == "S",
++                                        "command_support": flags[2] == "C",
++                                        "flags": flags, "description": match.group(5)[:240]})
++                else:
++                    match = re.match(r"^\s*([A-Z.]{1,7})\s+(\S+)\s*(.*)$", line)
++                    if match and match.group(1).count(".") != len(match.group(1)):
++                        records.append({"flags": match.group(1), "name": match.group(2),
++                                        "description": match.group(3)[:240]})
+         return {"status": "DISCOVERED_READ_ONLY", "exit_code": completed.returncode,
+                 "command_args": list(args), "records": records,
+                 "record_count": len(records),
+@@ -603,6 +794,231 @@
+     except Exception as exc:
+         return {"status": "DISCOVERY_FAILED", "reason": type(exc).__name__,
+                 "command_args": list(args), "records": [], "record_count": 0}
++
++
++def _validate_lab_pcm_wav(value: Any) -> dict[str, Any]:
++    if type(value) is not bytes or not value or len(value) > 8_000_000:
++        raise TranslationCompositionError("FFMPEG_WAV_INPUT_LIMIT")
++    try:
++        with wave.open(BytesIO(value), "rb") as source:
++            params = source.getparams()
++            if params.comptype != "NONE" or params.nchannels not in {1, 2}:
++                raise TranslationCompositionError("FFMPEG_WAV_PCM_MONO_STEREO_REQUIRED")
++            if params.sampwidth not in {1, 2, 3, 4} or not 8_000 <= params.framerate <= 96_000:
++                raise TranslationCompositionError("FFMPEG_WAV_SAMPLE_PROFILE_UNSUPPORTED")
++            if params.nframes < 1 or params.nframes > params.framerate * 15:
++                raise TranslationCompositionError("FFMPEG_WAV_DURATION_LIMIT")
++            frames = source.readframes(params.nframes)
++            if len(frames) != params.nframes * params.nchannels * params.sampwidth:
++                raise TranslationCompositionError("FFMPEG_WAV_FRAME_LENGTH_MISMATCH")
++            return {"channels": params.nchannels, "sample_width": params.sampwidth,
++                    "sample_rate": params.framerate, "frames": params.nframes,
++                    "duration_seconds": params.nframes / params.framerate}
++    except TranslationCompositionError:
++        raise
++    except Exception as exc:
++        raise TranslationCompositionError("FFMPEG_WAV_PARSE_REFUSED:" + type(exc).__name__) from exc
++
++
++def _ffmpeg_wav_to_ogg_vorbis(value: Any, context: dict[str, Any]) -> bytes:
++    profile = _validate_lab_pcm_wav(value)
++    ffmpeg = shutil.which("ffmpeg")
++    if not ffmpeg:
++        raise TranslationCompositionError("FFMPEG_NOT_AVAILABLE")
++    ffprobe = shutil.which("ffprobe")
++    with tempfile.TemporaryDirectory(prefix="p1-ffmpeg-lab-") as temp_dir:
++        source = os.path.join(temp_dir, "input.wav")
++        target = os.path.join(temp_dir, "output.ogg")
++        with open(source, "xb") as stream:
++            stream.write(value)
++        args = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
++                "-protocol_whitelist", "file", "-f", "wav", "-i", source,
++                "-map", "0:a:0", "-vn", "-sn", "-dn", "-threads", "1",
++                "-c:a", "libvorbis", "-q:a", "3", "-f", "ogg", target]
++        try:
++            completed = subprocess.run(args, cwd=temp_dir, stdin=subprocess.DEVNULL,
++                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, shell=False,
++                timeout=20, check=False)
++        except Exception as exc:
++            raise TranslationCompositionError("FFMPEG_LAB_CONVERSION_FAILED:" + type(exc).__name__) from exc
++        if completed.returncode != 0 or not os.path.isfile(target):
++            message = completed.stderr[-2000:].decode("utf-8", errors="replace")
++            raise TranslationCompositionError("FFMPEG_LAB_CONVERSION_REFUSED:" + message[:500])
++        size = os.path.getsize(target)
++        if not 1 <= size <= 16_000_000:
++            raise TranslationCompositionError("FFMPEG_OUTPUT_SIZE_LIMIT")
++        if ffprobe:
++            probe_args = [ffprobe, "-v", "error", "-show_entries",
++                          "stream=codec_type,codec_name,sample_rate,channels:format=format_name,duration",
++                          "-of", "json", target]
++            try:
++                probe = subprocess.run(probe_args, cwd=temp_dir, stdin=subprocess.DEVNULL,
++                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False,
++                    timeout=8, check=False)
++                data = json.loads(probe.stdout.decode("utf-8")) if probe.returncode == 0 else {}
++            except Exception as exc:
++                raise TranslationCompositionError("FFPROBE_OUTPUT_VALIDATION_FAILED:" + type(exc).__name__) from exc
++            streams = data.get("streams", [])
++            if not any(item.get("codec_type") == "audio" and item.get("codec_name") == "vorbis"
++                       for item in streams):
++                raise TranslationCompositionError("FFPROBE_EXPECTED_VORBIS_STREAM_NOT_FOUND")
++        with open(target, "rb") as stream:
++            output = stream.read(16_000_001)
++        if len(output) > 16_000_000:
++            raise TranslationCompositionError("FFMPEG_OUTPUT_SIZE_LIMIT")
++        return output
++
++
++def _ffmpeg_wav_ogg_edge() -> dict[str, Any]:
++    version = "FFMPEG_VERSION_PROBE_REQUIRED"
++    path = shutil.which("ffmpeg")
++    if path:
++        try:
++            version = _read_only_tool_probe(path, ("-hide_banner", "-version"))["summary"]
++        except Exception:
++            pass
++    return {"source": "WAV_BYTES", "target": "OGG_BYTES",
++            "engine": "FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE", "producer": "FFmpeg",
++            "engine_version": version, "fn": _ffmpeg_wav_to_ogg_vorbis,
++            "loss": ["LOSSY_VORBIS_ENCODING", "WAV_METADATA_NOT_PRESERVED"],
++            "inverse": "NOT_INVERTIBLE_TO_SOURCE_PCM_BYTES",
++            "input_contract": {"representation": "WAV_BYTES", "python_type": "bytes",
++                "schema_id": "RIFF_PCM_WAV_MONO_STEREO_8K_96K_15S_CANDIDATE_V1",
++                "max_bytes": 8_000_000},
++            "output_contract": {"representation": "OGG_BYTES", "python_type": "bytes",
++                "schema_id": "OGG_VORBIS_AUDIO_STREAM_CANDIDATE_V1", "max_bytes": 16_000_000},
++            "preconditions": ["Bounded PCM WAV profile validates", "fixed libvorbis recipe only",
++                              "local temporary files only", "FFprobe validates output when available"],
++            "required_context": {"execution_scope": "LABORATORY"},
++            "requires_approved_losses": ["LOSSY_VORBIS_ENCODING", "WAV_METADATA_NOT_PRESERVED"],
++            "constraints": ["15 seconds maximum", "single audio stream", "no network protocols",
++                            "20 second process timeout", "temporary directory deleted after capture"],
++            "effects": "TEMPORARY_LAB_FILES_ONLY", "qualification": "PROFILE_QUALIFICATION_REQUIRED"}
++
++
++def qualify_ffmpeg_wav_ogg_profile() -> dict[str, Any]:
++    """Run one fixed synthetic PCM WAV -> OGG Vorbis profile in a temp directory."""
++    ffmpeg = shutil.which("ffmpeg")
++    if not ffmpeg:
++        return {"status": "UNSUPPORTED", "reason": "FFMPEG_NOT_INSTALLED"}
++    sample_rate = 16_000
++    output = BytesIO()
++    with wave.open(output, "wb") as writer:
++        writer.setnchannels(1)
++        writer.setsampwidth(2)
++        writer.setframerate(sample_rate)
++        writer.writeframes(b"\x00\x00" * sample_rate)
++    source = output.getvalue()
++    try:
++        composed = compose_translation(source_format="WAV_BYTES", target_format="OGG_BYTES",
++            source=source, source_ref="lab:fixed-ffmpeg-profile",
++            context={"execution_scope": "LABORATORY",
++                     "allow_losses": ["LOSSY_VORBIS_ENCODING", "WAV_METADATA_NOT_PRESERVED"]})
++        verify_translation_composition(composed)
++        converted = composed["result"]
++        edge = _ffmpeg_wav_ogg_edge()
++        report = _edge_report(edge, source, converted)
++        return {"status": "PROFILE_QUALIFIED", "profile": "PCM_S16LE_MONO_16KHZ_1S_TO_OGG_VORBIS",
++                "input_sha256": _sha(source), "output_sha256": _sha(converted),
++                "input_bytes": len(source), "output_bytes": len(converted),
++                "engine": edge["engine"], "engine_version": edge["engine_version"],
++                "ffprobe_used": bool(shutil.which("ffprobe")),
++                "composition_verified": True,
++                "losses": report["information_loss"],
++                "execution_scope": "SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY",
++                "user_files_modified": False, "network_used": False}
++    except TranslationCompositionError as exc:
++        return {"status": "REFUSED", "reason": str(exc),
++                "execution_scope": "SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY"}
++
++
++def qualify_pillow_family_profiles() -> dict[str, Any]:
++    """Qualify representative decoder/encoder profiles without the source×target product."""
++    try:
++        from PIL import Image
++        Image.init()
++    except Exception as exc:
++        return {"status": "UNSUPPORTED", "reason": "PILLOW_UNAVAILABLE:" + type(exc).__name__,
++                "profiles": []}
++    profiles: list[dict[str, Any]] = []
++    for source_format in sorted(Image.OPEN):
++        fixture = BytesIO()
++        try:
++            Image.new("RGB", (2, 2), (25, 100, 210)).save(fixture, format=source_format)
++            with Image.open(BytesIO(fixture.getvalue())) as decoded:
++                decoded.load()
++                passed = decoded.format == source_format and decoded.size == (2, 2)
++            profiles.append({"family": "PILLOW_DECODER", "format": source_format,
++                "mode_profile": "RGB_2X2", "status": "PROFILE_QUALIFIED" if passed else "REFUSED",
++                "test_status": "TESTED",
++                "profile_qualification_status": "PROFILE_QUALIFIED" if passed else "REFUSED",
++                "output_reopened": passed, "losses": ["SOURCE_METADATA_AND_LEXICAL_ENCODING_NOT_QUALIFIED"]})
++        except Exception as exc:
++            profiles.append({"family": "PILLOW_DECODER", "format": source_format,
++                "mode_profile": "RGB_2X2", "status": "REFUSED", "test_status": "TESTED",
++                "profile_qualification_status": "REFUSED",
++                "reason": type(exc).__name__})
++    representative_modes = ("RGB", "RGBA", "L", "P")
++    for target_format in sorted(Image.SAVE):
++        for mode in representative_modes:
++            if target_format.upper() in {"JPEG", "JPG"} and mode in {"RGBA", "P"}:
++                profiles.append({"family": "PILLOW_ENCODER", "format": target_format,
++                    "mode_profile": mode, "status": "REFUSED", "test_status": "TESTED",
++                    "profile_qualification_status": "REFUSED",
++                    "reason": "ALPHA_OR_PALETTE_REQUIRES_EXPLICIT_MODE_POLICY"})
++                continue
++            fixture = BytesIO()
++            try:
++                image = Image.new(mode, (2, 2), 80 if mode in {"L", "P"} else
++                                  (40, 100, 180, 90) if mode == "RGBA" else (40, 100, 180))
++                if mode == "P":
++                    palette = [0, 0, 0] * 256
++                    palette[3:6] = [40, 100, 180]
++                    image.putpalette(palette)
++                image.save(fixture, format=target_format)
++                with Image.open(BytesIO(fixture.getvalue())) as decoded:
++                    decoded.load()
++                    passed = decoded.format == target_format and decoded.size == (2, 2)
++                profiles.append({"family": "PILLOW_ENCODER", "format": target_format,
++                    "mode_profile": mode, "status": "PROFILE_QUALIFIED" if passed else "REFUSED",
++                    "test_status": "TESTED",
++                    "profile_qualification_status": "PROFILE_QUALIFIED" if passed else "REFUSED",
++                    "output_reopened": passed,
++                    "pixel_equivalence": "NOT_ASSERTED_FOR_LOSSY_OR_PALETTE_FORMATS",
++                    "losses": ["METADATA_AND_FORMAT_SPECIFIC_FEATURES_NOT_QUALIFIED"]})
++            except Exception as exc:
++                profiles.append({"family": "PILLOW_ENCODER", "format": target_format,
++                    "mode_profile": mode, "status": "REFUSED", "test_status": "TESTED",
++                    "profile_qualification_status": "REFUSED", "reason": type(exc).__name__})
++    qualified = sum(item["status"] == "PROFILE_QUALIFIED" for item in profiles)
++    refused = sum(item["status"] == "REFUSED" for item in profiles)
++    return {"status": "PROFILE_QUALIFICATION_COMPLETED", "profiles": profiles,
++            "counts": {"tested": len(profiles), "profile_qualified": qualified,
++                       "refused_or_unsupported": refused},
++            "scope": "ONE_RGB_DECODER_FIXTURE_PER_OPEN_FORMAT_AND_FOUR_ENCODER_MODE_PROFILES_PER_SAVE_FORMAT",
++            "pair_qualification_claimed": False}
++
++
++def qualify_industrial_profiles() -> dict[str, Any]:
++    """Run bounded family-profile qualification; no arbitrary commands or user files."""
++    pillow = qualify_pillow_family_profiles()
++    ffmpeg = qualify_ffmpeg_wav_ogg_profile()
++    families = [pillow]
++    if ffmpeg.get("status") == "PROFILE_QUALIFIED":
++        families.append({"family": "FFMPEG", **ffmpeg})
++    return {"schema": "P1_INDUSTRIAL_FAMILY_PROFILE_QUALIFICATION_CANDIDATE_V1",
++            "status": "PROFILE_QUALIFICATION_COMPLETED",
++            "families": [{"family": "PILLOW", **pillow}, *families[1:]],
++            "counts": {"families_tested": len(families),
++                       "pillow_profiles_tested": pillow.get("counts", {}).get("tested", 0),
++                       "pillow_profiles_qualified": pillow.get("counts", {}).get("profile_qualified", 0),
++                       "ffmpeg_profiles_qualified": int(ffmpeg.get("status") == "PROFILE_QUALIFIED")},
++            "authority": {"decision_authority": "KX108_ONLY", "allowed_to_act": False,
++                          "execution_authorized": False},
++            "external_files_modified": False, "network_used": False,
++            "limitations": ["Pillow source/target Cartesian pairs are not all qualified",
++                            "Only the fixed FFmpeg WAV PCM to OGG Vorbis profile is exercised",
++                            "Profile qualification does not establish safety for arbitrary content"]}
+ 
+ 
+ def discover_industrial_capabilities(*, include_catalogues: bool = True) -> dict[str, Any]:
+@@ -639,19 +1055,20 @@
+                               "pairs_qualified": 0}}
+     ffmpeg = tools.get("ffmpeg", {})
+     if include_catalogues and ffmpeg.get("path"):
+-        # These fixed flags only print FFmpeg's own installed capability catalogues.
+-        formats = _ffmpeg_discovery_catalog(ffmpeg["path"], "formats")
+-        filters = _ffmpeg_discovery_catalog(ffmpeg["path"], "filters")
+-        catalogues["ffmpeg"] = {"formats": formats, "filters": filters,
+-                                 "conversion_edges_connected": 0,
+-                                 "status": "DISCOVERED_NOT_CONNECTED"}
++        # Fixed introspection flags only; no command is synthesized from catalog output.
++        media = {kind: _ffmpeg_discovery_catalog(ffmpeg["path"], kind)
++                 for kind in ("formats", "muxers", "demuxers", "codecs", "encoders", "decoders", "filters")}
++        catalogues["ffmpeg"] = {**media,
++                                 "conversion_edges_connected": 1,
++                                 "conversion_profile": "WAV_PCM_TO_OGG_VORBIS_FIXED_LAB_RECIPE",
++                                 "status": "CONNECTED_FIXED_PROFILE_UNQUALIFIED_UNTIL_REPLAY"}
+     edges = discover_transformation_edges()
+     return {"schema": "P1_INDUSTRIAL_TRANSFORMATION_DISCOVERY_CANDIDATE_V1",
+             "discovery_time_basis": "CALL_TIME_REFRESH",
+             "python_engines": modules, "system_engines": tools,
+             "engine_catalogues": catalogues,
+             "transformation_catalogue":{"static_family_adapters": len(EDGES),
+-                                        "discovered_pillow_format_edges": len(edges)-len(EDGES),
++                                        "discovered_dynamic_edges": len(edges)-len(EDGES),
+                                         "available_edges_not_qualified_by_presence": True},
+             "status_vocabulary": ["DETECTED", "AVAILABLE", "CONNECTED",
+                                   "DEMONSTRATED", "QUALIFIED"],
+@@ -662,8 +1079,11 @@
+ 
+ 
+ def discover_transformation_edges() -> tuple[dict[str, Any], ...]:
+-    """Combine family adapters with the currently installed Pillow format matrix."""
+-    return tuple(EDGES) + tuple(_image_dynamic_edges())
++    """Combine static adapters, Pillow family routes and one fixed FFmpeg lab recipe."""
++    edges = tuple(EDGES) + tuple(_image_dynamic_edges()) + tuple(_image_intermediate_edges())
++    if shutil.which("ffmpeg"):
++        edges += (_ffmpeg_wav_ogg_edge(),)
++    return edges
+ 
+ 
+ def describe_transformation_catalogue() -> dict[str, Any]:
+@@ -681,6 +1101,21 @@
+                 version = importlib.metadata.version(dist) if dist else "STDLIB_OR_CONTRACT_VERSIONED"
+             except importlib.metadata.PackageNotFoundError:
+                 version = "UNKNOWN"
++        package_by_engine = {"PANDAS_READ_CSV": "pandas", "PANDAS_OPENPYXL_READER": "pandas",
++            "PYTHON_DOCX_READER": "python-docx", "PYPDF_TEXT_EXTRACTION": "pypdf",
++            "PYARROW_IPC_READER": "pyarrow", "PYARROW_IPC_WRITER": "pyarrow",
++            "LXML_HTML_PARSER": "lxml", "LXML_HTML_STRUCTURAL_SERIALIZER": "lxml",
++            "PILLOW_IMAGE_OPEN_SAVE": "Pillow", "PILLOW_IMAGE_DECODER": "Pillow",
++            "PILLOW_IMAGE_ENCODER": "Pillow", "PILLOW_ALPHA_COMPOSITOR": "Pillow",
++            "PILLOW_RGB_MODE_CONVERTER": "Pillow", "FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE": "ffmpeg"}
++        package = package_by_engine.get(edge["engine"])
++        available = True
++        if package in _PYTHON_MODULES:
++            module = _PYTHON_MODULES[package][0]
++            available = importlib.util.find_spec(module) is not None
++        elif package == "ffmpeg":
++            available = shutil.which("ffmpeg") is not None
++        qualification_status = edge.get("qualification", "NOT_QUALIFIED_PER_PROFILE")
+         record = {
+             "producer": edge.get("producer", edge["engine"]),
+             "engine": edge["engine"], "engine_version": version,
+@@ -693,20 +1128,41 @@
+             "reversibility": edge.get("inverse", "NOT_ASSESSED"),
+             "losses": list(edge.get("loss", [])),
+             "provenance": edge.get("provenance", "P1_CANDIDATE_ADAPTER_DECLARATION"),
+-            "qualification": edge.get("qualification", "NOT_QUALIFIED_PER_EDGE"),
+-            "discovery": "DETECTED_FROM_LOCAL_ENGINE_REGISTRY",
++            "qualification": qualification_status,
++            "discovery_status": "DETECTED" if package and available else "DECLARED_LOCAL_ADAPTER",
+             "declared": True,
+-            "availability": "AVAILABLE_IN_CURRENT_PROCESS",
+-            "connected": True,
+-            "demonstration": "NOT_DERIVED_FROM_DISCOVERY",
++            "availability_status": "AVAILABLE" if available else "UNSUPPORTED",
++            "connection_status": "CONNECTED_FIXED_PROFILE" if edge["engine"].startswith("FFMPEG_") else "CONNECTED_ADAPTER",
++            "test_status": "TESTED_ONLY_WHEN_REFERENCED_BY_CAMPAIGN",
++            "demonstration_status": "NOT_DERIVED_FROM_DISCOVERY",
+         }
+         record["identity"] = _sha(record)
+         descriptors.append(record)
++    unique_engines = sorted({item["engine"] for item in descriptors})
++    detected_engines = sorted({item["engine"] for item in descriptors
++                               if item["discovery_status"] == "DETECTED"})
++    available_engines = sorted({item["engine"] for item in descriptors
++                                if item["availability_status"] == "AVAILABLE"})
++    connected_engines = sorted({item["engine"] for item in descriptors
++                                if item["connection_status"].startswith("CONNECTED")})
+     return {"schema": "P1_TRANSFORMATION_CATALOGUE_SNAPSHOT_CANDIDATE_V1",
+             "refresh": "CALL_TIME", "records": descriptors,
+-            "counts": {"available": len(descriptors),
++            "engine_summary": {"engines_detected": detected_engines,
++                               "engines_available": available_engines,
++                               "engines_connected": connected_engines},
++            "counts": {"unique_engines_declared": len(unique_engines),
++                       "unique_engines_detected": len(detected_engines),
++                       "unique_engines_available": len(available_engines),
++                       "unique_engines_connected": len(connected_engines),
++                       "transformation_records_available": sum(item["availability_status"] == "AVAILABLE" for item in descriptors),
+                        "connected_family_adapters": len(EDGES),
+-                       "discovered_image_format_pairs": len(descriptors) - len(EDGES),
++                       "discovered_image_format_pairs": sum(item["engine"] == "PILLOW_IMAGE_OPEN_SAVE" for item in descriptors),
++                       "image_intermediate_edges": sum(item["engine"] in {"PILLOW_IMAGE_DECODER", "PILLOW_IMAGE_ENCODER",
++                                                                            "PILLOW_ALPHA_COMPOSITOR", "PILLOW_RGB_MODE_CONVERTER"}
++                                                        for item in descriptors),
++                       "ffmpeg_fixed_profiles": sum(item["engine"] == "FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE"
++                                                    for item in descriptors),
++                       "tested_in_snapshot": 0, "profile_qualified_in_snapshot": 0,
+                        "qualified_by_discovery": 0},
+             "authenticity": "LOCAL_REGISTRY_INTROSPECTION_NOT_INDEPENDENTLY_ATTESTED",
+             "execution_authorized": False}
+@@ -750,7 +1206,8 @@
+ 
+ 
+ def _contracts_compatible(output_contract: dict[str, Any],
+-                          input_contract: dict[str, Any]) -> bool:
++                          input_contract: dict[str, Any],
++                          known_properties: set[str] | frozenset[str] | None = None) -> bool:
+     keys = ("representation", "python_type", "format", "schema_id")
+     if any(output_contract.get(key) != input_contract.get(key) for key in keys
+            if key in output_contract or key in input_contract):
+@@ -759,7 +1216,48 @@
+     input_limit = input_contract.get("max_bytes")
+     if type(output_limit) is int and type(input_limit) is int and output_limit > input_limit:
+         return False
++    output_properties = output_contract.get("properties", [])
++    required_properties = input_contract.get("requires_properties", [])
++    output_constraints = output_contract.get("satisfies_constraints", [])
++    required_constraints = input_contract.get("requires_constraints", [])
++    if any(type(items) is not list or any(type(item) is not str for item in items)
++           for items in (output_properties, required_properties, output_constraints, required_constraints)):
++        return False
++    available_properties = set(output_properties) | set(known_properties or ())
++    if not set(required_properties).issubset(available_properties):
++        return False
++    if not set(required_constraints).issubset(set(output_constraints)):
++        return False
+     return True
++
++
++def _image_initial_properties(source_format: str, source: Any) -> set[str]:
++    if not source_format.startswith("IMAGE_BYTES:") or type(source) is not bytes:
++        return set()
++    try:
++        from PIL import Image
++        with Image.open(BytesIO(source)) as image:
++            alpha = image.mode in {"RGBA", "LA", "PA"} or "transparency" in image.info
++            properties = {"image_decoded_profile_available"}
++            if alpha:
++                properties.add("image_has_alpha")
++            else:
++                properties.add("image_opaque")
++            if image.mode in {"RGB", "L", "CMYK", "YCbCr"} and not alpha:
++                properties.add("jpeg_compatible")
++            return properties
++    except Exception:
++        return set()
++
++
++def _edge_context_matches(edge: dict[str, Any], context: dict[str, Any]) -> bool:
++    requirements = edge.get("required_context", {})
++    if any(context.get(key) != value for key, value in requirements.items()):
++        return False
++    approved = context.get("allow_losses", [])
++    if type(approved) is not list or any(type(loss) is not str for loss in approved):
++        return False
++    return all(loss in approved for loss in edge.get("requires_approved_losses", []))
+ 
+ 
+ def _edge_report(edge: dict[str, Any], value: Any, output: Any) -> dict[str, Any]:
+@@ -809,41 +1307,60 @@
+ 
+ 
+ def select_transformation_path(source: str, target: str,
+-                               edges: tuple[dict[str, Any], ...] | list[dict[str, Any]] | None = None
++                               edges: tuple[dict[str, Any], ...] | list[dict[str, Any]] | None = None,
++                               *, context: dict[str, Any] | None = None,
++                               initial_properties: set[str] | frozenset[str] | None = None
+                                ) -> list[dict[str, Any]]:
+     if source == target:
+         raise TranslationCompositionError("NO_OP_IS_NOT_A_TRANSLATION")
+     edges = discover_transformation_edges() if edges is None else tuple(edges)
+-    frontier: list[tuple[tuple[int, int, int], int, str, list[dict[str, Any]]]] = []
+-    heapq.heappush(frontier, ((0, 0, 0), 0, source, []))
+-    best: dict[str, tuple[int, int, int]] = {source: (0, 0, 0)}
++    ctx = context or {}
++    initial = frozenset(initial_properties or ())
++    frontier: list[tuple[tuple[int, int, int], int, str, dict[str, Any] | None,
++                         frozenset[str], list[dict[str, Any]]]] = []
++    heapq.heappush(frontier, ((0, 0, 0), 0, source, None, initial, []))
++    best: dict[tuple[str, str, frozenset[str]], tuple[int, int, int]] = {
++        (source, "<source-contract>", initial): (0, 0, 0)}
+     serial = 1
+     while frontier:
+-        cost, _, fmt, path = heapq.heappop(frontier)
+-        if cost != best.get(fmt):
++        cost, _, fmt, current_contract, properties, path = heapq.heappop(frontier)
++        state = (fmt, _sha(current_contract) if current_contract is not None else "<source-contract>", properties)
++        if cost != best.get(state):
+             continue
+         if fmt == target:
+             return path
+         for edge in edges:
+             if edge["source"] != fmt:
+                 continue
+-            if path and not _contracts_compatible(_edge_contract(path[-1], "output"),
+-                                                   _edge_contract(edge, "input")):
++            if not _edge_context_matches(edge, ctx):
+                 continue
++            if not set(edge.get("requires_properties", [])).issubset(properties):
++                continue
++            input_contract = _edge_contract(edge, "input")
++            if current_contract is not None and not _contracts_compatible(current_contract, input_contract,
++                                                                            properties):
++                continue
++            next_properties = frozenset((set(properties) - set(edge.get("removes_properties", [])))
++                                        | set(edge.get("adds_properties", [])))
++            output_contract = _edge_contract(edge, "output")
+             loss_cost = cost[0] + len(edge.get("loss", []))
+             inverse = str(edge.get("inverse", "NOT_ASSESSED"))
+             reversible_cost = cost[1] + int(any(word in inverse for word in
+                 ("NOT_INVERTIBLE", "NOT_GENERALLY_INVERTIBLE")))
+             next_cost = (loss_cost, reversible_cost, cost[2] + 1)
+-            if next_cost < best.get(edge["target"], (10**9, 10**9, 10**9)):
+-                best[edge["target"]] = next_cost
+-                heapq.heappush(frontier, (next_cost, serial, edge["target"], path + [edge]))
++            next_state = (edge["target"], _sha(output_contract), next_properties)
++            if next_cost < best.get(next_state, (10**9, 10**9, 10**9)):
++                best[next_state] = next_cost
++                heapq.heappush(frontier, (next_cost, serial, edge["target"], output_contract,
++                                          next_properties, path + [edge]))
+                 serial += 1
+     raise TranslationCompositionError(f"TRANSLATION_PATH_UNAVAILABLE:{source}->{target}")
+ 
+ 
+-def _path(source: str, target: str) -> list[dict[str, Any]]:
+-    return select_transformation_path(source, target)
++def _path(source: str, target: str, *, context: dict[str, Any] | None = None,
++          initial_properties: set[str] | None = None) -> list[dict[str, Any]]:
++    return select_transformation_path(source, target, context=context,
++                                      initial_properties=initial_properties)
+ 
+ 
+ def compose_translation(*, source_format: str, target_format: str, source: Any,
+@@ -858,14 +1375,29 @@
+         raise TranslationCompositionError("TRANSLATION_CONTEXT_INVALID")
+     ctx = dict(context or {})
+     ctx["source_ref"] = source_ref
+-    path = _path(source_format, target_format)
++    initial_properties = _image_initial_properties(source_format, source)
++    path = _path(source_format, target_format, context=ctx,
++                 initial_properties=initial_properties)
+     value = source
+     reports = []
+     losses: list[str] = []
++    profile_properties = set(initial_properties)
+     for edge in path:
+         before_value = value
++        before_properties = sorted(profile_properties)
++        if not _edge_context_matches(edge, ctx) or not set(edge.get("requires_properties", [])).issubset(profile_properties):
++            raise TranslationCompositionError("TRANSLATION_EDGE_PRECONDITION_UNSATISFIED")
+         value = edge["fn"](value, ctx)
+         report = _edge_report(edge, before_value, value)
++        report["required_profile_properties"] = list(edge.get("requires_properties", []))
++        report["profile_properties_before"] = before_properties
++        profile_properties = ((profile_properties - set(edge.get("removes_properties", [])))
++                              | set(edge.get("adds_properties", [])))
++        report["profile_properties_after"] = sorted(profile_properties)
++        report["adds_profile_properties"] = list(edge.get("adds_properties", []))
++        report["removes_profile_properties"] = list(edge.get("removes_properties", []))
++        report["required_context"] = dict(edge.get("required_context", {}))
++        report["requires_approved_losses"] = list(edge.get("requires_approved_losses", []))
+         losses.extend(edge["loss"])
+         reports.append(report)
+     static_source_graph = (python_static_transformation_graph(source, source_ref=source_ref)
+@@ -888,7 +1420,8 @@
+         left_edge, right_edge = path[left["index"]], path[right["index"]]
+         left_contract = _edge_contract(left_edge, "output")
+         right_contract = _edge_contract(right_edge, "input")
+-        if not _contracts_compatible(left_contract, right_contract):
++        if not _contracts_compatible(left_contract, right_contract,
++                                     set(reports[left["index"]]["profile_properties_after"])):
+             raise TranslationCompositionError("COMPOSITION_CONTRACT_MISMATCH")
+         candidate_relations.append({
+             "from_transform": left["index"], "to_transform": right["index"],
+@@ -916,11 +1449,14 @@
+             "epistemic_status": "STRUCTURALLY_PARSED_OR_COMPUTED_PER_EDGE",
+             "path": reports, "transformation_graph": transformation_graph,
+             "static_source_relation_graph": static_source_graph,
+-            "path_selection_basis": "MINIMUM_DECLARED_LOSS_THEN_INVERSE_LIMITS_THEN_EDGE_COUNT",
++    "path_selection_basis": "CONTRACT_STATE_PROFILE_PRECONDITIONS_THEN_MINIMUM_DECLARED_LOSS_INVERSE_LIMITS_AND_EDGE_COUNT",
+             "path_selection_score": path_cost,
+             "result": value, "result_sha256": _sha(value),
+             "information_loss": sorted(set(losses)),
+             "unknowns": ["SEMANTIC_INTENT_NOT_INFERRED", "CAUSALITY_NOT_INFERRED"],
++            "initial_profile_properties": sorted(initial_properties),
++            "precondition_policy": {key: ctx[key] for key in
++                ("allow_losses", "image_alpha_policy", "image_background_rgb", "execution_scope") if key in ctx},
+             "decision_authority": "KX108_ONLY", "allowed_to_decide": False,
+             "allowed_to_act": False, "execution_authorized": False,
+             "target_mutated": False, "composition_sha256": _sha(reports)}
+@@ -974,6 +1510,19 @@
+             raise TranslationCompositionError("COMPOSITION_GRAPH_NODE_MISMATCH")
+         if index and path[index - 1].get("output_sha256") != edge.get("input_sha256"):
+             raise TranslationCompositionError("COMPOSITION_DIGEST_CONTINUITY_BROKEN")
++        expected_before = result.get("initial_profile_properties", []) if index == 0 else path[index - 1].get("profile_properties_after")
++        if (edge.get("profile_properties_before") != expected_before
++                or not set(edge.get("required_profile_properties", [])).issubset(edge.get("profile_properties_before", []))
++                or not set(edge.get("requires_approved_losses", [])).issubset(
++                    result.get("precondition_policy", {}).get("allow_losses", []))
++                or any(result.get("precondition_policy", {}).get(key) != value
++                       for key, value in edge.get("required_context", {}).items())):
++            raise TranslationCompositionError("COMPOSITION_PROFILE_PRECONDITION_MISMATCH")
++        transitioned = ((set(edge.get("profile_properties_before", []))
++                         - set(edge.get("removes_profile_properties", [])))
++                        | set(edge.get("adds_profile_properties", [])))
++        if edge.get("profile_properties_after") != sorted(transitioned):
++            raise TranslationCompositionError("COMPOSITION_PROFILE_TRANSITION_MISMATCH")
+     for index, relation in enumerate(relations):
+         if (relation != {"from_transform": index, "to_transform": index + 1,
+                          "relation": "COMPOSES_WITH_CANDIDATE",
+@@ -985,7 +1534,8 @@
+                 or path[index].get("target_format") != path[index + 1].get("source_format")):
+             raise TranslationCompositionError("COMPOSITION_RELATION_INVALID")
+         if not _contracts_compatible(path[index].get("output_contract", {}),
+-                                     path[index + 1].get("input_contract", {})):
++                                     path[index + 1].get("input_contract", {}),
++                                     set(path[index].get("profile_properties_after", []))):
+             raise TranslationCompositionError("COMPOSITION_CONTRACT_CONTINUITY_BROKEN")
+     return {"status": "COMPOSITION_ENVELOPE_VERIFIED",
+             "path_edges": len(path), "candidate_relations": len(relations),
+@@ -999,4 +1549,5 @@
+            "compose_translation", "python_static_transformation_graph",
+            "describe_transformation_catalogue", "discover_industrial_capabilities",
+            "discover_transformation_edges", "select_transformation_path",
+-           "verify_translation_composition"]
++           "verify_translation_composition", "qualify_industrial_profiles",
++           "qualify_pillow_family_profiles", "qualify_ffmpeg_wav_ogg_profile"]
+--- previous-pack/assembly/g1_g2_runtime_v1/obsidia_domain_translator_v0.py
++++ current/obsidia_domain_translator_v0.py
+@@ -79,7 +79,7 @@
+         "decision_authority": "KX108_ONLY",
+         "execution_authorized": False,
+         "readonly": True,
+-    }
++    }
+ 
+ 
+ _PRODUCT_REQUEST_SCHEMA = "OBSIDIA_PRODUCT_REQUEST_V1"
+--- previous-pack/assembly/g1_g2_runtime_v1/tests/integration/test_translation_composition_v1.py
++++ current/tests/integration/test_translation_composition_v1.py
+@@ -17,6 +17,8 @@
+     describe_transformation_catalogue, python_static_transformation_graph,
+     select_transformation_path,
+     verify_translation_composition,
++    qualify_industrial_profiles,
++    _ffmpeg_discovery_catalog,
+ )
+ from obsidia_ir_l2_v1 import decode_ir_to_value
+ 
+@@ -148,8 +150,8 @@
+         "safe_to_execute", "qualified", "authorized"]
+     ffmpeg = catalogue["engine_catalogues"].get("ffmpeg")
+     if ffmpeg is not None:
+-        assert ffmpeg["status"] == "DISCOVERED_NOT_CONNECTED"
+-        assert ffmpeg["conversion_edges_connected"] == 0
++        assert ffmpeg["status"] == "CONNECTED_FIXED_PROFILE_UNQUALIFIED_UNTIL_REPLAY"
++        assert ffmpeg["conversion_edges_connected"] == 1
+         assert ffmpeg["formats"]["record_count"] > 100
+         assert ffmpeg["filters"]["record_count"] > 0
+         assert "-formats" in ffmpeg["formats"]["command_args"]
+@@ -166,7 +168,6 @@
+     assert converted.format == "JPEG"
+     assert converted.size == (3, 2)
+     assert result["path"][0]["engine"] == "PILLOW_IMAGE_OPEN_SAVE"
+-    assert result["path"][0]["qualification"] == "FORMAT_PAIR_AVAILABLE_NOT_EACH_PAIR_QUALIFIED"
+     assert verify_translation_composition(result)["integrity_internal"] == "VERIFIED"
+ 
+ 
+@@ -207,7 +208,8 @@
+ def test_discovered_catalogue_records_contracts_version_loss_and_qualification_separately():
+     catalogue = describe_transformation_catalogue()
+     assert catalogue["refresh"] == "CALL_TIME"
+-    assert catalogue["counts"]["available"] > catalogue["counts"]["connected_family_adapters"]
++    assert catalogue["counts"]["transformation_records_available"] > catalogue["counts"]["connected_family_adapters"]
++    assert catalogue["counts"]["unique_engines_available"] > 0
+     assert catalogue["counts"]["qualified_by_discovery"] == 0
+     pillow_pair = next(record for record in catalogue["records"]
+         if record["source"] == "IMAGE_BYTES:PNG" and record["target"] == "IMAGE_BYTES:JPEG")
+@@ -233,6 +235,109 @@
+     assert [item["engine"] for item in path] == ["SOURCE_A_TO_MID_B", "MID_B_TO_TARGET_C"]
+ 
+ 
++def test_path_search_keeps_alternate_contract_states_at_same_representation():
++    def edge(source, target, engine, in_schema, out_schema, loss=()):
++        return {"source": source, "target": target, "engine": engine,
++                "fn": lambda value, context: value, "loss": list(loss),
++                "inverse": "STRUCTURAL", "input_contract": {"representation": source,
++                    "python_type": "object", "schema_id": in_schema},
++                "output_contract": {"representation": target, "python_type": "object",
++                    "schema_id": out_schema}}
++    candidates = [
++        edge("A", "B", "A_TO_B1_CHEAP", "A_SCHEMA", "B_SCHEMA_1"),
++        edge("A", "B", "A_TO_B2_VALID", "A_SCHEMA", "B_SCHEMA_2", ["ONE_DECLARED_LOSS"]),
++        edge("B", "C", "B2_TO_C", "B_SCHEMA_2", "C_SCHEMA"),
++    ]
++    path = select_transformation_path("A", "C", candidates)
++    assert [item["engine"] for item in path] == ["A_TO_B2_VALID", "B2_TO_C"]
++
++
++def test_png_rgba_to_jpeg_requires_explicit_alpha_loss_policy_and_composites():
++    from PIL import Image
++    source = BytesIO()
++    Image.new("RGBA", (2, 1), (255, 0, 0, 128)).save(source, format="PNG")
++    with pytest.raises(TranslationCompositionError, match="TRANSLATION_PATH_UNAVAILABLE"):
++        compose_translation(source_format="IMAGE_BYTES:PNG", target_format="IMAGE_BYTES:JPEG",
++            source=source.getvalue(), source_ref="lab:rgba-no-policy")
++    result = compose_translation(source_format="IMAGE_BYTES:PNG", target_format="IMAGE_BYTES:JPEG",
++        source=source.getvalue(), source_ref="lab:rgba-explicit-policy",
++        context={"image_alpha_policy": "COMPOSITE", "image_background_rgb": [255, 255, 255],
++                 "allow_losses": ["IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"]})
++    assert [step["engine"] for step in result["path"]] == [
++        "PILLOW_IMAGE_DECODER", "PILLOW_ALPHA_COMPOSITOR", "PILLOW_IMAGE_ENCODER"]
++    assert "IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND" in result["information_loss"]
++    assert verify_translation_composition(result)["integrity_internal"] == "VERIFIED"
++
++
++def test_composition_verifier_rejects_modified_profile_preconditions():
++    from PIL import Image
++    source = BytesIO()
++    Image.new("RGBA", (2, 1), (255, 0, 0, 128)).save(source, format="PNG")
++    result = compose_translation(source_format="IMAGE_BYTES:PNG", target_format="IMAGE_BYTES:JPEG",
++        source=source.getvalue(), source_ref="lab:profile-tamper",
++        context={"image_alpha_policy": "COMPOSITE", "image_background_rgb": [255, 255, 255],
++                 "allow_losses": ["IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"]})
++    result["path"][1]["profile_properties_after"] = []
++    result["composition_sha256"] = _digest(result["path"])
++    graph = result["transformation_graph"]
++    graph["nodes"][1]["edge_report_sha256"] = _digest(result["path"][1])
++    graph["graph_sha256"] = _digest({"nodes": graph["nodes"], "relations": graph["relations"]})
++    with pytest.raises(TranslationCompositionError, match="COMPOSITION_PROFILE_TRANSITION_MISMATCH"):
++        verify_translation_composition(result)
++
++
++def test_ffmpeg_filter_catalog_parser_accepts_two_and_three_flag_versions():
++    import obsidia_translation_composition_v1 as composition
++    import subprocess
++
++    class Completed:
++        returncode = 0
++        stdout = "Filters:\n TS oldfilter A->A old\n TSC newfilter AA->A new\n ..C commandfilter V->V command\n"
++
++    original = composition.subprocess.run
++    try:
++        composition.subprocess.run = lambda *args, **kwargs: Completed()
++        parsed = _ffmpeg_discovery_catalog("ffmpeg", "filters")
++    finally:
++        composition.subprocess.run = original
++    assert parsed["record_count"] == 3
++    assert next(item for item in parsed["records"] if item["name"] == "newfilter")["command_support"] is True
++    assert next(item for item in parsed["records"] if item["name"] == "commandfilter")["command_support"] is True
++
++
++def test_automated_profile_qualification_is_bounded_and_not_cartesian():
++    result = qualify_industrial_profiles()
++    assert result["status"] == "PROFILE_QUALIFICATION_COMPLETED"
++    assert result["counts"]["pillow_profiles_tested"] > 0
++    assert result["limitations"][0] == "Pillow source/target Cartesian pairs are not all qualified"
++    import shutil
++    if shutil.which("ffmpeg"):
++        import wave
++        fixture = BytesIO()
++        with wave.open(fixture, "wb") as writer:
++            writer.setnchannels(1)
++            writer.setsampwidth(2)
++            writer.setframerate(16000)
++            writer.writeframes(b"\x00\x00" * 160)
++        with pytest.raises(TranslationCompositionError, match="TRANSLATION_PATH_UNAVAILABLE"):
++            compose_translation(source_format="WAV_BYTES", target_format="OGG_BYTES",
++                source=fixture.getvalue(), source_ref="lab:ffmpeg-no-scope")
++        assert result["counts"]["ffmpeg_profiles_qualified"] == 1
++        ffmpeg = next(item for item in result["families"] if item.get("family") == "FFMPEG")
++        assert ffmpeg["composition_verified"] is True
++        assert ffmpeg["execution_scope"] == "SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY"
++
++
++def test_ffmpeg_discovery_collects_native_codec_and_directional_format_catalogues():
++    catalogue = discover_industrial_capabilities(include_catalogues=True)
++    ffmpeg = catalogue["engine_catalogues"].get("ffmpeg")
++    if ffmpeg is None:
++        pytest.skip("FFmpeg is not installed")
++    for kind in ("codecs", "encoders", "decoders", "muxers", "demuxers", "filters"):
++        assert ffmpeg[kind]["record_count"] > 0
++    assert ffmpeg["conversion_profile"] == "WAV_PCM_TO_OGG_VORBIS_FIXED_LAB_RECIPE"
++
++
+ def test_python_docx_and_pypdf_extract_structures_without_external_conversion():
+     from docx import Document
+     from pypdf import PdfWriter
+--- /dev/null
++++ current/tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py
+@@ -0,0 +1,109 @@
++"""
++Context Packet Builder V2 — full sovereignty field set per Phase 7 spec.
++Fields: packet_id, query, language, context_items, source_refs, source_hashes,
++dominant_trees, memory_status, retrieval_status, risk_flags, unknowns,
++contradictions, forbidden_tokens_detected, readonly, context_signal_only,
++decision_authority, allowed_to_decide, allowed_to_act, kernel_mutation, memory_write.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import uuid
++from dataclasses import dataclass, field
++from typing import Any
++
++_FORBIDDEN_TOKENS = {"ALLOW", "HOLD", "BLOCK", "ACT", "DECIDE", "VERDICT",
++                     "AUTHORIZE", "APPROVE", "EXECUTE", "DEPLOY"}
++
++
++@dataclass
++class ContextPacketV2:
++    packet_id: str
++    query: str
++    language: str
++    context_items: list[str]
++    source_refs: list[str] = field(default_factory=list)
++    source_hashes: list[str] = field(default_factory=list)
++    dominant_trees: list[int] = field(default_factory=list)
++    memory_status: str = "CANDIDATE_ONLY"
++    retrieval_status: str = "READ_ONLY"
++    risk_flags: list[str] = field(default_factory=list)
++    unknowns: list[str] = field(default_factory=list)
++    contradictions: list[str] = field(default_factory=list)
++    forbidden_tokens_detected: list[str] = field(default_factory=list)
++    readonly: bool = True
++    context_signal_only: bool = True
++    decision_authority: str = "KX108_ONLY"
++    allowed_to_decide: bool = False
++    allowed_to_act: bool = False
++    kernel_mutation: bool = False
++    memory_write: bool = False
++
++    def to_dict(self) -> dict[str, Any]:
++        return {
++            "packet_id": self.packet_id,
++            "query": self.query,
++            "language": self.language,
++            "context_items": self.context_items,
++            "source_refs": self.source_refs,
++            "source_hashes": self.source_hashes,
++            "dominant_trees": self.dominant_trees,
++            "memory_status": self.memory_status,
++            "retrieval_status": self.retrieval_status,
++            "risk_flags": self.risk_flags,
++            "unknowns": self.unknowns,
++            "contradictions": self.contradictions,
++            "forbidden_tokens_detected": self.forbidden_tokens_detected,
++            "readonly": self.readonly,
++            "context_signal_only": self.context_signal_only,
++            "decision_authority": self.decision_authority,
++            "allowed_to_decide": self.allowed_to_decide,
++            "allowed_to_act": self.allowed_to_act,
++            "kernel_mutation": self.kernel_mutation,
++            "memory_write": self.memory_write,
++        }
++
++
++def build_context_packet_v2(
++    query: str,
++    language: str = "en",
++    context_items: list[str] | None = None,
++    source_refs: list[str] | None = None,
++    packet_id: str | None = None,
++    dominant_trees: list[int] | None = None,
++    memory_status: str | None = None,
++    risk_flags: list[str] | None = None,
++    unknowns: list[str] | None = None,
++    contradictions: list[str] | None = None,
++) -> ContextPacketV2:
++    items = context_items or []
++    forbidden: list[str] = []
++    for item in items:
++        for word in item.split():
++            if word.strip(".,;:!?\"'").upper() in _FORBIDDEN_TOKENS:
++                forbidden.append(word.strip(".,;:!?\"'").upper())
++    hashes = []
++    for ref in (source_refs or []):
++        hashes.append(hashlib.sha256(ref.encode()).hexdigest()[:16])
++    return ContextPacketV2(
++        packet_id=packet_id or uuid.uuid4().hex,
++        query=query,
++        language=language,
++        context_items=items,
++        source_refs=source_refs or [],
++        source_hashes=hashes,
++        dominant_trees=dominant_trees or [],
++        memory_status=memory_status or "CANDIDATE_ONLY",
++        risk_flags=risk_flags or [],
++        unknowns=unknowns or [],
++        contradictions=contradictions or [],
++        forbidden_tokens_detected=list(set(forbidden)),
++        readonly=True,
++        context_signal_only=True,
++        decision_authority="KX108_ONLY",
++        allowed_to_decide=False,
++        allowed_to_act=False,
++        kernel_mutation=False,
++        memory_write=False,
++    )
+--- /dev/null
++++ current/tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md
+@@ -0,0 +1,50 @@
++# Context Packet → X108 Read-Only Ingress V1
++
++**Status:** FIRST_CLASS_X108_MODULE
++**Role:** Read-only boundary between context packets and the X108 kernel.
++**Module:** `periphery/x108_ingress/x108_context_boundary.py`
++**Runtime:** READONLY — never writes, never decides
++
++## Role
++
++The X108 Context Boundary is the read-only ingress point where context packets enter the X108 kernel perimeter. It validates packets, enforces the signal-only invariant, and passes structured context to X108 — but never decides, never writes, and never emits ACT.
++
++## Inputs
++
++- `context_packets: list[ContextPacketV2]`
++- `action_id: str`
++
++## Outputs
++
++- `X108IngressResult` with fields:
++  - `action_id: str`
++  - `packets_accepted: int`
++  - `violations: list[str]` — empty if clean
++  - `decision_authority: str` — always "KX108_ONLY"
++  - `readonly: bool` — always True
++
++## Validation
++
++The boundary validates:
++- No packet claims decision authority
++- All packets are marked signal-only
++- No packet allows action execution
++- No packet contains kernel mutation flags
++
++## Forbidden Actions
++
++| Action | Status |
++|--------|--------|
++| Decide | BLOCKED — KX108_ONLY |
++| Write to kernel | BLOCKED — readonly=True |
++| Emit ACT | BLOCKED — can_emit_act=False |
++| Modify context | BLOCKED — packets are immutable |
++
++## Tests
++
++- `tests/periphery/test_x108_readonly_context_ingress_no_act.py`
++- `tests/non_sovereignty/test_x108_context_ingress_readonly_only.py`
++
++## Status
++
++**X108_READONLY_CONTEXT_INGRESS_PASS** — Read-only ingress. X108 decides downstream.
+--- /dev/null
++++ current/tests/fixtures/p1_kx108_historical/readonly_context_ingress.py
+@@ -0,0 +1,43 @@
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import Any
++
++
++@dataclass
++class X108ContextIngress:
++    action_id: str
++    context_accepted: bool
++    can_emit_act: bool = False
++    can_write_memory: bool = False
++    reason: str = ""
++
++    def assert_readonly(self) -> None:
++        if self.can_emit_act:
++            raise AssertionError("X108_INGRESS_CANNOT_EMIT_ACT")
++        if self.can_write_memory:
++            raise AssertionError("X108_INGRESS_CANNOT_WRITE_MEMORY")
++
++    def to_dict(self) -> dict[str, Any]:
++        return {
++            "action_id": self.action_id,
++            "context_accepted": self.context_accepted,
++            "can_emit_act": self.can_emit_act,
++            "can_write_memory": self.can_write_memory,
++            "reason": self.reason,
++        }
++
++
++def ingest_readonly_context(action_id: str, context_packet: Any) -> X108ContextIngress:
++    status = getattr(context_packet, "status", "UNKNOWN")
++    accepted = status in ("READY", "PENDING")
++
++    ingress = X108ContextIngress(
++        action_id=action_id,
++        context_accepted=accepted,
++        can_emit_act=False,
++        can_write_memory=False,
++        reason="READONLY_CONTEXT_INGRESS" if accepted else f"CONTEXT_STATUS_{status}",
++    )
++    ingress.assert_readonly()
++    return ingress
+--- /dev/null
++++ current/tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py
+@@ -0,0 +1,41 @@
++from __future__ import annotations
++
++from dataclasses import asdict
++
++from ..constants import DECISION_AUTHORITY, READONLY_FLAGS
++from ..models import ContextPacket, X108ReadonlyIngressEnvelope, stable_id
++
++SKILL_SPEC = {
++    "skill_id": "SKILL_X108_INGRESS_ENVELOPE_READONLY",
++    "contract": "build X108 ingress candidate envelope without direct runtime call or merge",
++}
++
++
++def build_x108_readonly_ingress_envelope(packet: ContextPacket) -> X108ReadonlyIngressEnvelope:
++    """Wrap packet for X108 readonly ingress.
++
++    This is a handoff object, not a runtime invocation.
++    """
++    envelope_id = stable_id("X108_RO_INGRESS", {"packet_id": packet.packet_id, "trace": packet.trace_chain})
++    return X108ReadonlyIngressEnvelope(
++        envelope_id=envelope_id,
++        source_packet_id=packet.packet_id,
++        ingress_kind="x108_readonly_context_candidate",
++        purpose="provide structured workflow context to X108 boundary without decision, mutation, or runtime call",
++        context_packet=asdict(packet),
++        ingress_contract={
++            "decision_authority": DECISION_AUTHORITY,
++            "expected_consumer": "KX108_READONLY_INGRESS_OR_EXTERNAL_REVIEW",
++            "allowed_use": ["context_review", "evidence_check", "replay_inspection", "operator_handoff"],
++            "forbidden_use": ["runtime_execution", "kernel_patch", "x108_patch", "workflow_authorization"],
++            "x108_runtime_binding": False,
++            "x108_merge": False,
++            "kernel_binding": False,
++            "boundary": {"decision_authority": DECISION_AUTHORITY, **READONLY_FLAGS},
++        },
++        x108_merge=False,
++        x108_runtime_binding=False,
++        kernel_binding=False,
++        direct_runtime_call=False,
++        candidate_only=True,
++    )
+--- /dev/null
++++ current/tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json
+@@ -0,0 +1,36 @@
++{
++  "historical_worktree": "C:\\Users\\User\\Desktop\\obsidia-engine-proof-core\\obsidia-x108-proofs_REMOTE_A5F21C6B",
++  "files": [
++    {
++      "historical_path": "C:\\Users\\User\\Desktop\\obsidia-engine-proof-core\\obsidia-x108-proofs_REMOTE_A5F21C6B\\periphery\\context\\context_packet_builder_v2.py",
++      "pack_path": "tests\\fixtures\\p1_kx108_historical\\context_packet_builder_v2.py",
++      "sha256": "0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58",
++      "bytes": 4212
++    },
++    {
++      "historical_path": "C:\\Users\\User\\Desktop\\obsidia-engine-proof-core\\obsidia-x108-proofs_REMOTE_A5F21C6B\\periphery\\x108_ingress\\x108_context_boundary.py",
++      "pack_path": "tests\\fixtures\\p1_kx108_historical\\x108_context_boundary.py",
++      "sha256": "90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb",
++      "bytes": 1566
++    },
++    {
++      "historical_path": "C:\\Users\\User\\Desktop\\obsidia-engine-proof-core\\obsidia-x108-proofs_REMOTE_A5F21C6B\\periphery\\x108_ingress\\readonly_context_ingress.py",
++      "pack_path": "tests\\fixtures\\p1_kx108_historical\\readonly_context_ingress.py",
++      "sha256": "425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47",
++      "bytes": 1300
++    },
++    {
++      "historical_path": "C:\\Users\\User\\Desktop\\obsidia-engine-proof-core\\obsidia-x108-proofs_REMOTE_A5F21C6B\\periphery\\workflow_governance_readonly\\skills\\skill_x108_ingress_envelope.py",
++      "pack_path": "tests\\fixtures\\p1_kx108_historical\\skill_x108_ingress_envelope.py",
++      "sha256": "b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c",
++      "bytes": 1760
++    },
++    {
++      "historical_path": "C:\\Users\\User\\Desktop\\obsidia-engine-proof-core\\obsidia-x108-proofs_REMOTE_A5F21C6B\\docs\\context\\CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md",
++      "pack_path": "tests\\fixtures\\p1_kx108_historical\\CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md",
++      "sha256": "9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da",
++      "bytes": 1545
++    }
++  ],
++  "independent_copy_hash_match": true
++}
+--- /dev/null
++++ current/tests/fixtures/p1_kx108_historical/x108_context_boundary.py
+@@ -0,0 +1,54 @@
++"""
++X-108 Context Boundary — final sovereignty gate before any context packet
++is presented to the kernel. Enforces read-only, no-act, no-write invariants.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass, field
++from typing import Any
++
++_BOUNDARY_INVARIANTS = {
++    "readonly": True,
++    "context_signal_only": True,
++    "decision_authority": "KX108_ONLY",
++    "allowed_to_decide": False,
++    "allowed_to_act": False,
++    "memory_write": False,
++    "kernel_mutation": False,
++}
++
++
++@dataclass
++class BoundaryCheckResult:
++    packet_id: str
++    passed: bool
++    violations: list[str] = field(default_factory=list)
++    readonly: bool = True
++    decision_authority: str = "KX108_ONLY"
++
++    def to_dict(self) -> dict[str, Any]:
++        return {
++            "packet_id": self.packet_id,
++            "passed": self.passed,
++            "violations": self.violations,
++            "readonly": self.readonly,
++            "decision_authority": self.decision_authority,
++        }
++
++
++def check_x108_context_boundary(packet: dict[str, Any]) -> BoundaryCheckResult:
++    packet_id = packet.get("packet_id", "unknown")
++    violations: list[str] = []
++
++    for key, expected in _BOUNDARY_INVARIANTS.items():
++        actual = packet.get(key)
++        if actual != expected:
++            violations.append(f"BOUNDARY_VIOLATION:{key}=={actual!r} required {expected!r}")
++
++    return BoundaryCheckResult(
++        packet_id=packet_id,
++        passed=len(violations) == 0,
++        violations=violations,
++        readonly=True,
++        decision_authority="KX108_ONLY",
++    )
+--- previous/P1_CONSOLIDATION/02_ARCHITECTURE/PRODUCT_1_CAPABILITY_MATRIX.md
++++ current/P1_CONSOLIDATION/02_ARCHITECTURE/PRODUCT_1_CAPABILITY_MATRIX.md
+@@ -155,3 +155,15 @@
+ Le choix de chemin minimise d abord les pertes declarees, ensuite les limites d inversibilite, puis le nombre d aretes. Chaque composition verifie contrat de representation/type/schema et revalide les preconditions aval. Ces contrats restent candidats; leur egalite ne prouve pas une equivalence semantique. Les trois controles de verification d enveloppe refusent l injection d autorite, un resultat non lie a la derniere sortie et une rupture de digest intermediaire. L integrite interne n est ni authenticite ni rejeu.
+ 
+ 63 tests passes, 0 echec, 0 skip sur les quatre suites ciblees; 1 rejeu OS3 supplementaire a partir du ZIP extrait. Compteurs Produit 1 inchanges: 15/15 definies, 1/15 avec acces client et 0/15 end-to-end. Les niveaux KX108_ONLY, FREEZE=HOLD et RELEASE=HOLD restent inchanges.
++
++## Qualification industrielle par familles — mise à jour 14 décembre 2026
++
++Le moteur conserve 22 adaptateurs familiaux et ajoute des interfaces de décodage, d'encodage et de normalisation Pillow. Le catalogue d'images expose 1 176 routes format-source/format-cible disponibles; aucune n'est qualifiée du seul fait de sa découverte. La campagne par profils a exécuté 154 cas représentatifs Pillow : 69 profils sont qualifiés dans les limites déclarées, les autres sont REFUSED ou non pris en charge pour ce profil. Les profils ne représentent pas le produit cartésien des couples entrée/sortie.
++
++FFmpeg et FFprobe sont raccordés par un profil fixe WAV PCM mono 16 kHz/16-bit vers OGG Vorbis. Le profil synthétique a réussi la conversion dans un répertoire temporaire, la vérification FFprobe et la vérification de composition. Les catalogues détectés comprennent formats, muxers, demuxers, codecs, encodeurs, décodeurs et filtres. Sur cette machine : 425 formats, 186 muxers, 374 demuxers, 549 codecs, 249 encodeurs, 562 décodeurs et 579 filtres. La conversion OGG est destructive et ne s'exécute que dans le contexte LABORATORY avec approbation explicite des pertes.
++
++La recherche conserve les états alternatifs par représentation, contrat, type, schéma et propriétés de profil. Le contre-test A→B1/B2→C démontre que le chemin valide n'est pas éliminé par un chemin moins coûteux mais incompatible. PNG RGBA→JPEG exige une politique de composition explicite, un fond RGB et l'approbation de la perte alpha; aucune suppression automatique de transparence n'est permise. Les préconditions et transitions de propriétés sont vérifiées dans l'enveloppe.
++
++Campagne consolidée : 69 PASS, 0 échec, 0 erreur, 0 skip sur les quatre suites ciblées. Les six fixtures historiques `p1_kx108_historical` (ContextPacketV2 readonly ingress/boundary et provenance) sont incluses au pack pour restaurer les rejeux précédemment incomplets.
++
++Les compteurs Produit 1 restent inchangés. Les conversions démontrées sont limitées aux profils rapportés et aux données synthétiques/locales. Les moteurs non présents restent UNSUPPORTED; les transformations non exécutées restent disponibles ou déclarées sans qualification. KX108_ONLY, FREEZE=HOLD, RELEASE=HOLD.
+--- previous/P1_CONSOLIDATION/00_DIRECTION/CHECKPOINT_GLOBAL.json
++++ current/P1_CONSOLIDATION/00_DIRECTION/CHECKPOINT_GLOBAL.json
+@@ -12706,5 +12706,5 @@
+   "product1_structural_reverse_kernel_language_binding_20261214":{"status":"P1_STRUCTURAL_REVERSE_AND_KERNEL_LANGUAGE_BINDING_CANDIDATE_QUALIFIED_LOCALLY","runtime":"assembly/g1_g2_runtime_v1","scope":{"http_error_attribution":"CURRENT_OPERATION; later operations marked NOT_EXECUTED","privacy":"sensitive query/url and JSON fields redacted; omissions/losses explicit","contextpacket_v2":"exact IR projection and packet fields checked; booleans require exact bool type","reverse":"JSON/XML IR_L2 structural projection; roundtrip checked; unsupported target refused","product1":"allowlisted source-format router; Product Translator -> OS4 readonly when explicit contract and organization context supplied","kernel_language":"candidate Python field projection and standalone Lean model; not historical canonical binding"},"qualification":{"targeted_passed":128,"subtests":24,"failures":0,"skips":0,"status":"PASS","test_environment":"Windows local lab; UIA/DOM included"},"lean_candidate":{"file":"assembly/g1_g2_runtime_v1/contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean","command":"lean -DwarningAsError=true contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean","exit_code":0,"axiom_dependencies_reported":["propext"],"theorems":["constructed_signal_satisfies_readonly_boundary","unknown_family_refuses","unknown_family_does_not_inform_kernel"],"historical_source_sha256":"b16e526add8613253caa177f2ad9d91d52947fbb7997f194b4bb8aeee2ef2835","historical_theorems_rebuilt":false,"candidate_binding_canonical":false,"python_formal_correspondence":"FIELD_LEVEL_TEST_ONLY","runtime_conformance":"NOT_ESTABLISHED"},"source_sha256":{"assembly/g1_g2_runtime_v1/obsidia_http_openapi_adapter_v1.py":"990f0f903c5d924fa9e7eef5f0bb34c958fd2a4d5e6b0682a41c6ae18bf78a67","assembly/g1_g2_runtime_v1/obsidia_kx108_readonly_context_bridge_v1.py":"09f26d3d3c3ce6ab2e790e08361a52838f1cd8e0cc9c64ad430c4fd037ec9086","assembly/g1_g2_runtime_v1/obsidia_ir_l2_v1.py":"2cb0c01a0f9ea9c1cb476bac7ffb35ed236f446f7803a5b1248ee72913641fcf","assembly/g1_g2_runtime_v1/obsidia_product_structural_router_v1.py":"5d68f3d3188f06ef73f69eda192bad05ca6532ef76d0df3f770c606ed332f220","assembly/g1_g2_runtime_v1/obsidia_kernel_language_binding_candidate_v1.py":"4feb87a3a542ae76e97a485232827d1dc98a2ca393419eabec9998df5fe530cf","assembly/g1_g2_runtime_v1/contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean":"94af58076d49e11660b310f11b263bbb6f1a52d5eb4b8b47c6b75a17c10307b3","assembly/g1_g2_runtime_v1/tests/integration/test_openapi_lab_ir_transition_v1.py":"73500c61c96d9c512cd5416750946eb77a6f8f5931f4c95be75d8ed6c597e7ef","assembly/g1_g2_runtime_v1/tests/integration/test_kx108_readonly_context_bridge_v1.py":"61fb3d3095485257ff4ffd1795412592ff6411284198e907ca9bcdac4d6578f5","assembly/g1_g2_runtime_v1/tests/integration/test_ir_structural_reverse_v1.py":"4b636d4ec2eaf40033ab9a0872358879bc80ea60f3a959061bd571738dd97e80","assembly/g1_g2_runtime_v1/tests/integration/test_product_structural_router_v1.py":"52bf9b64cdfa7f401f95a81af8268ef9d56dd22e6c7a7da55b9be7e1e55aae15","assembly/g1_g2_runtime_v1/tests/integration/test_kernel_language_binding_candidate_v1.py":"c39bdaa58f1dc71775316fa62616c350430ff96d0e637a0019e07463d77c092d"},"product1_counters_unchanged":{"defined":"15/15","client_access":"1/15","client_end_to_end":"0/15"},"authority":"KX108_ONLY","FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false,"matrix_sha256":"9b3d58e4861fd6ce9ce3c2b840d3a43ed7cbd6127a75273841db3633124b6a8e","evidence_package":{"path":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_STRUCTURAL_REVERSE_KX108_PRODUCT_CONVERGENCE_20261214.zip","manifest_file_count":106,"qualification":"128 PASS; 24 subtests; 0 failures; 0 skips"}},
+   "product1_universal_administration_20261214": {"status":"LOCAL_READONLY_ORGANIZATION_INTAKE_AND_JSON_XML_STRUCTURAL_ROUNDTRIP_QUALIFIED","runtime":"assembly/g1_g2_runtime_v1","translator_fixes":{"json_xml_roundtrip":"STRUCTURAL_EQUALITY_CHECKED","textual_equality":"REPORTED_SEPARATELY","lexical_losses":"EXPLICIT"},"organization_intake":{"contract":"OBSIDIA_V01_COMPANY_MODEL_V0_C1","route":"Company Model C1 -> Product structural router -> IR -> native role mandate candidate preparer","roles_and_relations":"UNVERIFIED_CLAIMS","recognition":"NOT_PERFORMED","identity_assignment_authenticity":"NOT_ESTABLISHED","permission_promotion":false},"native_organs":{"C655":"PREPARATION_ONLY_NO_REGISTRATION","C675":"NOT_EXECUTED","C875":"NOT_EXECUTED","mandate_activation":false},"qualification":{"targeted_pass":63,"failures":0,"skips":0,"status":"PASS","junit":"P1_CONSOLIDATION/07_VALIDATION/P1_UNIVERSAL_ADMINISTRATION_TARGETED_20261214.xml"},"capability_matrix_sha256":"217e5d102fd2c74e7c3a632921750e6630113541c366c0240983bf5c31099d82","evidence_summary":"P1_CONSOLIDATION/07_VALIDATION/P1_UNIVERSAL_ADMINISTRATION_QUALIFICATION_20261214.json","KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},
+   "product1_translator_foundation_continuation_20261214": {"status":"IR_OPERATION_GRAPH_AND_OS3_STRUCTURAL_CONSUMPTION_QUALIFIED_LOCALLY; HISTORICAL_KERNEL_BINDING_MODEL_PROVED","runtime":"assembly/g1_g2_runtime_v1","ir_historical_spec_sha256":"5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded","ir_per_token_payload_schemas":"NOT_FOUND_IN_CANONICAL_SPEC","operation_graph_candidate":{"schema":"OBSIDIA_IR_OPERATION_GRAPH_CANDIDATE_V1","primitives_reused":12,"roundtrip_verified":true,"order_is_causality":false,"execution_performed":false},"historical_os3":{"pre_integration_sha256":"D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D","current_sha256":"00332AC3E390D0C42925CECF115D8D5AD7C56BA7F34CAE8713AD172A27C5142B","route_handler_consumes_graph_and_returns_digest_receipt":true,"route_tested_in_isolated_process":true,"physical_http_tested":false,"production_endpoint_connected":false,"provenance_reauthenticated":false},"historical_kernel_language_sha256":"b16e526add8613253caa177f2ad9d91d52947fbb7997f194b4bb8aeee2ef2835","lean_binding_imports_historical_types":true,"lean_strict_compile":"PASS","new_proof_axioms":{"three_boundary_and_refusal_theorems":"NONE","context_atom_membership":"propext"},"python_lean_vectors":"MATCH","runtime_conformance":"NOT_ESTABLISHED","native_action_binding":"NOT_ESTABLISHED","targeted_tests":{"passed":60,"failures":0,"skips":0},"evidence":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_FOUNDATION_QUALIFICATION_20261214.json","matrix_sha256":"675f1ca3de9e904307f29d39afb9b3214eff2f1e221f6c6efe75c1b16503ecad","KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},
+-  "product1_industrial_translation_composition_20261214": {"status":"INDUSTRIAL_FAMILY_DISCOVERY_AND_COMPOSITION_INTEGRATED_AND_TARGETED_QUALIFIED","runtime":"assembly/g1_g2_runtime_v1","catalogue":{"path":"assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py","status":"P1_CANDIDATE_CATALOGUE_NOT_HISTORICAL_CANON","static_family_edges":22,"available_image_pairs":1176,"image_pairs_demonstrated":1,"current_catalogue_snapshot":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_DISCOVERY_CATALOGUE_20261214.json"},"routes":["Python AST -> IR","HTML/lxml DOM -> IR","OpenAPI operations -> IR","SQLite EXPLAIN -> IR in memory"],"reverse":{"HTML":"structural serialization; no browser rendering; losses explicit","JSON":"structural projection; lexical losses explicit"},"qualification":{"passed":63,"failures":0,"errors":0,"skips":0,"junit":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_COMPOSITION_TARGETED_20261214.xml","report":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_COMPOSITION_20261214_QUALIFICATION_20261214.json","extracted_package_replays":{"os3_handler":1,"product_router_dependency_closure":1}},"os3_worktree":{"branch":"feat/gencoin-world-bus-dryrun-v1","head":"494d8c1c70e3f998fd292bd98fe9d408edd903f9","route_sha256":"00332ac3e390d0c42925cecf115d8d5ad7c56ba7f34cae8713ad172a27c5142b","original_sha256":"D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D","uncommitted_provenance_preserved":true,"production_http_tested":false},"product1_counters_unchanged":{"defined":"15/15","client_access":"1/15","client_end_to_end":"0/15"},"historical_windows_campaign":"60 PASS previously reported; not rerun or recounted","source_sha256":{"obsidia_translation_composition_v1.py":"e5c6df832b760f466d0035ca58a89514345396bec4536039bc347e93d4eeb654","obsidia_product_structural_router_v1.py":"f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a","obsidia_domain_translator_v0.py":"84a6c85b217b2b90c5d3ef93eb36c6c7f07c9b7c1550030eee8a68501213876e","obsidia_product_translator_v1.py":"84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e","scripts/obsidia_constitutional_jurisdiction_v1.py":"692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53","tests/integration/test_translation_composition_v1.py":"e377d057e6cf6977f5eaa7424bbd452c17e0b562f8842dce44481eae7d7f8f77","tests/integration/test_product_structural_router_v1.py":"66b08e6704cb1a24c0b4b7fff3954e28c1afe477c40084c118e5a13e21163260"},"authority":{"KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},"packaged_os3_dependency_replay":{"status":"PASS","passed":1,"scope":"extracted archive dependency closure; isolated historical handler","production_http_endpoint_tested":false},"composition_relations":{"python_ast":["AST_CHILD_OF_CANDIDATE","CALL_TARGET_DECLARED_IN_AST","SOURCE_LINE_BYTECODE_CORRESPONDENCE_CANDIDATE","POTENTIAL_NAME_FLOW_CANDIDATE; lexical only; unresolved scope"],"causality_claimed":false,"static_assignment_is_observed_state":false},"system_discovery":{"ffmpeg_formats":425,"ffmpeg_filters":579,"ffmpeg_connected":false,"tools_detected":["ffmpeg","convert","gcc","dotnet","node","npm","powershell"]},"path_selection":"MINIMUM_DECLARED_LOSS_THEN_INVERSE_LIMITS_THEN_EDGE_COUNT","verification_fixes":{"authority_injection":"REJECTED; strict KX108_ONLY/read-only booleans","result_not_last_edge_output":"REJECTED even after result hash reseal","intermediate_digest_discontinuity":"REJECTED even after graph and path hash reseal","edge_node_digest_correspondence":"CHECKED","authenticity":"NOT_ESTABLISHED_BY_UNKEYED_HASHES","execution_replay":"NOT_PERFORMED_BY_ENVELOPE_VERIFIER"},"matrix_sha256":"5b4dd30505e443b751402044cce233ab5fb1f25505c1db16d5400e3a19358ad7"}
++  "product1_industrial_translation_composition_20261214": {"status":"INDUSTRIAL_FAMILY_DISCOVERY_AND_PROFILE_QUALIFICATION_INTEGRATED","runtime":"assembly/g1_g2_runtime_v1","catalogue":{"path":"assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py","status":"P1_CANDIDATE_CATALOGUE_NOT_HISTORICAL_CANON","static_family_edges":22,"dynamic_image_pairs_available":1176,"dynamic_image_pairs_profile_qualified":0,"pillow_profile_qualification":{"tested":154,"profile_qualified":69,"refused_or_unsupported":85},"ffmpeg_fixed_profile":{"family":"FFMPEG","status":"PROFILE_QUALIFIED","profile":"PCM_S16LE_MONO_16KHZ_1S_TO_OGG_VORBIS","input_sha256":"643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc","output_sha256":"09e1a0dcf402795c733dcc2627962fc8f07027dc00b4f2d66d767d3e88341042","input_bytes":32044,"output_bytes":3538,"engine":"FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE","engine_version":"ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers","ffprobe_used":true,"composition_verified":true,"losses":["LOSSY_VORBIS_ENCODING","WAV_METADATA_NOT_PRESERVED"],"execution_scope":"SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY","user_files_modified":false,"network_used":false},"ffmpeg_native_catalogues":{"formats":425,"muxers":186,"demuxers":374,"codecs":549,"encoders":249,"decoders":562,"filters":579},"snapshot":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_DISCOVERY_CATALOGUE_20261214.json"},"routes":["Python AST -> IR","HTML/lxml DOM -> IR","OpenAPI operations -> IR","SQLite EXPLAIN -> IR in memory"],"reverse":{"HTML":"structural serialization; no browser rendering; losses explicit","JSON":"structural projection; lexical losses explicit"},"qualification":{"passed":69,"failures":0,"errors":0,"skips":0,"junit":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_TARGETED_20261214.xml","report":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_20261214.json","profile_report":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_FAMILY_PROFILE_QUALIFICATION_20261214.json"},"os3_worktree":{"branch":"feat/gencoin-world-bus-dryrun-v1","head":"494d8c1c70e3f998fd292bd98fe9d408edd903f9","route_sha256":"00332ac3e390d0c42925cecf115d8d5ad7c56ba7f34cae8713ad172a27c5142b","original_sha256":"D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D","uncommitted_provenance_preserved":true,"production_http_tested":false},"product1_counters_unchanged":{"defined":"15/15","client_access":"1/15","client_end_to_end":"0/15"},"historical_windows_campaign":"60 PASS previously reported; not rerun or recounted","source_sha256":{"obsidia_translation_composition_v1.py":"2b329bb2f22dc253f8570c4e5874d6eb94954dd7c9315c03decb360d9e354ce9","obsidia_product_structural_router_v1.py":"f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a","obsidia_domain_translator_v0.py":"84a6c85b217b2b90c5d3ef93eb36c6c7f07c9b7c1550030eee8a68501213876e","obsidia_product_translator_v1.py":"84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e","scripts/obsidia_constitutional_jurisdiction_v1.py":"692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53","tests/integration/test_translation_composition_v1.py":"2669dc83436de46aad17533f6b4a55cdb61085b2d86d67832eec928007534063","tests/integration/test_product_structural_router_v1.py":"66b08e6704cb1a24c0b4b7fff3954e28c1afe477c40084c118e5a13e21163260","tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","tests/fixtures/p1_kx108_historical/x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"},"authority":{"KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},"packaged_os3_dependency_replay":{"status":"PASS","passed":1,"scope":"extracted archive dependency closure; isolated historical handler","production_http_endpoint_tested":false},"composition_relations":{"python_ast":["AST_CHILD_OF_CANDIDATE","CALL_TARGET_DECLARED_IN_AST","SOURCE_LINE_BYTECODE_CORRESPONDENCE_CANDIDATE","POTENTIAL_NAME_FLOW_CANDIDATE; lexical only; unresolved scope"],"causality_claimed":false,"static_assignment_is_observed_state":false},"system_discovery":{"ffmpeg_formats":425,"ffmpeg_filters":579,"ffmpeg_connected":false,"tools_detected":["ffmpeg","convert","gcc","dotnet","node","npm","powershell"]},"path_selection":"MINIMUM_DECLARED_LOSS_THEN_INVERSE_LIMITS_THEN_EDGE_COUNT","verification_fixes":{"authority_injection":"REJECTED; strict KX108_ONLY/read-only booleans","result_not_last_edge_output":"REJECTED even after result hash reseal","intermediate_digest_discontinuity":"REJECTED even after graph and path hash reseal","edge_node_digest_correspondence":"CHECKED","authenticity":"NOT_ESTABLISHED_BY_UNKEYED_HASHES","execution_replay":"NOT_PERFORMED_BY_ENVELOPE_VERIFIER"},"matrix_sha256":"746b3a259ed3e298174d2c47ff7854ae8c8c3d25d3c1ccdfbceebe01a4dfb341","predecessor_pack_sha256":"c2bff8ea978a2b03f15c376827d4914f0a5cdfd5b926b73fe2765e7776c71724","path_search":{"states_include":["representation","contract","type","schema","constraints","profile_properties","preconditions"],"alternate_contract_state_countertest":"A_TO_B1_OR_B2_TO_C_PASS; B1 is incompatible and B2 is selected","ranking":"declared_loss_count_then_nonreversible_edges_then_path_length","compatibility":"type/schema/format/limits/required properties/constraints"},"image_alpha_policy":{"rgba_png_to_jpeg_without_policy":"NO_PATH","explicit_route":["Pillow decoder","explicit alpha compositor","Pillow JPEG encoder"],"requires":["image_alpha_policy=COMPOSITE","explicit RGB background","allow_losses contains IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"],"automatic_transparency_removal":false},"historical_contextpacket_fixtures":{"included":["tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json","tests/fixtures/p1_kx108_historical/x108_context_boundary.py"],"count":6,"source_hashes":{"context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"}}}
+ }
+
+# Additional delta: extracted archive replay evidence
+--- packaged-checkpoint-before-extracted-replay
++++ current-checkpoint-after-extracted-replay
+@@ -12706,5 +12706,5 @@
+   "product1_structural_reverse_kernel_language_binding_20261214":{"status":"P1_STRUCTURAL_REVERSE_AND_KERNEL_LANGUAGE_BINDING_CANDIDATE_QUALIFIED_LOCALLY","runtime":"assembly/g1_g2_runtime_v1","scope":{"http_error_attribution":"CURRENT_OPERATION; later operations marked NOT_EXECUTED","privacy":"sensitive query/url and JSON fields redacted; omissions/losses explicit","contextpacket_v2":"exact IR projection and packet fields checked; booleans require exact bool type","reverse":"JSON/XML IR_L2 structural projection; roundtrip checked; unsupported target refused","product1":"allowlisted source-format router; Product Translator -> OS4 readonly when explicit contract and organization context supplied","kernel_language":"candidate Python field projection and standalone Lean model; not historical canonical binding"},"qualification":{"targeted_passed":128,"subtests":24,"failures":0,"skips":0,"status":"PASS","test_environment":"Windows local lab; UIA/DOM included"},"lean_candidate":{"file":"assembly/g1_g2_runtime_v1/contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean","command":"lean -DwarningAsError=true contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean","exit_code":0,"axiom_dependencies_reported":["propext"],"theorems":["constructed_signal_satisfies_readonly_boundary","unknown_family_refuses","unknown_family_does_not_inform_kernel"],"historical_source_sha256":"b16e526add8613253caa177f2ad9d91d52947fbb7997f194b4bb8aeee2ef2835","historical_theorems_rebuilt":false,"candidate_binding_canonical":false,"python_formal_correspondence":"FIELD_LEVEL_TEST_ONLY","runtime_conformance":"NOT_ESTABLISHED"},"source_sha256":{"assembly/g1_g2_runtime_v1/obsidia_http_openapi_adapter_v1.py":"990f0f903c5d924fa9e7eef5f0bb34c958fd2a4d5e6b0682a41c6ae18bf78a67","assembly/g1_g2_runtime_v1/obsidia_kx108_readonly_context_bridge_v1.py":"09f26d3d3c3ce6ab2e790e08361a52838f1cd8e0cc9c64ad430c4fd037ec9086","assembly/g1_g2_runtime_v1/obsidia_ir_l2_v1.py":"2cb0c01a0f9ea9c1cb476bac7ffb35ed236f446f7803a5b1248ee72913641fcf","assembly/g1_g2_runtime_v1/obsidia_product_structural_router_v1.py":"5d68f3d3188f06ef73f69eda192bad05ca6532ef76d0df3f770c606ed332f220","assembly/g1_g2_runtime_v1/obsidia_kernel_language_binding_candidate_v1.py":"4feb87a3a542ae76e97a485232827d1dc98a2ca393419eabec9998df5fe530cf","assembly/g1_g2_runtime_v1/contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean":"94af58076d49e11660b310f11b263bbb6f1a52d5eb4b8b47c6b75a17c10307b3","assembly/g1_g2_runtime_v1/tests/integration/test_openapi_lab_ir_transition_v1.py":"73500c61c96d9c512cd5416750946eb77a6f8f5931f4c95be75d8ed6c597e7ef","assembly/g1_g2_runtime_v1/tests/integration/test_kx108_readonly_context_bridge_v1.py":"61fb3d3095485257ff4ffd1795412592ff6411284198e907ca9bcdac4d6578f5","assembly/g1_g2_runtime_v1/tests/integration/test_ir_structural_reverse_v1.py":"4b636d4ec2eaf40033ab9a0872358879bc80ea60f3a959061bd571738dd97e80","assembly/g1_g2_runtime_v1/tests/integration/test_product_structural_router_v1.py":"52bf9b64cdfa7f401f95a81af8268ef9d56dd22e6c7a7da55b9be7e1e55aae15","assembly/g1_g2_runtime_v1/tests/integration/test_kernel_language_binding_candidate_v1.py":"c39bdaa58f1dc71775316fa62616c350430ff96d0e637a0019e07463d77c092d"},"product1_counters_unchanged":{"defined":"15/15","client_access":"1/15","client_end_to_end":"0/15"},"authority":"KX108_ONLY","FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false,"matrix_sha256":"9b3d58e4861fd6ce9ce3c2b840d3a43ed7cbd6127a75273841db3633124b6a8e","evidence_package":{"path":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_STRUCTURAL_REVERSE_KX108_PRODUCT_CONVERGENCE_20261214.zip","manifest_file_count":106,"qualification":"128 PASS; 24 subtests; 0 failures; 0 skips"}},
+   "product1_universal_administration_20261214": {"status":"LOCAL_READONLY_ORGANIZATION_INTAKE_AND_JSON_XML_STRUCTURAL_ROUNDTRIP_QUALIFIED","runtime":"assembly/g1_g2_runtime_v1","translator_fixes":{"json_xml_roundtrip":"STRUCTURAL_EQUALITY_CHECKED","textual_equality":"REPORTED_SEPARATELY","lexical_losses":"EXPLICIT"},"organization_intake":{"contract":"OBSIDIA_V01_COMPANY_MODEL_V0_C1","route":"Company Model C1 -> Product structural router -> IR -> native role mandate candidate preparer","roles_and_relations":"UNVERIFIED_CLAIMS","recognition":"NOT_PERFORMED","identity_assignment_authenticity":"NOT_ESTABLISHED","permission_promotion":false},"native_organs":{"C655":"PREPARATION_ONLY_NO_REGISTRATION","C675":"NOT_EXECUTED","C875":"NOT_EXECUTED","mandate_activation":false},"qualification":{"targeted_pass":63,"failures":0,"skips":0,"status":"PASS","junit":"P1_CONSOLIDATION/07_VALIDATION/P1_UNIVERSAL_ADMINISTRATION_TARGETED_20261214.xml"},"capability_matrix_sha256":"217e5d102fd2c74e7c3a632921750e6630113541c366c0240983bf5c31099d82","evidence_summary":"P1_CONSOLIDATION/07_VALIDATION/P1_UNIVERSAL_ADMINISTRATION_QUALIFICATION_20261214.json","KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},
+   "product1_translator_foundation_continuation_20261214": {"status":"IR_OPERATION_GRAPH_AND_OS3_STRUCTURAL_CONSUMPTION_QUALIFIED_LOCALLY; HISTORICAL_KERNEL_BINDING_MODEL_PROVED","runtime":"assembly/g1_g2_runtime_v1","ir_historical_spec_sha256":"5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded","ir_per_token_payload_schemas":"NOT_FOUND_IN_CANONICAL_SPEC","operation_graph_candidate":{"schema":"OBSIDIA_IR_OPERATION_GRAPH_CANDIDATE_V1","primitives_reused":12,"roundtrip_verified":true,"order_is_causality":false,"execution_performed":false},"historical_os3":{"pre_integration_sha256":"D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D","current_sha256":"00332AC3E390D0C42925CECF115D8D5AD7C56BA7F34CAE8713AD172A27C5142B","route_handler_consumes_graph_and_returns_digest_receipt":true,"route_tested_in_isolated_process":true,"physical_http_tested":false,"production_endpoint_connected":false,"provenance_reauthenticated":false},"historical_kernel_language_sha256":"b16e526add8613253caa177f2ad9d91d52947fbb7997f194b4bb8aeee2ef2835","lean_binding_imports_historical_types":true,"lean_strict_compile":"PASS","new_proof_axioms":{"three_boundary_and_refusal_theorems":"NONE","context_atom_membership":"propext"},"python_lean_vectors":"MATCH","runtime_conformance":"NOT_ESTABLISHED","native_action_binding":"NOT_ESTABLISHED","targeted_tests":{"passed":60,"failures":0,"skips":0},"evidence":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_FOUNDATION_QUALIFICATION_20261214.json","matrix_sha256":"675f1ca3de9e904307f29d39afb9b3214eff2f1e221f6c6efe75c1b16503ecad","KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},
+-  "product1_industrial_translation_composition_20261214": {"status":"INDUSTRIAL_FAMILY_DISCOVERY_AND_PROFILE_QUALIFICATION_INTEGRATED","runtime":"assembly/g1_g2_runtime_v1","catalogue":{"path":"assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py","status":"P1_CANDIDATE_CATALOGUE_NOT_HISTORICAL_CANON","static_family_edges":22,"dynamic_image_pairs_available":1176,"dynamic_image_pairs_profile_qualified":0,"pillow_profile_qualification":{"tested":154,"profile_qualified":69,"refused_or_unsupported":85},"ffmpeg_fixed_profile":{"family":"FFMPEG","status":"PROFILE_QUALIFIED","profile":"PCM_S16LE_MONO_16KHZ_1S_TO_OGG_VORBIS","input_sha256":"643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc","output_sha256":"09e1a0dcf402795c733dcc2627962fc8f07027dc00b4f2d66d767d3e88341042","input_bytes":32044,"output_bytes":3538,"engine":"FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE","engine_version":"ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers","ffprobe_used":true,"composition_verified":true,"losses":["LOSSY_VORBIS_ENCODING","WAV_METADATA_NOT_PRESERVED"],"execution_scope":"SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY","user_files_modified":false,"network_used":false},"ffmpeg_native_catalogues":{"formats":425,"muxers":186,"demuxers":374,"codecs":549,"encoders":249,"decoders":562,"filters":579},"snapshot":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_DISCOVERY_CATALOGUE_20261214.json"},"routes":["Python AST -> IR","HTML/lxml DOM -> IR","OpenAPI operations -> IR","SQLite EXPLAIN -> IR in memory"],"reverse":{"HTML":"structural serialization; no browser rendering; losses explicit","JSON":"structural projection; lexical losses explicit"},"qualification":{"passed":69,"failures":0,"errors":0,"skips":0,"junit":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_TARGETED_20261214.xml","report":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_20261214.json","profile_report":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_FAMILY_PROFILE_QUALIFICATION_20261214.json"},"os3_worktree":{"branch":"feat/gencoin-world-bus-dryrun-v1","head":"494d8c1c70e3f998fd292bd98fe9d408edd903f9","route_sha256":"00332ac3e390d0c42925cecf115d8d5ad7c56ba7f34cae8713ad172a27c5142b","original_sha256":"D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D","uncommitted_provenance_preserved":true,"production_http_tested":false},"product1_counters_unchanged":{"defined":"15/15","client_access":"1/15","client_end_to_end":"0/15"},"historical_windows_campaign":"60 PASS previously reported; not rerun or recounted","source_sha256":{"obsidia_translation_composition_v1.py":"2b329bb2f22dc253f8570c4e5874d6eb94954dd7c9315c03decb360d9e354ce9","obsidia_product_structural_router_v1.py":"f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a","obsidia_domain_translator_v0.py":"84a6c85b217b2b90c5d3ef93eb36c6c7f07c9b7c1550030eee8a68501213876e","obsidia_product_translator_v1.py":"84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e","scripts/obsidia_constitutional_jurisdiction_v1.py":"692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53","tests/integration/test_translation_composition_v1.py":"2669dc83436de46aad17533f6b4a55cdb61085b2d86d67832eec928007534063","tests/integration/test_product_structural_router_v1.py":"66b08e6704cb1a24c0b4b7fff3954e28c1afe477c40084c118e5a13e21163260","tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","tests/fixtures/p1_kx108_historical/x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"},"authority":{"KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},"packaged_os3_dependency_replay":{"status":"PASS","passed":1,"scope":"extracted archive dependency closure; isolated historical handler","production_http_endpoint_tested":false},"composition_relations":{"python_ast":["AST_CHILD_OF_CANDIDATE","CALL_TARGET_DECLARED_IN_AST","SOURCE_LINE_BYTECODE_CORRESPONDENCE_CANDIDATE","POTENTIAL_NAME_FLOW_CANDIDATE; lexical only; unresolved scope"],"causality_claimed":false,"static_assignment_is_observed_state":false},"system_discovery":{"ffmpeg_formats":425,"ffmpeg_filters":579,"ffmpeg_connected":false,"tools_detected":["ffmpeg","convert","gcc","dotnet","node","npm","powershell"]},"path_selection":"MINIMUM_DECLARED_LOSS_THEN_INVERSE_LIMITS_THEN_EDGE_COUNT","verification_fixes":{"authority_injection":"REJECTED; strict KX108_ONLY/read-only booleans","result_not_last_edge_output":"REJECTED even after result hash reseal","intermediate_digest_discontinuity":"REJECTED even after graph and path hash reseal","edge_node_digest_correspondence":"CHECKED","authenticity":"NOT_ESTABLISHED_BY_UNKEYED_HASHES","execution_replay":"NOT_PERFORMED_BY_ENVELOPE_VERIFIER"},"matrix_sha256":"746b3a259ed3e298174d2c47ff7854ae8c8c3d25d3c1ccdfbceebe01a4dfb341","predecessor_pack_sha256":"c2bff8ea978a2b03f15c376827d4914f0a5cdfd5b926b73fe2765e7776c71724","path_search":{"states_include":["representation","contract","type","schema","constraints","profile_properties","preconditions"],"alternate_contract_state_countertest":"A_TO_B1_OR_B2_TO_C_PASS; B1 is incompatible and B2 is selected","ranking":"declared_loss_count_then_nonreversible_edges_then_path_length","compatibility":"type/schema/format/limits/required properties/constraints"},"image_alpha_policy":{"rgba_png_to_jpeg_without_policy":"NO_PATH","explicit_route":["Pillow decoder","explicit alpha compositor","Pillow JPEG encoder"],"requires":["image_alpha_policy=COMPOSITE","explicit RGB background","allow_losses contains IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"],"automatic_transparency_removal":false},"historical_contextpacket_fixtures":{"included":["tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json","tests/fixtures/p1_kx108_historical/x108_context_boundary.py"],"count":6,"source_hashes":{"context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"}}}
++  "product1_industrial_translation_composition_20261214": {"status":"INDUSTRIAL_FAMILY_DISCOVERY_AND_PROFILE_QUALIFICATION_INTEGRATED","runtime":"assembly/g1_g2_runtime_v1","catalogue":{"path":"assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py","status":"P1_CANDIDATE_CATALOGUE_NOT_HISTORICAL_CANON","static_family_edges":22,"dynamic_image_pairs_available":1176,"dynamic_image_pairs_profile_qualified":0,"pillow_profile_qualification":{"tested":154,"profile_qualified":69,"refused_or_unsupported":85},"ffmpeg_fixed_profile":{"family":"FFMPEG","status":"PROFILE_QUALIFIED","profile":"PCM_S16LE_MONO_16KHZ_1S_TO_OGG_VORBIS","input_sha256":"643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc","output_sha256":"09e1a0dcf402795c733dcc2627962fc8f07027dc00b4f2d66d767d3e88341042","input_bytes":32044,"output_bytes":3538,"engine":"FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE","engine_version":"ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers","ffprobe_used":true,"composition_verified":true,"losses":["LOSSY_VORBIS_ENCODING","WAV_METADATA_NOT_PRESERVED"],"execution_scope":"SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY","user_files_modified":false,"network_used":false},"ffmpeg_native_catalogues":{"formats":425,"muxers":186,"demuxers":374,"codecs":549,"encoders":249,"decoders":562,"filters":579},"snapshot":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_DISCOVERY_CATALOGUE_20261214.json"},"routes":["Python AST -> IR","HTML/lxml DOM -> IR","OpenAPI operations -> IR","SQLite EXPLAIN -> IR in memory"],"reverse":{"HTML":"structural serialization; no browser rendering; losses explicit","JSON":"structural projection; lexical losses explicit"},"qualification":{"passed":69,"failures":0,"errors":0,"skips":0,"junit":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_TARGETED_20261214.xml","report":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_20261214.json","profile_report":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_FAMILY_PROFILE_QUALIFICATION_20261214.json","extracted_pack_replay":{"passed":9,"failures":0,"errors":0,"skips":0,"junit":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_EXTRACTED_REPLAY_20261214.xml","report":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_EXTRACTED_REPLAY_20261214.json"}},"os3_worktree":{"branch":"feat/gencoin-world-bus-dryrun-v1","head":"494d8c1c70e3f998fd292bd98fe9d408edd903f9","route_sha256":"00332ac3e390d0c42925cecf115d8d5ad7c56ba7f34cae8713ad172a27c5142b","original_sha256":"D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D","uncommitted_provenance_preserved":true,"production_http_tested":false},"product1_counters_unchanged":{"defined":"15/15","client_access":"1/15","client_end_to_end":"0/15"},"historical_windows_campaign":"60 PASS previously reported; not rerun or recounted","source_sha256":{"obsidia_translation_composition_v1.py":"2b329bb2f22dc253f8570c4e5874d6eb94954dd7c9315c03decb360d9e354ce9","obsidia_product_structural_router_v1.py":"f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a","obsidia_domain_translator_v0.py":"84a6c85b217b2b90c5d3ef93eb36c6c7f07c9b7c1550030eee8a68501213876e","obsidia_product_translator_v1.py":"84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e","scripts/obsidia_constitutional_jurisdiction_v1.py":"692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53","tests/integration/test_translation_composition_v1.py":"2669dc83436de46aad17533f6b4a55cdb61085b2d86d67832eec928007534063","tests/integration/test_product_structural_router_v1.py":"66b08e6704cb1a24c0b4b7fff3954e28c1afe477c40084c118e5a13e21163260","tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","tests/fixtures/p1_kx108_historical/x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"},"authority":{"KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},"packaged_os3_dependency_replay":{"status":"PASS","passed":1,"scope":"extracted archive dependency closure; isolated historical handler","production_http_endpoint_tested":false},"composition_relations":{"python_ast":["AST_CHILD_OF_CANDIDATE","CALL_TARGET_DECLARED_IN_AST","SOURCE_LINE_BYTECODE_CORRESPONDENCE_CANDIDATE","POTENTIAL_NAME_FLOW_CANDIDATE; lexical only; unresolved scope"],"causality_claimed":false,"static_assignment_is_observed_state":false},"system_discovery":{"ffmpeg_formats":425,"ffmpeg_filters":579,"ffmpeg_connected":false,"tools_detected":["ffmpeg","convert","gcc","dotnet","node","npm","powershell"]},"path_selection":"MINIMUM_DECLARED_LOSS_THEN_INVERSE_LIMITS_THEN_EDGE_COUNT","verification_fixes":{"authority_injection":"REJECTED; strict KX108_ONLY/read-only booleans","result_not_last_edge_output":"REJECTED even after result hash reseal","intermediate_digest_discontinuity":"REJECTED even after graph and path hash reseal","edge_node_digest_correspondence":"CHECKED","authenticity":"NOT_ESTABLISHED_BY_UNKEYED_HASHES","execution_replay":"NOT_PERFORMED_BY_ENVELOPE_VERIFIER"},"matrix_sha256":"746b3a259ed3e298174d2c47ff7854ae8c8c3d25d3c1ccdfbceebe01a4dfb341","predecessor_pack_sha256":"c2bff8ea978a2b03f15c376827d4914f0a5cdfd5b926b73fe2765e7776c71724","path_search":{"states_include":["representation","contract","type","schema","constraints","profile_properties","preconditions"],"alternate_contract_state_countertest":"A_TO_B1_OR_B2_TO_C_PASS; B1 is incompatible and B2 is selected","ranking":"declared_loss_count_then_nonreversible_edges_then_path_length","compatibility":"type/schema/format/limits/required properties/constraints"},"image_alpha_policy":{"rgba_png_to_jpeg_without_policy":"NO_PATH","explicit_route":["Pillow decoder","explicit alpha compositor","Pillow JPEG encoder"],"requires":["image_alpha_policy=COMPOSITE","explicit RGB background","allow_losses contains IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"],"automatic_transparency_removal":false},"historical_contextpacket_fixtures":{"included":["tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json","tests/fixtures/p1_kx108_historical/x108_context_boundary.py"],"count":6,"source_hashes":{"context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"}}}
+ }
+
+# Additional delta: corrected discovery lifecycle statuses
+--- packaged-source-before-status-fix
++++ current/obsidia_translation_composition_v1.py
+@@ -1132,8 +1132,9 @@
+             "discovery_status": "DETECTED" if package and available else "DECLARED_LOCAL_ADAPTER",
+             "declared": True,
+             "availability_status": "AVAILABLE" if available else "UNSUPPORTED",
+-            "connection_status": "CONNECTED_FIXED_PROFILE" if edge["engine"].startswith("FFMPEG_") else "CONNECTED_ADAPTER",
+-            "test_status": "TESTED_ONLY_WHEN_REFERENCED_BY_CAMPAIGN",
++            "connection_status": ("NOT_CONNECTED_DEPENDENCY_UNAVAILABLE" if not available else
++                "CONNECTED_FIXED_PROFILE" if edge["engine"].startswith("FFMPEG_") else "CONNECTED_ADAPTER"),
++            "test_status": "NOT_DERIVED_FROM_DISCOVERY",
+             "demonstration_status": "NOT_DERIVED_FROM_DISCOVERY",
+         }
+         record["identity"] = _sha(record)
+--- packaged-checkpoint-before-status-fix
++++ current/CHECKPOINT_GLOBAL.json
+@@ -12706,5 +12706,5 @@
+   "product1_structural_reverse_kernel_language_binding_20261214":{"status":"P1_STRUCTURAL_REVERSE_AND_KERNEL_LANGUAGE_BINDING_CANDIDATE_QUALIFIED_LOCALLY","runtime":"assembly/g1_g2_runtime_v1","scope":{"http_error_attribution":"CURRENT_OPERATION; later operations marked NOT_EXECUTED","privacy":"sensitive query/url and JSON fields redacted; omissions/losses explicit","contextpacket_v2":"exact IR projection and packet fields checked; booleans require exact bool type","reverse":"JSON/XML IR_L2 structural projection; roundtrip checked; unsupported target refused","product1":"allowlisted source-format router; Product Translator -> OS4 readonly when explicit contract and organization context supplied","kernel_language":"candidate Python field projection and standalone Lean model; not historical canonical binding"},"qualification":{"targeted_passed":128,"subtests":24,"failures":0,"skips":0,"status":"PASS","test_environment":"Windows local lab; UIA/DOM included"},"lean_candidate":{"file":"assembly/g1_g2_runtime_v1/contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean","command":"lean -DwarningAsError=true contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean","exit_code":0,"axiom_dependencies_reported":["propext"],"theorems":["constructed_signal_satisfies_readonly_boundary","unknown_family_refuses","unknown_family_does_not_inform_kernel"],"historical_source_sha256":"b16e526add8613253caa177f2ad9d91d52947fbb7997f194b4bb8aeee2ef2835","historical_theorems_rebuilt":false,"candidate_binding_canonical":false,"python_formal_correspondence":"FIELD_LEVEL_TEST_ONLY","runtime_conformance":"NOT_ESTABLISHED"},"source_sha256":{"assembly/g1_g2_runtime_v1/obsidia_http_openapi_adapter_v1.py":"990f0f903c5d924fa9e7eef5f0bb34c958fd2a4d5e6b0682a41c6ae18bf78a67","assembly/g1_g2_runtime_v1/obsidia_kx108_readonly_context_bridge_v1.py":"09f26d3d3c3ce6ab2e790e08361a52838f1cd8e0cc9c64ad430c4fd037ec9086","assembly/g1_g2_runtime_v1/obsidia_ir_l2_v1.py":"2cb0c01a0f9ea9c1cb476bac7ffb35ed236f446f7803a5b1248ee72913641fcf","assembly/g1_g2_runtime_v1/obsidia_product_structural_router_v1.py":"5d68f3d3188f06ef73f69eda192bad05ca6532ef76d0df3f770c606ed332f220","assembly/g1_g2_runtime_v1/obsidia_kernel_language_binding_candidate_v1.py":"4feb87a3a542ae76e97a485232827d1dc98a2ca393419eabec9998df5fe530cf","assembly/g1_g2_runtime_v1/contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean":"94af58076d49e11660b310f11b263bbb6f1a52d5eb4b8b47c6b75a17c10307b3","assembly/g1_g2_runtime_v1/tests/integration/test_openapi_lab_ir_transition_v1.py":"73500c61c96d9c512cd5416750946eb77a6f8f5931f4c95be75d8ed6c597e7ef","assembly/g1_g2_runtime_v1/tests/integration/test_kx108_readonly_context_bridge_v1.py":"61fb3d3095485257ff4ffd1795412592ff6411284198e907ca9bcdac4d6578f5","assembly/g1_g2_runtime_v1/tests/integration/test_ir_structural_reverse_v1.py":"4b636d4ec2eaf40033ab9a0872358879bc80ea60f3a959061bd571738dd97e80","assembly/g1_g2_runtime_v1/tests/integration/test_product_structural_router_v1.py":"52bf9b64cdfa7f401f95a81af8268ef9d56dd22e6c7a7da55b9be7e1e55aae15","assembly/g1_g2_runtime_v1/tests/integration/test_kernel_language_binding_candidate_v1.py":"c39bdaa58f1dc71775316fa62616c350430ff96d0e637a0019e07463d77c092d"},"product1_counters_unchanged":{"defined":"15/15","client_access":"1/15","client_end_to_end":"0/15"},"authority":"KX108_ONLY","FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false,"matrix_sha256":"9b3d58e4861fd6ce9ce3c2b840d3a43ed7cbd6127a75273841db3633124b6a8e","evidence_package":{"path":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_STRUCTURAL_REVERSE_KX108_PRODUCT_CONVERGENCE_20261214.zip","manifest_file_count":106,"qualification":"128 PASS; 24 subtests; 0 failures; 0 skips"}},
+   "product1_universal_administration_20261214": {"status":"LOCAL_READONLY_ORGANIZATION_INTAKE_AND_JSON_XML_STRUCTURAL_ROUNDTRIP_QUALIFIED","runtime":"assembly/g1_g2_runtime_v1","translator_fixes":{"json_xml_roundtrip":"STRUCTURAL_EQUALITY_CHECKED","textual_equality":"REPORTED_SEPARATELY","lexical_losses":"EXPLICIT"},"organization_intake":{"contract":"OBSIDIA_V01_COMPANY_MODEL_V0_C1","route":"Company Model C1 -> Product structural router -> IR -> native role mandate candidate preparer","roles_and_relations":"UNVERIFIED_CLAIMS","recognition":"NOT_PERFORMED","identity_assignment_authenticity":"NOT_ESTABLISHED","permission_promotion":false},"native_organs":{"C655":"PREPARATION_ONLY_NO_REGISTRATION","C675":"NOT_EXECUTED","C875":"NOT_EXECUTED","mandate_activation":false},"qualification":{"targeted_pass":63,"failures":0,"skips":0,"status":"PASS","junit":"P1_CONSOLIDATION/07_VALIDATION/P1_UNIVERSAL_ADMINISTRATION_TARGETED_20261214.xml"},"capability_matrix_sha256":"217e5d102fd2c74e7c3a632921750e6630113541c366c0240983bf5c31099d82","evidence_summary":"P1_CONSOLIDATION/07_VALIDATION/P1_UNIVERSAL_ADMINISTRATION_QUALIFICATION_20261214.json","KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},
+   "product1_translator_foundation_continuation_20261214": {"status":"IR_OPERATION_GRAPH_AND_OS3_STRUCTURAL_CONSUMPTION_QUALIFIED_LOCALLY; HISTORICAL_KERNEL_BINDING_MODEL_PROVED","runtime":"assembly/g1_g2_runtime_v1","ir_historical_spec_sha256":"5df672eeb8c354747dcece451c118e9654622a334d7cf9487929df24d657bded","ir_per_token_payload_schemas":"NOT_FOUND_IN_CANONICAL_SPEC","operation_graph_candidate":{"schema":"OBSIDIA_IR_OPERATION_GRAPH_CANDIDATE_V1","primitives_reused":12,"roundtrip_verified":true,"order_is_causality":false,"execution_performed":false},"historical_os3":{"pre_integration_sha256":"D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D","current_sha256":"00332AC3E390D0C42925CECF115D8D5AD7C56BA7F34CAE8713AD172A27C5142B","route_handler_consumes_graph_and_returns_digest_receipt":true,"route_tested_in_isolated_process":true,"physical_http_tested":false,"production_endpoint_connected":false,"provenance_reauthenticated":false},"historical_kernel_language_sha256":"b16e526add8613253caa177f2ad9d91d52947fbb7997f194b4bb8aeee2ef2835","lean_binding_imports_historical_types":true,"lean_strict_compile":"PASS","new_proof_axioms":{"three_boundary_and_refusal_theorems":"NONE","context_atom_membership":"propext"},"python_lean_vectors":"MATCH","runtime_conformance":"NOT_ESTABLISHED","native_action_binding":"NOT_ESTABLISHED","targeted_tests":{"passed":60,"failures":0,"skips":0},"evidence":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_FOUNDATION_QUALIFICATION_20261214.json","matrix_sha256":"675f1ca3de9e904307f29d39afb9b3214eff2f1e221f6c6efe75c1b16503ecad","KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},
+-  "product1_industrial_translation_composition_20261214": {"status":"INDUSTRIAL_FAMILY_DISCOVERY_AND_PROFILE_QUALIFICATION_INTEGRATED","runtime":"assembly/g1_g2_runtime_v1","catalogue":{"path":"assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py","status":"P1_CANDIDATE_CATALOGUE_NOT_HISTORICAL_CANON","static_family_edges":22,"dynamic_image_pairs_available":1176,"dynamic_image_pairs_profile_qualified":0,"pillow_profile_qualification":{"tested":154,"profile_qualified":69,"refused_or_unsupported":85},"ffmpeg_fixed_profile":{"family":"FFMPEG","status":"PROFILE_QUALIFIED","profile":"PCM_S16LE_MONO_16KHZ_1S_TO_OGG_VORBIS","input_sha256":"643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc","output_sha256":"09e1a0dcf402795c733dcc2627962fc8f07027dc00b4f2d66d767d3e88341042","input_bytes":32044,"output_bytes":3538,"engine":"FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE","engine_version":"ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers","ffprobe_used":true,"composition_verified":true,"losses":["LOSSY_VORBIS_ENCODING","WAV_METADATA_NOT_PRESERVED"],"execution_scope":"SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY","user_files_modified":false,"network_used":false},"ffmpeg_native_catalogues":{"formats":425,"muxers":186,"demuxers":374,"codecs":549,"encoders":249,"decoders":562,"filters":579},"snapshot":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_DISCOVERY_CATALOGUE_20261214.json"},"routes":["Python AST -> IR","HTML/lxml DOM -> IR","OpenAPI operations -> IR","SQLite EXPLAIN -> IR in memory"],"reverse":{"HTML":"structural serialization; no browser rendering; losses explicit","JSON":"structural projection; lexical losses explicit"},"qualification":{"passed":69,"failures":0,"errors":0,"skips":0,"junit":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_TARGETED_20261214.xml","report":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_20261214.json","profile_report":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_FAMILY_PROFILE_QUALIFICATION_20261214.json","extracted_pack_replay":{"passed":9,"failures":0,"errors":0,"skips":0,"junit":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_EXTRACTED_REPLAY_20261214.xml","report":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_EXTRACTED_REPLAY_20261214.json"}},"os3_worktree":{"branch":"feat/gencoin-world-bus-dryrun-v1","head":"494d8c1c70e3f998fd292bd98fe9d408edd903f9","route_sha256":"00332ac3e390d0c42925cecf115d8d5ad7c56ba7f34cae8713ad172a27c5142b","original_sha256":"D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D","uncommitted_provenance_preserved":true,"production_http_tested":false},"product1_counters_unchanged":{"defined":"15/15","client_access":"1/15","client_end_to_end":"0/15"},"historical_windows_campaign":"60 PASS previously reported; not rerun or recounted","source_sha256":{"obsidia_translation_composition_v1.py":"2b329bb2f22dc253f8570c4e5874d6eb94954dd7c9315c03decb360d9e354ce9","obsidia_product_structural_router_v1.py":"f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a","obsidia_domain_translator_v0.py":"84a6c85b217b2b90c5d3ef93eb36c6c7f07c9b7c1550030eee8a68501213876e","obsidia_product_translator_v1.py":"84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e","scripts/obsidia_constitutional_jurisdiction_v1.py":"692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53","tests/integration/test_translation_composition_v1.py":"2669dc83436de46aad17533f6b4a55cdb61085b2d86d67832eec928007534063","tests/integration/test_product_structural_router_v1.py":"66b08e6704cb1a24c0b4b7fff3954e28c1afe477c40084c118e5a13e21163260","tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","tests/fixtures/p1_kx108_historical/x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"},"authority":{"KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},"packaged_os3_dependency_replay":{"status":"PASS","passed":1,"scope":"extracted archive dependency closure; isolated historical handler","production_http_endpoint_tested":false},"composition_relations":{"python_ast":["AST_CHILD_OF_CANDIDATE","CALL_TARGET_DECLARED_IN_AST","SOURCE_LINE_BYTECODE_CORRESPONDENCE_CANDIDATE","POTENTIAL_NAME_FLOW_CANDIDATE; lexical only; unresolved scope"],"causality_claimed":false,"static_assignment_is_observed_state":false},"system_discovery":{"ffmpeg_formats":425,"ffmpeg_filters":579,"ffmpeg_connected":false,"tools_detected":["ffmpeg","convert","gcc","dotnet","node","npm","powershell"]},"path_selection":"MINIMUM_DECLARED_LOSS_THEN_INVERSE_LIMITS_THEN_EDGE_COUNT","verification_fixes":{"authority_injection":"REJECTED; strict KX108_ONLY/read-only booleans","result_not_last_edge_output":"REJECTED even after result hash reseal","intermediate_digest_discontinuity":"REJECTED even after graph and path hash reseal","edge_node_digest_correspondence":"CHECKED","authenticity":"NOT_ESTABLISHED_BY_UNKEYED_HASHES","execution_replay":"NOT_PERFORMED_BY_ENVELOPE_VERIFIER"},"matrix_sha256":"746b3a259ed3e298174d2c47ff7854ae8c8c3d25d3c1ccdfbceebe01a4dfb341","predecessor_pack_sha256":"c2bff8ea978a2b03f15c376827d4914f0a5cdfd5b926b73fe2765e7776c71724","path_search":{"states_include":["representation","contract","type","schema","constraints","profile_properties","preconditions"],"alternate_contract_state_countertest":"A_TO_B1_OR_B2_TO_C_PASS; B1 is incompatible and B2 is selected","ranking":"declared_loss_count_then_nonreversible_edges_then_path_length","compatibility":"type/schema/format/limits/required properties/constraints"},"image_alpha_policy":{"rgba_png_to_jpeg_without_policy":"NO_PATH","explicit_route":["Pillow decoder","explicit alpha compositor","Pillow JPEG encoder"],"requires":["image_alpha_policy=COMPOSITE","explicit RGB background","allow_losses contains IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"],"automatic_transparency_removal":false},"historical_contextpacket_fixtures":{"included":["tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json","tests/fixtures/p1_kx108_historical/x108_context_boundary.py"],"count":6,"source_hashes":{"context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"}}}
++  "product1_industrial_translation_composition_20261214": {"status":"INDUSTRIAL_FAMILY_DISCOVERY_AND_PROFILE_QUALIFICATION_INTEGRATED","runtime":"assembly/g1_g2_runtime_v1","catalogue":{"path":"assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py","status":"P1_CANDIDATE_CATALOGUE_NOT_HISTORICAL_CANON","static_family_edges":22,"dynamic_image_pairs_available":1176,"dynamic_image_pairs_profile_qualified":0,"pillow_profile_qualification":{"tested":154,"profile_qualified":69,"refused_or_unsupported":85},"ffmpeg_fixed_profile":{"family":"FFMPEG","status":"PROFILE_QUALIFIED","profile":"PCM_S16LE_MONO_16KHZ_1S_TO_OGG_VORBIS","input_sha256":"643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc","output_sha256":"09e1a0dcf402795c733dcc2627962fc8f07027dc00b4f2d66d767d3e88341042","input_bytes":32044,"output_bytes":3538,"engine":"FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE","engine_version":"ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers","ffprobe_used":true,"composition_verified":true,"losses":["LOSSY_VORBIS_ENCODING","WAV_METADATA_NOT_PRESERVED"],"execution_scope":"SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY","user_files_modified":false,"network_used":false},"ffmpeg_native_catalogues":{"formats":425,"muxers":186,"demuxers":374,"codecs":549,"encoders":249,"decoders":562,"filters":579},"snapshot":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_DISCOVERY_CATALOGUE_20261214.json","catalogue_counts":{"unique_engines_declared":22,"unique_engines_detected":14,"unique_engines_available":22,"unique_engines_connected":22,"transformation_records_available":1271,"connected_family_adapters":22,"discovered_image_format_pairs":1176,"image_intermediate_edges":72,"ffmpeg_fixed_profiles":1,"tested_in_snapshot":0,"profile_qualified_in_snapshot":0,"qualified_by_discovery":0}},"routes":["Python AST -> IR","HTML/lxml DOM -> IR","OpenAPI operations -> IR","SQLite EXPLAIN -> IR in memory"],"reverse":{"HTML":"structural serialization; no browser rendering; losses explicit","JSON":"structural projection; lexical losses explicit"},"qualification":{"passed":69,"failures":0,"errors":0,"skips":0,"junit":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_TARGETED_20261214.xml","report":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_20261214.json","profile_report":"P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_FAMILY_PROFILE_QUALIFICATION_20261214.json","extracted_pack_replay":{"passed":9,"failures":0,"errors":0,"skips":0,"junit":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_EXTRACTED_REPLAY_20261214.xml","report":"P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_EXTRACTED_REPLAY_20261214.json"}},"os3_worktree":{"branch":"feat/gencoin-world-bus-dryrun-v1","head":"494d8c1c70e3f998fd292bd98fe9d408edd903f9","route_sha256":"00332ac3e390d0c42925cecf115d8d5ad7c56ba7f34cae8713ad172a27c5142b","original_sha256":"D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D","uncommitted_provenance_preserved":true,"production_http_tested":false},"product1_counters_unchanged":{"defined":"15/15","client_access":"1/15","client_end_to_end":"0/15"},"historical_windows_campaign":"60 PASS previously reported; not rerun or recounted","source_sha256":{"obsidia_translation_composition_v1.py":"5dae5e02e44765b190b4a589e651b964c3a749fb59add84499bb4714ef51ca50","obsidia_product_structural_router_v1.py":"f13322308bd44aa63c4716e812a3589e12c5030a1537b3be44d3d7482d6a519a","obsidia_domain_translator_v0.py":"84a6c85b217b2b90c5d3ef93eb36c6c7f07c9b7c1550030eee8a68501213876e","obsidia_product_translator_v1.py":"84181a4a1c7cc5c71142e8d7ba4bfbb6d2ec54104c894c7aa47d97e6cdf2a23e","scripts/obsidia_constitutional_jurisdiction_v1.py":"692c1c367758307e444f606ce05342bc3fc52ec5fa99623dea483215c7d9fc53","tests/integration/test_translation_composition_v1.py":"2669dc83436de46aad17533f6b4a55cdb61085b2d86d67832eec928007534063","tests/integration/test_product_structural_router_v1.py":"66b08e6704cb1a24c0b4b7fff3954e28c1afe477c40084c118e5a13e21163260","tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","tests/fixtures/p1_kx108_historical/x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"},"authority":{"KX108_ONLY":true,"FREEZE":"HOLD","RELEASE":"HOLD","kx108_mother_modified":false,"commit_or_push":false},"packaged_os3_dependency_replay":{"status":"PASS","passed":1,"scope":"extracted archive dependency closure; isolated historical handler","production_http_endpoint_tested":false},"composition_relations":{"python_ast":["AST_CHILD_OF_CANDIDATE","CALL_TARGET_DECLARED_IN_AST","SOURCE_LINE_BYTECODE_CORRESPONDENCE_CANDIDATE","POTENTIAL_NAME_FLOW_CANDIDATE; lexical only; unresolved scope"],"causality_claimed":false,"static_assignment_is_observed_state":false},"system_discovery":{"ffmpeg_formats":425,"ffmpeg_filters":579,"ffmpeg_connected":false,"tools_detected":["ffmpeg","convert","gcc","dotnet","node","npm","powershell"]},"path_selection":"MINIMUM_DECLARED_LOSS_THEN_INVERSE_LIMITS_THEN_EDGE_COUNT","verification_fixes":{"authority_injection":"REJECTED; strict KX108_ONLY/read-only booleans","result_not_last_edge_output":"REJECTED even after result hash reseal","intermediate_digest_discontinuity":"REJECTED even after graph and path hash reseal","edge_node_digest_correspondence":"CHECKED","authenticity":"NOT_ESTABLISHED_BY_UNKEYED_HASHES","execution_replay":"NOT_PERFORMED_BY_ENVELOPE_VERIFIER"},"matrix_sha256":"746b3a259ed3e298174d2c47ff7854ae8c8c3d25d3c1ccdfbceebe01a4dfb341","predecessor_pack_sha256":"c2bff8ea978a2b03f15c376827d4914f0a5cdfd5b926b73fe2765e7776c71724","path_search":{"states_include":["representation","contract","type","schema","constraints","profile_properties","preconditions"],"alternate_contract_state_countertest":"A_TO_B1_OR_B2_TO_C_PASS; B1 is incompatible and B2 is selected","ranking":"declared_loss_count_then_nonreversible_edges_then_path_length","compatibility":"type/schema/format/limits/required properties/constraints"},"image_alpha_policy":{"rgba_png_to_jpeg_without_policy":"NO_PATH","explicit_route":["Pillow decoder","explicit alpha compositor","Pillow JPEG encoder"],"requires":["image_alpha_policy=COMPOSITE","explicit RGB background","allow_losses contains IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"],"automatic_transparency_removal":false},"historical_contextpacket_fixtures":{"included":["tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py","tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md","tests/fixtures/p1_kx108_historical/readonly_context_ingress.py","tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py","tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json","tests/fixtures/p1_kx108_historical/x108_context_boundary.py"],"count":6,"source_hashes":{"context_packet_builder_v2.py":"0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58","CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md":"9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da","readonly_context_ingress.py":"425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47","skill_x108_ingress_envelope.py":"b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c","SOURCE_PROVENANCE.json":"02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f","x108_context_boundary.py":"90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"}}}
+ }

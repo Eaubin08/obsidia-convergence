@@ -1,0 +1,69 @@
+﻿--- a/assembly/g1_g2_runtime_v1/obsidia_domain_translator_v0.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_domain_translator_v0.py
+@@ -90,7 +90,8 @@
+     "connector_ref", "capability_ref", "task_ref", "workflow_ref",
+ })
+ _RESERVED_CONTEXT_NAMES = frozenset({
+-    "authority", "decision_authority", "permission", "permissions", "allow",
++    "authority", "authorization", "authorisation", "decision_authority",
++    "permission", "permissions", "allow",
+     "approved", "approval", "mandate", "qualification", "identity_verified",
+     "execution_authorized", "kx108_verdict", "ticket_id",
+ })
+--- a/assembly/g1_g2_runtime_v1/obsidia_governance_cli_v1.py
++++ b/assembly/g1_g2_runtime_v1/obsidia_governance_cli_v1.py
+@@ -183,7 +183,26 @@
+                 or result.get("readonly") is not True
+                 or result.get("action_ticket_issued") is not False):
+             return _hold("PRODUCT_INTAKE_BOUNDARY_INVALID")
+         return result
++    if command == "product-translate":
++        if (type(payload) is not dict
++                or set(payload) != {"request", "domain_contract", "organization_context"}):
++            return _hold("PRODUCT_TRANSLATION_INPUT_SCHEMA_INVALID")
++        try:
++            from obsidia_product_translator_v1 import translate_product_request
++            result = translate_product_request(
++                request=payload["request"],
++                domain_contract=payload["domain_contract"],
++                organization_context=payload["organization_context"],
++            )
++        except Exception:
++            return _hold("PRODUCT_TRANSLATION_FAILED")
++        if (type(result) is not dict
++                or result.get("decision_authority") != "KX108_ONLY"
++                or result.get("execution_authorized") is not False
++                or result.get("readonly") is not True
++                or result.get("action_ticket_issued") is not False):
++            return _hold("PRODUCT_TRANSLATION_BOUNDARY_INVALID")
+         return result
+     if command == "os4-evaluate":
+         if not isinstance(payload, dict):
+@@ -344,6 +364,12 @@
+     )
+     product.add_argument("--stdin", action="store_true", required=True,
+                          help="Lire une demande Product 1 en JSON strict depuis STDIN")
++    product_translate = subs.add_parser(
++        "product-translate",
++        help="Traduit une demande selon un contrat de domaine explicite vers OS4 en lecture seule",
++    )
++    product_translate.add_argument("--stdin", action="store_true", required=True,
++                                   help="Lire demande, contrat et contexte Product 1 en JSON strict")
+     os4 = subs.add_parser("os4-evaluate", help="Observation OS4 consultative, HOLD")
+     os4.add_argument("--stdin", action="store_true", required=True,
+                      help="Lire une observation JSON stricte depuis STDIN")
+@@ -370,11 +396,12 @@
+     r8.add_argument("--stores-dir", required=True)
+     args = parser.parse_args(argv)
+     payload = None
+-    if args.command in ("sigma-tooling", "product-intake", "os4-evaluate",
++    if args.command in ("sigma-tooling", "product-intake", "product-translate", "os4-evaluate",
+                         "os4-registry-evaluate", "c875-jurisdiction-pair"):
+         payload, error = _read_stdin_json()
+         if error is not None:
+-            if args.command in ("os4-evaluate", "os4-registry-evaluate", "c875-jurisdiction-pair"):
++            if args.command in ("os4-evaluate", "os4-registry-evaluate", "c875-jurisdiction-pair",
++                                "product-translate"):
+                 error = "OS4_" + error
+             result = _hold(error)
+             print(json.dumps(result, ensure_ascii=True, sort_keys=True, separators=(",", ":")))

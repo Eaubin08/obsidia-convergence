@@ -1,0 +1,37 @@
+{
+  "claim": "exact selectors reconciled; Windows replay retains its LLVM-library-dependent failure and skips, with the failing LLVM invoke profile independently replayed in Ubuntu WSL",
+  "environmental_replay": {
+    "execution": false,
+    "known_blocks": [
+      "fn:2:invoke_probe:bb:0",
+      "fn:2:invoke_probe:bb:1",
+      "fn:2:invoke_probe:bb:2"
+    ],
+    "library": "libLLVM.so.20.1",
+    "platform": "Ubuntu WSL native LLVM C API",
+    "status": "PASS",
+    "successors": [
+      "fn:2:invoke_probe:bb:1",
+      "fn:2:invoke_probe:bb:2"
+    ]
+  },
+  "failure_details": [
+    {
+      "classname": "assembly.g1_g2_runtime_v1.tests.integration.test_translation_composition_v1",
+      "detail_excerpt": "def test_llvm_invoke_successors_are_preserved_as_static_exception_edges():\n        source=(\"declare i32 @may_throw()\\ndeclare i32 @__gxx_personality_v0(...)\\n\"\n            \"define i32 @invoke_probe() personality ptr @__gxx_personality_v0 {\\nentry:\\n\"\n            \"  %v = invoke i32 @may_throw() to label %ok unwind label %lpad\\n\"\n            \"ok:\\n  ret i32 %v\\nlpad:\\n  %lp = landingpad { ptr, i32 } cleanup\\n  ret i32 0\\n}\\n\")\n>       result=compose_translation(source_format=\"LLVM_IR_TEXT\",target_format=\"IR_OPERATIONAL_STRUCTURE\",\n            source=source,source_ref=\"lab:llvm-invoke-successors\",context={\"execution_scope\":\"LABORATORY\"})\n\nassembly\\g1_g2_runtime_v1\\tests\\integration\\test_translation_composition_v1.py:1061: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nassembly\\g1_g2_runtime_v1\\obsidia_translation_composition_v1.py:4183: in compose_translation\n    path = _path(source_format, target_format, edges=edges, context=ctx,\nassembly\\g1_g2_runtime_v1\\obsidia_translation_composition_v1.py:4165: in _path\n    return select_transformation_path(source, target, edges=edges, context=context,\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nsource = 'LLVM_IR_TEXT', target = 'IR_OPERATIONAL_STRUCTURE'\nedges = ({'engine': 'CPYTHON_AST', 'fn': <function _python_ast at 0x0000013B65C08540>, 'inverse': 'SOURCE_SPANS_ONLY', 'loss':...CAL_FORM_NOT_PRESERVED', 'HTML_DOM_SERIALIZATION_NOT_BROWSER_RENDERING', 'SOURCE_BYTES_HASH_NOT_PRESERVED'], ...}, ...)\n\n    def select_transformation_path(source: str, target: str,\n                                   edges: tuple[dict[str, Any], ...] | list[dict[str, Any]] | None = None,\n                                   *, context: dict[str, Any] | None = None,\n                                   initial_properties: set[str] | frozenset[str] | None = None\n                                   ) -> list[dict[str, Any]]:\n        if source == target:\n            raise TranslationCompositionError(\"NO_OP_IS_NOT_A_TRANSLATION\")\n        edges = discover_transformation_edges() if edges is None else tuple(edges)\n        ctx = context or {}\n        initial = frozenset(initial_properties or ())\n        frontier: list[tuple[tuple[int, int, int], int, str, dict[str, Any] | None,\n                             frozenset[str], list[dict[str, Any]]]] = []\n        heapq.heappush(frontier, ((0, 0, 0), 0, source, None, initial, []))\n        best: dict[tuple[str, str, frozenset[str]], tuple[int, int, int]] = {\n            (source, \"<source-contract>\", initial): (0, 0, 0)}\n        serial = 1\n        while frontier:\n            cost, _, fmt, current_contract, properties, path = heapq.heappop(frontier)\n            state = (fmt, _sha(current_contract) if current_contract is not None else \"<source-contract>\", properties)\n            if cost != best.get(state):\n                continue\n            if fmt == target:\n                return path\n            for edge in edges:\n                if edge[\"source\"] != fmt:\n                    continue\n                if not _edge_context_matches(edge, ctx, properties):\n                    continue\n                if not set(edge.get(\"requires_properties\", [])).issubset(properties):\n                    continue\n                input_contract = _edge_contract(edge, \"input\")\n                if current_contract is not None and not _contracts_compatible(current_contract, input_contract,\n                                                                                properties):\n                    continue\n                next_properties = frozenset((set(properties) - set(edge.get(\"removes_properties\", [])))\n                                            | set(edge.get(\"adds_properties\", [])))\n                output_contract = _edge_contract(edge, \"output\")\n                loss_cost = cost[0] + len(edge.get(\"loss\", []))\n                inverse = str(edge.get(\"inverse\", \"NOT_ASSESSED\"))\n                reversible_cost = cost[1] + int(any(wor",
+      "message": "obsidia_translation_composition_v1.TranslationCompositionError: TRANSLATION_PATH_UNAVAILABLE:LLVM_IR_TEXT->IR_OPERATIONAL_STRUCTURE",
+      "name": "test_llvm_invoke_successors_are_preserved_as_static_exception_edges"
+    }
+  ],
+  "latest_reference_junit": "campaign/HISTORICAL_208_REGRESSION_JUNIT.xml",
+  "latest_reference_sha256": "9e115163dd1eadf4be6ef963d64441ff8396abd0687c05b6dc76bb7976964bd7",
+  "latest_selector_count": 208,
+  "ordered_selector_lists_identical": true,
+  "replay_runner_baseline_sha256": "49cfa1dfa3b88998e9acda2feac212b4cd89a0eef62710a3ec6d84c6ab95d549",
+  "replayed_cases": {
+    "errors": 0,
+    "failures": 1,
+    "skipped": 6,
+    "tests": 208
+  }
+}

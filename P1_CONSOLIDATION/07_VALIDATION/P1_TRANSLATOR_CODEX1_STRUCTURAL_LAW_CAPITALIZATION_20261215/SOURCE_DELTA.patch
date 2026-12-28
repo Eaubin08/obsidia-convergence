@@ -1,0 +1,1277 @@
+--- a/assembly/g1_g2_runtime_v1/tools/application_model/active_residual_reverse_contract_v1.py
++++ b/assembly/g1_g2_runtime_v1/tools/application_model/active_residual_reverse_contract_v1.py
+@@ -104,13 +104,20 @@
+         records = payload.get("ordered_records")
+         if not isinstance(records, list):
+             raise ResidualReverseError("RESIDUAL_RECORDS_INVALID")
+-        if payload.get("declared_cardinality") != decoded_cardinality or len(records) != decoded_cardinality:
++        declared_cardinality = payload.get("declared_cardinality")
++        if type(declared_cardinality) is not int:
++            raise ResidualReverseError("RESIDUAL_CARDINALITY_TYPE_INVALID")
++        if type(decoded_cardinality) is not int:
++            raise ResidualReverseError("TARGET_CARDINALITY_TYPE_INVALID")
++        if declared_cardinality != decoded_cardinality or len(records) != decoded_cardinality:
+             raise ResidualReverseError("TARGET_RESIDUAL_CARDINALITY_MISMATCH")
+ 
+         parameters = []
+         for expected_ordinal, entry in enumerate(records):
+             if not isinstance(entry, dict) or set(entry) != {"ordinal", "record"}:
+                 raise ResidualReverseError("RESIDUAL_RECORD_ENTRY_INVALID")
++            if type(entry["ordinal"]) is not int:
++                raise ResidualReverseError("RESIDUAL_ORDINAL_TYPE_INVALID")
+             if entry["ordinal"] != expected_ordinal:
+                 raise ResidualReverseError("RESIDUAL_ORDER_MISMATCH")
+             parameters.append(copy.deepcopy(entry["record"]))
+--- a/assembly/g1_g2_runtime_v1/tools/application_model/active_cross_engine_grammar_composition_v1.py
++++ b/assembly/g1_g2_runtime_v1/tools/application_model/active_cross_engine_grammar_composition_v1.py
+@@ -19,11 +19,11 @@
+ from lxml import etree
+ from jsonschema import Draft202012Validator
+ 
+-CODEX2_ARCHIVE_NAME = "P1_TRANSLATOR_CODEX2_ACTIVE_INDUSTRIAL_KNOWLEDGE_AND_LAW_TRANSFER_20261215.zip"
++CODEX2_ARCHIVE_NAME = "P1_TRANSLATOR_CODEX2_NATIVE_CONSTRAINT_LEARNING_AND_ACTIVE_LAW_CONVERGENCE_20261215.zip"
+ PACKAGED_CODEX2_ARCHIVE = Path(__file__).resolve().parents[4] / "references" / CODEX2_ARCHIVE_NAME
+ DOWNLOADS_CODEX2_ARCHIVE = Path.home() / "Downloads" / CODEX2_ARCHIVE_NAME
+ CODEX2_ARCHIVE = PACKAGED_CODEX2_ARCHIVE if PACKAGED_CODEX2_ARCHIVE.exists() else DOWNLOADS_CODEX2_ARCHIVE
+-CODEX2_SHA256 = "accb2c0d00a4cd085ba0960d8836ec866595966e147119b70d6f124dfc586862"
++CODEX2_SHA256 = "fd766ab20f9917ba7137875f46e1ca2a293b0c5d21ab352cc9f22deda3e5eedb"
+ CODEC_MEMBER = "codex2_tinygrad_reverse/obsidia_codex2/binary_representation.py"
+ INTEROP_MEMBER = "codex2_tinygrad_reverse/obsidia_codex2/common_knowledge_interop.py"
+ 
+@@ -212,6 +212,14 @@
+     stale_bytes = json.dumps(stale_digest, ensure_ascii=False, sort_keys=True,
+                              separators=(",", ":")).encode("utf-8")
+     run("residual_digest_corruption", target, stale_bytes, "RESIDUAL_DIGEST_MISMATCH")
++    boolean_ordinal = copy.deepcopy(envelope)
++    boolean_ordinal["payload"]["ordered_records"][0]["ordinal"] = False
++    run("boolean_ordinal_not_integer", target, _reseal_residual(boolean_ordinal),
++        "RESIDUAL_ORDINAL_TYPE_INVALID")
++    float_cardinality = copy.deepcopy(envelope)
++    float_cardinality["payload"]["declared_cardinality"] = float(len(source["parameters"]))
++    run("float_cardinality_not_integer", target, _reseal_residual(float_cardinality),
++        "RESIDUAL_CARDINALITY_TYPE_INVALID")
+     return tests
+ 
+ 
+--- a/assembly/g1_g2_runtime_v1/tools/application_model/active_dbus_grammar_acquisition_wsl.py
++++ b/assembly/g1_g2_runtime_v1/tools/application_model/active_dbus_grammar_acquisition_wsl.py
+@@ -78,6 +78,111 @@
+     if term.kind == "ARRAY_VARIANT":
+         return [GLib.Variant(child.signature, witness(child)) for child in term.children]
+     raise ValueError("UNKNOWN_WITNESS_KIND:" + term.kind)
++
++
++def value_witnesses(term: TypeTerm, limit: int = 3) -> list[Any]:
++    """Produce a small, explicit value corpus; native constructors remain authoritative."""
++    if limit < 1:
++        return []
++    if term.kind == "ATOM":
++        choices: dict[str, list[Any]] = {
++            "y": [0, 255, 7], "b": [False, True],
++            "n": [-(1 << 15), (1 << 15) - 1, -7], "q": [0, (1 << 16) - 1, 7],
++            "i": [-(1 << 31), (1 << 31) - 1, -7], "u": [0, (1 << 32) - 1, 7],
++            "x": [-(1 << 63), (1 << 63) - 1, -7], "t": [0, (1 << 64) - 1, 7],
++            "d": [0.0, -0.0, float("inf")], "s": ["", "λ", "e\u0301"],
++            "o": ["/", "/org/example/Lab"], "g": ["", "i", "a{sv}"], "h": [0, 1],
++        }
++        return choices[term.code][:limit]
++    if term.kind == "ARRAY":
++        child = term.children[0]
++        if child.kind == "DICT_ENTRY":
++            key, value = child.children
++            sample = {witness(key): witness(value)}
++            return [{}, sample][:limit]
++        if child.kind == "ATOM" and child.code == "h":
++            return [[]]
++        item = witness(child)
++        return [[], [item], [item, item]][:limit]
++    if term.kind == "ARRAY_VARIANT":
++        variants = [GLib.Variant(child.signature, witness(child)) for child in term.children]
++        result = [[], variants]
++        if len(variants) > 1:
++            result.append(list(reversed(variants)))
++        return result[:limit]
++    if term.kind == "STRUCT":
++        base = tuple(witness(child) for child in term.children)
++        result = [base]
++        for index, child in enumerate(term.children):
++            alternatives = value_witnesses(child, limit=2)
++            for alternative in alternatives:
++                candidate = list(base)
++                candidate[index] = alternative
++                value = tuple(candidate)
++                if value not in result:
++                    result.append(value)
++                if len(result) >= limit:
++                    return result
++        return result
++    if term.kind == "VARIANT":
++        return [GLib.Variant(term.children[0].signature, value)
++                for value in value_witnesses(term.children[0], limit=limit)]
++    return [witness(term)]
++
++
++def native_type_descriptor_qualification() -> dict[str, Any]:
++    """Separate JSON string shape from GLib-native type identity/validity."""
++    candidates = ["i", "a{sv}", "FAKE", "", "(is)"]
++    rows = []
++    for candidate in candidates:
++        grammar_valid = bool(candidate) and GLib.VariantType.string_is_valid(candidate)
++        signature_valid = GLib.Variant.is_signature(candidate)
++        rows.append({"descriptor": candidate, "synthetic_nonempty_string_schema":
++            "ACCEPTED" if isinstance(candidate, str) and len(candidate) >= 1 else "REFUSED",
++            "glib_type_grammar": "ACCEPTED" if grammar_valid else "REFUSED",
++            "dbus_signature": "ACCEPTED" if signature_valid else "REFUSED",
++            "native_identity": "UNKNOWN" if grammar_valid else "NOT_ESTABLISHED_BY_THIS_DESCRIPTOR",
++            "native_semantics_qualified": False})
++    return {"schema": "IR_NATIVE_TYPE_DESCRIPTOR_QUALIFICATION_V1",
++        "authority": "GLib.VariantType.string_is_valid and GLib.Variant.is_signature",
++        "synthetic_json_schema_claim": "non-empty string only; does not establish a native type identity",
++        "records": rows, "native_type_identity_catalogue": False}
++
++
++def acquire_fixed_session_bus_introspection() -> dict[str, Any]:
++    """Read one documented Introspect contract from the standard bus daemon only."""
++    connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
++    reply = connection.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus",
++        "org.freedesktop.DBus.Introspectable", "Introspect", None,
++        GLib.VariantType.new("(s)"), Gio.DBusCallFlags.NONE, 3000, None)
++    xml_text = reply.unpack()[0]
++    node = Gio.DBusNodeInfo.new_for_xml(xml_text)
++    interfaces = []
++    for interface in node.interfaces:
++        methods = []
++        for method in interface.methods or []:
++            methods.append({"name": method.name,
++                "in_args": [{"name": arg.name, "signature": arg.signature} for arg in (method.in_args or [])],
++                "out_args": [{"name": arg.name, "signature": arg.signature} for arg in (method.out_args or [])]})
++        signals = [{"name": signal.name, "args": [{"name": arg.name, "signature": arg.signature}
++            for arg in (signal.args or [])]} for signal in (interface.signals or [])]
++        properties = [{"name": prop.name, "signature": prop.signature, "flags": int(prop.flags)}
++            for prop in (interface.properties or [])]
++        interfaces.append({"name": interface.name, "methods": methods,
++            "signals": signals, "properties": properties})
++    return {"schema": "IR_AUTHENTIC_DBUS_INTROSPECTION_ACQUISITION_V1",
++        "source": {"bus": "SESSION", "destination": "org.freedesktop.DBus",
++            "object_path": "/org/freedesktop/DBus", "interface": "org.freedesktop.DBus.Introspectable",
++            "method": "Introspect", "calls": 1},
++        "native_parser": "Gio.DBusNodeInfo.new_for_xml", "native_parse": "PASS",
++        "raw_xml": xml_text, "raw_xml_sha256": hashlib.sha256(xml_text.encode("utf-8")).hexdigest(),
++        "interfaces": interfaces, "interface_count": len(interfaces),
++        "method_count": sum(len(row["methods"]) for row in interfaces),
++        "signal_count": sum(len(row["signals"]) for row in interfaces),
++        "property_count": sum(len(row["properties"]) for row in interfaces),
++        "calls_outside_fixed_readonly_introspection": 0,
++        "transport_scope": "one documented read-only introspection call on the standard session-bus daemon",
++        "qualification": "AUTHENTIC_NATIVE_CONTRACT_PARSED; does not qualify invoking any described member"}
+ 
+ 
+ def add_candidate(term: TypeTerm, rule: str, pool: dict[str, dict[str, Any]], rejected: list[dict[str, Any]]) -> None:
+--- a/assembly/g1_g2_runtime_v1/tools/application_model/dbus_binary_representation_profile_wsl.py
++++ b/assembly/g1_g2_runtime_v1/tools/application_model/dbus_binary_representation_profile_wsl.py
+@@ -8,6 +8,8 @@
+ import hashlib
+ import json
+ import copy
++import math
++from typing import Any
+ 
+ import gi
+ gi.require_version("Gio", "2.0")
+@@ -90,9 +92,214 @@
+     return GLib.Variant(node["signature"], ir_native_value(node))
+ 
+ 
++STRUCTURAL_PROJECTION_CONTRACT = "IR_DBUS_TYPED_TUPLE_COMPONENT_PROJECTION_V1"
++
++
++def project_tuple_component(source_ir_json: bytes, selection: dict[str, Any]) -> tuple[bytes, bytes, dict[str, Any]]:
++    """Remove one selected tuple child; output target and independent typed residual."""
++    if type(selection) is not dict or set(selection) != {"parent_path", "index"}:
++        raise ValueError("PROJECTION_SELECTION_INVALID")
++    return apply_tuple_structure_transform(source_ir_json, {"operation": "REMOVE",
++        "parent_path": selection["parent_path"], "index": selection["index"]})
++
++
++def apply_tuple_structure_transform(source_ir_json: bytes, selection: dict[str, Any]) -> tuple[bytes, bytes, dict[str, Any]]:
++    """Apply one typed tuple edit and return an independent serialized inverse residual."""
++    if type(source_ir_json) is not bytes or not source_ir_json:
++        raise ValueError("SOURCE_IR_REQUIRED")
++    if type(selection) is not dict or not {"operation", "parent_path", "index"}.issubset(selection):
++        raise ValueError("PROJECTION_SELECTION_INVALID")
++    if set(selection) - {"operation", "parent_path", "index", "component", "permutation"}:
++        raise ValueError("PROJECTION_SELECTION_UNKNOWN_FIELD")
++    operation = selection["operation"]
++    if type(operation) is not str:
++        raise ValueError("PROJECTION_OPERATION_TYPE_INVALID")
++    if operation not in {"REMOVE", "INSERT", "REPLACE", "PERMUTE"}:
++        raise ValueError("PROJECTION_OPERATION_UNSUPPORTED")
++    path, index = selection["parent_path"], selection["index"]
++    if type(path) is not list or any(type(part) is not int or part < 0 for part in path):
++        raise ValueError("PROJECTION_PATH_INVALID")
++    if type(index) is not int or index < 0:
++        raise ValueError("PROJECTION_INDEX_INVALID")
++    try:
++        target = json.loads(source_ir_json.decode("utf-8"))
++    except Exception as exc:
++        raise ValueError("SOURCE_IR_INVALID") from exc
++    parent = _ir_at_path(target, path)
++    if parent.get("kind") != "structure" or type(parent.get("children")) is not list:
++        raise ValueError("PROJECTION_PARENT_NOT_TUPLE")
++    children = parent["children"]
++    original_parent_signature = parent.get("signature")
++    payload = {"schema": "IR_TYPED_STRUCTURAL_RESIDUAL_V1", "contract_id": STRUCTURAL_PROJECTION_CONTRACT,
++        "operation": operation, "parent_path": path, "original_index": index,
++        "expected_original_parent_signature": original_parent_signature}
++    if operation == "REMOVE":
++        if index >= len(children):
++            raise ValueError("PROJECTION_INDEX_OUT_OF_RANGE")
++        payload["component"] = copy.deepcopy(children.pop(index))
++    elif operation == "INSERT":
++        component = selection.get("component")
++        _validate_typed_ir_component(component)
++        if index > len(children):
++            raise ValueError("PROJECTION_INDEX_OUT_OF_RANGE")
++        children.insert(index, copy.deepcopy(component))
++        payload["component"] = copy.deepcopy(component)
++    elif operation == "REPLACE":
++        component = selection.get("component")
++        _validate_typed_ir_component(component)
++        if index >= len(children):
++            raise ValueError("PROJECTION_INDEX_OUT_OF_RANGE")
++        payload["component"] = copy.deepcopy(children[index])
++        payload["forward_component"] = copy.deepcopy(component)
++        children[index] = copy.deepcopy(component)
++    else:
++        permutation = selection.get("permutation")
++        if type(permutation) is not list or any(type(pos) is not int for pos in permutation):
++            raise ValueError("PROJECTION_PERMUTATION_TYPE_INVALID")
++        if sorted(permutation) != list(range(len(children))):
++            raise ValueError("PROJECTION_PERMUTATION_INVALID")
++        payload["permutation"] = permutation
++        children[:] = [children[pos] for pos in permutation]
++    original_parent_signature = parent.get("signature")
++    _refresh_ir_signatures(target, path)
++    target_bytes = json.dumps(target, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
++    payload["target_ir_sha256"] = hashlib.sha256(target_bytes).hexdigest()
++    residual = _seal_structural_residual(payload)
++    evidence = {"source_ir_sha256": hashlib.sha256(source_ir_json).hexdigest(),
++        "target_ir_sha256": hashlib.sha256(target_bytes).hexdigest(),
++        "residual_sha256": hashlib.sha256(residual).hexdigest(), "source_retained": False,
++        "operation": operation, "residual_component_type": payload.get("component", {}).get("signature") if isinstance(payload.get("component"), dict) else None,
++        "residual_position": index,
++        "residual_minimality": "NOT_ESTABLISHED"}
++    return target_bytes, residual, evidence
++
++
++def reverse_tuple_component_projection(target_ir_json: bytes, residual_json: bytes) -> bytes:
++    """Restore the selected tuple component from target and residual only."""
++    if type(target_ir_json) is not bytes or not target_ir_json:
++        raise ValueError("TARGET_IR_REQUIRED")
++    if type(residual_json) is not bytes or not residual_json:
++        raise ValueError("STRUCTURAL_RESIDUAL_REQUIRED")
++    try:
++        target = json.loads(target_ir_json.decode("utf-8"))
++        envelope = json.loads(residual_json.decode("utf-8"))
++    except Exception as exc:
++        raise ValueError("STRUCTURAL_REVERSE_JSON_INVALID") from exc
++    if type(envelope) is not dict or set(envelope) != {"payload", "payload_sha256"}:
++        raise ValueError("STRUCTURAL_RESIDUAL_ENVELOPE_INVALID")
++    payload = envelope["payload"]
++    if type(payload) is not dict:
++        raise ValueError("STRUCTURAL_RESIDUAL_PAYLOAD_INVALID")
++    operation = payload.get("operation")
++    if type(operation) is not str:
++        raise ValueError("STRUCTURAL_RESIDUAL_OPERATION_TYPE_INVALID")
++    required_payload_fields = {"schema", "contract_id", "operation", "parent_path", "original_index",
++        "expected_original_parent_signature", "target_ir_sha256"}
++    operation_fields = {"REMOVE": {"component"}, "INSERT": {"component"},
++        "REPLACE": {"component", "forward_component"}, "PERMUTE": {"permutation"}}
++    if operation not in operation_fields or set(payload) != required_payload_fields | operation_fields[operation]:
++        raise ValueError("STRUCTURAL_RESIDUAL_FIELDS_INVALID")
++    digest = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
++        separators=(",", ":")).encode("utf-8")).hexdigest()
++    if type(envelope["payload_sha256"]) is not str or envelope["payload_sha256"] != digest:
++        raise ValueError("STRUCTURAL_RESIDUAL_DIGEST_MISMATCH")
++    if payload.get("schema") != "IR_TYPED_STRUCTURAL_RESIDUAL_V1" or payload.get("contract_id") != STRUCTURAL_PROJECTION_CONTRACT:
++        raise ValueError("STRUCTURAL_RESIDUAL_CONTRACT_UNSUPPORTED")
++    canonical_target = json.dumps(target, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
++    if payload.get("target_ir_sha256") != hashlib.sha256(canonical_target).hexdigest():
++        raise ValueError("STRUCTURAL_TARGET_DIGEST_MISMATCH")
++    if operation not in {"REMOVE", "INSERT", "REPLACE", "PERMUTE"}:
++        raise ValueError("STRUCTURAL_RESIDUAL_OPERATION_UNSUPPORTED")
++    path, index = payload.get("parent_path"), payload.get("original_index")
++    if type(path) is not list or any(type(part) is not int or part < 0 for part in path):
++        raise ValueError("STRUCTURAL_RESIDUAL_PATH_INVALID")
++    if type(index) is not int or index < 0:
++        raise ValueError("RESIDUAL_ORDINAL_TYPE_INVALID")
++    parent = _ir_at_path(target, path)
++    if parent.get("kind") != "structure" or type(parent.get("children")) is not list:
++        raise ValueError("TARGET_PARENT_NOT_TUPLE")
++    children = parent["children"]
++    component = payload.get("component")
++    if operation == "REMOVE":
++        _validate_typed_ir_component(component)
++        if index > len(children):
++            raise ValueError("RESIDUAL_ORDINAL_OUT_OF_RANGE")
++        children.insert(index, component)
++    elif operation == "INSERT":
++        _validate_typed_ir_component(component)
++        if index >= len(children) or children[index] != component:
++            raise ValueError("TARGET_INSERTED_COMPONENT_MISMATCH")
++        children.pop(index)
++    elif operation == "REPLACE":
++        _validate_typed_ir_component(component)
++        forward_component = payload.get("forward_component")
++        _validate_typed_ir_component(forward_component)
++        if index >= len(children) or children[index] != forward_component:
++            raise ValueError("TARGET_REPLACEMENT_COMPONENT_MISMATCH")
++        children[index] = component
++    else:
++        permutation = payload.get("permutation")
++        if type(permutation) is not list or any(type(pos) is not int for pos in permutation):
++            raise ValueError("RESIDUAL_PERMUTATION_TYPE_INVALID")
++        if sorted(permutation) != list(range(len(children))) or len(permutation) != len(children):
++            raise ValueError("RESIDUAL_PERMUTATION_INVALID")
++        restored = [None] * len(children)
++        for target_position, source_position in enumerate(permutation):
++            restored[source_position] = children[target_position]
++        children[:] = restored
++    _refresh_ir_signatures(target, path)
++    reconstructed_parent = _ir_at_path(target, path)
++    if reconstructed_parent.get("signature") != payload.get("expected_original_parent_signature"):
++        raise ValueError("RECONSTRUCTED_SIGNATURE_MISMATCH")
++    return json.dumps(target, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
++
++
++def _validate_typed_ir_component(component: Any) -> None:
++    if type(component) is not dict or type(component.get("signature")) is not str or not component["signature"]:
++        raise ValueError("STRUCTURAL_RESIDUAL_COMPONENT_INVALID")
++    if component.get("kind") not in {"scalar", "variant", "structure", "dictionary_entry", "array"}:
++        raise ValueError("STRUCTURAL_RESIDUAL_COMPONENT_KIND_INVALID")
++    if "path" not in component:
++        raise ValueError("STRUCTURAL_RESIDUAL_COMPONENT_PATH_MISSING")
++
++
++def _seal_structural_residual(payload: dict[str, Any]) -> bytes:
++    digest = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
++        separators=(",", ":")).encode("utf-8")).hexdigest()
++    return json.dumps({"payload": payload, "payload_sha256": digest}, ensure_ascii=False,
++        sort_keys=True, separators=(",", ":")).encode("utf-8")
++
++
++def _ir_at_path(root: dict, path: list[int]) -> dict:
++    node = root
++    for index in path:
++        children = node.get("children")
++        if type(children) is not list or index >= len(children):
++            raise ValueError("IR_PATH_NOT_FOUND")
++        node = children[index]
++    if type(node) is not dict:
++        raise ValueError("IR_PATH_TARGET_INVALID")
++    return node
++
++
++def _refresh_ir_signatures(root: dict, changed_path: list[int]) -> None:
++    for depth in range(len(changed_path), -1, -1):
++        node = _ir_at_path(root, changed_path[:depth])
++        kind = node.get("kind")
++        children = node.get("children", [])
++        if kind == "structure":
++            node["signature"] = "(" + "".join(child["signature"] for child in children) + ")"
++        elif kind == "dictionary_entry":
++            if len(children) != 2:
++                raise ValueError("IR_DICTIONARY_ARITY_INVALID")
++            node["signature"] = "{" + children[0]["signature"] + children[1]["signature"] + "}"
++
++
+ def reconstruct_dbus_message_from_ir(ir_json: bytes, byteorder_name: str):
+     """Existing candidate IR reverse seam; no source value or source blob input."""
+     node = json.loads(ir_json.decode("utf-8"))
++    if isinstance(node, dict) and node.get("schema") == "IR_DBUS_MESSAGE_METADATA_V1":
++        return reconstruct_dbus_message_from_full_ir(node)
+     body = ir_to_variant(node)
+     byteorders = {"little": Gio.DBusMessageByteOrder.LITTLE_ENDIAN,
+                   "big": Gio.DBusMessageByteOrder.BIG_ENDIAN}
+@@ -103,6 +310,279 @@
+     message.set_byte_order(byteorders[byteorder_name])
+     message.set_body(body)
+     return message
++
++
++def dbus_message_to_ir(message) -> dict:
++    """Project accessible message headers and typed body through Gio accessors."""
++    byteorder = "little" if message.get_byte_order() == Gio.DBusMessageByteOrder.LITTLE_ENDIAN else "big"
++    body = message.get_body()
++    metadata = {"message_type": int(message.get_message_type()), "flags": int(message.get_flags()),
++        "serial": int(message.get_serial()), "reply_serial": int(message.get_reply_serial()),
++        "byteorder": byteorder, "signature": message.get_signature(),
++        "path": message.get_path(), "interface": message.get_interface(), "member": message.get_member(),
++        "destination": message.get_destination(), "sender": message.get_sender(),
++        "error_name": message.get_error_name()}
++    return {"schema": "IR_DBUS_MESSAGE_METADATA_V1", "metadata": metadata,
++        "body": variant_to_ir(body) if body is not None else None,
++        "header_projection_source": "Gio.DBusMessage native accessors",
++        "transport_state": "NOT_OBSERVED"}
++
++
++def reconstruct_dbus_message_from_full_ir(node: dict):
++    """Construct a message from projected headers/body; never receives source message/blob."""
++    if set(node) != {"schema", "metadata", "body", "header_projection_source", "transport_state"}:
++        raise ValueError("DBUS_MESSAGE_IR_FIELDS_INVALID")
++    meta = node["metadata"]
++    required = {"message_type", "flags", "serial", "reply_serial", "byteorder", "signature", "path",
++        "interface", "member", "destination", "sender", "error_name"}
++    if not isinstance(meta, dict) or set(meta) != required:
++        raise ValueError("DBUS_MESSAGE_METADATA_FIELDS_INVALID")
++    for field in ("message_type", "flags", "serial", "reply_serial"):
++        if type(meta[field]) is not int:
++            raise ValueError("DBUS_MESSAGE_INTEGER_FIELD_TYPE_INVALID:" + field)
++    if meta["serial"] <= 0:
++        raise ValueError("DBUS_MESSAGE_SERIAL_INVALID")
++    byteorders = {"little": Gio.DBusMessageByteOrder.LITTLE_ENDIAN,
++                  "big": Gio.DBusMessageByteOrder.BIG_ENDIAN}
++    if meta["byteorder"] not in byteorders:
++        raise ValueError("DBUS_MESSAGE_BYTEORDER_INVALID")
++    message_types = {int(Gio.DBusMessageType.METHOD_CALL): "METHOD_CALL",
++        int(Gio.DBusMessageType.METHOD_RETURN): "METHOD_RETURN",
++        int(Gio.DBusMessageType.ERROR): "ERROR", int(Gio.DBusMessageType.SIGNAL): "SIGNAL"}
++    kind = message_types.get(meta["message_type"])
++    if kind is None:
++        raise ValueError("DBUS_MESSAGE_TYPE_UNSUPPORTED")
++    if node["body"] is None:
++        body = None
++        body_signature = ""
++    else:
++        body = ir_to_variant(node["body"])
++        body_signature = body.get_type_string()
++    # Gio's signature accessor omits the enclosing body tuple in its textual form.
++    if meta["signature"] != body_signature.strip("()") if body_signature.startswith("(") and body_signature.endswith(")") else meta["signature"] != body_signature:
++        raise ValueError("DBUS_MESSAGE_BODY_SIGNATURE_MISMATCH")
++
++    if kind == "METHOD_CALL":
++        if not meta["path"] or not meta["member"]:
++            raise ValueError("DBUS_METHOD_CALL_REQUIRED_HEADER_MISSING")
++        message = Gio.DBusMessage.new_method_call(meta["destination"], meta["path"], meta["interface"], meta["member"])
++    elif kind == "SIGNAL":
++        if not meta["path"] or not meta["interface"] or not meta["member"]:
++            raise ValueError("DBUS_SIGNAL_REQUIRED_HEADER_MISSING")
++        message = Gio.DBusMessage.new_signal(meta["path"], meta["interface"], meta["member"])
++    else:
++        if type(meta["reply_serial"]) is not int or meta["reply_serial"] <= 0:
++            raise ValueError("DBUS_REPLY_SERIAL_REQUIRED")
++        call = Gio.DBusMessage.new_method_call(meta["sender"], "/org/example/ReverseContext",
++            "org.example.ReverseContext", "Context")
++        call.set_serial(meta["reply_serial"])
++        if kind == "METHOD_RETURN":
++            message = call.new_method_reply()
++        else:
++            if not isinstance(meta["error_name"], str) or not meta["error_name"]:
++                raise ValueError("DBUS_ERROR_NAME_REQUIRED")
++            message = call.new_method_error_literal(meta["error_name"], "")
++    message.set_byte_order(byteorders[meta["byteorder"]])
++    message.set_flags(Gio.DBusMessageFlags(meta["flags"]))
++    message.set_serial(meta["serial"])
++    if meta["reply_serial"] > 0:
++        message.set_reply_serial(meta["reply_serial"])
++    for key, setter in (("path", "set_path"), ("interface", "set_interface"), ("member", "set_member"),
++                        ("destination", "set_destination"), ("sender", "set_sender")):
++        if meta[key] is not None:
++            getattr(message, setter)(meta[key])
++    if meta["error_name"] is not None:
++        message.set_error_name(meta["error_name"])
++    if body is not None:
++        message.set_body(body)
++    return message
++
++
++def dbus_full_message_reverse_profiles() -> dict:
++    """Roundtrip four native message kinds through full projected headers/body."""
++    flags = Gio.DBusMessageFlags.NONE
++    call = Gio.DBusMessage.new_method_call("org.example.Target", "/org/example/Lab",
++        "org.example.Lab", "Compute")
++    call.set_serial(701)
++    call.set_sender("org.example.Source")
++    call.set_flags(flags)
++    call.set_body(GLib.Variant("(is)", (7, "seven")))
++    signal = Gio.DBusMessage.new_signal("/org/example/Lab", "org.example.Lab", "Changed")
++    signal.set_serial(702)
++    signal.set_sender("org.example.Source")
++    signal.set_body(GLib.Variant("(s)", ("changed",)))
++    return_context = Gio.DBusMessage.new_method_call("org.example.Source", "/org/example/Lab",
++        "org.example.Lab", "ReturnContext")
++    return_context.set_serial(703)
++    return_context.set_sender("org.example.Target")
++    method_return = return_context.new_method_reply()
++    method_return.set_serial(704)
++    method_return.set_body(GLib.Variant("(s)", ("returned",)))
++    error_context = Gio.DBusMessage.new_method_call("org.example.Source", "/org/example/Lab",
++        "org.example.Lab", "ErrorContext")
++    error_context.set_serial(705)
++    error_context.set_sender("org.example.Target")
++    error_message = error_context.new_method_error_literal("org.example.Lab.Failure", "failure")
++    error_message.set_serial(706)
++    messages = [("METHOD_CALL", call), ("SIGNAL", signal),
++        ("METHOD_RETURN", method_return), ("ERROR", error_message)]
++    rows = []
++    for name, message in messages:
++        for byteorder_name, byteorder in (("little", Gio.DBusMessageByteOrder.LITTLE_ENDIAN),
++                                           ("big", Gio.DBusMessageByteOrder.BIG_ENDIAN)):
++            try:
++                message.set_byte_order(byteorder)
++                source_blob = message.to_blob(Gio.DBusCapabilityFlags.NONE)
++                decoded = Gio.DBusMessage.new_from_blob(source_blob, Gio.DBusCapabilityFlags.NONE)
++                projected = dbus_message_to_ir(decoded)
++                payload = json.dumps(projected, ensure_ascii=False, sort_keys=True,
++                    separators=(",", ":")).encode("utf-8")
++                rebuilt = reconstruct_dbus_message_from_ir(payload, byteorder_name)
++                rebuilt_blob = rebuilt.to_blob(Gio.DBusCapabilityFlags.NONE)
++                reparsed = Gio.DBusMessage.new_from_blob(rebuilt_blob, Gio.DBusCapabilityFlags.NONE)
++                rebuilt_ir = dbus_message_to_ir(reparsed)
++                meta_equal = projected["metadata"] == rebuilt_ir["metadata"]
++                body_equal = (projected["body"] == rebuilt_ir["body"])
++                rows.append({"message_kind": name, "byteorder": byteorder_name,
++                    "metadata_extracted": projected["metadata"], "metadata_preserved": meta_equal,
++                    "body_type_and_values_preserved": body_equal,
++                    "full_message_bytes_identical": source_blob == rebuilt_blob,
++                    "source_blob_retained": False, "source_message_passed_to_reverse": False,
++                    "status": "PASS" if meta_equal and body_equal and source_blob == rebuilt_blob else "MISMATCH"})
++            except Exception as exc:
++                rows.append({"message_kind": name, "byteorder": byteorder_name,
++                    "status": "REFUSED", "diagnostic_type": type(exc).__name__,
++                    "diagnostic": str(exc)[:240]})
++    return {"schema": "IR_DBUS_FULL_MESSAGE_REVERSE_PROFILE_V1", "message_kinds": [name for name, _ in messages],
++        "profiles": len(rows), "passed": sum(row["status"] == "PASS" for row in rows),
++        "refused_or_mismatched": sum(row["status"] != "PASS" for row in rows),
++        "metadata_fields": ["message_type", "flags", "serial", "reply_serial", "byteorder", "signature",
++            "path", "interface", "member", "destination", "sender", "error_name"],
++        "transport_performed": False, "service_method_invoked": False, "source_blob_retained": False,
++        "rows": rows, "limits": ["fixed synthetic messages only", "no transport state reconstructed",
++            "unix fd handles not included", "optional/required header rules are only tested on these four message profiles"]}
++
++
++def structural_transform_composition_profiles() -> dict:
++    """Exercise parameterized tuple edits and their source-independent residual inverses."""
++    original = GLib.Variant("((isb))", ((7, "seven", True),))
++    source_tree = variant_to_ir(original)
++    source_json = json.dumps(source_tree, ensure_ascii=False, sort_keys=True,
++        separators=(",", ":")).encode("utf-8")
++    replacement = variant_to_ir(GLib.Variant("u", 99))
++    operations = [
++        {"operation": "REMOVE", "index": 0},
++        {"operation": "REMOVE", "index": 1},
++        {"operation": "REMOVE", "index": 2},
++        {"operation": "INSERT", "index": 1, "component": replacement},
++        {"operation": "REPLACE", "index": 0, "component": replacement},
++        {"operation": "PERMUTE", "index": 0, "permutation": [2, 0, 1]},
++    ]
++    rows = []
++    for operation in operations:
++        selection = {"parent_path": [0], **operation}
++        try:
++            target, residual, evidence = apply_tuple_structure_transform(source_json, selection)
++            target_variant = ir_to_variant(json.loads(target.decode("utf-8")))
++            # Native constructor validates the transformed candidate; this is not execution/transport.
++            target_blob_rows = []
++            for byteorder_name, byteorder in (("little", Gio.DBusMessageByteOrder.LITTLE_ENDIAN),
++                                               ("big", Gio.DBusMessageByteOrder.BIG_ENDIAN)):
++                msg = Gio.DBusMessage.new_method_call("org.example.Lab", "/org/example/Lab",
++                    "org.example.Lab", "TransformProfile")
++                msg.set_serial(900)
++                msg.set_byte_order(byteorder)
++                msg.set_body(target_variant)
++                blob = msg.to_blob(Gio.DBusCapabilityFlags.NONE)
++                parsed = Gio.DBusMessage.new_from_blob(blob, Gio.DBusCapabilityFlags.NONE)
++                target_blob_rows.append({"byteorder": byteorder_name, "native_parse": "PASS",
++                    "body_signature": parsed.get_body().get_type_string()})
++            reconstructed = reverse_tuple_component_projection(target, residual)
++            reconstructed_variant = ir_to_variant(json.loads(reconstructed.decode("utf-8")))
++            rows.append({"operation": operation["operation"], "selection": operation,
++                "status": "PASS" if reconstructed == source_json and reconstructed_variant.equal(original) else "MISMATCH",
++                "inverse_arguments": ["target_ir_json", "residual_json"], "source_passed_to_inverse": False,
++                "target_ir_sha256": evidence["target_ir_sha256"], "residual_sha256": evidence["residual_sha256"],
++                "residual_bytes": len(residual), "residual_minimality": "NOT_ESTABLISHED",
++                "target_native_validation": target_blob_rows,
++                "type_and_value_reconstructed": reconstructed_variant.equal(original)})
++        except Exception as exc:
++            rows.append({"operation": operation["operation"], "status": "REFUSED",
++                "diagnostic_type": type(exc).__name__, "diagnostic": str(exc)[:220]})
++
++    # Compose two projections, then consume their residuals in reverse order.
++    target_a, residual_a, _ = apply_tuple_structure_transform(source_json,
++        {"operation": "REMOVE", "parent_path": [0], "index": 0})
++    target_b, residual_b, _ = apply_tuple_structure_transform(target_a,
++        {"operation": "PERMUTE", "parent_path": [0], "index": 0, "permutation": [1, 0]})
++    intermediate = reverse_tuple_component_projection(target_b, residual_b)
++    composed_reconstruction = reverse_tuple_component_projection(intermediate, residual_a)
++    composition = {"sequence": ["REMOVE index 0", "PERMUTE [1,0]"],
++        "inverse_sequence": ["reverse PERMUTE residual", "reverse REMOVE residual"],
++        "source_independent_inverse": composed_reconstruction == source_json,
++        "native_structure_equal": ir_to_variant(json.loads(composed_reconstruction.decode("utf-8"))).equal(original),
++        "residuals_independently_serialized": True,
++        "residual_count": 2, "status": "PASS" if composed_reconstruction == source_json else "MISMATCH"}
++
++    singleton = GLib.Variant("((i))", ((5,),))
++    singleton_ir = json.dumps(variant_to_ir(singleton), ensure_ascii=False, sort_keys=True,
++        separators=(",", ":")).encode("utf-8")
++    empty_target, _, _ = apply_tuple_structure_transform(singleton_ir,
++        {"operation": "REMOVE", "parent_path": [0], "index": 0})
++    try:
++        empty_variant = ir_to_variant(json.loads(empty_target.decode("utf-8")))
++        empty_message = Gio.DBusMessage.new_method_call("org.example.Lab", "/org/example/Lab",
++            "org.example.Lab", "EmptyTupleBoundary")
++        empty_message.set_body(empty_variant)
++        empty_message.to_blob(Gio.DBusCapabilityFlags.NONE)
++        empty_tuple_status = "UNEXPECTEDLY_ACCEPTED"
++        empty_tuple_diagnostic = None
++    except Exception as exc:
++        empty_tuple_status = "NATIVE_GIO_DBUS_REFUSED"
++        empty_tuple_diagnostic = str(exc)[:220]
++
++    # Negative controls check target integrity, Boolean ordinals, and incomplete typed payloads.
++    negative = []
++    target, residual, _ = apply_tuple_structure_transform(source_json,
++        {"operation": "REMOVE", "parent_path": [0], "index": 2})
++    for case_name, bad_target, bad_residual, expected in (
++        ("target_value_changed", target.replace(b"seven", b"other"), residual, "STRUCTURAL_TARGET_DIGEST_MISMATCH"),
++        ("residual_missing_component", target, _mutate_structural_residual(residual,
++            lambda payload: payload.pop("component")), "STRUCTURAL_RESIDUAL_FIELDS_INVALID"),
++        ("boolean_ordinal", target, _mutate_structural_residual(residual,
++            lambda payload: payload.__setitem__("original_index", False)), "RESIDUAL_ORDINAL_TYPE_INVALID"),
++    ):
++        try:
++            reverse_tuple_component_projection(bad_target, bad_residual)
++            observed = "ACCEPTED"
++            diagnostic = None
++        except Exception as exc:
++            observed = "REFUSED"
++            diagnostic = str(exc)
++        negative.append({"case": case_name, "expected": expected, "observed": observed,
++            "diagnostic": diagnostic, "passed": observed == "REFUSED" and diagnostic == expected})
++    return {"schema": "IR_STRUCTURAL_TRANSFORMATION_COMPOSITION_PROFILE_V1",
++        "operations_tested": len(operations), "operation_profiles_passed": sum(row["status"] == "PASS" for row in rows),
++        "operation_profiles_refused_or_failed": sum(row["status"] != "PASS" for row in rows),
++        "operations": rows, "composed_path": composition, "negative_controls": negative,
++        "negative_controls_passed": sum(row["passed"] for row in negative),
++        "empty_tuple_boundary": {"projection_created_structural_candidate": True,
++            "native_glib_status": empty_tuple_status, "diagnostic": empty_tuple_diagnostic,
++            "gvariant_value_constructed": "empty_variant" in locals(),
++            "d_bus_tuple_validity": "REFUSED" if empty_tuple_status == "NATIVE_GIO_DBUS_REFUSED" else "NOT_QUALIFIED"},
++        "source_or_blob_available_to_inverse": False, "transport_performed": False,
++        "limits": ["one typed tuple profile", "synthetic edit operations only", "residual minimality not proved",
++            "no equivalence claim for non-identity transforms"]}
++
++
++def _mutate_structural_residual(residual: bytes, mutator) -> bytes:
++    envelope = json.loads(residual.decode("utf-8"))
++    payload = envelope["payload"]
++    mutator(payload)
++    envelope["payload_sha256"] = hashlib.sha256(json.dumps(payload, ensure_ascii=False,
++        sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
++    return json.dumps(envelope, ensure_ascii=False, sort_keys=True,
++        separators=(",", ":")).encode("utf-8")
+ 
+ 
+ def active_grammar_intrinsic_reverse_profiles() -> dict:
+@@ -179,6 +659,99 @@
+         "scope": "all 512 previous generated type signatures projected to serializable IR and reconstructed by existing organs, each under little and big endian; local blob parsing only, no transport claim"}
+ 
+ 
++def balanced_generator_intrinsic_reverse_profiles(*, values_per_derivation: int = 2) -> dict:
++    """Feed the balanced generator's serialized derivation records to existing Reverse organs."""
++    derivations = active_grammar.grow_balanced_derivations(total_budget=512,
++        per_production_depth_budget=64)
++    rows = []
++    for candidate in derivations:
++        term = active_grammar._term_from_wire(candidate["term_wire"])
++        # Candidate records, not a second signature generator, are the reverse input.
++        if term.signature != candidate["signature"]:
++            rows.append({"term_identity_sha256": candidate["term_identity_sha256"],
++                "status": "GENERATOR_SIGNATURE_TERM_MISMATCH"})
++            continue
++        values = active_grammar.value_witnesses(term, limit=values_per_derivation)
++        for value_index, value in enumerate(values):
++            body_signature = "(" + candidate["signature"] + ")"
++            for byteorder_name, byteorder in (("little", Gio.DBusMessageByteOrder.LITTLE_ENDIAN),
++                                               ("big", Gio.DBusMessageByteOrder.BIG_ENDIAN)):
++                try:
++                    body = GLib.Variant(body_signature, (value,))
++                    source = Gio.DBusMessage.new_method_call("org.example.Lab", "/org/example/Lab",
++                        "org.example.ActiveGrammar", "IntrinsicReverse")
++                    source.set_byte_order(byteorder)
++                    source.set_serial(41)
++                    source.set_body(body)
++                    source_blob = source.to_blob(Gio.DBusCapabilityFlags.NONE)
++                    decoded = Gio.DBusMessage.new_from_blob(source_blob, Gio.DBusCapabilityFlags.NONE)
++                    decoded_body = decoded.get_body()
++                    projected = variant_to_ir(decoded_body)
++                    ir_payload = json.dumps(projected, ensure_ascii=False, sort_keys=True,
++                        separators=(",", ":")).encode("utf-8")
++                    rebuilt = reconstruct_dbus_message_from_ir(ir_payload, byteorder_name)
++                    rebuilt.set_serial(41)
++                    rebuilt_blob = rebuilt.to_blob(Gio.DBusCapabilityFlags.NONE)
++                    parsed_rebuilt = Gio.DBusMessage.new_from_blob(rebuilt_blob, Gio.DBusCapabilityFlags.NONE)
++                    reconstructed_body = parsed_rebuilt.get_body()
++                    equal_type = decoded_body.get_type_string() == reconstructed_body.get_type_string()
++                    equal_value = decoded_body.equal(reconstructed_body)
++                    equal_blob = source_blob == rebuilt_blob
++                    rows.append({"term_identity_sha256": candidate["term_identity_sha256"],
++                        "derivation_tree": _wire_derivation_tree(candidate["term_wire"], candidate["production"]),
++                        "signature": candidate["signature"], "production": candidate["production"],
++                        "depth": candidate["depth"], "value_index": value_index,
++                        "value_sha256": hashlib.sha256(json.dumps(_json_safe(value), ensure_ascii=False,
++                            sort_keys=True, default=repr).encode("utf-8")).hexdigest(),
++                        "byteorder": byteorder_name, "native_type_checked": True,
++                        "native_value_constructed": True, "type_preserved": equal_type,
++                        "value_and_order_preserved": equal_value,
++                        "full_message_byte_equal_fixed_headers": equal_blob,
++                        "source_value_passed_to_reverse": False, "source_blob_retained": False,
++                        "fixed_header_reconstructed_from_ir": False,
++                        "ir_projection_sha256": hashlib.sha256(ir_payload).hexdigest(),
++                        "status": "PASS" if equal_type and equal_value and equal_blob else "MISMATCH"})
++                except Exception as exc:
++                    rows.append({"term_identity_sha256": candidate["term_identity_sha256"],
++                        "signature": candidate["signature"], "production": candidate["production"],
++                        "depth": candidate["depth"], "value_index": value_index,
++                        "byteorder": byteorder_name, "source_value_passed_to_reverse": False,
++                        "source_blob_retained": False, "status": "NATIVE_OR_REVERSE_REFUSED",
++                        "diagnostic_type": type(exc).__name__, "diagnostic": str(exc)[:240]})
++    return {"schema": "IR_BALANCED_GENERATOR_EXISTING_REVERSE_CONSUMPTION_V1",
++        "input_contract": ["serialized derivation tree", "native signature", "native witness", "production provenance",
++            "native grammar constraints", "selected byte order"],
++        "generator": "grow_balanced_derivations", "projection": "existing variant_to_ir",
++        "reverse": "existing ir_to_variant and reconstruct_dbus_message_from_ir",
++        "generated_derivation_trees": len(derivations),
++        "unique_signatures": len({row["signature"] for row in derivations}),
++        "values_per_derivation_limit": values_per_derivation,
++        "value_profile_count": len({(row["term_identity_sha256"], row["value_index"]) for row in rows}),
++        "native_byteorder_trials": len(rows), "passed": sum(row["status"] == "PASS" for row in rows),
++        "refused_or_mismatched": sum(row["status"] != "PASS" for row in rows),
++        "source_blob_retained": False, "message_sent_to_bus": False,
++        "rows": rows, "scope": "balanced derivation trees are passed directly into the existing reverse projection/reconstruction organs; local native blobs only"}
++
++
++def _wire_derivation_tree(wire, production):
++    return {"production": production, "kind": wire["kind"], "code": wire.get("code", ""),
++        "children": [_wire_derivation_tree(child, "RECURSIVE_CHILD") for child in wire.get("children", [])]}
++
++
++def _json_safe(value):
++    if isinstance(value, GLib.Variant):
++        return {"signature": value.get_type_string(), "value": _json_safe(value.unpack())}
++    if isinstance(value, (bytes, bytearray)):
++        return {"bytes_hex": bytes(value).hex()}
++    if isinstance(value, (list, tuple)):
++        return [_json_safe(item) for item in value]
++    if isinstance(value, dict):
++        return {str(key): _json_safe(item) for key, item in value.items()}
++    if isinstance(value, float) and not math.isfinite(value):
++        return str(value)
++    return value
++
++
+ def refine_automatically_valid_tuple_mutations() -> dict:
+     """Qualify accepted tuple-tail mutations as structural projections with residuals."""
+     pool, _ = active_grammar.grow_grammar(depth_limit=3, total_budget=512,
+@@ -209,6 +782,10 @@
+         residual_tail_value = source_value[-1]
+         removed_component = GLib.Variant(removed_child.signature, residual_tail_value)
+         removed_component_ir = variant_to_ir(removed_component)
++        expected_original_body = GLib.Variant("(" + original_term.signature + ")", (source_value,))
++        source_tree = variant_to_ir(expected_original_body)
++        source_ir_json = json.dumps(source_tree, ensure_ascii=False, sort_keys=True,
++            separators=(",", ":")).encode("utf-8")
+         qualified_rows = []
+         for byteorder_name, byteorder in (("little", Gio.DBusMessageByteOrder.LITTLE_ENDIAN),
+                                            ("big", Gio.DBusMessageByteOrder.BIG_ENDIAN)):
+@@ -225,15 +802,11 @@
+                                          separators=(",", ":")).encode("utf-8")
+                 target_body_rebuilt = ir_to_variant(json.loads(target_json.decode("utf-8")))
+                 target_roundtrip = target_body_rebuilt.equal(parsed_projection.get_body())
+-
+-                # The residual is the typed removed child, independent from the original tuple.
+-                residual_tree = removed_component_ir
+-                original_tree = copy.deepcopy(json.loads(target_json.decode("utf-8")))
+-                original_tree["children"][0]["children"].append(residual_tree)
+-                original_tree["children"][0]["signature"] = original_term.signature
+-                original_tree["signature"] = "(" + original_term.signature + ")"
+-                rebuilt_original_body = ir_to_variant(original_tree)
+-                expected_original_body = GLib.Variant("(" + original_term.signature + ")", (source_value,))
++                projected_ir_json, structural_residual, projection_evidence = project_tuple_component(
++                    source_ir_json, {"parent_path": [0], "index": len(original_term.children) - 1})
++                projected_ir_equal = projected_ir_json == target_json
++                reconstructed_ir_json = reverse_tuple_component_projection(target_json, structural_residual)
++                rebuilt_original_body = ir_to_variant(json.loads(reconstructed_ir_json.decode("utf-8")))
+                 rebuilt_message = Gio.DBusMessage.new_method_call("org.example.Lab", "/org/example/Lab",
+                     "org.example.ActiveGrammar", "TupleProjection")
+                 rebuilt_message.set_byte_order(byteorder)
+@@ -244,6 +817,12 @@
+                                   rebuilt_blob == _message_blob_for_body(expected_original_body, byteorder))
+                 qualified_rows.append({"byteorder": byteorder_name,
+                     "mutated_structure_native_valid": True, "projected_ir_reverse_pass": target_roundtrip,
++                    "projected_ir_matches_native_projection": projected_ir_equal,
++                    "projection_evidence": projection_evidence,
++                    "structural_residual_sha256": hashlib.sha256(structural_residual).hexdigest(),
++                    "structural_residual_bytes": len(structural_residual),
++                    "inverse_arguments": ["target_ir_json", "structural_residual_json"],
++                    "original_term_or_source_value_passed_to_inverse": False,
+                     "removed_component_residual_type": removed_child.signature,
+                     "original_type_reconstructed": parsed_rebuilt.get_body().get_type_string() == expected_original_body.get_type_string(),
+                     "original_value_reconstructed": expected_original_body.equal(parsed_rebuilt.get_body()),
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/tools/application_model/run_balanced_generator_reverse_wsl.py
+@@ -0,0 +1,23 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++import sys
++
++from dbus_binary_representation_profile_wsl import balanced_generator_intrinsic_reverse_profiles
++
++
++def main() -> int:
++    if len(sys.argv) != 2:
++        raise SystemExit("usage: run_balanced_generator_reverse_wsl.py OUTPUT_JSON")
++    result = balanced_generator_intrinsic_reverse_profiles(values_per_derivation=2)
++    output = Path(sys.argv[1])
++    output.parent.mkdir(parents=True, exist_ok=True)
++    output.write_text(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({key: result[key] for key in ("generated_derivation_trees", "unique_signatures",
++        "value_profile_count", "native_byteorder_trials", "passed", "refused_or_mismatched")}, sort_keys=True))
++    return int(result["refused_or_mismatched"] != 0)
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/tools/application_model/run_dbus_message_profiles_wsl.py
+@@ -0,0 +1,34 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++import sys
++
++from dbus_binary_representation_profile_wsl import (
++    dbus_full_message_reverse_profiles,
++    structural_transform_composition_profiles,
++)
++
++
++def write(path: str, report: dict) -> None:
++    output = Path(path)
++    output.parent.mkdir(parents=True, exist_ok=True)
++    output.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
++
++
++def main() -> int:
++    if len(sys.argv) != 3:
++        raise SystemExit("usage: run_dbus_message_profiles_wsl.py FULL_MESSAGE_JSON STRUCTURAL_TRANSFORMS_JSON")
++    full = dbus_full_message_reverse_profiles()
++    transforms = structural_transform_composition_profiles()
++    write(sys.argv[1], full)
++    write(sys.argv[2], transforms)
++    print(json.dumps({"full_message_reverse": [full["passed"], full["profiles"]],
++        "structural_transforms": [transforms["operation_profiles_passed"], transforms["operations_tested"]],
++        "negative_controls": [transforms["negative_controls_passed"], len(transforms["negative_controls"])]}, sort_keys=True))
++    return int(full["refused_or_mismatched"] != 0 or transforms["operation_profiles_refused_or_failed"] != 0 or
++               transforms["negative_controls_passed"] != len(transforms["negative_controls"]))
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/tools/application_model/run_native_type_descriptor_qualification_wsl.py
+@@ -0,0 +1,22 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++import sys
++
++from active_dbus_grammar_acquisition_wsl import native_type_descriptor_qualification
++
++
++def main() -> int:
++    if len(sys.argv) != 2:
++        raise SystemExit("usage: run_native_type_descriptor_qualification_wsl.py OUTPUT_JSON")
++    report = native_type_descriptor_qualification()
++    path = Path(sys.argv[1])
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({"cases": len(report["records"]), "fake_case": next(x for x in report["records"] if x["descriptor"] == "FAKE")}, sort_keys=True))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/tools/application_model/run_authentic_dbus_introspection_wsl.py
+@@ -0,0 +1,27 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++import sys
++
++from active_dbus_grammar_acquisition_wsl import acquire_fixed_session_bus_introspection
++
++
++def main() -> int:
++    if len(sys.argv) != 3:
++        raise SystemExit("usage: run_authentic_dbus_introspection_wsl.py OUTPUT_JSON OUTPUT_XML")
++    result = acquire_fixed_session_bus_introspection()
++    json_path, xml_path = map(Path, sys.argv[1:])
++    json_path.parent.mkdir(parents=True, exist_ok=True)
++    xml_path.parent.mkdir(parents=True, exist_ok=True)
++    xml_path.write_text(result["raw_xml"], encoding="utf-8")
++    report = {key: value for key, value in result.items() if key != "raw_xml"}
++    report["raw_xml_artifact"] = xml_path.name
++    json_path.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps({key: report[key] for key in ("native_parse", "interface_count", "method_count",
++        "signal_count", "property_count", "calls_outside_fixed_readonly_introspection")}, sort_keys=True))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/assembly/g1_g2_runtime_v1/tools/application_model/run_cross_codex_formation_transform_reverse_wsl.py
+@@ -0,0 +1,133 @@
++from __future__ import annotations
++
++import hashlib
++import importlib.util
++import json
++from pathlib import Path
++import sys
++import tempfile
++import zipfile
++
++import gi
++gi.require_version("Gio", "2.0")
++from gi.repository import Gio, GLib
++
++import active_dbus_grammar_acquisition_wsl as grammar
++import dbus_binary_representation_profile_wsl as reverse
++
++C2_NAME = "P1_TRANSLATOR_CODEX2_NATIVE_CONSTRAINT_LEARNING_AND_ACTIVE_LAW_CONVERGENCE_20261215.zip"
++C2_SHA = "fd766ab20f9917ba7137875f46e1ca2a293b0c5d21ab352cc9f22deda3e5eedb"
++C2_MEMBER = "codex2_tinygrad_reverse/obsidia_codex2/binary_representation.py"
++
++
++def load_c2(path: Path):
++    raw = path.read_bytes()
++    digest = hashlib.sha256(raw).hexdigest()
++    if digest != C2_SHA:
++        raise ValueError("CODEX2_ARCHIVE_SHA256_MISMATCH")
++    with zipfile.ZipFile(path) as archive:
++        if archive.testzip() is not None:
++            raise ValueError("CODEX2_ARCHIVE_CRC_FAILURE")
++        source = archive.read(C2_MEMBER)
++    temp = tempfile.TemporaryDirectory(prefix="codex1-c2-law-readonly-")
++    module_path = Path(temp.name) / "binary_representation.py"
++    module_path.write_bytes(source)
++    spec = importlib.util.spec_from_file_location("codex2_binary_law_readonly", module_path)
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[spec.name] = module
++    spec.loader.exec_module(module)
++    return temp, module, digest
++
++
++def main() -> int:
++    if len(sys.argv) != 2:
++        raise SystemExit("usage: run_cross_codex_formation_transform_reverse_wsl.py OUTPUT_JSON")
++    c2_path = Path("/mnt/c/Users/User/Downloads") / C2_NAME
++    temp, c2, c2_digest = load_c2(c2_path)
++    try:
++        acquired = grammar.acquire_fixed_session_bus_introspection()
++        iface = next(item for item in Gio.DBusNodeInfo.new_for_xml(acquired["raw_xml"]).interfaces
++                     if item.name == "org.freedesktop.DBus")
++        method = next(item for item in iface.methods if item.name == "RequestName")
++        args = [{"name": arg.name, "signature": arg.signature} for arg in (method.in_args or [])]
++        if [arg["signature"] for arg in args] != ["s", "u"]:
++            raise ValueError("AUTHENTIC_METHOD_SIGNATURE_CHANGED")
++        values = ("org.example.Codex1.Lab", 1)
++        source_signature = "".join(arg["signature"] for arg in args)
++        source_body = GLib.Variant("(" + source_signature + ")", values)
++        native_source_type = GLib.VariantType.new("(" + source_signature + ")")
++        if not native_source_type.is_definite() or not GLib.Variant.is_signature(source_signature):
++            raise ValueError("NATIVE_SOURCE_SIGNATURE_REFUSED")
++
++        param_records = [{"name": arg["name"], "type": arg["signature"]} for arg in args]
++        cardinality_predicate = c2.pred("cardinality_is", "parameters", 2)
++        formation_env = {"parameters": param_records}
++        formation_truth = c2.evaluate(cardinality_predicate, formation_env)
++        if formation_truth is not c2.Truth.TRUE:
++            raise ValueError("CODEX2_FORMATION_PRECONDITION_NOT_TRUE")
++        encoded_count = c2.encode_unsigned(len(param_records), width=16, byteorder="little")
++        decoded_count = c2.decode_unsigned(encoded_count, width=16, byteorder="little")
++        count_equality = c2.evaluate(c2.pred("eq", c2.var("cardinality"), c2.lit(len(param_records))),
++                                     {"cardinality": decoded_count})
++        if count_equality is not c2.Truth.TRUE:
++            raise ValueError("CODEX2_CARDINALITY_TRANSFORM_POSTCONDITION_NOT_TRUE")
++
++        source_ir = reverse.variant_to_ir(source_body)
++        source_json = json.dumps(source_ir, ensure_ascii=False, sort_keys=True,
++            separators=(",", ":")).encode("utf-8")
++        # A true predicate selects the parameterized last-component projection rule.
++        target_json, residual, projection_evidence = reverse.project_tuple_component(source_json,
++            {"parent_path": [], "index": decoded_count - 1})
++        target_body = reverse.ir_to_variant(json.loads(target_json.decode("utf-8")))
++        target_valid = GLib.VariantType.new(target_body.get_type_string()).is_definite()
++        reconstructed_ir = reverse.reverse_tuple_component_projection(target_json, residual)
++        reconstructed_body = reverse.ir_to_variant(json.loads(reconstructed_ir.decode("utf-8")))
++        source_equal = reconstructed_body.equal(source_body)
++        # The reconstructed body is parsed by Gio through a local synthetic message, never sent.
++        local = Gio.DBusMessage.new_method_call("org.example.Lab", "/org/example/Lab",
++            "org.example.Lab", "ComposedProfile")
++        local.set_serial(950)
++        local.set_body(reconstructed_body)
++        blob = local.to_blob(Gio.DBusCapabilityFlags.NONE)
++        reparsed = Gio.DBusMessage.new_from_blob(blob, Gio.DBusCapabilityFlags.NONE)
++        native_reverse_valid = reparsed.get_body().equal(source_body)
++        result = {"schema": "IR_CROSS_CODEX_EXECUTABLE_COMPOSITION_V3",
++            "codex2_archive": {"name": C2_NAME, "sha256": c2_digest, "crc": "PASS", "read_only": True,
++                "worktree_modified": False},
++            "authentic_formation_source": {"bus": "SESSION", "service": "org.freedesktop.DBus",
++                "object_path": "/org/freedesktop/DBus", "introspection_method": "Introspect",
++                "interface": iface.name, "method": method.name, "parameters": param_records,
++                "source_signature": source_signature, "native_contract_parsed": True,
++                "operation_invoked": False},
++            "pipeline": ["native Introspect contract", "typed parameter records", "Codex2 cardinality predicate",
++                "Codex2 uint16 encoding and decoding", "predicate-selected tuple projection", "typed IR target and residual",
++                "source-independent structural reverse", "native GLib/Gio reconstruction validation"],
++            "formation": {"native_source_body_type": source_body.get_type_string(),
++                "native_signature_valid": True, "parameter_count": len(param_records),
++                "codex2_cardinality_predicate": formation_truth.value},
++            "transformation": {"codec": "Codex2 encode_unsigned/decode_unsigned width=16 little-endian",
++                "encoded_hex": encoded_count.hex(), "decoded_cardinality": decoded_count,
++                "postcondition": count_equality.value, "selected_rule": "REMOVE_TUPLE_COMPONENT at index cardinality-1",
++                "target_body_type": target_body.get_type_string(), "target_native_type_valid": target_valid},
++            "reverse": {"arguments": ["target_ir_json", "residual_json"], "source_or_blob_passed": False,
++                "source_independent": True, "source_body_equal_after_reverse": source_equal,
++                "native_gio_reparse_equal": native_reverse_valid,
++                "target_sha256": projection_evidence["target_ir_sha256"],
++                "residual_sha256": projection_evidence["residual_sha256"],
++                "residual_minimality": "NOT_ESTABLISHED"},
++            "qualification": "PROFILE_QUALIFIED_FOR_THIS_NATIVE_INTROSPECTION_METHOD_AND_TYPED_FIXTURE",
++            "open": ["not a general Codex1/Codex2 rule registry unification", "method invocation not tested",
++                "no message sent to the bus", "no universal D-Bus type-domain claim"]}
++        out = Path(sys.argv[1])
++        out.parent.mkdir(parents=True, exist_ok=True)
++        out.write_text(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
++        print(json.dumps({"formation_predicate": formation_truth.value, "decoded_cardinality": decoded_count,
++            "target_type": target_body.get_type_string(), "source_independent_reverse": source_equal,
++            "native_gio_reparse": native_reverse_valid, "status": result["qualification"]}, sort_keys=True))
++        return int(not (source_equal and native_reverse_valid and target_valid))
++    finally:
++        temp.cleanup()
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- a/assembly/g1_g2_runtime_v1/tests/integration/test_active_grammar_acquisition_v1.py
++++ b/assembly/g1_g2_runtime_v1/tests/integration/test_active_grammar_acquisition_v1.py
+@@ -2,10 +2,13 @@
+ 
+ import json
+ import inspect
++import hashlib
++import copy
+ from pathlib import Path
+ import sys
+ 
+ import pytest
++from jsonschema import Draft202012Validator
+ 
+ RUNTIME = Path(__file__).resolve().parents[2]
+ if str(RUNTIME) not in sys.path:
+@@ -17,6 +20,28 @@
+ from active_schema_grammar_acquisition_v1 import run_profile as run_schema_profile
+ from active_cross_engine_grammar_composition_v1 import run_profile as run_cross_engine_profile
+ from active_residual_reverse_contract_v1 import CardinalityResidualReverse
++from active_schema_grammar_acquisition_v1 import JSON_SCHEMAS
++
++
++def _toy_cardinality_contract():
++    def encode(value, *, width, byteorder):
++        return value.to_bytes(width // 8, byteorder)
++
++    def decode(value, *, width, byteorder):
++        if type(value) is not bytes or len(value) != width // 8:
++            raise ValueError("bad width")
++        return int.from_bytes(value, byteorder)
++    return CardinalityResidualReverse(encode_unsigned=encode, decode_unsigned=decode,
++                                      schema=JSON_SCHEMAS["method_signature"])
++
++
++def _reseal_residual_envelope(raw):
++    envelope = json.loads(raw.decode("utf-8"))
++    canonical = json.dumps(envelope["payload"], ensure_ascii=False, sort_keys=True,
++                           separators=(",", ":")).encode("utf-8")
++    envelope["payload_sha256"] = hashlib.sha256(canonical).hexdigest()
++    return json.dumps(envelope, ensure_ascii=False, sort_keys=True,
++                      separators=(",", ":")).encode("utf-8")
+ 
+ 
+ def test_json_schema_accepts_cardinality_beyond_observed_examples_and_rejects_mutations():
+@@ -79,7 +104,7 @@
+ 
+ def test_existing_dbus_reverse_organs_reconstruct_all_512_active_profiles_without_source():
+     report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
+-                   "P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
+                    "DBUS_INTRINSIC_REVERSE_512.json")
+     if not report_path.exists():
+         pytest.skip("active intrinsic reverse profile not staged")
+@@ -96,7 +121,7 @@
+ 
+ def test_balanced_derivation_profile_retains_variants_and_reuses_native_validators():
+     report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
+-                   "P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
+                    "DBUS_BALANCED_DERIVATION_PROFILE.json")
+     if not report_path.exists():
+         pytest.skip("balanced native derivation profile not staged")
+@@ -112,7 +137,7 @@
+ 
+ def test_valid_tuple_tail_mutations_are_qualified_as_projection_with_typed_residual():
+     report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
+-                   "P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
+                    "DBUS_MUTATION_REFINEMENT.json")
+     if not report_path.exists():
+         pytest.skip("native mutation refinement profile not staged")
+@@ -137,13 +162,13 @@
+     assert report["reverse"]["inverse_arguments"] == ["target", "residual"]
+     assert report["residual"]["contains_complete_ordered_records"] is True
+     assert report["residual"]["compression_claimed"] is False
+-    assert len(report["reverse"]["countertests"]) >= 9
++    assert len(report["reverse"]["countertests"]) == 12
+     assert all(case["passed"] for case in report["reverse"]["countertests"])
+ 
+ 
+ def test_native_atomic_domain_profile_is_finite_and_marks_transport_limits():
+     report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
+-                   "P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
+                    "IR_NATIVE_TYPE_VALUE_DOMAIN_RESULTS.json")
+     if not report_path.exists():
+         pytest.skip("native atomic domain profile not staged")
+@@ -158,3 +183,114 @@
+     assert all(row["handle_semantics"] == "INDEX_ONLY_NO_FD_TABLE_OR_TRANSPORT" for row in handles)
+     assert report["domain_claim"] == "finite probes only; no exhaustive value-domain claim"
+ 
++
++@pytest.mark.parametrize(("mutation", "expected"), [
++    ("bool_ordinal", "RESIDUAL_ORDINAL_TYPE_INVALID"),
++    ("float_cardinality", "RESIDUAL_CARDINALITY_TYPE_INVALID"),
++])
++def test_residual_rejects_bool_and_float_that_compare_equal_to_integers(mutation, expected):
++    contract = _toy_cardinality_contract()
++    target, residual, _ = contract.forward({"parameters": [{"name": "x", "type": "i"}]})
++    envelope = json.loads(residual.decode("utf-8"))
++    if mutation == "bool_ordinal":
++        envelope["payload"]["ordered_records"][0]["ordinal"] = False
++    else:
++        envelope["payload"]["declared_cardinality"] = 1.0
++    candidate = _reseal_residual_envelope(json.dumps(envelope).encode("utf-8"))
++    with pytest.raises(ValueError) as error:
++        contract.reverse(target, candidate)
++    assert getattr(error.value, "code") == expected
++
++
++def test_type_grammar_synthetic_string_does_not_claim_industrial_type_identity():
++    schema = JSON_SCHEMAS["method_signature"]
++    assert schema["properties"]["parameters"]["items"]["properties"]["type"]["type"] == "string"
++    assert not list(Draft202012Validator(schema).iter_errors({"parameters": [{"name": "x", "type": "FAKE"}]}))
++
++
++def test_balanced_derivation_trees_feed_existing_intrinsic_reverse_organs():
++    report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
++                   "DBUS_BALANCED_GENERATOR_REVERSE.json")
++    if not report_path.exists():
++        pytest.skip("balanced generator reverse profile not staged")
++    report = json.loads(report_path.read_text(encoding="utf-8"))
++    assert report["generated_derivation_trees"] == 512
++    assert report["unique_signatures"] == 313
++    assert report["value_profile_count"] >= 1000
++    assert report["native_byteorder_trials"] == report["passed"]
++    assert report["refused_or_mismatched"] == 0
++    assert report["source_blob_retained"] is False
++
++
++def test_full_message_metadata_reverse_uses_gio_for_four_message_kinds():
++    report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
++                   "DBUS_FULL_MESSAGE_REVERSE.json")
++    if not report_path.exists():
++        pytest.skip("full-message reverse profile not staged")
++    report = json.loads(report_path.read_text(encoding="utf-8"))
++    assert set(report["message_kinds"]) == {"METHOD_CALL", "METHOD_RETURN", "SIGNAL", "ERROR"}
++    assert report["profiles"] == report["passed"] == 8
++    assert report["transport_performed"] is False
++    assert all(row["metadata_preserved"] and row["body_type_and_values_preserved"] and
++               row["full_message_bytes_identical"] for row in report["rows"])
++
++
++def test_structural_edits_compose_and_reverse_from_target_and_residual_only():
++    report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
++                   "STRUCTURAL_TRANSFORM_COMPOSITION.json")
++    if not report_path.exists():
++        pytest.skip("structural transformation profile not staged")
++    report = json.loads(report_path.read_text(encoding="utf-8"))
++    assert report["operation_profiles_passed"] == report["operations_tested"] == 6
++    assert report["composed_path"]["status"] == "PASS"
++    assert report["composed_path"]["residual_count"] == 2
++    assert report["composed_path"]["source_independent_inverse"] is True
++    assert report["negative_controls_passed"] == len(report["negative_controls"]) == 3
++    assert report["empty_tuple_boundary"]["d_bus_tuple_validity"] == "REFUSED"
++
++
++def test_authentic_dbus_schema_is_read_only_introspection_and_native_parse():
++    report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
++                   "DBUS_AUTHENTIC_INTROSPECTION.json")
++    if not report_path.exists():
++        pytest.skip("authentic session-bus introspection not staged")
++    report = json.loads(report_path.read_text(encoding="utf-8"))
++    assert report["native_parse"] == "PASS"
++    assert report["source"]["method"] == "Introspect"
++    assert report["source"]["calls"] == 1
++    assert report["calls_outside_fixed_readonly_introspection"] == 0
++    assert report["interface_count"] == 6
++    assert report["method_count"] == 30
++
++
++def test_native_type_identity_is_separate_from_nonempty_string_schema():
++    report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
++                   "NATIVE_TYPE_DESCRIPTOR_QUALIFICATION.json")
++    if not report_path.exists():
++        pytest.skip("native type descriptor profile not staged")
++    report = json.loads(report_path.read_text(encoding="utf-8"))
++    fake = next(row for row in report["records"] if row["descriptor"] == "FAKE")
++    assert fake["synthetic_nonempty_string_schema"] == "ACCEPTED"
++    assert fake["glib_type_grammar"] == "REFUSED"
++    assert fake["native_semantics_qualified"] is False
++
++
++def test_cross_codex_pipeline_composes_native_formation_transform_reverse_and_gio():
++    report_path = (RUNTIME.parents[1] / "P1_CONSOLIDATION" / "07_VALIDATION" /
++                   "P1_TRANSLATOR_CODEX1_STRUCTURAL_LAW_CAPITALIZATION_20261215" /
++                   "IR_CROSS_CODEX_EXECUTABLE_COMPOSITION_V3.json")
++    if not report_path.exists():
++        pytest.skip("cross-Codex end-to-end profile not staged")
++    report = json.loads(report_path.read_text(encoding="utf-8"))
++    assert report["codex2_archive"]["sha256"] == "fd766ab20f9917ba7137875f46e1ca2a293b0c5d21ab352cc9f22deda3e5eedb"
++    assert report["formation"]["codex2_cardinality_predicate"] == "TRUE"
++    assert report["transformation"]["postcondition"] == "TRUE"
++    assert report["reverse"]["source_independent"] is True
++    assert report["reverse"]["native_gio_reparse_equal"] is True
++    assert report["authentic_formation_source"]["operation_invoked"] is False
++

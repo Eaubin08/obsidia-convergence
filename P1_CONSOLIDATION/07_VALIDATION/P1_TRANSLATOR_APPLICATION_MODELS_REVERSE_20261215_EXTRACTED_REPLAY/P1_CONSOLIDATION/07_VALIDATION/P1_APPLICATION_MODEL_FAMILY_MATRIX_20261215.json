@@ -1,0 +1,80 @@
+{
+  "campaign": "P1 user application models, 2026-12-15",
+  "families": [
+    {
+      "family": "Windows COM Type Libraries / ITypeLib / ITypeInfo",
+      "status": "CONNECTED_AND_QUALIFIED_FOR_METADATA_READ",
+      "evidence": "435 registered TypeLib LIBIDs enumerated; stdole {00020430-0000-0000-C000-000000000046} 2.0: 42 types, 52 function descriptors, 37 variable descriptors.",
+      "member_metadata": [
+        "LIBID/version/LCID",
+        "type GUID/kind",
+        "method memid/invkind",
+        "parameter names/VARTYPE/flags",
+        "return VARTYPE",
+        "fields/properties",
+        "implemented interface references"
+      ],
+      "activation": "No COM server instantiated; no member invoked.",
+      "office_model": "No registered Excel/Word application Object Model TypeLib identified; VSTO design-time adaptor registrations do not qualify Office app model."
+    },
+    {
+      "family": "Windows WinRT WinMD",
+      "status": "CONNECTED_AND_QUALIFIED_FOR_METADATA_READ",
+      "evidence": "20 local WinMD files; Windows.Foundation assembly Windows.Foundation, 169 type descriptors returned.",
+      "metadata": [
+        "ECMA-335 tokens",
+        "method signatures and parameter types",
+        "properties/getter/setter",
+        "events",
+        "implemented interfaces"
+      ],
+      "reader": "Microsoft System.Reflection.Metadata / PEReader via local .NET SDK 10.0.202",
+      "activation": "No WinRT class activation or method invocation."
+    },
+    {
+      "family": "Windows UI Automation",
+      "status": "EXISTING_CONNECTED_LAB_PROFILE",
+      "evidence": "Provider capture reports ControlType, AutomationId, RuntimeId, PID/HWND, enabled/visible, patterns Invoke/Selection/Value/ExpandCollapse/Toggle.",
+      "meaning": "Pattern availability is a declared capability; only controlled fixture calls count as invocations."
+    },
+    {
+      "family": "Linux D-Bus",
+      "status": "CONNECTED_AND_QUALIFIED_READONLY_LAB",
+      "evidence": "org.freedesktop.DBus introspection: 6 interfaces, 30 methods, 5 signals; fixed ListNames call returned and was encoded to historical IR.",
+      "reverse": "D-Bus introspection contract -> standard XML -> reparsed structural contract: PASS.",
+      "limits": "Only fixed ListNames/GetId methods callable; no signal subscription."
+    },
+    {
+      "family": "Linux GObject/GIRepository",
+      "status": "CONNECTED_AND_QUALIFIED_FOR_METADATA_READ",
+      "evidence": "Gio namespace: 15 type/interface records; 187 method descriptors sampled.",
+      "details": "Methods, argument signatures, properties, signals and deprecation metadata; members not invoked.",
+      "platform": "Ubuntu WSL2 guest; not native Linux desktop."
+    },
+    {
+      "family": "Linux AT-SPI",
+      "status": "DISCOVERED_PARTIAL_NOT_APP_QUALIFIED",
+      "evidence": "D-Bus org.a11y.Bus present; registry and live accessible application object not present."
+    },
+    {
+      "family": "Qt Meta-Object",
+      "status": "NOT_AVAILABLE",
+      "evidence": "PySide6/PyQt6 absent; Qt runtime not connected."
+    },
+    {
+      "family": "LibreOffice UNO / Office COM",
+      "status": "NOT_QUALIFIED",
+      "evidence": "No soffice; no Office app model TypeLib identified; no application started."
+    },
+    {
+      "family": "OOXML / OpenAPI / browser DOM",
+      "status": "EXISTING_QUALIFIED_PROFILES_PRESERVED",
+      "evidence": "Existing adapter/test corpus retained; no new Office semantics or formula recalculation claimed."
+    }
+  ],
+  "single_ir_alphabet": true,
+  "single_composition_engine_reused": true,
+  "authority_from_discovery": false,
+  "invocation_default": "REFUSED_UNLESS_FIXED_READONLY_LAB_ALLOWLIST",
+  "atspi_install_plan": "P1_ATSPI_TARGETED_INSTALL_PLAN_20261215.json"
+}

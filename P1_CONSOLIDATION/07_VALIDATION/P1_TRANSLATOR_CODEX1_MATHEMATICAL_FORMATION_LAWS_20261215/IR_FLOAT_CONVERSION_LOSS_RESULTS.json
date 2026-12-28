@@ -1,0 +1,81 @@
+{
+  "cases": [
+    {
+      "byteorder": "little",
+      "case": "binary64_exact_boundary",
+      "fidelity": "BINARY_ENCODING_EXACT",
+      "intermediate_binary64": "exact",
+      "losses": [],
+      "source_display": "9007199254740992",
+      "source_sha256": "d5dfd29a5c253b26b57faf4508411e1243d7a73956d24e6de6a0f3facee31831",
+      "source_type": "int",
+      "target_hex": "0000000000004043",
+      "target_value": 9007199254740992.0,
+      "width": 64
+    },
+    {
+      "byteorder": "little",
+      "case": "binary64_integer_rounding",
+      "fidelity": "ROUNDED_VALUE",
+      "intermediate_binary64": "rounded",
+      "losses": [
+        "INTEGER_ROUNDED_DURING_SOURCE_TO_BINARY64_CONVERSION"
+      ],
+      "source_display": "9007199254740993",
+      "source_sha256": "073bd0dbdb68fac51a3e5cce4fb21bede92c1f39e030587b75fa8fc059339e19",
+      "source_type": "int",
+      "target_hex": "0000000000004043",
+      "target_value": 9007199254740992.0,
+      "width": 64
+    },
+    {
+      "byteorder": "little",
+      "case": "binary32_target_rounding",
+      "fidelity": "ROUNDED_VALUE",
+      "intermediate_binary64": "exact",
+      "losses": [
+        "SOURCE_VALUE_ROUNDED_TO_TARGET_IEEE_WIDTH"
+      ],
+      "source_display": "16777217",
+      "source_sha256": "992fa1af1b1379d3f60ee9542f18338cd9cb7e7f4829dbcc946cf5e0ae900ffb",
+      "source_type": "int",
+      "target_hex": "0000804b",
+      "target_value": 16777216.0,
+      "width": 32
+    },
+    {
+      "byteorder": "big",
+      "case": "binary32_decimal_rounding",
+      "fidelity": "ROUNDED_VALUE",
+      "intermediate_binary64": "exact",
+      "losses": [
+        "SOURCE_VALUE_ROUNDED_TO_TARGET_IEEE_WIDTH"
+      ],
+      "source_display": "0.1",
+      "source_sha256": "6adf605c6b558fc265eecbee9701202350debfbce691241ef5f2f535830662ff",
+      "source_type": "float",
+      "target_hex": "3dcccccd",
+      "target_value": 0.10000000149011612,
+      "width": 32
+    }
+  ],
+  "loss_stage_distinctions": [
+    "INTEGER_ROUNDED_DURING_SOURCE_TO_BINARY64_CONVERSION",
+    "SOURCE_VALUE_ROUNDED_TO_TARGET_IEEE_WIDTH"
+  ],
+  "overflows": [
+    {
+      "case": "integer_to_binary64_overflow",
+      "reason": "FLOAT_SOURCE_TO_BINARY64_OVERFLOW",
+      "status": "REFUSED"
+    },
+    {
+      "case": "binary64_to_binary32_overflow",
+      "reason": "FLOAT_OUT_OF_PROFILE_RANGE",
+      "status": "REFUSED"
+    }
+  ],
+  "schema": "IR_FLOAT_CONVERSION_LOSS_RESULTS_V1",
+  "source_digest_semantics": "typed original input: integer sign+magnitude octets or Python binary64 hex; digest is internal integrity, not external authenticity",
+  "source_value_hashed_before_conversion": true
+}

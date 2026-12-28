@@ -1,0 +1,250 @@
+{
+  "schema": "P1_INDUSTRIAL_FAMILY_DISCOVERY_COMPOSITION_AND_PROFILE_QUALIFICATION_V1",
+  "date": "2026-12-14",
+  "runtime": "assembly/g1_g2_runtime_v1",
+  "status": "PASS",
+  "predecessor_pack_sha256": "c2bff8ea978a2b03f15c376827d4914f0a5cdfd5b926b73fe2765e7776c71724",
+  "tests": {
+    "suites": 4,
+    "passed": 69,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_FAMILY_QUALIFICATION_TARGETED_20261214.xml"
+  },
+  "path_search": {
+    "states_include": [
+      "representation",
+      "contract",
+      "type",
+      "schema",
+      "constraints",
+      "profile_properties",
+      "preconditions"
+    ],
+    "alternate_contract_state_countertest": "A_TO_B1_OR_B2_TO_C_PASS; B1 is incompatible and B2 is selected",
+    "ranking": "declared_loss_count_then_nonreversible_edges_then_path_length",
+    "compatibility": "type/schema/format/limits/required properties/constraints"
+  },
+  "image_alpha_policy": {
+    "rgba_png_to_jpeg_without_policy": "NO_PATH",
+    "explicit_route": [
+      "Pillow decoder",
+      "explicit alpha compositor",
+      "Pillow JPEG encoder"
+    ],
+    "requires": [
+      "image_alpha_policy=COMPOSITE",
+      "explicit RGB background",
+      "allow_losses contains IMAGE_ALPHA_COMPOSITED_TO_BACKGROUND"
+    ],
+    "automatic_transparency_removal": false
+  },
+  "industrial_discovery": {
+    "modules_detected": [
+      "Pillow",
+      "pandas",
+      "pyarrow",
+      "python-docx",
+      "pypdf",
+      "openpyxl",
+      "lxml",
+      "PyYAML",
+      "protobuf",
+      "playwright",
+      "pywinauto",
+      "httpx"
+    ],
+    "tools_detected": [
+      "ffmpeg",
+      "ffprobe",
+      "convert",
+      "gcc",
+      "dotnet",
+      "node",
+      "npm",
+      "powershell"
+    ],
+    "connected_family_adapters": 22,
+    "dynamic_image_pairs_available": 1176,
+    "dynamic_image_pairs_qualified_as_pairs": 0,
+    "pillow_profiles": {
+      "tested": 154,
+      "profile_qualified": 69,
+      "refused_or_unsupported": 85
+    },
+    "ffmpeg_native_catalogues": {
+      "formats": 425,
+      "muxers": 186,
+      "demuxers": 374,
+      "codecs": 549,
+      "encoders": 249,
+      "decoders": 562,
+      "filters": 579
+    },
+    "ffmpeg_fixed_recipe_connected": true,
+    "ffmpeg_profile": {
+      "family": "FFMPEG",
+      "status": "PROFILE_QUALIFIED",
+      "profile": "PCM_S16LE_MONO_16KHZ_1S_TO_OGG_VORBIS",
+      "input_sha256": "643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc",
+      "output_sha256": "09e1a0dcf402795c733dcc2627962fc8f07027dc00b4f2d66d767d3e88341042",
+      "input_bytes": 32044,
+      "output_bytes": 3538,
+      "engine": "FFMPEG_FIXED_PCM_TO_VORBIS_LAB_PROFILE",
+      "engine_version": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "ffprobe_used": true,
+      "composition_verified": true,
+      "losses": [
+        "LOSSY_VORBIS_ENCODING",
+        "WAV_METADATA_NOT_PRESERVED"
+      ],
+      "execution_scope": "SYNTHETIC_LAB_BYTES_TEMP_DIRECTORY_ONLY",
+      "user_files_modified": false,
+      "network_used": false
+    },
+    "catalogue_counts": {
+      "unique_engines_declared": 22,
+      "unique_engines_detected": 14,
+      "unique_engines_available": 22,
+      "unique_engines_connected": 22,
+      "transformation_records_available": 1271,
+      "connected_family_adapters": 22,
+      "discovered_image_format_pairs": 1176,
+      "image_intermediate_edges": 72,
+      "ffmpeg_fixed_profiles": 1,
+      "tested_in_snapshot": 0,
+      "profile_qualified_in_snapshot": 0,
+      "qualified_by_discovery": 0
+    },
+    "engines_not_detected": [
+      "pandoc",
+      "soffice",
+      "libreoffice",
+      "magick",
+      "sqlite3",
+      "clang",
+      "opt",
+      "protoc",
+      "wasm-tools",
+      "wasm-opt",
+      "duckdb",
+      "pwsh",
+      "tree-sitter"
+    ],
+    "no_dependencies_installed": true
+  },
+  "families_connected_or_reused": [
+    "CPython AST/bytecode",
+    "Pillow image formats and explicit mode transitions",
+    "FFmpeg/FFprobe fixed WAV-to-OGG profile",
+    "pandas CSV/XLSX",
+    "PyArrow IPC",
+    "SQLite EXPLAIN",
+    "lxml HTML DOM",
+    "OpenAPI operation structures",
+    "python-docx",
+    "pypdf",
+    "historical IR L2"
+  ],
+  "ffmpeg_safety": {
+    "only_recipe": "PCM WAV to OGG Vorbis with fixed libvorbis arguments",
+    "temp_files_only": true,
+    "temp_dir_removed_after_conversion": true,
+    "input_duration_max_seconds": 15,
+    "process_timeout_seconds": 20,
+    "network_protocols": "DISABLED; local file protocol only",
+    "user_files_modified": false,
+    "arbitrary_introspection_commands_executed": false
+  },
+  "verifier": {
+    "authority_injection": "REJECTED",
+    "result_last_edge_binding": "CHECKED",
+    "digest_continuity": "CHECKED",
+    "graph_node_edge_binding": "CHECKED",
+    "profile_preconditions_and_transitions": "CHECKED",
+    "hash_authenticity": "NOT_ESTABLISHED_BY_UNKEYED_HASHES",
+    "verification_is_execution_replay": false
+  },
+  "historical_contextpacket_fixtures": {
+    "included": [
+      "tests/fixtures/p1_kx108_historical/context_packet_builder_v2.py",
+      "tests/fixtures/p1_kx108_historical/CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md",
+      "tests/fixtures/p1_kx108_historical/readonly_context_ingress.py",
+      "tests/fixtures/p1_kx108_historical/skill_x108_ingress_envelope.py",
+      "tests/fixtures/p1_kx108_historical/SOURCE_PROVENANCE.json",
+      "tests/fixtures/p1_kx108_historical/x108_context_boundary.py"
+    ],
+    "count": 6,
+    "source_hashes": {
+      "context_packet_builder_v2.py": "0dfb3ec11225c24877e77a81193eb133068b8087d81e3e0eb658aa5990af6d58",
+      "CONTEXT_PACKET_TO_X108_READONLY_INGRESS_V1.md": "9d4227c9cf9233ceab1deb329ff5280c68b41fbdf10bd0f365227bfcf3e183da",
+      "readonly_context_ingress.py": "425d382d1d9bdff1a1f85b836fc3c2457446229f36aa32135863896d27d05d47",
+      "skill_x108_ingress_envelope.py": "b5c1e1701ef9ef2d1f13bed34a594f49fa250b46f4c55f8c2f54f76f95f1698c",
+      "SOURCE_PROVENANCE.json": "02a3e6cb6411a54f02ddd336be0410013b8b7f503f23406524acdf60908e927f",
+      "x108_context_boundary.py": "90a86eb97ba7f9ce38dbcd768ea4691df93c615f8a6f24598988361d10d85fdb"
+    }
+  },
+  "packaged_dependency_closure": {
+    "domain_translator": "INCLUDED",
+    "product_translator": "INCLUDED",
+    "OS3_safe_response_and_handler_dependencies": "PRESERVED_FROM_PREDECESSOR_PACK",
+    "extracted_OS3_replay_previous_pack": "PASS",
+    "extracted_product_router_replay_previous_pack": "PASS",
+    "python_versions": {
+      "pillow": "11.1.0",
+      "pandas": "2.3.3",
+      "pyarrow": "19.0.0",
+      "python-docx": "1.2.0",
+      "pypdf": "6.11.0",
+      "openpyxl": "3.1.5",
+      "lxml": "5.3.1",
+      "fastapi": "0.115.14",
+      "pydantic": "2.13.3",
+      "httpx": "0.28.1",
+      "pytest": "9.0.3"
+    }
+  },
+  "product1_counters_unchanged": {
+    "defined": "15/15",
+    "client_access": "1/15",
+    "client_end_to_end": "0/15"
+  },
+  "authority": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "kx108_mother_modified": false,
+    "user_files_modified_by_ffmpeg": false,
+    "commit_or_push": false
+  },
+  "checkpoint_sha256": "4dc68bb5455b61526e0fd3f3d0c976b02e063a75f3e5040ec8bc01e39578f424",
+  "matrix_sha256": "746b3a259ed3e298174d2c47ff7854ae8c8c3d25d3c1ccdfbceebe01a4dfb341",
+  "extracted_pack_replay": {
+    "passed": 9,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_EXTRACTED_REPLAY_20261214.xml",
+    "report": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_EXTRACTED_REPLAY_20261214.json",
+    "fixtures_and_os3_closure_verified_from_extraction": true
+  },
+  "catalogue_status_fields_corrected": true,
+  "catalogue_counts": {
+    "unique_engines_declared": 22,
+    "unique_engines_detected": 14,
+    "unique_engines_available": 22,
+    "unique_engines_connected": 22,
+    "transformation_records_available": 1271,
+    "connected_family_adapters": 22,
+    "discovered_image_format_pairs": 1176,
+    "image_intermediate_edges": 72,
+    "ffmpeg_fixed_profiles": 1,
+    "tested_in_snapshot": 0,
+    "profile_qualified_in_snapshot": 0,
+    "qualified_by_discovery": 0
+  },
+  "source_sha256": {
+    "assembly/g1_g2_runtime_v1/obsidia_translation_composition_v1.py": "5dae5e02e44765b190b4a589e651b964c3a749fb59add84499bb4714ef51ca50"
+  }
+}

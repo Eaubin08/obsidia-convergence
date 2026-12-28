@@ -1,0 +1,39 @@
+{
+  "schema": "P1_EXTRACTED_ARCHIVE_REPLAY_PROOF_V1",
+  "archive": "P1_TRANSLATOR_INDUSTRIAL_COMPOSITION_20261214.zip",
+  "archive_sha256_before_this_replay_evidence_update": "03142de940e57701e00a0fc72af88b253c9b13cbd68c0c89964225ee8aa37c50",
+  "tests": {
+    "passed": 9,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_EXTRACTED_REPLAY_20261214.xml",
+    "testcases": [
+      "test_verified_ir_is_carried_by_historical_packet_and_passes_native_readonly_boundary",
+      "test_native_boundary_mismatch_holds_before_any_kernel_or_runtime_use",
+      "test_packet_mutation_after_construction_is_rejected[context_items]",
+      "test_packet_mutation_after_construction_is_rejected[boolean_integer]",
+      "test_packet_mutation_after_construction_is_rejected[extra_boundary]",
+      "test_explicit_non_authority_extensions_are_reported_as_unvalidated",
+      "test_verified_industrial_ir_can_be_handed_to_historical_readonly_packet_and_checker",
+      "test_verified_industrial_event_trace_uses_same_readonly_consumer_without_execution",
+      "test_historical_os3_route_consumes_and_acknowledges_verified_p1_graph"
+    ]
+  },
+  "scope": [
+    "six packaged p1_kx108_historical fixtures",
+    "ContextPacketV2 readonly bridge",
+    "product router ContextPacket handoff",
+    "OS3 route with packaged safe_response dependency closure"
+  ],
+  "environment": "temporary extraction of the ZIP; no source checkout used as import root",
+  "authority": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "runtime_or_kernel_invoked": false,
+    "user_files_modified": false
+  },
+  "tested_archive_sha256_before_evidence_update": "1f901518aa4381e6d73c261f8ed5d6bc01d756d0a88dbe3855b66bdc01ebae54",
+  "replayed_runtime_source_sha256": "5dae5e02e44765b190b4a589e651b964c3a749fb59add84499bb4714ef51ca50"
+}

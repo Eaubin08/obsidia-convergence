@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="10" time="0.277" timestamp="2026-12-13T22:10:01.417769+01:00" hostname="DESKTOP-Q5MD7J7"><testcase classname="test_s35b1_harness.Harness" name="test_environment_no_secret_inheritance" time="0.005" /><testcase classname="test_s35b1_harness.Harness" name="test_exact_node_comparison" time="0.002"><failure message="FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\User\\obsidia-convergence-p1-build-repair\\P1_CONSOLIDATION\\07_VALIDATION\\P1_FUNCTIONAL_CLOSURE_FINAL_20261213\\B1_LAB\\NATIVE_NODE_INVENTORY.json'">test_s35b1_harness.py:52: in test_exact_node_comparison
+    old=b.load(Path(b.__file__).parent/'NATIVE_NODE_INVENTORY.json')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+run_s35b1.py:28: in load
+    def load(p):return json.loads(p.read_text(encoding='utf-8-sig'))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:537: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\User\\obsidia-convergence-p1-build-repair\\P1_CONSOLIDATION\\07_VALIDATION\\P1_FUNCTIONAL_CLOSURE_FINAL_20261213\\B1_LAB\\NATIVE_NODE_INVENTORY.json'</failure></testcase><testcase classname="test_s35b1_harness.Harness" name="test_exact_staging_and_excludes_other_files" time="0.056" /><testcase classname="test_s35b1_harness.Harness" name="test_missing_is_reported_not_fabricated" time="0.002" /><testcase classname="test_s35b1_harness.Harness" name="test_observer_real_pytest_deselection" time="0.002"><failure message="FileNotFoundError: [WinError 2] Le fichier spécifié est introuvable">test_s35b1_harness.py:59: in test_observer_real_pytest_deselection
+    shutil.copy2(Path(b.__file__).parent/'s35_baseline_capture.py',observer/'s35_baseline_capture.py')
+C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\shutil.py:453: in copy2
+    _winapi.CopyFile2(src_, dst_, flags)
+E   FileNotFoundError: [WinError 2] Le fichier spécifié est introuvable</failure></testcase><testcase classname="test_s35b1_harness.Harness" name="test_private_archive_member_refused" time="0.003" /><testcase classname="test_s35b1_harness.Harness" name="test_private_marker_refused" time="0.002" /><testcase classname="test_s35b1_harness.Harness" name="test_refuse_symlink_file" time="0.003" /><testcase classname="test_s35b1_harness.Harness" name="test_refuse_symlink_parent" time="0.002" /><testcase classname="test_s35b1_harness.Harness" name="test_refuse_traversal" time="0.002" /></testsuite></testsuites>

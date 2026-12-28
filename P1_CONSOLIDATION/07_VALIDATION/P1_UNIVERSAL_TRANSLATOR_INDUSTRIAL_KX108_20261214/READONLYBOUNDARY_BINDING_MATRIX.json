@@ -1,0 +1,116 @@
+{
+  "lean_model": {
+    "source": "ObsidiaKernelLanguageBoundaryV1_1.lean",
+    "sha256": "b16e526add8613253caa177f2ad9d91d52947fbb7997f194b4bb8aeee2ef2835",
+    "atoms": [
+      "TRACE",
+      "SOURCE",
+      "CONTEXT",
+      "READONLY_SIGNAL",
+      "NON_DECISION",
+      "MEMORY",
+      "MODULE_SHADOW",
+      "GATE_REVIEW",
+      "BOUNDARY",
+      "HASH",
+      "PROOF_REQUIRED",
+      "KERNEL_COMPATIBLE",
+      "ADVISORY_SIGNAL",
+      "REFUSE"
+    ],
+    "readonly_boundary_source_lines": "87-100"
+  },
+  "native_python_context_packet_v2_fields": [
+    "readonly",
+    "context_signal_only",
+    "decision_authority",
+    "allowed_to_decide",
+    "allowed_to_act",
+    "kernel_mutation",
+    "memory_write"
+  ],
+  "native_python_boundary_checks": [
+    "readonly",
+    "context_signal_only",
+    "decision_authority",
+    "allowed_to_decide",
+    "allowed_to_act",
+    "memory_write",
+    "kernel_mutation"
+  ],
+  "property_comparison": [
+    {
+      "lean_property": "readonly_true",
+      "packet_field": "readonly",
+      "status": "EXACT_FIELD_CHECKED"
+    },
+    {
+      "lean_property": "advisory_true",
+      "packet_field": "context_signal_only",
+      "status": "NOT_EQUIVALENT_MAPPING_ESTABLISHED"
+    },
+    {
+      "lean_property": "no_decision",
+      "packet_field": "allowed_to_decide",
+      "status": "EXACT_FIELD_CHECKED"
+    },
+    {
+      "lean_property": "no_verdict",
+      "packet_field": null,
+      "status": "NOT_REPRESENTED"
+    },
+    {
+      "lean_property": "no_modules_execution",
+      "packet_field": null,
+      "status": "NOT_REPRESENTED"
+    },
+    {
+      "lean_property": "no_gates_execution",
+      "packet_field": null,
+      "status": "NOT_REPRESENTED"
+    },
+    {
+      "lean_property": "no_gates_decision",
+      "packet_field": null,
+      "status": "NOT_REPRESENTED"
+    },
+    {
+      "lean_property": "no_kernel_mutation",
+      "packet_field": "kernel_mutation",
+      "status": "EXACT_FIELD_CHECKED"
+    },
+    {
+      "lean_property": "no_x108_mutation",
+      "packet_field": null,
+      "status": "NOT_REPRESENTED"
+    },
+    {
+      "lean_property": "no_memory_decision",
+      "packet_field": "memory_write",
+      "status": "NOT_EQUIVALENT_MAPPING_ESTABLISHED"
+    },
+    {
+      "lean_property": "no_documentation_decision",
+      "packet_field": null,
+      "status": "NOT_REPRESENTED"
+    },
+    {
+      "lean_property": "authority_kx108_only",
+      "packet_field": "decision_authority",
+      "status": "EXACT_FIELD_CHECKED"
+    }
+  ],
+  "p1_binding_result": {
+    "ir_to_contextpacketv2": "READONLY_CANDIDATE_CARRY",
+    "native_python_boundary": "PASS_ON_CHECKED_SUBSET",
+    "full_lean_readonlyboundary": "NOT_PROVEN",
+    "ir_to_kernel_language_atom_mapping": "NOT_ESTABLISHED",
+    "runtime_conformance": "NOT_ESTABLISHED",
+    "kx108_action_contract": "NOT_ESTABLISHED"
+  },
+  "other_consumers": {
+    "cognitive_x108_admission": "calls boundary then context validator and evaluate_dry_run on pass; not invoked by this P1 bridge",
+    "readonly_context_ingress": "expects .status READY/PENDING; ContextPacketV2 exposes retrieval_status and is not directly compatible",
+    "readonly_ingress_skill_envelope": "expects different workflow ContextPacket type; kernel_binding/runtime_binding/direct_runtime_call false"
+  }
+}

@@ -1,0 +1,448 @@
+--- previous/assembly/g1_g2_runtime_v1/obsidia_native_formation_law_extraction_v1.py
++++ current/assembly/g1_g2_runtime_v1/obsidia_native_formation_law_extraction_v1.py
+@@ -26,6 +26,7 @@
+     variables: dict[str, dict[str, Any]] = {}
+     variable_by_samples: dict[str, str] = {}
+     paths_by_sample: dict[str, list[Any]] = {}
++    sequence_patterns: list[dict[str, Any]] = []
+ 
+     def variable(samples: list[Any], path: str) -> dict[str, Any]:
+         sample_key = _canonical(samples)
+@@ -48,18 +49,37 @@
+         paths_by_sample.setdefault(sample_key, []).append(path)
+         return {"$term_variable": {"id": variable_id, "type_constraint": record["type_constraint"]}}
+ 
+-    def walk(samples: list[Any], path: str) -> Any:
+-        if all(type(item) is type(samples[0]) and item == samples[0] for item in samples[1:]):
++    def walk(samples: list[Any], path: str, *, abstract_values: bool = False) -> Any:
++        if (not abstract_values and
++                all(type(item) is type(samples[0]) and item == samples[0] for item in samples[1:])):
+             return samples[0]
+         if all(type(item) is dict for item in samples):
+             keys = [set(item) for item in samples]
+             if all(keyset == keys[0] for keyset in keys[1:]):
+-                return {key: walk([item[key] for item in samples], f"{path}/{key}") for key in sorted(keys[0])}
++                return {key: walk([item[key] for item in samples], f"{path}/{key}",
++                                  abstract_values=abstract_values) for key in sorted(keys[0])}
+         if all(type(item) is list for item in samples):
+             lengths = {len(item) for item in samples}
+             if len(lengths) == 1:
+                 width = next(iter(lengths))
+-                return [walk([item[index] for item in samples], f"{path}/{index}") for index in range(width)]
++                return [walk([item[index] for item in samples], f"{path}/{index}",
++                             abstract_values=abstract_values) for index in range(width)]
++            flattened_items = [child for sample in samples for child in sample]
++            sequence_id = f"S{len(sequence_patterns)}"
++            element_pattern = (walk(flattened_items, f"{path}/*", abstract_values=True)
++                               if flattened_items else None)
++            lengths_ordered = sorted(lengths)
++            record = {"sequence": sequence_id, "path": path or "/",
++                      "element_pattern": element_pattern,
++                      "length_constraint": {"minimum_observed": lengths_ordered[0],
++                          "maximum_observed": lengths_ordered[-1], "observed_lengths": lengths_ordered,
++                          "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
++                          "native_contract": False, "formal_proof": False},
++                      "element_scope": "each collection element is checked with fresh local bindings"}
++            sequence_patterns.append(record)
++            return {"$term_sequence": record}
++        if abstract_values:
++            return variable(samples, path or "/")
+         return variable(samples, path or "/")
+ 
+     pattern = walk(values, "")
+@@ -93,25 +113,58 @@
+                 return None
+         return current
+ 
+-    for numeric_path in sorted(flattened):
+-        numeric_samples = [get_path(sample, numeric_path) for sample in values]
+-        if not all(type(value) is int for value in numeric_samples):
++    paths = sorted(flattened)
++    path_values = {path: [get_path(sample, path) for sample in values] for path in paths}
++    dynamic = {path for path, observations in path_values.items()
++               if len({_canonical(item) for item in observations}) > 1}
++    def induced(kind: str, **fields: Any) -> None:
++        constraints.append({"kind": kind, **fields, "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
++            "training_examples": len(values), "native_contract": False, "formal_proof": False})
++
++    for numeric_path in paths:
++        numeric_samples = path_values[numeric_path]
++        if type(numeric_samples[0]) is not int:
+             continue
+-        for collection_path in sorted(flattened):
+-            collection_samples = [get_path(sample, collection_path) for sample in values]
+-            if not all(type(value) is list for value in collection_samples):
+-                continue
+-            if all(number == len(collection) for number, collection in zip(numeric_samples, collection_samples)):
+-                constraints.append({"kind": "FIELD_EQUALS_LIST_LENGTH", "left_path": numeric_path,
+-                    "right_path": collection_path, "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
+-                    "training_examples": len(values), "native_contract": False, "formal_proof": False})
++        for collection_path in paths:
++            collection_samples = path_values[collection_path]
++            if all(type(value) is list for value in collection_samples) and all(
++                    number == len(collection) for number, collection in zip(numeric_samples, collection_samples)):
++                induced("FIELD_EQUALS_LIST_LENGTH", left_path=numeric_path, right_path=collection_path)
++        for other_path in paths:
++            other_samples = path_values[other_path]
++            if other_path != numeric_path and all(type(value) is int for value in other_samples):
++                if all(left == right for left, right in zip(numeric_samples, other_samples)) and (
++                        numeric_path in dynamic or other_path in dynamic):
++                    induced("FIELD_EQUALS_FIELD", left_path=numeric_path, right_path=other_path)
++                elif all(left <= right for left, right in zip(numeric_samples, other_samples)) and (
++                        numeric_path in dynamic or other_path in dynamic):
++                    induced("FIELD_LESS_EQUAL_FIELD", left_path=numeric_path, right_path=other_path)
++
++    list_paths = [path for path in paths if all(type(value) is list for value in path_values[path])]
++    for index, left_path in enumerate(list_paths):
++        left_values = path_values[left_path]
++        for right_path in list_paths[index + 1:]:
++            right_values = path_values[right_path]
++            if len(values) >= 3 and all(len(left) == len(right) for left, right in zip(left_values, right_values)) and (
++                    left_path in dynamic or right_path in dynamic):
++                induced("LIST_LENGTH_EQUALS_LIST_LENGTH", left_path=left_path, right_path=right_path)
++        if len(values) >= 3 and left_path in dynamic and all(
++                len({_canonical(item) for item in collection}) == len(collection) for collection in left_values):
++            induced("LIST_ELEMENTS_UNIQUE", list_path=left_path)
++        for scalar_path in paths:
++            scalar_values = path_values[scalar_path]
++            if len(values) >= 3 and all(any(type(value) is type(item) and value == item for item in collection)
++                   for value, collection in zip(scalar_values, left_values)) and (
++                    scalar_path in dynamic or left_path in dynamic):
++                induced("FIELD_MEMBER_OF_LIST", field_path=scalar_path, list_path=left_path)
+     for record in variables.values():
+         record["paths"].sort()
+         properties = []
+         if record["type_constraint"]["allowed"]:
+             properties.append("TYPED")
+-        if any(path == constraint["left_path"] or path == constraint["right_path"]
+-               for path in record["paths"] for constraint in constraints):
++        constrained_paths = {constraint.get(key) for constraint in constraints
++            for key in ("left_path", "right_path", "list_path", "field_path")}
++        if any(path in constrained_paths for path in record["paths"]):
+             properties.append("CONSTRAINED")
+         if record["binding"] == "BOUND_EQUAL_CAPTURE":
+             properties.append("BOUND")
+@@ -127,8 +180,12 @@
+         else:
+             record["variable_kind"] = "TYPED"
+     return {"pattern": pattern, "variables": list(variables.values()), "constraints": constraints,
++            "sequence_patterns": sequence_patterns,
++            "constraint_families_available": ["FIELD_EQUALS_LIST_LENGTH", "FIELD_EQUALS_FIELD",
++                "FIELD_LESS_EQUAL_FIELD", "LIST_LENGTH_EQUALS_LIST_LENGTH", "LIST_ELEMENTS_UNIQUE",
++                "FIELD_MEMBER_OF_LIST"],
+             "sample_count": len(values),
+-            "scope": "structural anti-unification; exact observed Python type sets and repeated-capture equalities are enforced; relational constraints are induced candidates only; no semantic equivalence implied"}
++            "scope": "recursive structural anti-unification; collection elements retain recursive schemas and observed host-kind constraints; sequence length is bounded by the observed range; relational constraints are induced candidates only; no native admissibility and no semantic equivalence implied"}
+ 
+ 
+ def match_anti_unified_structure(pattern: Any, value: Any, *, constraints: list[dict[str, Any]] | None = None) -> bool:
+@@ -141,7 +198,19 @@
+         variable_rules = {}
+     captures: dict[str, Any] = {}
+ 
+-    def walk(node: Any, candidate: Any) -> bool:
++    def walk(node: Any, candidate: Any, active_captures: dict[str, Any]) -> bool:
++        if type(node) is dict and set(node) == {"$term_sequence"}:
++            sequence = node["$term_sequence"]
++            if type(sequence) is not dict or type(candidate) is not list:
++                return False
++            length_rule = sequence.get("length_constraint", {})
++            minimum = length_rule.get("minimum_observed")
++            maximum = length_rule.get("maximum_observed")
++            if (type(minimum) is not int or type(maximum) is not int or
++                    not minimum <= len(candidate) <= maximum):
++                return False
++            element_pattern = sequence.get("element_pattern")
++            return all(walk(element_pattern, item, {}) for item in candidate)
+         if type(node) is dict and set(node) == {"$term_variable"}:
+             marker = node["$term_variable"]
+             key = marker["id"] if type(marker) is dict else marker
+@@ -150,33 +219,63 @@
+             allowed = type_rule.get("allowed") if type(type_rule) is dict else None
+             if allowed and type(candidate).__name__ not in allowed:
+                 return False
+-            if key in captures:
+-                return type(captures[key]) is type(candidate) and captures[key] == candidate
+-            captures[key] = candidate
++            if key in active_captures:
++                return type(active_captures[key]) is type(candidate) and active_captures[key] == candidate
++            active_captures[key] = candidate
+             return True
+         if type(node) is dict:
+             return type(candidate) is dict and set(node) == set(candidate) and all(
+-                walk(node[key], candidate[key]) for key in node)
++                walk(node[key], candidate[key], active_captures) for key in node)
+         if type(node) is list:
+             return type(candidate) is list and len(node) == len(candidate) and all(
+-                walk(left, right) for left, right in zip(node, candidate))
++                walk(left, right, active_captures) for left, right in zip(node, candidate))
+         return type(node) is type(candidate) and node == candidate
+ 
+-    if not walk(pattern, value):
++    if not walk(pattern, value, captures):
+         return False
++
++    def resolve(path: str) -> Any:
++        current = value
++        for segment in path.strip("/").split("/") if path.strip("/") else []:
++            if type(current) is list and segment.isdigit() and int(segment) < len(current):
++                current = current[int(segment)]
++            elif type(current) is dict and segment in current:
++                current = current[segment]
++            else:
++                return _MISSING
++        return current
++
+     for constraint in constraints or []:
+         if constraint.get("kind") == "FIELD_EQUALS_LIST_LENGTH":
+-            left = value
+-            for segment in constraint["left_path"].strip("/").split("/") if constraint["left_path"].strip("/") else []:
+-                left = left[int(segment)] if type(left) is list and segment.isdigit() else left[segment] if type(left) is dict and segment in left else None
+-            right = value
+-            for segment in constraint["right_path"].strip("/").split("/") if constraint["right_path"].strip("/") else []:
+-                right = right[int(segment)] if type(right) is list and segment.isdigit() and int(segment) < len(right) else right[segment] if type(right) is dict and segment in right else None
++            left, right = resolve(constraint["left_path"]), resolve(constraint["right_path"])
+             if type(left) is not int or type(right) is not list or left != len(right):
++                return False
++        elif constraint.get("kind") in {"FIELD_EQUALS_FIELD", "FIELD_LESS_EQUAL_FIELD"}:
++            left, right = resolve(constraint["left_path"]), resolve(constraint["right_path"])
++            if type(left) not in {int, float} or type(left) is bool or type(left) is not type(right):
++                return False
++            if constraint["kind"] == "FIELD_EQUALS_FIELD" and left != right:
++                return False
++            if constraint["kind"] == "FIELD_LESS_EQUAL_FIELD" and left > right:
++                return False
++        elif constraint.get("kind") == "LIST_LENGTH_EQUALS_LIST_LENGTH":
++            left, right = resolve(constraint["left_path"]), resolve(constraint["right_path"])
++            if type(left) is not list or type(right) is not list or len(left) != len(right):
++                return False
++        elif constraint.get("kind") == "LIST_ELEMENTS_UNIQUE":
++            collection = resolve(constraint["list_path"])
++            if type(collection) is not list or len({_canonical(item) for item in collection}) != len(collection):
++                return False
++        elif constraint.get("kind") == "FIELD_MEMBER_OF_LIST":
++            field, collection = resolve(constraint["field_path"]), resolve(constraint["list_path"])
++            if type(collection) is not list or not any(type(field) is type(item) and field == item for item in collection):
+                 return False
+         else:
+             return False
+     return True
++
++
++_MISSING = object()
+ 
+ 
+ def summarize_descriptor_forms(family: str, descriptors: Iterable[dict[str, Any]], *,
+--- previous/assembly/g1_g2_runtime_v1/tests/integration/test_ir_native_formation_laws_v1.py
++++ current/assembly/g1_g2_runtime_v1/tests/integration/test_ir_native_formation_laws_v1.py
+@@ -107,11 +107,58 @@
+     ])
+     kinds = {item["paths"][0]: item["variable_kind"] for item in learned["variables"]}
+     assert kinds["/arity"] == "CONSTRAINED"
+-    by_path = {item["paths"][0]: item for item in learned["variables"]}
+-    assert by_path["/parameter_types"]["variable_kind"] == "CONSTRAINED"
+-    assert by_path["/parameter_types"]["variable_properties"] == ["TYPED", "CONSTRAINED"]
++    by_path = {path: item for item in learned["variables"] for path in item["paths"]}
++    assert by_path["/parameter_types/*"]["variable_kind"] == "TYPED"
++    assert by_path["/parameter_types/*"]["type_constraint"]["allowed"] == ["str"]
+     assert all(item["type_constraint"]["status"] == "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+                for item in learned["variables"])
++
++
++def test_recursive_sequence_pattern_rejects_wrong_element_types_and_shapes():
++    learned = anti_unify_structures([
++        {"arity": 1, "parameter_types": ["i32"]},
++        {"arity": 2, "parameter_types": ["i32", "i64"]},
++    ])
++    assert learned["sequence_patterns"][0]["length_constraint"]["observed_lengths"] == [1, 2]
++    assert all(match_anti_unified_structure(learned, item) for item in [
++        {"arity": 1, "parameter_types": ["f32"]},
++        {"arity": 2, "parameter_types": ["ptr", "u8"]},
++    ])
++    assert not match_anti_unified_structure(learned, {"arity": 1, "parameter_types": [False]})
++    assert not match_anti_unified_structure(learned, {"arity": 1, "parameter_types": [{"unknown": 1}]})
++    assert not match_anti_unified_structure(learned, {"arity": 3, "parameter_types": ["i32", "i64", "i8"]})
++
++
++def test_recursive_sequence_pattern_preserves_nested_record_formation():
++    learned = anti_unify_structures([
++        {"fields": [{"name": "x", "type": "i32"}]},
++        {"fields": [{"name": "y", "type": "str"}, {"name": "z", "type": "bool"}]},
++    ])
++    assert match_anti_unified_structure(learned, {"fields": [{"name": "n", "type": "u8"}]})
++    assert not match_anti_unified_structure(learned, {"fields": [{"name": False, "type": "u8"}]})
++    assert not match_anti_unified_structure(learned, {"fields": [{"name": "n", "type": "u8", "extra": 1}]})
++
++
++def test_induced_relations_are_scoped_candidates_and_unknown_relations_fail_closed():
++    learned = anti_unify_structures([
++        {"left": 1, "right": 1, "items": ["a"], "selected": "a"},
++        {"left": 2, "right": 2, "items": ["b", "c"], "selected": "b"},
++        {"left": 3, "right": 3, "items": ["d", "e", "f"], "selected": "d"},
++    ])
++    kinds = {item["kind"] for item in learned["constraints"]}
++    assert "FIELD_EQUALS_FIELD" in kinds
++    assert "LIST_ELEMENTS_UNIQUE" in kinds
++    assert all(item["status"] == "INDUCED_FROM_TRAINING_OBSERVATIONS" and
++               item["native_contract"] is False and item["formal_proof"] is False
++               for item in learned["constraints"])
++    assert match_anti_unified_structure(learned, {"left": 3, "right": 3,
++        "items": ["g", "h", "i"], "selected": "g"})
++    assert not match_anti_unified_structure(learned, {"left": 3, "right": 4,
++        "items": ["g", "h", "i"], "selected": "g"})
++    assert not match_anti_unified_structure(learned, {"left": 3, "right": 3,
++        "items": ["g", "g", "i"], "selected": "g"})
++    assert not match_anti_unified_structure(learned["pattern"], learned["pattern"],
++        constraints=[{"kind": "NOT_A_RELATION", "left_path": "/left"}])
+ 
+ 
+ def test_codex2_predicate_consumer_reuses_verified_archived_engine():
+@@ -119,7 +166,7 @@
+     completed = subprocess.run([sys.executable, str(script)], capture_output=True, text=True,
+                                encoding="utf-8", timeout=30, check=True)
+     result = json.loads(completed.stdout)
+-    assert result["archive_sha256"] == "58d32bde50207d5d10893fc4bec2d62b084366b1ac5b9a02c90739fce3fbd2ae"
++    assert result["archive_sha256"] == "f3f75bc69b3fd72ba28b5967b4f9f88d438ff007a07759891677e27f290f19af"
+     assert result["length_equals_one"] == {"one_byte": "TRUE", "two_bytes": "FALSE"}
+     assert result["integer_interval_ge_2_and_le_1"] == "UNSATISFIABLE"
+     assert result["satisfiability_outside_interval_fragment"] == "UNKNOWN"
+@@ -226,6 +273,13 @@
+     generated = result["generated_structures"]
+     assert generated["candidate_count"] == 9
+     assert generated["native_refused"] == 9
++    recursive = result["recursive_generation"]
++    assert recursive["generated_valid_candidates"] == 26
++    assert recursive["endian_profiles"] == 52
++    assert recursive["passed"] == 52
++    assert recursive["invalid_candidates_generated"] == 6
++    assert recursive["invalid_refused"] == 6
++    assert recursive["message_sent_to_bus"] is False
+ 
+ 
+ def test_wsl_gtk4_atspi_lab_observes_one_controlled_action_and_transition():
+--- previous/assembly/g1_g2_runtime_v1/tools/application_model/codex2_predicate_consumer_v2.py
++++ current/assembly/g1_g2_runtime_v1/tools/application_model/codex2_predicate_consumer_v2.py
+@@ -11,8 +11,8 @@
+ from typing import Any
+ 
+ ARCHIVE = Path(os.environ.get("CODEX2_MATHEMATICAL_PACK",
+-    str(Path.home() / "Downloads" / "P1_TRANSLATOR_CODEX2_MATHEMATICAL_REVERSE_AND_BINARY_CONVERGENCE_20261215.zip")))
+-EXPECTED_SHA256 = "58d32bde50207d5d10893fc4bec2d62b084366b1ac5b9a02c90739fce3fbd2ae"
++    str(Path.home() / "Downloads" / "P1_TRANSLATOR_CODEX2_MASSIVE_INDUSTRIAL_LAW_ACQUISITION_20261215.zip")))
++EXPECTED_SHA256 = "f3f75bc69b3fd72ba28b5967b4f9f88d438ff007a07759891677e27f290f19af"
+ ENGINE_MEMBER = "codex2_tinygrad_reverse/obsidia_codex2/binary_representation.py"
+ ENVELOPE_MEMBER = "codex2_tinygrad_reverse/obsidia_codex2/common_knowledge_interop.py"
+ 
+--- previous/assembly/g1_g2_runtime_v1/tools/application_model/dbus_binary_representation_profile_wsl.py
++++ current/assembly/g1_g2_runtime_v1/tools/application_model/dbus_binary_representation_profile_wsl.py
+@@ -168,6 +168,94 @@
+             "invalid_refused": sum(r["status"] == "NATIVE_GLIB_REFUSED" for r in invalid),
+             "message_sent_to_bus": False, "service_method_invoked": False,
+             "scope": "additional nested D-Bus body signatures in local Gio message objects; little/big endian; no transport"}
++
++
++def generated_recursive_profiles():
++    """Generate bounded recursive signature/value combinations and native negatives."""
++    # Production rules compose primitive seeds into scalar fields, arrays,
++    # two-field records, arrays of records, and arrays of arrays.
++    seed_types = [("i", 7), ("s", "seed"), ("b", True), ("u", 9)]
++    generated: dict[str, tuple[str, tuple]] = {}
++    productions = []
++
++    def add(rule: str, signature: str, values: tuple) -> None:
++        generated.setdefault(signature, (rule, values))
++
++    for type_code, value in seed_types:
++        add("BODY_SCALAR", f"({type_code})", (value,))
++    for type_code, value in seed_types:
++        add("ARRAY_OF_SCALAR", f"(a{type_code})", ([value, value],))
++    for left_index, (left_type, left_value) in enumerate(seed_types):
++        for right_type, right_value in seed_types[left_index + 1:]:
++            record_type = f"({left_type}{right_type})"
++            record_value = (left_value, right_value)
++            add("TUPLE_OF_TWO_SCALARS", f"({record_type})", (record_value,))
++            add("ARRAY_OF_RECORDS", f"(a{record_type})", ([record_value, record_value],))
++    for type_code, value in seed_types[:2]:
++        add("ARRAY_OF_ARRAYS", f"(aa{type_code})", ([[value, value], [value]],))
++    for array_type, array_value, scalar_type, scalar_value in (
++            ("i", 7, "s", "tag"), ("s", "seed", "i", 9)):
++        record_type = f"(a{array_type}{scalar_type})"
++        add("RECORD_CONTAINING_ARRAY_AND_SCALAR", f"({record_type})",
++            (([array_value, array_value], scalar_value),))
++    add("ARRAY_OF_VARIANTS", "(av)",
++        ([GLib.Variant("i", 7), GLib.Variant("s", "seven")],))
++    add("DICTIONARY_STRING_TO_VARIANT", "(a{sv})",
++        ({"enabled": GLib.Variant("b", True), "count": GLib.Variant("u", 2)},))
++    candidates = [(signature, values, rule) for signature, (rule, values) in generated.items()]
++    productions = sorted({rule for _, _, rule in candidates})
++    records = []
++    for byteorder_name, byteorder in (("little", Gio.DBusMessageByteOrder.LITTLE_ENDIAN),
++                                      ("big", Gio.DBusMessageByteOrder.BIG_ENDIAN)):
++        for signature, values, rule in candidates:
++            try:
++                original = GLib.Variant(signature, values)
++                message = Gio.DBusMessage.new_method_call("org.example.Lab", "/org/example/Lab",
++                    "org.example.Lab.Generated", "GeneratedRoundTrip")
++                message.set_byte_order(byteorder)
++                message.set_body(original)
++                blob = message.to_blob(Gio.DBusCapabilityFlags.NONE)
++                tree = variant_to_ir(original)
++                rebuilt_body = ir_to_variant(tree)
++                rebuilt = Gio.DBusMessage.new_method_call("org.example.Lab", "/org/example/Lab",
++                    "org.example.Lab.Generated", "GeneratedRoundTrip")
++                rebuilt.set_byte_order(byteorder)
++                rebuilt.set_body(rebuilt_body)
++                rebuilt_blob = rebuilt.to_blob(Gio.DBusCapabilityFlags.NONE)
++                parsed = Gio.DBusMessage.new_from_blob(rebuilt_blob, Gio.DBusCapabilityFlags.NONE)
++                passed = original.equal(parsed.get_body()) and blob == rebuilt_blob
++                records.append({"signature": signature, "production": rule, "byteorder": byteorder_name,
++                    "container_nesting_depth": max(0, signature.count("a") + signature.count("(") - 1),
++                    "body_type_preserved": original.get_type_string() == parsed.get_body().get_type_string(),
++                    "value_preserved": original.equal(parsed.get_body()),
++                    "bytes_equal": blob == rebuilt_blob, "source_blob_retained": False,
++                    "status": "GENERATED_RECURSIVE_ROUNDTRIP_PASS" if passed else "ROUNDTRIP_MISMATCH"})
++            except Exception as exc:
++                records.append({"signature": signature, "production": rule, "byteorder": byteorder_name,
++                    "status": "GENERATOR_OR_NATIVE_REFUSAL", "diagnostic_type": type(exc).__name__,
++                    "diagnostic": str(exc)[:220]})
++    invalids = [
++        ("(i)", ("not-int",)), ("(a(is))", ([(1,)],)),
++        ("(a{sv})", ({"x": "not-variant"},)), ("((is))", ((1,),)),
++        ("(a(ii))", ([(1, 2, 3)],)), ("(av)", (["not-variant"],)),
++    ]
++    negative_records = []
++    for signature, values in invalids:
++        try:
++            GLib.Variant(signature, values)
++            negative_records.append({"signature": signature, "status": "UNEXPECTEDLY_ACCEPTED"})
++        except Exception as exc:
++            negative_records.append({"signature": signature, "status": "NATIVE_GLIB_REFUSED",
++                "diagnostic_type": type(exc).__name__, "diagnostic": str(exc)[:220]})
++    return {"generator": "bounded_recursive_signature_productions_v1", "max_depth": 3,
++        "production_rules": productions,
++        "generated_valid_candidates": len(candidates), "endian_profiles": len(records),
++        "passed": sum(item["status"] == "GENERATED_RECURSIVE_ROUNDTRIP_PASS" for item in records),
++        "records": records, "invalid_candidates_generated": len(negative_records),
++        "invalid_refused": sum(item["status"] == "NATIVE_GLIB_REFUSED" for item in negative_records),
++        "invalid_records": negative_records, "native_engine": "GLib.Variant + Gio.DBusMessage",
++        "message_sent_to_bus": False, "source_blob_retained": False,
++        "scope": "bounded generated structures, values, local native serialization and parse; not a universal D-Bus grammar proof"}
+ 
+ 
+ def run_profile():
+@@ -235,6 +323,7 @@
+                                   "diagnostic_type": type(exc).__name__, "diagnostic": str(exc)[:240]})
+     generated_invalid = invalid_native_generations()
+     extended = extended_formation_profiles()
++    recursive = generated_recursive_profiles()
+     native_refused_statuses = {"NATIVE_GLIB_REFUSED", "NATIVE_GLIB_REFUSED_AS_VALUE",
+                                "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"}
+     return {"schema": "P1_DBUS_GIO_BINARY_REPRESENTATION_PROFILE_V1", "native_engine": "Gio.DBusMessage",
+@@ -250,6 +339,7 @@
+                                       "records": generated_invalid},
+             "negative_profiles": negative_profiles,
+             "extended_formation_profiles": extended,
++            "recursive_generation": recursive,
+             "negative_refused": sum(r["status"] == "NATIVE_GIO_REFUSED" for r in negative_profiles),
+             "message_sent_to_bus": False, "service_method_invoked": False,
+             "scope": "local D-Bus message marshalling and parse roundtrip only; no service behavior claim",

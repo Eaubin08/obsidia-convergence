@@ -1,0 +1,100 @@
+{
+  "candidate_type_term_components": [
+    "constructor",
+    "arguments",
+    "nullability",
+    "cardinality",
+    "unit",
+    "ownership",
+    "reference_kind",
+    "constraints",
+    "scope"
+  ],
+  "corpus": {
+    "COM": {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_APPLICATION_MODEL_FAMILY_PROFILE_20261215.json",
+      "sha256": "20a3f9350c8b783015b95e3e70bd5ed8f2f3941229c147a2084e9a35f7c0b5ee"
+    },
+    "ETW": {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_ETW_PROVIDER_FAMILY_PROFILE_20261215.json",
+      "sha256": "6eaf3b5ef94d9c513c70771fd253f3cf5afd7a3cb4933846eb2805756d30ea69"
+    },
+    "GObject_GI": {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_GOBJECT_FAMILY_PROFILE_20261215.json",
+      "sha256": "b2fe71544a2961620e6af07149fbb992150505c63fdabaf6c1d00513a28de015"
+    },
+    "WinMD": {
+      "path": "P1_CONSOLIDATION/07_VALIDATION/P1_WINMD_FAMILY_PROFILE_20261215.json",
+      "sha256": "4b5cabcf1516cfe1cdcc25529b7ce26ee633a93f4cd2015a1f495841c4a9f96f"
+    }
+  },
+  "families": [
+    {
+      "family": "COM",
+      "gaps": [
+        "alias resolution closure",
+        "pointer/reference depth fidelity",
+        "calling convention coverage",
+        "optional/default parameter semantics",
+        "unit/dimension semantics"
+      ],
+      "observed": [
+        "GUID",
+        "type kind",
+        "parameter descriptors",
+        "return descriptors",
+        "implemented interface references",
+        "property vartype/flags"
+      ],
+      "status": "metadata corpus; profile caps and six native refusals retained"
+    },
+    {
+      "family": "WinRT",
+      "gaps": [
+        "generic instantiation",
+        "async completion contract",
+        "attributes/constraints coverage",
+        "collection cardinality",
+        "identity and references"
+      ],
+      "observed": [
+        "type and method metadata",
+        "20 WinMD files"
+      ],
+      "status": "metadata read, not class activation"
+    },
+    {
+      "family": "GObject_GI",
+      "gaps": [
+        "transfer ownership",
+        "nullable annotations",
+        "lifecycle/refcount",
+        "callback async scope",
+        "interface inheritance completeness"
+      ],
+      "observed": [
+        "21 namespace profiles",
+        "types/methods, properties/signals in subset"
+      ],
+      "status": "metadata read, no constructor invocation"
+    },
+    {
+      "family": "D-Bus",
+      "gaps": [
+        "cross-message native identity",
+        "serial/reply serial in current trace",
+        "per-event clocks",
+        "semantic constraints from annotation vocabularies"
+      ],
+      "observed": [
+        "signature strings",
+        "in/out direction",
+        "property access",
+        "annotations"
+      ],
+      "status": "contract subset and one lab pathway tested"
+    }
+  ],
+  "primitive_TYPE_irreducibility": "NOT_ESTABLISHED",
+  "schema": "P1_IR_NATIVE_TYPE_RESEARCH_V1"
+}

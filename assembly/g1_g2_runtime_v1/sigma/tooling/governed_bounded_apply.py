@@ -880,7 +880,7 @@ class SealedRollbackEvidence:
     def persist_wal(
         self, target_worktree: str, *, verified_ticket,
         decision_store_dir, base_sha: str, patch_hash: str, approved_scope,
-        post_state_hashes,
+        post_state_hashes, c2_binding: Optional[dict] = None,
     ) -> Path:
         """Persist WAL V2 for a verified KX108 PRE transaction."""
         import re
@@ -966,6 +966,18 @@ class SealedRollbackEvidence:
             "action_id": verified_ticket.action_id,
             "ticket_action_hash": verified_ticket.action_hash,
         }
+        if c2_binding is not None:
+            required_c2_binding = {
+                "batch_execution_id", "child_execution_id",
+                "execution_authority_hash", "approval_id",
+                "sealed_rollback_evidence_id", "sealed_rollback_evidence_hash",
+            }
+            if (not isinstance(c2_binding, dict)
+                    or set(c2_binding) != required_c2_binding
+                    or any(not isinstance(value, str) or not value
+                           for value in c2_binding.values())):
+                raise PermissionError("K1_WAL_C2_BINDING_INVALID")
+            data["c2_binding"] = dict(c2_binding)
         data["authenticator"] = compute_authenticator(
             _k1_wal_v2_bytes(data)
         )

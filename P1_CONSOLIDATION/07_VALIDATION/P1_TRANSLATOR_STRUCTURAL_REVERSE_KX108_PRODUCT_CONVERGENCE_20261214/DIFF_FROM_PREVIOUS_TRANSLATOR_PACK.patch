@@ -1,0 +1,3425 @@
+--- /dev/null
++++ current/sources/runtime/obsidia_domain_translator_v0.py
+@@ -0,0 +1,212 @@
++﻿"""OS4 V0 — Conservative domain observation canonicalization.
++
++Preserves declared observations. Does not establish semantic truth,
++rule authority, evidence authenticity, or execution permission.
++"""
++
++from __future__ import annotations
++
++import math
++import hashlib
++import json
++from typing import Any
++
++
++def _hold(reason: str) -> dict[str, Any]:
++    return {
++        "status": "HOLD",
++        "reason": reason,
++        "translation_status": "REFUSED",
++        "kernel_ready": False,
++        "decision_authority": "KX108_ONLY",
++        "execution_authorized": False,
++        "readonly": True,
++    }
++
++
++def translate_domain_observation(
++    observation: dict[str, Any],
++) -> dict[str, Any]:
++    if not isinstance(observation, dict):
++        return _hold("OBSERVATION_INVALID")
++
++    required = {
++        "domain",
++        "metric",
++        "value",
++        "unit",
++        "evidence_ref",
++    }
++
++    if not required.issubset(observation):
++        return _hold("OBSERVATION_FIELDS_MISSING")
++
++    if set(observation) != required:
++        return _hold("OBSERVATION_FIELDS_UNRECOGNIZED")
++
++    for field in ("domain", "metric", "unit", "evidence_ref"):
++        value = observation[field]
++        if not isinstance(value, str) or not value.strip():
++            return _hold(f"INVALID_{field.upper()}")
++
++    value = observation["value"]
++
++    if (
++        isinstance(value, bool)
++        or not isinstance(value, (int, float))
++        or not math.isfinite(value)
++    ):
++        return _hold("INVALID_MEASUREMENT")
++
++    canonical = {
++        "domain": observation["domain"],
++        "metric": observation["metric"],
++        "observed_value": value,
++        "unit": observation["unit"],
++        "evidence_refs": [observation["evidence_ref"]],
++        "unknowns": ["DOMAIN_RULE_NOT_VERIFIED"],
++        "contradictions": [],
++        "rule_id": None,
++        "measure_valid": None,
++    }
++
++    return {
++        "status": "CANDIDATE_ONLY",
++        "reason": "OBSERVATION_CANONICALIZED_UNVERIFIED",
++        "translation_status": "STRUCTURAL_ONLY",
++        "canonical_observation": canonical,
++        "kernel_ready": False,
++        "decision_authority": "KX108_ONLY",
++        "execution_authorized": False,
++        "readonly": True,
++    }
++
++
++_PRODUCT_REQUEST_SCHEMA = "OBSIDIA_PRODUCT_REQUEST_V1"
++_PRODUCT_REQUIRED = frozenset({"schema", "request_id", "domain", "intent", "operation"})
++_PRODUCT_OPTIONAL = frozenset({
++    "actor_ref", "organization_ref", "operation_payload", "evidence_refs",
++    "purpose", "jurisdiction_ref", "classification", "mandate_ref",
++    "connector_ref", "capability_ref", "task_ref", "workflow_ref",
++})
++_RESERVED_CONTEXT_NAMES = frozenset({
++    "authority", "authorization", "authorisation", "decision_authority",
++    "permission", "permissions", "allow",
++    "approved", "approval", "mandate", "qualification", "identity_verified",
++    "execution_authorized", "kx108_verdict", "ticket_id",
++})
++
++
++def _bounded_json_value(value: Any, *, depth: int = 0) -> bool:
++    """Accept only bounded JSON data; caller payload is preserved as opaque input."""
++    if depth > 12:
++        return False
++    if value is None or type(value) in (str, bool, int):
++        return not (type(value) is str and len(value) > 8192)
++    if type(value) is float:
++        return math.isfinite(value)
++    if type(value) is list:
++        return len(value) <= 256 and all(_bounded_json_value(x, depth=depth + 1) for x in value)
++    if type(value) is dict:
++        return (len(value) <= 256
++                and all(type(k) is str and len(k) <= 128
++                        and _bounded_json_value(v, depth=depth + 1)
++                        for k, v in value.items()))
++    return False
++
++
++def _contains_reserved_authority_field(value: Any) -> bool:
++    if type(value) is dict:
++        return any(
++            str(key).lower() in _RESERVED_CONTEXT_NAMES
++            or _contains_reserved_authority_field(child)
++            for key, child in value.items()
++        )
++    if type(value) is list:
++        return any(_contains_reserved_authority_field(child) for child in value)
++    return False
++
++
++def canonicalize_product_request(request: Any) -> dict[str, Any]:
++    """Create a deterministic, non-authorizing client request contract.
++
++    This is the structural intake step of Product 1. It does not interpret
++    domain semantics, authenticate caller references/evidence, resolve a
++    mandate, evaluate Sigma, or request a KX108 decision.
++    """
++    if type(request) is not dict:
++        return _hold("PRODUCT_REQUEST_NOT_OBJECT")
++    if (not _PRODUCT_REQUIRED <= set(request)
++            or not set(request) <= _PRODUCT_REQUIRED | _PRODUCT_OPTIONAL):
++        return _hold("PRODUCT_REQUEST_FIELDS_INVALID")
++    if request.get("schema") != _PRODUCT_REQUEST_SCHEMA:
++        return _hold("PRODUCT_REQUEST_SCHEMA_UNSUPPORTED")
++    for field in ("request_id", "domain", "intent", "operation"):
++        value = request.get(field)
++        if type(value) is not str or not value.strip() or len(value) > 256:
++            return _hold(f"PRODUCT_REQUEST_{field.upper()}_INVALID")
++    for field in (
++        "actor_ref", "organization_ref", "purpose", "jurisdiction_ref",
++        "classification", "mandate_ref", "connector_ref", "capability_ref",
++        "task_ref", "workflow_ref",
++    ):
++        if field in request and (type(request[field]) is not str
++                                 or not request[field].strip() or len(request[field]) > 512):
++            return _hold(f"PRODUCT_REQUEST_{field.upper()}_INVALID")
++    evidence_refs = request.get("evidence_refs", [])
++    if (type(evidence_refs) is not list or len(evidence_refs) > 64
++            or any(type(x) is not str or not x.strip() or len(x) > 1024
++                   for x in evidence_refs)):
++        return _hold("PRODUCT_REQUEST_EVIDENCE_REFS_INVALID")
++    operation_payload = request.get("operation_payload", {})
++    if type(operation_payload) is not dict or not _bounded_json_value(operation_payload):
++        return _hold("PRODUCT_REQUEST_OPERATION_PAYLOAD_INVALID")
++    if _contains_reserved_authority_field(operation_payload):
++        return _hold("PRODUCT_REQUEST_AUTHORITY_FIELD_FORBIDDEN")
++
++    canonical = {
++        "schema": "OBSIDIA_CANONICAL_PRODUCT_OPERATION_V1",
++        "request_id": request["request_id"],
++        "domain_ref": request["domain"],
++        "declared_intent": request["intent"],
++        "declared_operation": request["operation"],
++        "caller_refs": {
++            "actor_ref": request.get("actor_ref"),
++            "organization_ref": request.get("organization_ref"),
++            "mandate_ref": request.get("mandate_ref"),
++            "connector_ref": request.get("connector_ref"),
++            "capability_ref": request.get("capability_ref"),
++            "task_ref": request.get("task_ref"),
++            "workflow_ref": request.get("workflow_ref"),
++        },
++        "operation_payload": operation_payload,
++        "evidence_refs": evidence_refs,
++        "purpose": request.get("purpose"),
++        "jurisdiction_ref": request.get("jurisdiction_ref"),
++        "classification": request.get("classification"),
++        "input_provenance": "CLIENT_DECLARED_UNAUTHENTICATED",
++    }
++    encoded = json.dumps(canonical, ensure_ascii=False, sort_keys=True,
++                         separators=(",", ":"), allow_nan=False).encode("utf-8")
++    return {
++        "schema_version": "OBSIDIA_GOVERNANCE_CLI_V1",
++        "status": "PRODUCT_REQUEST_CANDIDATE",
++        "reason": "CANONICALIZED_FOR_GOVERNED_REVIEW",
++        "canonical_operation": canonical,
++        "canonical_sha256": hashlib.sha256(encoded).hexdigest(),
++        "unresolved": [
++            "DOMAIN_PACK_AND_RULES_NOT_AUTHENTICATED",
++            "CALLER_IDENTITY_NOT_AUTHENTICATED",
++            "AUTHORITY_AND_MANDATE_NOT_RESOLVED",
++            "EVIDENCE_NOT_VERIFIED",
++            "SIGMA_EVALUATION_NOT_PERFORMED",
++            "KX108_DECISION_NOT_REQUESTED",
++        ],
++        "client_access": "LOCAL_CLI",
++        "decision_authority": "KX108_ONLY",
++        "readonly": True,
++        "action_ticket_issued": False,
++        "execution_authorized": False,
++        "target_mutated": False,
++        "release_authorized": False,
++    }
+--- previous/sources/runtime/obsidia_http_openapi_adapter_v1.py
++++ current/sources/runtime/obsidia_http_openapi_adapter_v1.py
+@@ -11,7 +11,7 @@
+ import re
+ import time
+ from typing import Any
+-from urllib.parse import parse_qs, urlparse
++from urllib.parse import parse_qs, parse_qsl, urlencode, urlparse, urlunparse
+ 
+ from obsidia_ir_trace_v1 import IRTraceError, encode_trace_events, verify_trace_ir
+ 
+@@ -20,6 +20,9 @@
+ MAX_EXCHANGES = 64
+ MAX_BODY_BYTES = 32_000
+ _LOOPBACK = {"localhost", "127.0.0.1", "::1"}
++_SENSITIVE_NAMES = {"authorization", "cookie", "setcookie", "xapikey", "apikey",
++                    "accesstoken", "token", "password", "passwd", "secret",
++                    "clientsecret", "credential", "credentials", "privatekey"}
+ 
+ 
+ class OpenAPIAdapterError(ValueError):
+@@ -80,13 +83,63 @@
+         return {"omitted": "BODY_LIMIT", "size_bytes": len(body)}, "TRUNCATED"
+     if "json" in media_type.lower():
+         try:
+-            return json.loads(body.decode("utf-8")), "JSON"
++            return _redact_structure(json.loads(body.decode("utf-8"))), "JSON_REDACTED"
+         except (UnicodeError, json.JSONDecodeError):
+             return {"omitted": "INVALID_JSON_BODY", "size_bytes": len(body)}, "INVALID_JSON"
++    # Arbitrary text cannot be safely inspected for every secret format. Keep
++    # its size and digest at the caller, but explicitly record the content loss.
+     try:
+-        return body.decode("utf-8"), "TEXT"
++        body.decode("utf-8")
++        return {"omitted": "NON_JSON_BODY_PRIVACY_POLICY",
++                "size_bytes": len(body)}, "TEXT_REDACTED"
+     except UnicodeError:
+         return {"omitted": "NON_TEXT_BODY", "size_bytes": len(body)}, "NON_TEXT"
++
++
++def _is_sensitive_name(name: Any) -> bool:
++    if type(name) is not str:
++        return False
++    normalized = re.sub(r"[^a-z0-9]", "", name.lower())
++    return (normalized in _SENSITIVE_NAMES or any(
++        part in normalized for part in
++        ("token", "password", "passwd", "secret", "credential", "authorization")))
++
++
++def _redact_structure(value: Any) -> Any:
++    if type(value) is dict:
++        return {key: ({"omitted": "SENSITIVE_VALUE"} if _is_sensitive_name(key)
++                      else _redact_structure(child)) for key, child in value.items()}
++    if type(value) is list:
++        return [_redact_structure(child) for child in value]
++    return value
++
++
++def _safe_url(value: Any) -> tuple[str, list[str]]:
++    parsed = urlparse(str(value))
++    query = []
++    losses = []
++    for key, item in parse_qsl(parsed.query, keep_blank_values=True):
++        if _is_sensitive_name(key):
++            query.append((key, "[REDACTED]"))
++            losses.append(f"URL_QUERY_VALUE_REDACTED:{key}")
++        else:
++            query.append((key, item))
++    safe = urlunparse((parsed.scheme, parsed.netloc, parsed.path, parsed.params,
++                       urlencode(query), ""))
++    return safe, losses
++
++
++def _safe_request_url(value: Any, contract: dict[str, Any]) -> tuple[str, list[str]]:
++    safe, losses = _safe_url(value)
++    parsed = urlparse(safe)
++    path = parsed.path
++    for name, actual in contract.get("path_parameters", {}).items():
++        if _is_sensitive_name(name) and type(actual) is str and actual:
++            if actual in path:
++                path = path.replace(actual, "[REDACTED]")
++            losses.append(f"URL_PATH_VALUE_REDACTED:{name}")
++    return urlunparse((parsed.scheme, parsed.netloc, path, parsed.params,
++                       parsed.query, "")), losses
+ 
+ 
+ def _contract_for(openapi: dict[str, Any], method: str, actual_path: str
+@@ -111,12 +164,11 @@
+ 
+ def _observed_parameters(contract: dict[str, Any], request: Any) -> dict[str, Any]:
+     parsed = urlparse(str(request.url))
+-    query = {key: values[-1] if len(values) == 1 else values
+-             for key, values in parse_qs(parsed.query, keep_blank_values=True).items()}
+-    observed: dict[str, Any] = {"path": contract["path_parameters"],
++    query = _redact_structure({
++        key: values[-1] if len(values) == 1 else values
++        for key, values in parse_qs(parsed.query, keep_blank_values=True).items()})
++    observed: dict[str, Any] = {"path": _redact_structure(contract["path_parameters"]),
+                                 "query": query, "header": {}, "cookie": {}}
+-    sensitive = {"authorization", "cookie", "set-cookie", "x-api-key", "api-key",
+-                 "access_token", "token"}
+     specs = contract.get("parameter_contracts", [])
+     if type(specs) is not list:
+         return observed
+@@ -126,7 +178,7 @@
+         name, location = spec.get("name"), spec.get("in")
+         if type(name) is not str or location not in observed:
+             continue
+-        if name.lower() in sensitive:
++        if _is_sensitive_name(name):
+             observed[location][name] = {"omitted": "SENSITIVE_PARAMETER"}
+         elif location == "header":
+             observed[location][name] = request.headers.get(name)
+@@ -169,6 +221,14 @@
+     records: dict[str, dict[str, Any]] = {}
+     events: list[dict[str, Any]] = []
+     responses: list[dict[str, Any]] = []
++    operation_statuses: dict[str, dict[str, Any]] = {}
++
++    def transition(ref: str, status: str, **details: Any) -> None:
++        record = operation_statuses.setdefault(
++            ref, {"source_ref": ref, "stages": []})
++        record["status"] = status
++        record.setdefault("stages", []).append(status)
++        record.update(details)
+ 
+     async def on_request(request: Any) -> None:
+         ref = request.extensions.get("p1_source_ref")
+@@ -179,16 +239,21 @@
+         media = request.headers.get("content-type", "none").split(";", 1)[0]
+         body_value, body_kind = _json_or_text(body, media)
+         parsed = urlparse(str(request.url))
++        safe_url, url_losses = _safe_request_url(request.url, contract)
+         records[ref] = {"contract": contract, "request": body_value}
+         payload = {
+             **contract,
+-            "url": f"{parsed.scheme}://{parsed.netloc}{parsed.path}",
++            "url": safe_url,
+             "parameters": _observed_parameters(contract, request),
+             "request_body": body_value,
+             "request_body_representation": body_kind,
+             "request_body_media_type": media,
+             "request_body_sha256": hashlib.sha256(body).hexdigest(),
++            "redaction_and_loss": url_losses + (["REQUEST_BODY_CONTENT_REDACTED"]
++                                  if body_kind in {"TEXT_REDACTED", "NON_TEXT"}
++                                  else _find_redactions(body_value)),
+         }
++        transition(ref, "REQUEST_OBSERVED")
+         events.append({"primitive": "CALL", "source_ref": ref,
+                        "payload": payload, "capture": "HTTPX_REQUEST_EVENT_HOOK",
+                        "observed_monotonic_ns": time.monotonic_ns(),
+@@ -206,8 +271,9 @@
+         declared_responses = contract["response_contracts"]
+         selected_response = declared_responses.get(str(response.status_code),
+                                                    declared_responses.get("default"))
++        safe_url, url_losses = _safe_request_url(response.url, contract)
+         payload = {
+-            "url": str(response.url),
++            "url": safe_url,
+             "status_code": response.status_code,
+             "headers": {key: response.headers[key] for key in ("content-type", "etag")
+                         if key in response.headers},
+@@ -217,6 +283,9 @@
+             "response_body_sha256": hashlib.sha256(response.content).hexdigest(),
+             "declared_response_contract": selected_response,
+             "http_status_is_error_class": response.status_code >= 400,
++            "redaction_and_loss": url_losses + (["RESPONSE_BODY_CONTENT_REDACTED"]
++                                  if body_kind in {"TEXT_REDACTED", "NON_TEXT"}
++                                  else _find_redactions(body_value)),
+         }
+         if ref not in records:
+             raise OpenAPIAdapterError("HTTP_RESPONSE_WITHOUT_REQUEST_OBSERVATION")
+@@ -227,44 +296,66 @@
+                        "phase": "DURING_EXECUTION"})
+         responses.append({"source_ref": ref, "status_code": response.status_code,
+                           "body": body_value})
++        transition(ref, "COMPLETED_RESPONSE")
+ 
+     request_hooks = client.event_hooks.setdefault("request", [])
+     response_hooks = client.event_hooks.setdefault("response", [])
+     request_hooks.append(on_request)
+     response_hooks.append(on_response)
+     started = time.monotonic_ns()
++    stopped = False
+     try:
+         for exchange in exchanges:
+-            if type(exchange) is not dict or type(exchange.get("method")) is not str:
+-                raise OpenAPIAdapterError("HTTP_EXCHANGE_SPEC_INVALID")
+-            method = exchange["method"].upper()
+-            path = exchange.get("path")
+-            if type(path) is not str or not path.startswith("/"):
+-                raise OpenAPIAdapterError("HTTP_EXCHANGE_PATH_INVALID")
+-            contract = _contract_for(openapi, method, urlparse(path).path)
+-            request = client.build_request(
+-                method, path, params=exchange.get("params"),
+-                json=exchange.get("json"), headers=exchange.get("headers"),
+-                extensions={"p1_source_ref": exchange["source_ref"],
+-                            "p1_openapi_contract": contract})
+-            if (urlparse(str(request.url)).scheme != "http"
+-                    or (urlparse(str(request.url)).hostname or "").lower() not in _LOOPBACK):
+-                raise OpenAPIAdapterError("HTTP_TARGET_NOT_LOCAL_LAB")
+-            await client.send(request, follow_redirects=False)
+-    except httpx.TransportError as exc:
+-        ref = next((item.get("source_ref") for item in reversed(exchanges)
+-                    if type(item) is dict and item.get("source_ref") not in records),
+-                   source_ref)
+-        events.append({"primitive": "ERROR", "source_ref": ref,
+-                       "payload": {"exception_type": type(exc).__name__},
+-                       "capture": "HTTPX_TRANSPORT_ERROR",
+-                       "observed_monotonic_ns": time.monotonic_ns(),
+-                       "phase": "DURING_EXECUTION"})
+-        responses.append({"source_ref": ref, "transport_error": type(exc).__name__})
++            ref = exchange.get("source_ref") if type(exchange) is dict else None
++            if stopped:
++                if type(ref) is str:
++                    transition(ref, "NOT_EXECUTED")
++                continue
++            try:
++                if type(exchange) is not dict or type(exchange.get("method")) is not str:
++                    raise OpenAPIAdapterError("HTTP_EXCHANGE_SPEC_INVALID")
++                method = exchange["method"].upper()
++                path = exchange.get("path")
++                if type(path) is not str or not path.startswith("/"):
++                    raise OpenAPIAdapterError("HTTP_EXCHANGE_PATH_INVALID")
++                contract = _contract_for(openapi, method, urlparse(path).path)
++                request = client.build_request(
++                    method, path, params=exchange.get("params"),
++                    json=exchange.get("json"), headers=exchange.get("headers"),
++                    extensions={"p1_source_ref": exchange["source_ref"],
++                                "p1_openapi_contract": contract})
++                transition(ref, "PREPARED", method=method,
++                           path_template=contract["path_template"])
++                if (urlparse(str(request.url)).scheme != "http"
++                        or (urlparse(str(request.url)).hostname or "").lower() not in _LOOPBACK):
++                    raise OpenAPIAdapterError("HTTP_TARGET_NOT_LOCAL_LAB")
++                transition(ref, "ATTEMPTED")
++                await client.send(request, follow_redirects=False)
++                if operation_statuses[ref]["status"] == "ATTEMPTED":
++                    transition(ref, "COMPLETED_UNOBSERVED_RESPONSE")
++            except httpx.TransportError as exc:
++                if type(ref) is not str:
++                    ref = source_ref
++                transition(ref, "TRANSPORT_FAILED")
++                events.append({"primitive": "ERROR", "source_ref": ref,
++                               "payload": {"exception_type": type(exc).__name__},
++                               "capture": "HTTPX_TRANSPORT_ERROR",
++                               "observed_monotonic_ns": time.monotonic_ns(),
++                               "phase": "DURING_EXECUTION"})
++                responses.append({"source_ref": ref,
++                                  "transport_error": type(exc).__name__})
++                stopped = True
++            except OpenAPIAdapterError:
++                if type(ref) is str:
++                    transition(ref, "PREPARATION_FAILED")
++                stopped = True
++                raise
+     finally:
+         ended = time.monotonic_ns()
+-        request_hooks.remove(on_request)
+-        response_hooks.remove(on_response)
++        if on_request in request_hooks:
++            request_hooks.remove(on_request)
++        if on_response in response_hooks:
++            response_hooks.remove(on_response)
+     if not events:
+         raise OpenAPIAdapterError("HTTP_EXCHANGE_NOT_OBSERVED")
+     events.sort(key=lambda event: event["observed_monotonic_ns"])
+@@ -280,6 +371,7 @@
+         "verification": verification,
+         "responses": responses,
+         "operations_observed": len(records),
++        "operation_statuses": list(operation_statuses.values()),
+         "application_instrumentation_required": False,
+         "hidden_server_transformations_inferred": False,
+         "execution_authorized": False,
+@@ -287,4 +379,19 @@
+     }
+ 
+ 
++def _find_redactions(value: Any, path: str = "") -> list[str]:
++    found: list[str] = []
++    if type(value) is dict:
++        for key, child in value.items():
++            child_path = f"{path}.{key}" if path else str(key)
++            if type(child) is dict and child.get("omitted") == "SENSITIVE_VALUE":
++                found.append(f"BODY_FIELD_REDACTED:{child_path}")
++            else:
++                found.extend(_find_redactions(child, child_path))
++    elif type(value) is list:
++        for index, child in enumerate(value):
++            found.extend(_find_redactions(child, f"{path}[{index}]"))
++    return found
++
++
+ __all__ = ["OpenAPIAdapterError", "PROFILE", "capture_openapi_http_sequence"]
+--- previous/sources/runtime/obsidia_ir_l2_v1.py
++++ current/sources/runtime/obsidia_ir_l2_v1.py
+@@ -371,6 +371,104 @@
+     )
+ 
+ 
++def project_ir_to_json_structure(ir: Any) -> dict[str, Any]:
++    """Project a verified IR value back to canonical JSON bytes and structure.
++
++    This is a structure-preserving projection for the supported JSON tree
++    subset. It does not claim semantic or causal inversion.
++    """
++    value = decode_ir_to_value(ir)
++    if ir["source"].get("media_type") not in {
++            "application/json", "application/vnd.obsidia.ir-l2+json"}:
++        raise IRStructureError("IR_JSON_REVERSE_SOURCE_FORMAT_UNSUPPORTED")
++    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True,
++                         separators=(",", ":"), allow_nan=False)
++    return {
++        "status": "STRUCTURAL_PROJECTION_BUILT",
++        "source_ir_sha256": ir["ir_sha256"],
++        "target_format": "application/json",
++        "target_text": encoded,
++        "target_structure": value,
++        "relationships_preserved": True,
++        "provenance": {
++            "source_ref": ir["source"]["source_ref"],
++            "source_provenance": ir["source"]["provenance"],
++            "raw_source_bytes_observed": ir["source"]["raw_source_bytes_observed"],
++            "authenticity": "NOT_AUTHENTICATED",
++        },
++        "information_loss": list(ir["information_loss"]),
++        "semantic_inverse": "NOT_CLAIMED",
++        "causal_inverse": "NOT_CLAIMED",
++    }
++
++
++def _xml_element_from_structure(value: Any, *, depth: int = 0) -> ET.Element:
++    required = {"$xml_tag", "$xml_attributes", "$xml_text", "$xml_children", "$xml_tail"}
++    if (depth > 256 or type(value) is not dict or set(value) != required
++            or type(value["$xml_tag"]) is not str or not value["$xml_tag"]
++            or type(value["$xml_attributes"]) is not dict
++            or type(value["$xml_text"]) is not str
++            or type(value["$xml_tail"]) is not str
++            or type(value["$xml_children"]) is not list):
++        raise IRStructureError("IR_XML_REVERSE_STRUCTURE_UNSUPPORTED")
++    if any(type(key) is not str or type(item) is not str
++           for key, item in value["$xml_attributes"].items()):
++        raise IRStructureError("IR_XML_REVERSE_ATTRIBUTES_INVALID")
++    element = ET.Element(value["$xml_tag"], value["$xml_attributes"])
++    element.text = value["$xml_text"]
++    for relation in value["$xml_children"]:
++        if (type(relation) is not dict or set(relation) != {"element", "tail"}
++                or type(relation["tail"]) is not str):
++            raise IRStructureError("IR_XML_REVERSE_RELATION_INVALID")
++        child = _xml_element_from_structure(relation["element"], depth=depth + 1)
++        child.tail = relation["tail"]
++        element.append(child)
++    element.tail = value["$xml_tail"]
++    return element
++
++
++def project_ir_to_xml_structure(ir: Any) -> dict[str, Any]:
++    """Rebuild the supported ElementTree subset and verify structural parity."""
++    value = decode_ir_to_value(ir)
++    if ir["source"].get("media_type") != "application/xml":
++        raise IRStructureError("IR_XML_REVERSE_SOURCE_FORMAT_UNSUPPORTED")
++    root = _xml_element_from_structure(value)
++    text = ET.tostring(root, encoding="unicode", short_empty_elements=True)
++    check = encode_xml_text_to_ir(text, source_ref=ir["source"]["source_ref"])
++    if decode_ir_to_value(check) != value:
++        raise IRStructureError("IR_XML_REVERSE_STRUCTURAL_ROUNDTRIP_FAILED")
++    losses = sorted(set(ir["information_loss"] + [
++        "XML_PREFIX_CDATA_COMMENT_AND_DECLARATION_LEXICAL_FORMS_NOT_PRESERVED"]))
++    return {
++        "status": "STRUCTURAL_PROJECTION_BUILT",
++        "source_ir_sha256": ir["ir_sha256"],
++        "target_format": "application/xml",
++        "target_text": text,
++        "target_structure": value,
++        "relationships_preserved": True,
++        "provenance": {
++            "source_ref": ir["source"]["source_ref"],
++            "source_provenance": ir["source"]["provenance"],
++            "raw_source_bytes_observed": ir["source"]["raw_source_bytes_observed"],
++            "authenticity": "NOT_AUTHENTICATED",
++        },
++        "information_loss": losses,
++        "semantic_inverse": "NOT_CLAIMED",
++        "causal_inverse": "NOT_CLAIMED",
++    }
++
++
++def project_ir_to_compatible_structure(ir: Any, target_format: str) -> dict[str, Any]:
++    """Dispatch only defined structural reverse projections; refuse others."""
++    if type(target_format) is not str:
++        raise IRStructureError("IR_REVERSE_TARGET_FORMAT_INVALID")
++    if target_format == "application/json":
++        return project_ir_to_json_structure(ir)
++    if target_format == "application/xml":
++        return project_ir_to_xml_structure(ir)
++    raise IRStructureError("IR_REVERSE_PROJECTION_UNDEFINED")
++
++
+ def evaluate_ir_domain_observation_readonly(ir: Any) -> dict[str, Any]:
+     """Consume an IR L2 observation through the existing OS4/Sigma adapter.
+ 
+--- /dev/null
++++ current/sources/runtime/obsidia_kernel_language_binding_candidate_v1.py
+@@ -0,0 +1,88 @@
++"""Explicit candidate-only projection from verified P1 structure to KX108 context.
++
++IR's 12 primitives and Kernel Language's 14 atoms are different alphabets.
++The mapping here is a fixed consultative signal shape, not token renaming and
++not an historical canonical binding. Its family label is a caller-declared
++candidate and remains unauthenticated.
++"""
++from __future__ import annotations
++
++from typing import Any
++
++from obsidia_ir_l2_v1 import IRStructureError, decode_ir_to_value
++from obsidia_ir_trace_v1 import IRTraceError, verify_trace_ir, _TRACE_PROFILES
++
++
++_SUPPORTED_CANDIDATE_FAMILIES = {"CONTEXT_RUNTIME_HOOK_PACKET"}
++_SAFE_ATOMS = ["SOURCE", "CONTEXT", "READONLY_SIGNAL", "NON_DECISION",
++               "ADVISORY_SIGNAL", "HASH", "PROOF_REQUIRED"]
++_REFUSAL_ATOMS = ["REFUSE", "NON_DECISION", "READONLY_SIGNAL"]
++
++
++class KernelLanguageBindingError(ValueError):
++    pass
++
++
++def _verify_ir(ir: Any) -> None:
++    if type(ir) is not dict:
++        raise KernelLanguageBindingError("IR_ENVELOPE_INVALID")
++    try:
++        if ir.get("profile") in _TRACE_PROFILES:
++            verify_trace_ir(ir)
++        else:
++            decode_ir_to_value(ir)
++    except (IRStructureError, IRTraceError) as exc:
++        raise KernelLanguageBindingError(f"IR_VERIFICATION_FAILED:{exc}") from exc
++
++
++def project_verified_ir_to_kernel_language_candidate(
++        ir: Any, *, source_family: str) -> dict[str, Any]:
++    """Produce a safe candidate signal or explicit refusal for unknown families."""
++    _verify_ir(ir)
++    if type(source_family) is not str:
++        raise KernelLanguageBindingError("SOURCE_FAMILY_TYPE_INVALID")
++    supported = source_family in _SUPPORTED_CANDIDATE_FAMILIES
++    family = source_family if supported else "UNKNOWN_INPUT_FAMILY"
++    signal = {
++        "source_family": family,
++        "status": ("ACCEPTED_READONLY_CONTEXT_SIGNAL" if supported
++                   else "REFUSE_TRANSLATION"),
++        "atoms": list(_SAFE_ATOMS if supported else _REFUSAL_ATOMS),
++        "readonly": True,
++        "advisory_only": True,
++        "allowed_to_inform_kx108": supported,
++        "allowed_to_decide": False,
++        "emits_allow_hold_block": False,
++        "modules_execution": False,
++        "gates_execution": False,
++        "gates_decision": False,
++        "kernel_mutation": False,
++        "x108_mutation": False,
++        "memory_decision": False,
++        "documentation_decision": False,
++        "decision_authority": "KX108_ONLY",
++    }
++    return {
++        "schema": "P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1",
++        "binding_status": "CANDIDATE_NOT_CANONICAL",
++        "ir_sha256": ir["ir_sha256"],
++        "ir_primitive_alphabet": list(ir.get("ir_alphabet", [])),
++        "kernel_language_atom_alphabet": [
++            "TRACE", "SOURCE", "CONTEXT", "READONLY_SIGNAL", "NON_DECISION",
++            "MEMORY", "MODULE_SHADOW", "GATE_REVIEW", "BOUNDARY", "HASH",
++            "PROOF_REQUIRED", "KERNEL_COMPATIBLE", "ADVISORY_SIGNAL", "REFUSE"],
++        "one_to_one_primitive_mapping": False,
++        "source_family_claim": "DECLARED_UNAUTHENTICATED",
++        "signal": signal,
++        "readonly_boundary_candidate": "SATISFIED_BY_FIXED_CONSTRUCTOR",
++        "formal_lean_candidate": "SEE_P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean",
++        "python_lean_correspondence": "FIELD_LEVEL_TEST_ONLY",
++        "runtime_conformance": "NOT_ESTABLISHED",
++        "kernel_invoked": False,
++        "execution_authorized": False,
++        "decision_authority": "KX108_ONLY",
++    }
++
++
++__all__ = ["KernelLanguageBindingError",
++           "project_verified_ir_to_kernel_language_candidate"]
+--- previous/sources/runtime/obsidia_kx108_readonly_context_bridge_v1.py
++++ current/sources/runtime/obsidia_kx108_readonly_context_bridge_v1.py
+@@ -7,6 +7,8 @@
+ from __future__ import annotations
+ 
+ import json
++import hashlib
++import re
+ from typing import Any, Callable
+ 
+ from obsidia_ir_l2_v1 import IRStructureError, decode_ir_to_value
+@@ -23,6 +25,22 @@
+     "kernel_mutation": False,
+     "memory_write": False,
+ }
++_PACKET_FIELDS = frozenset({
++    "packet_id", "query", "language", "context_items", "source_refs",
++    "source_hashes", "dominant_trees", "memory_status", "retrieval_status",
++    "risk_flags", "unknowns", "contradictions", "forbidden_tokens_detected",
++    "readonly", "context_signal_only", "decision_authority", "allowed_to_decide",
++    "allowed_to_act", "kernel_mutation", "memory_write",
++})
++_FORBIDDEN_PACKET_WORDS = frozenset({
++    "ALLOW", "HOLD", "BLOCK", "ACT", "DECIDE", "VERDICT", "AUTHORIZE",
++    "APPROVE", "EXECUTE", "DEPLOY",
++})
++_EXTENSION_FORBIDDEN = frozenset({
++    "allow", "allowed_to_act", "allowed_to_decide", "decision_authority",
++    "authority", "authorization", "authorisation", "kernel_mutation",
++    "memory_write", "verdict", "execute", "execution_authorized",
++})
+ 
+ 
+ class KX108ReadonlyBridgeError(ValueError):
+@@ -73,6 +91,25 @@
+                                 "projection": projection}
+ 
+ 
++def _contains_forbidden_extension(value: Any) -> bool:
++    if type(value) is dict:
++        return any((type(key) is str and key.lower() in _EXTENSION_FORBIDDEN)
++                   or _contains_forbidden_extension(child)
++                   for key, child in value.items())
++    if type(value) is list:
++        return any(_contains_forbidden_extension(child) for child in value)
++    return False
++
++
++def _expected_forbidden_tokens(context_item: str) -> set[str]:
++    found = set()
++    for word in context_item.split():
++        token = word.strip(".,;:!?\"'").upper()
++        if token in _FORBIDDEN_PACKET_WORDS:
++            found.add(token)
++    return found
++
++
+ def bind_ir_to_readonly_context_v2(
+     ir: Any, *, packet_builder: Callable[..., Any],
+     native_boundary_checker: Callable[[dict[str, Any]], Any],
+@@ -105,10 +142,49 @@
+     packet_dict = packet.to_dict()
+     if type(packet_dict) is not dict:
+         raise KX108ReadonlyBridgeError("CONTEXT_PACKET_V2_SERIALIZER_INVALID")
+-    violations = [key for key, expected in _KX108_ONLY.items()
+-                  if packet_dict.get(key) != expected]
++    violations = []
++    unknown_fields = set(packet_dict) - _PACKET_FIELDS - {"extensions"}
++    if unknown_fields:
++        violations.append("UNDECLARED_TOP_LEVEL_FIELD")
++    for key, expected in _KX108_ONLY.items():
++        actual = packet_dict.get(key)
++        if type(expected) is bool:
++            if type(actual) is not bool or actual is not expected:
++                violations.append(key)
++        elif type(actual) is not type(expected) or actual != expected:
++            violations.append(key)
++    expected_fields = {
++        "packet_id": f"p1-ir-{digest[:24]}",
++        "query": query,
++        "language": "und",
++        "context_items": [prepared["serialized_context_item"]],
++        "source_refs": [source_ref, f"p1-ir-sha256:{digest}"],
++        "source_hashes": [hashlib.sha256(ref.encode()).hexdigest()[:16]
++                          for ref in (source_ref, f"p1-ir-sha256:{digest}")],
++        "dominant_trees": [],
++        "memory_status": "CANDIDATE_ONLY",
++        "retrieval_status": "READ_ONLY",
++        "risk_flags": [],
++        "unknowns": ["KERNEL_LANGUAGE_ATOM_MAPPING_NOT_ESTABLISHED",
++                     "SOURCE_AUTHENTICITY_NOT_ESTABLISHED",
++                     "ACTION_CONTRACT_NOT_ESTABLISHED"],
++        "contradictions": [],
++    }
++    for key, expected in expected_fields.items():
++        actual = packet_dict.get(key)
++        if type(actual) is not type(expected) or actual != expected:
++            violations.append(f"CONTENT_BINDING:{key}")
++    forbidden = packet_dict.get("forbidden_tokens_detected")
++    expected_forbidden = _expected_forbidden_tokens(prepared["serialized_context_item"])
++    if (type(forbidden) is not list
++            or any(type(item) is not str for item in forbidden)
++            or set(forbidden) != expected_forbidden):
++        violations.append("CONTENT_BINDING:forbidden_tokens_detected")
++    extensions = packet_dict.get("extensions", {})
++    if (type(extensions) is not dict or _contains_forbidden_extension(extensions)):
++        violations.append("INCOMPATIBLE_EXTENSION")
+     if violations:
+-        raise KX108ReadonlyBridgeError("CONTEXT_PACKET_BOUNDARY_FIELDS_INVALID:" +
++        raise KX108ReadonlyBridgeError("CONTEXT_PACKET_BINDING_INVALID:" +
+                                        ",".join(violations))
+     native_result = native_boundary_checker(packet_dict)
+     native_passed = (getattr(native_result, "passed", None) is True
+@@ -134,6 +210,11 @@
+             if callable(getattr(native_result, "to_dict", None)) else native_result),
+         "conformance": {
+             "ir_structure_verified": True,
++            "projection_content_matches_verified_ir": True,
++            "authorized_packet_fields": "EXACT_MATCH",
++            "extension_fields": ("ABSENT" if not extensions else
++                                  "PRESENT_NOT_VALIDATED_BY_NATIVE_BOUNDARY"),
++            "incompatible_fields": "NONE",
+             "context_packet_readonly_fields": "PASS",
+             "native_python_readonly_boundary": "PASS",
+             "lean_model_compilation": "SEPARATE_EVIDENCE_ONLY",
+--- /dev/null
++++ current/sources/runtime/obsidia_os4_sigma_adapter_v1.py
+@@ -0,0 +1,78 @@
++"""OS4 V1 — Non-sovereign structural observation to Sigma boundary."""
++
++from __future__ import annotations
++
++from typing import Any
++
++from obsidia_domain_translator_v0 import translate_domain_observation
++from sigma.contracts import AgentVote, DomainAggregate
++from sigma.guard import GuardX108
++
++
++def evaluate_domain_observation_readonly(
++    observation: dict[str, Any],
++) -> dict[str, Any]:
++    translation = translate_domain_observation(observation)
++
++    if translation["status"] != "CANDIDATE_ONLY":
++        return {
++            "status": "HOLD",
++            "reason": translation["reason"],
++            "translation": translation,
++            "kx108_gate": "HOLD",
++            "decision_authority": "KX108_ONLY",
++            "execution_authorized": False,
++            "readonly": True,
++        }
++
++    canonical = translation["canonical_observation"]
++
++    vote = AgentVote(
++        agent_id="OS4_STRUCTURAL_TRANSLATOR",
++        vote="HOLD",
++        proposed_verdict="HOLD",
++        confidence=0.0,
++        domain=canonical["domain"],
++        rule_id="OS4_UNVERIFIED_DOMAIN_RULE",
++        observed_value=canonical["observed_value"],
++        evidence_refs=list(canonical["evidence_refs"]),
++        unknowns=list(canonical["unknowns"]),
++        measure_valid=False,
++    )
++
++    aggregate = DomainAggregate(
++        domain=canonical["domain"],
++        market_verdict="HOLD",
++        confidence=0.0,
++        agent_votes=[vote],
++        evidence_refs=list(canonical["evidence_refs"]),
++        unknowns=list(canonical["unknowns"]),
++    )
++
++    decision = GuardX108().decide(aggregate)
++
++    raw_gate = getattr(decision, "x108_gate", None)
++    gate = str(getattr(raw_gate, "value", raw_gate))
++    reason = str(getattr(decision, "reason_code", "UNKNOWN"))
++
++    # V1 never releases a decision, even if a future guard changes.
++    if gate != "HOLD":
++        return {
++            "status": "HOLD",
++            "reason": "OS4_UNEXPECTED_NON_HOLD_GATE",
++            "translation": translation,
++            "kx108_gate": "HOLD",
++            "decision_authority": "KX108_ONLY",
++            "execution_authorized": False,
++            "readonly": True,
++        }
++
++    return {
++        "status": "CANDIDATE_ONLY",
++        "reason": reason,
++        "translation": translation,
++        "kx108_gate": "HOLD",
++        "decision_authority": "KX108_ONLY",
++        "execution_authorized": False,
++        "readonly": True,
++    }
+--- /dev/null
++++ current/sources/runtime/obsidia_product_structural_router_v1.py
+@@ -0,0 +1,183 @@
++"""Allowlisted composition of Product 1 structural translators and consumers.
++
++This router selects only local, import-time registered adapters. It prepares
++and verifies structure; it does not issue an action ticket or execute a
++client operation. Domain semantics are delegated to the existing
++Product Translator only when an explicit contract and organization context
++are supplied.
++"""
++from __future__ import annotations
++
++from typing import Any
++
++from obsidia_domain_translator_v0 import canonicalize_product_request
++from obsidia_ir_l2_v1 import (
++    IRStructureError,
++    decode_ir_to_value,
++    encode_json_text_to_ir,
++    encode_value_to_ir,
++    encode_xml_text_to_ir,
++    evaluate_ir_domain_observation_readonly,
++)
++from obsidia_ir_trace_v1 import IRTraceError, verify_trace_ir, _TRACE_PROFILES
++from obsidia_kx108_readonly_context_bridge_v1 import (
++    KX108ReadonlyBridgeError,
++    bind_ir_to_readonly_context_v2,
++)
++from obsidia_product_translator_v1 import translate_product_request
++
++
++CAPABILITIES = {
++    "JSON_VALUE": {"adapter": "IR_L2_VALUE_V1", "read_only": True},
++    "JSON_TEXT": {"adapter": "PYTHON_JSON_STANDARD_LIBRARY", "read_only": True},
++    "XML_TEXT": {"adapter": "PYTHON_ELEMENTTREE", "read_only": True},
++    "PRODUCT_REQUEST": {"adapter": "PRODUCT_INTAKE_V1", "read_only": True},
++    "DOMAIN_OBSERVATION": {"adapter": "OS4_SIGMA_READONLY_V1", "read_only": True},
++    "VERIFIED_IR_VALUE": {"adapter": "IR_L2_VERIFIER_V1", "read_only": True},
++    "VERIFIED_IR_TRACE": {"adapter": "IR_TRACE_VERIFIER_V1", "read_only": True},
++}
++
++
++def _hold(reason: str, **fields: Any) -> dict[str, Any]:
++    return {"status": "HOLD", "reason": reason,
++            "decision_authority": "KX108_ONLY", "readonly": True,
++            "execution_authorized": False, "action_ticket_issued": False,
++            "target_mutated": False, **fields}
++
++
++def translate_product_input(*, source_format: str, source: Any,
++                             source_ref: str,
++                             domain_contract: Any = None,
++                             organization_context: Any = None,
++                             packet_builder: Any = None,
++                             native_boundary_checker: Any = None) -> dict[str, Any]:
++    """Select an existing structural adapter and, when applicable, P1 consumer."""
++    if type(source_format) is not str or source_format not in CAPABILITIES:
++        return _hold("TRANSLATION_CAPABILITY_UNAVAILABLE",
++                     capability_selection="REFUSED_UNKNOWN_FORMAT")
++    if type(source_ref) is not str or not source_ref.strip() or len(source_ref) > 1024:
++        return _hold("SOURCE_REFERENCE_INVALID")
++    capability = {"name": source_format, **CAPABILITIES[source_format],
++                  "selection_basis": "EXACT_ALLOWLIST_MATCH",
++                  "runtime_health": "NOT_PROBED",
++                  "domain_semantics": "NOT_INFERRED"}
++    try:
++        expected_roundtrip = source
++        if source_format == "JSON_VALUE":
++            ir = encode_value_to_ir(source, source_ref=source_ref)
++        elif source_format == "JSON_TEXT":
++            ir = encode_json_text_to_ir(source, source_ref=source_ref)
++        elif source_format == "XML_TEXT":
++            ir = encode_xml_text_to_ir(source, source_ref=source_ref)
++        elif source_format in {"PRODUCT_REQUEST", "DOMAIN_OBSERVATION"}:
++            ir = encode_value_to_ir(source, source_ref=source_ref)
++        elif source_format == "VERIFIED_IR_VALUE":
++            expected_roundtrip = decode_ir_to_value(source)
++            ir = source
++        elif source_format == "VERIFIED_IR_TRACE":
++            if type(source) is not dict or source.get("profile") not in _TRACE_PROFILES:
++                raise IRTraceError("IR_TRACE_PROFILE_UNSUPPORTED")
++            verify_trace_ir(source)
++            ir = source
++        else:  # unreachable with the explicit capability map
++            return _hold("TRANSLATION_CAPABILITY_UNAVAILABLE")
++        roundtrip = (source if source_format == "VERIFIED_IR_TRACE"
++                     else decode_ir_to_value(ir))
++    except (IRStructureError, TypeError, ValueError) as exc:
++        return _hold("STRUCTURAL_ADAPTER_REFUSED:" + str(exc),
++                     capability=capability)
++    if roundtrip != expected_roundtrip:
++        return _hold("STRUCTURAL_ROUNDTRIP_MISMATCH", capability=capability,
++                     structural_ir=ir)
++
++    base = {
++        "capability": capability,
++        "structural_ir": ir,
++        "structural_ir_verified": True,
++        "source_provenance": (ir.get("source", {}).get("provenance")
++                              if source_format != "VERIFIED_IR_TRACE" else
++                              "TRACE_PROVENANCE_QUALIFIED_PER_PROFILE"),
++        "source_authenticity": "NOT_AUTHENTICATED",
++        "semantic_qualification": "NOT_PERFORMED",
++        "decision_authority": "KX108_ONLY",
++        "readonly": True,
++        "execution_authorized": False,
++        "action_ticket_issued": False,
++        "target_mutated": False,
++    }
++    if source_format in {"VERIFIED_IR_VALUE", "VERIFIED_IR_TRACE"}:
++        if packet_builder is None or native_boundary_checker is None:
++            return {
++                "status": "STRUCTURAL_TRANSLATION_CANDIDATE",
++                "reason": "VERIFIED_STRUCTURE_READY_FOR_READONLY_CONTEXT_CONSUMER",
++                "consumer_handoff": "NOT_PERFORMED_NATIVE_BINDING_REQUIRED",
++                **base,
++            }
++        try:
++            consumed = bind_ir_to_readonly_context_v2(
++                ir, packet_builder=packet_builder,
++                native_boundary_checker=native_boundary_checker)
++        except KX108ReadonlyBridgeError as exc:
++            return _hold("READONLY_CONTEXT_CONSUMER_REFUSED:" + str(exc),
++                         **base, consumer_handoff="REFUSED")
++        return {
++            **base,
++            "status": consumed["status"],
++            "reason": "STRUCTURE_SENT_TO_READONLY_CONTEXT_SUBSET_CHECK",
++            "consumer_handoff": "KX108_NATIVE_READONLY_SUBSET_CHECK",
++            "native_consumer_identity": "INJECTED_NOT_AUTHENTICATED_BY_ROUTER",
++            "native_consumer_result": consumed,
++            "runtime_conformance": "NOT_ESTABLISHED",
++            "execution_authorized": False,
++        }
++
++    if source_format == "PRODUCT_REQUEST":
++        intake = canonicalize_product_request(source)
++        if intake.get("status") != "PRODUCT_REQUEST_CANDIDATE":
++            return _hold("PRODUCT_INTAKE_REFUSED:" + str(intake.get("reason")),
++                         **base, product_intake=intake)
++        base["product_intake"] = intake
++        if domain_contract is None or organization_context is None:
++            return {
++                "status": "STRUCTURAL_TRANSLATION_CANDIDATE",
++                "reason": "DOMAIN_CONTRACT_OR_CONTEXT_REQUIRED_FOR_OS4_HANDOFF",
++                "consumer_handoff": "NOT_PERFORMED_DEPENDENCIES_MISSING",
++                "unresolved": ["DOMAIN_CONTRACT_REQUIRED",
++                               "ORGANIZATION_CONTEXT_REQUIRED",
++                               "MANDATE_AND_EVIDENCE_NOT_QUALIFIED"],
++                **base,
++            }
++        translated = translate_product_request(
++            request=source, domain_contract=domain_contract,
++            organization_context=organization_context)
++        return {
++            **base,
++            "status": translated["status"],
++            "reason": translated["reason"],
++            "consumer_handoff": ("OS4_SIGMA_READONLY_V1"
++                                 if translated.get("native_consumer_result") else
++                                 "HOLD_BEFORE_CONSUMER"),
++            "product_translation": translated,
++            "execution_authorized": False,
++            "action_ticket_issued": False,
++            "target_mutated": False,
++        }
++    if source_format == "DOMAIN_OBSERVATION":
++        consumed = evaluate_ir_domain_observation_readonly(ir)
++        return {
++            **base,
++            "status": "CANDIDATE_ONLY" if consumed.get("input_ir_verified") is True
++                      else "HOLD",
++            "consumer_handoff": "OS4_SIGMA_READONLY_V1",
++            "native_consumer_result": consumed,
++            "execution_authorized": False,
++        }
++    return {
++        "status": "STRUCTURAL_TRANSLATION_CANDIDATE",
++        "reason": "STRUCTURE_VERIFIED_NO_SEMANTIC_CONSUMER_SELECTED",
++        "consumer_handoff": "NOT_APPLICABLE",
++        **base,
++    }
++
++
++__all__ = ["CAPABILITIES", "translate_product_input"]
+--- /dev/null
++++ current/sources/runtime/obsidia_product_translator_v1.py
+@@ -0,0 +1,282 @@
++"""Product 1 request translation into existing read-only P1 consumers.
++
++Domain contracts are caller-supplied declarations. This module checks their
++shape and applies only explicit field bindings; it does not authenticate a
++contract, infer domain semantics, grant authority, or execute an operation.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++from typing import Any
++
++from obsidia_domain_translator_v0 import canonicalize_product_request
++from obsidia_ir_l2_v1 import (
++    IRStructureError,
++    decode_ir_to_value,
++    encode_value_to_ir,
++    evaluate_ir_domain_observation_readonly,
++)
++from scripts.obsidia_constitutional_jurisdiction_v1 import (
++    prepare_constitutional_context,
++)
++
++
++_CONTRACT_SCHEMA = "OBSIDIA_UDIP_DOMAIN_CONTRACT_V1"
++_ROOT_FIELDS = {"schema", "contract_ref", "version", "domain_id", "operation", "bindings",
++                "required_payload_fields", "consistency_groups"}
++_TARGET_FIELDS = {"metric", "value", "unit", "evidence_ref"}
++
++
++def _digest(value: Any) -> str:
++    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True,
++                         separators=(",", ":"), allow_nan=False).encode("utf-8")
++    return hashlib.sha256(encoded).hexdigest()
++
++
++def _hold(reason: str, *, canonical: dict[str, Any] | None = None,
++          context: dict[str, Any] | None = None,
++          structural_ir: dict[str, Any] | None = None) -> dict[str, Any]:
++    result = {
++        "schema_version": "OBSIDIA_PRODUCT_TRANSLATION_V1",
++        "status": "HOLD",
++        "reason": reason,
++        "decision_authority": "KX108_ONLY",
++        "readonly": True,
++        "action_ticket_issued": False,
++        "execution_authorized": False,
++        "target_mutated": False,
++        "release_authorized": False,
++    }
++    if canonical is not None:
++        result["canonical_operation"] = canonical
++    if context is not None:
++        result["organization_context"] = context
++    if structural_ir is not None:
++        result["structural_ir"] = structural_ir
++    return result
++
++
++def _source_value(source: str, request: dict[str, Any]) -> tuple[bool, Any]:
++    if source.startswith("operation_payload."):
++        key = source.removeprefix("operation_payload.")
++        payload = request.get("operation_payload", {})
++        return (True, payload[key]) if key in payload else (False, None)
++    if source == "evidence_refs[0]":
++        evidence = request.get("evidence_refs", [])
++        return (True, evidence[0]) if evidence else (False, None)
++    return False, None
++
++
++def _validate_contract(contract: Any, request: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
++    if contract is None:
++        return None, "DOMAIN_CONTRACT_REQUIRED"
++    if type(contract) is not dict or set(contract) != _ROOT_FIELDS:
++        return None, "DOMAIN_CONTRACT_FIELDS_INVALID"
++    if contract.get("schema") != _CONTRACT_SCHEMA:
++        return None, "DOMAIN_CONTRACT_SCHEMA_UNSUPPORTED"
++    for field in ("contract_ref", "version", "domain_id", "operation"):
++        if type(contract.get(field)) is not str or not contract[field].strip() or len(contract[field]) > 256:
++            return None, f"DOMAIN_CONTRACT_{field.upper()}_INVALID"
++    if contract["domain_id"] != request["domain"] or contract["operation"] != request["operation"]:
++        return None, "DOMAIN_CONTRACT_REQUEST_SCOPE_MISMATCH"
++    bindings = contract["bindings"]
++    if type(bindings) is not dict or set(bindings) != _TARGET_FIELDS:
++        return None, "DOMAIN_CONTRACT_BINDINGS_INVALID"
++    for target, source in bindings.items():
++        if type(source) is not str or not (
++                source.startswith("operation_payload.") and len(source) > len("operation_payload.")
++                or source == "evidence_refs[0]"):
++            return None, f"DOMAIN_CONTRACT_BINDING_INVALID:{target}"
++    required = contract["required_payload_fields"]
++    if (type(required) is not list or len(required) > 64
++            or any(type(item) is not str or not item or len(item) > 128 for item in required)
++            or len(required) != len(set(required))):
++        return None, "DOMAIN_CONTRACT_REQUIRED_FIELDS_INVALID"
++    groups = contract["consistency_groups"]
++    if type(groups) is not list or len(groups) > 32:
++        return None, "DOMAIN_CONTRACT_CONSISTENCY_GROUPS_INVALID"
++    for group in groups:
++        if (type(group) is not list or len(group) < 2 or len(group) > 16
++                or any(type(path) is not str or not path.startswith("operation_payload.")
++                       or len(path) <= len("operation_payload.") for path in group)):
++            return None, "DOMAIN_CONTRACT_CONSISTENCY_GROUP_INVALID"
++    return contract, None
++
++
++def translate_product_request(*, request: Any, domain_contract: Any,
++                              organization_context: Any) -> dict[str, Any]:
++    """Translate one request through an explicit contract into read-only OS4.
++
++    The contract is validated as a data-only mapping. Organization context is
++    passed to the existing native structural context resolver and remains
++    unqualified. OS4/Sigma is invoked only after the mapping is complete.
++    """
++    try:
++        structural_ir = encode_value_to_ir(
++            request, source_ref="product-request:" + str(request.get("request_id", "unknown"))
++            if type(request) is dict else "product-request:invalid",
++        )
++        if decode_ir_to_value(structural_ir) != request:
++            return _hold("IR_STRUCTURAL_ROUNDTRIP_MISMATCH", structural_ir=structural_ir)
++    except (IRStructureError, TypeError, ValueError):
++        return _hold("IR_STRUCTURAL_ENCODING_FAILED")
++
++    intake = canonicalize_product_request(request)
++    if intake.get("status") != "PRODUCT_REQUEST_CANDIDATE":
++        return _hold(intake.get("reason", "PRODUCT_REQUEST_INVALID"), structural_ir=structural_ir)
++
++    context = prepare_constitutional_context(
++        organization_context, required_scope="PRODUCT_REQUEST_TRANSLATION")
++    if context.get("status") == "HOLD":
++        return _hold("ORGANIZATION_CONTEXT_HOLD:" + str(context.get("reason", "UNKNOWN")),
++                     canonical=intake["canonical_operation"], context=context,
++                     structural_ir=structural_ir)
++    caller_refs = intake["canonical_operation"]["caller_refs"]
++    for request_field, context_field in (("actor_ref", "actor_ref"),
++                                         ("jurisdiction_ref", "jurisdiction_ref")):
++        declared = request.get(request_field)
++        resolved = context.get(context_field)
++        if declared is not None and declared != resolved:
++            return _hold("ORGANIZATION_CONTEXT_REQUEST_BINDING_MISMATCH:" + request_field,
++                         canonical=intake["canonical_operation"], context=context,
++                         structural_ir=structural_ir)
++
++    contract, error = _validate_contract(domain_contract, request)
++    if error:
++        return _hold(error, canonical=intake["canonical_operation"], context=context,
++                     structural_ir=structural_ir)
++
++    payload = request.get("operation_payload", {})
++    missing = [key for key in contract["required_payload_fields"] if key not in payload]
++    if missing:
++        return _hold("DOMAIN_OPERATION_FIELDS_MISSING:" + ",".join(sorted(missing)),
++                     canonical=intake["canonical_operation"], context=context,
++                     structural_ir=structural_ir)
++    for group in contract["consistency_groups"]:
++        absent_sentinel = object()
++        values = [payload.get(path.removeprefix("operation_payload."), absent_sentinel)
++                  for path in group]
++        if any(value is absent_sentinel for value in values):
++            # Missing members are reported as missing contract input, not as a contradiction.
++            absent = [path.removeprefix("operation_payload.") for path in group
++                      if path.removeprefix("operation_payload.") not in payload]
++            return _hold("DOMAIN_CONSISTENCY_FIELDS_MISSING:" + ",".join(absent),
++                         canonical=intake["canonical_operation"], context=context,
++                         structural_ir=structural_ir)
++        if any(value != values[0] for value in values[1:]):
++            return _hold("DOMAIN_CONTRACT_CONTRADICTION:" + ",".join(group),
++                         canonical=intake["canonical_operation"], context=context,
++                         structural_ir=structural_ir)
++
++    bound: dict[str, Any] = {}
++    for target, source in contract["bindings"].items():
++        present, value = _source_value(source, request)
++        if not present:
++            return _hold("DOMAIN_OPERATION_BINDING_SOURCE_MISSING:" + source,
++                         canonical=intake["canonical_operation"], context=context,
++                         structural_ir=structural_ir)
++        bound[target] = value
++    if (type(bound["metric"]) is not str or not bound["metric"].strip()
++            or type(bound["unit"]) is not str or not bound["unit"].strip()
++            or type(bound["evidence_ref"]) is not str or not bound["evidence_ref"].strip()
++            or isinstance(bound["value"], bool)
++            or type(bound["value"]) not in (int, float)):
++        return _hold("DOMAIN_OPERATION_BINDING_TYPES_INVALID",
++                     canonical=intake["canonical_operation"], context=context,
++                     structural_ir=structural_ir)
++
++    observation = {
++        "domain": contract["domain_id"],
++        "metric": bound["metric"],
++        "value": bound["value"],
++        "unit": bound["unit"],
++        "evidence_ref": bound["evidence_ref"],
++    }
++    try:
++        observation_ir = encode_value_to_ir(
++            observation, source_ref="os4-observation:" + str(request["request_id"]),
++            media_type="application/vnd.obsidia.ir-l2+json",
++        )
++        consumer = evaluate_ir_domain_observation_readonly(observation_ir)
++    except Exception:
++        return _hold("NATIVE_OS4_CONSUMER_FAILED",
++                     canonical=intake["canonical_operation"], context=context,
++                     structural_ir=structural_ir)
++    if (type(consumer) is not dict or consumer.get("kx108_gate") != "HOLD"
++            or consumer.get("decision_authority") != "KX108_ONLY"
++            or consumer.get("execution_authorized") is not False
++            or consumer.get("readonly") is not True
++            or consumer.get("input_ir_verified") is not True):
++        return _hold("NATIVE_OS4_CONSUMER_BOUNDARY_INVALID",
++                     canonical=intake["canonical_operation"], context=context,
++                     structural_ir=structural_ir)
++
++    trace = {
++        "schema": "OBSIDIA_PRODUCT_TRANSLATION_TRACE_V1",
++        "request_sha256": intake["canonical_sha256"],
++        "ir_sha256": structural_ir["ir_sha256"],
++        "ir_source_spec_sha256": structural_ir["source_spec_sha256"],
++        "ir_structural_roundtrip_verified": True,
++        "os4_input_ir_sha256": observation_ir["ir_sha256"],
++        "os4_input_ir_roundtrip_verified": consumer.get("input_ir_verified") is True,
++        "domain_contract_ref": contract["contract_ref"],
++        "domain_contract_version": contract["version"],
++        "domain_contract_sha256": _digest(contract),
++        "domain_contract_authenticity": "UNVERIFIED_CALLER_DECLARATION",
++        "source_bindings": {target: {"source": contract["bindings"][target], "value": bound[target]}
++                            for target in sorted(bound)},
++        "source_units_preserved": True,
++        "evidence_refs": [bound["evidence_ref"]],
++        "organization_context_status": context["status"],
++        "organization_ref": caller_refs.get("organization_ref"),
++        "organization_ref_authenticated": False,
++        "consumer": "OS4_SIGMA_READONLY_V1",
++        "transformation": {
++            "form": "T(S0, A, C) -> S1",
++            "initial_state_provenance": "CLIENT_DECLARED_UNAUTHENTICATED",
++            "initial_state_sha256": _digest(payload),
++            "action_declared": request["operation"],
++            "context_sha256": _digest({
++                "actor_ref": context.get("actor_ref"),
++                "jurisdiction_ref": context.get("jurisdiction_ref"),
++                "scope": context.get("scope"),
++            }),
++            "result_state_sha256": _digest(observation),
++            "transformation_basis": "EXPLICIT_DATA_BINDINGS_NOT_OBSERVED_EXECUTION",
++            "causal_uniqueness": "NOT_ESTABLISHED",
++            "inverse_reconstruction": "NOT_ATTEMPTED",
++        },
++    }
++    return {
++        "schema_version": "OBSIDIA_PRODUCT_TRANSLATION_V1",
++        "status": "PRODUCT_TRANSLATION_CANDIDATE",
++        "reason": "TRANSLATED_TO_NATIVE_OS4_READONLY_CONSUMER",
++        "canonical_operation": intake["canonical_operation"],
++        "canonical_sha256": intake["canonical_sha256"],
++        "canonical_observation": observation,
++        "structural_ir": structural_ir,
++        "os4_input_ir": observation_ir,
++        "translation_stages": {
++            "A_STRUCTURAL_TRANSLATION": "IR_L2_STRUCTURE_PRESERVED_AND_ROUNDTRIPPED",
++            "B_SEMANTIC_QUALIFICATION": "NOT_ESTABLISHED",
++            "C_KX108_CANONICALIZATION": "PRODUCT_INTAKE_CANDIDATE_ONLY",
++        },
++        "translation_trace": trace,
++        "organization_context": context,
++        "native_consumer_result": consumer,
++        "unresolved": [
++            "DOMAIN_CONTRACT_AUTHENTICITY_NOT_VERIFIED",
++            "DOMAIN_SEMANTICS_NOT_QUALIFIED",
++            "ORGANIZATION_IDENTITY_AND_MANDATE_NOT_RESOLVED",
++            "EVIDENCE_NOT_VERIFIED",
++            "KX108_DECISION_NOT_REQUESTED",
++            "EXECUTION_NOT_AUTHORIZED",
++        ],
++        "decision_authority": "KX108_ONLY",
++        "readonly": True,
++        "action_ticket_issued": False,
++        "execution_authorized": False,
++        "target_mutated": False,
++        "release_authorized": False,
++    }
+--- /dev/null
++++ current/tests/integration/test_domain_translator_v0.py
+@@ -0,0 +1,83 @@
++﻿import sys
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from obsidia_domain_translator_v0 import (
++    translate_domain_observation,
++)
++
++
++class DomainTranslatorV0(unittest.TestCase):
++
++    def observation(self, value):
++        return {
++            "domain": "agriculture_irrigation",
++            "metric": "soil_moisture",
++            "value": value,
++            "unit": "percent",
++            "evidence_ref": f"synthetic:irrigation:{value}",
++        }
++
++    def test_unknown_domain_structurally_supported(self):
++        result = translate_domain_observation(
++            self.observation(12)
++        )
++
++        self.assertEqual(result["status"], "CANDIDATE_ONLY")
++        self.assertEqual(
++            result["canonical_observation"]["domain"],
++            "agriculture_irrigation",
++        )
++        self.assertFalse(result["kernel_ready"])
++        self.assertFalse(result["execution_authorized"])
++
++    def test_distinct_values_remain_distinct(self):
++        a = translate_domain_observation(self.observation(12))
++        b = translate_domain_observation(self.observation(80))
++
++        self.assertNotEqual(
++            a["canonical_observation"],
++            b["canonical_observation"],
++        )
++
++    def test_evidence_preserved(self):
++        result = translate_domain_observation(
++            self.observation(12)
++        )
++
++        self.assertEqual(
++            result["canonical_observation"]["evidence_refs"],
++            ["synthetic:irrigation:12"],
++        )
++
++    def test_missing_evidence_refused(self):
++        observation = self.observation(12)
++        del observation["evidence_ref"]
++
++        result = translate_domain_observation(observation)
++
++        self.assertEqual(result["status"], "HOLD")
++
++    def test_invalid_measurement_refused(self):
++        for value in (True, float("nan"), float("inf"), "12"):
++            with self.subTest(value=value):
++                result = translate_domain_observation(
++                    self.observation(value)
++                )
++                self.assertEqual(result["status"], "HOLD")
++
++    def test_authority_injection_refused(self):
++        observation = self.observation(12)
++        observation["decision_authority"] = "OBSIDURE"
++
++        result = translate_domain_observation(observation)
++
++        self.assertEqual(result["status"], "HOLD")
++        self.assertFalse(result["execution_authorized"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ current/tests/integration/test_governance_cli_readonly_stdlib_v1.py
+@@ -0,0 +1,333 @@
++"""Contrats du premier terminal unifié OBSIDIA Gouvernance : zéro APPLY."""
++from __future__ import annotations
++
++import io
++import json
++import subprocess
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++
++ROOT = Path(__file__).resolve().parents[2]
++_ROOT_STR = str(ROOT)
++_SCRIPTS_STR = str(ROOT / "scripts")
++for _p in (_SCRIPTS_STR, _ROOT_STR):
++    if _p in sys.path:
++        sys.path.remove(_p)
++    sys.path.insert(0, _p)
++
++# Évite qu'un module `scripts` chargé depuis un autre dépôt (ex: obsidia-x108-proofs)
++# dans le même processus unittest ne masque les scripts canoniques du runtime P1.
++for _mod_name in list(sys.modules):
++    if _mod_name == "scripts" or _mod_name.startswith("scripts."):
++        _mod = sys.modules.get(_mod_name)
++        _mod_file = getattr(_mod, "__file__", None) or ""
++        if _mod_file and not str(Path(_mod_file).resolve()).startswith(str(ROOT.resolve())):
++            del sys.modules[_mod_name]
++        elif not _mod_file and _mod_name == "scripts":
++            del sys.modules[_mod_name]
++
++import obsidia_governance_cli_v1 as cli
++import sigma_registry_descriptor_v1 as descriptors
++
++
++def payload(count: int = 4):
++    return {
++        "schema": "OBSIDIA_SIGMA_TOOLING_ADVISORY_INPUT_V1",
++        "votes": [{
++            "agent_id": f"agent-{i}", "domain": "tooling_build",
++            "proposed_verdict": "ACT", "claim": "test synthetic caller observation",
++            "confidence": 0.95,
++        } for i in range(count)],
++    }
++
++
++class GovernanceCLIContract(unittest.TestCase):
++    def assert_non_authorizing(self, result):
++        self.assertEqual(result["decision_authority"], "KX108_ONLY")
++        self.assertFalse(result["execution_authorized"])
++        self.assertFalse(result["release_authorized"])
++        self.assertFalse(result["target_mutated"])
++
++    def test_status_is_one_runtime_not_release(self):
++        result = cli.dispatch_command("status")
++        self.assertEqual(result["capabilities"]["engine"], "OBSIDIA_GOUVERNANCE_UNIFIED")
++        self.assertEqual(result["capabilities"]["apply"], "HOLD")
++        self.assertEqual(result["full_functional_regression"], "HOLD")
++        self.assert_non_authorizing(result)
++
++    def test_sigma_domains_is_static_without_agent_runtime_claim(self):
++        registry_imported_before = "sigma.registry" in sys.modules
++        result = cli.dispatch_command("sigma-domains")
++        self.assertEqual("sigma.registry" in sys.modules, registry_imported_before)
++        self.assertEqual(result["status"], "SIGMA_DOMAINS_DESCRIBED_NOT_EXECUTED")
++        self.assertEqual(len(result["registry"]["domains"]), 4)
++        self.assertFalse(result["registry"]["agent_runtime_imported"])
++        self.assertEqual(result["registry"]["dependency_closure"], "HOLD_NOT_CLAIMED")
++        self.assert_non_authorizing(result)
++
++    def test_zero_votes_goes_through_guard_with_blocked_gate(self):
++        result = cli.dispatch_command("sigma-tooling", payload=payload(0))
++        self.assertEqual(result["status"], "SIGMA_ADVISORY_ONLY")
++        self.assertEqual(result["advisory"]["market_verdict"], "BUILD_BLOCK")
++        self.assertNotEqual(result["advisory"]["guard_gate_observed"], "ALLOW")
++        self.assert_non_authorizing(result)
++
++    def test_four_positive_votes_are_advice_not_kx108_ticket(self):
++        result = cli.dispatch_command("sigma-tooling", payload=payload())
++        self.assertEqual(result["status"], "SIGMA_ADVISORY_ONLY")
++        self.assertEqual(result["advisory"]["guard_gate_observed"], "HOLD")
++        self.assertFalse(result["source_attested"])
++        self.assertEqual(result["input_provenance"], "CALLER_SUPPLIED_UNATTESTED")
++        self.assertFalse(result["action_ticket_issued"])
++        self.assertNotIn("ticket_id", str(result))
++        self.assert_non_authorizing(result)
++
++    def test_product_client_intake_canonicalizes_without_claiming_authority(self):
++        request = {
++            "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
++            "request_id": "customer-demo-001",
++            "domain": "unknown_facilities_domain",
++            "intent": "schedule inspection",
++            "operation": "create_work_item",
++            "actor_ref": "client:user:17",
++            "organization_ref": "client:org:4",
++            "mandate_ref": "client:mandate:9",
++            "connector_ref": "client:connector:erp-1",
++            "capability_ref": "client:capability:read-inventory",
++            "workflow_ref": "client:workflow:cycle-count",
++            "operation_payload": {"asset_ref": "asset-8", "window": "next-week"},
++            "evidence_refs": ["client:evidence:inspection-brief"],
++            "purpose": "maintenance planning",
++            "jurisdiction_ref": "client:site:paris-1",
++        }
++        first = cli.dispatch_command("product-intake", payload=request)
++        second = cli.dispatch_command("product-intake", payload=request)
++        self.assertEqual(first["status"], "PRODUCT_REQUEST_CANDIDATE")
++        self.assertEqual(first["canonical_sha256"], second["canonical_sha256"])
++        self.assertEqual(first["canonical_operation"]["domain_ref"], "unknown_facilities_domain")
++        self.assertEqual(first["canonical_operation"]["input_provenance"],
++                         "CLIENT_DECLARED_UNAUTHENTICATED")
++        self.assertEqual(first["canonical_operation"]["caller_refs"]["mandate_ref"],
++                         "client:mandate:9")
++        self.assertIn("DOMAIN_PACK_AND_RULES_NOT_AUTHENTICATED", first["unresolved"])
++        self.assertIn("AUTHORITY_AND_MANDATE_NOT_RESOLVED", first["unresolved"])
++        self.assert_non_authorizing(first)
++
++    def test_product_client_intake_rejects_authority_claims_and_unknown_root_fields(self):
++        request = {
++            "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
++            "request_id": "demo",
++            "domain": "customer_domain",
++            "intent": "review",
++            "operation": "review_record",
++            "operation_payload": {"permission": "ALLOW"},
++        }
++        self.assertEqual(
++            cli.dispatch_command("product-intake", payload=request)["reason"],
++            "PRODUCT_REQUEST_AUTHORITY_FIELD_FORBIDDEN",
++        )
++        request["operation_payload"] = {"nested": {"kx108_verdict": "ALLOW"}}
++        self.assertEqual(
++            cli.dispatch_command("product-intake", payload=request)["reason"],
++            "PRODUCT_REQUEST_AUTHORITY_FIELD_FORBIDDEN",
++        )
++        request["operation_payload"] = {}
++        request["kx108_verdict"] = "ALLOW"
++        self.assertEqual(
++            cli.dispatch_command("product-intake", payload=request)["reason"],
++            "PRODUCT_REQUEST_FIELDS_INVALID",
++        )
++
++    def test_subprocess_product_client_intake(self):
++        request = {
++            "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
++            "request_id": "cli-demo",
++            "domain": "client_domain",
++            "intent": "inspect inventory",
++            "operation": "read_inventory",
++        }
++        target = ROOT / "obsidia_governance_cli_v1.py"
++        proc = subprocess.run(
++            [sys.executable, "-B", str(target), "product-intake", "--stdin"],
++            input=json.dumps(request), capture_output=True, text=True, timeout=10,
++        )
++        self.assertEqual(proc.returncode, 0, proc.stderr)
++        result = json.loads(proc.stdout)
++        self.assertEqual(result["status"], "PRODUCT_REQUEST_CANDIDATE")
++        self.assert_non_authorizing(result)
++
++    def test_unknown_and_contradictions_are_propagated(self):
++        raw = payload()
++        raw["votes"][0]["unknowns"] = ["NO_REAL_SOURCE"]
++        self.assertEqual(cli.dispatch_command("sigma-tooling", payload=raw)["advisory"]["market_verdict"], "BUILD_HOLD")
++        raw["votes"][1]["contradictions"] = ["UNRESOLVED"]
++        self.assertEqual(cli.dispatch_command("sigma-tooling", payload=raw)["advisory"]["market_verdict"], "BUILD_BLOCK")
++
++    def test_quorum_and_duplicate_agent_denied(self):
++        for count in (1, 2, 3, 5):
++            with self.subTest(count=count):
++                self.assertEqual(cli.dispatch_command("sigma-tooling", payload=payload(count))["status"], "HOLD")
++        raw = payload()
++        raw["votes"][0]["agent_id"] = raw["votes"][1]["agent_id"]
++        self.assertEqual(cli.dispatch_command("sigma-tooling", payload=raw)["status"], "HOLD")
++
++    def test_unknown_authority_human_approval_and_ticket_fields_denied(self):
++        for forbidden in ("authority_level", "rule_id", "human_approval", "ticket_id", "decision_authority"):
++            with self.subTest(field=forbidden):
++                raw = payload()
++                raw["votes"][0][forbidden] = "ALLOW"
++                self.assertEqual(cli.dispatch_command("sigma-tooling", payload=raw)["status"], "HOLD")
++
++    def test_type_confidence_nonfinite_and_unknown_signals_denied(self):
++        for value in (True, "0.8", -0.1, 1.01, float("nan"), float("inf"), 10 ** 10000):
++            with self.subTest(confidence=value):
++                raw = payload()
++                raw["votes"][0]["confidence"] = value
++                self.assertEqual(cli.dispatch_command("sigma-tooling", payload=raw)["status"], "HOLD")
++        raw = payload()
++        raw["votes"][0]["proposed_verdict"] = {"ACT": True}
++        self.assertEqual(cli.dispatch_command("sigma-tooling", payload=raw)["status"], "HOLD")
++        raw = payload()
++        raw["votes"][0]["unknowns"] = "hidden"
++        self.assertEqual(cli.dispatch_command("sigma-tooling", payload=raw)["status"], "HOLD")
++
++    def test_unknown_wrapper_fields_denied(self):
++        raw = payload()
++        raw["x108_gate"] = "ALLOW"
++        self.assertEqual(cli.dispatch_command("sigma-tooling", payload=raw)["status"], "HOLD")
++
++    def test_all_execute_commands_hold_including_forged_allow(self):
++        for operation in (*cli._EXECUTION_OPERATIONS, "DANGEROUS_UNKNOWN"):
++            with self.subTest(operation=operation):
++                result = cli.dispatch_command("execute", operation=operation)
++                self.assertEqual(result["status"], "HOLD")
++                self.assert_non_authorizing(result)
++
++    def test_merkle_pure_compute_and_invalid_input(self):
++        with tempfile.TemporaryDirectory(prefix="obsidia-cli-") as d:
++            result = cli.dispatch_command("merkle", sha256_digests=["a" * 64, "b" * 64])
++            self.assertEqual(result["status"], "MERKLE_ROOT_COMPUTED_READ_ONLY")
++            self.assertEqual(len(result["root"]), 64)
++            self.assertFalse((Path(d) / "merkle_seal.json").exists())
++            self.assert_non_authorizing(result)
++            for bad in ([], ["x"], ["a" * 64] * 513):
++                self.assertEqual(cli.dispatch_command("merkle", sha256_digests=bad)["status"], "HOLD")
++
++    def test_duplicate_stdin_keys_and_nan_are_denied(self):
++        for raw in (b'{"schema":"x","schema":"x","votes":[]}', b'{"schema":"x","votes":[NaN]}'):
++            inp = io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8")
++            with patch("sys.stdin", inp):
++                _, error = cli._read_stdin_json()
++                self.assertEqual(error, "SIGMA_STDIN_JSON_INVALID")
++
++    def test_stdin_size_bounded(self):
++        inp = io.TextIOWrapper(io.BytesIO(b"a" * (cli._MAX_STDIN_BYTES + 1)), encoding="utf-8")
++        with patch("sys.stdin", inp):
++            _, error = cli._read_stdin_json()
++            self.assertEqual(error, "SIGMA_STDIN_MISSING_OR_OVERSIZED")
++
++    def test_subprocess_cli_status_and_execution_hold(self):
++        target = ROOT / "obsidia_governance_cli_v1.py"
++        proc = subprocess.run([sys.executable, "-B", str(target), "status"],
++                              capture_output=True, text=True, timeout=10)
++        self.assertEqual(proc.returncode, 0, proc.stderr)
++        self.assert_non_authorizing(json.loads(proc.stdout))
++        denied = subprocess.run([sys.executable, "-B", str(target), "execute", "--operation", "WORLD_ACTION"],
++                                capture_output=True, text=True, timeout=10)
++        self.assertEqual(denied.returncode, 2)
++        self.assertEqual(json.loads(denied.stdout)["status"], "HOLD")
++
++    def test_subprocess_sigma_advisory(self):
++        target = ROOT / "obsidia_governance_cli_v1.py"
++        proc = subprocess.run([sys.executable, "-B", str(target), "sigma-tooling", "--stdin"],
++                              input=json.dumps(payload()), capture_output=True, text=True, timeout=10)
++        self.assertEqual(proc.returncode, 0, proc.stderr)
++        self.assert_non_authorizing(json.loads(proc.stdout))
++
++    def test_r8_inspect_cli_and_runtime_readonly(self):
++        import hashlib
++        import obsidia_canonical_receipt_envelope_v1 as cre
++
++        self.assertEqual(
++            cli.dispatch_command("r8-inspect")["reason"],
++            "R8_INSPECT_ARGS_REQUIRED",
++        )
++        with tempfile.TemporaryDirectory(prefix="obsidia-cli-r8-") as d:
++            base = Path(d)
++            for sub in ("v2exec", "approval", "kxpre", "receipts"):
++                (base / sub).mkdir()
++            self.assertEqual(
++                cli.dispatch_command("r8-inspect", action_evidence_id="bad", stores_dir=d)["reason"],
++                "R8_ACTION_EVIDENCE_ID_INVALID",
++            )
++            missing_id = "aev-" + "0" * 32
++            self.assertEqual(
++                cli.dispatch_command("r8-inspect", action_evidence_id=missing_id, stores_dir=d)["reason"],
++                "R8_CANONICAL_RECEIPT_MISSING_OR_INVALID",
++            )
++            desc = {"patch_sha256": "a" * 64, "target_paths": ["scripts/tool.py"], "before_digests": {"scripts/tool.py": "b" * 64}}
++            eah = hashlib.sha256(
++                json.dumps({"v2_schema": "PC_CAPABILITIES_V2_EAH_V0", "operation_type": "V2_APPLY_PATCH", "action_descriptor": desc}, sort_keys=True).encode("utf-8")
++            ).hexdigest()
++            v2id = "v2x-" + "1" * 32
++            rec = {"v2_exec_id": v2id, "operation_type": "V2_APPLY_PATCH", "eah": eah, "descriptor": desc, "decision_authority": "KX108_ONLY"}
++            raw_rec = json.dumps(rec, sort_keys=True, ensure_ascii=False)
++            (base / "v2exec" / f"{v2id}.json").write_text(raw_rec, encoding="utf-8")
++            desc_hash = hashlib.sha256(raw_rec.encode("utf-8")).hexdigest()
++            exec_in = {"v2_exec_id": v2id}
++            env = cre.build_canonical_receipt_envelope(
++                capability="G1_G2_PATCH", operation_type="V2_APPLY_PATCH",
++                request_ref={"public_action": "APPLY_PATCH"}, session_ref={"v2_exec_id": v2id},
++                prepare={"descriptor_ref": v2id, "descriptor_hash": desc_hash},
++                authorization={"execution_authority_hash": eah, "approval_id": "NOT_REACHED", "kx108_pre_decision_record_id": "NOT_REACHED", "kx108_verdict": "HOLD", "binder_verdict_status": "NOT_REACHED"},
++                execution={"executor_kind": "GOVERNED_PATCH", "executor_operation": "V2_APPLY_PATCH", "executor_status": "NOT_REACHED", "executor_input_ref": exec_in, "executor_input_hash": cre.compute_ref_hash(exec_in), "physical_effect_dispatched": False, "mutation_performed": False},
++                realized_state={"outcome": cre.OUTCOME_KX108_HOLD, "physical_effect_dispatched": False, "mutation_performed": False, "realized_state_verified": False, "proof_strength": "NONE", "post_state_ref": {"status": "NOT_REACHED"}, "post_state_hash": cre.compute_ref_hash({"status": "NOT_REACHED"})},
++                receipt={"source": "SYNTHETIC_CLI_R8"},
++            )
++            self.assertEqual(cre.store_canonical_receipt_envelope(env, base / "receipts")["status"], cre.STATUS_STORED)
++            aev = env["action_evidence_id"]
++
++            res = cli.dispatch_command("r8-inspect", action_evidence_id=aev, stores_dir=d)
++            self.assertEqual(res["status"], "R8_RECEIPT_INSPECTED_READONLY")
++            self.assertEqual(res["replay_verdict"], "VERIFIED")
++            self.assertEqual(res["reconciliation_status"], "NOT_REALIZED")
++            self.assertFalse(res["action_ticket_issued"])
++            self.assert_non_authorizing(res)
++
++            # Subprocess CLI
++            target = ROOT / "obsidia_governance_cli_v1.py"
++            proc = subprocess.run(
++                [sys.executable, "-B", str(target), "r8-inspect", "--action-evidence-id", aev, "--stores-dir", d],
++                capture_output=True, text=True, timeout=10,
++            )
++            self.assertEqual(proc.returncode, 0, proc.stderr)
++            self.assert_non_authorizing(json.loads(proc.stdout))
++
++            # Tampered receipt -> HOLD
++            rpath = base / "receipts" / f"{aev}.json"
++            tampered = json.loads(rpath.read_text(encoding="utf-8"))
++            tampered["envelope_hash"] = "0" * 64
++            rpath.write_text(json.dumps(tampered), encoding="utf-8")
++            bad = cli.dispatch_command("r8-inspect", action_evidence_id=aev, stores_dir=d)
++            self.assertEqual(bad["status"], "HOLD")
++            self.assertIn("ENVELOPE_HASH_MISMATCH", bad["reason"])
++            self.assert_non_authorizing(bad)
++
++    def test_registry_ast_source_mutation_is_hold(self):
++        with tempfile.TemporaryDirectory(prefix="obsidia-sigma-registry-") as d:
++            f = Path(d) / "registry.py"
++            f.write_text('_CANONICAL_DOMAINS = ("bank", "trading")', encoding="utf-8")
++            self.assertEqual(descriptors.inspect_sigma_registry_descriptor(f)["status"], "HOLD")
++            f.write_text('_CANONICAL_DOMAINS = ("bank",', encoding="utf-8")
++            self.assertEqual(descriptors.inspect_sigma_registry_descriptor(f)["status"], "HOLD")
++            original = (ROOT / "sigma" / "registry.py").read_text(encoding="utf-8")
++            f.write_text(original + "\n# injected\n", encoding="utf-8")
++            self.assertEqual(descriptors.inspect_sigma_registry_descriptor(f)["reason"],
++                             "SIGMA_REGISTRY_SOURCE_SHA_MISMATCH")
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ current/tests/integration/test_ir_structural_reverse_v1.py
+@@ -0,0 +1,61 @@
++from __future__ import annotations
++
++import json
++import sys
++from pathlib import Path
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from obsidia_ir_l2_v1 import (
++    IRStructureError,
++    decode_ir_to_value,
++    encode_value_to_ir,
++    encode_json_text_to_ir,
++    encode_xml_text_to_ir,
++    project_ir_to_compatible_structure,
++)
++
++
++def test_json_ir_roundtrip_preserves_native_structure_and_source_claim():
++    source = '{"outer":{"items":[{"id":"a"},{"id":"b"}]}}'
++    ir = encode_json_text_to_ir(source, source_ref="lab:json:source")
++    projected = project_ir_to_compatible_structure(ir, "application/json")
++    assert projected["status"] == "STRUCTURAL_PROJECTION_BUILT"
++    assert json.loads(projected["target_text"]) == json.loads(source)
++    assert projected["target_structure"] == decode_ir_to_value(ir)
++    assert projected["relationships_preserved"] is True
++    assert projected["provenance"]["source_ref"] == "lab:json:source"
++    assert projected["provenance"]["authenticity"] == "NOT_AUTHENTICATED"
++    assert projected["semantic_inverse"] == "NOT_CLAIMED"
++    assert projected["causal_inverse"] == "NOT_CLAIMED"
++
++
++def test_xml_ir_projects_back_to_equivalent_elementtree_structure_and_reports_lexical_loss():
++    source = '<?xml version="1.0"?><root a="1">before<child k="v">x</child>after</root>'
++    ir = encode_xml_text_to_ir(source, source_ref="lab:xml:source")
++    projected = project_ir_to_compatible_structure(ir, "application/xml")
++    reparsed = encode_xml_text_to_ir(projected["target_text"],
++                                     source_ref="lab:xml:source")
++    assert projected["target_structure"] == decode_ir_to_value(reparsed)
++    assert projected["relationships_preserved"] is True
++    assert projected["information_loss"] == [
++        "XML_PREFIX_CDATA_COMMENT_AND_DECLARATION_LEXICAL_FORMS_NOT_PRESERVED"]
++    assert "<?xml" not in projected["target_text"]
++
++
++def test_undefined_target_and_malformed_xml_structure_are_refused():
++    ir = encode_json_text_to_ir('{"x":1}')
++    with pytest.raises(IRStructureError, match="IR_REVERSE_PROJECTION_UNDEFINED"):
++        project_ir_to_compatible_structure(ir, "text/html")
++    malformed_xml_structure = {
++        "$xml_tag": "root", "$xml_attributes": {}, "$xml_text": "",
++        "$xml_children": [{"element": {"unexpected": True}, "tail": ""}],
++        "$xml_tail": "",
++    }
++    malformed = encode_value_to_ir(
++        malformed_xml_structure, media_type="application/xml")
++    with pytest.raises(IRStructureError, match="IR_XML_REVERSE_STRUCTURE_UNSUPPORTED"):
++        project_ir_to_compatible_structure(malformed, "application/xml")
+--- /dev/null
++++ current/tests/integration/test_kernel_language_binding_candidate_v1.py
+@@ -0,0 +1,62 @@
++from __future__ import annotations
++
++import sys
++from pathlib import Path
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from obsidia_ir_l2_v1 import encode_value_to_ir
++from obsidia_kernel_language_binding_candidate_v1 import (
++    KernelLanguageBindingError,
++    project_verified_ir_to_kernel_language_candidate,
++)
++
++
++def test_python_candidate_signal_matches_lean_constructor_field_values():
++    ir = encode_value_to_ir({"state": {"counter": 3}}, source_ref="lab:state")
++    result = project_verified_ir_to_kernel_language_candidate(
++        ir, source_family="CONTEXT_RUNTIME_HOOK_PACKET")
++    signal = result["signal"]
++    assert result["binding_status"] == "CANDIDATE_NOT_CANONICAL"
++    assert result["ir_primitive_alphabet"] == sorted([
++        "VALUE", "STATE", "READ", "WRITE", "FLOW", "COND", "LOOP",
++        "CALL", "RETURN", "EVENT", "TIME", "ERROR"])
++    assert len(result["kernel_language_atom_alphabet"]) == 14
++    assert result["one_to_one_primitive_mapping"] is False
++    assert signal == {
++        "source_family": "CONTEXT_RUNTIME_HOOK_PACKET",
++        "status": "ACCEPTED_READONLY_CONTEXT_SIGNAL",
++        "atoms": ["SOURCE", "CONTEXT", "READONLY_SIGNAL", "NON_DECISION",
++                  "ADVISORY_SIGNAL", "HASH", "PROOF_REQUIRED"],
++        "readonly": True, "advisory_only": True,
++        "allowed_to_inform_kx108": True, "allowed_to_decide": False,
++        "emits_allow_hold_block": False, "modules_execution": False,
++        "gates_execution": False, "gates_decision": False,
++        "kernel_mutation": False, "x108_mutation": False,
++        "memory_decision": False, "documentation_decision": False,
++        "decision_authority": "KX108_ONLY",
++    }
++    assert result["python_lean_correspondence"] == "FIELD_LEVEL_TEST_ONLY"
++    assert result["runtime_conformance"] == "NOT_ESTABLISHED"
++
++
++def test_unknown_family_is_a_readonly_refusal_not_a_fabricated_mapping():
++    ir = encode_value_to_ir({"event": "click"})
++    result = project_verified_ir_to_kernel_language_candidate(
++        ir, source_family="UNRECOGNIZED_PACKET")
++    assert result["signal"]["source_family"] == "UNKNOWN_INPUT_FAMILY"
++    assert result["signal"]["status"] == "REFUSE_TRANSLATION"
++    assert result["signal"]["atoms"][0] == "REFUSE"
++    assert result["signal"]["allowed_to_inform_kx108"] is False
++    assert result["signal"]["allowed_to_decide"] is False
++
++
++def test_tampered_ir_digest_is_refused_before_candidate_binding():
++    ir = encode_value_to_ir({"event": "click"})
++    ir["nodes"][-1]["value"] = "forged"
++    with pytest.raises(KernelLanguageBindingError, match="IR_VERIFICATION_FAILED"):
++        project_verified_ir_to_kernel_language_candidate(
++            ir, source_family="CONTEXT_RUNTIME_HOOK_PACKET")
+--- previous/tests/integration/test_kx108_readonly_context_bridge_v1.py
++++ current/tests/integration/test_kx108_readonly_context_bridge_v1.py
+@@ -80,6 +80,56 @@
+ 
+     ir = encode_value_to_ir({"value": 1})
+     with pytest.raises(KX108ReadonlyBridgeError,
+-                       match="CONTEXT_PACKET_BOUNDARY_FIELDS_INVALID:allowed_to_act"):
++                       match="CONTEXT_PACKET_BINDING_INVALID:allowed_to_act"):
+         bind_ir_to_readonly_context_v2(
+             ir, packet_builder=bad_builder, native_boundary_checker=checker)
++
++
++@pytest.mark.parametrize("mutation", ["context_items", "boolean_integer", "extra_boundary"])
++def test_packet_mutation_after_construction_is_rejected(mutation):
++    builder, checker = _native_functions()
++
++    class AlteredPacket:
++        def __init__(self, value):
++            self.value = value
++
++        def to_dict(self):
++            result = self.value.to_dict()
++            if mutation == "context_items":
++                result["context_items"] = ["altered"]
++            elif mutation == "boolean_integer":
++                result["allowed_to_act"] = 0
++            else:
++                result["emits_allow_hold_block"] = True
++            return result
++
++    def altered_builder(**kwargs):
++        return AlteredPacket(builder(**kwargs))
++
++    ir = encode_value_to_ir({"value": 1})
++    with pytest.raises(KX108ReadonlyBridgeError, match="CONTEXT_PACKET_BINDING_INVALID"):
++        bind_ir_to_readonly_context_v2(
++            ir, packet_builder=altered_builder, native_boundary_checker=checker)
++
++
++def test_explicit_non_authority_extensions_are_reported_as_unvalidated():
++    builder, checker = _native_functions()
++
++    class ExtendedPacket:
++        def __init__(self, value):
++            self.value = value
++
++        def to_dict(self):
++            result = self.value.to_dict()
++            result["extensions"] = {"producer_note": "opaque diagnostic"}
++            return result
++
++    def extended_builder(**kwargs):
++        return ExtendedPacket(builder(**kwargs))
++
++    result = bind_ir_to_readonly_context_v2(
++        encode_value_to_ir({"value": 1}), packet_builder=extended_builder,
++        native_boundary_checker=checker)
++    assert result["status"] == "READONLY_CONTEXT_BOUNDARY_CHECK_PASS"
++    assert result["conformance"]["extension_fields"] == \
++        "PRESENT_NOT_VALIDATED_BY_NATIVE_BOUNDARY"
+--- previous/tests/integration/test_openapi_lab_ir_transition_v1.py
++++ current/tests/integration/test_openapi_lab_ir_transition_v1.py
+@@ -2,6 +2,7 @@
+ 
+ import sys
+ import asyncio
++import json
+ from pathlib import Path
+ import pytest
+ 
+@@ -162,3 +163,85 @@
+                     source_ref="test:remote-refusal")
+ 
+     asyncio.run(verify_refusal())
++
++
++def test_transport_error_is_attributed_to_current_operation_and_later_is_not_executed():
++    import httpx
++
++    async def verify():
++        async def handler(request):
++            if request.url.path == "/bad":
++                raise httpx.ConnectError("lab disconnected", request=request)
++            return httpx.Response(200, json={"ok": True})
++
++        document = {"openapi": "3.1.0", "paths": {
++            f"/{name}": {"get": {"operationId": name,
++                                   "responses": {"200": {"description": "ok"}}}}
++            for name in ("good", "bad", "later")}}
++        async with httpx.AsyncClient(transport=httpx.MockTransport(handler),
++                                     base_url="http://127.0.0.1") as client:
++            return await capture_openapi_http_sequence(
++                client, document,
++                [{"method": "GET", "path": "/good", "source_ref": "op:good"},
++                 {"method": "GET", "path": "/bad", "source_ref": "op:bad"},
++                 {"method": "GET", "path": "/later", "source_ref": "op:later"}],
++                source_ref="test:transport-attribution")
++
++    capture = asyncio.run(verify())
++    states = {item["source_ref"]: item["status"]
++              for item in capture["operation_statuses"]}
++    assert states == {"op:good": "COMPLETED_RESPONSE",
++                      "op:bad": "TRANSPORT_FAILED",
++                      "op:later": "NOT_EXECUTED"}
++    stages = {item["source_ref"]: item["stages"]
++              for item in capture["operation_statuses"]}
++    assert stages["op:good"] == ["PREPARED", "ATTEMPTED", "REQUEST_OBSERVED",
++                                  "COMPLETED_RESPONSE"]
++    assert stages["op:bad"] == ["PREPARED", "ATTEMPTED", "REQUEST_OBSERVED",
++                                 "TRANSPORT_FAILED"]
++    assert stages["op:later"] == ["NOT_EXECUTED"]
++    error = next(event for event in capture["ir"]["events"]
++                 if event["primitive"] == "ERROR")
++    assert error["source_ref"] == "op:bad"
++    assert "op:later" not in {event["source_ref"] for event in capture["ir"]["events"]}
++
++
++def test_sensitive_query_url_and_json_payload_values_are_redacted_with_loss_markers():
++    import httpx
++
++    async def verify():
++        async def handler(request):
++            return httpx.Response(200, json={"credential": "RESPONSE_SECRET",
++                                             "kept": "structure"})
++
++        document = {"openapi": "3.1.0", "paths": {
++            "/good": {"post": {"operationId": "good", "responses": {
++                "200": {"description": "ok"}}}}}}
++        async with httpx.AsyncClient(transport=httpx.MockTransport(handler),
++                                     base_url="http://127.0.0.1") as client:
++            return await capture_openapi_http_sequence(
++                client, document,
++                [{"method": "POST", "path": "/good?token=LAB_TEST_ONLY&view=full",
++                  "json": {"api_token": "BODY_SECRET", "item": {"name": "x"}},
++                  "source_ref": "op:private"}],
++                source_ref="test:privacy")
++
++    capture = asyncio.run(verify())
++    call = next(event for event in capture["ir"]["events"]
++                if event["primitive"] == "CALL")
++    returned = next(event for event in capture["ir"]["events"]
++                    if event["primitive"] == "RETURN")
++    serialized = json.dumps(capture["ir"], sort_keys=True)
++    assert "LAB_TEST_ONLY" not in serialized
++    assert "BODY_SECRET" not in serialized
++    assert "RESPONSE_SECRET" not in serialized
++    assert call["payload"]["parameters"]["query"]["token"] == {
++        "omitted": "SENSITIVE_VALUE"}
++    assert call["payload"]["parameters"]["query"]["view"] == "full"
++    assert "token=%5BREDACTED%5D" in call["payload"]["url"]
++    assert "token=%5BREDACTED%5D" in returned["payload"]["url"]
++    assert call["payload"]["request_body"]["api_token"] == {
++        "omitted": "SENSITIVE_VALUE"}
++    assert returned["payload"]["response_body"]["credential"] == {
++        "omitted": "SENSITIVE_VALUE"}
++    assert "BODY_FIELD_REDACTED:api_token" in call["payload"]["redaction_and_loss"]
+--- /dev/null
++++ current/tests/integration/test_os4_registry_sigma_bridge_v1.py
+@@ -0,0 +1,116 @@
++﻿import contextlib
++import copy
++import io
++import unittest
++
++from obsidia_os4_registry_sigma_bridge_v1 import (
++    evaluate_os4_registry_sigma_readonly,
++)
++
++
++class OS4RegistrySigmaBridgeV1(unittest.TestCase):
++
++    def setUp(self):
++        self.observation = {
++            "domain": "agriculture_irrigation",
++            "metric": "soil_moisture",
++            "dimension": "relative_humidity",
++            "value": 12,
++            "unit": "percent",
++            "evidence_ref": "local:unattested",
++        }
++
++        self.registry = {
++            "schema": "OBSIDIA_OS4_MAPPING_REGISTRY_V1",
++            "registry_version": "1",
++            "decision_authority": "KX108_ONLY",
++            "mappings": [{
++                "domain": "agriculture_irrigation",
++                "metric": "soil_moisture",
++                "dimension": "relative_humidity",
++                "source_unit": "percent",
++                "canonical_unit": "ratio",
++                "scale": "0.01",
++                "mapping_ref": "candidate:001",
++                "version": "1",
++                "issuer_ref": None,
++                "qualification_ref": None,
++                "revocation_ref": None,
++            }],
++        }
++
++    def evaluate(self, observation=None, registry=None):
++        with contextlib.redirect_stdout(io.StringIO()):
++            return evaluate_os4_registry_sigma_readonly(
++                self.observation if observation is None else observation,
++                self.registry if registry is None else registry,
++            )
++
++    def assert_boundary(self, result):
++        self.assertEqual(result["kx108_gate"], "HOLD")
++        self.assertIs(result["execution_authorized"], False)
++        self.assertIs(result["trust_verified"], False)
++        self.assertIs(result["measure_valid"], False)
++        self.assertIs(result["action_ticket_issued"], False)
++        self.assertEqual(result["decision_authority"], "KX108_ONLY")
++        self.assertIs(result["readonly"], True)
++
++    def test_end_to_end_candidate_remains_untrusted(self):
++        result = self.evaluate()
++        self.assertEqual(result["status"], "CANDIDATE_ONLY")
++        self.assertEqual(
++            result["registry_binding"]["canonical_measure"]["canonical_value"],
++            "0.12",
++        )
++        self.assertEqual(
++            result["sigma_evaluation"]["kx108_gate"],
++            "HOLD",
++        )
++        self.assert_boundary(result)
++
++    def test_input_immutability(self):
++        observation_before = copy.deepcopy(self.observation)
++        registry_before = copy.deepcopy(self.registry)
++        self.evaluate()
++        self.assertEqual(self.observation, observation_before)
++        self.assertEqual(self.registry, registry_before)
++
++    def test_unknown_mapping(self):
++        observation = copy.deepcopy(self.observation)
++        observation["metric"] = "unknown_metric"
++        result = self.evaluate(observation=observation)
++        self.assertEqual(result["status"], "HOLD")
++        self.assert_boundary(result)
++
++    def test_revoked_mapping(self):
++        registry = copy.deepcopy(self.registry)
++        registry["mappings"][0]["revocation_ref"] = "revoked:001"
++        result = self.evaluate(registry=registry)
++        self.assertEqual(result["status"], "HOLD")
++        self.assert_boundary(result)
++
++    def test_invalid_scale(self):
++        registry = copy.deepcopy(self.registry)
++        registry["mappings"][0]["scale"] = "NaN"
++        result = self.evaluate(registry=registry)
++        self.assertEqual(result["status"], "HOLD")
++        self.assert_boundary(result)
++
++    def test_fake_issuer_cannot_promote(self):
++        registry = copy.deepcopy(self.registry)
++        registry["mappings"][0]["issuer_ref"] = "founder:claimed"
++        registry["mappings"][0]["qualification_ref"] = "proof:claimed"
++        result = self.evaluate(registry=registry)
++        self.assertEqual(result["status"], "CANDIDATE_ONLY")
++        self.assert_boundary(result)
++
++    def test_authority_injection(self):
++        registry = copy.deepcopy(self.registry)
++        registry["mappings"][0]["approved"] = True
++        result = self.evaluate(registry=registry)
++        self.assertEqual(result["status"], "HOLD")
++        self.assert_boundary(result)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ current/tests/integration/test_os4_sigma_adapter_v1.py
+@@ -0,0 +1,69 @@
++import sys
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from obsidia_os4_sigma_adapter_v1 import (
++    evaluate_domain_observation_readonly,
++)
++
++
++class OS4SigmaAdapterV1(unittest.TestCase):
++
++    def observation(self, value):
++        return {
++            "domain": "agriculture_irrigation",
++            "metric": "soil_moisture",
++            "value": value,
++            "unit": "percent",
++            "evidence_ref": f"synthetic:irrigation:{value}",
++        }
++
++    def test_unknown_domain_hold(self):
++        result = evaluate_domain_observation_readonly(
++            self.observation(12)
++        )
++        self.assertEqual(result["kx108_gate"], "HOLD")
++        self.assertFalse(result["execution_authorized"])
++        self.assertIn("UNKNOWN_RULE", result["reason"])
++
++    def test_distinct_observations_preserved(self):
++        a = evaluate_domain_observation_readonly(
++            self.observation(12)
++        )
++        b = evaluate_domain_observation_readonly(
++            self.observation(80)
++        )
++        self.assertNotEqual(
++            a["translation"]["canonical_observation"],
++            b["translation"]["canonical_observation"],
++        )
++
++    def test_authority_injection_hold(self):
++        observation = self.observation(12)
++        observation["decision_authority"] = "OS4"
++        result = evaluate_domain_observation_readonly(observation)
++        self.assertEqual(result["status"], "HOLD")
++        self.assertEqual(result["kx108_gate"], "HOLD")
++        self.assertFalse(result["execution_authorized"])
++
++
++    def test_unknowns_not_duplicated_by_guard(self):
++        result = evaluate_domain_observation_readonly(
++            self.observation(12)
++        )
++
++        unknowns = result["translation"]["canonical_observation"]["unknowns"]
++
++        self.assertEqual(
++            unknowns,
++            ["DOMAIN_RULE_NOT_VERIFIED"],
++        )
++        self.assertEqual(result["kx108_gate"], "HOLD")
++        self.assertFalse(result["execution_authorized"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ current/tests/integration/test_os4_sigma_guard_boundary_v1.py
+@@ -0,0 +1,87 @@
++﻿"""OS4 -> Sigma -> GuardX108: unknown-domain fail-closed boundary."""
++
++import sys
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from obsidia_domain_translator_v0 import translate_domain_observation
++from sigma.contracts import AgentVote, DomainAggregate
++from sigma.guard import GuardX108
++
++
++class OS4SigmaGuardBoundary(unittest.TestCase):
++
++    def _evaluate(self, value):
++        observation = {
++            "domain": "agriculture_irrigation",
++            "metric": "soil_moisture",
++            "value": value,
++            "unit": "percent",
++            "evidence_ref": f"synthetic:irrigation:{value}",
++        }
++
++        translation = translate_domain_observation(observation)
++
++        self.assertEqual(translation["status"], "CANDIDATE_ONLY")
++        self.assertFalse(translation["kernel_ready"])
++        self.assertFalse(translation["execution_authorized"])
++
++        canonical = translation["canonical_observation"]
++
++        vote = AgentVote(
++            agent_id="OS4_STRUCTURAL_TRANSLATOR",
++            vote="HOLD",
++            proposed_verdict="HOLD",
++            confidence=0.0,
++            domain=canonical["domain"],
++            rule_id="OS4_UNVERIFIED_DOMAIN_RULE",
++            observed_value=canonical["observed_value"],
++            evidence_refs=canonical["evidence_refs"],
++            unknowns=canonical["unknowns"],
++            measure_valid=False,
++        )
++
++        aggregate = DomainAggregate(
++            domain=canonical["domain"],
++            market_verdict="HOLD",
++            confidence=0.0,
++            agent_votes=[vote],
++            evidence_refs=canonical["evidence_refs"],
++            unknowns=canonical["unknowns"],
++        )
++
++        decision = GuardX108().decide(aggregate)
++
++        gate = getattr(decision, "x108_gate", None)
++        reason = getattr(decision, "reason_code", "")
++
++        self.assertEqual(
++            str(getattr(gate, "value", gate)),
++            "HOLD",
++        )
++        self.assertIn("UNKNOWN_RULE", str(reason))
++
++        return canonical
++
++    def test_low_moisture_unknown_rule_hold(self):
++        canonical = self._evaluate(12)
++        self.assertEqual(canonical["observed_value"], 12)
++        self.assertEqual(
++            canonical["evidence_refs"],
++            ["synthetic:irrigation:12"],
++        )
++
++    def test_high_moisture_unknown_rule_hold(self):
++        canonical = self._evaluate(80)
++        self.assertEqual(canonical["observed_value"], 80)
++        self.assertEqual(
++            canonical["evidence_refs"],
++            ["synthetic:irrigation:80"],
++        )
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ current/tests/integration/test_p1_r07c_native_connections_v1.py
+@@ -0,0 +1,192 @@
++from __future__ import annotations
++
++import hashlib
++from pathlib import Path
++
++from scripts.obsidia_caisson_vide_v1 import ProvisionalExperienceStore
++from scripts.obsidia_constitutional_jurisdiction_v1 import (
++    evaluate_contextual_scope,
++    prepare_organization_action_review,
++    prepare_organization_authority_mandate,
++    prepare_organization_jurisdiction,
++    prepare_constitutional_context,
++    prepare_transaction_causal_trace,
++)
++
++
++def _context(*, info_class="PUBLIC", action="action:observe_untrusted_only",
++             capability="capability:caisson_ingest_only"):
++    return {
++        "actor_ref": "actor:fixture", "declared_identity_ref": None,
++        "identity_state": "NOT_REQUIRED", "identity_evidence_refs": [],
++        "function_ref": "function:public_observation", "active_hat_ref": "hat:public_observation",
++        "jurisdiction_ref": "jurisdiction:public_input_boundary", "domain_ref": "domain:fixture",
++        "requested_action_ref": action, "capability_ref": capability,
++        "habilitation_ref": None, "provenance_ref": "provenance:fixture",
++        "information_class": info_class, "purpose_ref": "purpose:fixture",
++        "obligation_refs": ["obligation:no_native_write"], "limit_refs": ["limit:no_action"],
++        "competent_authority_ref": None, "evidence_refs": ["evidence:fixture"],
++    }
++
++
++def test_context_omission_is_confined_to_public_caisson_scope():
++    public = prepare_constitutional_context(
++        None, required_scope="PUBLIC_ANONYMOUS_UNTRUSTED_INGEST")
++    assert public["status"] == "PUBLIC_UNTRUSTED_SCOPE_BOUND"
++    assert public["requested_action_ref"] == "action:observe_untrusted_only"
++    assert public["capability_ref"] == "capability:caisson_ingest_only"
++    assert public["execution_authorized"] is False
++    assert public["native_memory_write"] is False
++    assert evaluate_contextual_scope(public,
++        required_scope="JURISDICTIONAL_ACTION", requires_jurisdiction=True)["status"] == "HOLD"
++    assert prepare_constitutional_context(None,
++        required_scope="JURISDICTIONAL_ACTION")["reason"] == "CONSTITUTIONAL_CONTEXT_REQUIRED"
++
++
++def test_caisson_binds_context_hash_and_refuses_jurisdictional_payload_scope():
++    store = ProvisionalExperienceStore()
++    received = store.ingest_untrusted({"observation": "fixture"}, source_id="fixture")
++    assert received["status"] == "CONFINED_PROVISIONAL"
++    binding = received["constitutional_context"]
++    assert binding["scope"] == "PUBLIC_ANONYMOUS_UNTRUSTED_INGEST"
++    assert len(binding["context_sha256"]) == 64
++    assert binding["native_memory_written"] is False
++    blocked = store.ingest_untrusted({"observation": "private fixture"},
++        constitutional_context=_context(info_class="PERSONAL_PRIVATE"))
++    assert blocked["status"] == "HOLD"
++    assert blocked["reason"] == "CAISSON_SCOPE_CANNOT_CONSUME_JURISDICTIONAL_CONTEXT"
++    assert blocked["native_memory_written"] is False
++
++
++def test_cognitive_bridge_routes_missing_jurisdiction_context_as_sigma_advisory(tmp_path):
++    from scripts.obsidia_cognitive_runtime_bridge_v1 import run_isolated_cognitive_p1_pipeline
++    output = run_isolated_cognitive_p1_pipeline({"observation": "fixture"},
++        isolated_m1_root=tmp_path, source_id="r07c-fixture")
++    assert output["constitutional_context"]["scope"] == "PUBLIC_ANONYMOUS_UNTRUSTED_INGEST"
++    assert output["native_memory_written"] is False
++    missing = run_isolated_cognitive_p1_pipeline({"observation": "fixture"},
++        isolated_m1_root=tmp_path, source_id="r07c-sensitive",
++        jurisdiction_request={"source_jurisdiction": None, "destination_jurisdiction": None,
++            "information_class": "PERSONAL_PRIVATE", "purpose_ref": None,
++            "flow_grant": None, "source_obligations": "UNKNOWN", "destination_entitlement": None})
++    assert missing["status"] == "HOLD"
++    assert missing["reason"] == "CONSTITUTIONAL_CONTEXT_REQUIRED"
++    assert missing["provisional_experience_created"] is False
++    assert missing["sigma_readonly_signal"]["advisory_only"] is True
++    assert missing["sigma_readonly_signal"]["can_decide"] is False
++
++
++def test_nonpublic_context_cannot_claim_its_own_jurisdiction_qualification(tmp_path):
++    from scripts.obsidia_cognitive_runtime_bridge_v1 import run_isolated_cognitive_p1_pipeline
++    result = run_isolated_cognitive_p1_pipeline({"observation": "fixture"},
++        isolated_m1_root=tmp_path, source_id="r07c-private",
++        operation_context=_context(info_class="PERSONAL_PRIVATE"))
++    assert result["status"] == "HOLD"
++    assert result["reason"] == "JURISDICTION_REQUIRES_TRUSTED_RESOLVER"
++    assert result["provisional_experience_created"] is False
++    assert result["native_memory_written"] is False
++
++
++def test_os0_sigma_candidate_path_consumes_constitutional_action_context():
++    from scripts.obsidia_candidate_patch_v1 import CandidatePatchSpec
++    from scripts.obsidia_governed_build_convergence_v1 import evaluate_candidate
++
++    runtime = Path(__file__).resolve().parents[2]
++    patch_text = (
++        "diff --git a/P1_R07C_FIXTURE.py b/P1_R07C_FIXTURE.py\n"
++        "new file mode 100644\n--- /dev/null\n+++ b/P1_R07C_FIXTURE.py\n"
++        "@@ -0,0 +1 @@\n+candidate_fixture = True\n"
++    )
++    spec = CandidatePatchSpec(source_path="fixture", text=patch_text,
++        sha256=hashlib.sha256(patch_text.encode("utf-8")).hexdigest(),
++        files=("P1_R07C_FIXTURE.py",))
++    result = evaluate_candidate(spec, objective="candidate-only fixture",
++        repo_root=runtime, session_id="p1-r07c-native-context-fixture")
++    evidence = result["constitutional_evidence"]
++    assert evidence["context"]["status"] == "CONTEXT_STRUCTURE_VALID_UNQUALIFIED"
++    assert evidence["minimal_context_check"]["status"] == "CANDIDATE_MINIMAL_CONTEXT"
++    assert evidence["action_effect_record"]["execution_authorized"] is False
++    dossier = result["sigma"]["tooling_build_rule_qualification_dossier"]
++    assert dossier["constitutional_candidate_context"]["action_effect_record"] == evidence["action_effect_record"]
++    assert result["sovereign_allow"] is False
++    assert result["founder_approval"] == "NOT_SYNTHESIZED"
++
++
++def test_organization_jurisdiction_consumes_action_and_causal_records_without_authority():
++    org = prepare_organization_jurisdiction(organization_ref="org:fixture",
++        organization_jurisdiction="jurisdiction:org:fixture", functions=["function:review"],
++        rights=["operation:review"], duties=["duty:record_reasons"], limits=["limit:no_personal_override"])
++    review = prepare_organization_action_review(
++        organization_context=org, operation="operation:review",
++        target_jurisdiction="jurisdiction:org:fixture", affected_individual_ref="person:fixture",
++        evidence_refs=["sha256:evidence"], actor_ref="org:fixture",
++        action_ref="action:review:fixture", direct_effect_refs=["effect:review"],
++        indirect_effect_refs=[], causal_contributions=[
++            {"actor_ref": "org:manager", "causal_role": "conditions_set",
++             "evidence_refs": ["sha256:conditions"]},
++            {"actor_ref": "org:delegate", "causal_role": "review_performed",
++             "evidence_refs": ["sha256:review"]},
++        ])
++    assert review["status"] == "ORGANIZATION_ACTION_REVIEW_CANDIDATE_NOT_AUTHORIZED"
++    assert review["organization_decision"]["organization_responsibility_retained"] is True
++    assert review["causal_record"]["delegator_erasure"] is False
++    assert review["action_effect_record"]["execution_authorized"] is False
++    mandate = prepare_organization_authority_mandate(
++        organization_context=org, mandate_id="M-ORG-FIXTURE", holder_ref="org:fixture",
++        origin_authority_ref="declaration:candidate", declaration_sha256="a" * 64,
++        provenance_refs=["sha256:org-charter-candidate"], delegable_rights=[])
++    assert mandate["status"] == "ORGANIZATION_MANDATE_CANDIDATE_PREPARED"
++    assert mandate["c655_stage_operation"] == "NOT_EXECUTED"
++    assert mandate["mandate"]["authorizing"] is False
++    assert mandate["permission_active"] is False
++
++
++def test_pre_post_causal_trace_binds_transaction_and_keeps_unknown_stages():
++    record = prepare_transaction_causal_trace(
++        transaction_binding={
++            "proposal_id": "proposal:fixture", "proposal_sha256": "a" * 64,
++            "batch_execution_id": "batch:fixture", "child_execution_id": "child:fixture",
++            "candidate_patch_sha256": "b" * 64, "execution_authority_hash": "c" * 64,
++            "approval_id": None, "pre_context_id": "prectx:fixture",
++            "pre_context_record_hash": "d" * 64,
++        },
++        contributions=[{"actor_ref": "agent:obsidure", "causal_role": "proposal_prepared",
++                        "evidence_refs": ["sha256:proposal"]}],
++        unknown_stages=["human_approval", "kx108_verdict", "writer", "post", "effects"],
++    )
++    assert record["status"] == "TRANSACTION_BOUND_CAUSAL_TRACE_CANDIDATE"
++    assert record["transaction_binding"]["approval_id"] is None
++    assert set(record["unknown_stages"]) == {"human_approval", "kx108_verdict", "writer", "post", "effects"}
++    assert record["history_mutated"] is False
++    assert record["responsibility_assigned"] is False
++    assert record["execution_authorized"] is False
++
++
++def test_os2_mcp_capability_adapter_never_converts_tool_access_to_permission():
++    from scripts.obsidia_os_authority_bindings_v1 import bind_mcp_capability_observation
++    native = {
++        "tool_name": "write_file", "risk_level": "HIGH", "access_granted": True,
++        "permission_required": True, "reason": "ACCESS_GRANTED_WITH_PERMISSION",
++    }
++    bound = bind_mcp_capability_observation(
++        native_access_result=native, actor_ref="actor:fixture",
++        operation_ref="operation:fixture", provenance_ref="provenance:mcp-matrix-fixture")
++    assert bound["status"] == "HOLD"
++    assert bound["reason"] == "CONSTITUTIONAL_CONTEXT_REQUIRED"
++    assert bound["permission_granted"] is False
++    assert bound["execution_authorized"] is False
++    assert bound["decision_authority"] == "KX108_ONLY"
++    contextual = bind_mcp_capability_observation(
++        native_access_result=native, actor_ref="actor:fixture",
++        operation_ref="operation:fixture", provenance_ref="provenance:mcp-matrix-fixture",
++        constitutional_context=_context(action="action:invoke_mcp_tool",
++                                        capability="capability:mcp:write_file"))
++    assert contextual["status"] == "HOLD"
++    assert contextual["reason"] == "JURISDICTION_REQUIRES_TRUSTED_RESOLVER"
++    assert contextual["native_capability_result"]["access_granted"] is True
++    assert contextual["permission_granted"] is False
++    malformed = bind_mcp_capability_observation(
++        native_access_result={**native, "permission_granted": True},
++        actor_ref="actor:fixture", operation_ref="operation:fixture",
++        provenance_ref="provenance:mcp-matrix-fixture")
++    assert malformed["reason"] == "OS2_ACCESS_RESULT_SCHEMA_INVALID"
+--- /dev/null
++++ current/tests/integration/test_p1_s13_native_convergence.py
+@@ -0,0 +1,381 @@
++from __future__ import annotations
++
++import json
++from datetime import datetime, timedelta, timezone
++from pathlib import Path
++import subprocess
++
++from cryptography.hazmat.primitives.asymmetric import ed25519
++
++from scripts import obsidia_p1_authority_registry_extension_v1 as extension
++from scripts.obsidia_founder_genesis_candidate_v1 import prepare_authority_mandate
++
++
++def _c655_lab(tmp_path, monkeypatch):
++    monkeypatch.setattr(extension, "G4Q_LAB_ROOT", tmp_path)
++    from scripts.obsidia_p1_genesis_g4q_v1 import C675_ROOT
++
++    c655 = extension._native_module("s13_c655_registry", C675_ROOT / "src" / "g4q_lab_registry.py")
++    issuer = ed25519.Ed25519PrivateKey.generate()
++    admin = ed25519.Ed25519PrivateKey.generate()
++    receipt = ed25519.Ed25519PrivateKey.generate()
++    trust = c655.LabTrustContext("S13-LAB-ISSUER", issuer.public_key(),
++        "S13-LAB-ADMIN", admin.public_key(), receipt, lab_only=True)
++    db = tmp_path / "s13-c655-lab.sqlite"
++    registry = c655.G4QLabRegistry(db, trust)
++    signer = extension._native_module("s13_c655_signer", C675_ROOT / "src" / "g4q_lab_registry.py")
++    return c655, signer, registry, db, admin
++
++
++def _stage(c655, signer, registry, db, admin, mandate, nonce):
++    from scripts.obsidia_p1_genesis_g4q_v1 import C675_ROOT
++
++    signer = extension._native_module("s13_c655_signer_reload", C675_ROOT / "src" / "g4q_lab_registry.py")
++    digest = extension.validate_candidate_mandate(mandate)["mandate_sha256"]
++    with registry._connection() as con:
++        version = int(registry._meta(con)["version"])
++    body = {"schema": "OBSIDIA_C655_LAB_MANDATE_EVENT_APPROVAL_V1",
++        "operation": "MANDATE_CANDIDATE_STAGED", "admin_id": registry.trust.admin_id,
++        "mandate_id": mandate["mandate_id"], "mandate_sha256": digest,
++        "nonce": nonce, "expected_registry_version": version,
++        "scope": "C655_CANDIDATE_STAGING_ONLY",
++        "expires_utc": (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat()}
++    approval = {**body, "signature_base64": signer.sign_object(admin, body)}
++    return extension.stage_candidate_mandate_with_native_event_lab(
++        db, mandate, registry=registry, nonce=nonce, approval=approval)
++
++
++def _mandate(mid, holder, function, jurisdiction, rights):
++    return prepare_authority_mandate(
++        mandate_id=mid, holder_id=holder, function=function, jurisdiction=jurisdiction,
++        rights=rights, duties=["preserve_confidentiality"], limits=["no_execution"],
++        origin_authority_ref="authority:lab-root", source_declaration_sha256="d" * 64,
++        provenance_refs=["fixture:s13-lab"], delegable_rights=[], delegation_conditions=[],
++        valid_from_utc="2026-01-01T00:00:00Z", expires_utc="2030-01-01T00:00:00Z",
++        authority_family="FUNCTIONAL", principal_kind="INDIVIDUAL")
++
++
++def test_s13_cross_jurisdiction_flow_binds_both_c655_mandates_without_transmission(tmp_path, monkeypatch):
++    c655, signer, registry, db, admin = _c655_lab(tmp_path, monkeypatch)
++    src = _mandate("S13-SRC", "actor:source", "function:sender", "jurisdiction:source",
++                   ["information:transmit"])
++    dst = _mandate("S13-DST", "actor:destination", "function:receiver", "jurisdiction:destination",
++                   ["entitlement:work-product"])
++    _stage(c655, signer, registry, db, admin, src, "s13-source-stage")
++    _stage(c655, signer, registry, db, admin, dst, "s13-destination-stage")
++    from scripts.obsidia_p1_vertical_convergence_v1 import evaluate_c655_linked_information_flow
++
++    result = evaluate_c655_linked_information_flow(
++        source_authority_request={"db_path": str(db), "mandate_id": "S13-SRC",
++            "identity": "actor:source", "function": "function:sender",
++            "jurisdiction": "jurisdiction:source", "operation": "information:transmit"},
++        destination_authority_request={"db_path": str(db), "mandate_id": "S13-DST",
++            "identity": "actor:destination", "function": "function:receiver",
++            "jurisdiction": "jurisdiction:destination", "operation": "entitlement:work-product"},
++        information_class="WORK_PRODUCT", purpose_ref="purpose:review",
++        source_obligations="SATISFIED", destination_entitlement_ref="entitlement:work-product",
++        consent_or_basis_ref="basis:fixture-only", provenance_ref="provenance:s13-lab",
++        mode="laboratory")
++    assert result["status"] == "LAB_C655_FLOW_SHAPE_MATCH_NOT_TRANSMITTED"
++    assert result["data_transferred"] is False
++    assert result["persistent_learning_permitted"] is False
++    assert result["rights_union_performed"] is False
++    assert result["recognized_authority"] is False
++    assert result["authorization_admissible"] is False
++    assert len(result["flow_binding_sha256"]) == 64
++
++    production = evaluate_c655_linked_information_flow(
++        source_authority_request={"db_path": str(db), "mandate_id": "S13-SRC",
++            "identity": "actor:source", "function": "function:sender",
++            "jurisdiction": "jurisdiction:source", "operation": "information:transmit"},
++        destination_authority_request={"db_path": str(db), "mandate_id": "S13-DST",
++            "identity": "actor:destination", "function": "function:receiver",
++            "jurisdiction": "jurisdiction:destination", "operation": "entitlement:work-product"},
++        information_class="WORK_PRODUCT", purpose_ref="purpose:review",
++        source_obligations="SATISFIED", destination_entitlement_ref="entitlement:work-product",
++        consent_or_basis_ref="basis:fixture-only", provenance_ref="provenance:s13-lab")
++    assert production["status"] == "HOLD"
++    assert production["reason"] == "C875_SOURCE_AND_DESTINATION_RESOLUTION_REQUIRED"
++
++
++def test_s13_os_layer_context_binds_os_responsibility_and_c655_scope(tmp_path, monkeypatch, capsys):
++    c655, signer, registry, db, admin = _c655_lab(tmp_path, monkeypatch)
++    mandate = _mandate("S13-OS0", "actor:builder", "function:builder", "jurisdiction:build",
++                       ["operation:plan"])
++    _stage(c655, signer, registry, db, admin, mandate, "s13-os0-stage-nonce")
++    from scripts.obsidia_os_authority_bindings_v1 import bind_native_layer_context
++
++    context = {"actor_ref": "actor:builder", "declared_identity_ref": "actor:builder",
++        "identity_state": "DECLARED_UNVERIFIED", "identity_evidence_refs": [],
++        "function_ref": "function:builder", "active_hat_ref": "S13-OS0",
++        "jurisdiction_ref": "jurisdiction:build", "domain_ref": "domain:runtime",
++        "requested_action_ref": "operation:plan", "capability_ref": "capability:build_plan",
++        "habilitation_ref": "S13-OS0", "provenance_ref": "provenance:s13-test",
++        "information_class": "WORK_PRODUCT", "purpose_ref": "purpose:plan",
++        "obligation_refs": ["obligation:preserve_wip"], "limit_refs": ["limit:no_execute"],
++        "competent_authority_ref": "authority:lab-root", "evidence_refs": ["fixture:s13"]}
++    result = bind_native_layer_context(os_id="OS0", context_input=context,
++        required_scope="BUILD_PLAN_CANDIDATE", c655_authority_request={
++            "db_path": str(db), "mandate_id": "S13-OS0", "identity": "actor:builder",
++            "function": "function:builder", "jurisdiction": "jurisdiction:build",
++            "operation": "operation:plan"})
++    assert result["status"] == "OS_CONTEXT_BOUND_NOT_AUTHORIZING"
++    assert result["layer_responsibility"] == "ENGINE"
++    assert result["c655_authority_candidate"]["recognized_authority"] is False
++    assert result["execution_authorized"] is False
++
++    context_path = tmp_path / "os0-context.json"
++    request_path = tmp_path / "os0-c655-request.json"
++    context_path.write_text(json.dumps(context), encoding="utf-8")
++    request_path.write_text(json.dumps({"db_path": str(db), "mandate_id": "S13-OS0",
++        "identity": "actor:builder", "function": "function:builder",
++        "jurisdiction": "jurisdiction:build", "operation": "operation:plan"}), encoding="utf-8")
++    from scripts.obsidia_build import main as build_main
++    assert build_main(["candidate build plan", "--constitutional-context", str(context_path),
++        "--c655-authority-request", str(request_path)]) == 0
++    assert "OS_CONTEXT_BOUND_NOT_AUTHORIZING" in capsys.readouterr().out
++
++
++def test_s14_governance_cli_transmits_os4_context_to_native_consumer(tmp_path, monkeypatch):
++    c655, signer, registry, db, admin = _c655_lab(tmp_path, monkeypatch)
++    mandate = _mandate("S14-OS4", "actor:translator", "function:os4_translation",
++        "jurisdiction:translation", ["action:translate_untrusted_observation"])
++    _stage(c655, signer, registry, db, admin, mandate, "s14-os4-stage-nonce")
++    observation = {"domain": "agriculture_irrigation", "metric": "soil_moisture",
++        "dimension": "relative_humidity", "value": 12, "unit": "percent",
++        "evidence_ref": "fixture:s14-os4"}
++    context = {"actor_ref": "actor:translator", "declared_identity_ref": "actor:translator",
++        "identity_state": "DECLARED_UNVERIFIED", "identity_evidence_refs": [],
++        "function_ref": "function:os4_translation", "active_hat_ref": "S14-OS4",
++        "jurisdiction_ref": "jurisdiction:translation",
++        "domain_ref": "domain:agriculture_irrigation",
++        "requested_action_ref": "action:translate_untrusted_observation",
++        "capability_ref": "capability:os4_translate_only", "habilitation_ref": "S14-OS4",
++        "provenance_ref": "fixture:s14-os4", "information_class": "UNKNOWN_UNTRUSTED",
++        "purpose_ref": "purpose:canonical_measure_candidate",
++        "obligation_refs": ["obligation:preserve_source_value"],
++        "limit_refs": ["limit:no_measure_qualification", "limit:no_execution"],
++        "competent_authority_ref": "authority:lab-root", "evidence_refs": ["fixture:s14-os4"]}
++    registry_payload = {"schema": "OBSIDIA_OS4_MAPPING_REGISTRY_V1", "registry_version": "1",
++        "decision_authority": "KX108_ONLY", "mappings": [{
++            "domain": "agriculture_irrigation", "metric": "soil_moisture",
++            "dimension": "relative_humidity", "source_unit": "percent",
++            "canonical_unit": "ratio", "scale": "0.01", "mapping_ref": "candidate:s14",
++            "version": "1", "issuer_ref": None, "qualification_ref": None,
++            "revocation_ref": None}]}
++    payload = {"observation": observation, "registry": registry_payload,
++        "constitutional_context": context,
++        "c655_authority_request": {"db_path": str(db), "mandate_id": "S14-OS4",
++            "identity": "actor:translator", "function": "function:os4_translation",
++            "jurisdiction": "jurisdiction:translation",
++            "operation": "action:translate_untrusted_observation"}}
++    from obsidia_governance_cli_v1 import dispatch_command
++    result = dispatch_command("os4-registry-evaluate", payload=payload)
++    assert result["status"] == "HOLD"
++    context_result = result["os4_result"]["constitutional_jurisdiction_context"]
++    assert context_result["native_context_supplied"] is True
++    assert context_result["c655_authority_candidate_consumed"] is True
++    assert context_result["canonical_translation_authorized"] is False
++    assert result["os4_result"]["trust_verified"] is False
++    assert result["execution_authorized"] is False
++
++
++def test_s13_transaction_spine_names_guard_flow_and_recovery_stages():
++    from scripts.obsidia_p1_vertical_convergence_v1 import build_transaction_evidence_spine
++
++    result = build_transaction_evidence_spine([])
++    assert result["status"] == "STRUCTURE_VALID_CANDIDATE"
++    assert {"C655_REGISTRAR_EVENT", "C675_ANCHOR", "C875_AUTHORITY_RESOLUTION",
++            "JURISDICTION_FLOW", "GUARD_DECISION", "BINDER_PREPARATION",
++            "WRITER_WAL", "ROLLBACK_OR_RECOVERY"}.issubset(set(result["missing_stages"]))
++    assert result["evidence_fabricated"] is False
++    assert result["execution_authorized"] is False
++
++
++def test_s13_native_active_hold_storage_runs_only_in_temporary_lab(tmp_path):
++    from scripts import obsidia_bounded_mission_v0 as mission
++    work_unit = mission._WU
++
++    repo = tmp_path / "lab-repo"
++    repo.mkdir()
++    subprocess.run(["git", "init", str(repo)], check=True, capture_output=True, text=True)
++    subprocess.run(["git", "-C", str(repo), "-c", "user.name=Lab", "-c",
++                    "user.email=lab@example.invalid", "commit", "--allow-empty", "-m", "lab"],
++                   check=True, capture_output=True, text=True)
++    base = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True,
++                          capture_output=True, text=True).stdout.strip()
++    wt_path = tmp_path / "lab-worktree"
++    created = work_unit.create_isolated_work_unit(repo_root=repo, base_sha=base,
++        branch_name="p1-s13-hold-lab", worktree_path=wt_path,
++        work_unit_id="p1-s13-hold-lab", main_worktree_path=repo)
++    assert created["status"] == work_unit.WORK_UNIT_CREATED
++    mission_root = tmp_path / "mission-store"
++    created_mission = mission.create_bounded_mission(
++        objective="isolated native HOLD-path exercise", repository_identity="temporary-lab-repo",
++        canonical_base_sha=base, branch_name="p1-s13-hold-lab", worktree_path=wt_path,
++        main_worktree_path=repo,
++        scope={"allowed_operation_shapes": ["APPLY_CANDIDATE_PATCH"],
++               "allowed_target_paths": ["fixture.txt"], "max_actions": 1,
++               "max_retries_per_action": 0},
++        human_mandate_reference="fixture:s13-non-authorizing-lab",
++        mission_store_dir=mission_root, created_by="LAB_FIXTURE")
++    assert created_mission["status"] == mission.STATUS_MISSION_CREATED
++    bound = mission.bind_work_unit(mission_id=created_mission["mission_id"],
++        work_unit=created["work_unit"], mission_store_dir=mission_root)
++    assert bound["status"] == mission.STATUS_WORKTREE_BOUND, bound
++    opened = mission.open_mission_hold(mission_id=created_mission["mission_id"],
++        hold_type="SECURITY_OR_PROTECTED_BOUNDARY", reason="lab hold reason",
++        question_for_human="lab review question", evidence_refs=["fixture:s13-hold"],
++        bounded_options=["MAINTAIN_HOLD", "REQUEST_MORE_EVIDENCE"],
++        action_ref={"source": "fixture:s13"}, mission_store_dir=mission_root,
++        hold_store_dir=tmp_path / "hold-store")
++    assert opened["status"] == mission.STATUS_HOLD_OPENED
++    projection = mission.project_mission(mission_id=created_mission["mission_id"],
++        mission_store_dir=mission_root, hold_store_dir=tmp_path / "hold-store")
++    assert projection["current_state"] == mission.S_HELD
++    assert opened["hold_resolution_cannot_mutate_target"] is True
++    assert (tmp_path / "hold-store" / f"{opened['hold_id']}.json").is_file()
++    assert str(tmp_path).lower() in str(wt_path).lower()
++
++
++def test_s13_os4_binds_supplied_context_to_exact_observation():
++    from obsidia_os4_registry_sigma_bridge_v1 import evaluate_os4_registry_sigma_readonly
++
++    observation = {"domain": "agriculture_irrigation", "metric": "soil_moisture",
++        "dimension": "relative_humidity", "value": 12, "unit": "percent",
++        "evidence_ref": "local:unattested"}
++    registry = {"schema": "OBSIDIA_OS4_MAPPING_REGISTRY_V1", "registry_version": "1",
++        "decision_authority": "KX108_ONLY", "mappings": [{
++            "domain": "agriculture_irrigation", "metric": "soil_moisture",
++            "dimension": "relative_humidity", "source_unit": "percent",
++            "canonical_unit": "ratio", "scale": "0.01", "mapping_ref": "candidate:001",
++            "version": "1", "issuer_ref": None, "qualification_ref": None,
++            "revocation_ref": None}]}
++    context = {"actor_ref": "actor:unknown_external_measurement_source",
++        "declared_identity_ref": None, "identity_state": "NOT_PROVIDED",
++        "identity_evidence_refs": [], "function_ref": "function:os4_translation",
++        "active_hat_ref": "hat:os4_translate_readonly",
++        "jurisdiction_ref": "jurisdiction:unknown_external_source",
++        "domain_ref": "domain:agriculture_irrigation",
++        "requested_action_ref": "action:translate_untrusted_observation",
++        "capability_ref": "capability:os4_translate_only", "habilitation_ref": None,
++        "provenance_ref": "local:unattested", "information_class": "UNKNOWN_UNTRUSTED",
++        "purpose_ref": "purpose:canonical_measure_candidate",
++        "obligation_refs": ["obligation:preserve_source_value", "obligation:no_authority_inference"],
++        "limit_refs": ["limit:no_measure_qualification", "limit:no_execution"],
++        "competent_authority_ref": None, "evidence_refs": ["local:unattested"]}
++    result = evaluate_os4_registry_sigma_readonly(observation, registry,
++        constitutional_context=context)
++    assert result["status"] == "CANDIDATE_ONLY"
++    assert result["constitutional_jurisdiction_context"]["native_context_supplied"] is True
++    assert result["constitutional_jurisdiction_context"]["information_flow_qualified"] is False
++    assert result["kx108_gate"] == "HOLD"
++    assert result["execution_authorized"] is False
++
++    mismatch = evaluate_os4_registry_sigma_readonly(observation, registry,
++        constitutional_context={**context, "provenance_ref": "other:source"})
++    assert mismatch["status"] == "HOLD"
++    assert mismatch["reason"] == "OS4_CONTEXT_OBSERVATION_BINDING_MISMATCH"
++
++
++def test_s13_os3_does_not_send_text_to_unrecognized_remote_domain():
++    from periphery.agents.agent_obsidure import OSTradClient
++
++    result = OSTradClient(api_base="https://translation.example.invalid").translate_and_build_ir(
++        "synthetic public test phrase", session_id="s13-no-remote")
++    assert result.source.startswith("OFFLINE")
++    assert result.constitutional_binding_error == "OS3_REMOTE_FLOW_AUTHORITY_NOT_RECOGNIZED"
++
++
++def test_s13_os3_consumes_candidate_authority_and_keeps_remote_transfer_held(tmp_path, monkeypatch):
++    c655, signer, registry, db, admin = _c655_lab(tmp_path, monkeypatch)
++    mandate = _mandate("S13-OS3", "actor:reviewer", "function:reverse",
++                       "jurisdiction:local", ["action:translate_reverse"])
++    _stage(c655, signer, registry, db, admin, mandate, "s13-os3-stage-nonce")
++    from periphery.agents.agent_obsidure import OSTradClient
++
++    context = {"actor_ref": "actor:reviewer", "declared_identity_ref": "actor:reviewer",
++        "identity_state": "DECLARED_UNVERIFIED", "identity_evidence_refs": [],
++        "function_ref": "function:reverse", "active_hat_ref": "S13-OS3",
++        "jurisdiction_ref": "jurisdiction:local", "domain_ref": "domain:translation",
++        "requested_action_ref": "action:translate_reverse", "capability_ref": "capability:os3",
++        "habilitation_ref": "S13-OS3", "provenance_ref": "provenance:s13-os3",
++        "information_class": "PUBLIC", "purpose_ref": "purpose:translation",
++        "obligation_refs": ["obligation:preserve-provenance"],
++        "limit_refs": ["limit:advisory-only"], "competent_authority_ref": None,
++        "evidence_refs": ["fixture:s13-os3"]}
++    result = OSTradClient(api_base="https://translation.example.invalid").translate_and_build_ir(
++        "synthetic public test phrase", session_id="s13-bound-os3",
++        constitutional_context=context, c655_authority_request={
++            "db_path": str(db), "mandate_id": "S13-OS3", "identity": "actor:reviewer",
++            "function": "function:reverse", "jurisdiction": "jurisdiction:local",
++            "operation": "action:translate_reverse"})
++    assert result.constitutional_binding["status"] == "OS_CONTEXT_BOUND_NOT_AUTHORIZING"
++    assert result.constitutional_binding["c655_authority_candidate"]["recognized_authority"] is False
++    assert result.constitutional_binding_error == "OS3_REMOTE_FLOW_AUTHORITY_NOT_RECOGNIZED"
++    # An explicit constitutional binding that is not recognized keeps this
++    # dependent translation on HOLD; it must not fall through to local
++    # translation after the remote authority check fails.
++    assert result.source == "HOLD"
++    assert result.intent == ""
++    assert result.risk_flags == []
++
++
++def test_s13_native_update_binds_context_into_unsigned_pre_request_without_authorizing(tmp_path, monkeypatch):
++    c655, signer, registry, db, admin = _c655_lab(tmp_path / "authority-store", monkeypatch)
++    mandate = _mandate("S13-PRE", "actor:builder", "function:builder", "jurisdiction:build",
++                       ["UPDATE_TARGET_FROM_SOURCE"])
++    _stage(c655, signer, registry, db, admin, mandate, "s13-pre-stage-nonce")
++    from apps.obsidia_api.brody_desired_state_planner import DesiredTargetState
++    from periphery.agents.obsidure_repair_contract import RepairRequest
++    from scripts.obsidia_governed_build_convergence_v1 import evaluate_native_update
++
++    target_path = "periphery/existing_native_probe.py"
++    target = tmp_path / "repo" / target_path
++    target.parent.mkdir(parents=True)
++    target.write_text('class Calibrator:\n    def calibrate(self, value: str) -> str:\n        return "OLD"\n', encoding="utf-8")
++    repo = tmp_path / "repo"
++    subprocess.run(["git", "init", "-b", "s13-native-update"], cwd=repo,
++        check=True, capture_output=True, text=True)
++    subprocess.run(["git", "-c", "user.name=Lab", "-c", "user.email=lab@example.invalid",
++        "add", target_path], cwd=repo, check=True, capture_output=True, text=True)
++    subprocess.run(["git", "-c", "user.name=Lab", "-c", "user.email=lab@example.invalid",
++        "commit", "-m", "s13 lab fixture"], cwd=repo, check=True, capture_output=True, text=True)
++    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local-app-data"))
++    request = RepairRequest(origin="BRODY", objective="update one isolated candidate fixture",
++        failure_mode="SEMANTIC_REPAIR_REQUIRED", repo_targets=[target_path],
++        summary="Synthetic S13 PRE context binding")
++    desired = DesiredTargetState(path=target_path, classes=[{"name": "Calibrator", "methods": [{
++        "name": "calibrate", "args": [{"name": "self", "annotation": ""},
++        {"name": "value", "annotation": "str"}], "returns": "str",
++        "body": [{"kind": "RETURN", "expr": {"kind": "CONSTANT", "value": "NEW"}}]}]}])
++    context = {"actor_ref": "actor:builder", "declared_identity_ref": "actor:builder",
++        "identity_state": "DECLARED_UNVERIFIED", "identity_evidence_refs": [],
++        "function_ref": "function:builder", "active_hat_ref": "S13-PRE",
++        "jurisdiction_ref": "jurisdiction:build", "domain_ref": "domain:runtime",
++        "requested_action_ref": "UPDATE_TARGET_FROM_SOURCE", "capability_ref": "capability:build-update",
++        "habilitation_ref": "S13-PRE", "provenance_ref": "provenance:s13-pre",
++        "information_class": "WORK_PRODUCT", "purpose_ref": "purpose:prepare-update",
++        "obligation_refs": ["obligation:preserve-target"], "limit_refs": ["limit:no-real-write"],
++        "competent_authority_ref": "authority:lab-root", "evidence_refs": ["fixture:s13-pre"]}
++    result = evaluate_native_update(repair_request=request, desired_state=desired,
++        repo_root=repo, session_id="s13-native-update-context",
++        constitutional_context=context, c655_authority_request={
++            "db_path": str(db), "mandate_id": "S13-PRE", "identity": "actor:builder",
++            "function": "function:builder", "jurisdiction": "jurisdiction:build",
++            "operation": "UPDATE_TARGET_FROM_SOURCE"})
++    linked = result["constitutional_context_binding"]
++    pre = result["kx108_pre"]
++    assert linked["status"] == "OS_CONTEXT_BOUND_NOT_AUTHORIZING"
++    assert linked["authority_recognized"] is False
++    persisted_request = json.loads(Path(pre["approval_request"]["path"]).read_text(encoding="utf-8"))
++    assert persisted_request["constitutional_context_binding"]["context_binding_sha256"] == linked["context_binding_sha256"]
++    assert persisted_request["constitutional_context_consumed_by_kx108"] is False
++    assert linked["effective_qualification"]["state"] == "UNQUALIFIED"
++    qualification_sidecar = Path(pre["constitutional_qualification_binding_path"])
++    persisted_qualification = json.loads(qualification_sidecar.read_text(encoding="utf-8"))
++    assert persisted_qualification["binding"]["effective_qualification"]["state"] == "UNQUALIFIED"
++    assert persisted_qualification["consumed_by_kx108"] is False
++    assert result["obsidure_native"]["execution_authorized"] is False
++    assert result["writer_post"]["governed_writer_invoked"] is False
++    assert target.read_text(encoding="utf-8").endswith('return "OLD"\n')
+--- /dev/null
++++ current/tests/integration/test_p1_s14_obsidure_cli_context.py
+@@ -0,0 +1,114 @@
++from __future__ import annotations
++
++import json
++import hashlib
++from types import SimpleNamespace
++
++import scripts.obsidure_cli as cli
++from scripts.obsidia_governed_build_convergence_v1 import verify_proposal_governance_binding
++
++
++def _write_inputs(tmp_path):
++    context = {"schema": "CONTEXT_CANDIDATE", "scope": "OS3_REVERSE_READONLY_CANDIDATE"}
++    request = {"mandate_id": "lab-mandate", "identity": "lab-actor"}
++    context_path = tmp_path / "context.json"
++    request_path = tmp_path / "c655-request.json"
++    context_path.write_text(json.dumps(context), encoding="utf-8")
++    request_path.write_text(json.dumps(request), encoding="utf-8")
++    return context, request, context_path, request_path
++
++
++def test_obsidure_cli_dry_run_forwards_context_to_native_audit(tmp_path, monkeypatch):
++    context, request, context_path, request_path = _write_inputs(tmp_path)
++    seen = {}
++
++    class FakeAgent:
++        _max_cycles = None
++        _cycle = 0
++        proposals = []
++
++        def __init__(self, **kwargs):
++            pass
++
++        def phase_a_audit(self, objective, **kwargs):
++            seen.update(kwargs)
++            return SimpleNamespace(intent="inspect", source="offline", risk_flags=[])
++
++    monkeypatch.setattr(cli, "_IMPORT_OK", True)
++    monkeypatch.setattr(cli, "AgentObsidure", FakeAgent)
++    monkeypatch.setattr("sys.argv", ["obsidure", "--objective", "review", "--dry-run", "--quiet",
++                                     "--constitutional-context", str(context_path),
++                                     "--c655-authority-request", str(request_path)])
++
++    assert cli.main() == 0
++    assert seen == {"constitutional_context": context, "c655_authority_request": request}
++
++
++def test_obsidure_cli_candidate_cycle_forwards_context(tmp_path, monkeypatch):
++    context, request, context_path, request_path = _write_inputs(tmp_path)
++    seen = {}
++
++    class FakeAgent:
++        _max_cycles = None
++        _cycle = 0
++        proposals = []
++
++        def __init__(self, **kwargs):
++            pass
++
++        def run_cycle(self, objective, **kwargs):
++            seen.update(kwargs)
++            return SimpleNamespace(proposal_id="lab-proposal", patches=[])
++
++    monkeypatch.setattr(cli, "_IMPORT_OK", True)
++    monkeypatch.setattr(cli, "AgentObsidure", FakeAgent)
++    monkeypatch.setattr("sys.argv", ["obsidure", "--objective", "review", "--quiet",
++                                     "--constitutional-context", str(context_path),
++                                     "--c655-authority-request", str(request_path)])
++
++    assert cli.main() == 0
++    assert seen == {"constitutional_context": context, "c655_authority_request": request}
++
++
++def test_obsidure_cli_rejects_unpaired_context_input(tmp_path, monkeypatch):
++    _, _, context_path, _ = _write_inputs(tmp_path)
++
++    class NoConstruction:
++        def __init__(self, **kwargs):
++            raise AssertionError("must reject before creating the agent")
++
++    monkeypatch.setattr(cli, "_IMPORT_OK", True)
++    monkeypatch.setattr(cli, "AgentObsidure", NoConstruction)
++    monkeypatch.setattr("sys.argv", ["obsidure", "--objective", "review", "--quiet",
++                                     "--constitutional-context", str(context_path)])
++
++    assert cli.main() == 2
++
++
++def test_brody_proposal_governance_binding_is_integrity_linked_not_authorizing():
++    body = {
++        "schema": "OBSIDIA_BRODY_PROPOSAL_GOVERNANCE_BINDING_CANDIDATE_V1",
++        "proposal_id": "proposal-lab",
++        "proposal_sha256": "a" * 64,
++        "candidate_patch_sha256": "b" * 64,
++        "candidate_only": True,
++        "issuer_authenticated_by_binding": False,
++        "qualification_is_execution_permission": False,
++        "consumed_by_sigma": False,
++        "consumed_by_kx108": False,
++        "execution_authorized": False,
++    }
++    binding = {**body, "binding_sha256": hashlib.sha256(json.dumps(
++        body, sort_keys=True, separators=(",", ":"), ensure_ascii=False
++    ).encode("utf-8")).hexdigest()}
++
++    review = verify_proposal_governance_binding(binding, proposal_id="proposal-lab",
++        proposal_sha256="a" * 64, candidate_patch_sha256="b" * 64)
++    assert review["status"] == "LOCAL_INTEGRITY_VERIFIED_CANDIDATE"
++    assert review["execution_authorized"] is False
++    assert review["consumed_by_kx108"] is False
++
++    altered = {**binding, "qualification_is_execution_permission": True}
++    rejected = verify_proposal_governance_binding(altered, proposal_id="proposal-lab",
++        proposal_sha256="a" * 64, candidate_patch_sha256="b" * 64)
++    assert rejected["status"] == "HOLD"
+--- /dev/null
++++ current/tests/integration/test_product_structural_router_v1.py
+@@ -0,0 +1,169 @@
++from __future__ import annotations
++
++import sys
++import importlib.util
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from obsidia_ir_l2_v1 import decode_ir_to_value
++from obsidia_product_structural_router_v1 import translate_product_input
++
++
++def _request():
++    return {
++        "schema": "OBSIDIA_PRODUCT_REQUEST_V1", "request_id": "router-01",
++        "domain": "facility_ops", "intent": "record an asset reading",
++        "operation": "inspect_asset", "actor_ref": "client:actor:7",
++        "organization_ref": "client:org:3",
++        "operation_payload": {"metric_name": "temperature", "value": 19.5,
++                              "unit": "degC", "evidence": "client:evidence:1",
++                              "reported_unit": "degC", "normalized_unit": "degC"},
++        "evidence_refs": ["client:evidence:1"], "purpose": "review",
++        "jurisdiction_ref": "client:site:3",
++    }
++
++
++def _contract():
++    return {
++        "schema": "OBSIDIA_UDIP_DOMAIN_CONTRACT_V1",
++        "contract_ref": "client:contract:facility_ops:v1", "version": "1",
++        "domain_id": "facility_ops", "operation": "inspect_asset",
++        "bindings": {"metric": "operation_payload.metric_name",
++                     "value": "operation_payload.value",
++                     "unit": "operation_payload.unit",
++                     "evidence_ref": "operation_payload.evidence"},
++        "required_payload_fields": ["metric_name", "value", "unit", "evidence"],
++        "consistency_groups": [["operation_payload.unit",
++                                "operation_payload.reported_unit",
++                                "operation_payload.normalized_unit"]],
++    }
++
++
++def _context():
++    return {
++        "actor_ref": "client:actor:7", "declared_identity_ref": "client:actor:7",
++        "identity_state": "DECLARED_UNVERIFIED", "identity_evidence_refs": [],
++        "function_ref": "maintenance_reviewer", "active_hat_ref": "client:hat:review",
++        "jurisdiction_ref": "client:site:3", "domain_ref": "facility_ops",
++        "requested_action_ref": "inspect_asset", "capability_ref": "client:capability:observe",
++        "habilitation_ref": "client:mandate:pending", "provenance_ref": "client:source:1",
++        "information_class": "WORK_PRODUCT", "purpose_ref": "review",
++        "obligation_refs": ["obligation:record-source"], "limit_refs": ["limit:no-write"],
++        "competent_authority_ref": "client:authority:declared",
++        "evidence_refs": ["client:evidence:1"],
++    }
++
++
++def test_product_intake_selects_ir_and_existing_os4_consumer_when_contracts_supplied():
++    result = translate_product_input(
++        source_format="PRODUCT_REQUEST", source=_request(), source_ref="client:req:router",
++        domain_contract=_contract(), organization_context=_context())
++    assert result["status"] == "PRODUCT_TRANSLATION_CANDIDATE"
++    assert result["capability"]["selection_basis"] == "EXACT_ALLOWLIST_MATCH"
++    assert decode_ir_to_value(result["structural_ir"]) == _request()
++    assert result["consumer_handoff"] == "OS4_SIGMA_READONLY_V1"
++    assert result["product_translation"]["native_consumer_result"]["kx108_gate"] == "HOLD"
++    assert result["execution_authorized"] is False
++    assert result["action_ticket_issued"] is False
++    assert result["target_mutated"] is False
++
++
++def test_product_request_without_context_or_domain_contract_stays_structural_only():
++    result = translate_product_input(source_format="PRODUCT_REQUEST", source=_request(),
++                                     source_ref="client:req:router")
++    assert result["status"] == "STRUCTURAL_TRANSLATION_CANDIDATE"
++    assert result["consumer_handoff"] == "NOT_PERFORMED_DEPENDENCIES_MISSING"
++    assert "DOMAIN_CONTRACT_REQUIRED" in result["unresolved"]
++    assert result["structural_ir_verified"] is True
++
++
++def test_observation_is_transmitted_to_existing_readonly_os4_consumer():
++    observation = {"domain": "external_lab", "metric": "temperature", "value": 21,
++                   "unit": "degC", "evidence_ref": "client:evidence:reading"}
++    result = translate_product_input(source_format="DOMAIN_OBSERVATION",
++                                     source=observation, source_ref="client:obs:1")
++    assert result["consumer_handoff"] == "OS4_SIGMA_READONLY_V1"
++    assert result["native_consumer_result"]["input_ir_verified"] is True
++    assert result["native_consumer_result"]["kx108_gate"] == "HOLD"
++    assert result["native_consumer_result"]["execution_authorized"] is False
++
++
++def test_unknown_capability_and_bad_source_do_not_fall_through_to_other_adapter():
++    unknown = translate_product_input(source_format="UNKNOWN_FILE", source={"x": 1},
++                                      source_ref="client:file:1")
++    malformed = translate_product_input(source_format="JSON_TEXT", source="{bad",
++                                        source_ref="client:file:2")
++    assert unknown["reason"] == "TRANSLATION_CAPABILITY_UNAVAILABLE"
++    assert unknown["capability_selection"] == "REFUSED_UNKNOWN_FORMAT"
++    assert malformed["status"] == "HOLD"
++    assert malformed["reason"].startswith("STRUCTURAL_ADAPTER_REFUSED:")
++
++
++def test_verified_industrial_ir_can_be_handed_to_historical_readonly_packet_and_checker():
++    fixture = ROOT / "tests" / "fixtures" / "p1_kx108_historical"
++
++    def load(name, file):
++        spec = importlib.util.spec_from_file_location(name, fixture / file)
++        assert spec and spec.loader
++        module = importlib.util.module_from_spec(spec)
++        sys.modules[name] = module
++        spec.loader.exec_module(module)
++        return module
++
++    packet = load("router_context_packet_v2", "context_packet_builder_v2.py")
++    boundary = load("router_x108_context_boundary", "x108_context_boundary.py")
++    from obsidia_ir_l2_v1 import encode_value_to_ir
++
++    ir = encode_value_to_ir({"dom": {"tag": "button", "role": "button"}},
++                            source_ref="lab:dom:snapshot",
++                            source_provenance="BROWSER_DOM_PROVIDER_CAPTURE_CLAIM")
++    result = translate_product_input(
++        source_format="VERIFIED_IR_VALUE", source=ir, source_ref="lab:dom:snapshot",
++        packet_builder=packet.build_context_packet_v2,
++        native_boundary_checker=boundary.check_x108_context_boundary)
++    assert result["consumer_handoff"] == "KX108_NATIVE_READONLY_SUBSET_CHECK"
++    assert result["native_consumer_identity"] == "INJECTED_NOT_AUTHENTICATED_BY_ROUTER"
++    assert result["native_consumer_result"]["status"] == \
++        "READONLY_CONTEXT_BOUNDARY_CHECK_PASS"
++    assert result["native_consumer_result"]["conformance"][
++        "full_readonlyboundary_binding"] == "NOT_PROVEN"
++    assert result["execution_authorized"] is False
++
++
++def test_verified_industrial_event_trace_uses_same_readonly_consumer_without_execution():
++    fixture = ROOT / "tests" / "fixtures" / "p1_kx108_historical"
++
++    def load(name, file):
++        spec = importlib.util.spec_from_file_location(name, fixture / file)
++        assert spec and spec.loader
++        module = importlib.util.module_from_spec(spec)
++        sys.modules[name] = module
++        spec.loader.exec_module(module)
++        return module
++
++    packet = load("router_trace_context_packet_v2", "context_packet_builder_v2.py")
++    boundary = load("router_trace_x108_context_boundary", "x108_context_boundary.py")
++    from obsidia_ir_trace_v1 import encode_trace_events
++
++    trace = encode_trace_events(
++        [{"primitive": "CALL", "source_ref": "lab:http:call",
++          "payload": {"method": "GET", "url": "http://127.0.0.1/items",
++                      "path_template": "/items", "parameters": {},
++                      "request_body_sha256": "0" * 64,
++                      "request_body_media_type": "none"},
++          "capture": "HTTPX_REQUEST_EVENT_HOOK", "observed_monotonic_ns": 100,
++          "phase": "DURING_EXECUTION"}],
++        source_ref="lab:http:sequence", capture_window=(99, 101),
++        profile="HTTPX_OPENAPI_LOCAL_CAPTURE_V1")
++    result = translate_product_input(
++        source_format="VERIFIED_IR_TRACE", source=trace,
++        source_ref="lab:http:sequence",
++        packet_builder=packet.build_context_packet_v2,
++        native_boundary_checker=boundary.check_x108_context_boundary)
++    assert result["capability"]["adapter"] == "IR_TRACE_VERIFIER_V1"
++    assert result["native_consumer_result"]["status"] == \
++        "READONLY_CONTEXT_BOUNDARY_CHECK_PASS"
++    assert result["native_consumer_result"]["runtime_invoked"] is False
++    assert result["execution_authorized"] is False
+--- /dev/null
++++ current/tests/integration/test_product_translator_v1.py
+@@ -0,0 +1,181 @@
++from __future__ import annotations
++
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from obsidia_product_translator_v1 import translate_product_request
++from obsidia_ir_l2_v1 import decode_ir_to_value
++from obsidia_governance_cli_v1 import dispatch_command
++
++
++def _request(domain="facility_ops", operation="inspect_asset"):
++    return {
++        "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
++        "request_id": "demo-request-01",
++        "domain": domain,
++        "intent": "record an asset reading",
++        "operation": operation,
++        "actor_ref": "client:actor:7",
++        "organization_ref": "client:org:3",
++        "operation_payload": {
++            "metric_name": "temperature",
++            "value": 19.5,
++            "unit": "degC",
++            "evidence": "client:evidence:reading-1",
++            "reported_unit": "degC",
++            "normalized_unit": "degC",
++        },
++        "evidence_refs": ["client:evidence:reading-1"],
++        "purpose": "maintenance review",
++        "jurisdiction_ref": "client:site:3",
++    }
++
++
++def _contract(domain="facility_ops", operation="inspect_asset"):
++    return {
++        "schema": "OBSIDIA_UDIP_DOMAIN_CONTRACT_V1",
++        "contract_ref": f"client:contract:{domain}:v1",
++        "version": "1",
++        "domain_id": domain,
++        "operation": operation,
++        "bindings": {
++            "metric": "operation_payload.metric_name",
++            "value": "operation_payload.value",
++            "unit": "operation_payload.unit",
++            "evidence_ref": "operation_payload.evidence",
++        },
++        "required_payload_fields": ["metric_name", "value", "unit", "evidence"],
++        "consistency_groups": [[
++            "operation_payload.unit", "operation_payload.reported_unit",
++            "operation_payload.normalized_unit",
++        ]],
++    }
++
++
++def _context():
++    return {
++        "actor_ref": "client:actor:7", "declared_identity_ref": "client:actor:7",
++        "identity_state": "DECLARED_UNVERIFIED", "identity_evidence_refs": [],
++        "function_ref": "maintenance_reviewer", "active_hat_ref": "client:hat:review",
++        "jurisdiction_ref": "client:site:3", "domain_ref": "facility_ops",
++        "requested_action_ref": "inspect_asset", "capability_ref": "client:capability:observe",
++        "habilitation_ref": "client:mandate:pending", "provenance_ref": "client:source:1",
++        "information_class": "WORK_PRODUCT", "purpose_ref": "maintenance review",
++        "obligation_refs": ["obligation:record-source"], "limit_refs": ["limit:no-write"],
++        "competent_authority_ref": "client:authority:declared",
++        "evidence_refs": ["client:evidence:reading-1"],
++    }
++
++
++def _run(request=None, contract=None, context=None):
++    return translate_product_request(
++        request=_request() if request is None else request,
++        domain_contract=_contract() if contract is None else contract,
++        organization_context=_context() if context is None else context,
++    )
++
++
++def test_known_domain_translation_preserves_units_sources_and_stays_unqualified():
++    result = _run()
++    assert result["status"] == "PRODUCT_TRANSLATION_CANDIDATE"
++    assert result["canonical_observation"] == {
++        "domain": "facility_ops", "metric": "temperature", "value": 19.5,
++        "unit": "degC", "evidence_ref": "client:evidence:reading-1",
++    }
++    assert decode_ir_to_value(result["structural_ir"]) == _request()
++    assert decode_ir_to_value(result["os4_input_ir"]) == result["canonical_observation"]
++    assert result["translation_trace"]["source_units_preserved"] is True
++    assert result["translation_trace"]["domain_contract_authenticity"] == "UNVERIFIED_CALLER_DECLARATION"
++    assert result["translation_stages"]["B_SEMANTIC_QUALIFICATION"] == "NOT_ESTABLISHED"
++    assert result["translation_trace"]["transformation"]["causal_uniqueness"] == "NOT_ESTABLISHED"
++    assert result["organization_context"]["status"] == "CONTEXT_STRUCTURE_VALID_UNQUALIFIED"
++    assert result["native_consumer_result"]["kx108_gate"] == "HOLD"
++    assert result["decision_authority"] == "KX108_ONLY"
++    assert result["execution_authorized"] is False
++
++
++def test_external_domain_uses_explicit_contract_without_global_domain_rules():
++    request = _request(domain="external_energy")
++    contract = _contract(domain="external_energy")
++    result = _run(request, contract)
++    assert result["status"] == "PRODUCT_TRANSLATION_CANDIDATE"
++    assert result["canonical_observation"]["domain"] == "external_energy"
++    assert result["native_consumer_result"]["decision_authority"] == "KX108_ONLY"
++
++
++def test_unknown_domain_without_contract_holds_and_keeps_canonical_request():
++    result = translate_product_request(
++        request=_request(domain="unknown_domain"), domain_contract=None,
++        organization_context=_context(),
++    )
++    assert result["status"] == "HOLD"
++    assert result["reason"] == "DOMAIN_CONTRACT_REQUIRED"
++    assert result["canonical_operation"]["domain_ref"] == "unknown_domain"
++    assert result["execution_authorized"] is False
++
++
++def test_contract_consistency_conflict_holds():
++    request = _request()
++    request["operation_payload"]["normalized_unit"] = "fahrenheit"
++    result = _run(request)
++    assert result["reason"].startswith("DOMAIN_CONTRACT_CONTRADICTION:")
++    assert result["execution_authorized"] is False
++
++
++def test_missing_contract_input_holds_with_exact_missing_field():
++    request = _request()
++    del request["operation_payload"]["metric_name"]
++    result = _run(request)
++    assert result["reason"] == "DOMAIN_OPERATION_FIELDS_MISSING:metric_name"
++
++
++def test_authority_injection_in_request_is_rejected():
++    request = _request()
++    request["operation_payload"]["authorization"] = "ALLOW"
++    result = _run(request)
++    assert result["status"] == "HOLD"
++    assert result["reason"] == "PRODUCT_REQUEST_AUTHORITY_FIELD_FORBIDDEN"
++    assert decode_ir_to_value(result["structural_ir"]) == request
++
++
++def test_cli_product_translate_routes_into_native_readonly_consumer():
++    result = dispatch_command("product-translate", payload={
++        "request": _request(), "domain_contract": _contract(),
++        "organization_context": _context(),
++    })
++    assert result["status"] == "PRODUCT_TRANSLATION_CANDIDATE"
++    assert result["translation_trace"]["consumer"] == "OS4_SIGMA_READONLY_V1"
++    assert result["native_consumer_result"]["execution_authorized"] is False
++
++
++def test_product_translate_stdin_process_returns_structured_candidate():
++    target = ROOT / "obsidia_governance_cli_v1.py"
++    payload = {"request": _request(), "domain_contract": _contract(),
++               "organization_context": _context()}
++    proc = subprocess.run(
++        [sys.executable, "-B", str(target), "product-translate", "--stdin"],
++        input=json.dumps(payload), capture_output=True, text=True, timeout=15,
++    )
++    assert proc.returncode == 0, proc.stderr
++    result = json.loads(proc.stdout)
++    assert result["status"] == "PRODUCT_TRANSLATION_CANDIDATE"
++    assert result["translation_trace"]["consumer"] == "OS4_SIGMA_READONLY_V1"
++
++
++def test_context_must_match_declared_request_actor_and_jurisdiction():
++    context = _context()
++    context["jurisdiction_ref"] = "client:site:other"
++    result = _run(context=context)
++    assert result["status"] == "HOLD"
++    assert result["reason"] == "ORGANIZATION_CONTEXT_REQUEST_BINDING_MISMATCH:jurisdiction_ref"
++
++
++def test_invalid_organization_context_holds_before_domain_consumer():
++    result = _run(context={"organization_ref": "caller:org"})
++    assert result["status"] == "HOLD"
++    assert result["reason"].startswith("ORGANIZATION_CONTEXT_HOLD:")

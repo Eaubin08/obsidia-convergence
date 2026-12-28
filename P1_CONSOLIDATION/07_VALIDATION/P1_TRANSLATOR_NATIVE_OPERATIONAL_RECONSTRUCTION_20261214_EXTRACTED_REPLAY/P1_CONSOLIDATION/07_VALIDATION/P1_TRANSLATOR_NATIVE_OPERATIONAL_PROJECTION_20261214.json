@@ -1,0 +1,131 @@
+{
+  "mission": "P1 native operational projection and industrial reconstruction",
+  "base_archive": {
+    "path": "P1_TRANSLATOR_LLVM_MLIR_WASM_CONVERGENCE_20261214.zip",
+    "expected_sha256": "6c75a60c95f2830e61813fc1eaccdf6a524cb8df88fd73bdf0d9c14909697d9a",
+    "observed_sha256": "6c75a60c95f2830e61813fc1eaccdf6a524cb8df88fd73bdf0d9c14909697d9a",
+    "matches_expected": true
+  },
+  "runtime": "assembly/g1_g2_runtime_v1",
+  "changes": {
+    "llvm": {
+      "parser": "LLVM C API LLVMParseIRInContext and module iterators",
+      "projection": "modules/functions/arguments/basic blocks/instructions/opcodes/operands/successors/SSA references/CFG SCC candidate loops",
+      "countertests": [
+        "comments do not synthesize operations",
+        "numeric labels remain basic blocks and forward successors resolve",
+        "invalid IR rejected by native parser"
+      ],
+      "execution": false,
+      "mappings_candidate_only": [
+        "VALUE",
+        "STATE",
+        "READ",
+        "WRITE",
+        "FLOW",
+        "COND",
+        "LOOP",
+        "CALL",
+        "RETURN"
+      ],
+      "unrepresented": [
+        "EVENT",
+        "TIME",
+        "ERROR"
+      ]
+    },
+    "mlir": {
+      "native_tool": "mlir-opt-18 --verify-each --mlir-print-op-generic --canonicalize --cse",
+      "projection": "generic native operation names, SSA result and operand references, source printer lines",
+      "candidate_bindings": [
+        "VALUE",
+        "CALL",
+        "RETURN",
+        "FLOW",
+        "COND",
+        "LOOP",
+        "READ",
+        "WRITE"
+      ],
+      "execution": false,
+      "qualification": "integration route exercised on fixture; candidate bindings are not historical canonical contracts"
+    },
+    "wasm": {
+      "native_tools": [
+        "wasm-validate",
+        "wasm-objdump -x -d"
+      ],
+      "projection": "function index/name, machine bytes, instruction opcode and immediate",
+      "candidate_bindings": [
+        "VALUE",
+        "CALL",
+        "RETURN",
+        "FLOW",
+        "COND",
+        "LOOP",
+        "READ",
+        "WRITE"
+      ],
+      "instantiated": false,
+      "executed": false
+    },
+    "platform_route": {
+      "native_windows_llvm_library_available": false,
+      "local_wsl_llvm_c_api_route_exercised": true,
+      "wsl_is_native_linux_qualification": false
+    }
+  },
+  "qualification": {
+    "junit": "P1_TRANSLATOR_NATIVE_OPERATIONAL_PROJECTION_TARGETED_20261214.xml",
+    "tests": 89,
+    "passed": 89,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "PASS"
+  },
+  "profile_limits": {
+    "mlir": {
+      "dialects_discovered": 44,
+      "representative_profiles_qualified": 11,
+      "whole_dialects_qualified": false
+    },
+    "llvm_passes": {
+      "discovered": 318,
+      "sampled": 64,
+      "qualified": 59
+    },
+    "wasm_linking": {
+      "wasm_ld_available": false,
+      "final_linked_module_claimed": false
+    }
+  },
+  "lld_install_simulation": {
+    "command": "apt-get --simulate install lld",
+    "returncode": 0,
+    "new_packages": [
+      "lld-18",
+      "lld"
+    ],
+    "sudo_required_for_actual_install": true,
+    "actual_install_performed": false,
+    "wsl_df_root": "/dev/sdd       1081101176832 18962243584 1007146577920   2% /",
+    "windows_c_free_bytes": 113836503040,
+    "package_metadata": "lld-18 archive 1,371,582 bytes; installed-size 5,148 KiB; package lld is a small metapackage",
+    "simulation_tail": "  lld-18\nThe following NEW packages will be installed:\n  lld lld-18\n0 upgraded, 2 newly installed, 0 to remove and 206 not upgraded.\nInst lld-18 (1:18.1.3-1ubuntu1 Ubuntu:24.04/noble-updates [amd64])\nInst lld (1:18.0-59~exp2 Ubuntu:24.04/noble [amd64])\nConf lld-18 (1:18.1.3-1ubuntu1 Ubuntu:24.04/noble-updates [amd64])\nConf lld (1:18.0-59~exp2 Ubuntu:24.04/noble [amd64])"
+  },
+  "authority": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "kx108_mother_modified": false,
+    "programs_executed": false,
+    "commit_or_push": false
+  },
+  "sha256": {
+    "obsidia_translation_composition_v1.py": "154efcbc47f60140bfe62b84c4f3595be285bdebea9db35ceb751045bc815f48",
+    "obsidia_llvm_native_binding_v1.py": "f22c6a047953cea91ac44203a7041c63b5bf89558c71b6a15d2a511587114b10",
+    "obsidia_industrial_operation_projection_v1.py": "276fe008616bb109a9465627d3cd78de3b0475a1e3632da91bdbbbee91962f31",
+    "test_translation_composition_v1.py": "7e126bf3f9793c649dff2467517adee4dfbb557485bec14a7ef91ddd6c95d99f"
+  }
+}

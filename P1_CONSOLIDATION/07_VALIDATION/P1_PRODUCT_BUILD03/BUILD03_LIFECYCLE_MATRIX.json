@@ -1,0 +1,38 @@
+{
+  "not_implemented_as_transitions": [
+    "SOVEREIGN_ACTIVATION",
+    "PERMISSION_GRANT",
+    "MANDATE_REGISTRATION",
+    "C655_EVENT_APPEND",
+    "C675_ANCHOR",
+    "C875_RESOLUTION",
+    "CLIENT_EXECUTION"
+  ],
+  "schema": "P1_PRODUCT_BUILD03_LIFECYCLE_MATRIX_V1",
+  "semantics": {
+    "effective_at_utc": "Required for projection; explicit timezone and UTC canonicalization",
+    "interval_end": "Exclusive",
+    "interval_start": "Inclusive",
+    "organization_lifecycle": "Declarative projection only",
+    "permissions_mandates_delegations": "Never inherited",
+    "source_snapshot": "Never mutated",
+    "sovereign_mandate_lifecycle": "Separate native C655/C675/C875 contracts",
+    "stale_c1_or_build02_reference": "Projection HOLD"
+  },
+  "state_kind": "DECLARED_CANDIDATE_TRANSITIONS",
+  "supported_transition_kinds": [
+    "UNIT_CREATE",
+    "UNIT_CLOSE",
+    "ASSIGN",
+    "MODIFY_ASSIGNMENT",
+    "RENEW_ASSIGNMENT",
+    "SUSPEND_ASSIGNMENT",
+    "RESUME_ASSIGNMENT",
+    "TRANSFER_ASSIGNMENT",
+    "TEMPORARY_REPLACEMENT",
+    "PERMANENT_REPLACEMENT",
+    "CHANGE_FUNCTION",
+    "END_ASSIGNMENT",
+    "ARCHIVE_ASSIGNMENT"
+  ]
+}
