@@ -1,0 +1,232 @@
+{
+  "baseline_builds": {
+    "BUILD01": {
+      "capability": "completeness",
+      "status": "reused_and_regression_pass",
+      "tests": 20
+    },
+    "BUILD02": {
+      "capability": "actors_assignments_responsibilities",
+      "status": "reused_and_regression_pass",
+      "tests": 28
+    },
+    "BUILD03": {
+      "capability": "organization_structure_lifecycle_impacts",
+      "status": "reused_and_regression_pass",
+      "tests": 37
+    },
+    "BUILD04": {
+      "capability": "missions_delegations_governed_review",
+      "status": "reused_and_regression_pass",
+      "tests": 37
+    },
+    "BUILD05": {
+      "capability": "read_only_admin_journey_contextual_review_cli_export_replay",
+      "status": "built_and_qualified_locally",
+      "tests": 29
+    }
+  },
+  "capabilities": [
+    {
+      "accessibility": "Local read-only CLI",
+      "activation": "No organization recognition; declared identity not authenticated",
+      "binding": "C1 verifier/hash + BUILD01",
+      "capability": "Organizations and declared identity",
+      "implementation": "Native C1 verification and BUILD01 completeness diagnostics; BUILD05 overview",
+      "qualification": "BUILD01 20 regression PASS; BUILD05 CLI and synthetic journey PASS",
+      "remaining_limits": "Historical C1 reference mismatch persists; authenticity/legal identity requires external proof.",
+      "representation": "C1 organization claim + BUILD01 references"
+    },
+    {
+      "accessibility": "Local read-only CLI",
+      "activation": "No canonical mutation",
+      "binding": "BUILD03 consumes C1/BUILD02; BUILD05 queries BUILD03",
+      "capability": "Organization structure and units",
+      "implementation": "Structure, unit lookup, projections and comparison",
+      "qualification": "BUILD03 37 regression PASS; BUILD05 structure/units CLI steps observed",
+      "remaining_limits": "Declarative and non-legal; no governed client administration.",
+      "representation": "BUILD03 additive typed units/relations"
+    },
+    {
+      "accessibility": "Local read-only CLI",
+      "activation": "No identity authentication or user session",
+      "binding": "BUILD02 and C1 references",
+      "capability": "Actors, persons and users",
+      "implementation": "Actor/profile functions with organization-scoped views",
+      "qualification": "BUILD02 28 regression PASS; BUILD05 actor query observed",
+      "remaining_limits": "No identity registry integration; no real personal data tested.",
+      "representation": "BUILD02 actor and identity references"
+    },
+    {
+      "accessibility": "Local read-only CLI",
+      "activation": "No permission inferred from role",
+      "binding": "BUILD02 assignment/role profiles",
+      "capability": "Functions and roles",
+      "implementation": "Role and actor/function views",
+      "qualification": "BUILD02 regression PASS; BUILD05 roles CLI included",
+      "remaining_limits": "Role semantics and professional qualifications remain declarative.",
+      "representation": "BUILD02 declared role/function records"
+    },
+    {
+      "accessibility": "Local read-only CLI",
+      "activation": "No legal responsibility determination",
+      "binding": "BUILD02 + BUILD03 + BUILD04 mission references",
+      "capability": "Responsibilities",
+      "implementation": "Responsibility query and BUILD03 impact joins",
+      "qualification": "BUILD02/03 regressions PASS; BUILD05 responsibility query observed",
+      "remaining_limits": "Coverage may remain unknown; no universal assignment rule.",
+      "representation": "BUILD02 responsibility declarations and references"
+    },
+    {
+      "accessibility": "Local read-only CLI",
+      "activation": "Projection does not change source snapshot or activate authority",
+      "binding": "BUILD02/03 APIs reused directly",
+      "capability": "Assignments and membership lifecycle",
+      "implementation": "Explicit reference-time diagnostics and separate candidate projection",
+      "qualification": "BUILD03 regression PASS; BUILD05 replacement projection and comparison observed",
+      "remaining_limits": "No authoritative lifecycle registry or effective mutation.",
+      "representation": "BUILD02 assignment + BUILD03 lifecycle transitions"
+    },
+    {
+      "accessibility": "Local read-only CLI",
+      "activation": "Hierarchy grants no sovereign permission",
+      "binding": "BUILD03 API composed into journey",
+      "capability": "Hierarchy and relationships",
+      "implementation": "Structure/impact/comparison queries",
+      "qualification": "BUILD03 regression PASS; BUILD05 structure command observed",
+      "remaining_limits": "No legal validation; semantics remain contract-dependent.",
+      "representation": "BUILD03 typed relations, including multiple links"
+    },
+    {
+      "accessibility": "Local read-only CLI",
+      "activation": "No reservation or allocation",
+      "binding": "BUILD04 over BUILD02 resource refs",
+      "capability": "Resources",
+      "implementation": "Resource query and declared impact analysis",
+      "qualification": "BUILD04 regression PASS; BUILD05 resource command observed",
+      "remaining_limits": "No capacity planning, budget estimation or external availability verification.",
+      "representation": "BUILD02 refs + BUILD04 declared availability observations"
+    },
+    {
+      "accessibility": "Can inspect documentary conditions locally",
+      "activation": "False; no ALLOW/ACT/EXECUTE output",
+      "binding": "Native refusals preserved; no permission decision consumer bound",
+      "capability": "Permissions",
+      "implementation": "Contextual review checklist only; no permission engine",
+      "qualification": "Boundary/non-escalation and refusal tests PASS; no permission grant qualification",
+      "remaining_limits": "Native contextual permission and jurisdiction checks are not resolved by BUILD05.",
+      "representation": "References/constraints only; no BUILD05 permission record"
+    },
+    {
+      "accessibility": "Local review preparation",
+      "activation": "No mandate registered, activated or recognized",
+      "binding": "Candidate-only; refusal preserved",
+      "capability": "Mandates",
+      "implementation": "BUILD02 native mandate candidate preparer reachable via review adapter",
+      "qualification": "Exact missing-parent refusal observed; BUILD02/04 historical regressions PASS",
+      "remaining_limits": "Trusted parent, proof and native conditions absent; no successful candidate case claimed.",
+      "representation": "Candidate references from BUILD02/04"
+    },
+    {
+      "accessibility": "Local read-only query/review",
+      "activation": "No delegation activated",
+      "binding": "BUILD04 + native refusal seam",
+      "capability": "Delegations",
+      "implementation": "View, review dossier and contextual conditions",
+      "qualification": "BUILD04 regression PASS; BUILD05 review step observed",
+      "remaining_limits": "Parent rights/scope intersection, jurisdiction, expiry/revocation native resolution absent.",
+      "representation": "BUILD04 bounded declaration/candidate"
+    },
+    {
+      "accessibility": "Local read-only CLI",
+      "activation": "No task execution or mission state claimed as executed",
+      "binding": "BUILD04 composed with B01-03",
+      "capability": "Missions and tasks",
+      "implementation": "Mission/task queries, candidates, impacts and review dossier",
+      "qualification": "BUILD04 regression PASS; BUILD05 mission/tasks/eligibility observed",
+      "remaining_limits": "Workflow semantics beyond documented structures are not run.",
+      "representation": "BUILD04 mission/task/dependency records"
+    },
+    {
+      "accessibility": "Usable locally from PowerShell",
+      "activation": "Review preparation only; no submission to sovereign organ",
+      "binding": "Direct Python API reuse of four builds; no shared CLI file edited",
+      "capability": "Governed administration and review",
+      "implementation": "Local user CLI, contextual review explanation, explicit export/replay",
+      "qualification": "29 BUILD05 PASS and 20-step PowerShell subprocess demo PASS",
+      "remaining_limits": "No authenticated client, approval workflow or phase-3 transaction.",
+      "representation": "Versioned BUILD05 request + composite review dossier"
+    },
+    {
+      "accessibility": "Local CLI JSON/text/Markdown",
+      "activation": "No eligibility decision or authorization",
+      "binding": "Native verifier functions reused; adapter does not duplicate rules",
+      "capability": "Diagnostics and contextual eligibility",
+      "implementation": "BUILD01-05 diagnostics plus preserved native refusal",
+      "qualification": "Tests for missing/incompatible/unknown/refusal and CLI actual process PASS",
+      "remaining_limits": "External proofs, identity, jurisdiction, revocation and parental mandate remain unresolved.",
+      "representation": "Statuses and conditions tied to referenced declarations"
+    },
+    {
+      "accessibility": "Local JSON/documentary exports",
+      "activation": "No trusted registry or external witness",
+      "binding": "Existing canonical hash and BUILD01-04 references",
+      "capability": "History, provenance and replay",
+      "implementation": "Deterministic local hash and repeated read-only query",
+      "qualification": "Determinism and non-mutation tests PASS; demo replay PASS",
+      "remaining_limits": "Unkeyed hashes do not prove authenticity, trusted time or anti-rollback.",
+      "representation": "Snapshot/profile hashes, request refs and replay output"
+    },
+    {
+      "accessibility": "Local synthetic/local files only",
+      "activation": "No production isolation claim",
+      "binding": "Standalone adapter; no authenticated service",
+      "capability": "Client accessibility and confidentiality",
+      "implementation": "Local CLI renderer and no-overwrite export",
+      "qualification": "Text/JSON/Markdown output tests and subprocess journey PASS",
+      "remaining_limits": "No authenticated client path, deployment, authorization boundary, quotas or privacy policy enforcement.",
+      "representation": "Client-oriented concise views with evidence/detail commands"
+    },
+    {
+      "accessibility": "Read-only dossier outputs",
+      "activation": "No activation",
+      "binding": "Native refusal only; no C655/C675/C875 writers called",
+      "capability": "Permissions/mandates/delegations lifecycle",
+      "implementation": "No competing lifecycle registry; documentary status only",
+      "qualification": "Non-activation and exact-refusal regression tests PASS",
+      "remaining_limits": "Phase 3 must connect native authorized consumers with explicit approval and proofs.",
+      "representation": "Candidate refs/statuses only, native state not duplicated"
+    }
+  ],
+  "historical_anomalies_preserved": [
+    "Local C1 differs from historical C1 reference.",
+    "Historical XML diverges.",
+    "C0/C2 artifacts unavailable in prior qualified work.",
+    "S11-S13 were not replayed.",
+    "No local native source was replaced by historical content."
+  ],
+  "invariants": {
+    "FREEZE": "HOLD",
+    "KX108_AUTHORITY": "UNCHANGED",
+    "RELEASE": "HOLD",
+    "authority_granted": false,
+    "delegation_activated": false,
+    "execution_authorized": false,
+    "mandate_activated": false,
+    "permission_granted": false
+  },
+  "journey": {
+    "authenticated_client_access": false,
+    "governed_operational_end_to_end": false,
+    "status": "LOCAL_SYNTHETIC_READ_ONLY_END_TO_END",
+    "steps_executed": 20
+  },
+  "next_gaps": [
+    "authenticated client identity/session contract",
+    "client isolation/deployment and service/API versioning",
+    "native contextual permission/jurisdiction and parent mandate resolution",
+    "governed phase-3 submission path",
+    "production confidentiality, quotas and recovery controls"
+  ],
+  "schema": "P1_PHASE2_CONSOLIDATED_STATUS_AFTER_BUILD05_V1"
+}

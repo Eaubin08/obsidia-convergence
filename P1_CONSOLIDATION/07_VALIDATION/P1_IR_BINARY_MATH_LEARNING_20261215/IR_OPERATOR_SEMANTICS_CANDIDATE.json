@@ -1,0 +1,65 @@
+{
+  "name_alone_does_not_determine_semantics": true,
+  "not_every_operation_is_a_call": true,
+  "operators": [
+    {
+      "arity": 2,
+      "effects": [
+        "none",
+        "MAY_RAISE"
+      ],
+      "modes": [
+        "IN",
+        "IN"
+      ],
+      "operator": "ADD",
+      "profile": "arbitrary-precision integer only; bounded integer overflow and floating-point rules remain unresolved",
+      "result": "exact same TypeExpr",
+      "status": "candidate formation rule",
+      "token": "VALUE"
+    },
+    {
+      "arity": 2,
+      "effects": [
+        "none",
+        "MAY_RAISE"
+      ],
+      "modes": [
+        "IN",
+        "IN"
+      ],
+      "operator": "SUB",
+      "profile": "arbitrary-precision integer only; bounded integer overflow and floating-point rules remain unresolved",
+      "result": "exact same TypeExpr",
+      "status": "candidate formation rule",
+      "token": "VALUE"
+    },
+    {
+      "operator": "PROPERTY_READ",
+      "status": "signature/profile incomplete",
+      "token": "READ"
+    },
+    {
+      "operator": "PROPERTY_WRITE",
+      "status": "target-value type equality candidate, setter effect semantics open",
+      "token": "WRITE"
+    },
+    {
+      "operator": "ALLOCATION/DESTRUCTION",
+      "status": "lifecycle/effects model partial",
+      "token": "STATE"
+    },
+    {
+      "operator": "ASYNC_START/COMPLETION",
+      "status": "completion link candidate; runtime profile open",
+      "token": "CALL/RETURN/EVENT"
+    },
+    {
+      "operator": "DOCUMENT_TRANSFORM",
+      "status": "transformation contracts required",
+      "token": "VALUE/WRITE"
+    }
+  ],
+  "schema": "P1_IR_OPERATOR_SEMANTICS_CANDIDATE_V1",
+  "status": "NARROW_PROFILES_ONLY"
+}

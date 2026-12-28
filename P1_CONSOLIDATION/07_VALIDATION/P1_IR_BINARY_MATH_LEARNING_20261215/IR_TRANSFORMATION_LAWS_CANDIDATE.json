@@ -1,0 +1,47 @@
+{
+  "laws": [
+    {
+      "evidence": "Python int.to_bytes",
+      "id": "python-i32le-encode",
+      "inverse": "python-i32le-decode",
+      "losses": [],
+      "source": "VALUE:SIGNED_I32",
+      "target": "BINARY:OCTETS_4_LE"
+    },
+    {
+      "evidence": "Python int.from_bytes",
+      "id": "python-i32le-decode",
+      "inverse": "python-i32le-encode",
+      "losses": [],
+      "source": "BINARY:OCTETS_4_LE",
+      "target": "VALUE:SIGNED_I32"
+    },
+    {
+      "evidence": "Python str.encode strict",
+      "id": "python-utf8-encode-strict",
+      "inverse": "python-utf8-decode-strict",
+      "losses": [],
+      "source": "VALUE:UNICODE_SCALAR_SEQUENCE",
+      "target": "BINARY:UTF8_OCTETS"
+    },
+    {
+      "evidence": "Python struct native codec",
+      "id": "ieee-binary32",
+      "inverse": "decode_float",
+      "losses": [
+        "precision rounding may occur"
+      ],
+      "source": "VALUE:PYTHON_FLOAT",
+      "target": "BINARY:IEEE754_BINARY32"
+    }
+  ],
+  "rule_origin_distinctions": [
+    "NATIVE_CONTRACT",
+    "SOURCE_CODE",
+    "EMPIRICAL_PROFILE",
+    "DERIVED_COMPOSITION",
+    "HYPOTHESIS"
+  ],
+  "schema": "P1_IR_TRANSFORMATION_LAWS_CANDIDATE_V1",
+  "status": "CONTRACT_EXTRACTED_BOUNDED_PROFILES"
+}

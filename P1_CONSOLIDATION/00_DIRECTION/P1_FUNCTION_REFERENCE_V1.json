@@ -2936,6 +2936,495 @@
    "resume": "Liste ce qui reste à faire, classé : construction technique, décision humaine seule, infrastructure externe.",
    "sortie": "liste par nature ; code 0"
   },
+  "reunification analyser": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification analyser",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_v1.analyser_code",
+    "obsidia_p1_reunification_v1.analyser_java",
+    "obsidia_codex2.python_language",
+    "obsidia_codex2.java_language"
+   ],
+   "limites": "Aucune équivalence de comportement.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "fichier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": [
+      "python",
+      "java",
+      "typescript"
+     ],
+     "defaut": "python",
+     "drapeau": false,
+     "nom": "--langage",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Java : JDK installé ; TypeScript : OBSIDIA_TYPESCRIPT_HOME vers un dossier contenant node_modules/typescript",
+   "preuves": "Empreintes de la source et de l'analyse",
+   "refus_et_erreurs": "Syntaxe invalide ; reconstruction non concordante ; JDK absent ; TYPESCRIPT_ABSENT",
+   "resume": "Lit un source Python, Java ou TypeScript sans l'exécuter ; pour Python, reconstruit l'arbre à partir du graphe.",
+   "sortie": "Compteurs et empreintes"
+  },
+  "reunification construire": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification construire",
+   "effet": "ÉCRITURE du projet candidat dans --base ; exécution des cas dans WSL confiné",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_v1.chaine_construire",
+    "obsidia_p1_capability_resolver_v1",
+    "obsidia_p1_engineering_projects_v1"
+   ],
+   "limites": "Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Aucun fichier du dépôt n'est modifié.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--besoin",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--mandat",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Besoin JSON : nom, titre, objectif, formats, cible, fonctions, source, cas ; facultatifs : specification, demande (OBSIDIA_PRODUCT_REQUEST_V1) ; mandat JSON",
+   "preuves": "Contrat, candidat et chaîne identifiés par SHA-256",
+   "refus_et_erreurs": "BESOIN_INCOMPLET ; capacité hors mandat ; fonction absente ; spécification non prouvée ; projet existant ; cas en échec",
+   "resume": "Chaîne CONSTRUIRE : besoin traduit, capacités sous mandat, analyse du code, spécification prouvée si fournie, contrat BUILD09, candidat Obsidure confiné, qualification.",
+   "sortie": "Étapes et statut de qualification ; code 0 si le candidat est prêt pour relecture, 2 sinon"
+  },
+  "reunification couverture": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification couverture",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_state_v1.construire"
+   ],
+   "limites": "La présence d'une commande ne vaut pas qualification complète.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--id",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "P1_METADATA_02/COUVERTURE_15_27_105.json",
+   "preuves": "Matrices P1 et chaînes exécutées",
+   "refus_et_erreurs": "Fichier absent",
+   "resume": "Couverture des 15 fonctions commerciales et des 27 capacités, avec huit réponses par élément.",
+   "sortie": "Synthèse, ou détail avec --id"
+  },
+  "reunification equivalence": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification equivalence",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_v1.equivalence_textuelle",
+    "obsidia_codex2.native_math_contracts.qualify_expression_pair"
+   ],
+   "limites": "Vaut dans le modèle déclaré ; au-delà de 200 000 cas, le résultat est borné et le code est 2.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--source",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--cible",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "int",
+     "drapeau": false,
+     "nom": "--domaine",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Expressions Python en + - * & | ^ ; domaine int, bool ou bits:1 à bits:64",
+   "preuves": "Forme normale exacte ou énumération complète",
+   "refus_et_erreurs": "EXPRESSION_ILLISIBLE ; DOMAINE_INCONNU ; CONSTRUCTION_HORS_FRAGMENT",
+   "resume": "Prouve ou réfute l'égalité de deux expressions sur int, bool ou bits:N.",
+   "sortie": "Verdict et contre-exemple ; code 0 seulement si l'égalité est prouvée"
+  },
+  "reunification gouverner": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification gouverner",
+   "effet": "ÉCRITURE seulement avec --sortie (fichier neuf)",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_v1.chaine_gouverner",
+    "obsidia_product_admin_cli_v1",
+    "obsidia_product_structural_optimization_v1.analyze_structure"
+   ],
+   "limites": "Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Déclarations non authentifiées.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\P1_CONSOLIDATION\\07_VALIDATION\\P1_PRODUCT_BUILD05\\BUILD05_DEMO_INPUT.json",
+     "drapeau": false,
+     "nom": "--entree",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "2026-12-15T10:00:00Z",
+     "drapeau": false,
+     "nom": "--at",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--reference",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Enveloppe P1_PRODUCT_ADMIN_DATA_V1 ; --at en ISO 8601 ; --reference : sortie scellée d'un passage précédent",
+   "preuves": "Empreintes des vues natives, du graphe et de la chaîne",
+   "refus_et_erreurs": "Vue native refusée ; référence altérée ; sortie existante",
+   "resume": "Chaîne GOUVERNER : vues d'administration natives, double représentation, forme des missions, responsabilités, délégations, contrôle, continuité, porte KX108.",
+   "sortie": "Étapes, constats et état de continuité ; code 0 si la chaîne va à son terme, 2 sinon"
+  },
+  "reunification induire": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification induire",
+   "effet": "ÉCRITURE seulement avec --sortie",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_v1.induire",
+    "obsidia_native_formation_law_extraction_v1"
+   ],
+   "limites": "Hypothèse bornée aux exemples : ni règle native, ni équivalence de sens.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "exemples",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--candidats",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Listes JSON",
+   "preuves": "Empreinte de la forme induite",
+   "refus_et_erreurs": "DEUX_EXEMPLES_AU_MOINS",
+   "resume": "Trouve la forme commune d'au moins deux exemples et contrôle la conformité de candidats.",
+   "sortie": "Variables, contraintes, conformité ; code 2 si un candidat n'est pas conforme"
+  },
+  "reunification lois": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification lois",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_v1.confronter_lois",
+    "obsidia_binary_representation_v1",
+    "obsidia_codex2.binary_representation"
+   ],
+   "limites": "Limité aux octets de 8 bits.",
+   "parametres": [],
+   "preconditions": "Aucune entrée : catalogue interne des deux Codex",
+   "preuves": "Contrôle exhaustif sur 8 bits",
+   "refus_et_erreurs": "LOIS_DIVERGENTES",
+   "resume": "Confronte les lois binaires de Codex 1 et de Codex 2 sur les 256 octets et compose chaque registre.",
+   "sortie": "Écarts et statuts de composition ; code 2 si divergence"
+  },
+  "reunification lots": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification lots",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_state_v1.construire"
+   ],
+   "limites": "Aucun lot n'est autorisé : l'autorisation appartient au Fondateur et à KX108.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--etat",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--id",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "P1_METADATA_02/ETAT_LOTS.json",
+   "preuves": "Blobs Git et résultats de rejeu cités par lot",
+   "refus_et_erreurs": "Fichier absent",
+   "resume": "État des 172 lots de réunification et motif.",
+   "sortie": "Liste et bilan"
+  },
+  "reunification optimiser": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification optimiser",
+   "effet": "ÉCRITURE seulement avec --sortie ; avec --cas, exécution du code dans WSL confiné",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_v1.chaine_optimiser",
+    "obsidia_codex2.native_math_contracts.qualify_expression_pair",
+    "obsidia_product_structural_optimization_v1",
+    "obsidia_p1_engineering_projects_v1.run_sandbox_tests"
+   ],
+   "limites": "Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Preuve sur entiers mathématiques ; la mesure est statique, pas un temps d'exécution.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "avant",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "apres",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--fonctions",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--objectif",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--cas",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Deux fichiers Python ; --cas : liste JSON {nom, expression, attendu|leve}",
+   "preuves": "Preuve polynomiale exacte, identité d'arbre ou cas bornés confinés",
+   "refus_et_erreurs": "PERDUE, CONTRE_EXEMPLE, INDECIDE, SIGNATURE_MODIFIEE ou DEPENDANCE_NON_PRESERVEE arrêtent la chaîne",
+   "resume": "Chaîne OPTIMISER : compare deux versions d'un module Python, prouve ou réfute la préservation des fonctions, mesure, prépare une mission candidate.",
+   "sortie": "Verdict par fonction, écarts mesurés ; code 0 si tout est préservé, 2 sinon"
+  },
+  "reunification portabilite": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification portabilite",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_portability_contract_v1.inspect_portability"
+   ],
+   "limites": "Une empreinte n'est ni une authenticité ni une autorisation.",
+   "parametres": [],
+   "preconditions": "portability_manifest_v1.json",
+   "preuves": "SHA-256 et origine d'import",
+   "refus_et_erreurs": "MISSING ; HASH_DIVERGENT ; WRONG_VERSION_SUPERSEDED ; UNEXPECTED_SOURCE",
+   "resume": "Contrôle les empreintes et l'origine des dépendances épinglées.",
+   "sortie": "État par module ; code 0 si la fermeture est vérifiée, 2 si HOLD"
+  },
+  "reunification registres": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification registres",
+   "effet": "ÉCRITURE seulement avec --sortie ; aucun message envoyé sur un bus",
+   "fonctions_natives": [
+    "obsidia_p1_registry_replay_v1.rejouer"
+   ],
+   "limites": "Une preuve Lean porte sur le modèle, pas sur le programme Python. Une divergence n'est pas arbitrée.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--lean",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--detail",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "WSL avec GLib/Gio pour D-Bus ; Lean 4.36.0 pour --lean",
+   "preuves": "Exécution réelle des moteurs ; compilation Lean avec avertissements en erreurs",
+   "refus_et_erreurs": "NON_REJOUABLE si l'outil manque ; NON_LANCE pour Lean sans --lean",
+   "resume": "Rejoue les 43 registres récupérés de Codex 1 contre les moteurs de P1.",
+   "sortie": "CONFORME, DIVERGENCE, NON_REJOUABLE ou DOCUMENTAIRE par règle ; code 2 s'il existe une divergence"
+  },
+  "reunification representer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification representer",
+   "effet": "ÉCRITURE seulement avec --sortie",
+   "fonctions_natives": [
+    "obsidia_p1_reunification_v1.representer",
+    "obsidia_ir_l2_v1",
+    "obsidia_ir_candidate_grammar_v1",
+    "obsidia_ir_relation_algebra_candidate_v1"
+   ],
+   "limites": "Structure seulement ; une relation dérivée n'est pas une observation.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "fichier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier JSON",
+   "preuves": "Empreintes de l'IR et du graphe",
+   "refus_et_erreurs": "REPRESENTATIONS_DIVERGENTES ; limites de taille de la grammaire",
+   "resume": "Représente un fichier JSON par l'IR L2 et par la grammaire typée, exige deux restitutions exactes et dérive les relations.",
+   "sortie": "Empreintes, nombre de termes et de relations"
+  },
   "skips": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] skips",
    "effet": "LECTURE",

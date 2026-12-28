@@ -286,13 +286,16 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
             return {"status": "REFUSED_NO_CONFINEMENT", "results": [], "reason": "WSL absent : aucun candidat n'est exécuté sans confinement (utilisez --sans-confinement sous votre seule responsabilité)"}
         payload = "import json,base64\nPURE=None\nD=json.loads(base64.b64decode(%r))\nSRC=D['src']\nCASES=D['cases']\n" % base64.b64encode(json.dumps({"src": content, "cases": cases}).encode()).decode() + _RUNNER_BODY
         try:
-            p = subprocess.run([wsl, *[x.format(cpu=limite_s) for x in _WSL_CONFINED_CMD]], input=payload.encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, timeout=limite_s + 15)
+            for _ in range(2):                                               # le lanceur wsl.exe peut échouer (code -1) quand WSL démarre : une seule nouvelle tentative, dans le même confinement
+                p = subprocess.run([wsl, *[x.format(cpu=limite_s) for x in _WSL_CONFINED_CMD]], input=payload.encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, timeout=limite_s + 15)
+                if p.returncode != 0xFFFFFFFF or b"RESULT:" in p.stdout:
+                    break
         except subprocess.TimeoutExpired:
             return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU", "limite_s": limite_s}
         out_text = p.stdout.decode("utf-8", "replace")
         ligne = next((l for l in out_text.splitlines() if l.startswith("RESULT:")), None)
         if ligne is None:
-            return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr.decode("utf-8", "replace")[-300:], "exit": p.returncode}
+            return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr.decode("utf-8", "replace")[-300:], "lanceur": p.stdout.replace(b"\x00", b"").decode("utf-8", "replace")[-300:], "exit": p.returncode}
         data = json.loads(ligne[7:])
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
         return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet", "limite_s": limite_s}

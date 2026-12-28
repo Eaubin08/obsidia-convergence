@@ -135,3 +135,14 @@ Lecture seule ; catalogue des quatre périmètres (P1, Codex 1, Codex 2, histori
 - `fonctions metadonnees synthese` · `omissions` · `lots` : bilan, manques et ambiguïtés, lots proposés
 - `fonctions metadonnees chercher TEXTE [--nature LOI] [--perimetre CODEX2]`, puis `voir UID` : objet, enregistrement natif relu dans Git, relations
 - `fonctions metadonnees relations --type VARIANTE [--texte MODULE]` · `contrat [--nature CONTRAINTE]` · `verifier`
+
+## Réunification des trois Codex (P1-METADATA-02)
+
+Chaînes de laboratoire, sans autorité : chacune finit par la réponse HOLD de KX108. Code 0 = chaîne conforme, 2 = refus ou arrêt. Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_02/LISEZMOI.md`.
+
+- `fonctions reunification gouverner [--entree ORG.json] [--reference SORTIE.json]` : organisation, responsabilités, missions, contrôle, continuité
+- `fonctions reunification optimiser AVANT.py APRES.py --fonctions f,g --objectif TEXTE [--cas CAS.json]` : préservation prouvée ou réfutée, mesure statique
+- `fonctions reunification construire --besoin BESOIN.json --mandat MANDAT.json` : du besoin au candidat qualifié en bac à sable
+- `fonctions reunification equivalence --source "(x+1)*(x-1)" --cible "x*x-1"` · `representer FICHIER.json` · `induire EXEMPLES.json [--candidats C.json]` · `analyser FICHIER [--langage java|typescript]` · `lois`
+- `fonctions reunification registres [--lean] [--detail]` : rejeu des 43 registres (code 2 tant qu'une divergence reste à trancher)
+- `fonctions reunification lots [--etat E]` · `couverture [--id C11]` · `portabilite` : état, couverture et dépendances épinglées

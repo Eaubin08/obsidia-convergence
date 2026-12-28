@@ -1,0 +1,54 @@
+{
+  "composition_results_are_candidates_not_observed_edges": true,
+  "prohibitions": [
+    "CAUSES is not inferred by generic composition",
+    "ORDERED_AFTER never upgrades to CAUSES",
+    "REFERENCES composition is undefined by default",
+    "EQUIVALENT_TO requires same fidelity scope"
+  ],
+  "rules": [
+    {
+      "left": "CONTAINS",
+      "result": "CONTAINS",
+      "right": "CONTAINS",
+      "rule_id": "REL-CONTAINS-TRANSITIVE-CANDIDATE",
+      "status": "CANDIDATE_REQUIRES_DOMAIN_PROFILE"
+    },
+    {
+      "left": "CONTROL_SUCCESSOR",
+      "result": "CONTROL_SUCCESSOR",
+      "right": "CONTROL_SUCCESSOR",
+      "rule_id": "REL-CONTROL-PATH-CANDIDATE",
+      "status": "CANDIDATE_REQUIRES_DOMAIN_PROFILE"
+    },
+    {
+      "left": "DATA_DEPENDENCY",
+      "result": "DATA_DEPENDENCY",
+      "right": "DATA_DEPENDENCY",
+      "rule_id": "REL-DATA-DEPENDENCY-TRANSITIVE-CANDIDATE",
+      "status": "CANDIDATE_REQUIRES_DOMAIN_PROFILE"
+    },
+    {
+      "left": "EQUIVALENT_TO",
+      "result": "EQUIVALENT_TO",
+      "right": "EQUIVALENT_TO",
+      "rule_id": "REL-EQUIVALENCE-TRANSITIVE-SAME-SCOPE-CANDIDATE",
+      "status": "CANDIDATE_REQUIRES_DOMAIN_PROFILE"
+    },
+    {
+      "left": "INHERITS",
+      "result": "INHERITS",
+      "right": "INHERITS",
+      "rule_id": "REL-INHERITS-TRANSITIVE-CANDIDATE",
+      "status": "CANDIDATE_REQUIRES_DOMAIN_PROFILE"
+    },
+    {
+      "left": "ORDERED_AFTER",
+      "result": "ORDERED_AFTER",
+      "right": "ORDERED_AFTER",
+      "rule_id": "REL-ORDER-TRANSITIVE-CANDIDATE",
+      "status": "CANDIDATE_REQUIRES_DOMAIN_PROFILE"
+    }
+  ],
+  "schema": "P1_IR_RELATION_COMPOSITION_CANDIDATE_V1"
+}

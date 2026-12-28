@@ -1,0 +1,227 @@
+{
+ "candidate": {
+  "action_ticket_issued": false,
+  "authorizing": false,
+  "candidat": {
+   "adverse_effects": [],
+   "authorizing": false,
+   "baseline": {
+    "metrics": {
+     "instructions": 16,
+     "noeuds": 23
+    },
+    "source_sha256": "b4ac05be0e8e74e85f49017605cf975f658523488c553f25337b8d22eb06b8ab"
+   },
+   "candidate_id": "opt-38fa2067df68",
+   "candidate_sha256": "a8a3be2a3d8e5ebcd4b7f518a36043268411f2c46ae75b65f7266998940bdf46",
+   "constraints": [
+    {
+     "id": "preservation",
+     "non_negotiable": true,
+     "satisfied": true
+    }
+   ],
+   "dependencies": [],
+   "expected_effects": {
+    "instructions": -4,
+    "noeuds": -10
+   },
+   "objective": "réduire la taille sans changer le résultat",
+   "preserve": [
+    "f"
+   ],
+   "provenance": {
+    "sources": [
+     "p1:avant",
+     "p1:apres"
+    ]
+   },
+   "resources": [],
+   "rollback": {
+    "source_sha256": "b4ac05be0e8e74e85f49017605cf975f658523488c553f25337b8d22eb06b8ab"
+   },
+   "schema": "P1_OPTIMIZATION_CANDIDATE_V1",
+   "status": "CANDIDATE",
+   "transformation": {
+    "cible_sha256": "38fa2067df68d8c4722209491e691674c0a744b27c2678acd60c4cdb14f71bd2"
+   },
+   "validation_method": "équivalence prouvée, identité ou cas bornés confinés"
+  },
+  "chaine": "OPTIMISER",
+  "chaine_sha256": "ef86a733ba9d11c8c2d1c1587f98c35534928e01a3e64dd99e3f2312b7fe0292",
+  "conforme": true,
+  "contexte": {
+   "atomes": [
+    "SOURCE",
+    "CONTEXT",
+    "READONLY_SIGNAL",
+    "NON_DECISION",
+    "ADVISORY_SIGNAL",
+    "HASH",
+    "PROOF_REQUIRED"
+   ],
+   "contexte_sha256": "21d701647d136807b082a4b9c8e2c3f6efb4faf693aa46f8a5ee2cc6b238c962",
+   "correspondance_canonique": false,
+   "langage_noyau": "ACCEPTED_READONLY_CONTEXT_SIGNAL",
+   "noyau_appele": false,
+   "status": "READONLY_CONTEXT_BOUNDARY_CHECK_PASS"
+  },
+  "decision_authority": "KX108_ONLY",
+  "etapes": [
+   {
+    "etape": "OBSERVER",
+    "instructions": [
+     16,
+     12
+    ],
+    "noeuds": [
+     23,
+     13
+    ],
+    "organe": "Codex 2 (AST, symboles, bytecode, graphe)",
+    "statut": "CODE_ANALYSE_SANS_EXECUTION"
+   },
+   {
+    "etape": "DIAGNOSTIQUER",
+    "organe": "Codex 1 (forme commune des deux versions)",
+    "statut": "FORME_INDUITE_CANDIDATE",
+    "variables": 3
+   },
+   {
+    "etape": "PRESERVER",
+    "fonctions": {
+     "f": {
+      "domaine": "entiers mathématiques",
+      "preuve": {
+       "method": "MULTIVARIATE_EXACT_COEFFICIENT_NORMAL_FORM",
+       "model_scope": "unbounded mathematical Int expression model; native machine overflow not inferred",
+       "source_normal_form": [
+        [
+         [],
+         2
+        ],
+        [
+         [
+          [
+           "x",
+           1
+          ]
+         ],
+         2
+        ]
+       ],
+       "status": "EXACT_INT_POLYNOMIAL_EQUALITY",
+       "target_normal_form": [
+        [
+         [],
+         2
+        ],
+        [
+         [
+          [
+           "x",
+           1
+          ]
+         ],
+         2
+        ]
+       ],
+       "variables": [
+        "x"
+       ]
+      },
+      "verdict": "EQUIVALENCE_PROUVEE_DANS_LE_MODELE"
+     }
+    },
+    "organe": "Codex 2 (preuve d'équivalence) + Obsidure confiné (cas bornés)",
+    "statut": "TOUT_PRESERVE"
+   },
+   {
+    "candidat": "a8a3be2a3d8e5ebcd4b7f518a36043268411f2c46ae75b65f7266998940bdf46",
+    "etape": "PROPOSER",
+    "organe": "Codex 3 (BUILD08)",
+    "statut": "RECEVABLE_POUR_RELECTURE"
+   },
+   {
+    "ecarts": {
+     "instructions": -4,
+     "noeuds": -10
+    },
+    "etape": "MESURER",
+    "limite": "taille statique du programme, pas un temps d'exécution",
+    "organe": "Codex 3 (BUILD08)",
+    "reduction_statique": true,
+    "statut": "ELIGIBLE_FOR_GOVERNED_REVIEW"
+   },
+   {
+    "autorisation": "NOT_GRANTED",
+    "etape": "PREPARER LA MISSION",
+    "organe": "Codex 3",
+    "statut": "MISSION_CANDIDATE"
+   },
+   {
+    "etape": "CONTEXTE KX108 (lecture seule)",
+    "organe": "Codex 1 + frontière native",
+    "statut": "READONLY_CONTEXT_BOUNDARY_CHECK_PASS"
+   },
+   {
+    "etape": "PORTE KX108",
+    "organe": "noyau",
+    "raison": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+    "statut": "HOLD"
+   }
+  ],
+  "execution_authorized": false,
+  "graphe": {
+   "etapes": 6,
+   "graphe_sha256": "8683df2d5d3dbb9c782b77eee463908bfa22d4d88c538b224b2e49d0bd4d55e0",
+   "ordre_vaut_causalite": false,
+   "status": "CONSUMED_READONLY_STRUCTURAL_GRAPH"
+  },
+  "mesure": {
+   "authorizing": false,
+   "baseline": {
+    "metrics": {
+     "instructions": 16,
+     "noeuds": 23
+    },
+    "source_sha256": "b4ac05be0e8e74e85f49017605cf975f658523488c553f25337b8d22eb06b8ab"
+   },
+   "delta": {
+    "instructions": -4,
+    "noeuds": -10
+   },
+   "evidence_class": "LAB_MEASURED",
+   "integration_status": "ELIGIBLE_FOR_GOVERNED_REVIEW",
+   "lost_preserved": [],
+   "measured_lab": {
+    "metrics": {
+     "instructions": 12,
+     "noeuds": 13
+    },
+    "preserved": [
+     "f"
+    ]
+   },
+   "projected": {
+    "metrics": {
+     "instructions": 12,
+     "noeuds": 13
+    }
+   },
+   "schema": "P1_OPTIMIZATION_MEASUREMENT_V1"
+  },
+  "porte": {
+   "action_ticket_issued": false,
+   "decision_authority": "KX108_ONLY",
+   "execution_authorized": false,
+   "reason": "G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION",
+   "status": "HOLD",
+   "target_mutated": false
+  },
+  "schema": "P1_REUNIFICATION_CHAIN_V1",
+  "status": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+ },
+ "candidate_sha256": "31e17688c47ba6162dca0a461cca7e33a5b36790070d5878646ecdca4ee228a5",
+ "schema": "P1_PERSISTED_CANDIDATE_V1"
+}

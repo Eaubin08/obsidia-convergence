@@ -1,0 +1,246 @@
+{
+  "FLOW_mapping": "FLOW may host a relation-bearing term only if relation kind and endpoint sorts are retained in grammar; bare FLOW token is insufficient to distinguish these edges",
+  "composition_rules": [
+    "CONTAINS composition is candidate only when both endpoint identities and scope agree",
+    "ORDERED_AFTER does not imply DATA_DEPENDENCY, CONTROL_SUCCESSOR or CAUSES",
+    "CORRELATES_WITH does not imply CAUSES",
+    "REFERENCES and ALIAS_OF do not imply structural equality",
+    "DATA_DEPENDENCY is distinct from CONTAINS",
+    "composition may not erase relation epistemic status or evidence refs"
+  ],
+  "open_proofs": [
+    "composition laws and transitive closure safety",
+    "alias symmetry/identity and object lifetime",
+    "causality inference is not defined; only explicit evidence-bearing candidate edges admitted"
+  ],
+  "relations": [
+    {
+      "domain": [
+        "ENTITY",
+        "STRUCTURE",
+        "TYPE"
+      ],
+      "kind": "CONTAINS",
+      "range": [
+        "ENTITY",
+        "STRUCTURE",
+        "TYPE",
+        "VALUE",
+        "STATE",
+        "OPERATION",
+        "EVENT",
+        "EXPRESSION",
+        "RESOURCE"
+      ],
+      "symmetric": false,
+      "transitive_candidate": true
+    },
+    {
+      "domain": [
+        "ENTITY",
+        "STRUCTURE",
+        "TYPE"
+      ],
+      "kind": "HAS_MEMBER",
+      "range": [
+        "ENTITY",
+        "STRUCTURE",
+        "TYPE",
+        "OPERATION",
+        "EVENT"
+      ],
+      "symmetric": false
+    },
+    {
+      "acyclic_candidate": true,
+      "domain": [
+        "TYPE",
+        "ENTITY"
+      ],
+      "kind": "INHERITS",
+      "range": [
+        "TYPE",
+        "ENTITY"
+      ],
+      "symmetric": false
+    },
+    {
+      "domain": [
+        "TYPE",
+        "ENTITY"
+      ],
+      "kind": "IMPLEMENTS",
+      "range": [
+        "TYPE",
+        "ENTITY"
+      ],
+      "symmetric": false
+    },
+    {
+      "domain": [
+        "ANY"
+      ],
+      "kind": "REFERENCES",
+      "range": [
+        "ANY"
+      ],
+      "symmetric": false
+    },
+    {
+      "domain": [
+        "ANY"
+      ],
+      "kind": "ALIAS_OF",
+      "range": [
+        "ANY"
+      ],
+      "requires_identity_contract": true,
+      "symmetric_candidate": true
+    },
+    {
+      "domain": [
+        "ANY"
+      ],
+      "kind": "HAS_TYPE",
+      "range": [
+        "TYPE"
+      ],
+      "symmetric": false
+    },
+    {
+      "domain": [
+        "OPERATION",
+        "VALUE",
+        "EXPRESSION"
+      ],
+      "kind": "DATA_DEPENDENCY",
+      "range": [
+        "OPERATION",
+        "VALUE",
+        "EXPRESSION"
+      ],
+      "symmetric": false
+    },
+    {
+      "domain": [
+        "OPERATION",
+        "EVENT",
+        "STATE"
+      ],
+      "kind": "CONTROL_SUCCESSOR",
+      "range": [
+        "OPERATION",
+        "EVENT",
+        "STATE"
+      ],
+      "symmetric": false
+    },
+    {
+      "domain": [
+        "OPERATION",
+        "EXPRESSION"
+      ],
+      "kind": "CONTROL_DEPENDENCY",
+      "range": [
+        "OPERATION",
+        "EXPRESSION"
+      ],
+      "symmetric": false
+    },
+    {
+      "causality": "NOT_IMPLIED",
+      "domain": [
+        "OPERATION",
+        "EVENT"
+      ],
+      "kind": "ORDERED_AFTER",
+      "range": [
+        "OPERATION",
+        "EVENT"
+      ],
+      "symmetric": false
+    },
+    {
+      "causality": "NOT_IMPLIED",
+      "domain": [
+        "ANY"
+      ],
+      "kind": "CORRELATES_WITH",
+      "range": [
+        "ANY"
+      ],
+      "symmetric_candidate": true
+    },
+    {
+      "domain": [
+        "OPERATION",
+        "EVENT",
+        "STATE"
+      ],
+      "kind": "SYNCHRONIZES_WITH",
+      "range": [
+        "OPERATION",
+        "EVENT",
+        "STATE"
+      ],
+      "symmetric_candidate": true
+    },
+    {
+      "domain": [
+        "ANY"
+      ],
+      "kind": "CAUSES",
+      "range": [
+        "ANY"
+      ],
+      "requires": [
+        "observed endpoints",
+        "evidence references",
+        "causal proof contract"
+      ],
+      "symmetric": false
+    },
+    {
+      "domain": [
+        "ANY"
+      ],
+      "kind": "EQUIVALENT_TO",
+      "range": [
+        "ANY"
+      ],
+      "requires": [
+        "fidelity scope"
+      ],
+      "symmetric_candidate": true
+    },
+    {
+      "domain": [
+        "VALUE",
+        "STATE",
+        "STRUCTURE"
+      ],
+      "kind": "TRANSFORMS_VERSION",
+      "range": [
+        "VALUE",
+        "STATE",
+        "STRUCTURE"
+      ],
+      "symmetric": false
+    },
+    {
+      "domain": [
+        "OPERATION",
+        "EVENT"
+      ],
+      "kind": "LIFECYCLE_OF",
+      "range": [
+        "ENTITY",
+        "RESOURCE",
+        "STATE"
+      ],
+      "symmetric": false
+    }
+  ],
+  "schema": "P1_IR_RELATION_ALGEBRA_CANDIDATE_V1",
+  "status": "CANDIDATE_NOT_HISTORICAL_CANON"
+}

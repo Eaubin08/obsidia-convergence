@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (74 commandes)
+## Zone `fonctions` (86 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -1007,6 +1007,174 @@ Vérifie les empreintes du catalogue, les commits de conservation et la présenc
 - **Preuves** : sha256 des fichiers ; objets Git
 - **Effet** : LECTURE
 - **Limites** : Prouve l'intégrité et la traçabilité, pas la qualité du contenu. Exige les références locales refs/conservation/metadata-01/*.
+
+### `fonctions reunification gouverner`
+
+Chaîne GOUVERNER : vues d'administration natives, double représentation, forme des missions, responsabilités, délégations, contrôle, continuité, porte KX108.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification gouverner`
+- **Paramètres** : `--sortie`; `--entree`; `--at`; `--reference`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.chaine_gouverner, obsidia_product_admin_cli_v1, obsidia_product_structural_optimization_v1.analyze_structure
+- **Résultat** : Étapes, constats et état de continuité ; code 0 si la chaîne va à son terme, 2 sinon
+- **Préconditions** : Enveloppe P1_PRODUCT_ADMIN_DATA_V1 ; --at en ISO 8601 ; --reference : sortie scellée d'un passage précédent
+- **Refus et erreurs** : Vue native refusée ; référence altérée ; sortie existante
+- **Preuves** : Empreintes des vues natives, du graphe et de la chaîne
+- **Effet** : ÉCRITURE seulement avec --sortie (fichier neuf)
+- **Limites** : Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Déclarations non authentifiées.
+
+### `fonctions reunification optimiser`
+
+Chaîne OPTIMISER : compare deux versions d'un module Python, prouve ou réfute la préservation des fonctions, mesure, prépare une mission candidate.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification optimiser`
+- **Paramètres** : `--sortie`; `avant` (obligatoire); `apres` (obligatoire); `--fonctions` (obligatoire); `--objectif` (obligatoire); `--cas`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.chaine_optimiser, obsidia_codex2.native_math_contracts.qualify_expression_pair, obsidia_product_structural_optimization_v1, obsidia_p1_engineering_projects_v1.run_sandbox_tests
+- **Résultat** : Verdict par fonction, écarts mesurés ; code 0 si tout est préservé, 2 sinon
+- **Préconditions** : Deux fichiers Python ; --cas : liste JSON {nom, expression, attendu|leve}
+- **Refus et erreurs** : PERDUE, CONTRE_EXEMPLE, INDECIDE, SIGNATURE_MODIFIEE ou DEPENDANCE_NON_PRESERVEE arrêtent la chaîne
+- **Preuves** : Preuve polynomiale exacte, identité d'arbre ou cas bornés confinés
+- **Effet** : ÉCRITURE seulement avec --sortie ; avec --cas, exécution du code dans WSL confiné
+- **Limites** : Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Preuve sur entiers mathématiques ; la mesure est statique, pas un temps d'exécution.
+
+### `fonctions reunification construire`
+
+Chaîne CONSTRUIRE : besoin traduit, capacités sous mandat, analyse du code, spécification prouvée si fournie, contrat BUILD09, candidat Obsidure confiné, qualification.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification construire`
+- **Paramètres** : `--sortie`; `--besoin` (obligatoire); `--mandat`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.chaine_construire, obsidia_p1_capability_resolver_v1, obsidia_p1_engineering_projects_v1
+- **Résultat** : Étapes et statut de qualification ; code 0 si le candidat est prêt pour relecture, 2 sinon
+- **Préconditions** : Besoin JSON : nom, titre, objectif, formats, cible, fonctions, source, cas ; facultatifs : specification, demande (OBSIDIA_PRODUCT_REQUEST_V1) ; mandat JSON
+- **Refus et erreurs** : BESOIN_INCOMPLET ; capacité hors mandat ; fonction absente ; spécification non prouvée ; projet existant ; cas en échec
+- **Preuves** : Contrat, candidat et chaîne identifiés par SHA-256
+- **Effet** : ÉCRITURE du projet candidat dans --base ; exécution des cas dans WSL confiné
+- **Limites** : Laboratoire, non souverain : la chaîne finit à HOLD et n'autorise rien. Aucun fichier du dépôt n'est modifié.
+
+### `fonctions reunification representer`
+
+Représente un fichier JSON par l'IR L2 et par la grammaire typée, exige deux restitutions exactes et dérive les relations.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification representer`
+- **Paramètres** : `--sortie`; `fichier` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.representer, obsidia_ir_l2_v1, obsidia_ir_candidate_grammar_v1, obsidia_ir_relation_algebra_candidate_v1
+- **Résultat** : Empreintes, nombre de termes et de relations
+- **Préconditions** : Fichier JSON
+- **Refus et erreurs** : REPRESENTATIONS_DIVERGENTES ; limites de taille de la grammaire
+- **Preuves** : Empreintes de l'IR et du graphe
+- **Effet** : ÉCRITURE seulement avec --sortie
+- **Limites** : Structure seulement ; une relation dérivée n'est pas une observation.
+
+### `fonctions reunification induire`
+
+Trouve la forme commune d'au moins deux exemples et contrôle la conformité de candidats.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification induire`
+- **Paramètres** : `--sortie`; `exemples` (obligatoire); `--candidats`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.induire, obsidia_native_formation_law_extraction_v1
+- **Résultat** : Variables, contraintes, conformité ; code 2 si un candidat n'est pas conforme
+- **Préconditions** : Listes JSON
+- **Refus et erreurs** : DEUX_EXEMPLES_AU_MOINS
+- **Preuves** : Empreinte de la forme induite
+- **Effet** : ÉCRITURE seulement avec --sortie
+- **Limites** : Hypothèse bornée aux exemples : ni règle native, ni équivalence de sens.
+
+### `fonctions reunification equivalence`
+
+Prouve ou réfute l'égalité de deux expressions sur int, bool ou bits:N.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification equivalence`
+- **Paramètres** : `--source` (obligatoire); `--cible` (obligatoire); `--domaine`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.equivalence_textuelle, obsidia_codex2.native_math_contracts.qualify_expression_pair
+- **Résultat** : Verdict et contre-exemple ; code 0 seulement si l'égalité est prouvée
+- **Préconditions** : Expressions Python en + - * & | ^ ; domaine int, bool ou bits:1 à bits:64
+- **Refus et erreurs** : EXPRESSION_ILLISIBLE ; DOMAINE_INCONNU ; CONSTRUCTION_HORS_FRAGMENT
+- **Preuves** : Forme normale exacte ou énumération complète
+- **Effet** : LECTURE
+- **Limites** : Vaut dans le modèle déclaré ; au-delà de 200 000 cas, le résultat est borné et le code est 2.
+
+### `fonctions reunification analyser`
+
+Lit un source Python, Java ou TypeScript sans l'exécuter ; pour Python, reconstruit l'arbre à partir du graphe.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification analyser`
+- **Paramètres** : `fichier` (obligatoire); `--langage` [python|java|typescript]
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.analyser_code, obsidia_p1_reunification_v1.analyser_java, obsidia_codex2.python_language, obsidia_codex2.java_language
+- **Résultat** : Compteurs et empreintes
+- **Préconditions** : Java : JDK installé ; TypeScript : OBSIDIA_TYPESCRIPT_HOME vers un dossier contenant node_modules/typescript
+- **Refus et erreurs** : Syntaxe invalide ; reconstruction non concordante ; JDK absent ; TYPESCRIPT_ABSENT
+- **Preuves** : Empreintes de la source et de l'analyse
+- **Effet** : LECTURE
+- **Limites** : Aucune équivalence de comportement.
+
+### `fonctions reunification lois`
+
+Confronte les lois binaires de Codex 1 et de Codex 2 sur les 256 octets et compose chaque registre.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification lois`
+- **Paramètres** : aucun
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_v1.confronter_lois, obsidia_binary_representation_v1, obsidia_codex2.binary_representation
+- **Résultat** : Écarts et statuts de composition ; code 2 si divergence
+- **Préconditions** : Aucune entrée : catalogue interne des deux Codex
+- **Refus et erreurs** : LOIS_DIVERGENTES
+- **Preuves** : Contrôle exhaustif sur 8 bits
+- **Effet** : LECTURE
+- **Limites** : Limité aux octets de 8 bits.
+
+### `fonctions reunification registres`
+
+Rejoue les 43 registres récupérés de Codex 1 contre les moteurs de P1.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification registres`
+- **Paramètres** : `--sortie`; `--lean`; `--detail`
+- **Fonctions natives réutilisées** : obsidia_p1_registry_replay_v1.rejouer
+- **Résultat** : CONFORME, DIVERGENCE, NON_REJOUABLE ou DOCUMENTAIRE par règle ; code 2 s'il existe une divergence
+- **Préconditions** : WSL avec GLib/Gio pour D-Bus ; Lean 4.36.0 pour --lean
+- **Refus et erreurs** : NON_REJOUABLE si l'outil manque ; NON_LANCE pour Lean sans --lean
+- **Preuves** : Exécution réelle des moteurs ; compilation Lean avec avertissements en erreurs
+- **Effet** : ÉCRITURE seulement avec --sortie ; aucun message envoyé sur un bus
+- **Limites** : Une preuve Lean porte sur le modèle, pas sur le programme Python. Une divergence n'est pas arbitrée.
+
+### `fonctions reunification portabilite`
+
+Contrôle les empreintes et l'origine des dépendances épinglées.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification portabilite`
+- **Paramètres** : aucun
+- **Fonctions natives réutilisées** : obsidia_portability_contract_v1.inspect_portability
+- **Résultat** : État par module ; code 0 si la fermeture est vérifiée, 2 si HOLD
+- **Préconditions** : portability_manifest_v1.json
+- **Refus et erreurs** : MISSING ; HASH_DIVERGENT ; WRONG_VERSION_SUPERSEDED ; UNEXPECTED_SOURCE
+- **Preuves** : SHA-256 et origine d'import
+- **Effet** : LECTURE
+- **Limites** : Une empreinte n'est ni une authenticité ni une autorisation.
+
+### `fonctions reunification lots`
+
+État des 172 lots de réunification et motif.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification lots`
+- **Paramètres** : `--etat`; `--id`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_state_v1.construire
+- **Résultat** : Liste et bilan
+- **Préconditions** : P1_METADATA_02/ETAT_LOTS.json
+- **Refus et erreurs** : Fichier absent
+- **Preuves** : Blobs Git et résultats de rejeu cités par lot
+- **Effet** : LECTURE
+- **Limites** : Aucun lot n'est autorisé : l'autorisation appartient au Fondateur et à KX108.
+
+### `fonctions reunification couverture`
+
+Couverture des 15 fonctions commerciales et des 27 capacités, avec huit réponses par élément.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification couverture`
+- **Paramètres** : `--id`
+- **Fonctions natives réutilisées** : obsidia_p1_reunification_state_v1.construire
+- **Résultat** : Synthèse, ou détail avec --id
+- **Préconditions** : P1_METADATA_02/COUVERTURE_15_27_105.json
+- **Refus et erreurs** : Fichier absent
+- **Preuves** : Matrices P1 et chaînes exécutées
+- **Effet** : LECTURE
+- **Limites** : La présence d'une commande ne vaut pas qualification complète.
 
 ### `fonctions memoire creer`
 

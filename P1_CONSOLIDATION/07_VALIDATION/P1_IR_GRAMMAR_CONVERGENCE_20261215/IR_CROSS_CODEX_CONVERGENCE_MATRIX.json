@@ -1,0 +1,94 @@
+{
+  "codex1_reference_pack_sha256": "2e95e7459b1f1f2141543698b84c70221463fdea9bf927ffbd7cc9527c197e3c",
+  "codex2_inspected_read_only": true,
+  "codex2_reference_pack_sha256": "92878b899de7f03d1ec4fc0ab8d8abe445a274e0a25d2910606d49b444240cb0",
+  "codex2_sources_integrated": false,
+  "concepts": [
+    {
+      "codex1": "Object/interface identity, lifecycle, scoped metadata",
+      "codex2": "Distinct buffer identity and object identity in UOps",
+      "concept": "ENTITY",
+      "convergence": "Identity is not carried by VALUE/STATE token alone; scoped identity/reference metadata candidate",
+      "divergence": "Codex1 models application objects/contracts; Codex2 models buffers and UOp identities",
+      "status": "SHARED_SCHEMA_OR_GRAMMAR_NEED"
+    },
+    {
+      "codex1": "COM, WinRT, GObject, D-Bus and OpenAPI native types/signatures",
+      "codex2": "Tinygrad dtype, signedness, bitsize, shape, address space",
+      "concept": "TYPE",
+      "convergence": "Typed descriptors and constraints are a candidate complement to the 12 tokens",
+      "divergence": "Application nullability/cardinality/interface contracts vs tensor/codegen shapes and address spaces",
+      "status": "SHARED_TYPED_DESCRIPTOR_CANDIDATE"
+    },
+    {
+      "codex1": "Containment, declarations, parameter/result, call/return/signal/state links",
+      "codex2": "Data dependency, CFG/control, alias, order, sync, transform-version",
+      "concept": "RELATION",
+      "convergence": "One untyped FLOW would collapse materially different relation classes",
+      "divergence": "App containment and protocol correlation are not equivalent to compiler dependency or control edges",
+      "status": "SHARED_TYPED_RELATION_CANDIDATE"
+    },
+    {
+      "codex1": "Nested interface/object/document/accessibility trees",
+      "codex2": "Tensor shapes, composite operations, regions and blocks",
+      "concept": "STRUCTURE",
+      "convergence": "Recursive typed terms plus containment and scoped identifiers candidate",
+      "divergence": "Application object models versus compiler IR regions/SSA structures",
+      "status": "SHARED_GRAMMAR_CANDIDATE"
+    },
+    {
+      "codex1": "Read/write, invocation, return/error, lifecycle and document transforms",
+      "codex2": "Native operator grammar incl ADD/SUB/reduction/elementwise and effects",
+      "concept": "OPERATION",
+      "convergence": "Operation identity, arguments, result type, effects and phase need representation",
+      "divergence": "Codex1 initial model composes historical CALL/READ/WRITE/RETURN/ERROR; Codex2 models operators as typed terms",
+      "status": "OPEN_CONVERGENCE_REQUIRED"
+    },
+    {
+      "codex1": "Signature constraints, optionality, protocol directions, OpenAPI bounds",
+      "codex2": "Dtype/shape/address-space/target constraints",
+      "concept": "CONSTRAINT",
+      "convergence": "Constraint kind, subject, bounds, phase and native contract ref candidate",
+      "divergence": "Execution preconditions vs declarative type/schema constraints",
+      "status": "SHARED_CANDIDATE_NOT_CANONICAL"
+    },
+    {
+      "codex1": "COM interface references, object alias vs copied structure",
+      "codex2": "Buffer identity and alias/reference relation",
+      "concept": "REFERENCE",
+      "convergence": "Reference and equality-by-value must remain distinct",
+      "divergence": "COM identity/lifetime vs compiler address-space and alias analysis",
+      "status": "SHARED_CANDIDATE"
+    },
+    {
+      "codex1": "Object creation/destruction vs update vs not-observed",
+      "codex2": "Allocation/free/ownership related UOps and effects",
+      "concept": "LIFECYCLE",
+      "convergence": "Lifecycle event + scoped identity + completeness/epistemic status",
+      "divergence": "Runtime object lifecycle vs operation catalog entries and allocation UOps",
+      "status": "SHARED_BOUNDED_PROFILE_REQUIRED"
+    },
+    {
+      "codex1": "Async methods, signals, response correlation and capture windows",
+      "codex2": "Barrier vs ordered-after; synchronization relation",
+      "concept": "SYNC",
+      "convergence": "Completion relation, sync relation and mere order must be distinct",
+      "divergence": "Application async completion vs low-level barrier/memory synchronization",
+      "status": "SHARED_RELATION_AND_OPERATION_RULES_OPEN"
+    },
+    {
+      "codex1": "Document/API representation transformations and reconstruction fidelity",
+      "codex2": "UOp rewrites and transformation-version relations",
+      "concept": "TRANSFORM",
+      "convergence": "Transformation descriptor, preconditions, output, losses and reverse class candidate",
+      "divergence": "Cross-format structural rewrite vs compiler operation rewrite",
+      "status": "SHARED_WITH_DOMAIN_PROFILES"
+    }
+  ],
+  "schema": "P1_IR_CROSS_CODEX_CONVERGENCE_MATRIX_CANDIDATE_V1",
+  "summary": {
+    "canonical_extension_approved": false,
+    "major_divergence": "OPERATION: compositional CALL/READ/WRITE/RETURN/ERROR vs typed operator terms",
+    "shared_concepts": 10
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "historical_candidate_families": [
+    {
+      "family": "FIELD_EQUALS_LIST_LENGTH",
+      "newly_requalified": false,
+      "status": "CANDIDATE_FROM_PREVIOUS_CAMPAIGN"
+    },
+    {
+      "family": "FIELD_EQUALS_FIELD",
+      "newly_requalified": false,
+      "status": "CANDIDATE_FROM_PREVIOUS_CAMPAIGN"
+    },
+    {
+      "family": "FIELD_LESS_EQUAL_FIELD",
+      "newly_requalified": false,
+      "status": "CANDIDATE_FROM_PREVIOUS_CAMPAIGN"
+    },
+    {
+      "family": "LIST_LENGTH_EQUALS_LIST_LENGTH",
+      "newly_requalified": false,
+      "status": "CANDIDATE_FROM_PREVIOUS_CAMPAIGN"
+    },
+    {
+      "family": "LIST_ELEMENTS_UNIQUE",
+      "newly_requalified": false,
+      "status": "CANDIDATE_FROM_PREVIOUS_CAMPAIGN"
+    },
+    {
+      "family": "FIELD_MEMBER_OF_LIST",
+      "newly_requalified": false,
+      "status": "CANDIDATE_FROM_PREVIOUS_CAMPAIGN"
+    }
+  ],
+  "new_native_constraints": [
+    {
+      "extracted": [
+        "additionalProperties",
+        "items",
+        "maximum",
+        "minItems",
+        "minLength",
+        "minimum",
+        "properties",
+        "required",
+        "type"
+      ],
+      "family": "JSON Schema keywords",
+      "source": "two Draft 2020-12 synthetic schemas",
+      "validation": "native profile tested"
+    },
+    {
+      "extracted": [
+        "enumeration",
+        "required attribute",
+        "unique key",
+        "maxOccurs=unbounded"
+      ],
+      "family": "XML Schema facets/identity",
+      "source": "libxml2 XSD synthetic schema",
+      "validation": "native profile tested"
+    },
+    {
+      "extracted": [
+        "definite types",
+        "signature parse",
+        "array/tuple/dict production restrictions"
+      ],
+      "family": "D-Bus/GLib type formation",
+      "source": "GLib VariantType and Gio local codec",
+      "validation": "bounded profile tested"
+    }
+  ],
+  "schema": "IR_NATIVE_CONSTRAINT_LEARNING_MATRIX_V1",
+  "separation": {
+    "demonstrated": "formal proof scope must be named",
+    "induced": "candidate inferred from observations",
+    "observed": "finite corpus fact",
+    "schema_contract": "native declared rule"
+  }
+}

@@ -1,0 +1,58 @@
+{
+ "arbitrage": "AUCUN : décision du Fondateur",
+ "elements": [
+  {
+   "controle_effectue": "source Lean IR_APPLICATION_GRAMMAR_CANDIDATE_V1 : CONFORME",
+   "id": "F-06",
+   "lecture": "Les portées diffèrent : le théorème sépare déclaration et invocation dans le modèle ; l'obligation P1 vise aussi la conformité du programme, qui reste ouverte.",
+   "question": "Faut-il scinder F-06 en deux obligations (modèle prouvé, programme ouvert) ?",
+   "statuts": [
+    {
+     "source": "P1_IR_BINARY_MATH_LEARNING_20261215 (Codex 1)",
+     "texte": "Declaration, availability, invocation, observation and execution remain explicit phases; tests preserved."
+    },
+    {
+     "source": "P1_IR_GRAMMAR_CONVERGENCE_20261215 (Codex 1)",
+     "texte": "CANDIDATE_ENUM_AND_COUNTERTESTS; Lean declaration/invocation distinction proved"
+    },
+    {
+     "source": "P1_IR_SUFFICIENCY_20261215 (P1)",
+     "texte": "candidate implementation tested; proof open"
+    }
+   ]
+  },
+  {
+   "controle_effectue": "la vue native des ressources est lue par la chaîne GOUVERNER ; aucune planification de capacité ni budget n'a été trouvée",
+   "id": "Resources",
+   "lecture": "Deux jalons successifs : BUILD05 ajoute une commande de lecture, la limite de BUILD04 demeure.",
+   "question": "Retenir « lecture disponible, planification absente » comme statut courant ?",
+   "statuts": [
+    {
+     "source": "BUILD04_PHASE2_STATUS (Codex 1)",
+     "texte": "partial ; capacity/budget/scheduling not implemented"
+    },
+    {
+     "source": "BUILD05_PHASE2_STATUS (Codex 1)",
+     "texte": "BUILD04 regression PASS; BUILD05 resource command observed"
+    }
+   ]
+  },
+  {
+   "controle_effectue": "rejeu : DIVERGENCE",
+   "id": "REL-CONTROL-PATH-CANDIDATE",
+   "lecture": "Le moteur est plus prudent : atteindre un point par un chemin n'est pas en être le successeur immédiat.",
+   "question": "Confirmer la règle du moteur et marquer l'ancien registre comme remplacé ?",
+   "statuts": [
+    {
+     "source": "P1_IR_BINARY_MATH_LEARNING_20261215/IR_RELATION_COMPOSITION_CANDIDATE.json",
+     "texte": "la composition donne CONTROL_SUCCESSOR"
+    },
+    {
+     "source": "moteur P1 et registre de dérivation ultérieur",
+     "texte": "la composition donne CONTROL_REACHABILITY_CANDIDATE"
+    }
+   ]
+  }
+ ],
+ "schema": "P1_METADATA_02_CONTRADICTIONS_V1"
+}

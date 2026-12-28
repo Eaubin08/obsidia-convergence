@@ -26,6 +26,7 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   mission     declarer REF … --entree org.json | creer NOM … | etat|suspendre|decision|reprendre|verifier-reprise NOM
   offres      perimetre [--domaine D] | modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
   metadonnees synthese | contrat | chercher TEXTE | voir UID | relations | omissions | lots | verifier   catalogue du patrimoine (P1, Codex 1, Codex 2, historique), lecture seule
+  reunification gouverner | optimiser AVANT APRES | construire | representer | induire | equivalence | analyser | lois | registres | portabilite | lots | couverture   moteurs des trois Codex composés, porte KX108 = HOLD
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
 """
 from __future__ import annotations
@@ -2259,6 +2260,9 @@ def build_parser() -> argparse.ArgumentParser:
     metas["relations"].add_argument("--portee", choices=["OBJET", "SYMBOLE", "FICHIER", "EXPRESSION"]); metas["relations"].add_argument("--texte"); metas["relations"].add_argument("--json", action="store_true")
     metas["omissions"].add_argument("--detail", choices=["contradictions", "collections_non_classees", "documents_illisibles", "imports_ambigus", "invariants_d_autorite"])
     metas["lots"].add_argument("--categorie"); metas["lots"].add_argument("--id")
+
+    import obsidia_p1_reunification_cli_v1 as _RC
+    _RC.enregistrer(top, sys.modules[__name__])
 
     m = top.add_parser("memoire").add_subparsers(dest="cmd", required=True)
     x = m.add_parser("creer"); x.add_argument("--session", required=True); x.add_argument("--relation", action="append"); x.add_argument("--persister", action="store_true", help="enregistre aussi l\'association de session (chaînée) pour la retrouver après un redémarrage"); x.set_defaults(fn=cmd_mem_creer)
