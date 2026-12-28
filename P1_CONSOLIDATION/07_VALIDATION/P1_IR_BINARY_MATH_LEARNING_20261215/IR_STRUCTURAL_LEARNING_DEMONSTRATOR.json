@@ -1,0 +1,106 @@
+{
+  "all_counterexamples_rejected": true,
+  "all_positive_examples_passed": true,
+  "counterexamples": [
+    {
+      "input": -2147483649,
+      "rejected_as": "INTEGER_OUT_OF_PROFILE_RANGE"
+    },
+    {
+      "input": 2147483648,
+      "rejected_as": "INTEGER_OUT_OF_PROFILE_RANGE"
+    },
+    {
+      "input": "unpaired-surrogate",
+      "rejected_as": "TEXT_ENCODING_REJECTED"
+    }
+  ],
+  "evidence_authenticity_independently_attested": false,
+  "learning_mode": "CONTRACT_EXTRACTED_AND_PROFILE_TESTED_NOT_AUTONOMOUS_INFERENCE",
+  "positive_example_counts": {
+    "signed_i32": 5,
+    "utf8": 5
+  },
+  "qualified_profiles": [
+    "signed-i32-little-endian",
+    "strict-utf8"
+  ],
+  "reused_compositions": [
+    {
+      "evidence_refs": [
+        "python:int.to_bytes(signed=True,byteorder=little)",
+        "python:int.from_bytes(signed=True,byteorder=little)"
+      ],
+      "invariants": [],
+      "losses": [],
+      "postconditions": [
+        "value in signed 32-bit domain"
+      ],
+      "preconditions": [
+        "input is an exact int",
+        "-2^31 <= value < 2^31",
+        "SEAM:python-i32le-decode:input is exactly four octets"
+      ],
+      "source_space": "VALUE:SIGNED_I32",
+      "status": "COMPOSITION_PROFILE_QUALIFIED",
+      "steps": [
+        "python-i32le-encode",
+        "python-i32le-decode"
+      ],
+      "target_space": "VALUE:SIGNED_I32"
+    },
+    {
+      "evidence_refs": [
+        "python:str.encode(utf-8,errors=strict)",
+        "python:bytes.decode(utf-8,errors=strict)"
+      ],
+      "invariants": [],
+      "losses": [],
+      "postconditions": [
+        "strictly decoded Unicode scalar sequence"
+      ],
+      "preconditions": [
+        "input is a Python str",
+        "contains no unpaired surrogate",
+        "SEAM:python-utf8-decode-strict:input is valid UTF-8"
+      ],
+      "source_space": "VALUE:UNICODE_SCALAR_SEQUENCE",
+      "status": "COMPOSITION_PROFILE_QUALIFIED",
+      "steps": [
+        "python-utf8-encode-strict",
+        "python-utf8-decode-strict"
+      ],
+      "target_space": "VALUE:UNICODE_SCALAR_SEQUENCE"
+    }
+  ],
+  "rules": [
+    {
+      "counterexamples_checked": 2,
+      "evidence_id": "RLEARN-I32LE-001",
+      "examples_checked": 5,
+      "limits": [
+        "finite tested vector set"
+      ],
+      "origin": "NATIVE_CONTRACT",
+      "profile": "signed-i32-le",
+      "reference": "Python int.to_bytes/from_bytes",
+      "result": "EXAMPLES_AND_BOUNDARIES_PASS"
+    },
+    {
+      "counterexamples_checked": 1,
+      "evidence_id": "RLEARN-UTF8-001",
+      "examples_checked": 5,
+      "limits": [
+        "Unicode normalization is not performed"
+      ],
+      "origin": "NATIVE_CONTRACT",
+      "profile": "utf8-strict",
+      "reference": "Python str/bytes strict UTF-8 codecs",
+      "result": "EXAMPLES_AND_INVALID_SURROGATE_PASS"
+    }
+  ],
+  "runtime_behavior_claimed": false,
+  "schema": "P1_IR_STRUCTURAL_LEARNING_DEMONSTRATOR_V1",
+  "status": "BOUNDED_RULE_REUSE_DEMONSTRATED",
+  "universal_law_claimed": false
+}

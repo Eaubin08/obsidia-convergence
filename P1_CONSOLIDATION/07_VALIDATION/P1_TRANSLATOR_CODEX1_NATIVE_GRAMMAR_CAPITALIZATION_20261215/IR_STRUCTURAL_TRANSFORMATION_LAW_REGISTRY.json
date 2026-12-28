@@ -1,0 +1,27 @@
+{
+  "laws": [
+    {
+      "equivalence": "UNKNOWN",
+      "evidence": {
+        "distinct": 996,
+        "mutations": 1522,
+        "valid": 97
+      },
+      "id": "DBUS_TUPLE_REMOVE_LAST_COMPONENT",
+      "inverse": "requires removed member residual; none asserted for all cases",
+      "postcondition": "Gio/GLib accepts the resulting tested signature",
+      "precondition": "generated non-empty tuple signature where last member removal leaves a native-acceptable tuple",
+      "status": "BOUNDED_NATIVE_VALIDITY_CANDIDATE"
+    },
+    {
+      "evidence": "one 257-record profile plus 10 negative controls",
+      "id": "ORDERED_PARAMETER_CARDINALITY_CODEC",
+      "inverse": "residual-assisted bounded reconstruction",
+      "postcondition": "decoded count equals residual record count",
+      "precondition": "count fits unsigned 16-bit little-endian codec",
+      "status": "PROFILE_QUALIFIED"
+    }
+  ],
+  "not_universal": true,
+  "schema": "IR_STRUCTURAL_TRANSFORMATION_LAW_REGISTRY_V1"
+}

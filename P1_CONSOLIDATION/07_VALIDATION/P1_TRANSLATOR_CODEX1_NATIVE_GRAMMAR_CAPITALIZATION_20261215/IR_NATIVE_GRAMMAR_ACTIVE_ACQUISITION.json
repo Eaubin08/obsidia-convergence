@@ -1,0 +1,88 @@
+{
+  "balanced_profile": {
+    "depth_counts": {
+      "0": 13,
+      "1": 90,
+      "2": 312,
+      "3": 97
+    },
+    "generated_derivation_terms": 512,
+    "heterogeneous_variant_array_derivations": 46,
+    "local_blob_parse_roundtrips": 512,
+    "native_type_acceptances": 512,
+    "native_value_constructions": 512,
+    "production_counts": {
+      "ARRAY_OF_PREVIOUS_TERM": 72,
+      "ARRAY_OF_VARIANT": 52,
+      "ATOMIC_TYPE": 13,
+      "DICT_ENTRY_IN_ARRAY": 80,
+      "STRUCT_OF_PREVIOUS_TERMS": 144,
+      "STRUCT_WITH_VARIANT": 80,
+      "VARIANT_OF_PREVIOUS_TERM": 71
+    },
+    "unique_signatures": 313
+  },
+  "historical_acquisition": {
+    "acquisition": {
+      "generated_dbus_type_terms": 512,
+      "json_schema_cases": 12,
+      "json_schema_profiles": 2,
+      "local_blob_parse_roundtrips": 512,
+      "native_type_acceptances": 512,
+      "native_value_constructions": 512,
+      "xml_schema_cases": 6
+    },
+    "authorities": [
+      {
+        "engine": "GLib.VariantType / GLib.Variant / Gio.DBusMessage",
+        "scope": "generated local recursive signatures and blob parse",
+        "status": "PROFILE_TESTED"
+      },
+      {
+        "engine": "jsonschema Draft 2020-12",
+        "scope": "two synthetic method/event schemas",
+        "status": "PROFILE_TESTED"
+      },
+      {
+        "engine": "libxml2 XML Schema via lxml",
+        "scope": "one synthetic recursive type/parameter schema",
+        "status": "PROFILE_TESTED"
+      }
+    ],
+    "limits": [
+      "GLib Variant type acceptance is not equivalent to D-Bus transport qualification",
+      "no message was sent on a bus",
+      "no external or user documents were used",
+      "schema profiles are synthetic and do not establish universal representation sufficiency"
+    ],
+    "schema": "IR_NATIVE_GRAMMAR_ACTIVE_ACQUISITION_V1"
+  },
+  "limitations": [
+    "historical JSON and XML schemas are synthetic, explicitly supplied profiles",
+    "native GLib signatures are not sent over a bus",
+    "finite domains are probes, not exhaustive"
+  ],
+  "native_type_domain_probe": {
+    "accepted": 40,
+    "candidates": 59,
+    "codes": [
+      "y",
+      "b",
+      "n",
+      "q",
+      "i",
+      "u",
+      "x",
+      "t",
+      "d",
+      "s",
+      "o",
+      "g",
+      "h"
+    ],
+    "file_descriptors_opened": false,
+    "refused": 19,
+    "transport": false
+  },
+  "schema": "IR_NATIVE_GRAMMAR_ACTIVE_ACQUISITION_CAMPAIGN_V2"
+}

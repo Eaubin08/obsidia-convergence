@@ -1,0 +1,1795 @@
+{
+  "decision_authority": "KX108_ONLY",
+  "exported_markdown_sha256": "f5c6bfe931404ab93e15e08f17772db8b5c1eee25d1603edab3fa5f4e1bdd19e",
+  "no_registration_or_activation": true,
+  "observed_review_result": {
+    "authority_granted": false,
+    "delegation_activated": false,
+    "execution_authorized": false,
+    "identity_authenticated": false,
+    "mandate_activated": false,
+    "operation_status": "READ_ONLY_RESULT",
+    "organization_recognized": false,
+    "permission_granted": false,
+    "references": {
+      "organization": "org:synthetic",
+      "profile_hashes": {
+        "build01": "945816e520fe4bbbc2519d9be8b2ebd4dfce5e8ba6681de5f18d018013f348eb",
+        "build02": "efd30bc10fdaa431004db7467bd5900601874c4b76f01f5c9cfe8451db3a1fd4",
+        "build03": "ef3b488888a27b36baeafe3f78defe5fb78dfb52e9a3a7788f6a9d02a0646109",
+        "build04": "59b691c4f03c5b1759b9615a9eb2e8a7064194afd503407001e02ab340f13c41",
+        "c1": "945816e520fe4bbbc2519d9be8b2ebd4dfce5e8ba6681de5f18d018013f348eb"
+      },
+      "snapshot": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4"
+    },
+    "registry_mutated": false,
+    "request": {
+      "actor_ref": "actor:ada",
+      "evidence_refs": [],
+      "format": "json",
+      "function_ref": null,
+      "jurisdiction_ref": null,
+      "mandate_refs": [],
+      "mission_ref": "mission:admin-review",
+      "operation": "review",
+      "organization_ref": "org:synthetic",
+      "parameters": {
+        "assignment_ref": "assignment:ada",
+        "native_mandate_request": {},
+        "prepare_native_mandate_candidate": true
+      },
+      "reference_time_utc": "2026-12-15T10:00:00Z",
+      "request_id": "request:073190ba0a11474610035c52",
+      "requester_ref": null,
+      "resource_ref": null,
+      "responsibility_ref": null,
+      "schema": "P1_PRODUCT_ADMIN_REQUEST_V1",
+      "scope_refs": [],
+      "snapshot_reference": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4",
+      "unit_ref": null,
+      "version": "1.0"
+    },
+    "result": {
+      "authority_granted": false,
+      "contextual_review": {
+        "actor_reference": "actor:ada",
+        "assignment_reference": "assignment:ada",
+        "conditions": [
+          {
+            "code": "EXPLICIT_PARENT_MANDATE_REQUIRED",
+            "detail": "Native BUILD02 mandate preparation refused or held the candidate.",
+            "status": "NATIVE_REFUSAL"
+          },
+          {
+            "code": "EVIDENCE_REFERENCES_MISSING",
+            "detail": "No evidence references were supplied; references would still require external verification.",
+            "status": "MISSING_INFORMATION"
+          },
+          {
+            "code": "ACTOR_IDENTITY_NOT_AUTHENTICATED",
+            "detail": "Declared identity status is not native authentication.",
+            "status": "EXTERNAL_PROOF_REQUIRED"
+          },
+          {
+            "code": "NATIVE_CONTEXTUAL_AUTHORITY_NOT_RESOLVED",
+            "detail": "BUILD05 does not resolve jurisdiction, permission, revocation or sovereign authority.",
+            "status": "EXTERNAL_PROOF_REQUIRED"
+          },
+          {
+            "code": "MISSION_HAS_NO_DECLARED_MANDATE_REFERENCE",
+            "detail": "No mandate reference is declared for this mission.",
+            "status": "REVIEW_REQUIRED"
+          }
+        ],
+        "execution_authorized": false,
+        "mission_reference": "mission:admin-review",
+        "native_result_preserved": {
+          "authority_granted": false,
+          "candidate_only": false,
+          "execution_authorized": false,
+          "mandate_activated": false,
+          "native_result": {
+            "authority_granted": false,
+            "c655_registered": false,
+            "c675_anchored": false,
+            "c875_consumed": false,
+            "candidate_only": false,
+            "decision_authority": "KX108_ONLY",
+            "execution_authorized": false,
+            "identity_authenticated": false,
+            "mandate_activated": false,
+            "organization_recognized": false,
+            "organizational_assignment_authenticated": false,
+            "parent_mandate_created_by_build02": false,
+            "permission_granted": false,
+            "profile": {
+              "actor_assignment_extension_reference": "e3f891e4889c360d487f75b7bc9b375a47aaa73edddc0a258f02f3228c09bbb9",
+              "actors": [
+                {
+                  "actor_kind": "NATURAL_PERSON",
+                  "actor_ref": "actor:ada",
+                  "claim_state": "DECLARED",
+                  "evidence_refs": [
+                    "evidence:actor"
+                  ],
+                  "identity_ref": "identity:ada",
+                  "identity_status": "DECLARED",
+                  "organization_relationships": [
+                    "EMPLOYMENT"
+                  ],
+                  "provenance_refs": [
+                    "fixture:actor"
+                  ]
+                },
+                {
+                  "actor_kind": "NATURAL_PERSON",
+                  "actor_ref": "actor:lin",
+                  "claim_state": "DECLARED",
+                  "evidence_refs": [
+                    "evidence:actor-lin"
+                  ],
+                  "identity_ref": "identity:lin",
+                  "identity_status": "DECLARED",
+                  "organization_relationships": [
+                    "EMPLOYMENT"
+                  ],
+                  "provenance_refs": [
+                    "fixture:actor-lin"
+                  ]
+                },
+                {
+                  "actor_kind": "AI_AGENT",
+                  "actor_ref": "agent:triage",
+                  "claim_state": "DECLARED",
+                  "evidence_refs": [
+                    "evidence:agent"
+                  ],
+                  "identity_ref": "identity:triage",
+                  "identity_status": "UNKNOWN",
+                  "organization_relationships": [
+                    "ORGANIZATIONAL_ROLE"
+                  ],
+                  "provenance_refs": [
+                    "fixture:agent"
+                  ]
+                }
+              ],
+              "assignments": [
+                {
+                  "actor_ref": "actor:ada",
+                  "assignment_ref": "assignment:ada",
+                  "claim_state": "DECLARED",
+                  "contract_ref": null,
+                  "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "evidence_refs": [
+                    "evidence:assignment"
+                  ],
+                  "expires_utc": "2027-01-01T00:00:00Z",
+                  "function_ref": "function:review",
+                  "lifecycle_state": "DECLARED_ACTIVE",
+                  "mandate_ref": null,
+                  "mission_ref": null,
+                  "organization_ref": "org:synthetic",
+                  "organization_relationship_kind": "EMPLOYMENT",
+                  "provenance_refs": [
+                    "fixture:assignment"
+                  ],
+                  "resource_refs": [
+                    "tool:desk"
+                  ],
+                  "responsibility_refs": [
+                    "responsibility:review"
+                  ],
+                  "role_record_id": "role:review",
+                  "scope_refs": [
+                    "scope:org"
+                  ],
+                  "temporal_basis_refs": [
+                    "time:synthetic"
+                  ],
+                  "temporal_status": "IN_EFFECT_AS_DECLARED",
+                  "unit_ref": "unit:admin",
+                  "valid_from_utc": "2026-01-01T00:00:00Z",
+                  "validity_kind": "FIXED_TERM"
+                },
+                {
+                  "actor_ref": "agent:triage",
+                  "assignment_ref": "assignment:agent",
+                  "claim_state": "DECLARED",
+                  "contract_ref": null,
+                  "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "evidence_refs": [
+                    "evidence:assignment:agent"
+                  ],
+                  "expires_utc": "2027-01-01T00:00:00Z",
+                  "function_ref": "function:review",
+                  "lifecycle_state": "DECLARED_ACTIVE",
+                  "mandate_ref": null,
+                  "mission_ref": null,
+                  "organization_ref": "org:synthetic",
+                  "organization_relationship_kind": "ORGANIZATIONAL_ROLE",
+                  "provenance_refs": [
+                    "fixture:assignment:agent"
+                  ],
+                  "resource_refs": [
+                    "tool:desk"
+                  ],
+                  "responsibility_refs": [
+                    "responsibility:review"
+                  ],
+                  "role_record_id": "role:review",
+                  "scope_refs": [
+                    "scope:org"
+                  ],
+                  "temporal_basis_refs": [
+                    "time:synthetic"
+                  ],
+                  "temporal_status": "IN_EFFECT_AS_DECLARED",
+                  "unit_ref": "unit:admin",
+                  "valid_from_utc": "2026-01-01T00:00:00Z",
+                  "validity_kind": "FIXED_TERM"
+                },
+                {
+                  "actor_ref": "actor:lin",
+                  "assignment_ref": "assignment:lin",
+                  "claim_state": "DECLARED",
+                  "contract_ref": null,
+                  "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "evidence_refs": [
+                    "evidence:assignment:lin"
+                  ],
+                  "expires_utc": "2027-01-01T00:00:00Z",
+                  "function_ref": "function:review",
+                  "lifecycle_state": "DECLARED_ACTIVE",
+                  "mandate_ref": null,
+                  "mission_ref": null,
+                  "organization_ref": "org:synthetic",
+                  "organization_relationship_kind": "EMPLOYMENT",
+                  "provenance_refs": [
+                    "fixture:assignment:lin"
+                  ],
+                  "resource_refs": [
+                    "tool:desk"
+                  ],
+                  "responsibility_refs": [
+                    "responsibility:review"
+                  ],
+                  "role_record_id": "role:review",
+                  "scope_refs": [
+                    "scope:org"
+                  ],
+                  "temporal_basis_refs": [
+                    "time:synthetic"
+                  ],
+                  "temporal_status": "IN_EFFECT_AS_DECLARED",
+                  "unit_ref": "unit:admin",
+                  "valid_from_utc": "2026-01-01T00:00:00Z",
+                  "validity_kind": "FIXED_TERM"
+                }
+              ],
+              "authority_granted": false,
+              "build01_organization_profile": {
+                "authority_granted": false,
+                "c1_verification": {
+                  "contract": "OBSIDIA_V01_COMPANY_MODEL_V0",
+                  "hash_integrity": "RECOMPUTED_AND_VALID",
+                  "native_verifier": "verify_company_model_snapshot_v0",
+                  "organization_recognized": false,
+                  "organization_reference_matches_snapshot": true,
+                  "status": "STRUCTURALLY_VALID_UNAUTHENTICATED_CLAIMS"
+                },
+                "completeness_counts": {
+                  "dimensions_with_represented_elements": {
+                    "denominator": 7,
+                    "numerator": 7
+                  },
+                  "represented_node_count": 3,
+                  "represented_relation_count": 2
+                },
+                "contract_limits": [
+                  "ACTOR_IDENTITIES_AND_ASSIGNMENTS_NOT_REPRESENTED_BY_C1",
+                  "APPLICATION_USERS_AND_PROVIDER_IDENTITIES_NOT_REPRESENTED_BY_C1",
+                  "SOFTWARE_PERMISSIONS_NOT_REPRESENTED_AS_OBSIDIA_AUTHORITY",
+                  "MANDATE_CANDIDACY_ACTIVATION_AND_REVOCATION_NOT_REPRESENTED_BY_C1",
+                  "UNKEYED_HASHES_ESTABLISH_INTEGRITY_NOT_AUTHENTICITY_OR_LEGITIMACY",
+                  "NO_DOMAIN_RULES_FOR_HIERARCHY_CYCLES_OR_CROSS_ORGANIZATION_RELATIONS_IN_C1"
+                ],
+                "decision_authority": "KX108_ONLY",
+                "dimensions_examined": [
+                  {
+                    "claim_state_counts": {
+                      "DECLARED": 1,
+                      "OBSERVED_CLAIM": 0,
+                      "PROVEN_CLAIM": 0,
+                      "TESTED_CLAIM": 0
+                    },
+                    "contract_support": "PARTIAL",
+                    "dimension": "A_ORGANIZATIONAL_IDENTITY",
+                    "present_count": 1,
+                    "represented_kinds": [
+                      "ORGANIZATION"
+                    ],
+                    "represented_relation_kinds": [],
+                    "status": "PRESENT",
+                    "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                  },
+                  {
+                    "claim_state_counts": {
+                      "DECLARED": 2,
+                      "OBSERVED_CLAIM": 0,
+                      "PROVEN_CLAIM": 0,
+                      "TESTED_CLAIM": 0
+                    },
+                    "contract_support": "PARTIAL",
+                    "dimension": "B_STRUCTURE",
+                    "present_count": 2,
+                    "represented_kinds": [
+                      "TEAM_ROLE",
+                      "RESPONSIBILITY"
+                    ],
+                    "represented_relation_kinds": [
+                      "HAS_ROLE",
+                      "HAS_RESPONSIBILITY",
+                      "REPORTS_TO"
+                    ],
+                    "status": "PRESENT",
+                    "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                  },
+                  {
+                    "claim_state_counts": {
+                      "DECLARED": 0,
+                      "OBSERVED_CLAIM": 0,
+                      "PROVEN_CLAIM": 0,
+                      "TESTED_CLAIM": 0
+                    },
+                    "contract_support": "NOT_REPRESENTED",
+                    "dimension": "C_ACTORS",
+                    "present_count": 0,
+                    "represented_kinds": [],
+                    "represented_relation_kinds": [],
+                    "status": "NOT_REPRESENTED",
+                    "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                  },
+                  {
+                    "claim_state_counts": {
+                      "DECLARED": 2,
+                      "OBSERVED_CLAIM": 0,
+                      "PROVEN_CLAIM": 0,
+                      "TESTED_CLAIM": 0
+                    },
+                    "contract_support": "PARTIAL",
+                    "dimension": "D_FUNCTIONS",
+                    "present_count": 2,
+                    "represented_kinds": [
+                      "TEAM_ROLE",
+                      "RESPONSIBILITY"
+                    ],
+                    "represented_relation_kinds": [
+                      "HAS_ROLE",
+                      "HAS_RESPONSIBILITY"
+                    ],
+                    "status": "PRESENT",
+                    "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                  },
+                  {
+                    "claim_state_counts": {
+                      "DECLARED": 2,
+                      "OBSERVED_CLAIM": 0,
+                      "PROVEN_CLAIM": 0,
+                      "TESTED_CLAIM": 0
+                    },
+                    "contract_support": "PARTIAL",
+                    "dimension": "E_GOVERNANCE",
+                    "present_count": 2,
+                    "represented_kinds": [
+                      "TEAM_ROLE",
+                      "RESPONSIBILITY"
+                    ],
+                    "represented_relation_kinds": [
+                      "HAS_ROLE",
+                      "HAS_RESPONSIBILITY"
+                    ],
+                    "status": "PRESENT",
+                    "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                  },
+                  {
+                    "claim_state_counts": {
+                      "DECLARED": 2,
+                      "OBSERVED_CLAIM": 0,
+                      "PROVEN_CLAIM": 0,
+                      "TESTED_CLAIM": 0
+                    },
+                    "contract_support": "PARTIAL",
+                    "dimension": "F_INFRASTRUCTURE",
+                    "present_count": 2,
+                    "represented_kinds": [
+                      "TOOL_INSTANCE",
+                      "PROCESS",
+                      "DEPENDENCY",
+                      "SOURCE",
+                      "DOMAIN_BINDING"
+                    ],
+                    "represented_relation_kinds": [
+                      "USES_TOOL",
+                      "OPERATES_PROCESS",
+                      "DEPENDS_ON",
+                      "HAS_SOURCE",
+                      "BINDS_DOMAIN"
+                    ],
+                    "status": "PRESENT",
+                    "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                  },
+                  {
+                    "claim_state_counts": {
+                      "DECLARED": 2,
+                      "OBSERVED_CLAIM": 0,
+                      "PROVEN_CLAIM": 0,
+                      "TESTED_CLAIM": 0
+                    },
+                    "contract_support": "PARTIAL",
+                    "dimension": "G_COHERENCE",
+                    "present_count": 2,
+                    "represented_kinds": [],
+                    "represented_relation_kinds": [
+                      "BINDS_DOMAIN",
+                      "DEPENDS_ON",
+                      "HAS_RESPONSIBILITY",
+                      "HAS_ROLE",
+                      "HAS_SOURCE",
+                      "OPERATES_PROCESS",
+                      "REPORTS_TO",
+                      "USES_TOOL"
+                    ],
+                    "status": "PRESENT",
+                    "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                  },
+                  {
+                    "claim_state_counts": {
+                      "DECLARED": 0,
+                      "OBSERVED_CLAIM": 0,
+                      "PROVEN_CLAIM": 0,
+                      "TESTED_CLAIM": 0
+                    },
+                    "contract_support": "PARTIAL",
+                    "dimension": "H_PROVENANCE",
+                    "present_count": 5,
+                    "represented_kinds": [],
+                    "represented_relation_kinds": [],
+                    "status": "PRESENT",
+                    "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                  }
+                ],
+                "documentary_recommendations": [
+                  "DOCUMENT_AUTHENTICATED_SOURCE_AND_EVIDENCE_PROVENANCE_OUTSIDE_C1",
+                  "USE_SEPARATE_GOVERNED_CONTRACTS_FOR_ACTORS_ASSIGNMENTS_AND_MANDATES"
+                ],
+                "execution_authorized": false,
+                "external_proofs_required": [
+                  "INDEPENDENT_ORGANIZATION_IDENTITY_AND_REPRESENTATIVE_AUTHENTICATION",
+                  "SOURCE_AND_EVIDENCE_AUTHENTICITY_VERIFICATION",
+                  "ACTOR_IDENTITY_AND_ASSIGNMENT_AUTHENTICATION_IF_NEEDED",
+                  "SEPARATE_AUTHORITY_AND_MANDATE_PROOF_IF_NEEDED"
+                ],
+                "inconsistencies": [],
+                "invalid_relations": [],
+                "mandate_activated": false,
+                "missing_elements": [],
+                "organization_recognized": false,
+                "organization_reference": "org:synthetic",
+                "permission_granted": false,
+                "present_elements": [
+                  {
+                    "claim_state": "DECLARED",
+                    "element_type": "NODE",
+                    "evidence_references": [],
+                    "id": "org:synthetic",
+                    "kind": "ORGANIZATION",
+                    "provenance_references": [
+                      "fixture:org"
+                    ],
+                    "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                  },
+                  {
+                    "claim_state": "DECLARED",
+                    "element_type": "NODE",
+                    "evidence_references": [],
+                    "id": "role:review",
+                    "kind": "TEAM_ROLE",
+                    "provenance_references": [
+                      "fixture:role"
+                    ],
+                    "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                  },
+                  {
+                    "claim_state": "DECLARED",
+                    "element_type": "NODE",
+                    "evidence_references": [],
+                    "id": "tool:desk",
+                    "kind": "TOOL_INSTANCE",
+                    "provenance_references": [
+                      "fixture:tool"
+                    ],
+                    "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                  },
+                  {
+                    "claim_state": "DECLARED",
+                    "element_type": "RELATION",
+                    "evidence_references": [],
+                    "from": "org:synthetic",
+                    "id": "edge:role",
+                    "kind": "HAS_ROLE",
+                    "provenance_references": [
+                      "fixture:role"
+                    ],
+                    "to": "role:review",
+                    "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                  },
+                  {
+                    "claim_state": "DECLARED",
+                    "element_type": "RELATION",
+                    "evidence_references": [],
+                    "from": "org:synthetic",
+                    "id": "edge:tool",
+                    "kind": "USES_TOOL",
+                    "provenance_references": [
+                      "fixture:tool"
+                    ],
+                    "to": "tool:desk",
+                    "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                  }
+                ],
+                "profile_hash": "945816e520fe4bbbc2519d9be8b2ebd4dfce5e8ba6681de5f18d018013f348eb",
+                "profile_version": "P1_PRODUCT_ORGANIZATION_COMPLETENESS_V1",
+                "provenance": {
+                  "claim_states": {
+                    "DECLARED": 5,
+                    "OBSERVED_CLAIM": 0,
+                    "PROVEN_CLAIM": 0,
+                    "TESTED_CLAIM": 0
+                  },
+                  "contract": "OBSIDIA_V01_COMPANY_MODEL_V0",
+                  "native_structural_verification": "PASS",
+                  "references_are_declarations_not_proofs": true
+                },
+                "registry_mutated": false,
+                "schema": "P1_PRODUCT_ORGANIZATION_COMPLETENESS_V1",
+                "snapshot_reference": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4",
+                "unknown_elements": [
+                  "ORGANIZATION_IDENTITY_AUTHENTICITY",
+                  "CLAIM_TRUTH",
+                  "PROVENANCE_AUTHENTICITY",
+                  "EVIDENCE_AUTHENTICITY"
+                ]
+              },
+              "company_model_snapshot_reference": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4",
+              "decision_authority": "KX108_ONLY",
+              "diagnostic_counts": {
+                "ERROR": 0,
+                "EXTERNAL_PROOF_REQUIRED": 9,
+                "NOT_APPLICABLE": 0,
+                "NOT_REPRESENTED": 0,
+                "UNKNOWN": 1,
+                "WARNING": 0
+              },
+              "diagnostics": [
+                {
+                  "category": "EXTERNAL_PROOF_REQUIRED",
+                  "code": "ACTOR_IDENTITY_NOT_AUTHENTICATED",
+                  "detail": "Actor reference and identity are declarations only.",
+                  "object_ref": "actor:ada"
+                },
+                {
+                  "category": "EXTERNAL_PROOF_REQUIRED",
+                  "code": "ACTOR_IDENTITY_NOT_AUTHENTICATED",
+                  "detail": "Actor reference and identity are declarations only.",
+                  "object_ref": "actor:lin"
+                },
+                {
+                  "category": "EXTERNAL_PROOF_REQUIRED",
+                  "code": "ACTOR_IDENTITY_NOT_AUTHENTICATED",
+                  "detail": "Actor reference and identity are declarations only.",
+                  "object_ref": "agent:triage"
+                },
+                {
+                  "category": "EXTERNAL_PROOF_REQUIRED",
+                  "code": "ASSIGNMENT_NOT_AUTHENTICATED",
+                  "detail": "Assignment, relationship, role and responsibility claims are not authenticated.",
+                  "object_ref": "assignment:ada"
+                },
+                {
+                  "category": "EXTERNAL_PROOF_REQUIRED",
+                  "code": "ASSIGNMENT_NOT_AUTHENTICATED",
+                  "detail": "Assignment, relationship, role and responsibility claims are not authenticated.",
+                  "object_ref": "assignment:agent"
+                },
+                {
+                  "category": "EXTERNAL_PROOF_REQUIRED",
+                  "code": "ASSIGNMENT_NOT_AUTHENTICATED",
+                  "detail": "Assignment, relationship, role and responsibility claims are not authenticated.",
+                  "object_ref": "assignment:lin"
+                },
+                {
+                  "category": "EXTERNAL_PROOF_REQUIRED",
+                  "code": "ASSIGNMENT_SCOPE_NOT_AUTHENTICATED",
+                  "detail": "Scope references are declarations; scope semantics are not authenticated.",
+                  "object_ref": "assignment:ada"
+                },
+                {
+                  "category": "EXTERNAL_PROOF_REQUIRED",
+                  "code": "ASSIGNMENT_SCOPE_NOT_AUTHENTICATED",
+                  "detail": "Scope references are declarations; scope semantics are not authenticated.",
+                  "object_ref": "assignment:agent"
+                },
+                {
+                  "category": "EXTERNAL_PROOF_REQUIRED",
+                  "code": "ASSIGNMENT_SCOPE_NOT_AUTHENTICATED",
+                  "detail": "Scope references are declarations; scope semantics are not authenticated.",
+                  "object_ref": "assignment:lin"
+                },
+                {
+                  "category": "UNKNOWN",
+                  "code": "ACTOR_IDENTITY_UNKNOWN",
+                  "detail": "Identity status is unknown.",
+                  "object_ref": "agent:triage"
+                }
+              ],
+              "execution_authorized": false,
+              "external_proofs_required": [
+                "ACTOR_IDENTITY_AUTHENTICATION",
+                "ORGANIZATION_MEMBERSHIP_OR_EMPLOYMENT_AUTHENTICATION",
+                "ASSIGNMENT_AND_RESPONSIBILITY_AUTHENTICITY",
+                "RESOURCE_OWNERSHIP_OR_CONTROL_WHERE_RELEVANT",
+                "MANDATE_PARENT_AUTHENTICITY_AND_AUTHORITY_WHERE_CANDIDACY_IS_REQUESTED"
+              ],
+              "functions": [
+                {
+                  "coverage_expected": false,
+                  "coverage_status": "COVERED_AS_DECLARED",
+                  "declared_actor_refs": [
+                    "actor:ada",
+                    "actor:lin",
+                    "agent:triage"
+                  ],
+                  "expected_source": "NOT_SPECIFIED",
+                  "function_ref": "function:review",
+                  "in_effect_actor_refs": [
+                    "actor:ada",
+                    "actor:lin",
+                    "agent:triage"
+                  ]
+                }
+              ],
+              "identity_authenticated": false,
+              "incoherences": [],
+              "limitations": [
+                "BUILD02_EXTENSION_IS_ADDITIVE_AND_DOES_NOT_CHANGE_C1",
+                "REFERENCES_AND_CLAIM_STATES_ARE_NOT_AUTHENTICATED_BY_BUILD02",
+                "EMPLOYEE_EXECUTIVE_AND_ADMINISTRATOR_ARE_DECLARED_RELATIONSHIPS_NOT_ACTOR_NATURES",
+                "ROLE_DOES_NOT_GRANT_PERMISSION_AND_ASSIGNMENT_DOES_NOT_CREATE_MANDATE",
+                "TEMPORAL_DIAGNOSTIC_IS_DECLARED_STATE_AT_EXPLICIT_REFERENCE_TIME_ONLY"
+              ],
+              "mandate_activated": false,
+              "missing_information": [
+                {
+                  "category": "UNKNOWN",
+                  "code": "ACTOR_IDENTITY_UNKNOWN",
+                  "detail": "Identity status is unknown.",
+                  "object_ref": "agent:triage"
+                }
+              ],
+              "not_represented_by_c1": [
+                "ACTOR_IDENTITIES_AND_ORGANIZATION_ASSIGNMENTS",
+                "ORGANIZATIONAL_UNITS_AND_TYPED_ACTOR_RELATIONS",
+                "DECLARED_RESPONSIBILITY_DETAILS_AND_RESOURCE_ASSIGNMENTS"
+              ],
+              "organization_recognized": false,
+              "organization_reference": "org:synthetic",
+              "permission_granted": false,
+              "profile_hash": "efd30bc10fdaa431004db7467bd5900601874c4b76f01f5c9cfe8451db3a1fd4",
+              "reference_time_utc": "2026-12-15T10:00:00Z",
+              "registry_mutated": false,
+              "resources": [
+                {
+                  "claim_state": "DECLARED",
+                  "evidence_refs": [],
+                  "owner_organization_ref": "org:synthetic",
+                  "provenance_refs": [
+                    "fixture:software"
+                  ],
+                  "resource_kind": "SOFTWARE",
+                  "resource_ref": "software:triage",
+                  "source_ref": null
+                },
+                {
+                  "claim_state": "DECLARED",
+                  "evidence_refs": [],
+                  "owner_organization_ref": "org:synthetic",
+                  "provenance_refs": [],
+                  "resource_kind": "TOOL",
+                  "resource_ref": "tool:desk",
+                  "source_ref": null
+                }
+              ],
+              "responsibilities": [
+                {
+                  "claim_state": "DECLARED",
+                  "description_ref": null,
+                  "evidence_refs": [],
+                  "provenance_refs": [],
+                  "responsibility_kind": "VALIDATION",
+                  "responsibility_ref": "responsibility:review",
+                  "scope_refs": []
+                }
+              ],
+              "schema": "P1_PRODUCT_ORGANIZATION_ACTOR_ASSIGNMENT_PROFILE_V1",
+              "status": "DIAGNOSTIC_READY",
+              "typed_relations": [],
+              "units": [
+                {
+                  "claim_state": "DECLARED",
+                  "evidence_refs": [],
+                  "label_ref": null,
+                  "owner_organization_ref": "org:synthetic",
+                  "provenance_refs": [],
+                  "unit_kind": "SERVICE",
+                  "unit_ref": "unit:admin"
+                },
+                {
+                  "claim_state": "DECLARED",
+                  "evidence_refs": [],
+                  "label_ref": null,
+                  "owner_organization_ref": "org:synthetic",
+                  "provenance_refs": [
+                    "fixture:it"
+                  ],
+                  "unit_kind": "SERVICE",
+                  "unit_ref": "unit:it"
+                },
+                {
+                  "claim_state": "DECLARED",
+                  "evidence_refs": [],
+                  "label_ref": null,
+                  "owner_organization_ref": "org:synthetic",
+                  "provenance_refs": [
+                    "fixture:sales"
+                  ],
+                  "unit_kind": "SERVICE",
+                  "unit_ref": "unit:sales"
+                }
+              ]
+            },
+            "reason": "EXPLICIT_PARENT_MANDATE_REQUIRED",
+            "registry_mutated": false,
+            "schema": "P1_PRODUCT_ASSIGNMENT_NATIVE_MANDATE_BINDING_V1",
+            "status": "HOLD"
+          },
+          "permission_granted": false,
+          "registry_mutated": false,
+          "schema": "P1_BUILD04_NATIVE_MANDATE_BINDING_V1"
+        },
+        "organization_reference": "org:synthetic",
+        "registry_mutated": false,
+        "request_reference": "request:073190ba0a11474610035c52",
+        "review_hash": "e3eb9ab8a9bf0b35443a4e7c98480073e4b466e471940270beb17544cef9716d",
+        "review_packet_prepared": true,
+        "schema": "P1_PRODUCT_CONTEXTUAL_REVIEW_V1",
+        "snapshot_reference": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4",
+        "status": "NATIVE_REFUSAL",
+        "submission_performed": false,
+        "this_layer_grants_authority": false,
+        "this_layer_grants_permission": false
+      },
+      "execution_authorized": false,
+      "limits": [
+        "DECLARATIONS_ARE_NOT_AUTHENTICATED",
+        "REVIEW_PACKET_IS_NOT_AUTHORIZATION",
+        "NO_REGISTRY_WRITE_OR_EXECUTION"
+      ],
+      "mission_dossier": {
+        "actor_candidates": [
+          {
+            "actor_reference": "actor:ada",
+            "capabilities_declared": [
+              "capability:review"
+            ],
+            "reasons": [
+              "DECLARED_ASSIGNMENT_MATCHES_SCOPE"
+            ],
+            "state": "COMPATIBLE_DECLARED"
+          },
+          {
+            "actor_reference": "actor:lin",
+            "capabilities_declared": [
+              "capability:review"
+            ],
+            "reasons": [
+              "DECLARED_ASSIGNMENT_MATCHES_SCOPE"
+            ],
+            "state": "COMPATIBLE_DECLARED"
+          }
+        ],
+        "authority_granted": false,
+        "delegation_activated": false,
+        "delegations": [
+          {
+            "candidate_only": true,
+            "delegation_reference": "delegation:admin-review",
+            "diagnostics": [
+              {
+                "category": "EXTERNAL_PROOF_REQUIRED",
+                "code": "EXPLICIT_PARENT_MANDATE_REQUIRED",
+                "detail": "No parent mandate is fabricated or inferred.",
+                "object_ref": "delegation:admin-review"
+              }
+            ],
+            "mission_reference": "mission:admin-review",
+            "parent_mandate_reference": null,
+            "state": "EXTERNAL_REVIEW_REQUIRED",
+            "subdelegation_activated": false,
+            "temporal_status": "IN_EFFECT_AS_DECLARED"
+          }
+        ],
+        "diagnostics": [
+          {
+            "category": "EXTERNAL_PROOF_REQUIRED",
+            "code": "CANDIDATE_COMPATIBILITY_NOT_AUTHORIZATION",
+            "detail": "Identity, capacity and authority require separate review.",
+            "object_ref": "mission:admin-review"
+          }
+        ],
+        "dossier_hash": "8891ec9db046fda0f858a0b585e2092842b68e3c5377a429e44334b0dbc0cbd3",
+        "execution_authorized": false,
+        "identity_authenticated": false,
+        "mandate_activated": false,
+        "mission": {
+          "beneficiary_ref": "org:synthetic",
+          "candidate_actor_refs": [
+            "actor:ada",
+            "actor:lin"
+          ],
+          "deadline_utc": "2026-12-20T00:00:00Z",
+          "description_ref": "description:admin-review",
+          "document_state": "PROPOSED",
+          "evidence_refs": [
+            "evidence:mission-admin"
+          ],
+          "expected_outcome_refs": [
+            "outcome:reviewed"
+          ],
+          "lead_actor_ref": "actor:ada",
+          "mission_ref": "mission:admin-review",
+          "objective_ref": "objective:admin-review",
+          "organization_ref": "org:synthetic",
+          "provenance_refs": [
+            "fixture:mission-admin"
+          ],
+          "requester_ref": "actor:ada",
+          "requester_role_ref": "actor:ada",
+          "required_capability_refs": [
+            "capability:review"
+          ],
+          "resource_refs": [
+            "tool:desk"
+          ],
+          "responsibility_refs": [
+            "responsibility:review"
+          ],
+          "task_refs": [
+            "task:intake",
+            "task:verify"
+          ],
+          "unit_ref": "unit:admin",
+          "verifier_role_ref": "actor:lin"
+        },
+        "native_binding": {
+          "BINDER": "NOT_CALLED",
+          "BUILD02_prepare_assignment_mandate_candidate": "CALLER_MUST_SUPPLY_EXPLICIT_EXISTING_PARENT_MANDATE",
+          "C655_C675_C875": "NOT_MUTATED",
+          "PRE": "NOT_CALLED",
+          "SIGMA": "CONSULTATIVE_ONLY"
+        },
+        "organization_recognized": false,
+        "permission_granted": false,
+        "proofs_available": [
+          "evidence:mission-admin"
+        ],
+        "proofs_missing": [
+          "INDEPENDENT_PROVENANCE_AUTHENTICATION",
+          "NATIVE_REVIEW_EVIDENCE_AS_REQUIRED"
+        ],
+        "references": {
+          "build03": "e307c5c77b6fc0be27c3385d3d53f4911d321637468b9192f9853f67baed2868",
+          "c1": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4",
+          "mission_extension": "b709b3acb90a2df3b7ab0b946e8363cf2757741a0923c349decffa7df8a0c9ea"
+        },
+        "registry_mutated": false,
+        "resource_analysis": {
+          "diagnostics": [],
+          "mission_reference": "mission:admin-review",
+          "resources": [
+            {
+              "reservation_created": false,
+              "resource_declared": true,
+              "resource_reference": "tool:desk",
+              "state": "SHARED_DECLARED"
+            }
+          ]
+        },
+        "schema": "P1_GOVERNED_REVIEW_DOSSIER_V1",
+        "separation_of_duties": {
+          "diagnostics": [],
+          "mission_reference": "mission:admin-review",
+          "policies": [
+            {
+              "policy_reference": "policy:four-eyes",
+              "rule": "MUST_DIFFER",
+              "state": "SATISFIED_AS_DECLARED"
+            }
+          ]
+        },
+        "state_kind": "DECLARED_STATE",
+        "status": "REVIEW_PREPARATION_ONLY",
+        "task_analysis": {
+          "blocking_tasks": [],
+          "cycles": [],
+          "diagnostics": [],
+          "documentary_order": [
+            "task:intake",
+            "task:verify"
+          ],
+          "execution_performed": false,
+          "mission_reference": "mission:admin-review",
+          "task_count": 2
+        },
+        "tasks": [
+          {
+            "actor_refs": [
+              "actor:ada"
+            ],
+            "mission_ref": "mission:admin-review",
+            "outcome_refs": [
+              "outcome:intake"
+            ],
+            "resource_refs": [
+              "tool:desk"
+            ],
+            "task_kind": "INTAKE",
+            "task_ref": "task:intake"
+          },
+          {
+            "actor_refs": [
+              "actor:lin"
+            ],
+            "mission_ref": "mission:admin-review",
+            "outcome_refs": [
+              "outcome:verified"
+            ],
+            "preconditions": [
+              {
+                "status": "SATISFIED_DECLARED"
+              }
+            ],
+            "resource_refs": [
+              "tool:desk"
+            ],
+            "task_kind": "VERIFY",
+            "task_ref": "task:verify"
+          }
+        ]
+      },
+      "native_refusals": [
+        {
+          "blocked": [
+            "candidate mandate preparation",
+            "delegation scope review",
+            "registration or activation"
+          ],
+          "bypass_offered": false,
+          "condition": "A caller-supplied, existing parent mandate object is required by the native candidate contract.",
+          "expected": "Provide a real native parent mandate reference and proof through the competent governed process.",
+          "native_code": "EXPLICIT_PARENT_MANDATE_REQUIRED",
+          "native_result": {
+            "authority_granted": false,
+            "candidate_only": false,
+            "execution_authorized": false,
+            "mandate_activated": false,
+            "native_result": {
+              "authority_granted": false,
+              "c655_registered": false,
+              "c675_anchored": false,
+              "c875_consumed": false,
+              "candidate_only": false,
+              "decision_authority": "KX108_ONLY",
+              "execution_authorized": false,
+              "identity_authenticated": false,
+              "mandate_activated": false,
+              "organization_recognized": false,
+              "organizational_assignment_authenticated": false,
+              "parent_mandate_created_by_build02": false,
+              "permission_granted": false,
+              "profile": {
+                "actor_assignment_extension_reference": "e3f891e4889c360d487f75b7bc9b375a47aaa73edddc0a258f02f3228c09bbb9",
+                "actors": [
+                  {
+                    "actor_kind": "NATURAL_PERSON",
+                    "actor_ref": "actor:ada",
+                    "claim_state": "DECLARED",
+                    "evidence_refs": [
+                      "evidence:actor"
+                    ],
+                    "identity_ref": "identity:ada",
+                    "identity_status": "DECLARED",
+                    "organization_relationships": [
+                      "EMPLOYMENT"
+                    ],
+                    "provenance_refs": [
+                      "fixture:actor"
+                    ]
+                  },
+                  {
+                    "actor_kind": "NATURAL_PERSON",
+                    "actor_ref": "actor:lin",
+                    "claim_state": "DECLARED",
+                    "evidence_refs": [
+                      "evidence:actor-lin"
+                    ],
+                    "identity_ref": "identity:lin",
+                    "identity_status": "DECLARED",
+                    "organization_relationships": [
+                      "EMPLOYMENT"
+                    ],
+                    "provenance_refs": [
+                      "fixture:actor-lin"
+                    ]
+                  },
+                  {
+                    "actor_kind": "AI_AGENT",
+                    "actor_ref": "agent:triage",
+                    "claim_state": "DECLARED",
+                    "evidence_refs": [
+                      "evidence:agent"
+                    ],
+                    "identity_ref": "identity:triage",
+                    "identity_status": "UNKNOWN",
+                    "organization_relationships": [
+                      "ORGANIZATIONAL_ROLE"
+                    ],
+                    "provenance_refs": [
+                      "fixture:agent"
+                    ]
+                  }
+                ],
+                "assignments": [
+                  {
+                    "actor_ref": "actor:ada",
+                    "assignment_ref": "assignment:ada",
+                    "claim_state": "DECLARED",
+                    "contract_ref": null,
+                    "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "evidence_refs": [
+                      "evidence:assignment"
+                    ],
+                    "expires_utc": "2027-01-01T00:00:00Z",
+                    "function_ref": "function:review",
+                    "lifecycle_state": "DECLARED_ACTIVE",
+                    "mandate_ref": null,
+                    "mission_ref": null,
+                    "organization_ref": "org:synthetic",
+                    "organization_relationship_kind": "EMPLOYMENT",
+                    "provenance_refs": [
+                      "fixture:assignment"
+                    ],
+                    "resource_refs": [
+                      "tool:desk"
+                    ],
+                    "responsibility_refs": [
+                      "responsibility:review"
+                    ],
+                    "role_record_id": "role:review",
+                    "scope_refs": [
+                      "scope:org"
+                    ],
+                    "temporal_basis_refs": [
+                      "time:synthetic"
+                    ],
+                    "temporal_status": "IN_EFFECT_AS_DECLARED",
+                    "unit_ref": "unit:admin",
+                    "valid_from_utc": "2026-01-01T00:00:00Z",
+                    "validity_kind": "FIXED_TERM"
+                  },
+                  {
+                    "actor_ref": "agent:triage",
+                    "assignment_ref": "assignment:agent",
+                    "claim_state": "DECLARED",
+                    "contract_ref": null,
+                    "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "evidence_refs": [
+                      "evidence:assignment:agent"
+                    ],
+                    "expires_utc": "2027-01-01T00:00:00Z",
+                    "function_ref": "function:review",
+                    "lifecycle_state": "DECLARED_ACTIVE",
+                    "mandate_ref": null,
+                    "mission_ref": null,
+                    "organization_ref": "org:synthetic",
+                    "organization_relationship_kind": "ORGANIZATIONAL_ROLE",
+                    "provenance_refs": [
+                      "fixture:assignment:agent"
+                    ],
+                    "resource_refs": [
+                      "tool:desk"
+                    ],
+                    "responsibility_refs": [
+                      "responsibility:review"
+                    ],
+                    "role_record_id": "role:review",
+                    "scope_refs": [
+                      "scope:org"
+                    ],
+                    "temporal_basis_refs": [
+                      "time:synthetic"
+                    ],
+                    "temporal_status": "IN_EFFECT_AS_DECLARED",
+                    "unit_ref": "unit:admin",
+                    "valid_from_utc": "2026-01-01T00:00:00Z",
+                    "validity_kind": "FIXED_TERM"
+                  },
+                  {
+                    "actor_ref": "actor:lin",
+                    "assignment_ref": "assignment:lin",
+                    "claim_state": "DECLARED",
+                    "contract_ref": null,
+                    "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "evidence_refs": [
+                      "evidence:assignment:lin"
+                    ],
+                    "expires_utc": "2027-01-01T00:00:00Z",
+                    "function_ref": "function:review",
+                    "lifecycle_state": "DECLARED_ACTIVE",
+                    "mandate_ref": null,
+                    "mission_ref": null,
+                    "organization_ref": "org:synthetic",
+                    "organization_relationship_kind": "EMPLOYMENT",
+                    "provenance_refs": [
+                      "fixture:assignment:lin"
+                    ],
+                    "resource_refs": [
+                      "tool:desk"
+                    ],
+                    "responsibility_refs": [
+                      "responsibility:review"
+                    ],
+                    "role_record_id": "role:review",
+                    "scope_refs": [
+                      "scope:org"
+                    ],
+                    "temporal_basis_refs": [
+                      "time:synthetic"
+                    ],
+                    "temporal_status": "IN_EFFECT_AS_DECLARED",
+                    "unit_ref": "unit:admin",
+                    "valid_from_utc": "2026-01-01T00:00:00Z",
+                    "validity_kind": "FIXED_TERM"
+                  }
+                ],
+                "authority_granted": false,
+                "build01_organization_profile": {
+                  "authority_granted": false,
+                  "c1_verification": {
+                    "contract": "OBSIDIA_V01_COMPANY_MODEL_V0",
+                    "hash_integrity": "RECOMPUTED_AND_VALID",
+                    "native_verifier": "verify_company_model_snapshot_v0",
+                    "organization_recognized": false,
+                    "organization_reference_matches_snapshot": true,
+                    "status": "STRUCTURALLY_VALID_UNAUTHENTICATED_CLAIMS"
+                  },
+                  "completeness_counts": {
+                    "dimensions_with_represented_elements": {
+                      "denominator": 7,
+                      "numerator": 7
+                    },
+                    "represented_node_count": 3,
+                    "represented_relation_count": 2
+                  },
+                  "contract_limits": [
+                    "ACTOR_IDENTITIES_AND_ASSIGNMENTS_NOT_REPRESENTED_BY_C1",
+                    "APPLICATION_USERS_AND_PROVIDER_IDENTITIES_NOT_REPRESENTED_BY_C1",
+                    "SOFTWARE_PERMISSIONS_NOT_REPRESENTED_AS_OBSIDIA_AUTHORITY",
+                    "MANDATE_CANDIDACY_ACTIVATION_AND_REVOCATION_NOT_REPRESENTED_BY_C1",
+                    "UNKEYED_HASHES_ESTABLISH_INTEGRITY_NOT_AUTHENTICITY_OR_LEGITIMACY",
+                    "NO_DOMAIN_RULES_FOR_HIERARCHY_CYCLES_OR_CROSS_ORGANIZATION_RELATIONS_IN_C1"
+                  ],
+                  "decision_authority": "KX108_ONLY",
+                  "dimensions_examined": [
+                    {
+                      "claim_state_counts": {
+                        "DECLARED": 1,
+                        "OBSERVED_CLAIM": 0,
+                        "PROVEN_CLAIM": 0,
+                        "TESTED_CLAIM": 0
+                      },
+                      "contract_support": "PARTIAL",
+                      "dimension": "A_ORGANIZATIONAL_IDENTITY",
+                      "present_count": 1,
+                      "represented_kinds": [
+                        "ORGANIZATION"
+                      ],
+                      "represented_relation_kinds": [],
+                      "status": "PRESENT",
+                      "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                    },
+                    {
+                      "claim_state_counts": {
+                        "DECLARED": 2,
+                        "OBSERVED_CLAIM": 0,
+                        "PROVEN_CLAIM": 0,
+                        "TESTED_CLAIM": 0
+                      },
+                      "contract_support": "PARTIAL",
+                      "dimension": "B_STRUCTURE",
+                      "present_count": 2,
+                      "represented_kinds": [
+                        "TEAM_ROLE",
+                        "RESPONSIBILITY"
+                      ],
+                      "represented_relation_kinds": [
+                        "HAS_ROLE",
+                        "HAS_RESPONSIBILITY",
+                        "REPORTS_TO"
+                      ],
+                      "status": "PRESENT",
+                      "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                    },
+                    {
+                      "claim_state_counts": {
+                        "DECLARED": 0,
+                        "OBSERVED_CLAIM": 0,
+                        "PROVEN_CLAIM": 0,
+                        "TESTED_CLAIM": 0
+                      },
+                      "contract_support": "NOT_REPRESENTED",
+                      "dimension": "C_ACTORS",
+                      "present_count": 0,
+                      "represented_kinds": [],
+                      "represented_relation_kinds": [],
+                      "status": "NOT_REPRESENTED",
+                      "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                    },
+                    {
+                      "claim_state_counts": {
+                        "DECLARED": 2,
+                        "OBSERVED_CLAIM": 0,
+                        "PROVEN_CLAIM": 0,
+                        "TESTED_CLAIM": 0
+                      },
+                      "contract_support": "PARTIAL",
+                      "dimension": "D_FUNCTIONS",
+                      "present_count": 2,
+                      "represented_kinds": [
+                        "TEAM_ROLE",
+                        "RESPONSIBILITY"
+                      ],
+                      "represented_relation_kinds": [
+                        "HAS_ROLE",
+                        "HAS_RESPONSIBILITY"
+                      ],
+                      "status": "PRESENT",
+                      "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                    },
+                    {
+                      "claim_state_counts": {
+                        "DECLARED": 2,
+                        "OBSERVED_CLAIM": 0,
+                        "PROVEN_CLAIM": 0,
+                        "TESTED_CLAIM": 0
+                      },
+                      "contract_support": "PARTIAL",
+                      "dimension": "E_GOVERNANCE",
+                      "present_count": 2,
+                      "represented_kinds": [
+                        "TEAM_ROLE",
+                        "RESPONSIBILITY"
+                      ],
+                      "represented_relation_kinds": [
+                        "HAS_ROLE",
+                        "HAS_RESPONSIBILITY"
+                      ],
+                      "status": "PRESENT",
+                      "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                    },
+                    {
+                      "claim_state_counts": {
+                        "DECLARED": 2,
+                        "OBSERVED_CLAIM": 0,
+                        "PROVEN_CLAIM": 0,
+                        "TESTED_CLAIM": 0
+                      },
+                      "contract_support": "PARTIAL",
+                      "dimension": "F_INFRASTRUCTURE",
+                      "present_count": 2,
+                      "represented_kinds": [
+                        "TOOL_INSTANCE",
+                        "PROCESS",
+                        "DEPENDENCY",
+                        "SOURCE",
+                        "DOMAIN_BINDING"
+                      ],
+                      "represented_relation_kinds": [
+                        "USES_TOOL",
+                        "OPERATES_PROCESS",
+                        "DEPENDS_ON",
+                        "HAS_SOURCE",
+                        "BINDS_DOMAIN"
+                      ],
+                      "status": "PRESENT",
+                      "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                    },
+                    {
+                      "claim_state_counts": {
+                        "DECLARED": 2,
+                        "OBSERVED_CLAIM": 0,
+                        "PROVEN_CLAIM": 0,
+                        "TESTED_CLAIM": 0
+                      },
+                      "contract_support": "PARTIAL",
+                      "dimension": "G_COHERENCE",
+                      "present_count": 2,
+                      "represented_kinds": [],
+                      "represented_relation_kinds": [
+                        "BINDS_DOMAIN",
+                        "DEPENDS_ON",
+                        "HAS_RESPONSIBILITY",
+                        "HAS_ROLE",
+                        "HAS_SOURCE",
+                        "OPERATES_PROCESS",
+                        "REPORTS_TO",
+                        "USES_TOOL"
+                      ],
+                      "status": "PRESENT",
+                      "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                    },
+                    {
+                      "claim_state_counts": {
+                        "DECLARED": 0,
+                        "OBSERVED_CLAIM": 0,
+                        "PROVEN_CLAIM": 0,
+                        "TESTED_CLAIM": 0
+                      },
+                      "contract_support": "PARTIAL",
+                      "dimension": "H_PROVENANCE",
+                      "present_count": 5,
+                      "represented_kinds": [],
+                      "represented_relation_kinds": [],
+                      "status": "PRESENT",
+                      "verification_scope": "C1_STRUCTURE_AND_UNKEYED_HASH_INTEGRITY_ONLY"
+                    }
+                  ],
+                  "documentary_recommendations": [
+                    "DOCUMENT_AUTHENTICATED_SOURCE_AND_EVIDENCE_PROVENANCE_OUTSIDE_C1",
+                    "USE_SEPARATE_GOVERNED_CONTRACTS_FOR_ACTORS_ASSIGNMENTS_AND_MANDATES"
+                  ],
+                  "execution_authorized": false,
+                  "external_proofs_required": [
+                    "INDEPENDENT_ORGANIZATION_IDENTITY_AND_REPRESENTATIVE_AUTHENTICATION",
+                    "SOURCE_AND_EVIDENCE_AUTHENTICITY_VERIFICATION",
+                    "ACTOR_IDENTITY_AND_ASSIGNMENT_AUTHENTICATION_IF_NEEDED",
+                    "SEPARATE_AUTHORITY_AND_MANDATE_PROOF_IF_NEEDED"
+                  ],
+                  "inconsistencies": [],
+                  "invalid_relations": [],
+                  "mandate_activated": false,
+                  "missing_elements": [],
+                  "organization_recognized": false,
+                  "organization_reference": "org:synthetic",
+                  "permission_granted": false,
+                  "present_elements": [
+                    {
+                      "claim_state": "DECLARED",
+                      "element_type": "NODE",
+                      "evidence_references": [],
+                      "id": "org:synthetic",
+                      "kind": "ORGANIZATION",
+                      "provenance_references": [
+                        "fixture:org"
+                      ],
+                      "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                    },
+                    {
+                      "claim_state": "DECLARED",
+                      "element_type": "NODE",
+                      "evidence_references": [],
+                      "id": "role:review",
+                      "kind": "TEAM_ROLE",
+                      "provenance_references": [
+                        "fixture:role"
+                      ],
+                      "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                    },
+                    {
+                      "claim_state": "DECLARED",
+                      "element_type": "NODE",
+                      "evidence_references": [],
+                      "id": "tool:desk",
+                      "kind": "TOOL_INSTANCE",
+                      "provenance_references": [
+                        "fixture:tool"
+                      ],
+                      "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                    },
+                    {
+                      "claim_state": "DECLARED",
+                      "element_type": "RELATION",
+                      "evidence_references": [],
+                      "from": "org:synthetic",
+                      "id": "edge:role",
+                      "kind": "HAS_ROLE",
+                      "provenance_references": [
+                        "fixture:role"
+                      ],
+                      "to": "role:review",
+                      "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                    },
+                    {
+                      "claim_state": "DECLARED",
+                      "element_type": "RELATION",
+                      "evidence_references": [],
+                      "from": "org:synthetic",
+                      "id": "edge:tool",
+                      "kind": "USES_TOOL",
+                      "provenance_references": [
+                        "fixture:tool"
+                      ],
+                      "to": "tool:desk",
+                      "verification": "UNVERIFIED_ORGANIZATIONAL_CLAIM"
+                    }
+                  ],
+                  "profile_hash": "945816e520fe4bbbc2519d9be8b2ebd4dfce5e8ba6681de5f18d018013f348eb",
+                  "profile_version": "P1_PRODUCT_ORGANIZATION_COMPLETENESS_V1",
+                  "provenance": {
+                    "claim_states": {
+                      "DECLARED": 5,
+                      "OBSERVED_CLAIM": 0,
+                      "PROVEN_CLAIM": 0,
+                      "TESTED_CLAIM": 0
+                    },
+                    "contract": "OBSIDIA_V01_COMPANY_MODEL_V0",
+                    "native_structural_verification": "PASS",
+                    "references_are_declarations_not_proofs": true
+                  },
+                  "registry_mutated": false,
+                  "schema": "P1_PRODUCT_ORGANIZATION_COMPLETENESS_V1",
+                  "snapshot_reference": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4",
+                  "unknown_elements": [
+                    "ORGANIZATION_IDENTITY_AUTHENTICITY",
+                    "CLAIM_TRUTH",
+                    "PROVENANCE_AUTHENTICITY",
+                    "EVIDENCE_AUTHENTICITY"
+                  ]
+                },
+                "company_model_snapshot_reference": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4",
+                "decision_authority": "KX108_ONLY",
+                "diagnostic_counts": {
+                  "ERROR": 0,
+                  "EXTERNAL_PROOF_REQUIRED": 9,
+                  "NOT_APPLICABLE": 0,
+                  "NOT_REPRESENTED": 0,
+                  "UNKNOWN": 1,
+                  "WARNING": 0
+                },
+                "diagnostics": [
+                  {
+                    "category": "EXTERNAL_PROOF_REQUIRED",
+                    "code": "ACTOR_IDENTITY_NOT_AUTHENTICATED",
+                    "detail": "Actor reference and identity are declarations only.",
+                    "object_ref": "actor:ada"
+                  },
+                  {
+                    "category": "EXTERNAL_PROOF_REQUIRED",
+                    "code": "ACTOR_IDENTITY_NOT_AUTHENTICATED",
+                    "detail": "Actor reference and identity are declarations only.",
+                    "object_ref": "actor:lin"
+                  },
+                  {
+                    "category": "EXTERNAL_PROOF_REQUIRED",
+                    "code": "ACTOR_IDENTITY_NOT_AUTHENTICATED",
+                    "detail": "Actor reference and identity are declarations only.",
+                    "object_ref": "agent:triage"
+                  },
+                  {
+                    "category": "EXTERNAL_PROOF_REQUIRED",
+                    "code": "ASSIGNMENT_NOT_AUTHENTICATED",
+                    "detail": "Assignment, relationship, role and responsibility claims are not authenticated.",
+                    "object_ref": "assignment:ada"
+                  },
+                  {
+                    "category": "EXTERNAL_PROOF_REQUIRED",
+                    "code": "ASSIGNMENT_NOT_AUTHENTICATED",
+                    "detail": "Assignment, relationship, role and responsibility claims are not authenticated.",
+                    "object_ref": "assignment:agent"
+                  },
+                  {
+                    "category": "EXTERNAL_PROOF_REQUIRED",
+                    "code": "ASSIGNMENT_NOT_AUTHENTICATED",
+                    "detail": "Assignment, relationship, role and responsibility claims are not authenticated.",
+                    "object_ref": "assignment:lin"
+                  },
+                  {
+                    "category": "EXTERNAL_PROOF_REQUIRED",
+                    "code": "ASSIGNMENT_SCOPE_NOT_AUTHENTICATED",
+                    "detail": "Scope references are declarations; scope semantics are not authenticated.",
+                    "object_ref": "assignment:ada"
+                  },
+                  {
+                    "category": "EXTERNAL_PROOF_REQUIRED",
+                    "code": "ASSIGNMENT_SCOPE_NOT_AUTHENTICATED",
+                    "detail": "Scope references are declarations; scope semantics are not authenticated.",
+                    "object_ref": "assignment:agent"
+                  },
+                  {
+                    "category": "EXTERNAL_PROOF_REQUIRED",
+                    "code": "ASSIGNMENT_SCOPE_NOT_AUTHENTICATED",
+                    "detail": "Scope references are declarations; scope semantics are not authenticated.",
+                    "object_ref": "assignment:lin"
+                  },
+                  {
+                    "category": "UNKNOWN",
+                    "code": "ACTOR_IDENTITY_UNKNOWN",
+                    "detail": "Identity status is unknown.",
+                    "object_ref": "agent:triage"
+                  }
+                ],
+                "execution_authorized": false,
+                "external_proofs_required": [
+                  "ACTOR_IDENTITY_AUTHENTICATION",
+                  "ORGANIZATION_MEMBERSHIP_OR_EMPLOYMENT_AUTHENTICATION",
+                  "ASSIGNMENT_AND_RESPONSIBILITY_AUTHENTICITY",
+                  "RESOURCE_OWNERSHIP_OR_CONTROL_WHERE_RELEVANT",
+                  "MANDATE_PARENT_AUTHENTICITY_AND_AUTHORITY_WHERE_CANDIDACY_IS_REQUESTED"
+                ],
+                "functions": [
+                  {
+                    "coverage_expected": false,
+                    "coverage_status": "COVERED_AS_DECLARED",
+                    "declared_actor_refs": [
+                      "actor:ada",
+                      "actor:lin",
+                      "agent:triage"
+                    ],
+                    "expected_source": "NOT_SPECIFIED",
+                    "function_ref": "function:review",
+                    "in_effect_actor_refs": [
+                      "actor:ada",
+                      "actor:lin",
+                      "agent:triage"
+                    ]
+                  }
+                ],
+                "identity_authenticated": false,
+                "incoherences": [],
+                "limitations": [
+                  "BUILD02_EXTENSION_IS_ADDITIVE_AND_DOES_NOT_CHANGE_C1",
+                  "REFERENCES_AND_CLAIM_STATES_ARE_NOT_AUTHENTICATED_BY_BUILD02",
+                  "EMPLOYEE_EXECUTIVE_AND_ADMINISTRATOR_ARE_DECLARED_RELATIONSHIPS_NOT_ACTOR_NATURES",
+                  "ROLE_DOES_NOT_GRANT_PERMISSION_AND_ASSIGNMENT_DOES_NOT_CREATE_MANDATE",
+                  "TEMPORAL_DIAGNOSTIC_IS_DECLARED_STATE_AT_EXPLICIT_REFERENCE_TIME_ONLY"
+                ],
+                "mandate_activated": false,
+                "missing_information": [
+                  {
+                    "category": "UNKNOWN",
+                    "code": "ACTOR_IDENTITY_UNKNOWN",
+                    "detail": "Identity status is unknown.",
+                    "object_ref": "agent:triage"
+                  }
+                ],
+                "not_represented_by_c1": [
+                  "ACTOR_IDENTITIES_AND_ORGANIZATION_ASSIGNMENTS",
+                  "ORGANIZATIONAL_UNITS_AND_TYPED_ACTOR_RELATIONS",
+                  "DECLARED_RESPONSIBILITY_DETAILS_AND_RESOURCE_ASSIGNMENTS"
+                ],
+                "organization_recognized": false,
+                "organization_reference": "org:synthetic",
+                "permission_granted": false,
+                "profile_hash": "efd30bc10fdaa431004db7467bd5900601874c4b76f01f5c9cfe8451db3a1fd4",
+                "reference_time_utc": "2026-12-15T10:00:00Z",
+                "registry_mutated": false,
+                "resources": [
+                  {
+                    "claim_state": "DECLARED",
+                    "evidence_refs": [],
+                    "owner_organization_ref": "org:synthetic",
+                    "provenance_refs": [
+                      "fixture:software"
+                    ],
+                    "resource_kind": "SOFTWARE",
+                    "resource_ref": "software:triage",
+                    "source_ref": null
+                  },
+                  {
+                    "claim_state": "DECLARED",
+                    "evidence_refs": [],
+                    "owner_organization_ref": "org:synthetic",
+                    "provenance_refs": [],
+                    "resource_kind": "TOOL",
+                    "resource_ref": "tool:desk",
+                    "source_ref": null
+                  }
+                ],
+                "responsibilities": [
+                  {
+                    "claim_state": "DECLARED",
+                    "description_ref": null,
+                    "evidence_refs": [],
+                    "provenance_refs": [],
+                    "responsibility_kind": "VALIDATION",
+                    "responsibility_ref": "responsibility:review",
+                    "scope_refs": []
+                  }
+                ],
+                "schema": "P1_PRODUCT_ORGANIZATION_ACTOR_ASSIGNMENT_PROFILE_V1",
+                "status": "DIAGNOSTIC_READY",
+                "typed_relations": [],
+                "units": [
+                  {
+                    "claim_state": "DECLARED",
+                    "evidence_refs": [],
+                    "label_ref": null,
+                    "owner_organization_ref": "org:synthetic",
+                    "provenance_refs": [],
+                    "unit_kind": "SERVICE",
+                    "unit_ref": "unit:admin"
+                  },
+                  {
+                    "claim_state": "DECLARED",
+                    "evidence_refs": [],
+                    "label_ref": null,
+                    "owner_organization_ref": "org:synthetic",
+                    "provenance_refs": [
+                      "fixture:it"
+                    ],
+                    "unit_kind": "SERVICE",
+                    "unit_ref": "unit:it"
+                  },
+                  {
+                    "claim_state": "DECLARED",
+                    "evidence_refs": [],
+                    "label_ref": null,
+                    "owner_organization_ref": "org:synthetic",
+                    "provenance_refs": [
+                      "fixture:sales"
+                    ],
+                    "unit_kind": "SERVICE",
+                    "unit_ref": "unit:sales"
+                  }
+                ]
+              },
+              "reason": "EXPLICIT_PARENT_MANDATE_REQUIRED",
+              "registry_mutated": false,
+              "schema": "P1_PRODUCT_ASSIGNMENT_NATIVE_MANDATE_BINDING_V1",
+              "status": "HOLD"
+            },
+            "permission_granted": false,
+            "registry_mutated": false,
+            "schema": "P1_BUILD04_NATIVE_MANDATE_BINDING_V1"
+          },
+          "native_result_replaced": false,
+          "origin": "BUILD02 prepare_assignment_mandate_candidate -> native prepare_company_role_mandate_candidate",
+          "reference": "assignment:ada",
+          "schema": "P1_NATIVE_REFUSAL_EXPLANATION_V1",
+          "scope": "This is a candidate-preparation precondition, not an authority finding."
+        }
+      ],
+      "organization_overview": {
+        "authority_granted": false,
+        "c1_snapshot_reference": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4",
+        "counts": {
+          "actors": 3,
+          "assignments": 3,
+          "delegations": 2,
+          "functions": 1,
+          "missions": 2,
+          "resources": 2,
+          "responsibilities": 1,
+          "tasks": 3,
+          "units": 3
+        },
+        "diagnostics": {
+          "build01": {},
+          "build02": {
+            "ERROR": 0,
+            "EXTERNAL_PROOF_REQUIRED": 9,
+            "NOT_APPLICABLE": 0,
+            "NOT_REPRESENTED": 0,
+            "UNKNOWN": 1,
+            "WARNING": 0
+          },
+          "build03": 4,
+          "build04": 4
+        },
+        "execution_authorized": false,
+        "external_proof_categories": [
+          "ACTOR_IDENTITY_AND_ASSIGNMENT_AUTHENTICATION_IF_NEEDED",
+          "ACTOR_IDENTITY_AND_CAPABILITY_VERIFICATION",
+          "ACTOR_IDENTITY_AUTHENTICATION",
+          "ASSIGNMENT_AND_RESPONSIBILITY_AUTHENTICITY",
+          "INDEPENDENT_ORGANIZATION_IDENTITY_AND_REPRESENTATIVE_AUTHENTICATION",
+          "MANDATE_PARENT_AND_DELEGATION_AUTHORITY",
+          "MANDATE_PARENT_AUTHENTICITY_AND_AUTHORITY_WHERE_CANDIDACY_IS_REQUESTED",
+          "MISSION_AND_TASK_PROVENANCE_AUTHENTICITY",
+          "ORGANIZATION_MEMBERSHIP_OR_EMPLOYMENT_AUTHENTICATION",
+          "REQUIRED_NATIVE_APPROVALS",
+          "RESOURCE_CONTROL_AND_AVAILABILITY",
+          "RESOURCE_OWNERSHIP_OR_CONTROL_WHERE_RELEVANT",
+          "SEPARATE_AUTHORITY_AND_MANDATE_PROOF_IF_NEEDED",
+          "SOURCE_AND_EVIDENCE_AUTHENTICITY_VERIFICATION"
+        ],
+        "organization_identity_state": "DECLARED_NOT_RECOGNIZED",
+        "organization_reference": "org:synthetic",
+        "permission_granted": false,
+        "profile_states": {
+          "build01": "STRUCTURALLY_VALID_UNAUTHENTICATED_CLAIMS",
+          "build02": "DIAGNOSTIC_READY",
+          "build03": "BOUND_DECLARATIVE_PROFILE",
+          "build04": "BOUND_DECLARATIVE_REVIEW"
+        },
+        "profiles": {
+          "build01": "945816e520fe4bbbc2519d9be8b2ebd4dfce5e8ba6681de5f18d018013f348eb",
+          "build02": "efd30bc10fdaa431004db7467bd5900601874c4b76f01f5c9cfe8451db3a1fd4",
+          "build03": "ef3b488888a27b36baeafe3f78defe5fb78dfb52e9a3a7788f6a9d02a0646109",
+          "build04": "59b691c4f03c5b1759b9615a9eb2e8a7064194afd503407001e02ab340f13c41"
+        },
+        "schema": "P1_CONSOLIDATED_ORGANIZATION_VIEW_V1",
+        "state_kind": "DECLARED_STATE"
+      },
+      "packet_hash": "5e0dc539c7290aad3080abc6748a4ec8b3219bc2c7d1202b42e4b7bd0a1ee68c",
+      "permission_granted": false,
+      "provenance_refs": [
+        "evidence:mission-admin"
+      ],
+      "references": {
+        "build02": "e3f891e4889c360d487f75b7bc9b375a47aaa73edddc0a258f02f3228c09bbb9",
+        "build03": "e307c5c77b6fc0be27c3385d3d53f4911d321637468b9192f9853f67baed2868",
+        "build04": "b709b3acb90a2df3b7ab0b946e8363cf2757741a0923c349decffa7df8a0c9ea",
+        "c1": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4"
+      },
+      "registry_mutated": false,
+      "request": {
+        "actor_ref": "actor:ada",
+        "evidence_refs": [],
+        "format": "json",
+        "function_ref": null,
+        "jurisdiction_ref": null,
+        "mandate_refs": [],
+        "mission_ref": "mission:admin-review",
+        "operation": "review",
+        "organization_ref": "org:synthetic",
+        "parameters": {
+          "assignment_ref": "assignment:ada",
+          "native_mandate_request": {},
+          "prepare_native_mandate_candidate": true
+        },
+        "reference_time_utc": "2026-12-15T10:00:00Z",
+        "request_id": "request:073190ba0a11474610035c52",
+        "requester_ref": null,
+        "resource_ref": null,
+        "responsibility_ref": null,
+        "schema": "P1_PRODUCT_ADMIN_REQUEST_V1",
+        "scope_refs": [],
+        "snapshot_reference": "88ba646753d8011ff6d438fc56e5181941ea2b4010f32a1418fab26daf52b4b4",
+        "unit_ref": null,
+        "version": "1.0"
+      },
+      "schema": "P1_ADMIN_GOVERNED_REVIEW_PACKET_V1"
+    },
+    "result_hash": "e418e703418c1533fbf97569e26e3ebf93c96c3c7c3f15998455b12e2c8eab30",
+    "schema": "P1_PRODUCT_ADMIN_RESULT_V1",
+    "source_profile_statuses": {
+      "build01": "STRUCTURALLY_VALID_UNAUTHENTICATED_CLAIMS",
+      "build02": "DIAGNOSTIC_READY",
+      "build03": "BOUND_DECLARATIVE_PROFILE",
+      "build04": "BOUND_DECLARATIVE_REVIEW"
+    }
+  },
+  "schema": "P1_BUILD05_GOVERNED_REVIEW_V1",
+  "state": "REVIEW_PREPARATION_ONLY"
+}

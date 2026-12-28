@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="62" time="1.631" timestamp="2026-12-13T21:10:54.717068+01:00" hostname="DESKTOP-Q5MD7J7"><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_no_reuse[RESERVED]" time="0.016" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_no_reuse[COMMITTED]" time="0.018" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_no_reuse[FAILED]" time="0.018" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_invalid_history[{bad\n]" time="0.009" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_invalid_history[[]\n]" time="0.003" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_invalid_history[{}\n]" time="0.003" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_invalid_history[\n]" time="0.004" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_invalid_history[{&quot;nonce&quot;:&quot;n&quot;,&quot;ticket_id&quot;:&quot;t&quot;,&quot;state&quot;:&quot;RESERVED&quot;}]" time="0.010" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_invalid_history[{&quot;nonce&quot;:&quot;n&quot;,&quot;ticket_id&quot;:&quot;t&quot;,&quot;state&quot;:&quot;COMMITTED&quot;}\n]" time="0.010" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_invalid_transition[second0]" time="0.010" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_invalid_transition[second1]" time="0.013" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_invalid_transition[second2]" time="0.010" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_commit_owner" time="0.011" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_failed_after_commit" time="0.025" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_old_lock_not_removed" time="0.034" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_concurrent" time="0.048" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_early_flush_failure" time="0.035" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h2" name="test_hardlink_rejected" time="0.002" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_claim_and_payload" time="0.041"><failure message="PermissionError: SHARED_LEDGER_BINDING_INVALID">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+
+    def test_claim_and_payload(rig):
+&gt;       claim=reserve(rig)
+              ^^^^^^^^^^^^
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:49: in reserve
+    def reserve(r): return C._reserve_c2_shared_pre(**r.args)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_governed_apply_v0.py:453: in _reserve_c2_shared_pre
+    _review_shared_claim(claim, descriptor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+claim = {'approved_scope': ['test.py'], 'base_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'decision_record_id': 'test-co...dir': WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-380/test_claim_and_payload0/decisions'), ...}
+cap = namespace(kx108_pre_decision_record_id='test-component-pre')
+
+    def _review_shared_claim(claim: dict, cap: GovernedWriteCapability) -&gt; None:
+        from periphery.world_calls import ticket_store as TS
+        path=_shared_ledger_path()
+        if not isinstance(claim,dict) or set(claim)!={"ledger_path","ledger_identity","ticket_id","ticket_nonce"} or claim["ledger_path"]!=str(path) or not _single_regular(path):
+&gt;           raise PermissionError("SHARED_LEDGER_BINDING_INVALID")
+E           PermissionError: SHARED_LEDGER_BINDING_INVALID
+
+scripts\obsidia_governed_write_capability_v1.py:212: PermissionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_replay" time="0.035"><failure message="PermissionError: SHARED_LEDGER_BINDING_INVALID">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+
+    def test_replay(rig):
+&gt;       reserve(rig); old=rig.ledger.read_bytes()
+        ^^^^^^^^^^^^
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:49: in reserve
+    def reserve(r): return C._reserve_c2_shared_pre(**r.args)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_governed_apply_v0.py:453: in _reserve_c2_shared_pre
+    _review_shared_claim(claim, descriptor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+claim = {'approved_scope': ['test.py'], 'base_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'decision_record_id': 'test-co...sion_store_dir': WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-380/test_replay0/decisions'), ...}
+cap = namespace(kx108_pre_decision_record_id='test-component-pre')
+
+    def _review_shared_claim(claim: dict, cap: GovernedWriteCapability) -&gt; None:
+        from periphery.world_calls import ticket_store as TS
+        path=_shared_ledger_path()
+        if not isinstance(claim,dict) or set(claim)!={"ledger_path","ledger_identity","ticket_id","ticket_nonce"} or claim["ledger_path"]!=str(path) or not _single_regular(path):
+&gt;           raise PermissionError("SHARED_LEDGER_BINDING_INVALID")
+E           PermissionError: SHARED_LEDGER_BINDING_INVALID
+
+scripts\obsidia_governed_write_capability_v1.py:212: PermissionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_existing_marker[RESERVED]" time="0.013" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_existing_marker[COMMITTED]" time="0.009" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_existing_marker[FAILED]" time="0.012" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_malformed[{bad]" time="0.008" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_malformed[[]]" time="0.007" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_malformed[{}]" time="0.007" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_malformed[{&quot;nonce&quot;:&quot;n&quot;,&quot;ticket_id&quot;:&quot;t&quot;,&quot;state&quot;:&quot;BAD&quot;}]" time="0.012" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_source_drift" time="0.007" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_auth_refusal" time="0.007" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_hash_drift" time="0.006" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_key_failure" time="0.006" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_derived_context_forwarded" time="0.038"><failure message="PermissionError: SHARED_LEDGER_BINDING_INVALID">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+
+    def test_derived_context_forwarded(rig):
+        ctx={'mission_id':'component-only','authority_lock_root':'test-only'}
+        rig.args['derived_authority_context']=ctx
+&gt;       reserve(rig)
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:49: in reserve
+    def reserve(r): return C._reserve_c2_shared_pre(**r.args)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_governed_apply_v0.py:453: in _reserve_c2_shared_pre
+    _review_shared_claim(claim, descriptor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+claim = {'approved_scope': ['test.py'], 'base_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'decision_record_id': 'test-co...ndowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-380/test_derived_context_forwarded0/decisions'), ...}
+cap = namespace(kx108_pre_decision_record_id='test-component-pre')
+
+    def _review_shared_claim(claim: dict, cap: GovernedWriteCapability) -&gt; None:
+        from periphery.world_calls import ticket_store as TS
+        path=_shared_ledger_path()
+        if not isinstance(claim,dict) or set(claim)!={"ledger_path","ledger_identity","ticket_id","ticket_nonce"} or claim["ledger_path"]!=str(path) or not _single_regular(path):
+&gt;           raise PermissionError("SHARED_LEDGER_BINDING_INVALID")
+E           PermissionError: SHARED_LEDGER_BINDING_INVALID
+
+scripts\obsidia_governed_write_capability_v1.py:212: PermissionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_overlap" time="0.006" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_replacement" time="0.042" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_metadata_failure_burns_marker" time="0.047" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_concurrent_native_marker" time="0.027" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_both_mutation_sites_ordered" time="0.013"><failure message="assert 0 == 2&#10; +  where 0 = len([])">def test_both_mutation_sites_ordered():
+        tree=ast.parse(Path(C.__file__).read_text(encoding='utf-8'))
+        f=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='run_governed_content_apply')
+        pairs=[]
+        for n in ast.walk(f):
+            if isinstance(n,ast.Try):
+                for i,stmt in enumerate(n.body[:-1]):
+                    if isinstance(stmt,ast.Try) and isinstance(n.body[i+1],ast.Try):
+                        def names(x): return {c.func.id for c in ast.walk(x) if isinstance(c,ast.Call) and isinstance(c.func,ast.Name)}
+                        if '_reserve_c2_shared_pre' in names(stmt) and '_governed_inline_atomic_replace' in names(n.body[i+1]): pairs.append(stmt)
+        # Direct branch uses adjacent tries at function/if body, not necessarily try body.
+        pairs=[]
+        for n in ast.walk(f):
+            for field in ('body','orelse'):
+                body=getattr(n,field,[])
+                if not isinstance(body,list): continue
+                for a,b in zip(body,body[1:]):
+                    if not isinstance(a,ast.Try) or not isinstance(b,ast.Try): continue
+                    def names(x): return {c.func.id for c in ast.walk(x) if isinstance(c,ast.Call) and isinstance(c.func,ast.Name)}
+                    if '_reserve_c2_shared_pre' in names(a) and '_governed_inline_atomic_replace' in names(b):
+                        assert any(isinstance(x,ast.Return) for h in a.handlers for x in ast.walk(h)); pairs.append(a)
+&gt;       assert len(pairs)==2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:156: AssertionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_file_flush_failure" time="0.037"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'fsync fault'&#10;  Actual message: 'SHARED_LEDGER_BINDING_INVALID'">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026137EDB6D0&gt;
+
+    def test_file_flush_failure(rig,monkeypatch):
+        original = C.os.fsync
+        count = 0
+        def fail(*a):
+            nonlocal count
+            count += 1
+            if count == 5: raise OSError('component fsync fault')
+            return original(*a)
+        monkeypatch.setattr(C.os,'fsync',fail)
+&gt;       with pytest.raises(OSError,match='fsync fault'): reserve(rig)
+                                                         ^^^^^^^^^^^^
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:49: in reserve
+    def reserve(r): return C._reserve_c2_shared_pre(**r.args)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_governed_apply_v0.py:453: in _reserve_c2_shared_pre
+    _review_shared_claim(claim, descriptor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+claim = {'approved_scope': ['test.py'], 'base_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'decision_record_id': 'test-co...ir': WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-380/test_file_flush_failure0/decisions'), ...}
+cap = namespace(kx108_pre_decision_record_id='test-component-pre')
+
+    def _review_shared_claim(claim: dict, cap: GovernedWriteCapability) -&gt; None:
+        from periphery.world_calls import ticket_store as TS
+        path=_shared_ledger_path()
+        if not isinstance(claim,dict) or set(claim)!={"ledger_path","ledger_identity","ticket_id","ticket_nonce"} or claim["ledger_path"]!=str(path) or not _single_regular(path):
+&gt;           raise PermissionError("SHARED_LEDGER_BINDING_INVALID")
+E           PermissionError: SHARED_LEDGER_BINDING_INVALID
+
+scripts\obsidia_governed_write_capability_v1.py:212: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026137EDB6D0&gt;
+
+    def test_file_flush_failure(rig,monkeypatch):
+        original = C.os.fsync
+        count = 0
+        def fail(*a):
+            nonlocal count
+            count += 1
+            if count == 5: raise OSError('component fsync fault')
+            return original(*a)
+        monkeypatch.setattr(C.os,'fsync',fail)
+&gt;       with pytest.raises(OSError,match='fsync fault'): reserve(rig)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'fsync fault'
+E         Actual message: 'SHARED_LEDGER_BINDING_INVALID'
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:167: AssertionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_marker_tamper_after_consume" time="0.042"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'CLAIM_MISSING'&#10;  Actual message: 'SHARED_LEDGER_BINDING_INVALID'">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026137F15B50&gt;
+
+    def test_marker_tamper_after_consume(rig,monkeypatch):
+        consume=TS.verify_and_consume_sovereign_ticket
+        def corrupt(*a,**kw):
+            ticket=consume(*a,**kw)
+            TS.fail_ticket_nonce('kx108-decision-record:'+rig.pre['decision_record_id'],ticket.ticket_id)
+            return ticket
+        monkeypatch.setattr(TS,'verify_and_consume_sovereign_ticket',corrupt)
+&gt;       with pytest.raises(PermissionError,match='CLAIM_MISSING'): reserve(rig)
+                                                                   ^^^^^^^^^^^^
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:49: in reserve
+    def reserve(r): return C._reserve_c2_shared_pre(**r.args)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_governed_apply_v0.py:453: in _reserve_c2_shared_pre
+    _review_shared_claim(claim, descriptor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+claim = {'approved_scope': ['test.py'], 'base_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'decision_record_id': 'test-co...ndowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-380/test_marker_tamper_after_consu0/decisions'), ...}
+cap = namespace(kx108_pre_decision_record_id='test-component-pre')
+
+    def _review_shared_claim(claim: dict, cap: GovernedWriteCapability) -&gt; None:
+        from periphery.world_calls import ticket_store as TS
+        path=_shared_ledger_path()
+        if not isinstance(claim,dict) or set(claim)!={"ledger_path","ledger_identity","ticket_id","ticket_nonce"} or claim["ledger_path"]!=str(path) or not _single_regular(path):
+&gt;           raise PermissionError("SHARED_LEDGER_BINDING_INVALID")
+E           PermissionError: SHARED_LEDGER_BINDING_INVALID
+
+scripts\obsidia_governed_write_capability_v1.py:212: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026137F15B50&gt;
+
+    def test_marker_tamper_after_consume(rig,monkeypatch):
+        consume=TS.verify_and_consume_sovereign_ticket
+        def corrupt(*a,**kw):
+            ticket=consume(*a,**kw)
+            TS.fail_ticket_nonce('kx108-decision-record:'+rig.pre['decision_record_id'],ticket.ticket_id)
+            return ticket
+        monkeypatch.setattr(TS,'verify_and_consume_sovereign_ticket',corrupt)
+&gt;       with pytest.raises(PermissionError,match='CLAIM_MISSING'): reserve(rig)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'CLAIM_MISSING'
+E         Actual message: 'SHARED_LEDGER_BINDING_INVALID'
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H2A_LAB\test_b2h1_q_late_flush.py:178: AssertionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H2A_LAB.test_b2h1_q_late_flush" name="test_consumer_denial" time="0.008" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_claim_and_payload" time="0.035"><failure message="PermissionError: SHARED_LEDGER_BINDING_INVALID">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+
+    def test_claim_and_payload(rig):
+&gt;       claim=reserve(rig)
+              ^^^^^^^^^^^^
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:49: in reserve
+    def reserve(r): return C._reserve_c2_shared_pre(**r.args)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_governed_apply_v0.py:453: in _reserve_c2_shared_pre
+    _review_shared_claim(claim, descriptor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+claim = {'approved_scope': ['test.py'], 'base_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'decision_record_id': 'test-co...dir': WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-380/test_claim_and_payload1/decisions'), ...}
+cap = namespace(kx108_pre_decision_record_id='test-component-pre')
+
+    def _review_shared_claim(claim: dict, cap: GovernedWriteCapability) -&gt; None:
+        from periphery.world_calls import ticket_store as TS
+        path=_shared_ledger_path()
+        if not isinstance(claim,dict) or set(claim)!={"ledger_path","ledger_identity","ticket_id","ticket_nonce"} or claim["ledger_path"]!=str(path) or not _single_regular(path):
+&gt;           raise PermissionError("SHARED_LEDGER_BINDING_INVALID")
+E           PermissionError: SHARED_LEDGER_BINDING_INVALID
+
+scripts\obsidia_governed_write_capability_v1.py:212: PermissionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_replay" time="0.034"><failure message="PermissionError: SHARED_LEDGER_BINDING_INVALID">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+
+    def test_replay(rig):
+&gt;       reserve(rig); old=rig.ledger.read_bytes()
+        ^^^^^^^^^^^^
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:49: in reserve
+    def reserve(r): return C._reserve_c2_shared_pre(**r.args)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_governed_apply_v0.py:453: in _reserve_c2_shared_pre
+    _review_shared_claim(claim, descriptor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+claim = {'approved_scope': ['test.py'], 'base_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'decision_record_id': 'test-co...sion_store_dir': WindowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-380/test_replay1/decisions'), ...}
+cap = namespace(kx108_pre_decision_record_id='test-component-pre')
+
+    def _review_shared_claim(claim: dict, cap: GovernedWriteCapability) -&gt; None:
+        from periphery.world_calls import ticket_store as TS
+        path=_shared_ledger_path()
+        if not isinstance(claim,dict) or set(claim)!={"ledger_path","ledger_identity","ticket_id","ticket_nonce"} or claim["ledger_path"]!=str(path) or not _single_regular(path):
+&gt;           raise PermissionError("SHARED_LEDGER_BINDING_INVALID")
+E           PermissionError: SHARED_LEDGER_BINDING_INVALID
+
+scripts\obsidia_governed_write_capability_v1.py:212: PermissionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_existing_marker[RESERVED]" time="0.008" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_existing_marker[COMMITTED]" time="0.008" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_existing_marker[FAILED]" time="0.011" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_malformed[{bad]" time="0.010" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_malformed[[]]" time="0.014" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_malformed[{}]" time="0.008" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_malformed[{&quot;nonce&quot;:&quot;n&quot;,&quot;ticket_id&quot;:&quot;t&quot;,&quot;state&quot;:&quot;BAD&quot;}]" time="0.008" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_source_drift" time="0.007" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_auth_refusal" time="0.007" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_hash_drift" time="0.007" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_key_failure" time="0.007" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_derived_context_forwarded" time="0.033"><failure message="PermissionError: SHARED_LEDGER_BINDING_INVALID">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+
+    def test_derived_context_forwarded(rig):
+        ctx={'mission_id':'component-only','authority_lock_root':'test-only'}
+        rig.args['derived_authority_context']=ctx
+&gt;       reserve(rig)
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:49: in reserve
+    def reserve(r): return C._reserve_c2_shared_pre(**r.args)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_governed_apply_v0.py:453: in _reserve_c2_shared_pre
+    _review_shared_claim(claim, descriptor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+claim = {'approved_scope': ['test.py'], 'base_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'decision_record_id': 'test-co...ndowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-380/test_derived_context_forwarded1/decisions'), ...}
+cap = namespace(kx108_pre_decision_record_id='test-component-pre')
+
+    def _review_shared_claim(claim: dict, cap: GovernedWriteCapability) -&gt; None:
+        from periphery.world_calls import ticket_store as TS
+        path=_shared_ledger_path()
+        if not isinstance(claim,dict) or set(claim)!={"ledger_path","ledger_identity","ticket_id","ticket_nonce"} or claim["ledger_path"]!=str(path) or not _single_regular(path):
+&gt;           raise PermissionError("SHARED_LEDGER_BINDING_INVALID")
+E           PermissionError: SHARED_LEDGER_BINDING_INVALID
+
+scripts\obsidia_governed_write_capability_v1.py:212: PermissionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_overlap" time="0.007" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_replacement" time="0.042" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_metadata_failure_burns_marker" time="0.043" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_concurrent_native_marker" time="0.026" /><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_both_mutation_sites_ordered" time="0.014"><failure message="assert 0 == 2&#10; +  where 0 = len([])">def test_both_mutation_sites_ordered():
+        tree=ast.parse(Path(C.__file__).read_text(encoding='utf-8'))
+        f=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='run_governed_content_apply')
+        pairs=[]
+        for n in ast.walk(f):
+            if isinstance(n,ast.Try):
+                for i,stmt in enumerate(n.body[:-1]):
+                    if isinstance(stmt,ast.Try) and isinstance(n.body[i+1],ast.Try):
+                        def names(x): return {c.func.id for c in ast.walk(x) if isinstance(c,ast.Call) and isinstance(c.func,ast.Name)}
+                        if '_reserve_c2_shared_pre' in names(stmt) and '_governed_inline_atomic_replace' in names(n.body[i+1]): pairs.append(stmt)
+        # Direct branch uses adjacent tries at function/if body, not necessarily try body.
+        pairs=[]
+        for n in ast.walk(f):
+            for field in ('body','orelse'):
+                body=getattr(n,field,[])
+                if not isinstance(body,list): continue
+                for a,b in zip(body,body[1:]):
+                    if not isinstance(a,ast.Try) or not isinstance(b,ast.Try): continue
+                    def names(x): return {c.func.id for c in ast.walk(x) if isinstance(c,ast.Call) and isinstance(c.func,ast.Name)}
+                    if '_reserve_c2_shared_pre' in names(a) and '_governed_inline_atomic_replace' in names(b):
+                        assert any(isinstance(x,ast.Return) for h in a.handlers for x in ast.walk(h)); pairs.append(a)
+&gt;       assert len(pairs)==2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:156: AssertionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_file_flush_failure" time="0.013"><failure message="KeyError: 'kx108-decision-record:test-component-pre'">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026137F387C0&gt;
+
+    def test_file_flush_failure(rig,monkeypatch):
+        def fail(*a): raise OSError('component fsync fault')
+        monkeypatch.setattr(C.os,'fsync',fail)
+        with pytest.raises(OSError,match='fsync fault'): reserve(rig)
+&gt;       assert TS.load_consumed_nonces()['kx108-decision-record:'+rig.pre['decision_record_id']]['state']=='COMMITTED'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'kx108-decision-record:test-component-pre'
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:162: KeyError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_marker_tamper_after_consume" time="0.042"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'CLAIM_MISSING'&#10;  Actual message: 'SHARED_LEDGER_BINDING_INVALID'">rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026137F18B40&gt;
+
+    def test_marker_tamper_after_consume(rig,monkeypatch):
+        consume=TS.verify_and_consume_sovereign_ticket
+        def corrupt(*a,**kw):
+            ticket=consume(*a,**kw)
+            TS.fail_ticket_nonce('kx108-decision-record:'+rig.pre['decision_record_id'],ticket.ticket_id)
+            return ticket
+        monkeypatch.setattr(TS,'verify_and_consume_sovereign_ticket',corrupt)
+&gt;       with pytest.raises(PermissionError,match='CLAIM_MISSING'): reserve(rig)
+                                                                   ^^^^^^^^^^^^
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:49: in reserve
+    def reserve(r): return C._reserve_c2_shared_pre(**r.args)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\obsidia_governed_apply_v0.py:453: in _reserve_c2_shared_pre
+    _review_shared_claim(claim, descriptor)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+claim = {'approved_scope': ['test.py'], 'base_sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'decision_record_id': 'test-co...ndowsPath('C:/Users/User/AppData/Local/Temp/pytest-of-User/pytest-380/test_marker_tamper_after_consu1/decisions'), ...}
+cap = namespace(kx108_pre_decision_record_id='test-component-pre')
+
+    def _review_shared_claim(claim: dict, cap: GovernedWriteCapability) -&gt; None:
+        from periphery.world_calls import ticket_store as TS
+        path=_shared_ledger_path()
+        if not isinstance(claim,dict) or set(claim)!={"ledger_path","ledger_identity","ticket_id","ticket_nonce"} or claim["ledger_path"]!=str(path) or not _single_regular(path):
+&gt;           raise PermissionError("SHARED_LEDGER_BINDING_INVALID")
+E           PermissionError: SHARED_LEDGER_BINDING_INVALID
+
+scripts\obsidia_governed_write_capability_v1.py:212: PermissionError
+
+During handling of the above exception, another exception occurred:
+
+rig = namespace(args={'pre': {'decision_record_id': 'test-component-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evi...t-pre', 'decision_record_hash': 'test-hash', 'pre_c132_evidence': {'bindings': {'proposal_id': 'component-proposal'}}})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026137F18B40&gt;
+
+    def test_marker_tamper_after_consume(rig,monkeypatch):
+        consume=TS.verify_and_consume_sovereign_ticket
+        def corrupt(*a,**kw):
+            ticket=consume(*a,**kw)
+            TS.fail_ticket_nonce('kx108-decision-record:'+rig.pre['decision_record_id'],ticket.ticket_id)
+            return ticket
+        monkeypatch.setattr(TS,'verify_and_consume_sovereign_ticket',corrupt)
+&gt;       with pytest.raises(PermissionError,match='CLAIM_MISSING'): reserve(rig)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'CLAIM_MISSING'
+E         Actual message: 'SHARED_LEDGER_BINDING_INVALID'
+
+..\..\P1_CONSOLIDATION\07_VALIDATION\P1_REUNIFICATION_20261213\B2H1_Q_LAB\test_b2h1_q.py:172: AssertionError</failure></testcase><testcase classname="P1_CONSOLIDATION.07_VALIDATION.P1_REUNIFICATION_20261213.B2H1_Q_LAB.test_b2h1_q" name="test_consumer_denial" time="0.007" /></testsuite></testsuites>

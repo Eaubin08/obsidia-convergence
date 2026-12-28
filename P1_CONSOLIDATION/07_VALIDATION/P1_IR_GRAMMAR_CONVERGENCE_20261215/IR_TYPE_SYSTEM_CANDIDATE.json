@@ -1,0 +1,77 @@
+{
+  "compatibility_rules": [
+    "exact structural equality is the default compatibility relation",
+    "pointer/reference/vector/collection require one type argument",
+    "tuple/union require at least one member",
+    "dimensions are positive integers or unknown",
+    "cardinality bounds are nonnegative and min<=max",
+    "units remain explicit and block implicit cross-unit equality",
+    "native signatures must retain signedness/width/format/address space in the name or typed arguments"
+  ],
+  "fields": [
+    "kind",
+    "name",
+    "recursive_args",
+    "dimensions",
+    "unit",
+    "nullable",
+    "cardinality_min",
+    "cardinality_max"
+  ],
+  "industrial_fields": {
+    "COM": [
+      "VARTYPE/alias",
+      "pointer/reference",
+      "direction",
+      "optional",
+      "retval",
+      "calling convention"
+    ],
+    "D-Bus": [
+      "signature tree",
+      "direction",
+      "property access"
+    ],
+    "GObjectGI": [
+      "GI type tag",
+      "pointer",
+      "array length/fixed size",
+      "direction",
+      "transfer/nullable when exposed"
+    ],
+    "OpenAPI": [
+      "schema/ref",
+      "union/optional/nullable",
+      "bounds/cardinality/format"
+    ],
+    "WinRT": [
+      "metadata signature",
+      "generic arguments",
+      "collection",
+      "async interfaces",
+      "nullability/attributes when exposed"
+    ]
+  },
+  "open_gaps": [
+    "function type syntax and calling convention not completely modeled",
+    "COM SAFEARRAY/VARIANT details need native profile mapping",
+    "WinRT projected async completion and generic interface profiles",
+    "GI transfer ownership and callback scope profiles",
+    "unit conversion compatibility is not defined",
+    "unknown/opaque native types need roundtrip contracts"
+  ],
+  "schema": "P1_IR_TYPE_SYSTEM_CANDIDATE_V1",
+  "status": "CANDIDATE_NOT_CANONICAL",
+  "type_kinds": [
+    "SCALAR",
+    "NAMED",
+    "OPAQUE",
+    "POINTER",
+    "REFERENCE",
+    "VECTOR",
+    "TUPLE",
+    "UNION",
+    "COLLECTION",
+    "FUNCTION"
+  ]
+}

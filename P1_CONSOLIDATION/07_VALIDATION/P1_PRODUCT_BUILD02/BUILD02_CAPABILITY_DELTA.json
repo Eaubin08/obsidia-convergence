@@ -1,0 +1,31 @@
+{
+  "schema": "P1_PRODUCT_BUILD02_CAPABILITY_DELTA_V1",
+  "status": "BUILT_AND_TARGETED_QUALIFICATION_PASSED",
+  "before": {
+    "C1_organization_claim_graph": "SUPPORTED_WITHOUT_ACTORS_OR_ASSIGNMENTS",
+    "BUILD01_profile": "ORGANIZATION_STRUCTURE_AND_C1_LIMITS_DIAGNOSTIC",
+    "actor_identity": "NOT_REPRESENTED_BY_C1",
+    "assignment_and_responsibility": "NOT_REPRESENTED_BY_C1"
+  },
+  "after": {
+    "actor_assignment_extension": "ADDITIVE_AND_BOUND_TO_C1_SNAPSHOT_HASH",
+    "actor_categories": ["NATURAL_PERSON", "LEGAL_PERSON", "AI_AGENT", "SERVICE_ACCOUNT", "TECHNICAL_SERVICE", "SOFTWARE", "EXTERNAL_ACTOR", "UNKNOWN"],
+    "multiple_assignments": "SUPPORTED",
+    "typed_relations": "SUPPORTED_WITH_EXPLICIT_ENDPOINTS",
+    "responsibility_and_resource_links": "DECLARED_AND_DIAGNOSED",
+    "temporal_diagnostic": "EXPLICIT_REFERENCE_TIME_ONLY",
+    "organization_isolation": "C1_ORGANIZATION_AND_SNAPSHOT_HASH_BINDING",
+    "read_only_queries": ["actors", "functions", "responsibilities", "resources", "assignments_at", "incomplete_assignments"],
+    "native_candidate_binding": "EXPLICIT_REQUEST_TO_EXISTING_PREPARER; NO_PARENT_CREATION_OR_REGISTRATION"
+  },
+  "native_reused": [
+    "verify_company_model_snapshot_v0",
+    "build_organization_completeness_profile",
+    "prepare_company_role_mandate_candidate",
+    "prepare_authority_mandate_only_through_the_native_company_role_preparer"
+  ],
+  "not_created": ["identity_registry", "authority_registry", "permission_engine", "second_company_model", "second_translator"],
+  "tests": {"build02_pass": 28, "build02_fail": 0, "build01_regression_pass": 20, "build01_regression_fail": 0, "historical_replayed_pass": 24, "historical_replayed_fail": 0},
+  "authority": {"organization_recognized": false, "identity_authenticated": false, "authority_granted": false, "permission_granted": false, "mandate_activated": false, "execution_authorized": false, "registry_mutated": false, "KX108_AUTHORITY": "UNCHANGED", "FREEZE": "HOLD", "RELEASE": "HOLD", "VOIE_B": "HOLD"},
+  "next_build_candidate": "GOVERNED_ORGANIZATION_STRUCTURE_AND_ASSIGNMENT_LIFECYCLE_WITH_EXISTING_NATIVE_CONSUMERS_AND_PRODUCT_CLI"
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "P1_PRODUCT_BUILD02_NATIVE_BINDING_REPORT_V1",
+  "native_callable": "scripts.obsidia_constitutional_jurisdiction_v1.prepare_company_role_mandate_candidate",
+  "binding_function": "obsidia_product_organization_assignments_v1.prepare_assignment_mandate_candidate",
+  "native_requirements_checked_before_call": [
+    "C1 snapshot passes verify_company_model_snapshot_v0",
+    "BUILD02 extension hash and organization/snapshot binding pass",
+    "Assignment is for the same organization and is in effect as declared at explicit reference time",
+    "Actor is NATURAL_PERSON because native preparer emits principal_kind INDIVIDUAL",
+    "Declared organization relationship matches the actor's relationship labels",
+    "C1 TEAM_ROLE exists and has exactly one organization HAS_ROLE edge",
+    "Assignment declaration SHA-256 is present and request digest matches",
+    "Request explicitly supplies a parent mandate candidate; BUILD02 never creates one",
+    "Candidate validity remains within the declared assignment interval"
+  ],
+  "native_preparer_checks_preserved": [
+    "Parent candidate schema, holder and jurisdiction match",
+    "Parent status not suspended, revoked or expired",
+    "Child rights bounded by parent rights and delegable rights",
+    "Parent limits retained and function delegability checked when present",
+    "Native candidate temporal and organization binding validation"
+  ],
+  "synthetic_qualification": {
+    "success_path_tested": true,
+    "synthetic_parent_fixture_created_only_in_test_and_example": true,
+    "native_result": "COMPANY_ROLE_MANDATE_CANDIDATE_PREPARED",
+    "candidate_only": true,
+    "native_registration": false,
+    "c675_anchor": false,
+    "c875_resolution": false
+  },
+  "native_refusal_tests": [
+    "missing explicit parent",
+    "expired, revoked or suspended parent",
+    "non-person actor for INDIVIDUAL mandate path",
+    "actor/assignment relationship mismatch",
+    "assignment declaration digest mismatch",
+    "candidate period wider than assignment",
+    "rights rejected by the native preparer",
+    "function differs from assignment"
+  ],
+  "not_performed": ["C655 registration", "C675 anchoring", "C875 resolution", "identity authentication", "signature", "permission activation", "execution"],
+  "invariants": {"parent_mandate_created_by_build02": false, "authority_granted": false, "permission_granted": false, "mandate_activated": false, "execution_authorized": false, "registry_mutated": false, "KX108_AUTHORITY": "UNCHANGED"}
+}

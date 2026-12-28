@@ -1,0 +1,917 @@
+{
+  "counts": {
+    "generated": 1522,
+    "mutation_still_valid": 97,
+    "native_type_refused": 1106,
+    "variant_accepted_but_signature_refused": 319
+  },
+  "generated_probes": 1522,
+  "historical_explicit_negative_tests": [
+    {
+      "family": "INVALID_TYPE_TOKEN",
+      "signature": "?",
+      "status": "GVARIANT_INDEFINITE_TYPE_NOT_A_DBus_SIGNATURE"
+    },
+    {
+      "diagnostic": "g-io-error-quark: Empty structures (tuples) are not allowed in D-Bus (13)",
+      "diagnostic_type": "Error",
+      "family": "EMPTY_STRUCT",
+      "signature": "(())",
+      "status": "NATIVE_GIO_DBus_REFUSED"
+    },
+    {
+      "family": "DICT_KEY_MUST_BE_BASIC",
+      "signature": "a{vs}",
+      "status": "NATIVE_TYPE_GRAMMAR_REFUSED"
+    },
+    {
+      "family": "ARRAY_NEEDS_ELEMENT_TYPE",
+      "signature": "a",
+      "status": "NATIVE_TYPE_GRAMMAR_REFUSED"
+    },
+    {
+      "family": "MISSING_STRUCT_CLOSE",
+      "signature": "(is",
+      "status": "NATIVE_TYPE_GRAMMAR_REFUSED"
+    },
+    {
+      "family": "INVALID_DICT_ARITY",
+      "signature": "a{isv}",
+      "status": "NATIVE_TYPE_GRAMMAR_REFUSED"
+    },
+    {
+      "diagnostic": "Must be number, not str",
+      "diagnostic_type": "TypeError",
+      "family": "SCALAR_VALUE_TYPE_MUTATION",
+      "signature": "(i)",
+      "status": "NATIVE_GLIB_REFUSED",
+      "value": [
+        "not-integer"
+      ]
+    },
+    {
+      "coercion_observed": "Python truth-value converted by PyGObject to native boolean",
+      "family": "SCALAR_VALUE_TYPE_MUTATION",
+      "signature": "(b)",
+      "status": "NATIVE_COERCION_ACCEPTED",
+      "value": [
+        "not-boolean"
+      ]
+    },
+    {
+      "diagnostic": "Argument 0 does not allow None as a value",
+      "diagnostic_type": "TypeError",
+      "family": "SCALAR_VALUE_TYPE_MUTATION",
+      "signature": "(s)",
+      "status": "NATIVE_GLIB_REFUSED",
+      "value": [
+        null
+      ]
+    },
+    {
+      "diagnostic": "constructor returned NULL",
+      "diagnostic_type": "TypeError",
+      "family": "SCALAR_VALUE_TYPE_MUTATION",
+      "signature": "(o)",
+      "status": "NATIVE_GLIB_REFUSED",
+      "value": [
+        "relative/path"
+      ]
+    },
+    {
+      "diagnostic": "Tuple mismatches value's number of elements (is) (1,)",
+      "diagnostic_type": "TypeError",
+      "family": "STRUCT_ARITY_MUTATION",
+      "signature": "(is)",
+      "status": "NATIVE_GLIB_REFUSED",
+      "value": [
+        1
+      ]
+    },
+    {
+      "diagnostic": "Must be number, not str",
+      "diagnostic_type": "TypeError",
+      "family": "ARRAY_ELEMENT_TYPE_MUTATION",
+      "signature": "(ai)",
+      "status": "NATIVE_GLIB_REFUSED",
+      "value": [
+        [
+          1,
+          "two"
+        ]
+      ]
+    },
+    {
+      "diagnostic": "Must be number, not str",
+      "diagnostic_type": "TypeError",
+      "family": "DICTIONARY_VALUE_TYPE_MUTATION",
+      "signature": "(a{si})",
+      "status": "NATIVE_GLIB_REFUSED",
+      "value": [
+        {
+          "x": "bad"
+        }
+      ]
+    },
+    {
+      "diagnostic": "argument value: Expected GLib.Variant, but got str",
+      "diagnostic_type": "TypeError",
+      "family": "VARIANT_CHILD_MUTATION",
+      "signature": "(av)",
+      "status": "NATIVE_GLIB_REFUSED",
+      "value": [
+        [
+          "not-variant"
+        ]
+      ]
+    }
+  ],
+  "interpretation": "still-valid mutations are retained as counterexamples to the mutation hypothesis, not mislabeled as native refusals",
+  "mutation_source": "operators applied programmatically to accepted generated signatures",
+  "operators": [
+    "APPEND_INVALID_TOKEN",
+    "REMOVE_FINAL_TUPLE_COMPONENT",
+    "SUBSTITUTE_ARRAY_ELEMENT_WITH_INDEFINITE",
+    "TRUNCATE_FINAL_CODE"
+  ],
+  "schema": "IR_AUTOMATIC_COUNTEREXAMPLE_GENERATION_V1",
+  "scope": "bounded parser/signature mutations; native acceptance is not universal semantic validity",
+  "unexpectedly_accepted": [
+    {
+      "base_signature": "(bb)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bd)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bg)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bh)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bi)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bn)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bo)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bq)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bs)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bt)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bu)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(bx)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(by)",
+      "candidate_signature": "(b)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ib)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(id)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ig)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ih)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ii)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(in)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(io)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(iq)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(is)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(it)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(iu)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ix)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(iy)",
+      "candidate_signature": "(i)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(nb)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(nd)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ng)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(nh)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ni)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(nn)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(no)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(nq)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ns)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(nt)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(nu)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(nx)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ny)",
+      "candidate_signature": "(n)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qb)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qd)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qg)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qh)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qi)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qn)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qo)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qq)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qs)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qt)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qu)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qx)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(qy)",
+      "candidate_signature": "(q)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(tb)",
+      "candidate_signature": "(t)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ti)",
+      "candidate_signature": "(t)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(tn)",
+      "candidate_signature": "(t)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(tq)",
+      "candidate_signature": "(t)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ty)",
+      "candidate_signature": "(t)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ub)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ud)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ug)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(uh)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ui)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(un)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(uo)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(uq)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(us)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ut)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(uu)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ux)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(uy)",
+      "candidate_signature": "(u)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xb)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xd)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xg)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xh)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xi)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xn)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xo)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xq)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xs)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xt)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xu)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xx)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(xy)",
+      "candidate_signature": "(x)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yb)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yd)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yg)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yh)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yi)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yn)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yo)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yq)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(ys)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yt)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yu)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yv)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yx)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    },
+    {
+      "base_signature": "(yy)",
+      "candidate_signature": "(y)",
+      "dbus_signature_accepted": true,
+      "glib_variant_type_accepted": true,
+      "mutation_rule": "REMOVE_FINAL_TUPLE_COMPONENT",
+      "status": "MUTATION_STILL_VALID_UNDER_NATIVE_SIGNATURE_GRAMMAR"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "builds": {
+    "BUILD01": {
+      "implementation": "ORGANIZATION_COMPLETENESS_PROFILE",
+      "native_reuse": "C1",
+      "product_tests_reported": 20,
+      "qualification": "20_PASS_BASELINE"
+    },
+    "BUILD02": {
+      "implementation": "ACTORS_ASSIGNMENTS_RESPONSIBILITIES",
+      "native_reuse": "BUILD01_C1",
+      "product_tests_reported": 28,
+      "qualification": "28_PASS_BASELINE"
+    },
+    "BUILD03": {
+      "implementation": "STRUCTURE_LIFECYCLE_IMPACTS",
+      "native_reuse": "BUILD01_BUILD02_C1",
+      "product_tests_reported": 37,
+      "qualification": "37_PASS_BASELINE"
+    },
+    "BUILD04": {
+      "implementation": "MISSIONS_BOUNDED_DELEGATION_REVIEW_PREPARATION",
+      "product_tests_reported": 37,
+      "qualification": "37_PASS_CURRENT"
+    }
+  },
+  "first_read_only_candidate_journey": {
+    "missing_for_complete_journey": [
+      "client CLI",
+      "complete contextual eligibility and parent mandate resolution",
+      "indirect impact closure",
+      "native phase-3 submission integration"
+    ],
+    "sovereign_activation": false,
+    "status": "PARTIAL_PRODUCT_API_PREPARATION",
+    "steps": [
+      "C1 and completeness",
+      "actors/assignments",
+      "structure/projection",
+      "mission/task/resource review dossier"
+    ]
+  },
+  "phase2_capabilities": [
+    {
+      "accessibility": "direct Python",
+      "activation": "not activated/recognized",
+      "capability": "Organizations and identity",
+      "implementation": "C1 verifier + BUILD01",
+      "native_binding": "C1 native",
+      "qualification": "C1 structure qualified",
+      "remaining_limits": "authenticity and legal identity need external proof",
+      "representation": "C1 organization claim"
+    },
+    {
+      "accessibility": "direct Python",
+      "activation": "identity authentication not supplied",
+      "capability": "Actors and users",
+      "implementation": "BUILD02 regression qualified",
+      "native_binding": "BUILD02 native product profile",
+      "qualification": "declarative only",
+      "remaining_limits": "no identity registry integration",
+      "representation": "BUILD02 actor and identity refs"
+    },
+    {
+      "accessibility": "direct Python",
+      "activation": "no rights or mandate activated",
+      "capability": "Functions, roles, responsibilities, assignments",
+      "implementation": "BUILD02 regression qualified",
+      "native_binding": "BUILD02 + native refusal binding",
+      "qualification": "candidate-only mandate wrapper tested",
+      "remaining_limits": "no authority from role/assignment",
+      "representation": "BUILD02 declarations"
+    },
+    {
+      "accessibility": "direct Python",
+      "activation": "no canonical mutation",
+      "capability": "Structure and hierarchy",
+      "implementation": "BUILD03 qualified",
+      "native_binding": "BUILD03 C1/BUILD02",
+      "qualification": "declarative projections",
+      "remaining_limits": "not legal structure validation",
+      "representation": "BUILD03 typed relations"
+    },
+    {
+      "accessibility": "direct Python",
+      "activation": "no reservation",
+      "capability": "Resources",
+      "implementation": "BUILD04 tested availability declaration",
+      "native_binding": "BUILD04 profile",
+      "qualification": "partial",
+      "remaining_limits": "capacity/budget/scheduling not implemented",
+      "representation": "BUILD02 refs + BUILD04 observations"
+    },
+    {
+      "accessibility": "direct Python functions",
+      "activation": "no execution",
+      "capability": "Missions and tasks",
+      "implementation": "37 BUILD04 tests",
+      "native_binding": "BUILD01-03 composed",
+      "qualification": "documentary task dependencies",
+      "remaining_limits": "no CLI, translator or operation inference",
+      "representation": "BUILD04 additive mission/task records"
+    },
+    {
+      "accessibility": "not client-exposed",
+      "activation": "not activated",
+      "capability": "Permissions",
+      "implementation": "no permission engine",
+      "native_binding": "native governance boundary only",
+      "qualification": "no activation",
+      "remaining_limits": "contextual permission evaluation remains BUILD05/native",
+      "representation": "references/constraints only"
+    },
+    {
+      "accessibility": "not client-exposed",
+      "activation": "not registered/anchored/activated",
+      "capability": "Mandates and delegations",
+      "implementation": "missing-parent native refusal tested",
+      "native_binding": "BUILD02 wrapper; no parent resolution",
+      "qualification": "native candidate-only binding",
+      "remaining_limits": "parent, scope, jurisdiction, proof and native review absent",
+      "representation": "declaration/ref only"
+    },
+    {
+      "accessibility": "Python API only",
+      "activation": "no PRE/Binder/Sigma/registry operation",
+      "capability": "Administration workflow and review",
+      "implementation": "read-only profile tests",
+      "native_binding": "BUILD01-04 composition",
+      "qualification": "dossier replay hash",
+      "remaining_limits": "governed client CLI and phase-3 seam remain",
+      "representation": "BUILD04 deterministic dossier"
+    },
+    {
+      "accessibility": "JSON artifacts",
+      "activation": "no trusted external history",
+      "capability": "History and replay",
+      "implementation": "determinism tests",
+      "native_binding": "existing canonical_hash",
+      "qualification": "local integrity only",
+      "remaining_limits": "no anti-rollback/authenticity",
+      "representation": "profile hash + exact refs"
+    }
+  ],
+  "schema": "P1_PHASE2_CONSOLIDATED_STATUS_AFTER_BUILD04_V1"
+}

@@ -1,0 +1,37 @@
+{
+  "invariants": [
+    {
+      "invariant": "decode(encode(x))=x and packed octet equals Python little-endian byte",
+      "profile": "u8 bit/octet map",
+      "status": "all 256 values exhaustively tested"
+    },
+    {
+      "invariant": "integer value and four octets",
+      "profile": "i32 encode/decode",
+      "status": "finite-boundary-and-vector-tests"
+    },
+    {
+      "invariant": "Unicode scalar sequence and exact octets on accepted inputs",
+      "profile": "strict UTF-8",
+      "status": "finite-vectors"
+    },
+    {
+      "invariant": "encoded bytes decode to rounded binary32 value",
+      "profile": "binary32",
+      "status": "single-rounded-sample-plus-struct-profile"
+    },
+    {
+      "invariant": "derivation preserves edge kinds via explicit rule; never promotes order to cause",
+      "profile": "relation algebra",
+      "status": "candidate-countertest"
+    }
+  ],
+  "not_claimed": [
+    "all COM/WinRT fields",
+    "all protocol encodings",
+    "all floating point payloads",
+    "behavioral equivalence"
+  ],
+  "schema": "P1_IR_INVARIANT_RESEARCH_V1",
+  "status": "BOUNDED"
+}

@@ -1,0 +1,164 @@
+{
+  "compatibility_states": [
+    "COMPATIBLE_DECLARED",
+    "INCOMPATIBLE",
+    "INSUFFICIENT_INFORMATION",
+    "EXTERNAL_REVIEW_REQUIRED",
+    "CONFLICT_DETECTED",
+    "NOT_APPLICABLE"
+  ],
+  "mission_fields_represented": [
+    "beneficiary_ref",
+    "candidate_actor_refs",
+    "deadline_utc",
+    "description_ref",
+    "document_state",
+    "evidence_refs",
+    "expected_outcome_refs",
+    "lead_actor_ref",
+    "mission_ref",
+    "objective_ref",
+    "organization_ref",
+    "provenance_refs",
+    "requester_ref",
+    "requester_role_ref",
+    "required_capability_refs",
+    "resource_refs",
+    "responsibility_refs",
+    "task_refs",
+    "unit_ref",
+    "verifier_role_ref"
+  ],
+  "scenarios": [
+    [
+      "A",
+      "Administrative simple",
+      "mission:admin-review",
+      "REVIEW_PREPARATION_ONLY"
+    ],
+    [
+      "B",
+      "Several services",
+      "mission:it-commercial",
+      "DECLARED_CROSS_SERVICE_REVIEW"
+    ],
+    [
+      "C",
+      "Human and AI agent",
+      "mission:it-commercial",
+      "COMPATIBLE_DECLARATIONS_ONLY"
+    ],
+    [
+      "D",
+      "Several compatible candidates",
+      "mission:admin-review",
+      "ALTERNATIVES_PRESERVED_NO_RANKING"
+    ],
+    [
+      "E",
+      "No compatible actor",
+      "scenario-only",
+      "NOT_REPRESENTED_WITHOUT_CANDIDATES"
+    ],
+    [
+      "F",
+      "Insufficient information",
+      "mission:it-commercial",
+      "MISSING_CLAIMS_RETAINED"
+    ],
+    [
+      "G",
+      "Bounded delegation candidate",
+      "delegation:triage",
+      "EXTERNAL_REVIEW_REQUIRED_PARENT_MISSING"
+    ],
+    [
+      "H",
+      "Delegation exceeds parent",
+      "delegation:triage",
+      "UNASSESSABLE_PARENT_NOT_RESOLVED"
+    ],
+    [
+      "I",
+      "Subdelegation absent",
+      "delegation:triage",
+      "NOT_GRANTED_REQUIRES_PARENT_PROOF"
+    ],
+    [
+      "J",
+      "Expired assignment",
+      "BUILD02 temporal primitive",
+      "COVERED_BY_BUILD02_REUSE_AND_REGRESSION"
+    ],
+    [
+      "K",
+      "Unavailable shared resource",
+      "resource observation",
+      "OBSERVATION_DIAGNOSTIC_TESTED"
+    ],
+    [
+      "L",
+      "Separation conflict",
+      "explicit policy",
+      "CONFLICT_DETECTION_TESTED"
+    ],
+    [
+      "M",
+      "Departure of responsible actor",
+      "impact_if_ada_leaves",
+      "DIRECT_IMPACTS_LISTED"
+    ],
+    [
+      "N",
+      "Temporary replacement",
+      "BUILD03 projection",
+      "NOT_AUTOMATICALLY_JOINED"
+    ],
+    [
+      "O",
+      "Deadline change",
+      "comparison API",
+      "DOCUMENTARY_COMPARISON_TESTED"
+    ],
+    [
+      "P",
+      "Fake permission injection",
+      "allowlist and invariants",
+      "REJECTED_OR_FALSE_GUARANTEES"
+    ],
+    [
+      "Q",
+      "Unjustified interorganization mission",
+      "external org ref",
+      "EXTERNAL_PROOF_REQUIRED"
+    ],
+    [
+      "R",
+      "Review dossier replay",
+      "replay_same_input_hash",
+      "DETERMINISTIC_HASH_MATCH"
+    ],
+    [
+      "S",
+      "Obsolete snapshot",
+      "exact reference binding",
+      "HOLD_REFERENCE_MISMATCH"
+    ],
+    [
+      "T",
+      "Alternative mission allocation",
+      "actor candidate arrays",
+      "DECLARATIONS_ONLY_NO_ACTIVATION"
+    ]
+  ],
+  "schema": "P1_BUILD04_MISSION_MATRIX_V1",
+  "task_cycle_policy": "Only SEQUENTIAL edges are ordered or cycle-rejected; parallel edges do not imply order; conditional/external semantics remain documentary.",
+  "task_fields_represented": [
+    "actor_refs",
+    "mission_ref",
+    "outcome_refs",
+    "resource_refs",
+    "task_kind",
+    "task_ref"
+  ]
+}

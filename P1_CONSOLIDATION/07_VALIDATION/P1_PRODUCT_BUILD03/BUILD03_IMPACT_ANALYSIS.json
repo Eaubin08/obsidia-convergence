@@ -1,0 +1,1483 @@
+{
+  "rules": {
+    "DIRECT": "Directly changed declared record or explicit linked assignment",
+    "INDIRECT": "Only emitted through an explicit declared dependency path",
+    "POTENTIAL": "Review item; no predicted legal or economic consequence",
+    "UNKNOWN": "Input or coverage insufficient",
+    "automatic_revocation": false,
+    "legal_fault_inferred": false,
+    "scores": null
+  },
+  "scenarios": {
+    "B": {
+      "before_after": {
+        "actors": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "assignments": {
+          "added": [],
+          "modified": [
+            {
+              "after": {
+                "actor_ref": "actor:alice",
+                "assignment_ref": "assignment:it-lead",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:it-lead"
+                ],
+                "expires_utc": "2026-09-01T00:00:00Z",
+                "function_ref": "function:it-lead",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:it-lead"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "EXPIRED",
+                "unit_ref": "unit:it",
+                "valid_from_utc": "2026-01-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              },
+              "before": {
+                "actor_ref": "actor:alice",
+                "assignment_ref": "assignment:it-lead",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:it-lead"
+                ],
+                "expires_utc": "2027-01-01T00:00:00Z",
+                "function_ref": "function:it-lead",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:it-lead"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "IN_EFFECT_AS_DECLARED",
+                "unit_ref": "unit:it",
+                "valid_from_utc": "2026-01-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              },
+              "reference": "assignment:it-lead"
+            }
+          ],
+          "removed": [],
+          "unchanged_references": [
+            "assignment:admin",
+            "assignment:agent-a",
+            "assignment:agent-b-sales",
+            "assignment:sales",
+            "assignment:vendor"
+          ]
+        },
+        "comparison_hash": "667e6f40b7cd06fcc0fd49c2601d3f021d8542cbd508e1956f8fcdaf30caaa1f",
+        "mandates_to_reexamine": [],
+        "projection_authorized": false,
+        "relations": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "resources": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "responsibilities": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "state_kinds": {
+          "after": "PROJECTED_STATE",
+          "before": "OBSERVED_OR_DECLARED_INPUT"
+        },
+        "units": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": [
+            "unit:admin",
+            "unit:direction",
+            "unit:it",
+            "unit:ops",
+            "unit:organization-root",
+            "unit:sales"
+          ]
+        },
+        "unknowns_remaining": [
+          "AUTHENTICITY_OF_DECLARED_STRUCTURE_AND_TRANSITIONS",
+          "LEGAL_OR_SOVEREIGN_EFFECT_OF_ASSIGNMENT_OR_MANDATE_REFERENCES"
+        ]
+      },
+      "diagnostics": [
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:admin"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:it"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:ops"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:sales"
+        }
+      ],
+      "impact_analysis": {
+        "automatic_revocation": false,
+        "counts_by_type": {
+          "DIRECT": 4,
+          "INDIRECT": 0,
+          "POTENTIAL": 5,
+          "UNKNOWN": 0
+        },
+        "economic_impact_assessed": false,
+        "impact_hash": "2a1df9f121367d930396a1432cadc49215c8c6c8f340cd3bb6c3f2f898b6283c",
+        "impacts": [
+          {
+            "code": "ASSIGNMENT_CHANGED",
+            "detail": "A declared in-effect assignment is absent from the projected in-effect set.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:it-lead-depart",
+              "assignment:it-lead"
+            ],
+            "object_ref": "assignment:it-lead"
+          },
+          {
+            "code": "FUNCTION_WITHOUT_IN_EFFECT_DECLARED_HOLDER",
+            "detail": "Function was covered before and has no projected in-effect declared assignment.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:it-lead-depart",
+              "assignment:it-lead",
+              "function:it-lead"
+            ],
+            "object_ref": "function:it-lead"
+          },
+          {
+            "code": "RESOURCE_RESPONSIBLE_ACTOR_LINK_CHANGED",
+            "detail": "No projected in-effect assignment retains this resource reference.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:it-lead-depart",
+              "assignment:it-lead",
+              "resource:directory"
+            ],
+            "object_ref": "resource:directory"
+          },
+          {
+            "code": "RESPONSIBILITY_WITHOUT_PROJECTED_ASSIGNMENT",
+            "detail": "Responsibility reference loses its in-effect assignment link; substantive coverage remains unknown.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:it-lead-depart",
+              "assignment:it-lead",
+              "responsibility:service-continuity"
+            ],
+            "object_ref": "responsibility:service-continuity"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-a"
+            ],
+            "object_ref": "actor:agent-a"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-b"
+            ],
+            "object_ref": "actor:agent-b"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:bob"
+            ],
+            "object_ref": "actor:bob"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:carol"
+            ],
+            "object_ref": "actor:carol"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:vendor"
+            ],
+            "object_ref": "actor:vendor"
+          }
+        ],
+        "legal_fault_assessed": false,
+        "observed_responsibility_concentrations": [],
+        "schema": "P1_PRODUCT_BUILD03_IMPACT_ANALYSIS_V1",
+        "score": null,
+        "single_holder_observations": {
+          "resources": {},
+          "responsibilities": {}
+        }
+      },
+      "title": "Depart declare du responsable informatique"
+    },
+    "C": {
+      "before_after": {
+        "actors": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "assignments": {
+          "added": [
+            {
+              "reference": "assignment:replacement",
+              "value": {
+                "actor_ref": "actor:bob",
+                "assignment_ref": "assignment:replacement",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:replacement"
+                ],
+                "expires_utc": "2027-01-01T00:00:00Z",
+                "function_ref": "function:it-lead",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:replacement"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "IN_EFFECT_AS_DECLARED",
+                "unit_ref": "unit:it",
+                "valid_from_utc": "2026-09-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              }
+            }
+          ],
+          "modified": [
+            {
+              "after": {
+                "actor_ref": "actor:alice",
+                "assignment_ref": "assignment:it-lead",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:it-lead"
+                ],
+                "expires_utc": "2026-09-01T00:00:00Z",
+                "function_ref": "function:it-lead",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:it-lead"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "EXPIRED",
+                "unit_ref": "unit:it",
+                "valid_from_utc": "2026-01-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              },
+              "before": {
+                "actor_ref": "actor:alice",
+                "assignment_ref": "assignment:it-lead",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:it-lead"
+                ],
+                "expires_utc": "2027-01-01T00:00:00Z",
+                "function_ref": "function:it-lead",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:it-lead"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "IN_EFFECT_AS_DECLARED",
+                "unit_ref": "unit:it",
+                "valid_from_utc": "2026-01-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              },
+              "reference": "assignment:it-lead"
+            }
+          ],
+          "removed": [],
+          "unchanged_references": [
+            "assignment:admin",
+            "assignment:agent-a",
+            "assignment:agent-b-sales",
+            "assignment:sales",
+            "assignment:vendor"
+          ]
+        },
+        "comparison_hash": "5016ce6753d2253a64ee62d62e5723f867fa46c3edca9684a15940224e875561",
+        "mandates_to_reexamine": [],
+        "projection_authorized": false,
+        "relations": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "resources": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "responsibilities": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "state_kinds": {
+          "after": "PROJECTED_STATE",
+          "before": "OBSERVED_OR_DECLARED_INPUT"
+        },
+        "units": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": [
+            "unit:admin",
+            "unit:direction",
+            "unit:it",
+            "unit:ops",
+            "unit:organization-root",
+            "unit:sales"
+          ]
+        },
+        "unknowns_remaining": [
+          "AUTHENTICITY_OF_DECLARED_STRUCTURE_AND_TRANSITIONS",
+          "LEGAL_OR_SOVEREIGN_EFFECT_OF_ASSIGNMENT_OR_MANDATE_REFERENCES"
+        ]
+      },
+      "diagnostics": [
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:admin"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:it"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:ops"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:sales"
+        }
+      ],
+      "impact_analysis": {
+        "automatic_revocation": false,
+        "counts_by_type": {
+          "DIRECT": 1,
+          "INDIRECT": 0,
+          "POTENTIAL": 6,
+          "UNKNOWN": 0
+        },
+        "economic_impact_assessed": false,
+        "impact_hash": "5b447ed171080d8fa009a11322dc8598bd9d27b365d02b22d9bb9211198a4a51",
+        "impacts": [
+          {
+            "code": "ASSIGNMENT_CHANGED",
+            "detail": "A declared in-effect assignment is absent from the projected in-effect set.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:it-lead-replacement",
+              "assignment:it-lead"
+            ],
+            "object_ref": "assignment:it-lead"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-a"
+            ],
+            "object_ref": "actor:agent-a"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-b"
+            ],
+            "object_ref": "actor:agent-b"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:carol"
+            ],
+            "object_ref": "actor:carol"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:vendor"
+            ],
+            "object_ref": "actor:vendor"
+          },
+          {
+            "code": "SINGLE_DECLARED_RESOURCE_STEWARD_OBSERVED",
+            "detail": "One actor reference is linked to this resource in the projected assignment set; this is descriptive and not an anomaly by itself.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:bob",
+              "assignment:replacement",
+              "resource:directory"
+            ],
+            "object_ref": "resource:directory"
+          },
+          {
+            "code": "SINGLE_DECLARED_RESPONSIBILITY_HOLDER_OBSERVED",
+            "detail": "One actor reference is linked to this responsibility in the projected assignment set; whether this is acceptable requires an explicit coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:bob",
+              "assignment:replacement",
+              "responsibility:service-continuity"
+            ],
+            "object_ref": "responsibility:service-continuity"
+          }
+        ],
+        "legal_fault_assessed": false,
+        "observed_responsibility_concentrations": [],
+        "schema": "P1_PRODUCT_BUILD03_IMPACT_ANALYSIS_V1",
+        "score": null,
+        "single_holder_observations": {
+          "resources": {
+            "resource:directory": [
+              "actor:bob"
+            ]
+          },
+          "responsibilities": {
+            "responsibility:service-continuity": [
+              "actor:bob"
+            ]
+          }
+        }
+      },
+      "title": "Remplacement temporaire du responsable informatique"
+    },
+    "D": {
+      "before_after": {
+        "actors": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "assignments": {
+          "added": [
+            {
+              "reference": "assignment:alice-ops",
+              "value": {
+                "actor_ref": "actor:alice",
+                "assignment_ref": "assignment:alice-ops",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:alice-ops"
+                ],
+                "expires_utc": "2027-01-01T00:00:00Z",
+                "function_ref": "function:operations",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:alice-ops"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "IN_EFFECT_AS_DECLARED",
+                "unit_ref": "unit:ops",
+                "valid_from_utc": "2026-09-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              }
+            }
+          ],
+          "modified": [
+            {
+              "after": {
+                "actor_ref": "actor:alice",
+                "assignment_ref": "assignment:it-lead",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:it-lead"
+                ],
+                "expires_utc": "2026-09-01T00:00:00Z",
+                "function_ref": "function:it-lead",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:it-lead"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "EXPIRED",
+                "unit_ref": "unit:it",
+                "valid_from_utc": "2026-01-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              },
+              "before": {
+                "actor_ref": "actor:alice",
+                "assignment_ref": "assignment:it-lead",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:it-lead"
+                ],
+                "expires_utc": "2027-01-01T00:00:00Z",
+                "function_ref": "function:it-lead",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:it-lead"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "IN_EFFECT_AS_DECLARED",
+                "unit_ref": "unit:it",
+                "valid_from_utc": "2026-01-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              },
+              "reference": "assignment:it-lead"
+            }
+          ],
+          "removed": [],
+          "unchanged_references": [
+            "assignment:admin",
+            "assignment:agent-a",
+            "assignment:agent-b-sales",
+            "assignment:sales",
+            "assignment:vendor"
+          ]
+        },
+        "comparison_hash": "c6349c491243dc32f9d010ce9107928e4f6f1d9dc057c83c56076f38c15423d7",
+        "mandates_to_reexamine": [],
+        "projection_authorized": false,
+        "relations": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "resources": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "responsibilities": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "state_kinds": {
+          "after": "PROJECTED_STATE",
+          "before": "OBSERVED_OR_DECLARED_INPUT"
+        },
+        "units": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": [
+            "unit:admin",
+            "unit:direction",
+            "unit:it",
+            "unit:ops",
+            "unit:organization-root",
+            "unit:sales"
+          ]
+        },
+        "unknowns_remaining": [
+          "AUTHENTICITY_OF_DECLARED_STRUCTURE_AND_TRANSITIONS",
+          "LEGAL_OR_SOVEREIGN_EFFECT_OF_ASSIGNMENT_OR_MANDATE_REFERENCES"
+        ]
+      },
+      "diagnostics": [
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:admin"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:it"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:ops"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:sales"
+        }
+      ],
+      "impact_analysis": {
+        "automatic_revocation": false,
+        "counts_by_type": {
+          "DIRECT": 2,
+          "INDIRECT": 0,
+          "POTENTIAL": 8,
+          "UNKNOWN": 0
+        },
+        "economic_impact_assessed": false,
+        "impact_hash": "7275f7c0a93ae2aa9b6e4eab9ce5906eada630626057a24fa870a0f71dc9de2f",
+        "impacts": [
+          {
+            "code": "ASSIGNMENT_CHANGED",
+            "detail": "A declared in-effect assignment is absent from the projected in-effect set.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:internal-transfer",
+              "assignment:it-lead"
+            ],
+            "object_ref": "assignment:it-lead"
+          },
+          {
+            "code": "FUNCTION_WITHOUT_IN_EFFECT_DECLARED_HOLDER",
+            "detail": "Function was covered before and has no projected in-effect declared assignment.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:internal-transfer",
+              "assignment:it-lead",
+              "function:it-lead"
+            ],
+            "object_ref": "function:it-lead"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-a"
+            ],
+            "object_ref": "actor:agent-a"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-b"
+            ],
+            "object_ref": "actor:agent-b"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:alice"
+            ],
+            "object_ref": "actor:alice"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:bob"
+            ],
+            "object_ref": "actor:bob"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:carol"
+            ],
+            "object_ref": "actor:carol"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:vendor"
+            ],
+            "object_ref": "actor:vendor"
+          },
+          {
+            "code": "SINGLE_DECLARED_RESOURCE_STEWARD_OBSERVED",
+            "detail": "One actor reference is linked to this resource in the projected assignment set; this is descriptive and not an anomaly by itself.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:alice",
+              "assignment:alice-ops",
+              "resource:directory"
+            ],
+            "object_ref": "resource:directory"
+          },
+          {
+            "code": "SINGLE_DECLARED_RESPONSIBILITY_HOLDER_OBSERVED",
+            "detail": "One actor reference is linked to this responsibility in the projected assignment set; whether this is acceptable requires an explicit coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:alice",
+              "assignment:alice-ops",
+              "responsibility:service-continuity"
+            ],
+            "object_ref": "responsibility:service-continuity"
+          }
+        ],
+        "legal_fault_assessed": false,
+        "observed_responsibility_concentrations": [],
+        "schema": "P1_PRODUCT_BUILD03_IMPACT_ANALYSIS_V1",
+        "score": null,
+        "single_holder_observations": {
+          "resources": {
+            "resource:directory": [
+              "actor:alice"
+            ]
+          },
+          "responsibilities": {
+            "responsibility:service-continuity": [
+              "actor:alice"
+            ]
+          }
+        }
+      },
+      "title": "Mutation interne du responsable vers le service operations"
+    },
+    "E": {
+      "before_after": {
+        "actors": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "assignments": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": [
+            "assignment:admin",
+            "assignment:agent-a",
+            "assignment:agent-b-sales",
+            "assignment:it-lead",
+            "assignment:sales",
+            "assignment:vendor"
+          ]
+        },
+        "comparison_hash": "d30b07197e60cd4a6efe484ff99589846f50f65062608da97f514a094787e2ca",
+        "mandates_to_reexamine": [],
+        "projection_authorized": false,
+        "relations": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "resources": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "responsibilities": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "state_kinds": {
+          "after": "PROJECTED_STATE",
+          "before": "OBSERVED_OR_DECLARED_INPUT"
+        },
+        "units": {
+          "added": [],
+          "modified": [
+            {
+              "after": {
+                "claim_state": "DECLARED",
+                "evidence_refs": [],
+                "label_ref": null,
+                "owner_organization_ref": "org:acme",
+                "provenance_refs": [
+                  "fixture:it"
+                ],
+                "state": "CLOSED_DECLARED",
+                "unit_kind": "SERVICE",
+                "unit_ref": "unit:it",
+                "valid_until_utc": "2026-09-01T00:00:00Z"
+              },
+              "before": {
+                "claim_state": "DECLARED",
+                "evidence_refs": [],
+                "label_ref": null,
+                "owner_organization_ref": "org:acme",
+                "provenance_refs": [
+                  "fixture:it"
+                ],
+                "unit_kind": "SERVICE",
+                "unit_ref": "unit:it"
+              },
+              "reference": "unit:it"
+            }
+          ],
+          "removed": [],
+          "unchanged_references": [
+            "unit:admin",
+            "unit:direction",
+            "unit:ops",
+            "unit:organization-root",
+            "unit:sales"
+          ]
+        },
+        "unknowns_remaining": [
+          "AUTHENTICITY_OF_DECLARED_STRUCTURE_AND_TRANSITIONS",
+          "LEGAL_OR_SOVEREIGN_EFFECT_OF_ASSIGNMENT_OR_MANDATE_REFERENCES"
+        ]
+      },
+      "diagnostics": [
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:admin"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:it"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:ops"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:sales"
+        }
+      ],
+      "impact_analysis": {
+        "automatic_revocation": false,
+        "counts_by_type": {
+          "DIRECT": 2,
+          "INDIRECT": 0,
+          "POTENTIAL": 10,
+          "UNKNOWN": 0
+        },
+        "economic_impact_assessed": false,
+        "impact_hash": "f9d94fb85811f5cae969ab3f2192bbab5b5367faccbab0abadeb0aa2aa4dba34",
+        "impacts": [
+          {
+            "code": "UNIT_CLOSED_WITH_PRIOR_ASSIGNMENT",
+            "detail": "Unit closure intersects a prior in-effect assignment; reassignment is not inferred.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:close-it",
+              "assignment:it-lead",
+              "unit:it"
+            ],
+            "object_ref": "unit:it"
+          },
+          {
+            "code": "UNIT_CLOSED_WITH_PRIOR_ASSIGNMENT",
+            "detail": "Unit closure intersects a prior in-effect assignment; reassignment is not inferred.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:close-it",
+              "assignment:vendor",
+              "unit:it"
+            ],
+            "object_ref": "unit:it"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-a"
+            ],
+            "object_ref": "actor:agent-a"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-b"
+            ],
+            "object_ref": "actor:agent-b"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:alice"
+            ],
+            "object_ref": "actor:alice"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:bob"
+            ],
+            "object_ref": "actor:bob"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:carol"
+            ],
+            "object_ref": "actor:carol"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:vendor"
+            ],
+            "object_ref": "actor:vendor"
+          },
+          {
+            "code": "SINGLE_DECLARED_RESOURCE_STEWARD_OBSERVED",
+            "detail": "One actor reference is linked to this resource in the projected assignment set; this is descriptive and not an anomaly by itself.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:alice",
+              "assignment:it-lead",
+              "resource:directory"
+            ],
+            "object_ref": "resource:directory"
+          },
+          {
+            "code": "SINGLE_DECLARED_RESPONSIBILITY_HOLDER_OBSERVED",
+            "detail": "One actor reference is linked to this responsibility in the projected assignment set; whether this is acceptable requires an explicit coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:alice",
+              "assignment:it-lead",
+              "responsibility:service-continuity"
+            ],
+            "object_ref": "responsibility:service-continuity"
+          },
+          {
+            "code": "UNIT_CLOSED_RESOURCE_LINK_REVIEW_REQUIRED",
+            "detail": "The resource link was attached to an assignment in a closed unit; ownership or stewardship is not inferred.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "transition:close-it",
+              "assignment:it-lead",
+              "unit:it",
+              "resource:directory"
+            ],
+            "object_ref": "resource:directory"
+          },
+          {
+            "code": "UNIT_CLOSED_RESPONSIBILITY_REVIEW_REQUIRED",
+            "detail": "The assignment linked to this responsibility was attached to a closed unit; coverage must be reviewed.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "transition:close-it",
+              "assignment:it-lead",
+              "unit:it",
+              "responsibility:service-continuity"
+            ],
+            "object_ref": "responsibility:service-continuity"
+          }
+        ],
+        "legal_fault_assessed": false,
+        "observed_responsibility_concentrations": [],
+        "schema": "P1_PRODUCT_BUILD03_IMPACT_ANALYSIS_V1",
+        "score": null,
+        "single_holder_observations": {
+          "resources": {
+            "resource:directory": [
+              "actor:alice"
+            ]
+          },
+          "responsibilities": {
+            "responsibility:service-continuity": [
+              "actor:alice"
+            ]
+          }
+        }
+      },
+      "title": "Fermeture candidate du service informatique"
+    },
+    "L": {
+      "before_after": {
+        "actors": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "assignments": {
+          "added": [],
+          "modified": [
+            {
+              "after": {
+                "actor_ref": "actor:alice",
+                "assignment_ref": "assignment:it-lead",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:it-lead"
+                ],
+                "expires_utc": "2026-09-01T00:00:00Z",
+                "function_ref": "function:it-lead",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:it-lead"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "EXPIRED",
+                "unit_ref": "unit:it",
+                "valid_from_utc": "2026-01-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              },
+              "before": {
+                "actor_ref": "actor:alice",
+                "assignment_ref": "assignment:it-lead",
+                "claim_state": "DECLARED",
+                "contract_ref": null,
+                "declaration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "evidence_refs": [
+                  "evidence:assignment:it-lead"
+                ],
+                "expires_utc": "2027-01-01T00:00:00Z",
+                "function_ref": "function:it-lead",
+                "lifecycle_state": "DECLARED_ACTIVE",
+                "mandate_ref": null,
+                "mission_ref": null,
+                "organization_ref": "org:acme",
+                "organization_relationship_kind": "EMPLOYMENT",
+                "provenance_refs": [
+                  "fixture:assignment:it-lead"
+                ],
+                "resource_refs": [
+                  "resource:directory"
+                ],
+                "responsibility_refs": [
+                  "responsibility:service-continuity"
+                ],
+                "role_record_id": "role:it_manager",
+                "scope_refs": [
+                  "scope:org-acme"
+                ],
+                "temporal_basis_refs": [
+                  "policy:synthetic-time"
+                ],
+                "temporal_status": "IN_EFFECT_AS_DECLARED",
+                "unit_ref": "unit:it",
+                "valid_from_utc": "2026-01-01T00:00:00Z",
+                "validity_kind": "FIXED_TERM"
+              },
+              "reference": "assignment:it-lead"
+            }
+          ],
+          "removed": [],
+          "unchanged_references": [
+            "assignment:admin",
+            "assignment:agent-a",
+            "assignment:agent-b-sales",
+            "assignment:sales",
+            "assignment:vendor"
+          ]
+        },
+        "comparison_hash": "667e6f40b7cd06fcc0fd49c2601d3f021d8542cbd508e1956f8fcdaf30caaa1f",
+        "mandates_to_reexamine": [],
+        "projection_authorized": false,
+        "relations": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "resources": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "responsibilities": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": []
+        },
+        "state_kinds": {
+          "after": "PROJECTED_STATE",
+          "before": "OBSERVED_OR_DECLARED_INPUT"
+        },
+        "units": {
+          "added": [],
+          "modified": [],
+          "removed": [],
+          "unchanged_references": [
+            "unit:admin",
+            "unit:direction",
+            "unit:it",
+            "unit:ops",
+            "unit:organization-root",
+            "unit:sales"
+          ]
+        },
+        "unknowns_remaining": [
+          "AUTHENTICITY_OF_DECLARED_STRUCTURE_AND_TRANSITIONS",
+          "LEGAL_OR_SOVEREIGN_EFFECT_OF_ASSIGNMENT_OR_MANDATE_REFERENCES"
+        ]
+      },
+      "diagnostics": [
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:admin"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:it"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:ops"
+        },
+        {
+          "category": "UNKNOWN",
+          "code": "UNIT_HAS_NO_PARENT_RELATION",
+          "detail": "No parent relation is declared; BUILD03 does not require every organization to be a tree.",
+          "object_ref": "unit:sales"
+        }
+      ],
+      "impact_analysis": {
+        "automatic_revocation": false,
+        "counts_by_type": {
+          "DIRECT": 4,
+          "INDIRECT": 0,
+          "POTENTIAL": 5,
+          "UNKNOWN": 0
+        },
+        "economic_impact_assessed": false,
+        "impact_hash": "a4b2aa1556c6ce3e16f93b93a6afd43d521100614c95d179f2348f5197d09597",
+        "impacts": [
+          {
+            "code": "ASSIGNMENT_CHANGED",
+            "detail": "A declared in-effect assignment is absent from the projected in-effect set.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:responsibility-gap",
+              "assignment:it-lead"
+            ],
+            "object_ref": "assignment:it-lead"
+          },
+          {
+            "code": "FUNCTION_WITHOUT_IN_EFFECT_DECLARED_HOLDER",
+            "detail": "Function was covered before and has no projected in-effect declared assignment.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:responsibility-gap",
+              "assignment:it-lead",
+              "function:it-lead"
+            ],
+            "object_ref": "function:it-lead"
+          },
+          {
+            "code": "RESOURCE_RESPONSIBLE_ACTOR_LINK_CHANGED",
+            "detail": "No projected in-effect assignment retains this resource reference.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:responsibility-gap",
+              "assignment:it-lead",
+              "resource:directory"
+            ],
+            "object_ref": "resource:directory"
+          },
+          {
+            "code": "RESPONSIBILITY_WITHOUT_PROJECTED_ASSIGNMENT",
+            "detail": "Responsibility reference loses its in-effect assignment link; substantive coverage remains unknown.",
+            "impact_type": "DIRECT",
+            "justification_path": [
+              "transition:responsibility-gap",
+              "assignment:it-lead",
+              "responsibility:service-continuity"
+            ],
+            "object_ref": "responsibility:service-continuity"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-a"
+            ],
+            "object_ref": "actor:agent-a"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:agent-b"
+            ],
+            "object_ref": "actor:agent-b"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:bob"
+            ],
+            "object_ref": "actor:bob"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:carol"
+            ],
+            "object_ref": "actor:carol"
+          },
+          {
+            "code": "SINGLE_DECLARED_ASSIGNMENT_DEPENDENCY_OBSERVED",
+            "detail": "One projected in-effect assignment is observable for this actor; qualification requires an explicit continuity or coverage rule.",
+            "impact_type": "POTENTIAL",
+            "justification_path": [
+              "actor:vendor"
+            ],
+            "object_ref": "actor:vendor"
+          }
+        ],
+        "legal_fault_assessed": false,
+        "observed_responsibility_concentrations": [],
+        "schema": "P1_PRODUCT_BUILD03_IMPACT_ANALYSIS_V1",
+        "score": null,
+        "single_holder_observations": {
+          "resources": {},
+          "responsibilities": {}
+        }
+      },
+      "title": "Fin de l affectation portant la responsabilite; couverture substantielle inconnue"
+    }
+  },
+  "schema": "P1_PRODUCT_BUILD03_IMPACT_ANALYSIS_REPORT_V1"
+}

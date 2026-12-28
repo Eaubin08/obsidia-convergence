@@ -1,0 +1,48 @@
+{
+  "classes": [
+    {
+      "class": "EXACT_BINARY_INVERSE",
+      "profile": "i32 fixed-width bytes",
+      "requires": [
+        "width",
+        "signedness",
+        "endianness"
+      ],
+      "status": "bounded"
+    },
+    {
+      "class": "VALUE_INVERSE",
+      "profile": "strict UTF-8",
+      "requires": [
+        "valid UTF-8",
+        "strict decoding"
+      ],
+      "status": "bounded"
+    },
+    {
+      "class": "ROUNDED_VALUE_RECONSTRUCTION",
+      "profile": "binary32",
+      "requires": [
+        "target bytes"
+      ],
+      "status": "not inverse to arbitrary Python float"
+    },
+    {
+      "class": "STRUCTURAL_RECONSTRUCTION",
+      "profile": "native JSON-compatible tree graph",
+      "requires": [
+        "typed terms and CONTAINS edges"
+      ],
+      "status": "previous finite fixture tests"
+    },
+    {
+      "class": "SOURCE_RESTORATION",
+      "profile": "none",
+      "requires": [
+        "preserved source"
+      ],
+      "status": "not counted as inverse"
+    }
+  ],
+  "schema": "P1_IR_REVERSE_RECONSTRUCTION_CONTRACTS_V1"
+}

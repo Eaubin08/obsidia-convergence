@@ -1,0 +1,25 @@
+{
+  "schema": "P1_PRODUCT_BUILD02_ACTOR_MATRIX_V1",
+  "identity_system": "NONE_CREATED; OPAQUE_DECLARED_REFERENCES_ONLY",
+  "actor_natures": [
+    {"kind": "NATURAL_PERSON", "meaning": "Declared natural-person category; civil identity not established."},
+    {"kind": "LEGAL_PERSON", "meaning": "Declared legal-person category; registration and standing not established."},
+    {"kind": "AI_AGENT", "meaning": "Declared software agent category; provider and runtime identity not established."},
+    {"kind": "SERVICE_ACCOUNT", "meaning": "Declared service-account category; credential possession not represented."},
+    {"kind": "TECHNICAL_SERVICE", "meaning": "Declared technical service category."},
+    {"kind": "SOFTWARE", "meaning": "Declared software category."},
+    {"kind": "EXTERNAL_ACTOR", "meaning": "Declared external actor category."},
+    {"kind": "UNKNOWN", "meaning": "Actor nature is explicitly unknown."}
+  ],
+  "organization_relationships": ["EMPLOYMENT", "EXECUTIVE", "ADMINISTRATOR", "PROVIDER_CONTRACT", "MEMBERSHIP", "EXTERNAL", "ORGANIZATIONAL_ROLE", "UNKNOWN"],
+  "relationship_scope": "DECLARATION_ONLY_NOT_EMPLOYMENT_OR_LEGAL_FINDING",
+  "identity_status_values": ["DECLARED", "UNKNOWN"],
+  "authenticated_identity_status": "NOT_REPRESENTABLE_BY_BUILD02",
+  "supports_multiple_functions_per_actor": true,
+  "supports_multiple_actors_per_function": true,
+  "sample_actor_references": [
+    {"actor_ref": "actor:alice", "actor_kind": "NATURAL_PERSON", "identity_status": "DECLARED", "personal_data": false},
+    {"actor_ref": "actor:agent", "actor_kind": "AI_AGENT", "identity_status": "DECLARED", "personal_data": false}
+  ],
+  "guarantees": {"organization_recognized": false, "identity_authenticated": false, "authority_granted": false, "permission_granted": false}
+}

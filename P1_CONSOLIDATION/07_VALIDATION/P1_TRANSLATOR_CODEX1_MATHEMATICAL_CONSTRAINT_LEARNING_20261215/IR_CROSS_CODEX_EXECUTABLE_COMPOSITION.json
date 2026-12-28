@@ -1,0 +1,64 @@
+{
+  "authority_or_execution_granted": false,
+  "codex2_profile": {
+    "archive_crc": "PASS",
+    "archive_sha256": "f3f75bc69b3fd72ba28b5967b4f9f88d438ff007a07759891677e27f290f19af",
+    "cardinality_is_two": "TRUE",
+    "codex2_engine_reused_without_reimplementation": true,
+    "common_envelope_validation": "PASS",
+    "envelope_composition_preserved": "OPEN",
+    "envelope_qualification_preserved": "UNKNOWN",
+    "integer_interval_ge_2_and_le_1": "UNSATISFIABLE",
+    "invalid_or_unsupported_variable": "UNKNOWN",
+    "length_equals_one": {
+      "one_byte": "TRUE",
+      "two_bytes": "FALSE"
+    },
+    "relation_exists_in_observed_set": "TRUE",
+    "safety": {
+      "bus_messages_sent": false,
+      "eval_exec_used": false,
+      "native_application_methods_invoked": false,
+      "worktree_modified": false
+    },
+    "satisfiability_outside_interval_fragment": "UNKNOWN",
+    "scope": "bounded reuse of exact archived Codex2 predicate evaluator and envelope validator; UNKNOWN remains UNKNOWN",
+    "source_loaded_from_verified_archive": true
+  },
+  "composition": [
+    {
+      "candidate": {
+        "arity": 2,
+        "parameter_types": [
+          "u8",
+          "bool"
+        ]
+      },
+      "result": true,
+      "step": "Codex1 recursive matcher"
+    },
+    {
+      "result": "TRUE",
+      "step": "Codex2 archived cardinality predicate"
+    },
+    {
+      "result": "TRUE",
+      "step": "combined three-valued decision"
+    },
+    {
+      "candidate": {
+        "arity": 1,
+        "parameter_types": [
+          "u8",
+          "bool"
+        ]
+      },
+      "codex1_match": false,
+      "codex2_cardinality": "TRUE",
+      "step": "contradictory candidate"
+    }
+  ],
+  "general_composition_qualification": "OPEN",
+  "schema": "IR_CROSS_CODEX_EXECUTABLE_COMPOSITION_V1",
+  "seam": "EXECUTED_BOUNDED_PROFILE"
+}

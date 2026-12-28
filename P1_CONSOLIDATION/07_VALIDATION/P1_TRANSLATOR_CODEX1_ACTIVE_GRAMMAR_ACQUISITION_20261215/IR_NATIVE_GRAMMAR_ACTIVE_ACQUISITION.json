@@ -1,0 +1,35 @@
+{
+  "acquisition": {
+    "generated_dbus_type_terms": 512,
+    "json_schema_cases": 12,
+    "json_schema_profiles": 2,
+    "local_blob_parse_roundtrips": 512,
+    "native_type_acceptances": 512,
+    "native_value_constructions": 512,
+    "xml_schema_cases": 6
+  },
+  "authorities": [
+    {
+      "engine": "GLib.VariantType / GLib.Variant / Gio.DBusMessage",
+      "scope": "generated local recursive signatures and blob parse",
+      "status": "PROFILE_TESTED"
+    },
+    {
+      "engine": "jsonschema Draft 2020-12",
+      "scope": "two synthetic method/event schemas",
+      "status": "PROFILE_TESTED"
+    },
+    {
+      "engine": "libxml2 XML Schema via lxml",
+      "scope": "one synthetic recursive type/parameter schema",
+      "status": "PROFILE_TESTED"
+    }
+  ],
+  "limits": [
+    "GLib Variant type acceptance is not equivalent to D-Bus transport qualification",
+    "no message was sent on a bus",
+    "no external or user documents were used",
+    "schema profiles are synthetic and do not establish universal representation sufficiency"
+  ],
+  "schema": "IR_NATIVE_GRAMMAR_ACTIVE_ACQUISITION_V1"
+}

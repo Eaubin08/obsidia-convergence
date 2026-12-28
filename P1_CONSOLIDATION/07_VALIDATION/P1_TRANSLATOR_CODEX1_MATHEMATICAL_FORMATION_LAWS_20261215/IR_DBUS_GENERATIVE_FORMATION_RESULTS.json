@@ -1,0 +1,102 @@
+{
+  "generator": {
+    "candidate_count": 9,
+    "native_refused": 9,
+    "records": [
+      {
+        "candidate": "(",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": "a",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": "a{sv",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": "?",
+        "diagnostic": "'NoneType' object has no attribute 'format_string'",
+        "diagnostic_type": "AttributeError",
+        "status": "NATIVE_GLIB_REFUSED_AS_VALUE"
+      },
+      {
+        "candidate": "a{vv}",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": "a{sv}x",
+        "diagnostic": "GLib.VariantType.string_is_valid returned false",
+        "status": "NATIVE_GLIB_TYPE_GRAMMAR_REFUSED"
+      },
+      {
+        "candidate": {
+          "signature": "(i)",
+          "values": "('not-an-integer',)"
+        },
+        "diagnostic": "Must be number, not str",
+        "diagnostic_type": "TypeError",
+        "status": "NATIVE_GLIB_REFUSED"
+      },
+      {
+        "candidate": {
+          "signature": "(ii)",
+          "values": "(1,)"
+        },
+        "diagnostic": "Tuple mismatches value's number of elements (ii) (1,)",
+        "diagnostic_type": "TypeError",
+        "status": "NATIVE_GLIB_REFUSED"
+      },
+      {
+        "candidate": {
+          "signature": "(s)",
+          "values": "(None,)"
+        },
+        "diagnostic": "Argument 0 does not allow None as a value",
+        "diagnostic_type": "TypeError",
+        "status": "NATIVE_GLIB_REFUSED"
+      }
+    ]
+  },
+  "invalid_headers": [
+    {
+      "case": "invalid_message_type",
+      "diagnostic": "g-io-error-quark: Cannot deserialize message: type is INVALID (13)",
+      "diagnostic_type": "Error",
+      "status": "NATIVE_GIO_REFUSED"
+    },
+    {
+      "case": "invalid_endianness_marker",
+      "diagnostic": "g-io-error-quark: Invalid endianness value. Expected 0x6c (“l”) or 0x42 (“B”) but found value 0x3f (13)",
+      "diagnostic_type": "Error",
+      "status": "NATIVE_GIO_REFUSED"
+    },
+    {
+      "case": "invalid_protocol_version",
+      "diagnostic": "g-io-error-quark: Invalid major protocol version. Expected 1 but found 2 (13)",
+      "diagnostic_type": "Error",
+      "status": "NATIVE_GIO_REFUSED"
+    },
+    {
+      "case": "truncated_message_blob",
+      "diagnostic": "g-io-error-quark: Unexpected end of message while reading uint32. (13)",
+      "diagnostic_type": "Error",
+      "status": "NATIVE_GIO_REFUSED"
+    }
+  ],
+  "message_sent_to_bus": false,
+  "native_roundtrips_passed": 34,
+  "native_valid_profiles": 34,
+  "qualification_scope": "Gio type/signature/message constructors and parser on bounded generated candidates; no session-bus transmission",
+  "remaining": [
+    "full D-Bus grammar generation is not claimed",
+    "roundtrip corpus is finite",
+    "message serial/reply and service behavior are outside binary structure profile"
+  ],
+  "schema": "IR_DBUS_GENERATIVE_FORMATION_RESULTS_V2"
+}

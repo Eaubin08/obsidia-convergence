@@ -1,0 +1,57 @@
+{
+  "binary32_and_integer_float_conversion": {
+    "binary64_to_binary32": "target rounding separately recorded",
+    "integer_to_binary64": "detect and retain pre-target rounding",
+    "overflow": "source cast and target packing refused distinctly"
+  },
+  "profiles": [
+    {
+      "conditions": [
+        "exact width",
+        "signedness",
+        "endianness known"
+      ],
+      "losses": [],
+      "profile": "signed i32 bytes"
+    },
+    {
+      "conditions": [
+        "finite values tested",
+        "NaN payload behavior excluded"
+      ],
+      "losses": [
+        "source precision rounding"
+      ],
+      "profile": "float to IEEE binary32"
+    },
+    {
+      "conditions": [
+        "no Unicode normalization",
+        "strict codec"
+      ],
+      "losses": [],
+      "profile": "strict UTF-8"
+    },
+    {
+      "conditions": [
+        "candidate grammar only"
+      ],
+      "losses": [
+        "native runtime behavior",
+        "unmapped native extensions"
+      ],
+      "profile": "historical graph projection"
+    },
+    {
+      "conditions": [
+        "profile-specific contract reconstruction; native parse acceptance previously tested"
+      ],
+      "losses": [
+        "XML lexical details may differ"
+      ],
+      "profile": "D-Bus introspection reconstruction"
+    }
+  ],
+  "schema": "P1_IR_INFORMATION_LOSS_MATRIX_V1",
+  "source_copy_is_not_counted_as_intrinsic_inverse": true
+}

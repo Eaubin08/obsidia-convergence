@@ -1,0 +1,42 @@
+{
+  "causal_limit": "the fixture source establishes the clicked-handler update path; external temporal adjacency alone is not used as causal evidence",
+  "correspondences": [
+    {
+      "evidence": "same controlled process scope, unique laboratory label, action invoked once",
+      "from": "GtkButton/GObject GtkButton",
+      "status": "BOUNDED_PROFILE_CORRESPONDENCE",
+      "to": "AT-SPI push button"
+    },
+    {
+      "evidence": "fixture records signal and state update in handler",
+      "from": "GObject clicked signal",
+      "status": "FIXTURE_CONTROLLED_TRANSITION_OBSERVED",
+      "to": "state counter 0->1"
+    },
+    {
+      "evidence": "Count: 0 -> Count: 1 and native event captured",
+      "from": "GtkLabel accessible name",
+      "status": "OBSERVED_IN_PROFILE",
+      "to": "AT-SPI accessible-name event"
+    },
+    {
+      "evidence": "available action click then doAction(0) returned true",
+      "from": "AT-SPI action contract",
+      "status": "OBSERVED_IN_PROFILE",
+      "to": "AT-SPI invocation"
+    }
+  ],
+  "environment": "Ubuntu WSL2/WSLg only; not native Linux desktop qualification",
+  "identity_limit": {
+    "accessible_id_values": [
+      "-1",
+      "11"
+    ],
+    "persistent_native_object_identity": "NOT_ESTABLISHED; AT-SPI get_id returned sentinel -1 for the tested widgets",
+    "process_scoped_object_correlation": true,
+    "snapshot_path_scope": "tree path is snapshot-local and not a persistent object identifier"
+  },
+  "profile": "single controlled GTK4/WSLg application",
+  "schema": "IR_APPLICATION_REPRESENTATION_CORRESPONDENCE_V1",
+  "time": "monotonic timestamps recorded in the GTK fixture and event receiver; ordering is not independently treated as causality"
+}

@@ -1,0 +1,170 @@
+{
+  "COM_WinRT_ETW_raw_binary_roundtrip_executed": false,
+  "dbus_gio_message_binary_profile": {
+    "exact_message_blob_roundtrips_from_reconstructed_values": 34,
+    "generated_invalid_candidates_refused": 9,
+    "interpretation": "bounded native serialization/parser check with intrinsic reconstruction from typed tree",
+    "intrinsic_ir_tree_reconstruction": 34,
+    "invalid_messages_refused": 4,
+    "message_sent_to_bus": false,
+    "passed": 34,
+    "roundtrips": 34
+  },
+  "learning": {
+    "all_counterexamples_rejected": true,
+    "all_positive_examples_passed": true,
+    "counterexamples": [
+      {
+        "input": -2147483649,
+        "rejected_as": "INTEGER_OUT_OF_PROFILE_RANGE"
+      },
+      {
+        "input": 2147483648,
+        "rejected_as": "INTEGER_OUT_OF_PROFILE_RANGE"
+      },
+      {
+        "input": "unpaired-surrogate",
+        "rejected_as": "TEXT_ENCODING_REJECTED"
+      }
+    ],
+    "evidence_authenticity_independently_attested": false,
+    "learning_mode": "CONTRACT_EXTRACTED_AND_PROFILE_TESTED_NOT_AUTONOMOUS_INFERENCE",
+    "positive_example_counts": {
+      "signed_i32": 5,
+      "utf8": 5
+    },
+    "qualified_profiles": [
+      "signed-i32-little-endian",
+      "strict-utf8"
+    ],
+    "reused_compositions": [
+      {
+        "evidence_refs": [
+          "python:int.to_bytes(signed=True,byteorder=little)",
+          "python:int.from_bytes(signed=True,byteorder=little)"
+        ],
+        "invariants": [],
+        "losses": [],
+        "postconditions": [
+          "value in signed 32-bit domain"
+        ],
+        "preconditions": [
+          "input is an exact int",
+          "-2^31 <= value < 2^31",
+          "SEAM:python-i32le-decode:input is exactly four octets"
+        ],
+        "source_space": "VALUE:SIGNED_I32",
+        "status": "COMPOSITION_PROFILE_QUALIFIED",
+        "steps": [
+          "python-i32le-encode",
+          "python-i32le-decode"
+        ],
+        "target_space": "VALUE:SIGNED_I32"
+      },
+      {
+        "evidence_refs": [
+          "python:str.encode(utf-8,errors=strict)",
+          "python:bytes.decode(utf-8,errors=strict)"
+        ],
+        "invariants": [],
+        "losses": [],
+        "postconditions": [
+          "strictly decoded Unicode scalar sequence"
+        ],
+        "preconditions": [
+          "input is a Python str",
+          "contains no unpaired surrogate",
+          "SEAM:python-utf8-decode-strict:input is valid UTF-8"
+        ],
+        "source_space": "VALUE:UNICODE_SCALAR_SEQUENCE",
+        "status": "COMPOSITION_PROFILE_QUALIFIED",
+        "steps": [
+          "python-utf8-encode-strict",
+          "python-utf8-decode-strict"
+        ],
+        "target_space": "VALUE:UNICODE_SCALAR_SEQUENCE"
+      }
+    ],
+    "rules": [
+      {
+        "counterexamples_checked": 2,
+        "evidence_id": "RLEARN-I32LE-001",
+        "examples_checked": 5,
+        "limits": [
+          "finite tested vector set"
+        ],
+        "origin": "NATIVE_CONTRACT",
+        "profile": "signed-i32-le",
+        "reference": "Python int.to_bytes/from_bytes",
+        "result": "EXAMPLES_AND_BOUNDARIES_PASS"
+      },
+      {
+        "counterexamples_checked": 1,
+        "evidence_id": "RLEARN-UTF8-001",
+        "examples_checked": 5,
+        "limits": [
+          "Unicode normalization is not performed"
+        ],
+        "origin": "NATIVE_CONTRACT",
+        "profile": "utf8-strict",
+        "reference": "Python str/bytes strict UTF-8 codecs",
+        "result": "EXAMPLES_AND_INVALID_SURROGATE_PASS"
+      }
+    ],
+    "runtime_behavior_claimed": false,
+    "schema": "P1_IR_STRUCTURAL_LEARNING_DEMONSTRATOR_V1",
+    "status": "BOUNDED_RULE_REUSE_DEMONSTRATED",
+    "universal_law_claimed": false
+  },
+  "model_A_B_C_executable_probes": {
+    "canonical_alphabet_changed": false,
+    "fair_comparison_limit": "A and B support only probes covered by their actual APIs; C is explicitly unimplemented. Same conceptual cases are catalogued, but absent model semantics are not scored as failures.",
+    "model_A_historical": {
+      "distinct_identity_expressible_as_native_entity_relation": false,
+      "executed": true,
+      "limitation": "data-only L2 JSON structure; source reference differences do not encode a demonstrated external object identity",
+      "probe": "equal JSON payload with two source references",
+      "same_value_digest": true
+    },
+    "model_B_12_tokens_plus_candidate_grammar": {
+      "add_sub_distinct_after_projection": true,
+      "distinct_scoped_entities_validated": true,
+      "executed": true,
+      "probe_result": "tested candidate grammar profiles; not universal sufficiency",
+      "same_historical_token_count": 12
+    },
+    "model_C_extended_alphabet_candidate": {
+      "candidate_tokens": [
+        "ENTITY",
+        "TYPE",
+        "RELATION",
+        "OPERATION",
+        "TRANSFORM"
+      ],
+      "executed": false,
+      "reason": "no complete formation/validation semantics implemented; cannot fairly claim execution or superiority",
+      "status": "NOT_IMPLEMENTED_NOT_SCORED"
+    },
+    "same_probe_set": [
+      "equal payload distinct identities",
+      "ADD versus SUB",
+      "typed value distinctions",
+      "declared versus observed",
+      "order versus causality",
+      "structural tree reconstruction"
+    ],
+    "schema": "P1_IR_MODEL_A_B_C_COMPARISON_EXECUTABLE_PROBES_V1"
+  },
+  "other_historical_results": [
+    "JSON-compatible native tree graph structural roundtrip",
+    "D-Bus introspection reconstruction accepted by Gio in prior campaign"
+  ],
+  "raw_DBus_message_binary_roundtrip_executed": false,
+  "schema": "P1_IR_NATIVE_ROUNDTRIP_RESULTS_V1",
+  "specific_codec_profiles_executed_by_campaign_tests": [
+    "all u8 bit values and octet packing",
+    "signed i32 little endian",
+    "strict UTF-8",
+    "finite IEEE binary32 sample"
+  ]
+}

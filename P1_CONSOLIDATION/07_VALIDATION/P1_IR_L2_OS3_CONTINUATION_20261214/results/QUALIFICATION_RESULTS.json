@@ -1,0 +1,107 @@
+{
+  "schema": "P1_IR_L2_OS3_CONTINUATION_RESULTS_V1",
+  "date": "2026-12-14",
+  "runtime": "assembly/g1_g2_runtime_v1",
+  "native_targeted_campaign": {
+    "status": "PASS",
+    "passed": 95,
+    "subtests": 24,
+    "failures": 0,
+    "skips": 0,
+    "scope": [
+      "test_ir_trace_and_os3_binding_v1.py",
+      "test_ir_l2_structural_v1.py",
+      "test_product_translator_v1.py",
+      "test_domain_translator_v0.py",
+      "test_governance_cli_readonly_stdlib_v1.py",
+      "test_os4_sigma_adapter_v1.py",
+      "test_os4_registry_sigma_bridge_v1.py",
+      "test_os4_sigma_guard_boundary_v1.py",
+      "test_p1_s14_obsidure_cli_context.py",
+      "test_p1_r07c_native_connections_v1.py",
+      "test_p1_s13_native_convergence.py",
+      "test_p1_r07d_native_consumers_v1.py"
+    ]
+  },
+  "alphabet": {
+    "canonical_token_count": 12,
+    "canonical_tokens": [
+      "VALUE",
+      "STATE",
+      "READ",
+      "WRITE",
+      "FLOW",
+      "COND",
+      "LOOP",
+      "CALL",
+      "RETURN",
+      "EVENT",
+      "TIME",
+      "ERROR"
+    ],
+    "new_alphabet_created": false,
+    "exercised_as_profile_or_lab_events": [
+      "VALUE",
+      "STATE",
+      "READ",
+      "WRITE",
+      "FLOW",
+      "CALL",
+      "RETURN",
+      "EVENT",
+      "TIME",
+      "ERROR"
+    ],
+    "declaration_only": [
+      "COND",
+      "LOOP"
+    ],
+    "qualification_note": "Ten tokens are exercised in local captured traces/probes; COND and LOOP are carried only as declared-not-observed data. The historical contract contains no per-token payload schema."
+  },
+  "interfaces": {
+    "existing_native_client": "periphery/agents/agent_obsidure.py::OSTradClient",
+    "producer_routes": [
+      "POST /api/os-trad/translate",
+      "POST /api/ir/candidate",
+      "POST /api/os-reverse/project"
+    ],
+    "producer_source_sha256": "d2f1239e694921c9c6470e7ee407a54718b20ca547e89aa9b1bfe26832e90b0d",
+    "producer_source_sha256_matches_reported": true,
+    "loopback_lab_real_producer": "PASS",
+    "production_connection": "NOT_ESTABLISHED",
+    "offline_fallback": "EXPLICIT_OFFLINE",
+    "partial_translate_candidate": "EXPLICIT_PARTIAL_BACKEND"
+  },
+  "demonstrations": [
+    "Controlled Python lab callable state transition captured with sys.setprofile plus application probes",
+    "Captured call, return, error and monotonic time records",
+    "OS Trad, IR Candidate and OS Reverse routes called against historical G575 producer in a loopback sandbox test",
+    "OS Reverse boundary verified readonly and KX108_ONLY",
+    "No endpoint response or local profile is treated as external attestation"
+  ],
+  "limitations": [
+    "COND and LOOP are not observed by a qualified native event source",
+    "Token-specific canonical payload contracts were not present in the historical pack",
+    "Historical kernel_language_ir_alphabet_binding, kernel_language_boundary_binding, kx108_readonly_ingress and Lean skeleton are absent at referenced source location",
+    "No production OS3 server connection",
+    "OS4 remains an observation-only consumer; no generic action contract or native KX108 action binding",
+    "IR is not sent to KX108 and never authorizes or executes CALL/WRITE"
+  ],
+  "authority": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "execution_authorized": false,
+    "protected_registries_mutated": false
+  },
+  "kx108_boundary": {
+    "p1_contract_candidate": "scripts/obsidia_kx108_constitutional_input_contract_candidate_v1.py",
+    "schema": "OBSIDIA_KX108_CONSTITUTIONAL_ADMISSIBILITY_CONTEXT_CANDIDATE_V1",
+    "purpose": "P1 constitutional admissibility input candidate only",
+    "consumed_by_kx108": false,
+    "authorization": null,
+    "semantic_qualification": false,
+    "historical_kernel_language_bindings": "ABSENT_AT_REFERENCED_PATH",
+    "ir_forwarded_to_kx108": false
+  }
+}

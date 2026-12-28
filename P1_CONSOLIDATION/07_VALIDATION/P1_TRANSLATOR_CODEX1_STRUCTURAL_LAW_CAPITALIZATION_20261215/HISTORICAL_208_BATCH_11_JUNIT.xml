@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="6" tests="8" time="25.683" timestamp="2026-12-15T23:15:37.257389+01:00" hostname="DESKTOP-Q5MD7J7"><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_translation_composition_v1" name="test_llvm_invoke_successors_are_preserved_as_static_exception_edges" time="22.290"><failure message="obsidia_translation_composition_v1.TranslationCompositionError: TRANSLATION_PATH_UNAVAILABLE:LLVM_IR_TEXT-&gt;IR_OPERATIONAL_STRUCTURE">def test_llvm_invoke_successors_are_preserved_as_static_exception_edges():
+        source=("declare i32 @may_throw()\ndeclare i32 @__gxx_personality_v0(...)\n"
+            "define i32 @invoke_probe() personality ptr @__gxx_personality_v0 {\nentry:\n"
+            "  %v = invoke i32 @may_throw() to label %ok unwind label %lpad\n"
+            "ok:\n  ret i32 %v\nlpad:\n  %lp = landingpad { ptr, i32 } cleanup\n  ret i32 0\n}\n")
+&gt;       result=compose_translation(source_format="LLVM_IR_TEXT",target_format="IR_OPERATIONAL_STRUCTURE",
+            source=source,source_ref="lab:llvm-invoke-successors",context={"execution_scope":"LABORATORY"})
+
+assembly\g1_g2_runtime_v1\tests\integration\test_translation_composition_v1.py:1061: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+assembly\g1_g2_runtime_v1\obsidia_translation_composition_v1.py:4183: in compose_translation
+    path = _path(source_format, target_format, edges=edges, context=ctx,
+assembly\g1_g2_runtime_v1\obsidia_translation_composition_v1.py:4165: in _path
+    return select_transformation_path(source, target, edges=edges, context=context,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+source = 'LLVM_IR_TEXT', target = 'IR_OPERATIONAL_STRUCTURE'
+edges = ({'engine': 'CPYTHON_AST', 'fn': &lt;function _python_ast at 0x0000013B65C08540&gt;, 'inverse': 'SOURCE_SPANS_ONLY', 'loss':...CAL_FORM_NOT_PRESERVED', 'HTML_DOM_SERIALIZATION_NOT_BROWSER_RENDERING', 'SOURCE_BYTES_HASH_NOT_PRESERVED'], ...}, ...)
+
+    def select_transformation_path(source: str, target: str,
+                                   edges: tuple[dict[str, Any], ...] | list[dict[str, Any]] | None = None,
+                                   *, context: dict[str, Any] | None = None,
+                                   initial_properties: set[str] | frozenset[str] | None = None
+                                   ) -&gt; list[dict[str, Any]]:
+        if source == target:
+            raise TranslationCompositionError("NO_OP_IS_NOT_A_TRANSLATION")
+        edges = discover_transformation_edges() if edges is None else tuple(edges)
+        ctx = context or {}
+        initial = frozenset(initial_properties or ())
+        frontier: list[tuple[tuple[int, int, int], int, str, dict[str, Any] | None,
+                             frozenset[str], list[dict[str, Any]]]] = []
+        heapq.heappush(frontier, ((0, 0, 0), 0, source, None, initial, []))
+        best: dict[tuple[str, str, frozenset[str]], tuple[int, int, int]] = {
+            (source, "&lt;source-contract&gt;", initial): (0, 0, 0)}
+        serial = 1
+        while frontier:
+            cost, _, fmt, current_contract, properties, path = heapq.heappop(frontier)
+            state = (fmt, _sha(current_contract) if current_contract is not None else "&lt;source-contract&gt;", properties)
+            if cost != best.get(state):
+                continue
+            if fmt == target:
+                return path
+            for edge in edges:
+                if edge["source"] != fmt:
+                    continue
+                if not _edge_context_matches(edge, ctx, properties):
+                    continue
+                if not set(edge.get("requires_properties", [])).issubset(properties):
+                    continue
+                input_contract = _edge_contract(edge, "input")
+                if current_contract is not None and not _contracts_compatible(current_contract, input_contract,
+                                                                                properties):
+                    continue
+                next_properties = frozenset((set(properties) - set(edge.get("removes_properties", [])))
+                                            | set(edge.get("adds_properties", [])))
+                output_contract = _edge_contract(edge, "output")
+                loss_cost = cost[0] + len(edge.get("loss", []))
+                inverse = str(edge.get("inverse", "NOT_ASSESSED"))
+                reversible_cost = cost[1] + int(any(word in inverse for word in
+                    ("NOT_INVERTIBLE", "NOT_GENERALLY_INVERTIBLE")))
+                next_cost = (loss_cost, reversible_cost, cost[2] + 1)
+                next_state = (edge["target"], _sha(output_contract), next_properties)
+                if next_cost &lt; best.get(next_state, (10**9, 10**9, 10**9)):
+                    best[next_state] = next_cost
+                    heapq.heappush(frontier, (next_cost, serial, edge["target"], output_contract,
+                                              next_properties, path + [edge]))
+                    serial += 1
+&gt;       raise TranslationCompositionError(f"TRANSLATION_PATH_UNAVAILABLE:{source}-&gt;{target}")
+E       obsidia_translation_composition_v1.TranslationCompositionError: TRANSLATION_PATH_UNAVAILABLE:LLVM_IR_TEXT-&gt;IR_OPERATIONAL_STRUCTURE
+
+assembly\g1_g2_runtime_v1\obsidia_translation_composition_v1.py:4159: TranslationCompositionError</failure></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_translation_composition_v1" name="test_llvm_operation_route_uses_local_native_api_without_wsl_profile" time="0.001"><skipped type="pytest.skip" message="Ubuntu WSL is required to exercise the Linux-native subprocess">C:\Users\User\obsidia-convergence-p1-build-repair\assembly\g1_g2_runtime_v1\tests\integration\test_translation_composition_v1.py:1073: Ubuntu WSL is required to exercise the Linux-native subprocess</skipped></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_translation_composition_v1" name="test_mlir_native_operation_projection_uses_generic_printer_and_candidate_bindings" time="0.001"><skipped type="pytest.skip" message="Ubuntu WSL MLIR tools are required">C:\Users\User\obsidia-convergence-p1-build-repair\assembly\g1_g2_runtime_v1\tests\integration\test_translation_composition_v1.py:1096: Ubuntu WSL MLIR tools are required</skipped></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_translation_composition_v1" name="test_wabt_native_operation_projection_preserves_static_wasm_instructions" time="0.001"><skipped type="pytest.skip" message="Ubuntu WSL WABT tools are required">C:\Users\User\obsidia-convergence-p1-build-repair\assembly\g1_g2_runtime_v1\tests\integration\test_translation_composition_v1.py:1127: Ubuntu WSL WABT tools are required</skipped></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_translation_composition_v1" name="test_wabt_projection_preserves_native_module_sections_and_control_relations" time="0.001"><skipped type="pytest.skip" message="Ubuntu WSL WABT tools are required">C:\Users\User\obsidia-convergence-p1-build-repair\assembly\g1_g2_runtime_v1\tests\integration\test_translation_composition_v1.py:1153: Ubuntu WSL WABT tools are required</skipped></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_translation_composition_v1" name="test_verified_ir_trace_events_time_and_errors_compose_without_epistemic_relabeling" time="1.769" /><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_translation_composition_v1" name="test_native_catalogue_qualification_runs_bounded_cross_family_profiles" time="0.001"><skipped type="pytest.skip" message="Ubuntu WSL LLVM opt is not installed">C:\Users\User\obsidia-convergence-p1-build-repair\assembly\g1_g2_runtime_v1\tests\integration\test_translation_composition_v1.py:1216: Ubuntu WSL LLVM opt is not installed</skipped></testcase><testcase classname="assembly.g1_g2_runtime_v1.tests.integration.test_translation_composition_v1" name="test_wsl_static_file_transition_is_observed_by_strace_and_state_hash" time="0.006"><skipped type="pytest.skip" message="WSL_PROFILE_UNAVAILABLE">C:\Users\User\obsidia-convergence-p1-build-repair\assembly\g1_g2_runtime_v1\tests\integration\test_translation_composition_v1.py:1236: WSL_PROFILE_UNAVAILABLE</skipped></testcase></testsuite></testsuites>

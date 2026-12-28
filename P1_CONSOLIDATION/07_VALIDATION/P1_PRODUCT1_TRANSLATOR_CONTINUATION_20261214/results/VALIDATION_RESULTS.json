@@ -1,0 +1,37 @@
+﻿{
+  "schema": "P1_TRANSLATOR_VALIDATION_RESULTS_V1",
+  "date": "2026-12-14",
+  "runtime": "assembly/g1_g2_runtime_v1",
+  "native_targeted_campaign": {
+    "status": "PASS",
+    "passed": 71,
+    "subtests": 24,
+    "failures": 0,
+    "scope": [
+      "test_ir_l2_structural_v1.py",
+      "test_product_translator_v1.py",
+      "test_domain_translator_v0.py",
+      "test_governance_cli_readonly_stdlib_v1.py",
+      "test_os4_sigma_adapter_v1.py",
+      "test_os4_registry_sigma_bridge_v1.py",
+      "test_os4_sigma_guard_boundary_v1.py",
+      "test_p1_s14_obsidure_cli_context.py",
+      "test_p1_r07c_native_connections_v1.py"
+    ]
+  },
+  "historical_sandbox_campaigns": [
+    {"suite": "P34/P35 IR pack and runtime extension", "passed": 49, "failures": 0, "status": "SANDBOX_PASS"},
+    {"suite": "G575 OS3 translation/IR/reverse routes", "passed": 6, "failures": 0, "status": "SANDBOX_PASS"}
+  ],
+  "ir_pack_copy": {"files": 13, "byte_identical": true, "manifest_entries_verified": 9, "runtime_allowed_now_preserved": false},
+  "demonstrations": [
+    "JSON structure to IR and verified reconstruction",
+    "XML structure to IR and JSON structural projection with lexical losses declared",
+    "known and external domain contract mappings remain caller-declared",
+    "unknown domain without explicit contract holds",
+    "missing fields and explicit contract contradictions hold",
+    "authority injection is preserved structurally then refused by Product Intake",
+    "verified IR is consumed by existing OS4/Sigma readonly adapter and remains HOLD"
+  ],
+  "authority_state": {"decision_authority": "KX108_ONLY", "FREEZE": "HOLD", "RELEASE": "HOLD", "execution_authorized": false}
+}
