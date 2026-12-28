@@ -449,6 +449,8 @@ def exercise_interdomain_reservation() -> dict[str, Any]:
     results = []
     at = "2026-12-28T10:00:00Z"
     for pack, actor, org, mandate, payload, res_name, qty, unit in cases:
+        op_spec = pack["operations"]["RESERVER_RESSOURCE"]
+        dep_states = {d: True for d in op_spec.get("dependances_requises", [])}
         tr = UDIP.translate_udip_operation(
             pack,
             operation_name="RESERVER_RESSOURCE",
@@ -456,6 +458,7 @@ def exercise_interdomain_reservation() -> dict[str, Any]:
             organization_ref=org,
             mandate=mandate,
             payload=payload,
+            dependency_states=dep_states,
         )
         # Appel réel au module natif Resources (P1-FUNCTIONAL-01)
         vue = {

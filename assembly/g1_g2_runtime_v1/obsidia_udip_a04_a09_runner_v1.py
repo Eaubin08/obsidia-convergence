@@ -245,6 +245,7 @@ def run_a05_exhaustive_operations() -> dict[str, Any]:
         did = pack["domain_id"]
         for op_name, op_spec in pack["operations"].items():
             actor, org, mref, payload = sample_inputs[(did, op_name)]
+            dep_states = {d: True for d in op_spec.get("dependances_requises", [])}
             res = UDIP.translate_udip_operation(
                 pack,
                 operation_name=op_name,
@@ -252,6 +253,7 @@ def run_a05_exhaustive_operations() -> dict[str, Any]:
                 organization_ref=org,
                 mandate={"mandate_ref": mref},
                 payload=payload,
+                dependency_states=dep_states,
             )
             matrix.append({
                 "domain_id": did,
@@ -415,6 +417,7 @@ def run_a08_e03_readonly_walkthrough() -> dict[str, Any]:
             organization_ref="org:tech_lab",
             mandate={"mandate_ref": "mandat:e03:analyse_code"},
             payload={"fichier_source": str(p.relative_to(REPO_ROOT)), "langage": "python"},
+            dependency_states={"parseur_ast_local": True},
         )
         modules_info.append({
             "fichier": str(p.relative_to(REPO_ROOT)),
@@ -471,6 +474,7 @@ def run_a09_service_persistence(db_dir: Path) -> dict[str, Any]:
         organization_ref=org_id,
         mandate={"mandate_ref": "mandat:e03:analyse_code"},
         payload={"fichier_source": "obsidia_udip_contract_v1.py", "langage": "python"},
+        dependency_states={"parseur_ast_local": True},
     )
     org_rec = svc1.appeler(q, "organisation.deposer", {"organisation": org_envelope})
     mission_rec = svc1.appeler(q, "mission.creer", {
