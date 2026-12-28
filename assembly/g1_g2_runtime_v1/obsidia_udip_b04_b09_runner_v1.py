@@ -304,7 +304,7 @@ def run_b06_controlled_ablations() -> dict[str, Any]:
         operation_name="INGERER_MESURE_CAPTEUR",
         actor_ref="actor:maint:1",
         organization_ref="org:usine_lab",
-        mandate={"mandate_ref": "mandat:e04:telemetrie_lecture"},
+        mandate={"mandate_ref": "mandat:e04:telemetrie_lecture", "status": "DECLARED_ACTIVE"},
         payload=e04_payload,
         dependency_states={"source_telemetrie_labo": True},
     )
@@ -362,7 +362,7 @@ def run_b06_controlled_ablations() -> dict[str, Any]:
         operation_name="RESERVER_RESSOURCE",
         actor_ref="actor:com:1",
         organization_ref="org:commerce_lab",
-        mandate={"mandate_ref": "mandat:e02:reservation_stock"},
+        mandate={"mandate_ref": "mandat:e02:reservation_stock", "status": "DECLARED_ACTIVE"},
         payload={"sku": "SKU-42", "quantite": 5, "unite": "boites", "commande_ref": "CMD-100"},
         dependency_states={"registre_stock_labo": True},
     )
@@ -371,7 +371,7 @@ def run_b06_controlled_ablations() -> dict[str, Any]:
         operation_name="RESERVER_RESSOURCE",
         actor_ref="actor:com:1",
         organization_ref="org:commerce_lab",
-        mandate={"mandate_ref": "mandat:e02:reservation_stock"},
+        mandate={"mandate_ref": "mandat:e02:reservation_stock", "status": "DECLARED_ACTIVE"},
         payload={"sku": "SKU-42", "quantite": 5, "unite": "boites", "commande_ref": "CMD-100", "_dropped_constraints": ["aucun_paiement_reel"]},
         dependency_states={"registre_stock_labo": True},
     )
@@ -484,7 +484,7 @@ def run_b08_complete_service_persistence(db_dir: Path) -> dict[str, Any]:
         mandate=mandate_obj,
         payload=payload_obj,
         dependency_states={"parseur_ast_local": True},
-        verified_proofs=["sha256_source"],
+        resolved_proofs={"sha256_source": "local_ast_digest"},
     )
 
     deposited_step_entry = {
@@ -499,8 +499,8 @@ def run_b08_complete_service_persistence(db_dir: Path) -> dict[str, Any]:
         "contraintes_preservees": udip_res["constraints_preserved"],
         "canonical_request_sha256": udip_res["canonical_request_sha256"],
         "ir_sha256": udip_res["ir_sha256"],
-        "preuves_exigees": udip_res["preuves_exigees"],
-        "preuves_verifiees": udip_res["preuves_verifiees"],
+        "preuves_exigees": udip_res["preuves"]["exigees"],
+        "preuves_resolues": udip_res["preuves"]["resolues"],
     }
 
     svc1.appeler(q1, "organisation.deposer", {"organisation": org_envelope})
@@ -540,7 +540,7 @@ def run_b09_interdomain_composition() -> dict[str, Any]:
         operation_name="RESERVER_RESSOURCE",
         actor_ref="actor:com:1",
         organization_ref="org:commerce_lab",
-        mandate={"mandate_ref": "mandat:e02:reservation_stock"},
+        mandate={"mandate_ref": "mandat:e02:reservation_stock", "status": "DECLARED_ACTIVE"},
         payload={"sku": "SKU-42", "quantite": 5, "unite": "boites", "commande_ref": "CMD-100"},
         dependency_states={"registre_stock_labo": True},
     )
@@ -550,7 +550,7 @@ def run_b09_interdomain_composition() -> dict[str, Any]:
         operation_name="ANALYSER_CODE",
         actor_ref="actor:dev:1",
         organization_ref="org:tech_lab",
-        mandate={"mandate_ref": "mandat:e03:analyse_code"},
+        mandate={"mandate_ref": "mandat:e03:analyse_code", "status": "DECLARED_ACTIVE"},
         payload={"fichier_source": "obsidia_udip_packs_v1.py", "langage": "python"},
         dependency_states={"parseur_ast_local": True},
     )
@@ -560,7 +560,7 @@ def run_b09_interdomain_composition() -> dict[str, Any]:
         operation_name="INGERER_MESURE_CAPTEUR",
         actor_ref="actor:maint:1",
         organization_ref="org:usine_lab",
-        mandate={"mandate_ref": "mandat:e04:telemetrie_lecture"},
+        mandate={"mandate_ref": "mandat:e04:telemetrie_lecture", "status": "DECLARED_ACTIVE"},
         payload={"capteur_id": "T-01", "metric": "temperature", "value": 72.5, "unit": "celsius", "evidence_ref": "ev-cap-1"},
         dependency_states={"source_telemetrie_labo": True},
     )

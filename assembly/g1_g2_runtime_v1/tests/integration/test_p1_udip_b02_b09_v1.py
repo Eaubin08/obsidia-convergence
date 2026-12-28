@@ -21,7 +21,7 @@ def test_b02_all_seven_udip_contract_fixes():
         operation_name="ANALYSER_PROSPECTS",
         actor_ref="actor:com:1",
         organization_ref="org:commerce_lab",
-        mandate={"mandate_ref": "mandat:e02:crm_lecture"},
+        mandate={"mandate_ref": "mandat:e02:crm_lecture", "status": "DECLARED_ACTIVE"},
         payload={"export_crm_id": "e1", "fenetre_jours": 30},
     )
     assert r1["status"] == "HOLD" and r1["reason"] == "UDIP_DEPENDENCY_MISSING"
@@ -38,7 +38,18 @@ def test_b02_all_seven_udip_contract_fixes():
     )
     assert r2["status"] == "HOLD" and r2["reason"] == "UDIP_ACTOR_IDENTITY_INVALID"
 
-    # 3. Mandat révoqué ou expiré -> HOLD
+    # 3. Mandat sans statut explicite -> HOLD (C02), révoqué ou expiré -> HOLD
+    r3_nostat = UDIP.translate_udip_operation(
+        PACKS.PACK_E02_COMMERCE,
+        operation_name="ANALYSER_PROSPECTS",
+        actor_ref="actor:com:1",
+        organization_ref="org:commerce_lab",
+        mandate={"mandate_ref": "mandat:e02:crm_lecture"},
+        payload={"export_crm_id": "e1", "fenetre_jours": 30},
+        dependency_states={"connecteur_crm_labo": True},
+    )
+    assert r3_nostat["status"] == "HOLD" and r3_nostat["reason"] == "UDIP_MANDATE_STATUS_MISSING"
+
     r3_rev = UDIP.translate_udip_operation(
         PACKS.PACK_E02_COMMERCE,
         operation_name="ANALYSER_PROSPECTS",
@@ -55,27 +66,27 @@ def test_b02_all_seven_udip_contract_fixes():
         operation_name="ANALYSER_PROSPECTS",
         actor_ref="actor:com:1",
         organization_ref="org:commerce_lab",
-        mandate={"mandate_ref": "mandat:e02:crm_lecture", "expires_at": "2020-01-01T00:00:00Z"},
+        mandate={"mandate_ref": "mandat:e02:crm_lecture", "status": "DECLARED_ACTIVE", "expires_at": "2020-01-01T00:00:00Z"},
         payload={"export_crm_id": "e1", "fenetre_jours": 30},
         dependency_states={"connecteur_crm_labo": True},
     )
     assert r3_exp["status"] == "HOLD" and r3_exp["reason"] == "UDIP_MANDATE_EXPIRED"
 
-    # 4 & 7. Conservation structurelle des contraintes + séparation des preuves
+    # 4 & 7. Conservation structurelle des contraintes + séparation des preuves (5 états)
     r4 = UDIP.translate_udip_operation(
         PACKS.PACK_E02_COMMERCE,
         operation_name="ANALYSER_PROSPECTS",
         actor_ref="actor:com:1",
         organization_ref="org:commerce_lab",
-        mandate={"mandate_ref": "mandat:e02:crm_lecture"},
+        mandate={"mandate_ref": "mandat:e02:crm_lecture", "status": "DECLARED_ACTIVE"},
         payload={"export_crm_id": "e1", "fenetre_jours": 30, "evidence_refs": ["hash_export_crm"]},
         dependency_states={"connecteur_crm_labo": True},
     )
     assert r4["status"] == "UDIP_TRANSLATED_CANDIDATE"
     assert r4["constraints_structurally_verified"] is True
-    assert r4["preuves_exigees"] == ["hash_export_crm"]
-    assert r4["preuves_verifiees"] == []
-    assert r4["preuves_non_verifiees"] == ["hash_export_crm"]
+    assert r4["preuves"]["exigees"] == ["hash_export_crm"]
+    assert r4["preuves"]["declarees"] == ["hash_export_crm"]
+    assert r4["preuves"]["verifiees_independamment"] == []
 
     # 5. Propagation HOLD OS4 Domain Translator
     r5 = UDIP.translate_udip_operation(
@@ -83,19 +94,19 @@ def test_b02_all_seven_udip_contract_fixes():
         operation_name="INGERER_MESURE_CAPTEUR",
         actor_ref="actor:m:1",
         organization_ref="org:usine_lab",
-        mandate={"mandate_ref": "mandat:e04:telemetrie_lecture"},
+        mandate={"mandate_ref": "mandat:e04:telemetrie_lecture", "status": "DECLARED_ACTIVE"},
         payload={"capteur_id": "T1", "metric": "temp", "value": True, "unit": "C", "evidence_ref": "ev1"},
         dependency_states={"source_telemetrie_labo": True},
     )
     assert r5["status"] == "HOLD" and "UDIP_OS4_OBSERVATION_HOLD" in r5["reason"]
 
-    # 6. Request ID distinct entre deux acteurs sur même payload
+    # 6. Demande stable identique mais contexte de qualification distinct
     r6b = UDIP.translate_udip_operation(
         PACKS.PACK_E02_COMMERCE,
         operation_name="ANALYSER_PROSPECTS",
         actor_ref="actor:com:2",
         organization_ref="org:commerce_lab",
-        mandate={"mandate_ref": "mandat:e02:crm_lecture"},
+        mandate={"mandate_ref": "mandat:e02:crm_lecture", "status": "DECLARED_ACTIVE"},
         payload={"export_crm_id": "e1", "fenetre_jours": 30},
         dependency_states={"connecteur_crm_labo": True},
     )

@@ -403,12 +403,14 @@ ALL_SEVEN_PACKS = ALL_SIX_PACKS + [PACK_E07_SANTE_EXP]
 def exercise_interdomain_reservation() -> dict[str, Any]:
     """Exerce RESERVER_RESSOURCE sur E02 (stock), E03 (compute), E04 (équipement), E05 (créneau)
     et confronte la structure commune (Resources.placer + UDIP) aux spécificités non fongibles."""
-    cases = [
+    results = []
+    at = "2026-12-28T10:00:00Z"
+    for pack, actor, org, mandate, payload, res_name, qty, unit in [
         (
             PACK_E02_COMMERCE,
             "actor:commercial:1",
             "org:commerce_lab",
-            {"mandate_ref": "mandat:e02:reservation_stock"},
+            {"mandate_ref": "mandat:e02:reservation_stock", "status": "DECLARED_ACTIVE"},
             {"sku": "SKU-42", "quantite": 5, "unite": "boites", "commande_ref": "CMD-100"},
             "stock_sku",
             5,
@@ -418,7 +420,7 @@ def exercise_interdomain_reservation() -> dict[str, Any]:
             PACK_E03_LOGICIEL,
             "actor:dev:1",
             "org:tech_lab",
-            {"mandate_ref": "mandat:e03:reservation_compute"},
+            {"mandate_ref": "mandat:e03:reservation_compute", "status": "DECLARED_ACTIVE"},
             {"runner_id": "runner-wsl-1", "cpu_units": 2, "duree_h": 1},
             "runner_cpu",
             2,
@@ -428,7 +430,7 @@ def exercise_interdomain_reservation() -> dict[str, Any]:
             PACK_E04_INDUSTRIE,
             "actor:maint:1",
             "org:usine_lab",
-            {"mandate_ref": "mandat:e04:reservation_equipement"},
+            {"mandate_ref": "mandat:e04:reservation_equipement", "status": "DECLARED_ACTIVE"},
             {"equipement_id": "PRESSE-03", "creneau_h": 2, "habilitation_hse": "HSE-OK-2026"},
             "equipement_ligne",
             1,
@@ -438,17 +440,13 @@ def exercise_interdomain_reservation() -> dict[str, Any]:
             PACK_E05_ADMINISTRATION,
             "actor:gest:1",
             "org:admin_lab",
-            {"mandate_ref": "mandat:e05:reservation_creneau"},
+            {"mandate_ref": "mandat:e05:reservation_creneau", "status": "DECLARED_ACTIVE"},
             {"commission_id": "COMM-RH-1", "duree_h": 1, "dossier_id": "DOS-77"},
             "temps_commission",
             1,
             "creneau",
         ),
-    ]
-
-    results = []
-    at = "2026-12-28T10:00:00Z"
-    for pack, actor, org, mandate, payload, res_name, qty, unit in cases:
+    ]:
         op_spec = pack["operations"]["RESERVER_RESSOURCE"]
         dep_states = {d: True for d in op_spec.get("dependances_requises", [])}
         tr = UDIP.translate_udip_operation(

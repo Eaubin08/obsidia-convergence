@@ -251,7 +251,7 @@ def run_a05_exhaustive_operations() -> dict[str, Any]:
                 operation_name=op_name,
                 actor_ref=actor,
                 organization_ref=org,
-                mandate={"mandate_ref": mref},
+                mandate={"mandate_ref": mref, "status": "DECLARED_ACTIVE"},
                 payload=payload,
                 dependency_states=dep_states,
             )
@@ -415,7 +415,7 @@ def run_a08_e03_readonly_walkthrough() -> dict[str, Any]:
             operation_name="ANALYSER_CODE",
             actor_ref="actor:dev:1",
             organization_ref="org:tech_lab",
-            mandate={"mandate_ref": "mandat:e03:analyse_code"},
+            mandate={"mandate_ref": "mandat:e03:analyse_code", "status": "DECLARED_ACTIVE"},
             payload={"fichier_source": str(p.relative_to(REPO_ROOT)), "langage": "python"},
             dependency_states={"parseur_ast_local": True},
         )
@@ -472,7 +472,7 @@ def run_a09_service_persistence(db_dir: Path) -> dict[str, Any]:
         operation_name="ANALYSER_CODE",
         actor_ref="actor:ada",
         organization_ref=org_id,
-        mandate={"mandate_ref": "mandat:e03:analyse_code"},
+        mandate={"mandate_ref": "mandat:e03:analyse_code", "status": "DECLARED_ACTIVE"},
         payload={"fichier_source": "obsidia_udip_contract_v1.py", "langage": "python"},
         dependency_states={"parseur_ast_local": True},
     )

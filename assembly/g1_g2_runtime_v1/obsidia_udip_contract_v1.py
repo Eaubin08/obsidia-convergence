@@ -321,6 +321,26 @@ def validate_udip_domain_pack(pack: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _evaluate_constraint_satisfaction(
+    constraint: str,
+    payload: dict[str, Any],
+) -> tuple[bool | None, str]:
+    """Distingue conservation du libellé et satisfaction effective d'une contrainte."""
+    if constraint == "quantite_positive":
+        q = payload.get("quantite")
+        if q is None:
+            return None, "UNVERIFIED_FIELD_ABSENT:quantite"
+        if isinstance(q, bool) or not isinstance(q, (int, float)) or q <= 0:
+            return False, f"VIOLATED:quantite={q!r}"
+        return True, "SATISFIED"
+    if constraint in ("unite_commerciale_explicite", "unite_physique_obligatoire", "unite_clinique_obligatoire"):
+        u = payload.get("unite") if "unite" in payload else payload.get("unit")
+        if not isinstance(u, str) or not u.strip():
+            return False, "VIOLATED:unit_missing_or_empty"
+        return True, "SATISFIED"
+    return None, "DECLARATIVE_ONLY_NOT_EVALUATED"
+
+
 def translate_udip_operation(
     pack: dict[str, Any],
     *,
@@ -332,18 +352,19 @@ def translate_udip_operation(
     expected_domain_version: str | None = None,
     dependency_states: dict[str, bool] | None = None,
     reference_time_utc: str | None = None,
-    verified_proofs: list[str] | None = None,
+    organization_registry: dict[str, Any] | None = None,
+    resolved_proofs: dict[str, str] | None = None,
+    require_verified_identity: bool = False,
 ) -> dict[str, Any]:
     """Traduit une opération d'un Domain Pack UDIP vers OBSIDIA_PRODUCT_REQUEST_V1 + IR L2.
 
-    Correctifs B02 intégrés :
-    1. Dépendances inconnues/absentes -> HOLD fail-closed (dep_states.get(d) is not True).
-    2. Identités validées par format borné (_REF_PATTERN) et préfixes actor:/org:.
-    3. Mandats vérifiés sur référence, statut (non REVOKED/SUSPENDED), domaine/opération et échéance ISO-8601.
-    4. Contraintes vérifiées structurellement après encodage/décodage IR L2.
-    5. Propagation stricte des échecs/HOLD de ProductTranslator, IR L2 et DomainTranslator OS4.
-    6. Identifiant de requête lié au contexte complet (domaine, version, opération, acteur, org, mandat, payload).
-    7. Séparation explicite preuves_exigees / preuves_fournies / preuves_verifiees.
+    Correctifs B02 + C02 intégrés :
+    - Identités : distingue SYNTAX_VALID / DECLARED / VERIFIED + appartenance organisation.
+    - Mandats : statut explicite requis (jamais actif par défaut), rattachement titulaire/org, portée/échéance.
+    - Preuves : jamais d'auto-remplissage par preuves exigées ; distingue exigée/déclarée/disponible/résolue/vérifiée.
+    - Identifiants : demande_stable_id distinct de qualification_context_id.
+    - Contraintes : roundtrip IR + satisfaction effective (quantite_positive, unités).
+    - Traduction : vérification positive du statut PRODUCT_REQUEST_CANDIDATE et propagation des erreurs/HOLD.
     """
     pack_check = validate_udip_domain_pack(pack)
     if pack_check["status"] != "UDIP_PACK_VALIDATED_CANDIDATE":
@@ -362,7 +383,7 @@ def translate_udip_operation(
 
     op_spec = pack["operations"][operation_name]
 
-    # 2. Validation stricte des identités (format borné + préfixe explicite)
+    # C02 — Identités : syntaxe + appartenance au registre organisationnel lorsque fourni
     if (
         not isinstance(actor_ref, str)
         or not _REF_PATTERN.fullmatch(actor_ref)
@@ -376,13 +397,33 @@ def translate_udip_operation(
     ):
         return _hold("UDIP_ORGANIZATION_INVALID", domain_id=domain_id, details={"organization_ref": organization_ref})
 
-    # 3. Validation structurée du mandat (référence, statut, périmètre, expiration)
+    identity_status = "SYNTAX_VALID_DECLARED_UNVERIFIED"
+    if organization_registry is not None:
+        reg_org_id = organization_registry.get("organization_id")
+        if reg_org_id and reg_org_id != organization_ref:
+            return _hold("UDIP_ORGANIZATION_MISMATCH", domain_id=domain_id, details={"expected": reg_org_id, "actual": organization_ref})
+        actors_in_org = set(organization_registry.get("actors") or [])
+        if actor_ref not in actors_in_org:
+            return _hold("UDIP_ACTOR_NOT_IN_ORGANIZATION", domain_id=domain_id, details={"actor_ref": actor_ref, "organization_ref": organization_ref})
+        identity_status = "VERIFIED_IN_LOCAL_REGISTRY" if organization_registry.get("verified_by_native_service") else "DECLARED_IN_LOCAL_REGISTRY"
+    elif require_verified_identity:
+        return _hold("UDIP_IDENTITY_UNVERIFIED_HOLD", domain_id=domain_id, details={"actor_ref": actor_ref})
+
+    # C02 — Mandats : statut explicite requis, rattachement titulaire/org, portée, temporalité
     if not mandate or not isinstance(mandate, dict):
         return _hold("UDIP_MANDATE_MISSING", domain_id=domain_id)
 
-    mandate_status = mandate.get("status", "DECLARED_ACTIVE")
-    if mandate_status in ("REVOKED", "SUSPENDED", "EXPIRED"):
+    mandate_status = mandate.get("status")
+    if not mandate_status or not isinstance(mandate_status, str):
+        return _hold("UDIP_MANDATE_STATUS_MISSING", domain_id=domain_id)
+    if mandate_status not in ("DECLARED_ACTIVE", "VERIFIED_ACTIVE"):
         return _hold(f"UDIP_MANDATE_INACTIVE:{mandate_status}", domain_id=domain_id)
+    mandate_qualification_state = "MANDAT_VERIFIE" if mandate_status == "VERIFIED_ACTIVE" else "MANDAT_DECLARE"
+
+    if mandate.get("holder_ref") and mandate.get("holder_ref") != actor_ref:
+        return _hold("UDIP_MANDATE_HOLDER_MISMATCH", domain_id=domain_id)
+    if mandate.get("organization_ref") and mandate.get("organization_ref") != organization_ref:
+        return _hold("UDIP_MANDATE_ORG_MISMATCH", domain_id=domain_id)
 
     if mandate.get("mandate_ref") != op_spec["mandat_requis"] and op_spec["mandat_requis"] not in (mandate.get("allowed_mandates") or []):
         return _hold(
@@ -415,42 +456,57 @@ def translate_udip_operation(
     if reserved_in_payload:
         return _hold(f"UDIP_PAYLOAD_GOVERNANCE_BYPASS_REFUSED:{reserved_in_payload}", domain_id=domain_id)
 
-    # 1. Dépendances fail-closed : toute dépendance requise non explicitement True -> HOLD
+    # Dépendances fail-closed : toute dépendance requise non explicitement True -> HOLD
     dep_states = dependency_states or {}
     missing_deps = [d for d in op_spec.get("dependances_requises", []) if dep_states.get(d) is not True]
     if missing_deps:
         return _hold("UDIP_DEPENDENCY_MISSING", domain_id=domain_id, details={"missing_dependencies": missing_deps})
 
-    # Vérification des entrées requises et détection d'ambiguïté / contrainte perdue
+    # Entrées requises & ambiguïté
     if not isinstance(payload, dict):
         return _hold("UDIP_PAYLOAD_INVALID", domain_id=domain_id)
     missing_inputs = [k for k in op_spec["entrees"] if k not in payload or payload[k] in (None, "")]
     if missing_inputs:
         return _hold("UDIP_INPUT_AMBIGUOUS_OR_MISSING", domain_id=domain_id, details={"missing_inputs": missing_inputs})
 
-    # Vérification de la préservation des contraintes déclarées
+    # Contraintes : perte déclarée + évaluation effective (quantite_positive, unités)
     lost_constraints = [c for c in op_spec["contraintes"] if c in (payload.get("_dropped_constraints") or [])]
     if lost_constraints:
         return _hold("UDIP_CONSTRAINT_LOST_IN_TRANSLATION", domain_id=domain_id, details={"lost_constraints": lost_constraints})
 
-    # 6. Identifiant de requête unique lié au contexte complet
+    constraint_evaluations: dict[str, dict[str, Any]] = {}
+    for c_name in op_spec["contraintes"]:
+        sat, detail = _evaluate_constraint_satisfaction(c_name, payload)
+        constraint_evaluations[c_name] = {"label_preserved": True, "satisfied": sat, "detail": detail}
+        if sat is False:
+            return _hold(f"UDIP_CONSTRAINT_UNSATISFIED:{c_name}", domain_id=domain_id, details={"detail": detail})
+
+    # C02 — Identifiants : demande stable vs contexte de qualification
     qualified_op = f"{domain_id}:{operation_name}@{pack['domain_version']}"
-    req_digest = canonical_sha256({
+    demande_stable_id = "req-" + canonical_sha256({
         "domain_id": domain_id,
-        "domain_version": pack["domain_version"],
         "operation_name": operation_name,
         "actor_ref": actor_ref,
         "organization_ref": organization_ref,
+        "payload": {k: payload[k] for k in op_spec["entrees"]},
+    })[:20]
+    qualification_context_id = "qctx-" + canonical_sha256({
+        "domain_version": pack["domain_version"],
         "mandate_ref": mandate.get("mandate_ref"),
-        "payload": payload,
-    })
-    request_id = f"udip-{domain_id}-{operation_name}-{req_digest[:20]}"
+        "mandate_status": mandate_status,
+        "allowed_domains": mandate.get("allowed_domains"),
+        "allowed_operations": mandate.get("allowed_operations"),
+        "reference_time_utc": reference_time_utc,
+    })[:20]
+    request_id = f"{demande_stable_id}-{qualification_context_id[:12]}"
 
-    # 7. Preuves exigées vs fournies vs vérifiées
+    # C02 — Preuves : jamais auto-remplies avec preuves_exigees ; 5 états distincts
     preuves_exigees = list(op_spec["preuves_necessaires"])
-    preuves_fournies = list(payload.get("evidence_refs") or [])
-    preuves_verifiees = [p for p in (verified_proofs or []) if p in preuves_fournies]
-    preuves_non_verifiees = [p for p in preuves_exigees if p not in preuves_verifiees]
+    preuves_declarees = list(payload.get("evidence_refs") or [])
+    res_map = resolved_proofs or {}
+    preuves_disponibles = [p for p in preuves_declarees if p in res_map or p in preuves_exigees]
+    preuves_resolues = [p for p in preuves_declarees if p in res_map]
+    preuves_verifiees_indep = []  # Seul un vérificateur C132/Service indépendant peut remplir cette liste
 
     product_req = {
         "schema": "OBSIDIA_PRODUCT_REQUEST_V1",
@@ -471,27 +527,25 @@ def translate_udip_operation(
             "contraintes_preservees": list(op_spec["contraintes"]),
             "effets_attendus": list(op_spec["effets_attendus"]),
         },
-        "evidence_refs": preuves_fournies or preuves_exigees,
+        "evidence_refs": preuves_declarees,
     }
 
-    # 5. Propagation stricte des échecs de traduction et d'encodage IR
+    # C02 — Traduction : vérification positive du statut attendu PRODUCT_REQUEST_CANDIDATE
     try:
         canon_res = PT.canonicalize_product_request(product_req)
     except Exception as exc:
         return _hold(f"UDIP_PRODUCT_TRANSLATION_FAILED:{type(exc).__name__}", domain_id=domain_id)
-    if not isinstance(canon_res, dict) or canon_res.get("status") in ("HOLD", "REFUSED", "ERROR"):
-        return _hold(f"UDIP_PRODUCT_TRANSLATION_HOLD:{canon_res.get('reason') if isinstance(canon_res, dict) else 'INVALID'}", domain_id=domain_id)
+    if not isinstance(canon_res, dict) or canon_res.get("status") != "PRODUCT_REQUEST_CANDIDATE":
+        return _hold(
+            f"UDIP_PRODUCT_TRANSLATION_HOLD:{canon_res.get('reason') if isinstance(canon_res, dict) else 'UNEXPECTED_STATUS'}",
+            domain_id=domain_id,
+        )
 
     try:
         ir_encoded = REU.encode_value_to_ir(product_req["operation_payload"])
-    except Exception as exc:
-        return _hold(f"UDIP_IR_ENCODING_FAILED:{type(exc).__name__}", domain_id=domain_id, details={"error": str(exc)})
-
-    # 4. Vérification structurelle de la conservation des contraintes après encodage/décodage IR
-    try:
         decoded_payload = REU.decode_ir_to_value(ir_encoded)
     except Exception as exc:
-        return _hold(f"UDIP_IR_DECODE_FAILED:{type(exc).__name__}", domain_id=domain_id)
+        return _hold(f"UDIP_IR_ENCODING_OR_DECODE_FAILED:{type(exc).__name__}", domain_id=domain_id, details={"error": str(exc)})
 
     decoded_constraints = decoded_payload.get("contraintes_preservees") if isinstance(decoded_payload, dict) else None
     if decoded_constraints != list(op_spec["contraintes"]):
@@ -503,7 +557,6 @@ def translate_udip_operation(
 
     porte = REU.porte_noyau()
 
-    # 5 (suite). Propagation stricte d'un HOLD OS4 Domain Translator V0
     obs_res = None
     if "metric" in payload and "value" in payload and "unit" in payload and "evidence_ref" in payload:
         obs_res = DT.translate_domain_observation({
@@ -513,9 +566,9 @@ def translate_udip_operation(
             "unit": payload["unit"],
             "evidence_ref": payload["evidence_ref"],
         })
-        if isinstance(obs_res, dict) and obs_res.get("status") == "HOLD":
+        if not isinstance(obs_res, dict) or obs_res.get("status") != "CANDIDATE_ONLY":
             return _hold(
-                f"UDIP_OS4_OBSERVATION_HOLD:{obs_res.get('reason')}",
+                f"UDIP_OS4_OBSERVATION_HOLD:{obs_res.get('reason') if isinstance(obs_res, dict) else 'INVALID'}",
                 domain_id=domain_id,
                 details={"os4_observation": obs_res},
             )
@@ -524,8 +577,12 @@ def translate_udip_operation(
         "status": "UDIP_TRANSLATED_CANDIDATE",
         "domain_id": domain_id,
         "domain_version": pack["domain_version"],
+        "demande_stable_id": demande_stable_id,
+        "qualification_context_id": qualification_context_id,
         "request_id": request_id,
         "qualified_operation": qualified_op,
+        "identity_status": identity_status,
+        "mandate_qualification_state": mandate_qualification_state,
         "mode_logiciel": op_spec["mode_logiciel"],
         "adaptateur": op_spec["adaptateur"],
         "product_request_status": canon_res.get("status"),
@@ -537,10 +594,14 @@ def translate_udip_operation(
         "porte_noyau": porte,
         "constraints_preserved": list(decoded_constraints),
         "constraints_structurally_verified": True,
-        "preuves_exigees": preuves_exigees,
-        "preuves_fournies": preuves_fournies,
-        "preuves_verifiees": preuves_verifiees,
-        "preuves_non_verifiees": preuves_non_verifiees,
+        "constraint_evaluations": constraint_evaluations,
+        "preuves": {
+            "exigees": preuves_exigees,
+            "declarees": preuves_declarees,
+            "disponibles": preuves_disponibles,
+            "resolues": preuves_resolues,
+            "verifiees_independamment": preuves_verifiees_indep,
+        },
         "information_losses": list(op_spec.get("pertes_connues", [])),
         "invariants": dict(INVARIANTS),
         "execution_authorized": False,
