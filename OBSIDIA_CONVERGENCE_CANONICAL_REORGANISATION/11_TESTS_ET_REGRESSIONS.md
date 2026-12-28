@@ -7,7 +7,7 @@ Essais du 28/12/2026, dans des copies jetables et un environnement vide. La clé
 | Suite | Réussis | Échecs | Ignorés | Lecture |
 |---|---:|---:|---:|---|
 | Noyau P1 (9 lots) | 1 548 | 37 | 161 | Voir ci-dessous |
-| Console P1 (20 fichiers d’essais) | | | | En cours au moment de ce commit ; résultat ajouté ensuite |
+| Console P1 (14 fichiers sur 20) | 190 | 1 | 4 | Voir « Console » |
 | Hôte Rust | 87 | 0 | 1 | |
 | Interface : types et construction | Réussi | 0 | | |
 
@@ -28,8 +28,15 @@ Les essais du noyau ont porté sur la réunion `393eef9`. Les commits suivants n
 
 **Aucune régression de comportement n'a été trouvée. Un écart documentaire existe** : `test_api_inventory_matches_the_real_sources`. Le dossier de transmission du 24/12 décrit 222 routes, alors que l'interface R08 porte ce nombre à 264. Aucune route n'est perdue. La requalification est prévue à l'étape B1.
 
+## Console
+
+- `test_capability_matrix_is_served_read_only…` échoue : il attend 3 fonctions « Envisagée », alors que la matrice du socle n'en contient plus. Le même écart existe déjà dans les fichiers du socle `9c102f2`.
+- `test_script_exit_codes` avait échoué à cause d'un réglage d'encodage de l'environnement d'essai. Rejoué sans ce réglage, il réussit ; il est compté comme réussi.
+- Six fichiers n'ont pas de résultat : atelier, ligne de commande, convergence, approbations, Gmail et guide. Leur lot a été arrêté pour libérer le disque.
+
 ## Non vérifié
 
+- Les six fichiers d'essais de la console cités ci-dessus.
 - Les parcours complets dans un navigateur.
 - L'installation du paquet de livraison.
 - Les essais ignorés, qui demandent notamment des attestations indépendantes.
