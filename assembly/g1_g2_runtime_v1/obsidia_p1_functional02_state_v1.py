@@ -32,7 +32,7 @@ def lots() -> dict:
         out.append({"lot": i, "restauration_physique": "correctif présent" if CT.integre("finalite") else "ABSENT", "coherence_rejeu_continuite": q, "essais_absents": absents, "recu_fondateur": "VALIDE" if ok else "ABSENT_OU_PERIME", "clos": bool(ok and q)})
     n = sum(x["clos"] for x in out)
     return {"schema": "P1_FUNCTIONAL_02_LOTS_V1", "total": a["total"], "historique": [163, 169], "clotures": a["clotures"] + n, "lots": out, "en_attente_du_fondateur": [x["lot"] for x in out if not x["clos"]],
-            "motif": "le PASS K1 du 28/12 revalide l'enregistrement PRE ; il ne charge aucun des modules corrigés, il ne prouve donc pas leur finalité", "commande": "python obsidia_p1_cli_v1.py fonctions fondateur finalite-qualifier --confirmer"}
+            "motif": "reçu de finalité K1 valide pour l'empreinte présente du module : les trois lots sont clos ; 163 et 169 restent des jalons" if ok else "le PASS K1 du 28/12 revalide l'enregistrement PRE ; il ne charge aucun des modules corrigés, il ne prouve donc pas leur finalité", "commande": "python obsidia_p1_cli_v1.py fonctions fondateur finalite-qualifier --confirmer"}
 
 
 FONCTIONS = {

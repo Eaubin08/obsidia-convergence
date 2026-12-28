@@ -2,6 +2,8 @@
 
 Laboratoire. KX108 répond HOLD ; aucun effet réel, aucune allocation, aucun chantier modifié, aucun push.
 
+> **Mise à jour du 29 décembre 2026 — 172 lots clos sur 172.** Le Fondateur a exécuté `finalite-qualifier --confirmer` : 5 cas sur 5, reçu `RECU_K1_FINALITE.json` lié à l'empreinte du module. Le texte ci-dessous décrit l'état du 28 décembre (169/172) ; il est gardé comme jalon, avec 163/172 avant lui. État courant : `ETAT_DES_LOTS.json`.
+
 ## En bref
 - P1 fait avancer seul les missions qu'on lui confie, s'arrête à chaque accord humain, et reprend après un arrêt brutal.
 - Les cinq décisions du Fondateur sont appliquées.
