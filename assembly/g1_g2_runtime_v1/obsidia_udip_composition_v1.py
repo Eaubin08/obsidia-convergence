@@ -72,7 +72,7 @@ def convert_unit_if_established(value: float, src_unit: str, tgt_unit: str) -> d
 
 
 def compose_constraints(constraints_by_domain: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
-    """C08 — Algèbre de composition des contraintes multi-domaines (sans union naïve)."""
+    """C08 + D02 — Algèbre de composition des contraintes multi-domaines (types, unités, périmètres, satisfaction)."""
     all_items: list[dict[str, Any]] = []
     for dom, items in constraints_by_domain.items():
         for it in items:
@@ -82,18 +82,40 @@ def compose_constraints(constraints_by_domain: dict[str, list[dict[str, Any]]]) 
     for it in all_items:
         seen_ids.setdefault(it["id"], []).append(it)
 
-    compatible, redondante, complementaire, contradictoire, incomparable, non_demontree = [], [], [], [], [], []
+    compatible, redondante, complementaire, contradictoire, incomparable, non_demontree, insatisfaites = [], [], [], [], [], [], []
 
     for cid, group in seen_ids.items():
+        # D02 : toute contrainte explicitement insatisfaite est classée insatisfaite (jamais admissible)
+        for g in group:
+            if g.get("satisfied") is False:
+                insatisfaites.append(g)
+
         if len(group) > 1:
             vals = {json.dumps(g.get("value"), sort_keys=True) for g in group}
-            if len(vals) == 1:
+            units = {g.get("unit") for g in group if g.get("unit") is not None}
+            types = {type(g.get("value")).__name__ for g in group if g.get("value") is not None}
+            scopes = {g.get("scope") for g in group if g.get("scope") is not None}
+            if len(types) > 1:
+                contradictoire.append({"id": cid, "reason": "TYPE_MISMATCH", "domains": [g["domain"] for g in group], "types": sorted(types)})
+            elif len(units) > 1:
+                # Vérifier si conversion établie entre unités
+                u_list = sorted(units)
+                conv = convert_unit_if_established(1.0, u_list[0], u_list[1])
+                if not conv["converted"]:
+                    incomparable.append({"id": cid, "reason": "UNIT_MISMATCH", "domains": [g["domain"] for g in group], "units": u_list})
+                else:
+                    compatible.append({"id": cid, "domains": [g["domain"] for g in group], "unit_convertible": u_list})
+            elif len(vals) == 1 and (len(scopes) <= 1):
                 redondante.append({"id": cid, "domains": [g["domain"] for g in group], "value": group[0].get("value")})
-            else:
+            elif len(vals) > 1 and len(scopes) <= 1:
                 contradictoire.append({"id": cid, "domains": [g["domain"] for g in group], "values": [g.get("value") for g in group]})
+            else:
+                complementaire.append({"id": cid, "domains": [g["domain"] for g in group], "scopes": sorted(scopes)})
         else:
             g = group[0]
-            if g.get("satisfied") is None:
+            if g.get("satisfied") is False:
+                pass  # déjà classé dans insatisfaites
+            elif g.get("satisfied") is None:
                 non_demontree.append(g)
             elif g.get("dimension") == "incomparable":
                 incomparable.append(g)
@@ -102,26 +124,26 @@ def compose_constraints(constraints_by_domain: dict[str, list[dict[str, Any]]]) 
             else:
                 compatible.append(g)
 
-    # Détection de contradictions croisées explicites (ex: autoriser_paiement vs aucun_paiement_reel)
     ids_set = set(seen_ids)
     if "aucun_paiement_reel" in ids_set and "paiement_automatique" in ids_set:
         contradictoire.append({"id": "paiement_vs_interdiction", "domains": ["cross_domain"], "values": ["aucun_paiement_reel", "paiement_automatique"]})
 
-    # Détection de bornes numériques contradictoires (ex: min_qty > max_qty)
     mins = [x["value"] for x in all_items if x["id"] == "min_qty" and isinstance(x.get("value"), (int, float))]
     maxs = [x["value"] for x in all_items if x["id"] == "max_qty" and isinstance(x.get("value"), (int, float))]
     if mins and maxs and max(mins) > min(maxs):
         contradictoire.append({"id": "min_qty_gt_max_qty", "domains": ["cross_domain"], "values": [max(mins), min(maxs)]})
 
+    admissible = (len(contradictoire) == 0) and (len(insatisfaites) == 0)
     return {
         "schema": "P1_EXP04_C08_COMPOSITION_CONTRAINTES_V1",
         "compatible": compatible,
         "redondante": redondante,
         "complementaire": complementaire,
         "contradictoire": contradictoire,
+        "insatisfaites": insatisfaites,
         "incomparable": incomparable,
         "non_demontree": non_demontree,
-        "admissible": len(contradictoire) == 0,
+        "admissible": admissible,
         "sovereign_authority_granted": False,
     }
 
@@ -140,13 +162,28 @@ def build_composed_graph_contract(
     preuves: list[str],
     inconnues: list[str],
     effets_attendus: list[str],
+    modes_exerces: list[str] | None = None,
 ) -> dict[str, Any]:
-    """C04 — Contrat de composition interdomaines avec 5 paliers d'état explicites."""
-    has_cycle = False
-    adj: dict[str, list[str]] = {op["step_id"]: [] for op in operations}
+    """C04 + D02 — Contrat de composition interdomaines avec validation stricte du graphe."""
+    validation_errors: list[str] = []
+    if not operations:
+        validation_errors.append("GRAPHE_VIDE")
+
+    step_ids = [op.get("step_id") for op in operations]
+    if len(step_ids) != len(set(step_ids)) or any(not s for s in step_ids):
+        validation_errors.append("ETAPES_DUPLIQUEES_OU_VIDES")
+
+    step_map = {op["step_id"]: op for op in operations if op.get("step_id")}
+    adj: dict[str, list[str]] = {sid: [] for sid in step_map}
     for rel in relations:
-        if rel["from"] in adj and rel["to"] in adj:
-            adj[rel["from"]].append(rel["to"])
+        src, dst = rel.get("from"), rel.get("to")
+        if src not in step_map or dst not in step_map:
+            validation_errors.append(f"RELATION_VERS_OPERATION_INEXISTANTE:{src}->{dst}")
+            continue
+        if rel.get("output_type") and rel.get("input_type") and rel["output_type"] != rel["input_type"]:
+            validation_errors.append(f"INCOMPATIBILITE_TYPES_RELATION:{src}({rel['output_type']})->{dst}({rel['input_type']})")
+        adj[src].append(dst)
+
     visiting, visited = set(), set()
 
     def _dfs(n: str) -> bool:
@@ -164,12 +201,13 @@ def build_composed_graph_contract(
 
     for node in adj:
         if _dfs(node):
-            has_cycle = True
+            validation_errors.append("CYCLE_DETECTE")
             break
 
-    all_ok = all(op.get("status") == "UDIP_TRANSLATED_CANDIDATE" for op in operations)
-    constraints_ok = bool(contraintes_transversales.get("admissible", True))
-    struct_valid = bool(operations) and not has_cycle
+    all_ok = bool(operations) and all(op.get("status") == "UDIP_TRANSLATED_CANDIDATE" for op in operations)
+    # D02 : jamais de qualification positive par défaut si admissible est absent
+    constraints_ok = bool(contraintes_transversales.get("admissible", False))
+    struct_valid = len(validation_errors) == 0
     qualified = struct_valid and all_ok and constraints_ok
     executable_under_conditions = qualified and not inconnues
 
@@ -191,6 +229,9 @@ def build_composed_graph_contract(
         "domaines_versions": domaines_versions,
         "operations": operations,
         "relations": relations,
+        "validation_errors": validation_errors,
+        "modes_declares": list(COMPOSITION_MODES),
+        "modes_effectivement_exerces": list(modes_exerces or ["SEQUENTIELLE", "AVEC_DEPENDANCES", "RESULTATS_INTERMEDIAIRES"]),
         "contraintes_transversales": contraintes_transversales,
         "ressources": ressources,
         "preuves": preuves,
