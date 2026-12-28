@@ -812,6 +812,102 @@
    "preuves": "empreinte de l'état Git avant et après ; liste des commandes Git admises ; aucun agent contacté",
    "effet": "LECTURE des dépôts et dossiers ; ÉCRITURE seulement dans le dossier de sortie neuf",
    "limites": "Ne modifie aucun dépôt, branche ou worktree ; ne contacte aucun agent ; n'attribue aucune mission ; la machine fixe n'est pas observable (déclarée) ; heuristiques explicitées (seuils déclarés, pas des règles du noyau)."
+  },
+  "metadonnees synthese": {
+   "resume": "Bilan du catalogue des métadonnées : sources, objets, symboles, correspondances et lots.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata_governance_v1.construire (résultat relu)"
+   ],
+   "sortie": "texte, ou JSON avec --json ; code 0",
+   "preconditions": "catalogue construit (P1_METADATA_01/CATALOGUE)",
+   "refus_et_erreurs": "—",
+   "preuves": "empreintes du catalogue (`metadonnees verifier`)",
+   "effet": "LECTURE",
+   "limites": "Descriptif, non souverain : aucune fusion, aucune autorisation."
+  },
+  "metadonnees contrat": {
+   "resume": "Contrat commun des métadonnées et correspondance avec les champs natifs de chaque nature d'objet.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata_governance_v1.contrat_commun"
+   ],
+   "sortie": "JSON ; code 0/2",
+   "preconditions": "catalogue construit (P1_METADATA_01/CATALOGUE)",
+   "refus_et_erreurs": "nature inconnue (code 2)",
+   "preuves": "empreintes du catalogue (`metadonnees verifier`)",
+   "effet": "LECTURE",
+   "limites": "Descriptif, non souverain : aucune fusion, aucune autorisation."
+  },
+  "metadonnees chercher": {
+   "resume": "Recherche une loi, une contrainte, une capacité, une fonction ou tout autre objet dans les quatre périmètres.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata_governance_v1.lire"
+   ],
+   "sortie": "une ligne par résultat : UID, nature, périmètres, libellé ; code 0/2",
+   "preconditions": "catalogue construit (P1_METADATA_01/CATALOGUE)",
+   "refus_et_erreurs": "aucun résultat (code 2)",
+   "preuves": "empreintes du catalogue (`metadonnees verifier`)",
+   "effet": "LECTURE",
+   "limites": "Descriptif, non souverain : aucune fusion, aucune autorisation."
+  },
+  "metadonnees voir": {
+   "resume": "Affiche un objet, son enregistrement natif relu dans Git et ses relations.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata_governance_v1.source_native"
+   ],
+   "sortie": "JSON ; code 0/1/2",
+   "preconditions": "catalogue construit (P1_METADATA_01/CATALOGUE)",
+   "refus_et_erreurs": "identifiant introuvable (code 2) ; empreinte différente à la source (code 1)",
+   "preuves": "empreinte recalculée sur l'enregistrement natif",
+   "effet": "LECTURE",
+   "limites": "Descriptif, non souverain : aucune fusion, aucune autorisation."
+  },
+  "metadonnees relations": {
+   "resume": "Liste les correspondances par type : identité, variante, complémentarité, équivalence, contradiction, dépendance, manque, information insuffisante.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata_governance_v1.construire (résultat relu)"
+   ],
+   "sortie": "une ligne ou un JSON par correspondance ; code 0/2",
+   "preconditions": "catalogue construit (P1_METADATA_01/CATALOGUE)",
+   "refus_et_erreurs": "aucun résultat (code 2)",
+   "preuves": "empreintes du catalogue (`metadonnees verifier`)",
+   "effet": "LECTURE",
+   "limites": "Les dépendances d'import sont dans DEPENDANCES.jsonl.gz. Une équivalence démontrée vaut dans sa portée indiquée seulement."
+  },
+  "metadonnees omissions": {
+   "resume": "Publie ce qui manque, se contredit, reste ambigu ou n'a pas pu être lu.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata_governance_v1.construire (résultat relu)"
+   ],
+   "sortie": "texte, détail JSON avec --detail ; code 0",
+   "preconditions": "catalogue construit (P1_METADATA_01/CATALOGUE)",
+   "refus_et_erreurs": "—",
+   "preuves": "empreintes du catalogue (`metadonnees verifier`)",
+   "effet": "LECTURE",
+   "limites": "Descriptif, non souverain : aucune fusion, aucune autorisation."
+  },
+  "metadonnees lots": {
+   "resume": "Liste les lots de réunification proposés et leur position dans la chaîne INVENTORY → FREEZE.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata_governance_v1.preparer_lots"
+   ],
+   "sortie": "une ligne par lot, ou JSON avec --id ; code 0/2",
+   "preconditions": "catalogue construit (P1_METADATA_01/CATALOGUE)",
+   "refus_et_erreurs": "aucun lot correspondant (code 2)",
+   "preuves": "empreintes du catalogue (`metadonnees verifier`)",
+   "effet": "LECTURE",
+   "limites": "COMPOSE, IMPLEMENT, REPAIR et VALIDATE restent des propositions non autorisées ; FREEZE = HOLD."
+  },
+  "metadonnees verifier": {
+   "resume": "Vérifie les empreintes du catalogue, les commits de conservation et la présence des sources citées.",
+   "fonctions_natives": [
+    "obsidia_p1_metadata_governance_v1.verifier"
+   ],
+   "sortie": "CONFORME ou REFUSÉ ; code 0/2",
+   "preconditions": "catalogue construit (P1_METADATA_01/CATALOGUE)",
+   "refus_et_erreurs": "EMPREINTE_NON_CONFORME ; SOURCE_DE_CONSERVATION_ABSENTE_OU_DEPLACEE ; BLOBS_ABSENTS",
+   "preuves": "sha256 des fichiers ; objets Git",
+   "effet": "LECTURE",
+   "limites": "Prouve l'intégrité et la traçabilité, pas la qualité du contenu. Exige les références locales refs/conservation/metadata-01/*."
   }
  }
 }

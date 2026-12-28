@@ -25,6 +25,7 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   fondateur   k1-procedure | k1-etat | k1-rejouer --confirmer      (qualification K1 : la clé n'est jamais lue par la CLI hors test natif)
   mission     declarer REF … --entree org.json | creer NOM … | etat|suspendre|decision|reprendre|verifier-reprise NOM
   offres      perimetre [--domaine D] | modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
+  metadonnees synthese | contrat | chercher TEXTE | voir UID | relations | omissions | lots | verifier   catalogue du patrimoine (P1, Codex 1, Codex 2, historique), lecture seule
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
 """
 from __future__ import annotations
@@ -2008,6 +2009,121 @@ def cmd_opt_comparer(a) -> int:
     return _sortie_scellee(a, {"status": "OPTIMIZATION_COMPARISON", "comparaison": r, "authorizing": False})
 
 
+# ───────────────────────── P1-METADATA-01 : consultation du catalogue des métadonnées (LECTURE SEULE) ─────────────────────────
+CATALOGUE = REPO / "P1_CONSOLIDATION" / "07_VALIDATION" / "P1_METADATA_01" / "CATALOGUE"
+
+
+def _MG():
+    import obsidia_p1_metadata_governance_v1 as m
+    return m
+
+
+def _cat(a, nom: str):
+    return json.loads((Path(a.catalogue) / nom).read_text(encoding="utf-8"))
+
+
+def cmd_meta_synthese(a) -> int:
+    s = _cat(a, "SYNTHESE.json")
+    if a.json:
+        out(_json(s))
+        return 0
+    for p, v in s["sources"].items():
+        out(f"  {p:<11} commit {v['commit'][:12]} · {v['fichiers']} fichiers · {s['symboles_par_perimetre'][p]} symboles de code")
+    out(f"{s['documents_json']} documents JSON ({s['documents_lisibles']} lisibles, {s['schemas_distincts']} schémas) · {s['objets_de_registres']} objets de registres · {s['symboles']} symboles distincts")
+    out("Correspondances : " + " · ".join(f"{k} {v}" for k, v in s["correspondances_par_relation"].items()))
+    for k, v in s["bilan"].items():
+        out(f"  {k} : " + json.dumps(v, ensure_ascii=False))
+    out(f"Lots proposés : {s['lots']} {s['lots_par_categorie']} · invariants d'autorité divergents : {s['invariants_divergents'] or 'aucun'}")
+    out("Catalogue descriptif : aucune fusion effectuée, aucune autorité ; FREEZE, RELEASE et VOIE_B = HOLD.")
+    return 0
+
+
+def cmd_meta_contrat(a) -> int:
+    c = _cat(a, "CONTRAT_COMMUN.json")
+    if a.nature:
+        if a.nature not in c["correspondances_de_schemas"]:
+            out("Nature inconnue. Natures : " + ", ".join(c["correspondances_de_schemas"]))
+            return 2
+        out(_json({a.nature: c["correspondances_de_schemas"][a.nature]}))
+    else:
+        out(_json({k: v for k, v in c.items() if k != "correspondances_de_schemas"} | {"natures": {n: v["objets"] for n, v in c["correspondances_de_schemas"].items()}}))
+    return 0
+
+
+def cmd_meta_chercher(a) -> int:
+    t, n = a.texte.lower(), 0
+    for fichier in ("OBJETS.jsonl.gz", "SYMBOLES.jsonl.gz"):
+        for x in _MG().lire(Path(a.catalogue), fichier):
+            code = fichier.startswith("SYM")
+            nature = x["type"] if code else x["nature"]
+            per = sorted(x["blobs"]) if code else sorted({p for pr in x["provenance"] for p in pr["chemins"]})
+            libelle = f"{x['chemin']}::{x['q']}" if code else f"{x['id']} — {next(iter(x.get('nom', {}).values()), '')} [{x['famille']}]"
+            texte = libelle + " " + (x.get("doc") or "" if code else json.dumps(x.get("objectif", ""), ensure_ascii=False))
+            if t in texte.lower() and (not a.nature or a.nature == nature) and (not a.perimetre or a.perimetre in per):
+                n += 1
+                if n <= a.limite:
+                    out(f"  {x['uid']}  {nature:<20} {'+'.join(per):<28} {libelle[:170]}")
+    out(f"{n} résultat(s)" + (f", {a.limite} affichés (--limite pour davantage)" if n > a.limite else "") + ". Détail : `metadonnees voir UID`.")
+    return 0 if n else 2
+
+
+def cmd_meta_voir(a) -> int:
+    m, cat = _MG(), Path(a.catalogue)
+    x = next((x for f in ("OBJETS.jsonl.gz", "SYMBOLES.jsonl.gz") for x in m.lire(cat, f) if x["uid"] == a.uid), None)
+    if x is None:
+        out("Identifiant introuvable dans le catalogue.")
+        return 2
+    corps = {"metadonnees": x}
+    if "provenance" in x and x["nature"] != "THEOREME_LEAN":
+        pr = x["provenance"][0]
+        natif = m.source_native(REPO, pr["blob"], pr["pointeur"])
+        corps["enregistrement_natif"] = natif
+        corps["empreinte_verifiee_a_la_source"] = m.sha(m.canon(natif)) == x["empreinte"]
+    corps["relations"] = [c for c in m.lire(cat, "CORRESPONDANCES.jsonl.gz") if a.uid in (c["de"].get("uid"), c["vers"].get("uid"))][:a.limite]
+    out(_json(corps))
+    return 0 if corps.get("empreinte_verifiee_a_la_source", True) else 1
+
+
+def cmd_meta_relations(a) -> int:
+    n = 0
+    for c in _MG().lire(Path(a.catalogue), "CORRESPONDANCES.jsonl.gz"):
+        if (a.type and c["relation"] != a.type) or (a.portee and c["portee"] != a.portee) or (a.texte and a.texte.lower() not in json.dumps([c["de"], c["vers"]], ensure_ascii=False).lower()):
+            continue
+        n += 1
+        if n <= a.limite:
+            out(_json(c) if a.json else f"  {c['relation']:<24} {c['portee']:<10} {json.dumps(c['de'], ensure_ascii=False)[:170]}  →  {json.dumps(c['vers'], ensure_ascii=False)[:170]}  ({c['methode']})")
+    out(f"{n} correspondance(s)" + (f", {a.limite} affichées" if n > a.limite else ""))
+    return 0 if n else 2
+
+
+def cmd_meta_omissions(a) -> int:
+    s, b = _cat(a, "SYNTHESE.json"), _cat(a, "AMBIGUITES.json")
+    out(f"Acquisitions absentes de P1 (contenus distincts) : {s['acquisitions_manquantes_distinctes']}")
+    out(f"Contradictions à arbitrer : {len(b['contradictions'])}")
+    for c in b["contradictions"]:
+        out(f"  {c['de']['objet']} : « {c['preuve']['statut_de'][:110]} » ≠ « {c['preuve']['statut_vers'][:110]} »")
+    out(f"Homonymes ou identifiants non rapprochés : {b['homonymes_et_identifiants_non_rapproches']} · objets sans identité unique : {b['objets_sans_identite']} · imports ambigus : {len(b['imports_ambigus'])}")
+    out(f"Collections JSON non classées : {len(b['collections_non_classees'])} · documents JSON illisibles : {len(b['documents_illisibles'])} · Python non analysables : {len(b['python_non_analysables'])}")
+    if a.detail:
+        out(_json(b[a.detail]))
+    return 0
+
+
+def cmd_meta_lots(a) -> int:
+    d = _cat(a, "LOTS_REUNIFICATION.json")
+    sel = [l for l in d["lots"] if (not a.categorie or l["categorie"] == a.categorie) and (not a.id or l["lot"] == a.id)]
+    for l in sel if a.id else sel[:a.limite]:
+        out(_json(l) if a.id else f"  {l['lot']}  {l['categorie']:<36} variantes {l['symboles_variants']:>3} · absents {l['symboles_absents'] + sum(l.get('objets_absents', {}).values()):>3} · {l['module'][-110:]}" + (" · ZONE PROTÉGÉE" if l["zone_protegee"] else ""))
+    out(f"{len(sel)} lot(s). {d['regle']}")
+    return 0 if sel else 2
+
+
+def cmd_meta_verifier(a) -> int:
+    bon, pb = _MG().verifier(Path(a.catalogue), REPO)
+    out("CONFORME : empreintes du catalogue, commits de conservation et blobs cités vérifiés dans Git." if bon else "REFUSÉ : " + " ; ".join(pb))
+    return 0 if bon else 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default=str(DEFAULT_BASE), help="dossier de laboratoire (par défaut ~/.obsidia_p1_lab)")
@@ -2127,6 +2243,22 @@ def build_parser() -> argparse.ArgumentParser:
     x = of.add_parser("modele"); x.add_argument("--segment", choices=OFFER_SEGMENTS, required=True); x.add_argument("--sortie", required=True); x.set_defaults(fn=cmd_offre_modele)
     x = of.add_parser("verifier"); x.add_argument("fichier"); x.set_defaults(fn=cmd_offre_verifier)
     x = of.add_parser("perimetre"); x.add_argument("--domaine"); x.set_defaults(fn=cmd_offre_perimetre)
+
+    md = top.add_parser("metadonnees").add_subparsers(dest="cmd", required=True)
+    metas = {}
+    for n, f in (("synthese", cmd_meta_synthese), ("contrat", cmd_meta_contrat), ("chercher", cmd_meta_chercher), ("voir", cmd_meta_voir), ("relations", cmd_meta_relations),
+                 ("omissions", cmd_meta_omissions), ("lots", cmd_meta_lots), ("verifier", cmd_meta_verifier)):
+        metas[n] = md.add_parser(n)
+        metas[n].set_defaults(fn=f, catalogue=str(CATALOGUE))
+        if n in ("chercher", "voir", "relations", "lots"):
+            metas[n].add_argument("--limite", type=int, default=30)
+    metas["synthese"].add_argument("--json", action="store_true"); metas["contrat"].add_argument("--nature")
+    metas["chercher"].add_argument("texte"); metas["chercher"].add_argument("--nature"); metas["chercher"].add_argument("--perimetre", choices=["P1", "CODEX1", "CODEX2", "HISTORIQUE"])
+    metas["voir"].add_argument("uid")
+    metas["relations"].add_argument("--type", choices=["IDENTITE_EXACTE", "VARIANTE", "COMPLEMENTARITE", "EQUIVALENCE_DEMONTREE", "EQUIVALENCE_CANDIDATE", "CONTRADICTION", "DEPENDANCE", "ACQUISITION_MANQUANTE", "INFORMATION_INSUFFISANTE"])
+    metas["relations"].add_argument("--portee", choices=["OBJET", "SYMBOLE", "FICHIER", "EXPRESSION"]); metas["relations"].add_argument("--texte"); metas["relations"].add_argument("--json", action="store_true")
+    metas["omissions"].add_argument("--detail", choices=["contradictions", "collections_non_classees", "documents_illisibles", "imports_ambigus", "invariants_d_autorite"])
+    metas["lots"].add_argument("--categorie"); metas["lots"].add_argument("--id")
 
     m = top.add_parser("memoire").add_subparsers(dest="cmd", required=True)
     x = m.add_parser("creer"); x.add_argument("--session", required=True); x.add_argument("--relation", action="append"); x.add_argument("--persister", action="store_true", help="enregistre aussi l\'association de session (chaînée) pour la retrouver après un redémarrage"); x.set_defaults(fn=cmd_mem_creer)

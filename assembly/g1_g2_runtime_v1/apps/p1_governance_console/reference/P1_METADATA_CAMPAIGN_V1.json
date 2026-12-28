@@ -1,0 +1,1070 @@
+{
+ "schema": "P1_QUALIF_CAMPAIGN_V1",
+ "id": "P1-METADATA-01-GOUVERNANCE",
+ "date": "2026-12-28",
+ "donnees": "Organisation et acteurs FICTIFS de laboratoire ; catalogue de métadonnées réel, lu seulement",
+ "principe": "La réunification est gouvernée par les commandes natives existantes (missions, workflow, noyau). Aucune décision humaine n'est simulée : COMPOSE et les étapes suivantes restent suspendues.",
+ "fichiers": {},
+ "cycles": [
+  {
+   "id": "M1",
+   "titre": "Missions, responsabilités et ressources",
+   "steps": [
+    {
+     "id": "M1-01",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "créer l'organisation de laboratoire de la campagne",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "LABORATOIRE"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-02",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer l'acteur inventaire",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:inventaire",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "M1-03",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer l'acteur reconciliation",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:reconciliation",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "M1-04",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer l'acteur construction",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:construction",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "M1-05",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer l'acteur verification",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:verification",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "M1-06",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer le catalogue comme ressource",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "ressource",
+      "tool:catalogue-metadonnees",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "M1-07",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer la mission INVENTORY",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:meta-inventory",
+      "--objectif",
+      "Inventorier les quatre périmètres depuis leurs commits de conservation",
+      "--responsable",
+      "actor:inventaire",
+      "--candidats",
+      "actor:verification",
+      "--ressources",
+      "tool:catalogue-metadonnees",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "déclarée",
+      "aucun pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-08",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer la mission CLASSIFY",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:meta-classify",
+      "--objectif",
+      "Classer chaque collection selon le contrat commun",
+      "--responsable",
+      "actor:inventaire",
+      "--candidats",
+      "actor:verification",
+      "--ressources",
+      "tool:catalogue-metadonnees",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "déclarée",
+      "aucun pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-09",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer la mission COMPARE",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:meta-compare",
+      "--objectif",
+      "Établir les correspondances déterministes entre patrimoines",
+      "--responsable",
+      "actor:reconciliation",
+      "--candidats",
+      "actor:verification",
+      "--ressources",
+      "tool:catalogue-metadonnees",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "déclarée",
+      "aucun pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-10",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer la mission COMPOSE",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:meta-compose",
+      "--objectif",
+      "PROPOSITION : composer un lot de réunification",
+      "--responsable",
+      "actor:reconciliation",
+      "--candidats",
+      "actor:verification",
+      "--ressources",
+      "tool:catalogue-metadonnees",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "déclarée",
+      "aucun pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-11",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer la mission IMPLEMENT",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:meta-implement",
+      "--objectif",
+      "PROPOSITION : implémenter un lot composé",
+      "--responsable",
+      "actor:construction",
+      "--candidats",
+      "actor:verification",
+      "--ressources",
+      "tool:catalogue-metadonnees",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "déclarée",
+      "aucun pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-12",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer la mission REPAIR",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:meta-repair",
+      "--objectif",
+      "PROPOSITION : réparer les écarts d'un lot",
+      "--responsable",
+      "actor:construction",
+      "--candidats",
+      "actor:verification",
+      "--ressources",
+      "tool:catalogue-metadonnees",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "déclarée",
+      "aucun pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-13",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer la mission VALIDATE",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:meta-validate",
+      "--objectif",
+      "PROPOSITION : valider un lot par preuves indépendantes",
+      "--responsable",
+      "actor:verification",
+      "--candidats",
+      "actor:reconciliation",
+      "--ressources",
+      "tool:catalogue-metadonnees",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "déclarée",
+      "aucun pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-14",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "déclarer la mission FREEZE",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:meta-freeze",
+      "--objectif",
+      "HOLD : gel, décision du Fondateur",
+      "--responsable",
+      "actor:verification",
+      "--candidats",
+      "actor:reconciliation",
+      "--ressources",
+      "tool:catalogue-metadonnees",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "déclarée",
+      "aucun pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-15",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "le vérificateur est distinct du responsable",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "modifier",
+      "mission:meta-compare",
+      "--verificateur",
+      "actor:verification",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "verificateur"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-16",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "relire une mission par la zone native",
+     "zone": "organisation",
+     "argv": [
+      "mission",
+      "--mission",
+      "mission:meta-compare",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "mission:meta-compare"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M1-17",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "historique chaîné intact",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INTACTE"
+     ],
+     "absent": []
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "titre": "Dépendances de la chaîne",
+   "steps": [
+    {
+     "id": "M2-01",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "créer la chaîne de dépendances INVENTORY → FREEZE",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "creer",
+      "--nom",
+      "Réunification des métadonnées",
+      "--etapes",
+      "INVENTORY,CLASSIFY,COMPARE,COMPOSE,IMPLEMENT,REPAIR,VALIDATE,FREEZE",
+      "--id",
+      "WF-META-01"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "8 étapes"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-02",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "affecter INVENTORY",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-META-01",
+      "--etape",
+      "INVENTORY",
+      "--acteur",
+      "actor:inventaire",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucune autorité accordée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-03",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "affecter CLASSIFY",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-META-01",
+      "--etape",
+      "CLASSIFY",
+      "--acteur",
+      "actor:inventaire",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucune autorité accordée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-04",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "affecter COMPARE",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-META-01",
+      "--etape",
+      "COMPARE",
+      "--acteur",
+      "actor:reconciliation",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucune autorité accordée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-05",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "affecter COMPOSE",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-META-01",
+      "--etape",
+      "COMPOSE",
+      "--acteur",
+      "actor:reconciliation",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucune autorité accordée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-06",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "affecter IMPLEMENT",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-META-01",
+      "--etape",
+      "IMPLEMENT",
+      "--acteur",
+      "actor:construction",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucune autorité accordée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-07",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "affecter REPAIR",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-META-01",
+      "--etape",
+      "REPAIR",
+      "--acteur",
+      "actor:construction",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucune autorité accordée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-08",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "affecter VALIDATE",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-META-01",
+      "--etape",
+      "VALIDATE",
+      "--acteur",
+      "actor:verification",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucune autorité accordée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-09",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "affecter FREEZE",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-META-01",
+      "--etape",
+      "FREEZE",
+      "--acteur",
+      "actor:verification",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucune autorité accordée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-10",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "refuser un acteur inconnu",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-META-01",
+      "--etape",
+      "COMPARE",
+      "--acteur",
+      "actor:inconnu",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "Refus"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M2-11",
+     "niveau": "construire",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "valider la chaîne",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "valider",
+      "WF-META-01"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "cohérent"
+     ],
+     "absent": []
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "titre": "INVENTORY, CLASSIFY, COMPARE sur le catalogue réel",
+   "steps": [
+    {
+     "id": "M3-01",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "INVENTORY : intégrité et traçabilité du catalogue",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "verifier"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "CONFORME"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M3-02",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "INVENTORY : bilan",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "synthese"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucune fusion effectuée",
+      "invariants d'autorité divergents : aucun"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M3-03",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "CLASSIFY : contrat commun",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "contrat"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "champs_specifiques",
+      "EQUIVALENCE_CANDIDATE"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M3-04",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "CLASSIFY : contrat des contraintes",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "contrat",
+      "--nature",
+      "CONTRAINTE"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "predicate"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M3-05",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "COMPARE : équivalences démontrées, portée visible",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "relations",
+      "--type",
+      "EQUIVALENCE_DEMONTREE",
+      "--json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "portee"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M3-06",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "COMPARE : complémentarités Codex 1 / Codex 2",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "relations",
+      "--type",
+      "COMPLEMENTARITE"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "CODEX2"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M3-07",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "COMPARE : contradictions à arbitrer",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "relations",
+      "--type",
+      "CONTRADICTION"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "M3-08",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "COMPARE : omissions et ambiguïtés publiées",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "omissions"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "Contradictions à arbitrer"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M3-09",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "un identifiant absent est refusé, pas inventé",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "voir",
+      "OBJ-inexistant"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "introuvable"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M3-10",
+     "niveau": "optimiser",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "une catégorie sans lot est refusée",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "lots",
+      "--categorie",
+      "INEXISTANTE"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [],
+     "absent": []
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "titre": "COMPOSE à FREEZE : propositions et HOLD",
+   "steps": [
+    {
+     "id": "M4-01",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "COMPOSE : les lots restent des propositions",
+     "zone": "fonctions",
+     "argv": [
+      "metadonnees",
+      "lots"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "propositions",
+      "FREEZE = HOLD"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M4-02",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "mission bornée du premier lot (laboratoire)",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "creer",
+      "meta-compose",
+      "--objectif",
+      "PROPOSITION : étudier le lot obsidia_governed_apply_v0",
+      "--chemins",
+      "lot.txt",
+      "--mandat-ref",
+      "lab:aucun-mandat-reel",
+      "--responsable",
+      "actor:reconciliation"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "Mission bornée créée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "M4-03",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "suspension : la composition attend une décision humaine",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "suspendre",
+      "meta-compose",
+      "--raison",
+      "autorisation de composition absente",
+      "--question",
+      "Autoriser la composition du lot ?",
+      "--option",
+      "AUTORISER_ETUDE",
+      "--option",
+      "MAINTAIN_HOLD"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "M4-04",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "reprise refusée sans décision humaine",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "reprendre",
+      "meta-compose"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "M4-05",
+     "niveau": "gouverner",
+     "fonctionnalites": [],
+     "fonctions": [],
+     "objet": "exécution de la chaîne présentée au noyau : HOLD",
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "executer",
+      "WF-META-01"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "HOLD"
+     ],
+     "absent": []
+    }
+   ]
+  }
+ ]
+}

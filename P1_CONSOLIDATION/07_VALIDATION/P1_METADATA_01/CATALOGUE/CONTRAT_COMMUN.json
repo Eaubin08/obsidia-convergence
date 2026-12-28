@@ -1,0 +1,1983 @@
+{
+ "autorite": "NON_SOVEREIGN ; un enregistrement de métadonnées ne décide rien et n'autorise rien ; KX108 seul décide",
+ "chaine_de_gouvernance": [
+  "INVENTORY",
+  "CLASSIFY",
+  "COMPARE",
+  "COMPOSE",
+  "IMPLEMENT",
+  "REPAIR",
+  "VALIDATE",
+  "FREEZE"
+ ],
+ "champs": {
+  "absents": "champs du contrat que la source ne fournit pas ; jamais complétés",
+  "autorite": {
+   "champs_natifs_acceptes": [
+    "autorite",
+    "authority",
+    "authority_level",
+    "authority_activated",
+    "limites_d_autorite",
+    "autorisation_operationnelle",
+    "jurisdiction",
+    "execution_authorized",
+    "permissions_required"
+   ]
+  },
+  "champs_specifiques": "champs natifs sans correspondance ; leur valeur reste lisible à la source par `metadonnees voir`",
+  "dependances": {
+   "champs_natifs_acceptes": [
+    "dependances",
+    "dependencies",
+    "dependency",
+    "component_owner",
+    "technologies",
+    "native_source",
+    "native_native_source"
+   ]
+  },
+  "empreinte": "sha256 du JSON canonique de l'enregistrement natif, ou de l'AST",
+  "entrees": {
+   "champs_natifs_acceptes": [
+    "entrees",
+    "inputs",
+    "parametres",
+    "parameters",
+    "parameter_types",
+    "domain",
+    "domain_type",
+    "input_type",
+    "domain_json"
+   ]
+  },
+  "fonction": {
+   "champs_natifs_acceptes": [
+    "fonction_native",
+    "fonctions_natives",
+    "native_function",
+    "function",
+    "operation",
+    "operator",
+    "native_op",
+    "rule",
+    "predicate",
+    "module",
+    "component",
+    "native_operation"
+   ]
+  },
+  "garanties": {
+   "champs_natifs_acceptes": [
+    "garantie",
+    "garanties",
+    "invariants",
+    "preserves",
+    "equivalence_contract",
+    "guarantee"
+   ]
+  },
+  "historique": {
+   "champs_natifs_acceptes": [
+    "historique",
+    "history",
+    "origin",
+    "created_utc",
+    "historical_statuses",
+    "provenance",
+    "source_sha256"
+   ]
+  },
+  "identite": "uid (contenu) + nature + id natif, unique dans sa collection",
+  "lois_contraintes": {
+   "champs_natifs_acceptes": [
+    "preconditions",
+    "preconditions_json",
+    "postconditions",
+    "constraints",
+    "conditions",
+    "conditions_required",
+    "condition",
+    "predicate_json",
+    "contract",
+    "articles",
+    "limites",
+    "limite",
+    "limits",
+    "limitations",
+    "losses",
+    "invalidation_json",
+    "refus_et_erreurs",
+    "erreurs",
+    "argument_constraint",
+    "refusal",
+    "restrictions"
+   ]
+  },
+  "nom": {
+   "champs_natifs_acceptes": [
+    "nom",
+    "name",
+    "title",
+    "titre",
+    "law",
+    "capacite",
+    "fr"
+   ]
+  },
+  "objectif": {
+   "champs_natifs_acceptes": [
+    "objectif",
+    "resume",
+    "objet",
+    "statement",
+    "claim",
+    "proposition",
+    "role",
+    "description",
+    "mission",
+    "definition",
+    "distinction"
+   ]
+  },
+  "preuves": {
+   "champs_natifs_acceptes": [
+    "preuves",
+    "preuve",
+    "evidence",
+    "proof_refs",
+    "source_refs",
+    "formal_proof",
+    "lean_theorem",
+    "axioms",
+    "proof_status",
+    "qualification_json",
+    "counterexamples_json",
+    "sources",
+    "observe"
+   ]
+  },
+  "provenance": "blob Git, pointeur dans le document, chemins par périmètre",
+  "relations": {
+   "champs_natifs_acceptes": [
+    "relation",
+    "relations",
+    "composition",
+    "composition_candidates",
+    "members",
+    "profile_ids",
+    "from",
+    "to",
+    "sources",
+    "source",
+    "native_mapping",
+    "consumers_json",
+    "observation_identities"
+   ]
+  },
+  "sorties": {
+   "champs_natifs_acceptes": [
+    "sorties",
+    "sortie",
+    "resultat",
+    "outputs",
+    "codomain",
+    "codomain_type",
+    "result",
+    "result_math",
+    "effects",
+    "effet"
+   ]
+  },
+  "statut": {
+   "champs_natifs_acceptes": [
+    "statut",
+    "statut_P1",
+    "status",
+    "real_status",
+    "qualification",
+    "qualification_status",
+    "capitalization_status",
+    "state",
+    "stage",
+    "etats",
+    "construction_state",
+    "observed_state",
+    "mapping_status"
+   ]
+  },
+  "tests": {
+   "champs_natifs_acceptes": [
+    "tests",
+    "tests_relies",
+    "historical_or_targeted_invocation_test_refs",
+    "lab_test",
+    "validation",
+    "holdout_support"
+   ]
+  },
+  "version": {
+   "champs_natifs_acceptes": [
+    "version",
+    "schema_version",
+    "revision",
+    "grammar_abi"
+   ]
+  }
+ },
+ "correspondances_de_schemas": {
+  "ADAPTATEUR": {
+   "champs_natifs": {
+    "fonction": {
+     "module": 52
+    },
+    "objectif": {
+     "role": 52
+    }
+   },
+   "champs_specifiques": {},
+   "familles_de_documents": [
+    "P1_API_INVENTORY.JSON"
+   ],
+   "objets": 52
+  },
+  "ARBRE_COGNITIF": {
+   "champs_natifs": {
+    "entrees": {
+     "domain": 34
+    },
+    "nom": {
+     "name": 68
+    }
+   },
+   "champs_specifiques": {
+    "folder": 34,
+    "needs_human_validation": 34,
+    "non_decision": 34
+   },
+   "familles_de_documents": [
+    "ARBRES_34.CANON.JSON",
+    "NATIVE_TREE_ASSOCIATION_CONTRACT.JSON"
+   ],
+   "objets": 68
+  },
+  "ARTICLE": {
+   "champs_natifs": {
+    "dependances": {
+     "component_owner": 105
+    },
+    "fonction": {
+     "component": 105,
+     "native_function": 105
+    },
+    "historique": {
+     "historical_statuses": 210
+    },
+    "lois_contraintes": {
+     "contract": 105,
+     "limitations": 105
+    },
+    "nom": {
+     "title": 210
+    },
+    "preuves": {
+     "formal_proof": 420,
+     "source_refs": 210
+    },
+    "relations": {
+     "native_mapping": 105
+    },
+    "statut": {
+     "real_status": 105,
+     "status": 210
+    },
+    "tests": {
+     "tests": 210
+    }
+   },
+   "champs_specifiques": {
+    "article_number": 105,
+    "blockers": 105,
+    "build10_status_change": 105,
+    "canonical_source": 105,
+    "category": 105,
+    "constituent_decision_status_at_source": 420,
+    "constitution_ratified": 420,
+    "construction_status_at_source": 420,
+    "control_mechanism": 105,
+    "decision_authentication": 420,
+    "exact_text_source": 420,
+    "extension": 105,
+    "external_evidence_status_at_source": 420,
+    "external_qualification": 420,
+    "functional_demonstration": 420,
+    "functional_evidence_refs": 420,
+    "historical_matrix_status": 420,
+    "implementation_matrix_row": 105,
+    "implementation_ref": 105,
+    "layer": 105,
+    "legal_qualification_status_at_source": 420,
+    "native_connection_status_at_source": 420,
+    "native_connection_status_s31": 1,
+    "newly_demonstrated": 105,
+    "operational_activation": 420,
+    "product_capabilities": 105,
+    "proofs": 105,
+    "refusal_reasons": 105,
+    "s29_evidence_refs": 30,
+    "s29_limitation": 15,
+    "s30_evidence_refs": 10,
+    "s30_limitation": 10,
+    "s31_evidence_refs": 1,
+    "s31_limitation": 1,
+    "source_docx_sha256": 105,
+    "source_text": 105,
+    "source_text_hash_verified": 105,
+    "source_text_segments": 105,
+    "source_text_sha256": 105,
+    "status_origin": 210,
+    "text_sha256": 105
+   },
+   "familles_de_documents": [
+    "CONSTITUTION_ARTICLE_NATIVE_MAPPING.JSON",
+    "CONSTITUTION_COVERAGE_MATRIX.JSON",
+    "P1_DISPOSITION_RECONCILIATION_S28.JSON",
+    "P1_DISPOSITION_RECONCILIATION_S29.JSON",
+    "P1_DISPOSITION_RECONCILIATION_S30.JSON",
+    "P1_DISPOSITION_RECONCILIATION_S31.JSON"
+   ],
+   "objets": 840
+  },
+  "CAPACITE": {
+   "champs_natifs": {
+    "autorite": {
+     "authority": 8,
+     "autorisation_operationnelle": 27
+    },
+    "entrees": {
+     "domain": 6,
+     "parametres": 30
+    },
+    "fonction": {
+     "fonction_native": 30,
+     "module": 28
+    },
+    "lois_contraintes": {
+     "limite": 27,
+     "limites": 30,
+     "limits": 6,
+     "preconditions": 30
+    },
+    "nom": {
+     "capacite": 27,
+     "name": 46,
+     "nom": 30
+    },
+    "preuves": {
+     "evidence": 46,
+     "observe": 27,
+     "preuves": 30,
+     "sources": 27
+    },
+    "relations": {
+     "sources": 27
+    },
+    "sorties": {
+     "effects": 5,
+     "resultat": 30
+    },
+    "statut": {
+     "etats": 30,
+     "qualification": 63,
+     "status": 134,
+     "statut_P1": 27
+    },
+    "tests": {
+     "lab_test": 15,
+     "tests": 5,
+     "tests_relies": 26
+    },
+    "version": {
+     "version": 45
+    }
+   },
+   "champs_specifiques": {
+    "accepted_variable_range": 20,
+    "acces_client": 27,
+    "accessibility": 33,
+    "activation": 38,
+    "anti_rollback": 1,
+    "appel_natif_observe": 5,
+    "authenticated_client_access": 30,
+    "authority_added_by_BUILD10": 25,
+    "autorisation": 5,
+    "binding": 17,
+    "blocker": 30,
+    "bounds": 1,
+    "build01_contribution": 30,
+    "build02_contribution": 30,
+    "build03_contribution": 30,
+    "build04_contribution": 30,
+    "build05_contribution": 30,
+    "build06_contribution": 15,
+    "build_evidence": 25,
+    "categories_finales": 30,
+    "cli_local_read_only": 30,
+    "client_available": 15,
+    "commande": 30,
+    "commercial_feature": 30,
+    "constructed": 15,
+    "construite": 5,
+    "criteres": 15,
+    "defined": 30,
+    "definie": 5,
+    "demo_fonctionnelle": 5,
+    "details": 2,
+    "domaine": 27,
+    "effective_product_binding": 30,
+    "external_authenticated_client_access": 15,
+    "external_trust": 1,
+    "externally_authenticated_client_access": 15,
+    "functions": 1,
+    "governed_operational_end_to_end": 30,
+    "historic_client_access": 30,
+    "historic_client_end_to_end": 30,
+    "historic_defined": 30,
+    "historical_capability": 30,
+    "impact_types": 1,
+    "implementation": 33,
+    "implemented": 15,
+    "lab_authenticated_access": 15,
+    "latest_source_build": 25,
+    "level": 30,
+    "local_read_only_access": 15,
+    "local_synthetic_end_to_end": 15,
+    "local_synthetic_end_to_end_journey": 30,
+    "native_binding": 16,
+    "native_capability": 30,
+    "native_connection_build06": 15,
+    "natively_connected": 15,
+    "next_build_candidate": 1,
+    "p1": 15,
+    "production_qualified": 15,
+    "qualification_production": 5,
+    "qualified": 15,
+    "raccordee": 5,
+    "reason": 7,
+    "rejouee_dans_la_demonstration_du_22_12": 15,
+    "remaining_dependencies": 30,
+    "remaining_limits": 27,
+    "representation": 33,
+    "route": 20,
+    "score": 1,
+    "state_kinds": 1,
+    "synthetic_demo_coverage": 30,
+    "system_clock": 1,
+    "target_operations": 20,
+    "ui_view": 30,
+    "user_journey": 30,
+    "validation_independant": 5,
+    "verification_automatique": 27,
+    "versions": 20,
+    "width_bits": 20
+   },
+   "familles_de_documents": [
+    "BUILD03_CAPABILITY_DELTA.JSON",
+    "BUILD04_PHASE2_STATUS.JSON",
+    "BUILD05_PHASE2_STATUS.JSON",
+    "BUILD05_PRODUCT_MATRIX.JSON",
+    "BUILD06_PHASE2_STATUS.JSON",
+    "BUILD06_PRODUCT_MATRIX.JSON",
+    "IR_AUTOMATIC_LAW_REUSE_CAMPAIGN.JSON",
+    "IR_CROSS_ENGINE_LAW_TRANSFER.JSON",
+    "IR_LEARNED_LAW_REUSE_RESULTS.JSON",
+    "IR_TINYGRAD_MLIR_LLVM_WASM_CONVERGENCE.JSON",
+    "MATRICE_CAPACITES_MEMORIELLES.JSON",
+    "P1_CAPABILITY_REGISTRY.JSON",
+    "P1_CLI_ENTRYPOINTS.JSON",
+    "P1_COMMERCIAL_FEATURE_COVERAGE_MATRIX.JSON",
+    "P1_COMMERCIAL_NATIVE_COVERAGE_MATRIX.JSON",
+    "P1_NATIVE_CAPABILITY_REGISTRY.JSON",
+    "P1_NATIVE_CONNECTION_MATRIX.JSON",
+    "P1_PRODUCT_CAPABILITY_MATRIX.JSON",
+    "P1_WHITE_PAPER_PRODUCT_MAPPING.JSON",
+    "TECHNOLOGY_QUALIFICATION.JSON"
+   ],
+   "objets": 324
+  },
+  "CLASSE_DECLAREE": {
+   "champs_natifs": {
+    "entrees": {
+     "domain": 6
+    },
+    "nom": {
+     "name": 12
+    },
+    "statut": {
+     "status": 17
+    }
+   },
+   "champs_specifiques": {
+    "class": 5,
+    "compatible_antecedents": 6,
+    "profile": 11,
+    "reason": 6,
+    "reconstructed_result": 6,
+    "requires": 5,
+    "residual_needed_for_exact_source": 6,
+    "scope": 6,
+    "source_history": 6
+   },
+   "familles_de_documents": [
+    "IR_COMPATIBLE_ANTECEDENT_CLASSES.JSON",
+    "IR_REVERSE_RECONSTRUCTION_CONTRACTS.JSON",
+    "REVERSE_CLASSIFICATION.JSON"
+   ],
+   "objets": 23
+  },
+  "COMPOSITION": {
+   "champs_natifs": {
+    "lois_contraintes": {
+     "postconditions": 6,
+     "preconditions": 6
+    },
+    "sorties": {
+     "result": 3
+    },
+    "statut": {
+     "status": 6
+    }
+   },
+   "champs_specifiques": {
+    "candidate": 2,
+    "codex1_match": 1,
+    "codex2_cardinality": 1,
+    "evidence_refs": 6,
+    "source_space": 6,
+    "step": 4,
+    "steps": 6,
+    "target_space": 6
+   },
+   "familles_de_documents": [
+    "IR_CROSS_CODEX_EXECUTABLE_COMPOSITION.JSON",
+    "IR_LEARNED_RULES_PROVENANCE.JSON",
+    "IR_NATIVE_ROUNDTRIP_RESULTS.JSON",
+    "IR_STRUCTURAL_LEARNING_DEMONSTRATOR.JSON"
+   ],
+   "objets": 10
+  },
+  "CONCEPT": {
+   "champs_natifs": {
+    "entrees": {
+     "domain": 50
+    },
+    "nom": {
+     "fr": 50
+    },
+    "objectif": {
+     "role": 8
+    },
+    "statut": {
+     "status": 10
+    }
+   },
+   "champs_specifiques": {
+    "canon_key": 8,
+    "canonical_path": 8,
+    "canonicalization_needed": 8,
+    "codex1": 10,
+    "codex2": 10,
+    "convergence": 10,
+    "core_parent_evidence_status": 8,
+    "decision_authority": 8,
+    "divergence": 10,
+    "en": 50,
+    "evidence_status": 8,
+    "finding": 10,
+    "geometry": 50,
+    "hanzi": 50,
+    "ir_hint": 50,
+    "irreducibility_status": 10,
+    "likely_level": 10,
+    "math": 50,
+    "minimum_candidate_structure": 10,
+    "notes": 8,
+    "primary_or_support": 8,
+    "readonly": 8,
+    "runtime_allowed_now": 8,
+    "sha256": 8,
+    "source_path_original": 8,
+    "totem": 50,
+    "zip_evidence_status": 8
+   },
+   "familles_de_documents": [
+    "EVIDENCE_MAP.JSON",
+    "IR_CROSS_CODEX_CONVERGENCE_MATRIX.JSON",
+    "IR_MINIMAL_PRIMITIVESS.JSON",
+    "REVERSE_OS_INTERLANGUAGE_CANON.JSON"
+   ],
+   "objets": 78
+  },
+  "CONNECTEUR": {
+   "champs_natifs": {
+    "autorite": {
+     "permissions_required": 70
+    },
+    "nom": {
+     "name": 83
+    },
+    "statut": {
+     "stage": 70,
+     "status": 24
+    }
+   },
+   "champs_specifiques": {
+    "auth_mode": 70,
+    "auth_required": 18,
+    "auth_type": 13,
+    "connection_status": 13,
+    "connector_built": 13,
+    "events": 6,
+    "examples": 18,
+    "external_prerequisites": 13,
+    "guid": 6,
+    "local_available": 70,
+    "objects": 13,
+    "official_scopes": 13,
+    "operations": 70,
+    "provider": 19,
+    "readiness_state": 13,
+    "real_connection_observed": 70
+   },
+   "familles_de_documents": [
+    "CONNECTOR_CAPABILITY_MATRIX.JSON",
+    "EXTERNAL_AUTHENTICATION_READINESS_MATRIX.JSON",
+    "IR_ETW_AUTHENTIC_FIELD_SCHEMA_ACQUISITION.JSON",
+    "NOVA_COMMERCE_DEMO_DATA_MANIFEST.JSON",
+    "P1_NATIVE_CONNECTION_MATRIX.JSON",
+    "UNIVERSAL_CONNECTOR_REGISTRY.JSON"
+   ],
+   "objets": 120
+  },
+  "CONTRAINTE": {
+   "champs_natifs": {
+    "entrees": {
+     "domain_json": 46
+    },
+    "fonction": {
+     "predicate": 95
+    },
+    "historique": {
+     "created_utc": 46,
+     "origin": 48
+    },
+    "lois_contraintes": {
+     "condition": 46,
+     "invalidation_json": 46,
+     "preconditions_json": 46,
+     "predicate_json": 46
+    },
+    "preuves": {
+     "counterexamples_json": 46,
+     "formal_proof": 2,
+     "qualification_json": 46
+    },
+    "relations": {
+     "consumers_json": 46,
+     "source": 3
+    },
+    "statut": {
+     "qualification": 46,
+     "qualification_status": 26,
+     "status": 54
+    },
+    "tests": {
+     "holdout_support": 46,
+     "validation": 3
+    },
+    "version": {
+     "version": 46
+    }
+   },
+   "champs_specifiques": {
+    "cause_class": 26,
+    "codex1_domain": 1,
+    "codex1_evidence": 1,
+    "codex2_applicability": 3,
+    "codex2_runtime_consumed": 3,
+    "consumer": 2,
+    "diagnostic_evidence": 26,
+    "exception_message": 26,
+    "exception_type": 26,
+    "extracted": 3,
+    "holdout_counterexample_ids": 46,
+    "holdout_precision": 46,
+    "holdout_qualified": 46,
+    "holdout_target_count": 46,
+    "input_graph_sha256": 26,
+    "left_path": 2,
+    "native_basis": 2,
+    "native_callback_source_sha256": 26,
+    "native_contract": 2,
+    "native_pattern": 26,
+    "newly_requalified": 6,
+    "non_negotiable": 1,
+    "predicate_sha256": 46,
+    "right_path": 2,
+    "satisfied": 1,
+    "scope": 46,
+    "scope_json": 46,
+    "target_outcome": 46,
+    "training_examples": 2,
+    "training_observations": 2,
+    "training_precision": 46,
+    "training_source_sha256": 46,
+    "training_support": 46,
+    "training_target_count": 46,
+    "witness_generation_status": 26
+   },
+   "familles_de_documents": [
+    "DEMO_C_CONSERVATION.JSON",
+    "IR_CROSS_CODEX_LEARNED_CONSTRAINT_REUSE.JSON",
+    "IR_GENERIC_STRUCTURAL_CONSTRAINT_INDUCTION.JSON",
+    "IR_LEARNED_STRUCTURAL_CONSTRAINT_CONSUMPTION.JSON",
+    "IR_NATIVE_CONSTRAINT_LEARNING_MATRIX.JSON",
+    "IR_PERSISTENT_STRUCTURAL_KNOWLEDGE_REGISTRY.JSON",
+    "IR_REWRITE_PRECONDITION_ACQUISITION.JSON",
+    "IR_TYPED_ANTI_UNIFICATION_RESULTS.JSON"
+   ],
+   "objets": 135
+  },
+  "CONTRAT": {
+   "champs_natifs": {
+    "entrees": {
+     "domain": 3,
+     "parameter_types": 90
+    },
+    "fonction": {
+     "operation": 5
+    },
+    "garanties": {
+     "invariants": 6
+    },
+    "historique": {
+     "provenance": 6
+    },
+    "lois_contraintes": {
+     "conditions": 2,
+     "constraints": 30,
+     "losses": 6,
+     "postconditions": 6,
+     "preconditions": 13
+    },
+    "objectif": {
+     "definition": 3
+    },
+    "relations": {
+     "composition": 6
+    },
+    "sorties": {
+     "codomain": 3,
+     "result": 1
+    },
+    "statut": {
+     "qualification": 6,
+     "status": 19
+    },
+    "tests": {
+     "tests": 1
+    }
+   },
+   "champs_specifiques": {
+    "archive_crc": 1,
+    "archive_sha256": 1,
+    "business_behavior_invoked": 30,
+    "callback_source_sha256": 189,
+    "candidate_law": 1,
+    "canonical": 6,
+    "cardinality": 186,
+    "cardinality_is_two": 1,
+    "codex2_engine_reused_without_reimplementation": 1,
+    "common_envelope_validation": 1,
+    "complete_matcher_status": 189,
+    "cross_family_reuse": 1,
+    "direct_upat_match": 189,
+    "directions": 186,
+    "envelope_composition_preserved": 1,
+    "envelope_qualification_preserved": 1,
+    "input": 30,
+    "integer_interval_ge_2_and_le_1": 1,
+    "interface": 30,
+    "interop_profile": 1,
+    "invalid_or_unsupported_variable": 1,
+    "length_equals_one": 1,
+    "member": 30,
+    "method": 1,
+    "native_type_checked": 189,
+    "negative_relations": 1,
+    "no_parallel_predicate_engine": 1,
+    "nullable": 186,
+    "occurrence_id": 186,
+    "output": 30,
+    "overflow": 1,
+    "pops": 7,
+    "predicate_fragments": 1,
+    "pushes": 7,
+    "recursive_pattern": 189,
+    "relation_exists_in_observed_set": 1,
+    "result_bits": 1,
+    "reused_runtime": 1,
+    "root_operations": 189,
+    "runtime_to_lean_binding": 1,
+    "safety": 1,
+    "satisfiability_outside_interval_fragment": 1,
+    "schema": 8,
+    "scope": 5,
+    "semantic_preconditions_complete": 189,
+    "sha256": 5,
+    "shape_sha256": 186,
+    "signed_overflow": 1,
+    "source_archive": 1,
+    "source_loaded_from_verified_archive": 1,
+    "source_pointer": 186,
+    "source_representation": 6,
+    "target_representation": 6,
+    "use": 5,
+    "width": 2,
+    "witness_provenance": 30
+   },
+   "familles_de_documents": [
+    "BUILD02_SOURCE_MANIFEST.JSON",
+    "IR_COMPLEX_INDUSTRIAL_CONTRACT_CAMPAIGN.JSON",
+    "IR_CROSS_CODEX_EXECUTABLE_INTEROPERABILITY.JSON",
+    "IR_CROSS_CODEX_RECURSIVE_INTEROPERABILITY.JSON",
+    "IR_EQUIVALENCE_CONTRACTS.JSON",
+    "IR_MACHINE_ARITHMETIC_CONTRACTS.JSON",
+    "IR_NATIVE_INTROSPECTION_CONTRACT_CONSUMPTION.JSON",
+    "IR_NATIVE_TYPE_AND_ARITY_CONTRACTS.JSON",
+    "IR_REVERSE_RECONSTRUCTION_CONTRACTS.JSON",
+    "IR_WASM_TYPED_STACK_TRANSITION_LAWS.JSON"
+   ],
+   "objets": 438
+  },
+  "CONTRE_EXEMPLE": {
+   "champs_natifs": {
+    "objectif": {
+     "distinction": 41
+    }
+   },
+   "champs_specifiques": {
+    "candidate_recovery": 8,
+    "classification": 26,
+    "irreducibility_proved": 18,
+    "loss_if_projected_to_token_only": 8,
+    "model_a_status": 23,
+    "model_b_status": 23,
+    "model_c_status": 23,
+    "pair": 8,
+    "preserving_structure": 18,
+    "runtime_or_universal_claim": 23,
+    "shared_primitive": 8,
+    "source_pair": 18,
+    "source_variants": 23,
+    "token_only_result": 18
+   },
+   "familles_de_documents": [
+    "IR_DEDUPLICATED_COUNTEREXAMPLES.JSON",
+    "IR_REVERSE_COUNTEREXAMPLES.JSON"
+   ],
+   "objets": 49
+  },
+  "CORRESPONDANCE_NATIVE": {
+   "champs_natifs": {
+    "lois_contraintes": {
+     "constraints": 24
+    },
+    "preuves": {
+     "evidence": 4
+    },
+    "relations": {
+     "from": 4,
+     "to": 4
+    },
+    "statut": {
+     "status": 34
+    }
+   },
+   "champs_specifiques": {
+    "candidate_primitive": 24,
+    "effect_scope": 24,
+    "epistemic_status": 24,
+    "ir": 6,
+    "native_opcode": 24,
+    "operator_contract": 24,
+    "relation_scope": 24,
+    "representation_category": 24,
+    "tinygrad_ops": 6,
+    "type_scope": 24,
+    "why": 6
+   },
+   "familles_de_documents": [
+    "IR_APPLICATION_REPRESENTATION_CORRESPONDENCE.JSON",
+    "IR_CORRESPONDENCE.JSON",
+    "IR_PRIMITIVE_OPCODE_COMPATIBILITY.JSON"
+   ],
+   "objets": 34
+  },
+  "DECISION": {
+   "champs_natifs": {
+    "historique": {
+     "source_sha256": 12
+    },
+    "relations": {
+     "source": 12
+    }
+   },
+   "champs_specifiques": {
+    "activation_or_execution_authority": 12,
+    "new_act_or_signature_created_by_BUILD10": 12,
+    "status_in_source": 12
+   },
+   "familles_de_documents": [
+    "CONSTITUENT_DECISIONS_REGISTRY.JSON"
+   ],
+   "objets": 12
+  },
+  "DEPENDANCE_EXTERNE": {
+   "champs_natifs": {
+    "dependances": {
+     "dependency": 2
+    },
+    "fonction": {
+     "module": 15
+    },
+    "nom": {
+     "name": 6
+    },
+    "preuves": {
+     "preuve": 8
+    },
+    "relations": {
+     "source": 9
+    },
+    "statut": {
+     "qualification": 5,
+     "status": 5
+    },
+    "version": {
+     "version": 5
+    }
+   },
+   "champs_specifiques": {
+    "acquis_reels": 5,
+    "action": 5,
+    "annonce": 5,
+    "availability": 3,
+    "blocks": 2,
+    "bytes": 9,
+    "classification": 9,
+    "consumers": 15,
+    "dependance_P1": 5,
+    "distribution": 15,
+    "ecart_reel": 5,
+    "effect": 2,
+    "garantie_noyau": 8,
+    "garanties_existantes": 5,
+    "owner": 1,
+    "package": 1,
+    "paths": 1,
+    "private_key_marker_found": 9,
+    "reason": 4,
+    "sha256": 9,
+    "sha256_in_shared_worktree": 1,
+    "utilisee_par": 8
+   },
+   "familles_de_documents": [
+    "DEPENDENCIES.JSON",
+    "DEPENDENCIES_AND_BLOCKERS.JSON",
+    "IR_DEPENDENCY_INVENTORY.JSON",
+    "NATIVE_DEPENDENCY_CLOSURE_MATRIX.JSON",
+    "P1_KERNEL_DEPENDENCIES.JSON",
+    "P1_S35_S36_NATIVE_CONVERGENCE_RESULTS.JSON",
+    "T10_8F4D_EXPLICIT_CANONICAL_BINDINGS_MANIFEST.JSON"
+   ],
+   "objets": 51
+  },
+  "ECART": {
+   "champs_natifs": {
+    "autorite": {
+     "autorisation_operationnelle": 27
+    },
+    "entrees": {
+     "parametres": 15
+    },
+    "fonction": {
+     "fonction_native": 15,
+     "module": 52
+    },
+    "lois_contraintes": {
+     "condition": 14,
+     "limite": 27,
+     "limites": 15,
+     "preconditions": 15
+    },
+    "nom": {
+     "capacite": 27,
+     "nom": 15
+    },
+    "objectif": {
+     "distinction": 10,
+     "objet": 19,
+     "role": 52
+    },
+    "preuves": {
+     "evidence": 10,
+     "preuves": 15
+    },
+    "relations": {
+     "source": 19
+    },
+    "sorties": {
+     "resultat": 15
+    },
+    "statut": {
+     "etats": 15,
+     "statut_P1": 27
+    },
+    "tests": {
+     "tests_relies": 26
+    }
+   },
+   "champs_specifiques": {
+    "acces_client": 27,
+    "activation_operationnelle": 105,
+    "alphabet_insufficiency_established": 60,
+    "alphabet_irreducible": 10,
+    "candidate_remedy": 10,
+    "categories_finales": 15,
+    "classification": 70,
+    "commande": 15,
+    "domaine": 27,
+    "ecart_restant": 5,
+    "fonctionnellement_demontree_en_laboratoire": 105,
+    "issue": 60,
+    "native_structure": 60,
+    "nature": 14,
+    "next_evidence": 60,
+    "preuve_formelle": 105,
+    "preuves_observees": 27,
+    "quoi": 14,
+    "raccordement": 5,
+    "ratifiee": 105,
+    "rejouee_dans_la_demonstration_du_22_12": 15,
+    "statut_historique_R08": 105
+   },
+   "familles_de_documents": [
+    "IR_STRUCTURAL_GAPS.JSON",
+    "P1_INTERFACE_CONNECTION_DOSSIER.JSON",
+    "P1_REMAINING_WORK.JSON"
+   ],
+   "objets": 288
+  },
+  "EQUIVALENCE": {
+   "champs_natifs": {
+    "entrees": {
+     "domain": 66
+    },
+    "nom": {
+     "name": 6
+    },
+    "preuves": {
+     "proof_status": 36
+    },
+    "relations": {
+     "members": 40,
+     "profile_ids": 51
+    },
+    "statut": {
+     "qualification_status": 26,
+     "status": 2
+    }
+   },
+   "champs_specifiques": {
+    "criterion": 6,
+    "equivalence_kind": 4,
+    "equivalence_theorem": 2,
+    "legacy_typed_pair_keys": 25,
+    "native_dtypes": 26,
+    "normal_form": 40,
+    "observations": 26,
+    "profiles": 2,
+    "proof_scope": 4,
+    "provenance_count": 51,
+    "typed_pair_keys": 25
+   },
+   "familles_de_documents": [
+    "IR_ACTIVE_EXPRESSION_EQUIVALENCE_CLASSES.JSON",
+    "IR_AUTOMATIC_LAW_REUSE_CAMPAIGN.JSON",
+    "IR_CEGIS_ITERATIVE_SYNTHESIS_RESULTS.JSON",
+    "IR_CROSS_ENGINE_LAW_TRANSFER.JSON",
+    "IR_EQUIVALENCE_CONTRACTS.JSON",
+    "IR_GENERIC_ACTIVE_LAW_ACQUISITION_RESULTS.JSON",
+    "IR_LEARNED_LAW_REUSE_RESULTS.JSON",
+    "IR_MATHEMATICAL_EQUIVALENCE_CLASSES.JSON",
+    "IR_SYMBOLIC_EQUIVALENCE_CLASSES.JSON",
+    "IR_SYMBOLIC_EXPRESSION_SYNTHESIS_RESULTS.JSON",
+    "IR_SYNTHESIS_BUDGET_CONFORMANCE.JSON",
+    "IR_TINYGRAD_MLIR_LLVM_WASM_CONVERGENCE.JSON"
+   ],
+   "objets": 125
+  },
+  "FONCTION_CLI": {
+   "champs_natifs": {
+    "autorite": {
+     "limites_d_autorite": 16
+    },
+    "entrees": {
+     "entrees": 16,
+     "parametres": 57
+    },
+    "fonction": {
+     "fonctions_natives": 132
+    },
+    "lois_contraintes": {
+     "erreurs": 16,
+     "limites": 132,
+     "preconditions": 148,
+     "refus_et_erreurs": 132
+    },
+    "nom": {
+     "name": 6
+    },
+    "objectif": {
+     "resume": 132,
+     "role": 16
+    },
+    "preuves": {
+     "preuves": 148
+    },
+    "relations": {
+     "source": 16
+    },
+    "sorties": {
+     "effet": 148,
+     "sortie": 132,
+     "sorties": 16
+    }
+   },
+   "champs_specifiques": {
+    "codes_de_sortie": 16,
+    "commande": 66,
+    "commandes": 8,
+    "groupes": 2,
+    "line": 6,
+    "present": 6
+   },
+   "familles_de_documents": [
+    "MATRICE_CAPACITES_MEMORIELLES.JSON",
+    "P1_FUNCTION_METADATA.JSON",
+    "P1_FUNCTION_REFERENCE.JSON",
+    "P1_ZONES_METADATA.JSON"
+   ],
+   "objets": 154
+  },
+  "GARANTIE": {
+   "champs_natifs": {
+    "garanties": {
+     "garantie": 20
+    },
+    "lois_contraintes": {
+     "limite": 20
+    },
+    "preuves": {
+     "preuve": 20
+    }
+   },
+   "champs_specifiques": {
+    "mecanisme_natif": 20
+   },
+   "familles_de_documents": [
+    "MATRICE_GARANTIES_OPERATIONNELLES.JSON"
+   ],
+   "objets": 20
+  },
+  "INVARIANT": {
+   "champs_natifs": {
+    "dependances": {
+     "native_source": 10
+    },
+    "nom": {
+     "name": 14
+    },
+    "preuves": {
+     "formal_proof": 5,
+     "source_refs": 5
+    },
+    "statut": {
+     "status": 24
+    }
+   },
+   "champs_specifiques": {
+    "constitutional_semantics_or_activation_inferred": 10,
+    "invariant": 5,
+    "profile": 5,
+    "transform": 4,
+    "value": 10
+   },
+   "familles_de_documents": [
+    "IR_INVARIANT_RESEARCH.JSON",
+    "LAWS_RULES_INVARIANTS_REGISTRY.JSON"
+   ],
+   "objets": 29
+  },
+  "LOI": {
+   "champs_natifs": {
+    "dependances": {
+     "native_source": 1
+    },
+    "entrees": {
+     "domain": 119,
+     "domain_type": 6
+    },
+    "fonction": {
+     "operator": 6,
+     "rule": 2
+    },
+    "garanties": {
+     "equivalence_contract": 44
+    },
+    "historique": {
+     "origin": 44,
+     "provenance": 6
+    },
+    "lois_contraintes": {
+     "articles": 6,
+     "conditions_required": 6,
+     "losses": 1,
+     "postconditions": 6,
+     "preconditions": 7,
+     "refusal": 6
+    },
+    "nom": {
+     "law": 12,
+     "name": 6
+    },
+    "preuves": {
+     "evidence": 7,
+     "formal_proof": 1,
+     "source_refs": 3
+    },
+    "relations": {
+     "observation_identities": 26,
+     "profile_ids": 15,
+     "source": 41
+    },
+    "sorties": {
+     "codomain": 50,
+     "codomain_type": 6,
+     "effects": 6,
+     "result": 6,
+     "result_math": 6,
+     "resultat": 1
+    },
+    "statut": {
+     "capitalization_status": 26,
+     "qualification": 60,
+     "qualification_status": 26,
+     "status": 83
+    }
+   },
+   "champs_specifiques": {
+    "behavioral_execution": 44,
+    "candidate_ir_input_node_opcodes": 44,
+    "candidate_ir_input_primitives": 44,
+    "candidate_ir_output_node_opcodes": 44,
+    "candidate_ir_output_primitives": 44,
+    "candidate_ir_schema": 44,
+    "candidate_profiles": 6,
+    "capitalized": 37,
+    "cle": 1,
+    "commande": 1,
+    "common_math_representation": 44,
+    "consumed_by_BUILD10": 4,
+    "consumed_by_existing_mechanism": 15,
+    "domain_basis": 37,
+    "duree_secondes": 1,
+    "echecs": 1,
+    "equivalence": 1,
+    "etablit": 1,
+    "executant": 1,
+    "general_math_theorem": 44,
+    "indicateur": 1,
+    "input_candidate_ir_sha256": 44,
+    "input_uop_graph_sha256": 44,
+    "inverse": 6,
+    "machine": 1,
+    "main_au_moment_du_rapport": 1,
+    "mathematical_qualification": 2,
+    "n_etablit_pas": 1,
+    "native_conditions_missing": 15,
+    "native_contract": 1,
+    "native_enforcement_demonstrated_by_BUILD10": 3,
+    "native_gio_dbus_accepted": 8,
+    "native_gio_dbus_refused": 2,
+    "native_transfer_selectable": 15,
+    "nature_de_la_preuve": 1,
+    "output_candidate_ir_sha256": 44,
+    "output_uop_graph_sha256": 44,
+    "pass": 1,
+    "postcondition": 2,
+    "precondition": 2,
+    "preserved": 6,
+    "projection_source": 44,
+    "qualification_levels": 1,
+    "qualification_requirements": 2,
+    "rapporte_le": 1,
+    "record_sha256": 44,
+    "recursive_constraint_refused": 6,
+    "result_expression": 59,
+    "result_expression_sha256": 37,
+    "result_graph_sha256": 37,
+    "reversible": 8,
+    "scope": 5,
+    "selected_route_count": 6,
+    "selection_profile": 1,
+    "selection_status": 26,
+    "sortie_rapportee": 1,
+    "source_expression": 59,
+    "source_expression_sha256": 37,
+    "source_graph_sha256": 37,
+    "source_math": 6,
+    "source_path": 4,
+    "source_variables": 37,
+    "target": 41,
+    "test": 1,
+    "test_historique_ferme": 1,
+    "transfer_status": 6,
+    "unchanged_empty_container": 2,
+    "universal_property_claimed": 6,
+    "value_changed": 2
+   },
+   "familles_de_documents": [
+    "IR_ACTIVE_BOUNDED_LAW_CAPITALIZATION.JSON",
+    "IR_AUTOMATIC_LAW_REUSE_CAMPAIGN.JSON",
+    "IR_CROSS_ENGINE_LAW_TRANSFER.JSON",
+    "IR_DBUS_BINARY_FORMATION_LAWS.JSON",
+    "IR_EXECUTABLE_LAW_PROMOTION_RESULTS.JSON",
+    "IR_EXECUTABLE_TRANSFORMATION_CONTRACTS.JSON",
+    "IR_GENERIC_ACTIVE_LAW_ACQUISITION_RESULTS.JSON",
+    "IR_INDUSTRIAL_LAW_EXTRACTION_MATRIX.JSON",
+    "IR_INDUSTRIAL_LAW_TRANSFER_MATRIX.JSON",
+    "IR_LEARNED_LAW_REGISTRY.JSON",
+    "IR_LEARNED_LAW_REUSE_RESULTS.JSON",
+    "IR_LLVM_MLIR_MATHEMATICAL_LAW_RESULTS.JSON",
+    "IR_MATHEMATICAL_LAW_FAMILIES.JSON",
+    "IR_RECURSIVE_FORMATION_LAW_REGISTRY.JSON",
+    "IR_STRUCTURAL_LAW_ACTIVE_REGISTRY.JSON",
+    "IR_STRUCTURAL_TRANSFORMATION_LAW_REGISTRY.JSON",
+    "IR_TINYGRAD_MLIR_LLVM_WASM_CONVERGENCE.JSON",
+    "IR_TRANSFORMATION_LAWS.JSON",
+    "LAWS_RULES_INVARIANTS_REGISTRY.JSON",
+    "P1_FOUNDER_QUALIFICATIONS.JSON"
+   ],
+   "objets": 173
+  },
+  "MECANISME": {
+   "champs_natifs": {
+    "autorite": {
+     "authority": 14
+    },
+    "dependances": {
+     "dependencies": 10
+    },
+    "fonction": {
+     "component": 19,
+     "module": 11
+    },
+    "lois_contraintes": {
+     "contract": 16,
+     "limits": 11
+    },
+    "nom": {
+     "nom": 5
+    },
+    "preuves": {
+     "evidence": 5
+    },
+    "relations": {
+     "source": 14
+    },
+    "sorties": {
+     "result": 5
+    },
+    "statut": {
+     "state": 5,
+     "status": 14
+    }
+   },
+   "champs_specifiques": {
+    "available": 12,
+    "bytes": 5,
+    "called": 12,
+    "classification": 5,
+    "compatible": 12,
+    "connection": 5,
+    "executed": 5,
+    "functions": 4,
+    "implementation": 5,
+    "integration": 14,
+    "invoked": 11,
+    "mode": 12,
+    "ne_protege_pas": 5,
+    "ou": 5,
+    "owner": 11,
+    "preconditions_missing": 5,
+    "proof": 11,
+    "protege": 5,
+    "reason_or_limit": 12,
+    "sha256": 9,
+    "worktree_file_sha256": 11
+   },
+   "familles_de_documents": [
+    "ARCHITECTURAL_JURISDICTION_MAP.JSON",
+    "BUILD06_NATIVE_SUBMISSION_MATRIX.JSON",
+    "CONFIGURATION_REFERENCE.JSON",
+    "NATIVE_INVOCATION_MATRIX.JSON",
+    "OBSIDURE_REUSE_MATRIX.JSON",
+    "P1_OBSIDURE_CONFINEMENT.JSON",
+    "T10_4A_AUTOMATIC_FRACTAL_ACTIVATION_MANIFEST.JSON"
+   ],
+   "objets": 56
+  },
+  "MODELE": {
+   "champs_natifs": {
+    "dependances": {
+     "dependances": 4
+    },
+    "lois_contraintes": {
+     "limites": 4
+    },
+    "nom": {
+     "nom": 4
+    },
+    "objectif": {
+     "description": 4
+    }
+   },
+   "champs_specifiques": {
+    "anti_rollback": 4,
+    "correspondance_protocole": 4,
+    "cout": 4,
+    "independance": 4,
+    "portabilite": 4,
+    "recuperation": 4
+   },
+   "familles_de_documents": [
+    "P1_C26_ASSURANCE_MODELS.JSON"
+   ],
+   "objets": 4
+  },
+  "MOTIF_NATIF": {
+   "champs_natifs": {
+    "lois_contraintes": {
+     "conditions": 189
+    },
+    "statut": {
+     "status": 189
+    }
+   },
+   "champs_specifiques": {
+    "accessible": 189,
+    "active_matcher_evidence": 189,
+    "callback": 189,
+    "direct_callback_profile_overlap": 189,
+    "expression_reconstructed_from_match": 189,
+    "formal_qualification": 189,
+    "general_law_generated_from_pattern": 189,
+    "industrial_reuse": 189,
+    "matcher_profile_constructed": 189,
+    "matcher_transformation_observed": 189,
+    "motif_sha256": 118,
+    "native_operations": 189,
+    "occurrences": 118,
+    "preconditions_fully_identified": 189,
+    "recursive_motif_sha256": 189,
+    "recursive_structure_extracted": 189
+   },
+   "familles_de_documents": [
+    "IR_NATIVE_PATTERN_QUALIFICATION_MATRIX.JSON",
+    "IR_PATTERN_DEDUPLICATION_MATRIX.JSON"
+   ],
+   "objets": 307
+  },
+  "NIVEAU_COMMERCIAL": {
+   "champs_natifs": {
+    "nom": {
+     "capacite": 2,
+     "nom": 3,
+     "title": 6
+    }
+   },
+   "champs_specifiques": {
+    "commercial_status": 6,
+    "fonctionnalites_p1": 3,
+    "level": 6,
+    "scope": 6
+   },
+   "familles_de_documents": [
+    "P1_COMMERCIAL_FEATURE_COVERAGE_MATRIX.JSON",
+    "P1_COMMERCIAL_SCOPE.JSON",
+    "P1_WHITE_PAPER_PRODUCT_MAPPING.JSON"
+   ],
+   "objets": 9
+  },
+  "NOEUD_DEPENDANCE": {
+   "champs_natifs": {
+    "objectif": {
+     "role": 10
+    },
+    "relations": {
+     "source": 88
+    },
+    "statut": {
+     "state": 96,
+     "status": 6
+    }
+   },
+   "champs_specifiques": {
+    "authorizing": 5,
+    "label": 5
+   },
+   "familles_de_documents": [
+    "DEPENDENCY_GRAPH.JSON"
+   ],
+   "objets": 109
+  },
+  "OBLIGATION_FORMELLE": {
+   "champs_natifs": {
+    "entrees": {
+     "domain": 195
+    },
+    "nom": {
+     "name": 14
+    },
+    "objectif": {
+     "claim": 11,
+     "proposition": 4,
+     "statement": 52
+    },
+    "preuves": {
+     "axioms": 14,
+     "lean_theorem": 15
+    },
+    "relations": {
+     "profile_ids": 45,
+     "relation": 59,
+     "source": 15
+    },
+    "sorties": {
+     "result": 15
+    },
+    "statut": {
+     "status": 278
+    }
+   },
+   "champs_specifiques": {
+    "layer": 12,
+    "native_result_expression": 8,
+    "native_source_expression": 8,
+    "normal_form": 146,
+    "normal_form_equality": 30,
+    "operator_mapping_contract": 22,
+    "profile": 30,
+    "property": 15,
+    "reason": 22,
+    "result_expression": 22,
+    "runtime_conformance": 176,
+    "source_expression": 22,
+    "source_expression_sha256": 146,
+    "source_result_type": 22,
+    "theorem": 15,
+    "variables": 30,
+    "width_condition": 4
+   },
+   "familles_de_documents": [
+    "IR_GENERATED_BITVECTOR_OBLIGATIONS.JSON",
+    "IR_GENERATED_FORMAL_OBLIGATIONS.JSON",
+    "IR_GENERATED_FORMAL_OBLIGATIONS_REPLAY.JSON",
+    "IR_GENERATED_TYPED_FORMAL_OBLIGATIONS.JSON",
+    "IR_LLVM_MLIR_MATHEMATICAL_LAW_RESULTS.JSON",
+    "IR_MLIR_LEAN_INTEGER_LAW_QUALIFICATION.JSON",
+    "IR_SUFFICIENCY_FORMAL_OBLIGATIONS.JSON"
+   ],
+   "objets": 301
+  },
+  "OPERATION_NATIVE": {
+   "champs_natifs": {
+    "fonction": {
+     "native_op": 79,
+     "operator": 7
+    },
+    "lois_contraintes": {
+     "contract": 10
+    },
+    "sorties": {
+     "effects": 2,
+     "result": 2
+    },
+    "statut": {
+     "mapping_status": 79,
+     "status": 17
+    }
+   },
+   "champs_specifiques": {
+    "arity": 12,
+    "candidate_ir_primitive": 79,
+    "modes": 2,
+    "native_families": 79,
+    "profile": 2,
+    "token": 7
+   },
+   "familles_de_documents": [
+    "IR_OPERATOR_SEMANTICS.JSON",
+    "TINYGRAD_OPS_0_14_0.JSON"
+   ],
+   "objets": 96
+  },
+  "ORGANE": {
+   "champs_natifs": {
+    "autorite": {
+     "authority": 5,
+     "authority_activated": 32
+    },
+    "lois_contraintes": {
+     "limitations": 5
+    },
+    "preuves": {
+     "proof_refs": 16,
+     "sources": 5
+    },
+    "relations": {
+     "sources": 5
+    },
+    "sorties": {
+     "effects": 5,
+     "result": 1
+    },
+    "statut": {
+     "construction_state": 16,
+     "observed_state": 16,
+     "status": 21
+    },
+    "tests": {
+     "historical_or_targeted_invocation_test_refs": 13
+    }
+   },
+   "champs_specifiques": {
+    "build10_integrated_demo_invoked": 16,
+    "byteorder": 1,
+    "codex2_api": 2,
+    "connection_state": 16,
+    "contract_source": 16,
+    "decoded": 1,
+    "encoded": 1,
+    "implementation": 5,
+    "independent_qualification": 16,
+    "input_output_relation": 5,
+    "postcondition": 1,
+    "reported_responsibility": 5,
+    "runtime_invocation": 16,
+    "source_mentioned": 16,
+    "source_ref": 16,
+    "width": 1
+   },
+   "familles_de_documents": [
+    "ARCHITECTURAL_JURISDICTION_MAP.JSON",
+    "CONSTITUTIONAL_ORGANS_REGISTRY.JSON",
+    "IR_CROSS_CODEX_SHARED_MATHEMATICAL_ORGANS.JSON"
+   ],
+   "objets": 39
+  },
+  "REGLE": {
+   "champs_natifs": {
+    "autorite": {
+     "authority_level": 18
+    },
+    "entrees": {
+     "domain": 8
+    },
+    "fonction": {
+     "component": 6,
+     "rule": 31
+    },
+    "garanties": {
+     "preserves": 2
+    },
+    "historique": {
+     "origin": 36
+    },
+    "lois_contraintes": {
+     "condition": 6,
+     "constraints": 5,
+     "limits": 6,
+     "preconditions": 4
+    },
+    "nom": {
+     "name": 6
+    },
+    "preuves": {
+     "evidence": 6,
+     "proof_status": 9,
+     "source_refs": 3
+    },
+    "relations": {
+     "from": 6,
+     "source": 3
+    },
+    "sorties": {
+     "result": 13
+    },
+    "statut": {
+     "status": 60
+    },
+    "version": {
+     "version": 18
+    }
+   },
+   "champs_specifiques": {
+    "candidate": 6,
+    "causality_inferred": 1,
+    "compression_claimed": 1,
+    "counterexamples_checked": 6,
+    "cycles": 1,
+    "derivation": 3,
+    "direct_edge_preserved": 2,
+    "distinct_mutated_signatures": 1,
+    "distinct_signatures": 1,
+    "evidence_id": 6,
+    "examples_checked": 6,
+    "formation": 5,
+    "generated_derivation_terms": 1,
+    "generated_mutations": 1,
+    "intrinsic_reverse_passed": 1,
+    "left": 6,
+    "native_enforcement_demonstrated_by_BUILD10": 3,
+    "native_observation_claimed": 4,
+    "native_type_acceptances": 1,
+    "native_valid_tuple_removals": 1,
+    "native_value_constructions": 1,
+    "not": 1,
+    "path_composition": 6,
+    "profile": 6,
+    "qualification_limit": 1,
+    "reference": 6,
+    "relation_kind": 9,
+    "residual_record_count": 1,
+    "right": 6,
+    "scope": 1,
+    "semantic_generalization": 1,
+    "source_independent_inverse": 1
+   },
+   "familles_de_documents": [
+    "C132_MEASUREMENT_REQUIREMENTS.JSON",
+    "IR_COMPOSITION_RULESS.JSON",
+    "IR_LEARNED_PRECONDITIONS.JSON",
+    "IR_LEARNED_RULES_PROVENANCE.JSON",
+    "IR_NATIVE_FORMATION_RULE_EXTRACTION.JSON",
+    "IR_NATIVE_GRAMMAR_KNOWLEDGE_CAPITALIZATION.JSON",
+    "IR_NATIVE_ROUNDTRIP_RESULTS.JSON",
+    "IR_RELATION_COMPOSITION.JSON",
+    "IR_RELATION_DERIVATION_RULES.JSON",
+    "IR_REPRESENTATION_FORMATION_RULES.JSON",
+    "IR_STRUCTURAL_LEARNING_DEMONSTRATOR.JSON",
+    "LAWS_RULES_INVARIANTS_REGISTRY.JSON"
+   ],
+   "objets": 85
+  },
+  "STRUCTURE": {
+   "champs_natifs": {
+    "dependances": {
+     "native_source": 79
+    },
+    "lois_contraintes": {
+     "contract": 79
+    },
+    "preuves": {
+     "evidence": 79
+    },
+    "relations": {
+     "composition_candidates": 37
+    },
+    "statut": {
+     "qualification": 79
+    }
+   },
+   "champs_specifiques": {
+    "candidate_extension": 79,
+    "classification": 79,
+    "counterexample_or_limit": 79,
+    "current_representation": 79,
+    "information_at_risk": 79,
+    "information_preserved": 79,
+    "native_families": 79,
+    "native_structure": 79,
+    "reverse": 79
+   },
+   "familles_de_documents": [
+    "IR_EXPRESSIVITY_MATRIX.JSON"
+   ],
+   "objets": 79
+  },
+  "THEOREME_LEAN": {
+   "champs_natifs": {
+    "objectif": {
+     "enonce": 142
+    },
+    "statut": {
+     "declare": 142
+    }
+   },
+   "champs_specifiques": {},
+   "familles_de_documents": [
+    "GENERIC_LEAN_PROBE.LEAN",
+    "IR_ACTIVE_OR_IDEMPOTENCE_FROM_NATIVE_AST.LEAN",
+    "IR_ACTIVE_RECURSIVE_FORMATION_OBLIGATIONS.LEAN",
+    "IR_ACTIVE_TYPED_INT_EQUALITIES.LEAN",
+    "IR_APPLICATION_GRAMMAR.LEAN",
+    "IR_AUTOMATIC_LAW_REUSE_GENERATED.LEAN",
+    "IR_BINARY_INTERPRETATION_LAWS.LEAN",
+    "IR_BITVECTOR_LAWS.LEAN",
+    "IR_BOUNDED_DISTINCTION_PROBE.LEAN",
+    "IR_CODEX1_CODEX2_FIN_BITLIST_BRIDGE.LEAN",
+    "IR_MLIR_INTEGER_CANONICALIZATION_LAWS.LEAN",
+    "IR_RECURSIVE_RESIDUAL_AND_GRAMMAR.LEAN",
+    "IR_REPRESENTATION_AND_COMPOSITION.LEAN",
+    "IR_STRUCTURAL_EDIT_RESIDUAL_LAWS.LEAN",
+    "IR_STRUCTURAL_LAWS_BOUNDED.LEAN",
+    "IR_STRUCTURED_GRAMMAR_MODEL.LEAN",
+    "IR_WIDTH_INTERPRETATION_LAWS.LEAN",
+    "LEAN_COMBINATORIAL_FORMATION_OBLIGATIONS.LEAN",
+    "OBSIDIAKERNELLANGUAGEBOUNDARYV1_1.LEAN",
+    "P1_IR_KERNEL_LANGUAGE_HISTORICAL_BINDING.LEAN",
+    "P1_KERNEL_LANGUAGE_BINDING.LEAN"
+   ],
+   "objets": 142
+  },
+  "TRANSFORMATION": {
+   "champs_natifs": {
+    "dependances": {
+     "technologies": 6
+    },
+    "nom": {
+     "law": 18
+    },
+    "statut": {
+     "status": 24
+    }
+   },
+   "champs_specifiques": {
+    "local_qualification": 6,
+    "native_validation": 6,
+    "reverse_expression": 6,
+    "route": 6,
+    "selected_operations": 6,
+    "selected_route": 12,
+    "selection_consumed": 12,
+    "selection_id": 6,
+    "source_engine": 6,
+    "targets": 6
+   },
+   "familles_de_documents": [
+    "IR_INDUSTRIAL_LAW_TRANSFER_MATRIX.JSON",
+    "PROGRAM_TRANSFORMATION_CATALOG.JSON"
+   ],
+   "objets": 24
+  },
+  "TYPE_DE_RELATION": {
+   "champs_natifs": {
+    "entrees": {
+     "domain": 17
+    },
+    "objectif": {
+     "role": 6
+    },
+    "relations": {
+     "from": 7,
+     "relation": 20,
+     "source": 13,
+     "to": 7
+    },
+    "statut": {
+     "status": 10
+    }
+   },
+   "champs_specifiques": {
+    "acyclic_candidate": 1,
+    "allowed_to_act": 11,
+    "allowed_to_decide": 11,
+    "can_be_collapsed_to_FLOW_now": 10,
+    "candidate_target": 10,
+    "causal": 13,
+    "causality": 2,
+    "claim_state": 18,
+    "decision_authority": 11,
+    "evidence_refs": 18,
+    "evidence_requirement": 10,
+    "from_node": 13,
+    "from_record_id": 11,
+    "from_ref": 7,
+    "index": 6,
+    "operand_index": 13,
+    "organization_id": 11,
+    "organization_ref": 7,
+    "provenance_refs": 18,
+    "range": 17,
+    "relation_hash": 11,
+    "relation_id": 11,
+    "relation_kind": 18,
+    "relation_ref": 7,
+    "requires": 2,
+    "requires_identity_contract": 1,
+    "schema": 11,
+    "symmetric": 13,
+    "symmetric_candidate": 4,
+    "target": 6,
+    "temporal_status": 7,
+    "to_node": 13,
+    "to_record_id": 11,
+    "to_ref": 7,
+    "transitive_candidate": 1,
+    "valid_at": 11,
+    "valid_from_utc": 7,
+    "valid_until_utc": 7,
+    "verification": 11
+   },
+   "familles_de_documents": [
+    "BUILD03_EXAMPLES_INPUT.JSON",
+    "BUILD03_ORGANIZATION_STRUCTURE.JSON",
+    "BUILD04_EXAMPLES_INPUT.JSON",
+    "BUILD05_DEMO_INPUT.JSON",
+    "FOUNDER_WORKSPACE_SOURCE_MANIFEST.JSON",
+    "IR_RELATION_ALGEBRA.JSON",
+    "IR_RELATION_MODEL_RESEARCH.JSON",
+    "ORGE_FICTIVE.JSON",
+    "SOURCE_RESULT_GRAPHS_AND_EXPRESSIONS.JSON",
+    "TINYGRAD_NATIVE_REWRITE_TRACE.JSON",
+    "UOP_ADD_LOAD_STORE.JSON"
+   ],
+   "objets": 71
+  }
+ },
+ "relations": {
+  "ACQUISITION_MANQUANTE": "présent dans la source, absent de P1 par chemin, nom de module, AST et empreinte (code, fichiers) ou par empreinte (enregistrements de registres)",
+  "COMPLEMENTARITE": "chaque côté porte des éléments propres, ou un registre natif déclare un contrat entre les deux moteurs",
+  "CONTRADICTION": "statuts de polarité opposée pour une même identité ; à arbitrer, jamais tranchée automatiquement",
+  "DEPENDANCE": "import Python résolu sans ambiguïté, ou arête déclarée dans un graphe natif",
+  "EQUIVALENCE_CANDIDATE": "corps identique sous un autre nom, ou classe déclarée sans théorème",
+  "EQUIVALENCE_DEMONTREE": "preuve relue : forme normale recalculée ici, ou théorème Lean déclaré compilé dont la source est retrouvée par empreinte ; portée toujours indiquée",
+  "IDENTITE_EXACTE": "même empreinte canonique (enregistrement), même AST hors docstring (symbole) ou même blob (fichier)",
+  "INFORMATION_INSUFFISANTE": "un nom ou un identifiant court est partagé, rien ne permet de rapprocher ni de séparer",
+  "VARIANTE": "même identité ou même module et symbole, contenu différent ; aucune des versions n'est écartée"
+ },
+ "schema": "P1_METADATA_CONTRACT_V1"
+}

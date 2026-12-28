@@ -127,3 +127,11 @@ La démonstration compte 66 étapes. Chaque étape est étiquetée **EXÉCUTÉ**
 - **Campagne longitudinale rejouable** : `fonctions campagne rejouer SCENARIO --dossier DOSSIER_NEUF` (`--reprendre --cycles C3,C4` pour poursuivre un environnement persistant). Scénarios : `P1_QUALIF_CAMPAIGN_V1.json` (78 étapes fictives) et `P1_OBSIDIA_CASE_V1.json` (lecture seule).
 - **Observer Obsidia sans rien toucher** : `fonctions obsidia observer --sortie DOSSIER_NEUF`.
 - **Décisions** : `P1_FOUNDER_DECISIONS_PROCEDURES_FR.md` ; **garanties** : `P1_OPERATIONAL_GUARANTEES_MATRIX_FR.md`.
+
+## Métadonnées du patrimoine (P1-METADATA-01)
+
+Lecture seule ; catalogue des quatre périmètres (P1, Codex 1, Codex 2, historique), sans fusion. Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_01/LISEZMOI.md`.
+
+- `fonctions metadonnees synthese` · `omissions` · `lots` : bilan, manques et ambiguïtés, lots proposés
+- `fonctions metadonnees chercher TEXTE [--nature LOI] [--perimetre CODEX2]`, puis `voir UID` : objet, enregistrement natif relu dans Git, relations
+- `fonctions metadonnees relations --type VARIANTE [--texte MODULE]` · `contrat [--nature CONTRAINTE]` · `verifier`

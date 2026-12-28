@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (66 commandes)
+## Zone `fonctions` (74 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -895,6 +895,118 @@ Affiche le périmètre commercial du livre blanc : 3 niveaux, 16 domaines, 10 me
 - **Preuves** : source : livre blanc E.2/E.3
 - **Effet** : LECTURE
 - **Limites** : CONSULTE un référentiel : aucune offre, aucun prix.
+
+### `fonctions metadonnees synthese`
+
+Bilan du catalogue des métadonnées : sources, objets, symboles, correspondances et lots.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metadonnees synthese`
+- **Paramètres** : `--json`
+- **Fonctions natives réutilisées** : obsidia_p1_metadata_governance_v1.construire (résultat relu)
+- **Résultat** : texte, ou JSON avec --json ; code 0
+- **Préconditions** : catalogue construit (P1_METADATA_01/CATALOGUE)
+- **Refus et erreurs** : —
+- **Preuves** : empreintes du catalogue (`metadonnees verifier`)
+- **Effet** : LECTURE
+- **Limites** : Descriptif, non souverain : aucune fusion, aucune autorisation.
+
+### `fonctions metadonnees contrat`
+
+Contrat commun des métadonnées et correspondance avec les champs natifs de chaque nature d'objet.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metadonnees contrat`
+- **Paramètres** : `--nature`
+- **Fonctions natives réutilisées** : obsidia_p1_metadata_governance_v1.contrat_commun
+- **Résultat** : JSON ; code 0/2
+- **Préconditions** : catalogue construit (P1_METADATA_01/CATALOGUE)
+- **Refus et erreurs** : nature inconnue (code 2)
+- **Preuves** : empreintes du catalogue (`metadonnees verifier`)
+- **Effet** : LECTURE
+- **Limites** : Descriptif, non souverain : aucune fusion, aucune autorisation.
+
+### `fonctions metadonnees chercher`
+
+Recherche une loi, une contrainte, une capacité, une fonction ou tout autre objet dans les quatre périmètres.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metadonnees chercher`
+- **Paramètres** : `--limite`; `texte` (obligatoire); `--nature`; `--perimetre` [P1|CODEX1|CODEX2|HISTORIQUE]
+- **Fonctions natives réutilisées** : obsidia_p1_metadata_governance_v1.lire
+- **Résultat** : une ligne par résultat : UID, nature, périmètres, libellé ; code 0/2
+- **Préconditions** : catalogue construit (P1_METADATA_01/CATALOGUE)
+- **Refus et erreurs** : aucun résultat (code 2)
+- **Preuves** : empreintes du catalogue (`metadonnees verifier`)
+- **Effet** : LECTURE
+- **Limites** : Descriptif, non souverain : aucune fusion, aucune autorisation.
+
+### `fonctions metadonnees voir`
+
+Affiche un objet, son enregistrement natif relu dans Git et ses relations.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metadonnees voir`
+- **Paramètres** : `--limite`; `uid` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_metadata_governance_v1.source_native
+- **Résultat** : JSON ; code 0/1/2
+- **Préconditions** : catalogue construit (P1_METADATA_01/CATALOGUE)
+- **Refus et erreurs** : identifiant introuvable (code 2) ; empreinte différente à la source (code 1)
+- **Preuves** : empreinte recalculée sur l'enregistrement natif
+- **Effet** : LECTURE
+- **Limites** : Descriptif, non souverain : aucune fusion, aucune autorisation.
+
+### `fonctions metadonnees relations`
+
+Liste les correspondances par type : identité, variante, complémentarité, équivalence, contradiction, dépendance, manque, information insuffisante.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metadonnees relations`
+- **Paramètres** : `--limite`; `--type` [IDENTITE_EXACTE|VARIANTE|COMPLEMENTARITE|EQUIVALENCE_DEMONTREE|EQUIVALENCE_CANDIDATE|CONTRADICTION|DEPENDANCE|ACQUISITION_MANQUANTE|INFORMATION_INSUFFISANTE]; `--portee` [OBJET|SYMBOLE|FICHIER|EXPRESSION]; `--texte`; `--json`
+- **Fonctions natives réutilisées** : obsidia_p1_metadata_governance_v1.construire (résultat relu)
+- **Résultat** : une ligne ou un JSON par correspondance ; code 0/2
+- **Préconditions** : catalogue construit (P1_METADATA_01/CATALOGUE)
+- **Refus et erreurs** : aucun résultat (code 2)
+- **Preuves** : empreintes du catalogue (`metadonnees verifier`)
+- **Effet** : LECTURE
+- **Limites** : Les dépendances d'import sont dans DEPENDANCES.jsonl.gz. Une équivalence démontrée vaut dans sa portée indiquée seulement.
+
+### `fonctions metadonnees omissions`
+
+Publie ce qui manque, se contredit, reste ambigu ou n'a pas pu être lu.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metadonnees omissions`
+- **Paramètres** : `--detail` [contradictions|collections_non_classees|documents_illisibles|imports_ambigus|invariants_d_autorite]
+- **Fonctions natives réutilisées** : obsidia_p1_metadata_governance_v1.construire (résultat relu)
+- **Résultat** : texte, détail JSON avec --detail ; code 0
+- **Préconditions** : catalogue construit (P1_METADATA_01/CATALOGUE)
+- **Refus et erreurs** : —
+- **Preuves** : empreintes du catalogue (`metadonnees verifier`)
+- **Effet** : LECTURE
+- **Limites** : Descriptif, non souverain : aucune fusion, aucune autorisation.
+
+### `fonctions metadonnees lots`
+
+Liste les lots de réunification proposés et leur position dans la chaîne INVENTORY → FREEZE.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metadonnees lots`
+- **Paramètres** : `--limite`; `--categorie`; `--id`
+- **Fonctions natives réutilisées** : obsidia_p1_metadata_governance_v1.preparer_lots
+- **Résultat** : une ligne par lot, ou JSON avec --id ; code 0/2
+- **Préconditions** : catalogue construit (P1_METADATA_01/CATALOGUE)
+- **Refus et erreurs** : aucun lot correspondant (code 2)
+- **Preuves** : empreintes du catalogue (`metadonnees verifier`)
+- **Effet** : LECTURE
+- **Limites** : COMPOSE, IMPLEMENT, REPAIR et VALIDATE restent des propositions non autorisées ; FREEZE = HOLD.
+
+### `fonctions metadonnees verifier`
+
+Vérifie les empreintes du catalogue, les commits de conservation et la présence des sources citées.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metadonnees verifier`
+- **Paramètres** : aucun
+- **Fonctions natives réutilisées** : obsidia_p1_metadata_governance_v1.verifier
+- **Résultat** : CONFORME ou REFUSÉ ; code 0/2
+- **Préconditions** : catalogue construit (P1_METADATA_01/CATALOGUE)
+- **Refus et erreurs** : EMPREINTE_NON_CONFORME ; SOURCE_DE_CONSERVATION_ABSENTE_OU_DEPLACEE ; BLOBS_ABSENTS
+- **Preuves** : sha256 des fichiers ; objets Git
+- **Effet** : LECTURE
+- **Limites** : Prouve l'intégrité et la traçabilité, pas la qualité du contenu. Exige les références locales refs/conservation/metadata-01/*.
 
 ### `fonctions memoire creer`
 
