@@ -378,13 +378,31 @@ def traduction_produit(demande: dict, contrat: dict, contexte: dict) -> dict:
 
 def composition(source: str, cible: str = "IR_VALUE", format_source: str = "PYTHON_SOURCE") -> dict:
     import obsidia_translation_composition_v1 as T
+    def faire(x: str):
+        try:
+            y = T.compose_translation(source_format=format_source, target_format=cible, source=x, source_ref="p1:candidat", edges=T.EDGES)      # arêtes statiques natives : pas de sondage des outils du poste
+        except T.TranslationCompositionError as exc:
+            if str(exc).endswith("IRStructureError"):
+                return exc
+            raise
+        return y, T.verify_translation_composition(y)
     try:
-        r = T.compose_translation(source_format=format_source, target_format=cible, source=source, source_ref="p1:candidat", edges=T.EDGES)      # arêtes statiques natives : pas de sondage des outils du poste
-        v = T.verify_translation_composition(r)
+        if format_source == "PYTHON_SOURCE":
+            from obsidia_p1_reunification_v1 import par_unites
+            tous = par_unites(source, faire, lambda x: isinstance(x, Exception))
+        else:
+            tous = [faire(source)]
+        for x in tous:
+            if isinstance(x, Exception):
+                raise x
+        nombre = len(tous)
+        r, v = next(((a, b) for a, b in tous if b["status"] != "COMPOSITION_ENVELOPE_VERIFIED"), tous[0])
+        if nombre > 1:
+            r = {**r, "result_sha256": _sha([a["result_sha256"] for a, _ in tous])}
     except (T.TranslationCompositionError, ValueError, SyntaxError) as exc:
         return _e("COMPOSER LA TRADUCTION", "REFUS", "composition de traductions", "compose_translation", False, raisons=[str(exc)[:160]])
     ok = v["status"] == "COMPOSITION_ENVELOPE_VERIFIED"
-    return _e("COMPOSER LA TRADUCTION", v["status"], "composition de traductions", "compose_translation + verify_translation_composition", ok, chemin=[x["engine"] for x in r["path"]], pertes=r["information_loss"], resultat_sha256=r["result_sha256"], equivalence_semantique=False)
+    return _e("COMPOSER LA TRADUCTION", v["status"], "composition de traductions", "compose_translation + verify_translation_composition", ok, chemin=[x["engine"] for x in r["path"]], pertes=r["information_loss"], resultat_sha256=r["result_sha256"], unites=nombre, equivalence_semantique=False)
 
 
 # ───────────── conservation, ancrage, offre (C23, C26, C22) ─────────────

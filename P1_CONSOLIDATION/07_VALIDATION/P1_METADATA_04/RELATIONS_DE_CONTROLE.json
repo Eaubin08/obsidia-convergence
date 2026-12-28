@@ -1,0 +1,83 @@
+{
+ "conforme": true,
+ "contrats": {
+  "ATTEIGNABILITE": {
+   "deduite": true,
+   "preuve": "un chemin témoin complet",
+   "transitive": true,
+   "usages": "algèbre de relations, code mort, domination"
+  },
+  "CHEMIN": {
+   "deduite": false,
+   "preuve": "chaque arête, dans l'ordre",
+   "transitive": false,
+   "usages": "relecture d'un parcours, comparaison avec une trace"
+  },
+  "SUCCESSION": {
+   "deduite": false,
+   "preuve": "l'arête elle-même",
+   "transitive": false,
+   "usages": "adaptateurs LLVM, WebAssembly et analyse de code ; grammaire candidate"
+  }
+ },
+ "controles": {
+  "accord_algebre_native": true,
+  "branche_ne_domine_pas_la_fin": true,
+  "chemin_rompu_refuse": true,
+  "chemin_verifie": true,
+  "code_mort_reconnu": true,
+  "effet_contourne_detecte": true,
+  "effet_garde": true,
+  "entree_atteint_fin": true,
+  "entree_vers_fin_n_est_pas_immediat": true,
+  "sans_boucle_pas_de_retour": true
+ },
+ "graphe": {
+  "appels": {
+   "effet": [
+    "appliquer"
+   ],
+   "verifier": [
+    "entry"
+   ]
+  },
+  "blocs": [
+   "entry",
+   "appliquer",
+   "refuser",
+   "fin",
+   "mort"
+  ],
+  "entree": "entry",
+  "fonction": "payer",
+  "successions": [
+   {
+    "de": "appliquer",
+    "preuve": "p1:llvm#line:7",
+    "vers": "fin"
+   },
+   {
+    "de": "entry",
+    "preuve": "p1:llvm#line:4",
+    "vers": "appliquer"
+   },
+   {
+    "de": "entry",
+    "preuve": "p1:llvm#line:4",
+    "vers": "refuser"
+   },
+   {
+    "de": "mort",
+    "preuve": "p1:llvm#line:14",
+    "vers": "fin"
+   },
+   {
+    "de": "refuser",
+    "preuve": "p1:llvm#line:9",
+    "vers": "fin"
+   }
+  ]
+ },
+ "registre_historique": "divergence conservée ouverte : un contrat différent n'est pas un remplacement",
+ "schema": "P1_METADATA_04_CONTROL_RELATIONS_V1"
+}

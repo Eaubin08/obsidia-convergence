@@ -1,0 +1,17 @@
+--- a/assembly/g1_g2_runtime_v1/scripts/obsidia_canonical_receipt_replay_v1.py
++++ b/assembly/g1_g2_runtime_v1/scripts/obsidia_canonical_receipt_replay_v1.py
+@@ -303,9 +303,13 @@
+         ok = ok and physical is True
+         ok = ok and replay.get("physical_replay_allowed") is False
+         ok = ok and bool(realized.get("uncertainty_state"))
+-    result["outcome_consistency_valid"] = YES if ok else NO
++    # Un effet déclaré sans ALLOW de KX108 contredit la décision, même si chaque pièce est authentique.
++    unauthorized = (physical or mutation is True) and (envelope.get("authorization") or {}).get("kx108_verdict") != "ALLOW"
++    result["outcome_consistency_valid"] = YES if ok and not unauthorized else NO
+     if not ok:
+         result["evidence_conflicts"].append("OUTCOME_CONSISTENCY_MISMATCH")
++    if unauthorized:
++        result["evidence_conflicts"].append("EXECUTION_WITHOUT_KX108_ALLOW")
+ 
+ 
+ def _binder_status(envelope: dict, stores: dict, result: dict, kxpre_record: Optional[dict] = None) -> None:

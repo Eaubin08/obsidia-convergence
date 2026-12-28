@@ -1,0 +1,69 @@
+{
+ "schema": "P1_METADATA_04_CANDIDATE_TRIAL_V1",
+ "essai": "analyseur",
+ "module": "python_language.py",
+ "correctif_sha256": "c62458f6960f6b716d566a13ebc14add398300d0abac74562ec7cd774801c998",
+ "versions": {
+  "actuel": {
+   "version": "actuel",
+   "module_sha256": "11871a4804eed165d0065b078353cd3ec5ec05e81eb52fe1d24761661f42029e",
+   "cas": {
+    "test_reconstruction_exacte[f(lambda d: d)]": "ECHEC:obsidia_codex2.python_language.PythonAnalysisError: PYTHON_AST_RELATION_CONSTRUCTOR_MISMATCH",
+    "test_reconstruction_exacte[f(1, lambda: 0)]": "ECHEC:obsidia_codex2.python_language.PythonAnalysisError: PYTHON_AST_RELATION_CONSTRUCTOR_MISMATCH",
+    "test_reconstruction_exacte[f(g(lambda a, b=1: a), lambda *c: c)]": "ECHEC:obsidia_codex2.python_language.PythonAnalysisError: PYTHON_AST_RELATION_CONSTRUCTOR_MISMATCH",
+    "test_reconstruction_exacte[sorted(x, key=lambda d: d)]": "REUSSI",
+    "test_reconstruction_exacte[y = lambda d: d]": "REUSSI",
+    "test_reconstruction_exacte[f(1, g(2), [3, [4]])]": "REUSSI",
+    "test_reconstruction_exacte[def h(a, *b, c=1):\\n    return [a if c else b]]": "REUSSI",
+    "test_une_arete_alteree_reste_refusee": "REUSSI"
+   },
+   "reussis": 5,
+   "echecs": 3,
+   "sortie": ""
+  },
+  "candidat": {
+   "version": "candidat",
+   "module_sha256": "ed6800e77acefce2bb95f5c6c244e5099c5ead8e4c1c13ebd1712b1065cb8cc0",
+   "cas": {
+    "test_reconstruction_exacte[f(lambda d: d)]": "REUSSI",
+    "test_reconstruction_exacte[f(1, lambda: 0)]": "REUSSI",
+    "test_reconstruction_exacte[f(g(lambda a, b=1: a), lambda *c: c)]": "REUSSI",
+    "test_reconstruction_exacte[sorted(x, key=lambda d: d)]": "REUSSI",
+    "test_reconstruction_exacte[y = lambda d: d]": "REUSSI",
+    "test_reconstruction_exacte[f(1, g(2), [3, [4]])]": "REUSSI",
+    "test_reconstruction_exacte[def h(a, *b, c=1):\\n    return [a if c else b]]": "REUSSI",
+    "test_une_arete_alteree_reste_refusee": "REUSSI"
+   },
+   "reussis": 8,
+   "echecs": 0,
+   "sortie": ""
+  }
+ },
+ "corriges_par_le_candidat": [
+  "test_reconstruction_exacte[f(1, lambda: 0)]",
+  "test_reconstruction_exacte[f(g(lambda a, b=1: a), lambda *c: c)]",
+  "test_reconstruction_exacte[f(lambda d: d)]"
+ ],
+ "regressions_du_candidat": [],
+ "candidat_conforme": true,
+ "canonique_inchange": true,
+ "applique_au_canonique": false,
+ "cle": "éphémère",
+ "execution_authorized": false,
+ "decision_authority": "KX108_ONLY",
+ "suites_natives": {
+  "suites": [
+   "candidate/codex2_tinygrad_reverse/tests/test_python_language.py"
+  ],
+  "actuel": [
+   10,
+   0
+  ],
+  "candidat": [
+   10,
+   0
+  ],
+  "changements": {},
+  "sortie": ""
+ }
+}

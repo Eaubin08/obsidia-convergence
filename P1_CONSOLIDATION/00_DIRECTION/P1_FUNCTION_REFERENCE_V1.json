@@ -2978,6 +2978,77 @@
    "resume": "Lit un source Python, Java ou TypeScript sans l'exécuter ; pour Python, reconstruit l'arbre à partir du graphe.",
    "sortie": "Compteurs et empreintes"
   },
+  "reunification campagne": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification campagne",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "fonctions_natives": [
+    "obsidia_p1_organization_campaign_v1.derouler"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Données fictives.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--sans-alterations",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune ; --sans-alterations pour les seules périodes",
+   "preuves": "Étapes, refus et têtes d'historique par période",
+   "refus_et_erreurs": "Altération non arrêtée : code 2",
+   "resume": "Organisation fictive suivie sur cinq périodes (remplacement, incident, réorganisation, départ), puis quinze altérations qui doivent être arrêtées.",
+   "sortie": "Périodes et altérations ; code 0 si toutes conformes, 2 sinon"
+  },
+  "reunification composer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification composer",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "fonctions_natives": [
+    "obsidia_p1_native_assembly_v1.besoin",
+    "obsidia_p1_reunification_v1.chaine_construire"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nom",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "WSL pour la qualification",
+   "preuves": "Empreinte de chaque fragment, essais confinés",
+   "refus_et_erreurs": "Fragment différent de sa source, étape refusée : code 2",
+   "resume": "Assemble un candidat à partir de fonctions natives existantes et le passe dans la chaîne CONSTRUIRE.",
+   "sortie": "Sans nom : liste ; avec nom : provenance des fragments et étapes de la chaîne"
+  },
   "reunification construire": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification construire",
    "effet": "ÉCRITURE du projet candidat dans --base ; exécution des cas dans WSL confiné",
@@ -3046,6 +3117,62 @@
    "resume": "Chaîne CONSTRUIRE : besoin traduit, capacités sous mandat, analyse du code, spécification prouvée si fournie, contrat BUILD09, candidat Obsidure confiné, qualification. Avec --contexte : organes natifs (workflows, contrats, pouvoirs, Sigma, continuité, mémoire…), dont un refus arrête la chaîne.",
    "sortie": "Étapes et statut de qualification ; code 0 si le candidat est prêt pour relecture, 2 sinon"
   },
+  "reunification controle": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification controle",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_llvm_text_projection_v1.projeter",
+    "obsidia_p1_control_relations_v1.garantie_gardee"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Texte non vérifié par LLVM ; ni exécution, ni cause.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "fichier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "payer",
+     "drapeau": false,
+     "nom": "--fonction",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--garde",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--effet",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier .ll facultatif (exemple par défaut), nom de fonction",
+   "preuves": "Ligne source de chaque arête",
+   "refus_et_erreurs": "Fonction absente, cible de branchement inconnue",
+   "resume": "Succession, atteignabilité et garde dans un texte LLVM, sans outil LLVM.",
+   "sortie": "Blocs, chemins témoins ; avec --garde et --effet : l'effet est-il toujours derrière la garde ?"
+  },
   "reunification couverture": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification couverture",
    "effet": "LECTURE",
@@ -3070,6 +3197,20 @@
    "refus_et_erreurs": "Fichier absent",
    "resume": "Couverture des 15 fonctions commerciales et des 27 capacités, avec huit réponses par élément.",
    "sortie": "Synthèse, ou détail avec --id"
+  },
+  "reunification decisions": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification decisions",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_decision_options_v1.dossier"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Rien n'est appliqué ; les HOLD sont conservés.",
+   "parametres": [],
+   "preconditions": "P1_METADATA_04/OPTIONS_DE_DECISION.json",
+   "preuves": "Épreuves citées par élément",
+   "refus_et_erreurs": "Fichier absent",
+   "resume": "Correctifs candidats, options de portabilité et questions réservées au Fondateur.",
+   "sortie": "Options, effets et recommandation"
   },
   "reunification equivalence": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification equivalence",
@@ -3116,6 +3257,91 @@
    "refus_et_erreurs": "EXPRESSION_ILLISIBLE ; DOMAINE_INCONNU ; CONSTRUCTION_HORS_FRAGMENT",
    "resume": "Prouve ou réfute l'égalité de deux expressions sur int, bool ou bits:N.",
    "sortie": "Verdict et contre-exemple ; code 0 seulement si l'égalité est prouvée"
+  },
+  "reunification essai": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification essai",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "fonctions_natives": [
+    "obsidia_p1_candidate_trials_v1.eprouver"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Un essai réussi n'applique rien : la décision appartient au Fondateur.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": [
+      "finalite",
+      "rejeu",
+      "grammaire",
+      "analyseur"
+     ],
+     "defaut": null,
+     "drapeau": false,
+     "nom": "essai",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--suites",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Nom d'essai : finalite, rejeu, grammaire ou analyseur ; --suites ajoute les suites natives",
+   "preuves": "Résultat de chaque cas, empreintes, canonique inchangé",
+   "refus_et_erreurs": "Correctif inapplicable : refus",
+   "resume": "Compare la version canonique et un correctif candidat dans des copies jetables.",
+   "sortie": "Réussites et échecs par version ; code 0 si le candidat est conforme sans régression"
+  },
+  "reunification fermeture": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification fermeture",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_lots_closure_v1.fermer"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Fermé ne veut dire ni qualifié, ni autorisé.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--ouverts",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--id",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "P1_METADATA_04/FERMETURE_DES_LOTS.json",
+   "preuves": "Comparaison calculée, anciennes suites et différentiel",
+   "refus_et_erreurs": "Fichier absent",
+   "resume": "Sort des 109 lots restés ouverts après METADATA-03.",
+   "sortie": "Liste, sort et motif ; --ouverts pour ce qui reste"
   },
   "reunification gouverner": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification gouverner",
@@ -3301,6 +3527,31 @@
    "refus_et_erreurs": "Fichier absent",
    "resume": "État des 172 lots de réunification et motif.",
    "sortie": "Liste et bilan"
+  },
+  "reunification matrice": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification matrice",
+   "effet": "LECTURE",
+   "fonctions_natives": [
+    "obsidia_p1_functional_matrix_v1.matrice"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Une fonction exercée n'est pas une fonction qualifiée.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--id",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "P1_METADATA_04/MATRICE_15_27.json",
+   "preuves": "Étapes, contre-épreuves et altérations nommées",
+   "refus_et_erreurs": "Preuve citée introuvable : code 2",
+   "resume": "Quinze fonctions commerciales et vingt-sept capacités sur huit dimensions.",
+   "sortie": "Niveau par ligne ; --id pour le détail"
   },
   "reunification optimiser": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification optimiser",
@@ -3489,6 +3740,31 @@
    "refus_et_erreurs": "PAQUETS_ABSENTS ; PAQUET_DIFFERENT_DE_LA_REFERENCE ; CHEMIN_HORS_DU_DOSSIER",
    "resume": "Rejoue les harnais des programmes de campagne S35-B retrouvés, contre la révision exacte de chacun.",
    "sortie": "Verdict par programme ; code 0 si tous conformes, 2 sinon"
+  },
+  "reunification propositions": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification propositions",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "fonctions_natives": [
+    "obsidia_p1_optimization_depth_v1.etude"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation. Croissance observée entre deux tailles, pas une preuve de complexité.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "WSL (bac à sable confiné)",
+   "preuves": "Mesures répétées sur ce poste",
+   "refus_et_erreurs": "Garantie retirée ou résultat différent : proposition refusée",
+   "resume": "Compare plusieurs optimisations d'une même fonction : durée, mémoire, instructions, complexité, croissance ; aucune n'est classée première.",
+   "sortie": "Mesures, propositions refusées, dominées ou non, gains annoncés contre observés"
   },
   "reunification questions": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification questions",

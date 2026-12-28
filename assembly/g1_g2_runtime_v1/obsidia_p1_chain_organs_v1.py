@@ -12,7 +12,8 @@ from pathlib import Path
 
 import obsidia_p1_native_organs_v1 as N
 
-GOUVERNER = ("workflow", "missions", "contrats", "pouvoirs", "constitution", "os", "remontee", "neutralite", "responsabilites", "interfaces", "offre", "conservation", "ancrage", "sigma", "attente", "reprise", "memoire")
+GOUVERNER = ("workflow", "missions", "contrats", "pouvoirs", "constitution", "os", "remontee", "neutralite", "responsabilites", "interfaces", "offre", "conservation", "ancrage", "sigma", "attente", "reprise", "memoire",
+             "evolution", "obligations", "decisions", "incidents", "preuves", "capacite")       # les six derniers n'agissent que si le contexte fournit la matière (obsidia_p1_governance_depth_v1)
 OPTIMISER = ("mesure", "composition", "gouvernee", "conservation", "sigma", "attente", "reprise")
 CONSTRUIRE_AVANT = ("traduction", "composition", "workflow", "contrats", "constitution")
 CONSTRUIRE_APRES = ("gouvernee", "responsabilites", "sigma", "attente", "reprise", "memoire")
@@ -83,6 +84,9 @@ def gouverner(org: dict, *, ctx: dict, base: Path, at: str, manques: list[str], 
         et.append(N.conservation(ctx["sources_protegees"], N.REPO))
     if veut("ancrage") and ctx.get("temoin"):
         et.append(N.ancrage(ctx["temoin"], N._sha(org), ctx["temoin"]["compteur_local"]))
+    if any(ctx.get(k) for k in ("periode_precedente", "decisions_internes", "departs", "incidents", "capacite")):
+        import obsidia_p1_governance_depth_v1 as D
+        et += D.durer(org, ctx=ctx, base=base, at=at, veut=veut)
     if travail is None and (veut("sigma") or veut("attente")):
         travail = _travail(ctx, base, "gouverner-" + uuid.uuid4().hex[:8], "gouverner l'organisation", "organisation.json", json.dumps(org, sort_keys=True))
     preuves = {m["mission_ref"]: (m["evidence_refs"] or ["evidence:aucune"])[0] for m in mi["missions"]}

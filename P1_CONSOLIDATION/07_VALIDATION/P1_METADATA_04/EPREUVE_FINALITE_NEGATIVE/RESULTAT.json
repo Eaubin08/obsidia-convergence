@@ -1,0 +1,150 @@
+{
+ "schema": "P1_METADATA_04_CANDIDATE_TRIAL_V1",
+ "essai": "finalite",
+ "module": "scripts/obsidia_governed_apply_v0.py",
+ "correctif_sha256": "22e71ca0a31da41a368fa11d1f666135555bbebb310c523b14be590c97f14f52",
+ "versions": {
+  "actuel": {
+   "version": "actuel",
+   "module_sha256": "cd1b8baa82478cd82f746b894e09e2e13daab286d3d9405889a0616b88bf1390",
+   "cas": {
+    "test_restauration_physique_effective": "REUSSI",
+    "test_recu_scelle_produit_coherent_et_journal_clos": "ECHEC:AssertionError: RECU_ABSENT ; journal restant : ['wal_prop-c2-001.json']",
+    "test_rejeu_du_recu_apres_interruption": "ECHEC:AssertionError: {'reason': 'C2_NEGATIVE_TERMINAL_NOT_FOUND_OR_NOT_REGULAR', 'state': 'HOLD'}",
+    "test_rejeu_refuse_une_fausse_restauration[recu_modifie]": "ECHEC:AssertionError: RECU_ABSENT",
+    "test_rejeu_refuse_une_fausse_restauration[recu_supprime]": "ECHEC:AssertionError: RECU_ABSENT",
+    "test_rejeu_refuse_une_fausse_restauration[fichier_non_restaure]": "ECHEC:AssertionError: RECU_ABSENT",
+    "test_rejeu_refuse_une_fausse_restauration[resultat_modifie]": "ECHEC:AssertionError: RECU_ABSENT",
+    "test_restauration_empechee_aucun_recu": "REUSSI",
+    "test_echec_d_ecriture_du_recu_donne_une_quarantaine": "ECHEC:AssertionError: {'approval_id': 'appr-a1-001', 'authority': 'NON_SOVEREIGN', 'batch_execution_id': 'be-a1', 'child_execution_id': 'child-581",
+    "test_aucune_autorisation_supplementaire": "REUSSI",
+    "test_une_operation_refusee_ne_bloque_pas_la_suivante": "ECHEC:AssertionError: {'ok': False, 'reason': 'C2_NEGATIVE_TERMINAL_NOT_FOUND_OR_NOT_REGULAR'}",
+    "test_non_regression_finalite_positive": "REUSSI"
+   },
+   "reussis": 4,
+   "echecs": 8,
+   "sortie": ""
+  },
+  "candidat": {
+   "version": "candidat",
+   "module_sha256": "f6c102aced68dfe696b73e75f0f9b27085bed33c5ae0a5e7baf4bebc4f32c93d",
+   "cas": {
+    "test_restauration_physique_effective": "REUSSI",
+    "test_recu_scelle_produit_coherent_et_journal_clos": "REUSSI",
+    "test_rejeu_du_recu_apres_interruption": "REUSSI",
+    "test_rejeu_refuse_une_fausse_restauration[recu_modifie]": "REUSSI",
+    "test_rejeu_refuse_une_fausse_restauration[recu_supprime]": "REUSSI",
+    "test_rejeu_refuse_une_fausse_restauration[fichier_non_restaure]": "REUSSI",
+    "test_rejeu_refuse_une_fausse_restauration[resultat_modifie]": "REUSSI",
+    "test_restauration_empechee_aucun_recu": "REUSSI",
+    "test_echec_d_ecriture_du_recu_donne_une_quarantaine": "REUSSI",
+    "test_aucune_autorisation_supplementaire": "REUSSI",
+    "test_une_operation_refusee_ne_bloque_pas_la_suivante": "REUSSI",
+    "test_non_regression_finalite_positive": "REUSSI"
+   },
+   "reussis": 12,
+   "echecs": 0,
+   "sortie": ""
+  },
+  "codex1_runtime": {
+   "version": "codex1_runtime",
+   "module_sha256": "edd569421918919b31782d4809a5ee0b2f57f39016b04eafcfae3b3e3d91c4d8",
+   "cas": {
+    "test_restauration_physique_effective": "REUSSI",
+    "test_recu_scelle_produit_coherent_et_journal_clos": "REUSSI",
+    "test_rejeu_du_recu_apres_interruption": "REUSSI",
+    "test_rejeu_refuse_une_fausse_restauration[recu_modifie]": "REUSSI",
+    "test_rejeu_refuse_une_fausse_restauration[recu_supprime]": "REUSSI",
+    "test_rejeu_refuse_une_fausse_restauration[fichier_non_restaure]": "REUSSI",
+    "test_rejeu_refuse_une_fausse_restauration[resultat_modifie]": "REUSSI",
+    "test_restauration_empechee_aucun_recu": "REUSSI",
+    "test_echec_d_ecriture_du_recu_donne_une_quarantaine": "REUSSI",
+    "test_aucune_autorisation_supplementaire": "REUSSI",
+    "test_une_operation_refusee_ne_bloque_pas_la_suivante": "REUSSI",
+    "test_non_regression_finalite_positive": "REUSSI"
+   },
+   "reussis": 12,
+   "echecs": 0,
+   "sortie": ""
+  },
+  "codex1_instantane_unifie": {
+   "version": "codex1_instantane_unifie",
+   "module_sha256": "2d258effedf8ba939b73a978499abcef894ffe4a5f1d7fe9e2b7ee731c98d4f6",
+   "cas": {
+    "test_restauration_physique_effective": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'C2_SHARED_RESERVATION_REFUSED:PermissionError'",
+    "test_recu_scelle_produit_coherent_et_journal_clos": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_du_recu_apres_interruption": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_refuse_une_fausse_restauration[recu_modifie]": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_refuse_une_fausse_restauration[recu_supprime]": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_refuse_une_fausse_restauration[fichier_non_restaure]": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_refuse_une_fausse_restauration[resultat_modifie]": "ECHEC:KeyError: 'wal_data'",
+    "test_restauration_empechee_aucun_recu": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'C2_SHARED_RESERVATION_REFUSED:PermissionError'",
+    "test_echec_d_ecriture_du_recu_donne_une_quarantaine": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'C2_SHARED_RESERVATION_REFUSED:PermissionError'",
+    "test_aucune_autorisation_supplementaire": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'ROLLBACK_EVIDENCE_SEAL_STORE_FAILED:IMMUTABILI",
+    "test_une_operation_refusee_ne_bloque_pas_la_suivante": "REUSSI",
+    "test_non_regression_finalite_positive": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'C2_SHARED_RESERVATION_REFUSED:PermissionError'"
+   },
+   "reussis": 1,
+   "echecs": 11,
+   "sortie": ""
+  },
+  "codex1_rapport_s35_s36": {
+   "version": "codex1_rapport_s35_s36",
+   "module_sha256": "2d258effedf8ba939b73a978499abcef894ffe4a5f1d7fe9e2b7ee731c98d4f6",
+   "cas": {
+    "test_restauration_physique_effective": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'C2_SHARED_RESERVATION_REFUSED:PermissionError'",
+    "test_recu_scelle_produit_coherent_et_journal_clos": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_du_recu_apres_interruption": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_refuse_une_fausse_restauration[recu_modifie]": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_refuse_une_fausse_restauration[recu_supprime]": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_refuse_une_fausse_restauration[fichier_non_restaure]": "ECHEC:KeyError: 'wal_data'",
+    "test_rejeu_refuse_une_fausse_restauration[resultat_modifie]": "ECHEC:KeyError: 'wal_data'",
+    "test_restauration_empechee_aucun_recu": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'C2_SHARED_RESERVATION_REFUSED:PermissionError'",
+    "test_echec_d_ecriture_du_recu_donne_une_quarantaine": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'C2_SHARED_RESERVATION_REFUSED:PermissionError'",
+    "test_aucune_autorisation_supplementaire": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'ROLLBACK_EVIDENCE_SEAL_STORE_FAILED:IMMUTABILI",
+    "test_une_operation_refusee_ne_bloque_pas_la_suivante": "REUSSI",
+    "test_non_regression_finalite_positive": "ECHEC:AssertionError: {'authority': 'NON_SOVEREIGN', 'decision_authority': 'KX108_ONLY', 'reason': 'C2_SHARED_RESERVATION_REFUSED:PermissionError'"
+   },
+   "reussis": 1,
+   "echecs": 11,
+   "sortie": ""
+  }
+ },
+ "corriges_par_le_candidat": [
+  "test_echec_d_ecriture_du_recu_donne_une_quarantaine",
+  "test_recu_scelle_produit_coherent_et_journal_clos",
+  "test_rejeu_du_recu_apres_interruption",
+  "test_rejeu_refuse_une_fausse_restauration[fichier_non_restaure]",
+  "test_rejeu_refuse_une_fausse_restauration[recu_modifie]",
+  "test_rejeu_refuse_une_fausse_restauration[recu_supprime]",
+  "test_rejeu_refuse_une_fausse_restauration[resultat_modifie]",
+  "test_une_operation_refusee_ne_bloque_pas_la_suivante"
+ ],
+ "regressions_du_candidat": [],
+ "candidat_conforme": true,
+ "canonique_inchange": true,
+ "applique_au_canonique": false,
+ "cle": "éphémère",
+ "execution_authorized": false,
+ "decision_authority": "KX108_ONLY",
+ "suites_natives": {
+  "suites": [
+   "tests/integration/test_p1_c2_k1_wal_bridge_v1.py",
+   "tests/integration/test_p1_c301_toctou_guard_v1.py",
+   "tests/integration/test_p1_c307_runtime_denial_v1.py",
+   "tests/integration/test_p1_c309_envelope_adversarial_v1.py",
+   "tests/integration/test_p1_c318_kx108_pre_authenticity_v1.py",
+   "tests/integration/test_kx108_g4c_k1_auth_consumer_stdlib_v1.py"
+  ],
+  "actuel": [
+   22,
+   0
+  ],
+  "candidat": [
+   22,
+   0
+  ],
+  "changements": {},
+  "sortie": ""
+ }
+}

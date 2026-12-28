@@ -1,0 +1,32 @@
+{
+ "candidat": {
+  "applique": false,
+  "conforme": true,
+  "corriges": [
+   "test_une_invocation_non_realisee_est_refusee[AVAILABLE_NOT_INVOKED]",
+   "test_une_invocation_non_realisee_est_refusee[EVENT_DECLARED]"
+  ]
+ },
+ "id": "F-06",
+ "implementation": {
+  "cases": 20,
+  "conforme_au_modele": false,
+  "statuts_en_ecart": [
+   "AVAILABLE_NOT_INVOKED",
+   "EVENT_DECLARED"
+  ]
+ },
+ "lecture": "Le modèle est prouvé ; le programme actuel s'en écarte sur les statuts listés ; le correctif candidat les ferme sans être appliqué. Un tableau fini comparé n'est pas une preuve du programme.",
+ "modele": {
+  "ajout": "la phase « disponible » est désormais couverte",
+  "axiomes": [
+   "propext"
+  ],
+  "fichiers": [
+   "IR_APPLICATION_GRAMMAR_CANDIDATE_V1.lean (inchangé)",
+   "EPREUVE_F06/PHASES_ET_NATURES.lean (complément)"
+  ],
+  "lean": "4.36.0, sortie 0, avertissements en erreurs"
+ },
+ "obligation_originale": "INCHANGEE"
+}

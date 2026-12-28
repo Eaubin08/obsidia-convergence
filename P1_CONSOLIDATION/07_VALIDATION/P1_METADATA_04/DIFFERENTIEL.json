@@ -1,0 +1,279 @@
+{
+ "schema": "P1_METADATA_04_DIFFERENTIAL_V1",
+ "versions": [
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_http_openapi_adapter_v1.py",
+   "ancienne_sha256": "554b8ce48879897194c3142622f8dd6458583b133ef67d703a5e9e4b4864d028",
+   "suites": [
+    "tests/integration/test_openapi_lab_ir_transition_v1.py"
+   ],
+   "essais_verts_actuels": 5,
+   "verts_avec_l_ancienne": 3,
+   "acquis_propres_a_p1": [
+    "test_transport_error_is_attributed_to_current_operation_and_later_is_not_executed",
+    "test_sensitive_query_url_and_json_payload_values_are_redacted_with_loss_markers"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": true
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_ir_l2_v1.py",
+   "ancienne_sha256": "2cb0c01a0f9ea9c1cb476bac7ffb35ed236f446f7803a5b1248ee72913641fcf",
+   "suites": [
+    "tests/integration/test_ir_l2_structural_v1.py",
+    "tests/integration/test_ir_structural_reverse_v1.py"
+   ],
+   "essais_verts_actuels": 14,
+   "verts_avec_l_ancienne": 14,
+   "acquis_propres_a_p1": [],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": true
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_ir_l2_v1.py",
+   "ancienne_sha256": "595c96e4fc4faf0e0d9ed06a7757f6dbf25e18fc19d7b73f0ae293b1fb631630",
+   "suites": [
+    "tests/integration/test_ir_l2_structural_v1.py",
+    "tests/integration/test_ir_structural_reverse_v1.py"
+   ],
+   "essais_verts_actuels": 14,
+   "verts_avec_l_ancienne": 0,
+   "acquis_propres_a_p1": [
+    "test_historical_ir_pack_is_integrated_byte_for_byte_without_flag_change",
+    "test_json_structure_roundtrips_with_units_sources_and_ordered_arrays",
+    "test_json_ir_is_deterministic_for_same_structure",
+    "test_duplicate_json_keys_are_rejected_by_standard_parser_boundary",
+    "test_ir_tampering_is_rejected_before_reverse_reconstruction",
+    "test_xml_to_ir_json_projection_preserves_structure_and_reports_lexical_loss",
+    "test_xml_dtd_and_entity_inputs_are_rejected",
+    "test_ir_keeps_client_claims_as_values_without_interpreting_them",
+    "test_native_provider_capture_claims_are_distinct_and_never_authenticity_proofs",
+    "test_native_os4_consumer_accepts_verified_ir_and_remains_hold",
+    "test_native_os4_consumer_rejects_tampered_ir_without_forwarding",
+    "test_json_ir_roundtrip_preserves_native_structure_and_source_claim",
+    "test_xml_ir_projects_back_to_equivalent_elementtree_structure_and_reports_lexical_loss",
+    "test_undefined_target_and_malformed_xml_structure_are_refused"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": false
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_ir_l2_v1.py",
+   "ancienne_sha256": "bada49c636ac7cae28f7dda0e27dccf6b864844e4c298be3cc83e49bb9bdfb5f",
+   "suites": [
+    "tests/integration/test_ir_l2_structural_v1.py",
+    "tests/integration/test_ir_structural_reverse_v1.py"
+   ],
+   "essais_verts_actuels": 14,
+   "verts_avec_l_ancienne": 0,
+   "acquis_propres_a_p1": [
+    "test_historical_ir_pack_is_integrated_byte_for_byte_without_flag_change",
+    "test_json_structure_roundtrips_with_units_sources_and_ordered_arrays",
+    "test_json_ir_is_deterministic_for_same_structure",
+    "test_duplicate_json_keys_are_rejected_by_standard_parser_boundary",
+    "test_ir_tampering_is_rejected_before_reverse_reconstruction",
+    "test_xml_to_ir_json_projection_preserves_structure_and_reports_lexical_loss",
+    "test_xml_dtd_and_entity_inputs_are_rejected",
+    "test_ir_keeps_client_claims_as_values_without_interpreting_them",
+    "test_native_provider_capture_claims_are_distinct_and_never_authenticity_proofs",
+    "test_native_os4_consumer_accepts_verified_ir_and_remains_hold",
+    "test_native_os4_consumer_rejects_tampered_ir_without_forwarding",
+    "test_json_ir_roundtrip_preserves_native_structure_and_source_claim",
+    "test_xml_ir_projects_back_to_equivalent_elementtree_structure_and_reports_lexical_loss",
+    "test_undefined_target_and_malformed_xml_structure_are_refused"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": false
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py",
+   "ancienne_sha256": "304119502e4fcaf3505417d66fdaecab7b750614b257f4e4bb759e96fbe7a32e",
+   "suites": [
+    "tests/integration/test_ir_trace_and_os3_binding_v1.py",
+    "tests/integration/test_ir_operation_graph_v1.py"
+   ],
+   "essais_verts_actuels": 28,
+   "verts_avec_l_ancienne": 19,
+   "acquis_propres_a_p1": [
+    "test_probe_snapshots_nested_payload_at_observation_time",
+    "test_ast_bytecode_represents_empty_loop_termination_with_zero_iterations",
+    "test_existing_os3_client_fallback_is_explicitly_offline",
+    "test_verified_ir_is_projected_through_existing_os3_client_without_forwarding_raw_ir",
+    "test_os3_client_exception_does_not_claim_transmission_or_consumption",
+    "test_os3_handoff_sends_reversible_ir_operation_graph_but_no_consumption_claim",
+    "test_os3_consumption_is_claimed_only_after_digest_linked_readonly_receipt",
+    "test_os3_digest_without_consumed_status_is_not_a_consumption_receipt",
+    "test_historical_os3_route_consumes_and_acknowledges_verified_p1_graph"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": true
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py",
+   "ancienne_sha256": "6d65b6702911d9b49f092e1b852206a8d45fb2a005682f8ccfd7c8eea89cdf73",
+   "suites": [
+    "tests/integration/test_ir_trace_and_os3_binding_v1.py",
+    "tests/integration/test_ir_operation_graph_v1.py"
+   ],
+   "essais_verts_actuels": 28,
+   "verts_avec_l_ancienne": 25,
+   "acquis_propres_a_p1": [
+    "test_os3_handoff_sends_reversible_ir_operation_graph_but_no_consumption_claim",
+    "test_os3_consumption_is_claimed_only_after_digest_linked_readonly_receipt",
+    "test_historical_os3_route_consumes_and_acknowledges_verified_p1_graph"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": true
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py",
+   "ancienne_sha256": "b4a814ea140be70632e42edfbb7f4f75cd18340fca67d76f9367ae5fccf7fc0e",
+   "suites": [
+    "tests/integration/test_ir_trace_and_os3_binding_v1.py",
+    "tests/integration/test_ir_operation_graph_v1.py"
+   ],
+   "essais_verts_actuels": 28,
+   "verts_avec_l_ancienne": 0,
+   "acquis_propres_a_p1": [
+    "test_local_lab_transition_captures_call_return_probe_and_state_change",
+    "test_lab_exception_is_captured_as_error_without_hiding_failure",
+    "test_trace_integrity_and_provenance_tampering_are_rejected",
+    "test_probe_cannot_introduce_a_second_ir_token",
+    "test_probe_snapshots_nested_payload_at_observation_time",
+    "test_unknown_capture_provenance_never_qualifies_as_observed",
+    "test_rehashed_declared_probe_cannot_be_promoted_to_observed",
+    "test_cond_cannot_claim_lab_probe_provenance_after_rehash",
+    "test_capture_and_probe_events_share_monotonic_order_with_pre_and_post_phases",
+    "test_ast_and_bytecode_distinguish_static_condition_from_taken_branch_and_iterations",
+    "test_ast_bytecode_represents_empty_loop_termination_with_zero_iterations",
+    "test_existing_os3_client_fallback_is_explicitly_offline",
+    "test_os3_reverse_remote_endpoint_is_refused_without_network_request",
+    "test_verified_ir_is_projected_through_existing_os3_client_without_forwarding_raw_ir",
+    "test_os3_client_exception_does_not_claim_transmission_or_consumption",
+    "test_os3_handoff_sends_reversible_ir_operation_graph_but_no_consumption_claim",
+    "test_os3_consumption_is_claimed_only_after_digest_linked_readonly_receipt",
+    "test_os3_digest_without_consumed_status_is_not_a_consumption_receipt",
+    "test_historical_os3_route_consumes_and_acknowledges_verified_p1_graph",
+    "test_historical_os3_route_refuses_graph_with_valid_graph_hash_but_wrong_ir_hash",
+    "test_tampered_ir_stays_hold_and_never_reaches_os3_client",
+    "test_all_historical_primitives_survive_reversible_operation_graph_projection",
+    "test_operation_graph_roundtrip_preserves_ir_hash_and_does_not_run_write_or_call",
+    "test_operation_graph_matches_candidate_json_schema",
+    "test_operation_graph_rejects_rehashed_or_unhashed_structural_tampering[payload]",
+    "test_operation_graph_rejects_rehashed_or_unhashed_structural_tampering[relations]",
+    "test_operation_graph_rejects_rehashed_or_unhashed_structural_tampering[primitive]",
+    "test_operation_graph_rejects_rehashed_or_unhashed_structural_tampering[order]"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": false
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_ir_trace_v1.py",
+   "ancienne_sha256": "e8ae0939625fe708d14cd18f9e7a8e180153f7275610932b842a0afb947810e8",
+   "suites": [
+    "tests/integration/test_ir_trace_and_os3_binding_v1.py",
+    "tests/integration/test_ir_operation_graph_v1.py"
+   ],
+   "essais_verts_actuels": 28,
+   "verts_avec_l_ancienne": 28,
+   "acquis_propres_a_p1": [],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": true
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_kernel_language_binding_candidate_v1.py",
+   "ancienne_sha256": "4feb87a3a542ae76e97a485232827d1dc98a2ca393419eabec9998df5fe530cf",
+   "suites": [
+    "tests/integration/test_kernel_language_binding_candidate_v1.py"
+   ],
+   "essais_verts_actuels": 3,
+   "verts_avec_l_ancienne": 2,
+   "acquis_propres_a_p1": [
+    "test_python_candidate_signal_matches_lean_constructor_field_values"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": true
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_kx108_readonly_context_bridge_v1.py",
+   "ancienne_sha256": "cfb7874080856dfabef129f55a4ea6debe9393807dddc052dd027b9ae551b2f6",
+   "suites": [
+    "tests/integration/test_kx108_readonly_context_bridge_v1.py"
+   ],
+   "essais_verts_actuels": 6,
+   "verts_avec_l_ancienne": 1,
+   "acquis_propres_a_p1": [
+    "test_native_boundary_mismatch_holds_before_any_kernel_or_runtime_use",
+    "test_packet_mutation_after_construction_is_rejected[context_items]",
+    "test_packet_mutation_after_construction_is_rejected[boolean_integer]",
+    "test_packet_mutation_after_construction_is_rejected[extra_boundary]",
+    "test_explicit_non_authority_extensions_are_reported_as_unvalidated"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": true
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_product_structural_router_v1.py",
+   "ancienne_sha256": "5d68f3d3188f06ef73f69eda192bad05ca6532ef76d0df3f770c606ed332f220",
+   "suites": [
+    "tests/integration/test_product_structural_router_v1.py"
+   ],
+   "essais_verts_actuels": 13,
+   "verts_avec_l_ancienne": 5,
+   "acquis_propres_a_p1": [
+    "test_json_text_roundtrip_is_structural_and_reports_lexical_change",
+    "test_xml_text_roundtrip_preserves_supported_structure_and_declares_lexical_loss",
+    "test_router_composes_industrial_python_ast_into_historical_ir_without_running_source",
+    "test_router_composes_html_dom_and_openapi_declarations_to_ir",
+    "test_router_sql_readonly_plan_requires_explicit_synthetic_schema",
+    "test_router_discovers_image_formats_and_converts_only_to_registered_target",
+    "test_router_accepts_bureautic_csv_and_docx_family_inputs",
+    "test_verified_industrial_event_trace_uses_same_readonly_consumer_without_execution"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": true
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_windows_ui_dom_adapter_v1.py",
+   "ancienne_sha256": "5d02a117ac24b9dd770c44340ef171843f1ae0cbd3c14657b0c376fdd747540b",
+   "suites": [
+    "tests/integration/test_windows_ui_dom_adapter_v1.py"
+   ],
+   "essais_verts_actuels": 1,
+   "verts_avec_l_ancienne": 0,
+   "acquis_propres_a_p1": [
+    "test_controlled_browser_dom_and_windows_uia_share_structural_ir"
+   ],
+   "suite_chargeable_avec_l_ancienne": false,
+   "verts_seulement_avec_l_ancienne": []
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/obsidia_windows_ui_dom_adapter_v1.py",
+   "ancienne_sha256": "b0b3e70096e91c5ae9482daac13bcc46da839d348628b3bcd5fe8444b7ddb1b4",
+   "suites": [
+    "tests/integration/test_windows_ui_dom_adapter_v1.py"
+   ],
+   "essais_verts_actuels": 1,
+   "verts_avec_l_ancienne": 0,
+   "acquis_propres_a_p1": [
+    "test_controlled_browser_dom_and_windows_uia_share_structural_ir"
+   ],
+   "suite_chargeable_avec_l_ancienne": false,
+   "verts_seulement_avec_l_ancienne": []
+  },
+  {
+   "module": "assembly/g1_g2_runtime_v1/periphery/agents/agent_obsidure.py",
+   "ancienne_sha256": "5a7fc45ebcc95cc566cc9ce3fa655805d5010caea76f7d9f05ffd0b460513afd",
+   "suites": [
+    "tests/integration/test_ir_trace_and_os3_binding_v1.py"
+   ],
+   "essais_verts_actuels": 21,
+   "verts_avec_l_ancienne": 20,
+   "acquis_propres_a_p1": [
+    "test_os3_reverse_remote_endpoint_is_refused_without_network_request"
+   ],
+   "verts_seulement_avec_l_ancienne": [],
+   "suite_chargeable_avec_l_ancienne": true
+  }
+ ]
+}

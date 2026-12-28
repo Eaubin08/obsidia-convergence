@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (89 commandes)
+## Zone `fonctions` (97 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -1217,6 +1217,118 @@ Couverture des 15 fonctions commerciales et des 27 capacités, avec huit répons
 - **Preuves** : Matrices P1 et chaînes exécutées
 - **Effet** : LECTURE
 - **Limites** : La présence d'une commande ne vaut pas qualification complète.
+
+### `fonctions reunification campagne`
+
+Organisation fictive suivie sur cinq périodes (remplacement, incident, réorganisation, départ), puis quinze altérations qui doivent être arrêtées.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification campagne`
+- **Paramètres** : `--sortie`; `--sans-alterations`
+- **Fonctions natives réutilisées** : obsidia_p1_organization_campaign_v1.derouler
+- **Résultat** : Périodes et altérations ; code 0 si toutes conformes, 2 sinon
+- **Préconditions** : Aucune ; --sans-alterations pour les seules périodes
+- **Refus et erreurs** : Altération non arrêtée : code 2
+- **Preuves** : Étapes, refus et têtes d'historique par période
+- **Effet** : ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Données fictives.
+
+### `fonctions reunification propositions`
+
+Compare plusieurs optimisations d'une même fonction : durée, mémoire, instructions, complexité, croissance ; aucune n'est classée première.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification propositions`
+- **Paramètres** : `--sortie`
+- **Fonctions natives réutilisées** : obsidia_p1_optimization_depth_v1.etude
+- **Résultat** : Mesures, propositions refusées, dominées ou non, gains annoncés contre observés
+- **Préconditions** : WSL (bac à sable confiné)
+- **Refus et erreurs** : Garantie retirée ou résultat différent : proposition refusée
+- **Preuves** : Mesures répétées sur ce poste
+- **Effet** : ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Croissance observée entre deux tailles, pas une preuve de complexité.
+
+### `fonctions reunification composer`
+
+Assemble un candidat à partir de fonctions natives existantes et le passe dans la chaîne CONSTRUIRE.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification composer`
+- **Paramètres** : `--sortie`; `nom` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_native_assembly_v1.besoin, obsidia_p1_reunification_v1.chaine_construire
+- **Résultat** : Sans nom : liste ; avec nom : provenance des fragments et étapes de la chaîne
+- **Préconditions** : WSL pour la qualification
+- **Refus et erreurs** : Fragment différent de sa source, étape refusée : code 2
+- **Preuves** : Empreinte de chaque fragment, essais confinés
+- **Effet** : ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés
+- **Limites** : Laboratoire, non souverain : aucune autorisation.
+
+### `fonctions reunification essai`
+
+Compare la version canonique et un correctif candidat dans des copies jetables.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification essai`
+- **Paramètres** : `--sortie`; `essai` (obligatoire) [finalite|rejeu|grammaire|analyseur]; `--suites`
+- **Fonctions natives réutilisées** : obsidia_p1_candidate_trials_v1.eprouver
+- **Résultat** : Réussites et échecs par version ; code 0 si le candidat est conforme sans régression
+- **Préconditions** : Nom d'essai : finalite, rejeu, grammaire ou analyseur ; --suites ajoute les suites natives
+- **Refus et erreurs** : Correctif inapplicable : refus
+- **Preuves** : Résultat de chaque cas, empreintes, canonique inchangé
+- **Effet** : ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Un essai réussi n'applique rien : la décision appartient au Fondateur.
+
+### `fonctions reunification decisions`
+
+Correctifs candidats, options de portabilité et questions réservées au Fondateur.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification decisions`
+- **Paramètres** : aucun
+- **Fonctions natives réutilisées** : obsidia_p1_decision_options_v1.dossier
+- **Résultat** : Options, effets et recommandation
+- **Préconditions** : P1_METADATA_04/OPTIONS_DE_DECISION.json
+- **Refus et erreurs** : Fichier absent
+- **Preuves** : Épreuves citées par élément
+- **Effet** : LECTURE
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Rien n'est appliqué ; les HOLD sont conservés.
+
+### `fonctions reunification fermeture`
+
+Sort des 109 lots restés ouverts après METADATA-03.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification fermeture`
+- **Paramètres** : `--ouverts`; `--id`
+- **Fonctions natives réutilisées** : obsidia_p1_lots_closure_v1.fermer
+- **Résultat** : Liste, sort et motif ; --ouverts pour ce qui reste
+- **Préconditions** : P1_METADATA_04/FERMETURE_DES_LOTS.json
+- **Refus et erreurs** : Fichier absent
+- **Preuves** : Comparaison calculée, anciennes suites et différentiel
+- **Effet** : LECTURE
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Fermé ne veut dire ni qualifié, ni autorisé.
+
+### `fonctions reunification matrice`
+
+Quinze fonctions commerciales et vingt-sept capacités sur huit dimensions.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification matrice`
+- **Paramètres** : `--id`
+- **Fonctions natives réutilisées** : obsidia_p1_functional_matrix_v1.matrice
+- **Résultat** : Niveau par ligne ; --id pour le détail
+- **Préconditions** : P1_METADATA_04/MATRICE_15_27.json
+- **Refus et erreurs** : Preuve citée introuvable : code 2
+- **Preuves** : Étapes, contre-épreuves et altérations nommées
+- **Effet** : LECTURE
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Une fonction exercée n'est pas une fonction qualifiée.
+
+### `fonctions reunification controle`
+
+Succession, atteignabilité et garde dans un texte LLVM, sans outil LLVM.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] reunification controle`
+- **Paramètres** : `fichier` (obligatoire); `--fonction`; `--garde`; `--effet`
+- **Fonctions natives réutilisées** : obsidia_p1_llvm_text_projection_v1.projeter, obsidia_p1_control_relations_v1.garantie_gardee
+- **Résultat** : Blocs, chemins témoins ; avec --garde et --effet : l'effet est-il toujours derrière la garde ?
+- **Préconditions** : Fichier .ll facultatif (exemple par défaut), nom de fonction
+- **Refus et erreurs** : Fonction absente, cible de branchement inconnue
+- **Preuves** : Ligne source de chaque arête
+- **Effet** : LECTURE
+- **Limites** : Laboratoire, non souverain : aucune autorisation. Texte non vérifié par LLVM ; ni exécution, ni cause.
 
 ### `fonctions memoire creer`
 

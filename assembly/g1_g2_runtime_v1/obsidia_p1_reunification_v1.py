@@ -194,7 +194,10 @@ def analyser_code(source: str, *, source_ref: str) -> dict:
     from obsidia_codex2 import python_language as PY
     an = PY.analyze_python_source(source, source_ref=source_ref, include_identifiers=True, include_literals=True)
     graphe = IG.python_ast_to_candidate(an)
-    rec = PY.reconstruct_python_from_ast_records(IG.candidate_to_python_records(graphe, source_ref=source_ref))
+    try:
+        rec = PY.reconstruct_python_from_ast_records(IG.candidate_to_python_records(graphe, source_ref=source_ref))
+    except PY.PythonAnalysisError as exc:                                  # connu : une lambda passée en argument (correctif candidat « analyseur », non appliqué)
+        raise ReunificationError("RECONSTRUCTION_REFUSEE:" + str(exc)) from exc
     rendu = rec.get("rendered_source")
     if not isinstance(rendu, str) or ast.dump(ast.parse(rendu)) != ast.dump(ast.parse(source)):
         raise ReunificationError("RECONSTRUCTION_NON_CONCORDANTE")
@@ -368,7 +371,14 @@ def _clore(chaine: str, etapes: list[dict], *, conforme: bool, sujet: Any, porte
     prim = {"OBSERVER": "READ", "DECIDER": "COND"}
     graphe = graphe_operations([(e["etape"], prim.get(e["etape"].split(" ")[0], "FLOW")) for e in etapes], source_ref="p1:chaine:" + chaine.lower())
     resume = {"chaine": chaine, "sujet_sha256": sha(sujet), "etapes": [{"nom": e["etape"], "resultat": e["statut"]} for e in etapes]}
-    ctx = contexte_noyau(encode_value_to_ir(resume, source_ref="p1:chaine:" + chaine.lower()))
+    from obsidia_kx108_readonly_context_bridge_v1 import KX108ReadonlyBridgeError
+    try:
+        ctx = contexte_noyau(encode_value_to_ir(resume, source_ref="p1:chaine:" + chaine.lower()))
+    except KX108ReadonlyBridgeError as exc:                                   # chaîne longue : la frontière native borne chaque élément ; on lui présente le bilan lié par empreinte, jamais une liste tronquée
+        if str(exc) != "CONTEXT_ITEM_SIZE_LIMIT":
+            raise
+        court = {"chaine": chaine, "sujet_sha256": resume["sujet_sha256"], "etapes_sha256": sha(resume["etapes"]), "nombre": len(etapes), "refus": [e["etape"] for e in etapes if not e.get("conforme", True)]}
+        ctx = {**contexte_noyau(encode_value_to_ir(court, source_ref="p1:chaine:" + chaine.lower())), "resume": "LIE_PAR_EMPREINTE"}
     porte = porte or porte_noyau()
     conforme = conforme and all(e.get("conforme", True) for e in etapes)      # un organe bloquant qui refuse arrête la chaîne
     tenue = porte.get("status") == "HOLD" and porte.get("execution_authorized") is False and porte.get("action_ticket_issued") is False
@@ -511,6 +521,41 @@ def chaine_optimiser(avant: str, apres: str, a_preserver: list[str], *, objectif
 
 
 # ───────────── CONSTRUIRE ─────────────
+def par_unites(source: str, faire, trop_grand) -> list:
+    """Applique `faire` au module entier ou, si l'IR native le juge trop grand (4096 nœuds par document), à ses moitiés de définitions, récursivement.
+
+    La borne native n'est pas relevée et rien n'est omis : la réunion des morceaux est vérifiée égale au module. Une définition isolée trop grande reste refusée.
+    """
+    corps = ast.parse(source).body
+    faits, morceaux = [], []
+
+    def traiter(ns: list, texte: str) -> None:
+        r = faire(texte)
+        if trop_grand(r) and len(ns) > 1:
+            m = len(ns) // 2
+            for part in (ns[:m], ns[m:]):
+                traiter(part, "\n\n".join(ast.unparse(n) for n in part))
+        else:
+            faits.append(r)
+            morceaux.append(texte)
+    traiter(corps, source)
+    if [ast.dump(n) for x in morceaux for n in ast.parse(x).body] != [ast.dump(n) for n in corps]:
+        raise ReunificationError("DECOUPAGE_INFIDELE")
+    return faits
+
+
+def traduire_structure(source: str) -> dict:
+    """Routeur structurel natif ; toutes les parties doivent être traduites."""
+    from obsidia_product_structural_router_v1 import translate_product_input
+    faire = lambda x: translate_product_input(source_format="PYTHON_SOURCE", source=x, source_ref="p1:candidat")  # noqa: E731
+    try:
+        ts = par_unites(source, faire, lambda t: str(t.get("reason")).endswith("EDGE_TRANSFORMATION_FAILURE:IRStructureError"))
+    except SyntaxError:
+        ts = [faire(source)]
+    ko = [x for x in ts if x.get("status") != "STRUCTURAL_TRANSLATION_CANDIDATE"]
+    return {"status": (ko or ts)[0].get("status"), "reason": (ko or ts)[0].get("reason"), "unites": len(ts)}
+
+
 def chaine_construire(besoin: dict, *, mandat: dict | None, base: Path, confinement: str = "wsl", porte: dict | None = None,
                      contexte: dict | None = None, organes=None, precedent: dict | None = None, apres_preparation: Callable | None = None) -> dict:
     """besoin → traduction → composition de capacités → contrat → construction candidate confinée → qualification → gouvernance → porte."""
@@ -536,9 +581,8 @@ def chaine_construire(besoin: dict, *, mandat: dict | None, base: Path, confinem
         etapes.append({"etape": "CANONICALISER LA DEMANDE", "statut": dem.get("status"), "organe": "traducteur de domaine natif", "raison": dem.get("reason")})
         if dem.get("status") in ("HOLD", "REJECTED", None) or dem.get("execution_authorized") is not False:
             return arret()
-    from obsidia_product_structural_router_v1 import translate_product_input
-    trad = translate_product_input(source_format="PYTHON_SOURCE", source=besoin["source"], source_ref="p1:candidat")
-    etapes.append({"etape": "TRADUIRE LA STRUCTURE", "statut": trad.get("status"), "organe": "Codex 1 (routeur structurel)", "raison": trad.get("reason")})
+    trad = traduire_structure(besoin["source"])
+    etapes.append({"etape": "TRADUIRE LA STRUCTURE", "statut": trad.get("status"), "organe": "Codex 1 (routeur structurel)", "raison": trad.get("reason"), "unites": trad["unites"]})
     if trad.get("status") != "STRUCTURAL_TRANSLATION_CANDIDATE":
         return arret()
     if contexte is not None:
@@ -546,7 +590,11 @@ def chaine_construire(besoin: dict, *, mandat: dict | None, base: Path, confinem
         etapes += B.construire_avant(besoin, ctx=contexte, base=Path(base), choix=organes)
         if not all(e.get("conforme", True) for e in etapes):
             return arret()                                                 # rien n'est construit
-    code = analyser_code(besoin["source"], source_ref="p1:candidat")
+    try:
+        code = analyser_code(besoin["source"], source_ref="p1:candidat")
+    except ReunificationError as exc:
+        etapes.append({"etape": "ANALYSER LE CANDIDAT", "statut": "HOLD", "organe": "Codex 2", "raison": str(exc)})
+        return arret()
     presentes = set(_definitions(besoin["source"]))
     absentes = sorted(set(besoin["fonctions"]) - presentes)
     etapes.append({"etape": "ANALYSER LE CANDIDAT", "statut": code["status"] if not absentes else "FONCTIONS_ABSENTES:" + ",".join(absentes), "organe": "Codex 2", "noeuds": code["noeuds"], "primitives": code["primitives_candidates"]})

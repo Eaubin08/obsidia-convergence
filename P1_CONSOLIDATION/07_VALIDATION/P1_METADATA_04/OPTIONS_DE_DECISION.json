@@ -1,0 +1,268 @@
+{
+ "HOLD": "CONSERVES",
+ "applique": false,
+ "autres_decisions": [
+  {
+   "id": "F-06",
+   "question": "scinder l'obligation en preuve du modèle et conformité du programme"
+  },
+  {
+   "id": "RELATIONS_DE_CONTROLE",
+   "question": "garder l'ancien registre comme divergence ouverte (recommandé) ou le marquer remplacé"
+  },
+  {
+   "id": "RESOURCES",
+   "question": "adopter ou non le contrat de planification de capacité, acquisition NOUVELLE, sans pouvoir d'allocation"
+  }
+ ],
+ "correctifs_candidats": [
+  {
+   "a_savoir": "fichier épinglé par la qualification consolidée du 23/12 : l'appliquer oblige à rejouer cette qualification, y compris la vérification K1 réservée au Fondateur",
+   "correctif": "P1_METADATA_03/CORRECTIF_CANDIDAT_FINALITE_NEGATIVE_C2.diff",
+   "effet": "le reçu scellé d'annulation est produit et rejouable ; les opérations suivantes ne restent plus bloquées",
+   "epreuve": "EPREUVE_FINALITE_NEGATIVE/RESULTAT.json",
+   "fichier": "scripts/obsidia_governed_apply_v0.py",
+   "id": "FINALITE_NEGATIVE_C2"
+  },
+  {
+   "a_savoir": "les quatre tests historiques resteront rouges : ils décrivent des reçus non signés ou une décision périmée",
+   "correctif": "P1_METADATA_04/EPREUVE_REJEU_R8_R12/CORRECTIF_CANDIDAT_EXECUTION_SANS_ALLOW.diff",
+   "effet": "un reçu qui déclare un effet sans ALLOW de KX108 devient CONFLICTING au lieu de VERIFIED",
+   "epreuve": "EPREUVE_REJEU_R8_R12/RESULTAT.json",
+   "fichier": "scripts/obsidia_canonical_receipt_replay_v1.py",
+   "id": "EXECUTION_SANS_ALLOW"
+  },
+  {
+   "a_savoir": "ferme les deux écarts de l'obligation I de F-06 ; l'énoncé constitutionnel n'est pas modifié",
+   "correctif": "P1_METADATA_04/EPREUVE_F06/CORRECTIF_CANDIDAT_STATUT_INVOCATION.diff",
+   "effet": "une invocation seulement disponible, ou seulement déclarée comme événement, est refusée",
+   "epreuve": "EPREUVE_F06/RESULTAT.json",
+   "fichier": "obsidia_ir_candidate_grammar_v1.py",
+   "id": "STATUT_INVOCATION"
+  },
+  {
+   "a_savoir": "défaut trouvé par METADATA-04 ; fichier inscrit au manifeste de Codex 2, dont l'empreinte serait à renouveler",
+   "correctif": "P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/CORRECTIF_CANDIDAT_LAMBDA_EN_ARGUMENT.diff",
+   "effet": "un code qui passe une lambda en argument redevient analysable ; aujourd'hui il est refusé à tort",
+   "epreuve": "EPREUVE_ANALYSEUR_CODEX2/RESULTAT.json",
+   "fichier": "candidate/codex2_tinygrad_reverse/obsidia_codex2/python_language.py",
+   "id": "LAMBDA_EN_ARGUMENT"
+  }
+ ],
+ "decideur": "Fondateur",
+ "decision_authority": "KX108_ONLY",
+ "empreintes_modifiees": 0,
+ "portabilite": [
+  {
+   "attendue": {
+    "envois_http": 2,
+    "lie_le_contexte_constitutionnel": false,
+    "methodes": [
+     "__init__",
+     "_offline_fallback",
+     "translate_and_build_ir"
+    ],
+    "refuse_un_hote_distant": false,
+    "signale_un_retour_incomplet": false
+   },
+   "differences": {
+    "absentes": [],
+    "ajoutees": [
+     "OSTradClient.project_readonly"
+    ],
+    "codes_retires": [],
+    "corps_modifies": [
+     "OSTradResult",
+     "OSTradClient",
+     "OSTradClient.translate_and_build_ir",
+     "AgentObsidure",
+     "AgentObsidure.phase_a_audit",
+     "AgentObsidure.run_cycle"
+    ],
+    "identiques": 86,
+    "signatures_incompatibles": []
+   },
+   "garanties_perdues_en_gardant": [],
+   "garanties_perdues_en_restaurant": [
+    "refuse_un_hote_distant",
+    "lie_le_contexte_constitutionnel",
+    "signale_un_retour_incomplet"
+   ],
+   "id": "OBSIDURE",
+   "options": [
+    {
+     "effet": "la portabilité peut se fermer ; les garanties ajoutées sont conservées",
+     "geste": "le Fondateur épingle l'empreinte présente dans le manifeste",
+     "option": "RECONNAITRE la version présente"
+    },
+    {
+     "effet": "empreinte conforme, mais un texte peut partir vers un hôte distant et la projection en lecture seule disparaît",
+     "geste": "remplacement du fichier et rejeu des suites OS3",
+     "option": "RESTAURER la version attendue"
+    },
+    {
+     "effet": "HOLD maintenu",
+     "geste": "aucun",
+     "option": "NE RIEN CHANGER"
+    }
+   ],
+   "presente": {
+    "envois_http": 3,
+    "lie_le_contexte_constitutionnel": true,
+    "methodes": [
+     "__init__",
+     "_offline_fallback",
+     "project_readonly",
+     "translate_and_build_ir"
+    ],
+    "refuse_un_hote_distant": true,
+    "signale_un_retour_incomplet": true
+   },
+   "recommandation": "RECONNAITRE : aucune fonction ni signature n'est perdue, et la restauration retirerait des garanties",
+   "statut_courant": "HOLD conservé : empreinte attendue différente"
+  },
+  {
+   "contrat": {
+    "cas": {
+     "absence_non_verifiee": true,
+     "autre_cle": true,
+     "autre_session": true,
+     "cle_revoquee": true,
+     "diagnostic_ne_verifie_pas": true,
+     "future": true,
+     "magasin_abime": true,
+     "magasin_absent": true,
+     "mesure_alteree": true,
+     "perimee": true,
+     "rejeu_refuse": true,
+     "source_inconnue": true,
+     "valide": true
+    },
+    "cle": "éphémère",
+    "nombre": 13,
+    "production_authority": false,
+    "reussis": 13
+   },
+   "empreinte_presente": "d72a0528671203b08f707d1daccc443b4f0f47dfda86518b0b538cfe39ce77f2",
+   "filiation": [
+    {
+     "origine": "obsidia-kx108-periphery-fix, commit beaa75bf9",
+     "revision": "G575",
+     "sha256": "904b430bf3844881f789cff5e5b0df155fc972f1f22a33e7dc9ded16c510f6a4"
+    },
+    {
+     "origine": "P1_S32_ECOM_G575_V2_LAB (annoncé « 16 PASS, signé » par la notice V3.1)",
+     "revision": "S32 V2",
+     "sha256_debut": "2910d7bd9e12552a"
+    },
+    {
+     "origine": "P1_S32_ECOM_G575_V3_SCOPED_LAB puis V3_1_PORTABILITY_LAB ; identique à la version présente ; entrée dans P1 par bd04e59",
+     "revision": "S32 V3 et V3.1",
+     "sha256_debut": "d72a0528671203b0"
+    }
+   ],
+   "id": "ATTESTATION",
+   "options": [
+    {
+     "effet": "le module devient une référence reconnue ; le contrôle de portabilité ne le signale plus",
+     "geste": "ajout de l'empreinte au manifeste par le Fondateur",
+     "option": "EPINGLER d72a0528…"
+    },
+    {
+     "effet": "revient à S32 V2 ou G575, sans les corrections de portée de V3",
+     "geste": "non recommandé",
+     "option": "RESTAURER une révision antérieure"
+    },
+    {
+     "effet": "conforme à la notice V3.1 : HOLD",
+     "geste": "aucun",
+     "option": "GARDER non épinglé"
+    }
+   ],
+   "recommandation": "EPINGLER seulement si la voie Ecom doit entrer dans P1 ; sinon GARDER. Le contrat fonctionne en laboratoire, mais une clé partagée par source n'est pas une identité attestée",
+   "statut_courant": "UNPINNED_PRESENT : HOLD conservé"
+  },
+  {
+   "ancienne_liste": [
+    "GLib",
+    "GModule",
+    "GObject",
+    "Gio"
+   ],
+   "consequences": [
+    "aucune méthode ni aucun constructeur de l'espace de noms n'est appelé par P1",
+    "mais importer un espace de noms charge sa bibliothèque native dans le processus de sonde : du code d'initialisation s'exécute, dans WSL",
+    "plus d'espaces lus signifie plus de code natif chargé et un inventaire plus révélateur"
+   ],
+   "id": "GOBJECT",
+   "informations_exposees": [
+    "types, méthodes et noms de symboles",
+    "arguments, sens et nullité",
+    "propriétés et indicateurs bruts",
+    "signaux",
+    "versions installées, donc un inventaire partiel des bibliothèques du poste"
+   ],
+   "options": [
+    {
+     "effet": "surface minimale ; les autres modèles d'application ne sont plus lisibles",
+     "option": "LISTE DE QUATRE"
+    },
+    {
+     "effet": "couverture maximale, règle actuelle",
+     "option": "TOUT TYPELIB INSTALLE"
+    },
+    {
+     "effet": "les quatre par défaut, tout ajout nommé explicitement et journalisé",
+     "option": "LISTE DECLAREE"
+    }
+   ],
+   "recommandation": "LISTE DECLAREE : la capacité reste disponible, l'élargissement devient un acte visible",
+   "regle_actuelle": "tout typelib installé dont le nom est valide",
+   "sondage": {
+    "de_l_ancienne_liste": [
+     "GLib",
+     "GModule",
+     "GObject",
+     "Gio"
+    ],
+    "installes": 36,
+    "statut": "NOMS_LUS",
+    "supplementaires": [
+     "Atspi",
+     "DBus",
+     "DBusGLib",
+     "GIRepository",
+     "GL",
+     "GLibUnix",
+     "Gdk",
+     "GdkPixbuf",
+     "GdkPixdata",
+     "GdkWayland",
+     "GdkX11",
+     "GioUnix",
+     "Graphene",
+     "Gsk",
+     "Gtk",
+     "HarfBuzz",
+     "PackageKitGlib",
+     "Pango",
+     "PangoCairo",
+     "PangoFT2",
+     "PangoFc",
+     "PangoOT",
+     "PangoXft",
+     "Vulkan",
+     "cairo",
+     "fontconfig",
+     "freetype2",
+     "libxml2",
+     "xfixes",
+     "xft",
+     "xlib",
+     "xrandr"
+    ]
+   }
+  }
+ ],
+ "schema": "P1_METADATA_04_DECISION_OPTIONS_V1"
+}

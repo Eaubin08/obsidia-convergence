@@ -1108,6 +1108,104 @@
    "preuves": "Contrôles exécutés sur la grammaire et l'algèbre réelles",
    "effet": "LECTURE",
    "limites": "Laboratoire, non souverain : aucune autorisation. Aucune loi canonique n'est modifiée."
+  },
+  "reunification campagne": {
+   "resume": "Organisation fictive suivie sur cinq périodes (remplacement, incident, réorganisation, départ), puis quinze altérations qui doivent être arrêtées.",
+   "fonctions_natives": [
+    "obsidia_p1_organization_campaign_v1.derouler"
+   ],
+   "sortie": "Périodes et altérations ; code 0 si toutes conformes, 2 sinon",
+   "preconditions": "Aucune ; --sans-alterations pour les seules périodes",
+   "refus_et_erreurs": "Altération non arrêtée : code 2",
+   "preuves": "Étapes, refus et têtes d'historique par période",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Données fictives."
+  },
+  "reunification propositions": {
+   "resume": "Compare plusieurs optimisations d'une même fonction : durée, mémoire, instructions, complexité, croissance ; aucune n'est classée première.",
+   "fonctions_natives": [
+    "obsidia_p1_optimization_depth_v1.etude"
+   ],
+   "sortie": "Mesures, propositions refusées, dominées ou non, gains annoncés contre observés",
+   "preconditions": "WSL (bac à sable confiné)",
+   "refus_et_erreurs": "Garantie retirée ou résultat différent : proposition refusée",
+   "preuves": "Mesures répétées sur ce poste",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Croissance observée entre deux tailles, pas une preuve de complexité."
+  },
+  "reunification composer": {
+   "resume": "Assemble un candidat à partir de fonctions natives existantes et le passe dans la chaîne CONSTRUIRE.",
+   "fonctions_natives": [
+    "obsidia_p1_native_assembly_v1.besoin",
+    "obsidia_p1_reunification_v1.chaine_construire"
+   ],
+   "sortie": "Sans nom : liste ; avec nom : provenance des fragments et étapes de la chaîne",
+   "preconditions": "WSL pour la qualification",
+   "refus_et_erreurs": "Fragment différent de sa source, étape refusée : code 2",
+   "preuves": "Empreinte de chaque fragment, essais confinés",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "limites": "Laboratoire, non souverain : aucune autorisation."
+  },
+  "reunification essai": {
+   "resume": "Compare la version canonique et un correctif candidat dans des copies jetables.",
+   "fonctions_natives": [
+    "obsidia_p1_candidate_trials_v1.eprouver"
+   ],
+   "sortie": "Réussites et échecs par version ; code 0 si le candidat est conforme sans régression",
+   "preconditions": "Nom d'essai : finalite, rejeu, grammaire ou analyseur ; --suites ajoute les suites natives",
+   "refus_et_erreurs": "Correctif inapplicable : refus",
+   "preuves": "Résultat de chaque cas, empreintes, canonique inchangé",
+   "effet": "ÉCRITURE seulement avec --sortie ; dossiers temporaires supprimés",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Un essai réussi n'applique rien : la décision appartient au Fondateur."
+  },
+  "reunification decisions": {
+   "resume": "Correctifs candidats, options de portabilité et questions réservées au Fondateur.",
+   "fonctions_natives": [
+    "obsidia_p1_decision_options_v1.dossier"
+   ],
+   "sortie": "Options, effets et recommandation",
+   "preconditions": "P1_METADATA_04/OPTIONS_DE_DECISION.json",
+   "refus_et_erreurs": "Fichier absent",
+   "preuves": "Épreuves citées par élément",
+   "effet": "LECTURE",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Rien n'est appliqué ; les HOLD sont conservés."
+  },
+  "reunification fermeture": {
+   "resume": "Sort des 109 lots restés ouverts après METADATA-03.",
+   "fonctions_natives": [
+    "obsidia_p1_lots_closure_v1.fermer"
+   ],
+   "sortie": "Liste, sort et motif ; --ouverts pour ce qui reste",
+   "preconditions": "P1_METADATA_04/FERMETURE_DES_LOTS.json",
+   "refus_et_erreurs": "Fichier absent",
+   "preuves": "Comparaison calculée, anciennes suites et différentiel",
+   "effet": "LECTURE",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Fermé ne veut dire ni qualifié, ni autorisé."
+  },
+  "reunification matrice": {
+   "resume": "Quinze fonctions commerciales et vingt-sept capacités sur huit dimensions.",
+   "fonctions_natives": [
+    "obsidia_p1_functional_matrix_v1.matrice"
+   ],
+   "sortie": "Niveau par ligne ; --id pour le détail",
+   "preconditions": "P1_METADATA_04/MATRICE_15_27.json",
+   "refus_et_erreurs": "Preuve citée introuvable : code 2",
+   "preuves": "Étapes, contre-épreuves et altérations nommées",
+   "effet": "LECTURE",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Une fonction exercée n'est pas une fonction qualifiée."
+  },
+  "reunification controle": {
+   "resume": "Succession, atteignabilité et garde dans un texte LLVM, sans outil LLVM.",
+   "fonctions_natives": [
+    "obsidia_p1_llvm_text_projection_v1.projeter",
+    "obsidia_p1_control_relations_v1.garantie_gardee"
+   ],
+   "sortie": "Blocs, chemins témoins ; avec --garde et --effet : l'effet est-il toujours derrière la garde ?",
+   "preconditions": "Fichier .ll facultatif (exemple par défaut), nom de fonction",
+   "refus_et_erreurs": "Fonction absente, cible de branchement inconnue",
+   "preuves": "Ligne source de chaque arête",
+   "effet": "LECTURE",
+   "limites": "Laboratoire, non souverain : aucune autorisation. Texte non vérifié par LLVM ; ni exécution, ni cause."
   }
  }
 }

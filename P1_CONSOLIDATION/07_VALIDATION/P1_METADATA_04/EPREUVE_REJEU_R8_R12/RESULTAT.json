@@ -1,0 +1,85 @@
+{
+ "schema": "P1_METADATA_04_CANDIDATE_TRIAL_V1",
+ "essai": "rejeu",
+ "module": "scripts/obsidia_canonical_receipt_replay_v1.py",
+ "correctif_sha256": "6bd41568fc06e3df91b3a0412b1cdc492f33de74e14125ea8116dd219a8c051b",
+ "versions": {
+  "actuel": {
+   "version": "actuel",
+   "module_sha256": "04f6167dbd74a8b3447c820ca9433d6ca934bb3e6ec713399a74482fb88cbe20",
+   "cas": {
+    "test_corps_historique_issues": "REUSSI",
+    "test_corps_historique_piece_absente": "REUSSI",
+    "test_corps_historique_r12_limites": "REUSSI",
+    "test_fiche_non_signee_refusee": "REUSSI",
+    "test_fiche_falsifiee_refusee[autre_cle]": "REUSSI",
+    "test_fiche_falsifiee_refusee[contenu]": "REUSSI",
+    "test_execution_declaree_malgre_un_refus_est_un_conflit[HOLD]": "ECHEC:AssertionError: assert ('EXECUTION_WITHOUT_KX108_ALLOW' in [])",
+    "test_execution_declaree_malgre_un_refus_est_un_conflit[BLOCK]": "ECHEC:AssertionError: assert ('EXECUTION_WITHOUT_KX108_ALLOW' in [])",
+    "test_execution_sans_aucune_decision_est_un_conflit": "ECHEC:AssertionError: assert 'EXECUTION_WITHOUT_KX108_ALLOW' in []",
+    "test_refus_reellement_non_execute_reste_verifie[HOLD-KX108_HOLD]": "REUSSI",
+    "test_refus_reellement_non_execute_reste_verifie[BLOCK-KX108_BLOCK]": "REUSSI",
+    "test_r12_ne_dit_plus_echec_avant_envoi_pour_une_action_envoyee": "ECHEC:AssertionError: assert ('PRE_DISPATC...STOP_BLOCKED') == ('EVIDENCE_TA...STOP_BLOCKED')"
+   },
+   "reussis": 8,
+   "echecs": 4,
+   "sortie": ""
+  },
+  "candidat": {
+   "version": "candidat",
+   "module_sha256": "7a85ac1fd169a7b2c298d8eb7b99cf55d61129c5ee2d576737c6d7b7bde9352a",
+   "cas": {
+    "test_corps_historique_issues": "REUSSI",
+    "test_corps_historique_piece_absente": "REUSSI",
+    "test_corps_historique_r12_limites": "REUSSI",
+    "test_fiche_non_signee_refusee": "REUSSI",
+    "test_fiche_falsifiee_refusee[autre_cle]": "REUSSI",
+    "test_fiche_falsifiee_refusee[contenu]": "REUSSI",
+    "test_execution_declaree_malgre_un_refus_est_un_conflit[HOLD]": "REUSSI",
+    "test_execution_declaree_malgre_un_refus_est_un_conflit[BLOCK]": "REUSSI",
+    "test_execution_sans_aucune_decision_est_un_conflit": "REUSSI",
+    "test_refus_reellement_non_execute_reste_verifie[HOLD-KX108_HOLD]": "REUSSI",
+    "test_refus_reellement_non_execute_reste_verifie[BLOCK-KX108_BLOCK]": "REUSSI",
+    "test_r12_ne_dit_plus_echec_avant_envoi_pour_une_action_envoyee": "REUSSI"
+   },
+   "reussis": 12,
+   "echecs": 0,
+   "sortie": ""
+  }
+ },
+ "corriges_par_le_candidat": [
+  "test_execution_declaree_malgre_un_refus_est_un_conflit[BLOCK]",
+  "test_execution_declaree_malgre_un_refus_est_un_conflit[HOLD]",
+  "test_execution_sans_aucune_decision_est_un_conflit",
+  "test_r12_ne_dit_plus_echec_avant_envoi_pour_une_action_envoyee"
+ ],
+ "regressions_du_candidat": [],
+ "candidat_conforme": true,
+ "canonique_inchange": true,
+ "applique_au_canonique": false,
+ "cle": "éphémère",
+ "execution_authorized": false,
+ "decision_authority": "KX108_ONLY",
+ "suites_natives": {
+  "suites": [
+   "tests/integration/test_obsidure_p1_c257_c260_chain_stdlib_v1.py",
+   "tests/integration/test_obsidure_p1_c263_c267_stdlib_v1.py",
+   "tests/integration/test_p1_c264_c268_c2_d1_adversarial_stdlib_v1.py",
+   "tests/integration/test_p1_c346_kx108_consumers_authenticity_v1.py",
+   "tests/integration/test_p1_product_adversarial_controls_v1.py",
+   "tests/integration/test_r12_r8_apply_patch_binder_stdlib_v1.py",
+   "tests/integration/test_obsidure_r12_r8_canonical_stdlib_v1.py",
+   "tests/r8_b3_fixture_upstream.py"
+  ],
+  "actuel": [
+   49,
+   4
+  ],
+  "candidat": [
+   49,
+   4
+  ],
+  "changements": {},
+  "sortie": ""
+ }
+}

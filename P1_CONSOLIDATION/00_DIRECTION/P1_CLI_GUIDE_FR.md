@@ -155,3 +155,14 @@ Avec `--contexte`, les chaînes appellent les organes natifs (workflows, contrat
 - `fonctions reunification optimiser … --contexte --exiger duree|memoire|instructions_executees|complexite` : gain mesuré exigé
 - `fonctions reunification construire … --contexte` : traduction, composition, préparation de l'exécution gouvernée
 - `fonctions reunification organes [EPREUVE…]` : contre-épreuves d'influence · `programmes --archive ARCHIVE.zip` · `questions`
+
+## Fermeture et profondeur (P1-METADATA-04)
+
+Toujours en laboratoire : aucun correctif n'est appliqué, KX108 répond HOLD. Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/LISEZMOI.md`.
+
+- `fonctions reunification campagne [--sans-alterations]` : une organisation fictive sur cinq périodes, puis quinze altérations à arrêter
+- `fonctions reunification propositions` : cinq optimisations comparées sur des mesures, sans classement (WSL requis)
+- `fonctions reunification composer [NOM]` : candidats assemblés à partir de fonctions natives inchangées (WSL requis)
+- `fonctions reunification controle [FICHIER.ll] [--fonction F] [--garde G --effet E]` : un effet est-il toujours derrière son contrôle ?
+- `fonctions reunification essai finalite|rejeu|grammaire|analyseur [--suites]` : version actuelle contre correctif candidat, sur des copies
+- `fonctions reunification decisions` · `fermeture [--ouverts]` · `matrice [--id C11]` : ce qui attend une décision, sort des lots, niveau de chaque fonction

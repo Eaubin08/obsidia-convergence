@@ -180,6 +180,101 @@ def enregistrer(top, F) -> None:
         out(d["lecture"])
         return 0
 
+    def _m04():
+        import obsidia_p1_metadata04_state_v1 as E
+        return E
+
+    def campagne(a) -> int:
+        """Rejeu : cinq périodes d'une organisation fictive et quinze altérations."""
+        import obsidia_p1_organization_campaign_v1 as K
+        r = K.derouler(alterations=not a.sans_alterations)
+        for p in r["periodes"]:
+            out(f"  {p['periode']} {p['titre']} : {p['status']}, {p['etapes']} étapes" + (f" ; refus {json.dumps(p['refus'], ensure_ascii=False)}" if p["refus"] else ""))
+        for x in r["alterations"]:
+            out(f"  {'ARRETEE ' if x['arret'] else 'NON ARRETEE '} {x['alteration']:<26} {x['etape_attendue']}")
+        out(f"{r['periodes_conformes']}/5 périodes conformes ; {r['alterations_arretees']}/{len(r['alterations'])} altérations arrêtées ; {r['autorisations']} autorisation. Données fictives.")
+        return F._sortie_scellee(a, r) or (0 if r["periodes_conformes"] == 5 and r["alterations_arretees"] == len(r["alterations"]) and not r["autorisations"] else 2)
+
+    def propositions(a) -> int:
+        import obsidia_p1_optimization_depth_v1 as K
+        r = K.etude(confine)
+        out(f"  origine : {json.dumps(r['origine'])}")
+        for n, x in r["propositions"].items():
+            out(f"  {n:<14} {json.dumps(x['mesures'])}" + (f" REFUSEE {x['refus']}" if x["refus"] else f" dominée par {x['dominee_par']}" if x["dominee_par"] else " non dominée") + f" ; gains annoncés : {json.dumps(x['gains_annonces'], ensure_ascii=False)}")
+        out("Aucun classement : le choix entre critères vous appartient.")
+        return F._sortie_scellee(a, r)
+
+    def composer(a) -> int:
+        import obsidia_p1_chain_organs_v1 as B
+        import obsidia_p1_native_assembly_v1 as K
+        if a.nom not in K.COMPOSITIONS:
+            for n, c in K.COMPOSITIONS.items():
+                out(f"  {n:<26} {c['objectif']}")
+            return 0 if a.nom is None else 2
+        b, p = K.besoin(a.nom)
+        ecarts = K.verifier(b["source"], p["provenance"])
+        out(f"  {p['fragments']} fragments natifs ({p['lignes_natives']} lignes) + {p['lignes_de_liaison']} lignes de liaison, depuis {', '.join(x.split('/')[-1] for x in p['origines'])} ; fidélité : {ecarts or 'identique aux sources'}")
+        if ecarts:
+            return 2
+        return montrer(_U().chaine_construire(b, mandat=_j(B.N.CONTEXTE.parent / "MANDAT.json"), base=Path(a.base), contexte=B.contexte()), a)
+
+    def essai(a) -> int:
+        import obsidia_p1_candidate_trials_v1 as K
+        r = K.eprouver(a.essai, suites=K.SUITES[a.essai] if a.suites else ())
+        for v in r["versions"].values():
+            out(f"  {v['version']:<10} {v['reussis']} réussis, {v['echecs']} échecs")
+        if a.suites:
+            out(f"  suites natives : actuel {r['suites_natives']['actuel']}, candidat {r['suites_natives']['candidat']}, changements {len(r['suites_natives']['changements'])}")
+        out(f"Candidat {'conforme' if r['candidat_conforme'] else 'NON CONFORME'} ; fichier canonique inchangé ; correctif NON appliqué : la décision vous appartient.")
+        return F._sortie_scellee(a, r) or (0 if r["candidat_conforme"] and not r["regressions_du_candidat"] else 2)
+
+    def decisions(a) -> int:
+        d = _m04().lire("OPTIONS_DE_DECISION.json")
+        for x in d["correctifs_candidats"]:
+            out(f"  {x['id']} ({x['fichier']}) : {x['effet']}. À savoir : {x['a_savoir']}.")
+        for x in d["portabilite"]:
+            out(f"  {x['id']} — recommandation : {x['recommandation']}")
+            for o in x["options"]:
+                out(f"       {o['option']} : {o['effet']}")
+        for x in d["autres_decisions"]:
+            out(f"  {x['id']} — {x['question']}")
+        out("Rien n'est appliqué. Les HOLD sont conservés.")
+        return 0
+
+    def fermeture(a) -> int:
+        d = _m04().lire("FERMETURE_DES_LOTS.json")
+        for x in d["lots"]:
+            if (not a.ouverts or x["fermeture"] == "OUVERT") and (not a.id or x["lot"] == a.id):
+                out(f"  {x['lot']} [{x['fermeture']} · {x['sort']}] {x['module'].split('07_VALIDATION/')[-1]} — {x['motif']}")
+        out(f"{d['examines']} lots examinés : {d['fermes']} fermés, {d['ouverts']} ouverts. {d['lecture']}")
+        return 0
+
+    def matrice(a) -> int:
+        d = _m04().lire("MATRICE_15_27.json")
+        for x in d["fonctions"] + d["capacites"]:
+            if a.id and str(x["id"]) != a.id:
+                continue
+            out(json.dumps(x, ensure_ascii=False, indent=1) if a.id else f"  {x['id']:<4} {x['qualification_fonctionnelle']['niveau']:<12} {x['nom'][:60]:<60} {len(x['influence']['contre_epreuves'])} contre-épreuve(s), {x['execution']['contextes_sains']} contexte(s)")
+        out(f"{json.dumps(d['bilan'], ensure_ascii=False)} ; intégralement qualifiées : 0 ; autorisées : 0.")
+        return 0 if not d["defauts"] else 2
+
+    def controle(a) -> int:
+        """Succession, atteignabilité et garde sur un texte LLVM (projection textuelle récupérée, sans outil LLVM)."""
+        import obsidia_p1_control_relations_v1 as K
+        import obsidia_p1_llvm_text_projection_v1 as L
+        g = K.graphe(L.projeter(Path(a.fichier).read_text(encoding="utf-8") if a.fichier else K.EXEMPLE, "fichier:" + Path(a.fichier or "exemple.ll").name), a.fonction)
+        out(f"  {len(g['blocs'])} blocs, {len(g['successions'])} successions immédiates, entrée {g['entree']}")
+        for b in g["blocs"]:
+            r = K.atteignabilite(g, g["entree"], b)
+            out(f"  {b:<16} " + ("entrée" if b == g["entree"] else "chemin témoin " + " → ".join(r["temoin"]) if r["vraie"] else "jamais atteint"))
+        rc = 0
+        if a.garde and a.effet:
+            r = K.garantie_gardee(g, a.garde, a.effet)
+            out(f"  « {a.effet} » {'toujours derrière' if r['conforme'] else 'PAS toujours derrière'} « {a.garde} » {r['non_gardes'] or ''}")
+            rc = 0 if r["conforme"] else 2
+        out("Structure lue dans le texte : ni exécution, ni cause, ni vérification par LLVM.")
+        return rc
+
     z = top.add_parser("reunification").add_subparsers(dest="cmd", required=True)
 
     def cmd(nom, f, sortie=False):
@@ -208,3 +303,11 @@ def enregistrer(top, F) -> None:
     cmd("portabilite", portabilite)
     x = cmd("lots", lots); x.add_argument("--etat"); x.add_argument("--qualification"); x.add_argument("--id")
     x = cmd("couverture", couverture); x.add_argument("--id")
+    x = cmd("campagne", campagne, True); x.add_argument("--sans-alterations", action="store_true")
+    cmd("propositions", propositions, True)
+    x = cmd("composer", composer, True); x.add_argument("nom", nargs="?")
+    x = cmd("essai", essai, True); x.add_argument("essai", choices=["finalite", "rejeu", "grammaire", "analyseur"]); x.add_argument("--suites", action="store_true")
+    cmd("decisions", decisions)
+    x = cmd("fermeture", fermeture); x.add_argument("--ouverts", action="store_true"); x.add_argument("--id")
+    x = cmd("matrice", matrice); x.add_argument("--id")
+    x = cmd("controle", controle); x.add_argument("fichier", nargs="?"); x.add_argument("--fonction", default="payer"); x.add_argument("--garde"); x.add_argument("--effet")
