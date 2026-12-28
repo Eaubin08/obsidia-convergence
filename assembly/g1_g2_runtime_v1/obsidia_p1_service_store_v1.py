@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import secrets
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -21,6 +22,9 @@ CREATE TABLE IF NOT EXISTS p1c_journal(org TEXT NOT NULL, seq INTEGER NOT NULL, 
 CREATE TABLE IF NOT EXISTS p1c_defis(sha TEXT PRIMARY KEY, expire REAL NOT NULL, consomme INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS p1c_usage(org TEXT NOT NULL, mesure TEXT NOT NULL, fenetre INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(org,mesure,fenetre));
 CREATE TABLE IF NOT EXISTS p1c_confiance(emetteur TEXT PRIMARY KEY, contexte TEXT NOT NULL, revocations TEXT);
+CREATE TABLE IF NOT EXISTS p1c_baux(org TEXT NOT NULL, genre TEXT NOT NULL, ref TEXT NOT NULL, jeton TEXT NOT NULL, travailleur TEXT NOT NULL, quantite REAL NOT NULL, pris REAL NOT NULL, expire REAL NOT NULL, PRIMARY KEY(org,genre,ref,jeton));
+CREATE TABLE IF NOT EXISTS p1c_travailleurs(id TEXT PRIMARY KEY, corps TEXT NOT NULL, battement REAL NOT NULL, arret INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS p1c_meta(cle TEXT PRIMARY KEY, valeur TEXT NOT NULL);
 """ + "".join(f"CREATE TRIGGER IF NOT EXISTS {t}_{g} BEFORE {g} ON {t} BEGIN SELECT RAISE(ABORT,'HISTORIQUE_IMMUABLE'); END;" for t in ("p1c_objets", "p1c_journal") for g in ("UPDATE", "DELETE"))
 
 
@@ -73,6 +77,40 @@ class Magasin:
             con.execute("COMMIT")
         finally:
             con.close()
+
+    # ── exploitation du poste : organisations présentes, travailleurs, état d'installation (P1-FUNCTIONAL-02) ──
+    def organisations(self, genre: str = "organisation") -> list[str]:
+        with self.tx() as c:
+            return [r[0] for r in c.execute("SELECT DISTINCT org FROM p1c_objets WHERE genre=? ORDER BY org", (genre,))]
+
+    def repere(self) -> tuple:
+        """Change dès qu'un objet est écrit : permet d'attendre sans relire les données."""
+        con = self._ouvrir()
+        try:
+            return tuple(con.execute("SELECT COALESCE(MAX(rowid),0) FROM p1c_objets").fetchone()) + tuple(con.execute("SELECT COALESCE(SUM(arret),0) FROM p1c_travailleurs").fetchone())
+        finally:
+            con.close()
+
+    def meta(self, cle: str, valeur: Any = None) -> Any:
+        with self.tx() as c:
+            if valeur is not None:
+                c.execute("INSERT INTO p1c_meta VALUES(?,?) ON CONFLICT(cle) DO UPDATE SET valeur=excluded.valeur", (cle, canon(valeur)))
+            r = c.execute("SELECT valeur FROM p1c_meta WHERE cle=?", (cle,)).fetchone()
+        return json.loads(r[0]) if r else None
+
+    def battre(self, ident: str, corps: dict, maintenant: float) -> bool:
+        """Signe de vie d'un travailleur ; rend vrai si on lui demande de s'arrêter."""
+        with self.tx() as c:
+            c.execute("INSERT INTO p1c_travailleurs VALUES(?,?,?,0) ON CONFLICT(id) DO UPDATE SET corps=excluded.corps, battement=excluded.battement", (ident, canon(corps), maintenant))
+            return bool(c.execute("SELECT arret FROM p1c_travailleurs WHERE id=?", (ident,)).fetchone()[0])
+
+    def demander_arret(self, ident: str | None = None) -> int:
+        with self.tx() as c:
+            return c.execute("UPDATE p1c_travailleurs SET arret=1 WHERE arret=0 AND (? IS NULL OR id=?)", (ident, ident)).rowcount
+
+    def travailleurs(self) -> list[dict]:
+        with self.tx() as c:
+            return [{"id": r["id"], **json.loads(r["corps"]), "battement": r["battement"], "arret_demande": bool(r["arret"])} for r in c.execute("SELECT * FROM p1c_travailleurs ORDER BY id")]
 
     # ── défis : émis par le service, consommés une seule fois, y compris après redémarrage ──
     def emettre_defi(self, defi: str, maintenant: float, duree: int = 120, plafond: int = 1000) -> None:
@@ -152,6 +190,36 @@ class Espace:
             if x["version"] != i + 1 or x["precedent"] != (xs[i - 1]["sha"] if i else None):
                 raise Refus("HISTORIQUE_ROMPU", 409, {"genre": genre, "ref": ref})
         return xs
+
+    # ── baux : prise exclusive d'une mission et réservation interne de ressources, atomiques entre processus ──
+    def prendre(self, mission: str, travailleur: str, duree_s: float, ressources: dict[str, tuple[float, float]] | None = None) -> str:
+        """`ressources` : {ref: (quantité voulue, capacité observée)}. Tout ou rien. Un bail expiré n'empêche plus la prise ; sa trace reste dans l'historique de la mission."""
+        t, jeton = self._h().timestamp(), secrets.token_hex(8)
+        with self._m.tx() as c:
+            c.execute("DELETE FROM p1c_baux WHERE org=? AND expire<=?", (self.org, t))
+            if c.execute("SELECT 1 FROM p1c_baux WHERE org=? AND genre='mission' AND ref=?", (self.org, mission)).fetchone():
+                raise Refus("MISSION_DEJA_PRISE", 409)
+            for r, (q, cap) in (ressources or {}).items():
+                deja = c.execute("SELECT COALESCE(SUM(quantite),0) FROM p1c_baux WHERE org=? AND genre='ressource' AND ref=?", (self.org, r)).fetchone()[0]
+                if deja + q > cap + 1e-9:
+                    raise Refus("RESSOURCE_OCCUPEE:" + r, 409, {"demande": q, "reserve": deja, "capacite": cap})
+            c.executemany("INSERT INTO p1c_baux VALUES(?,?,?,?,?,?,?,?)", [(self.org, g, r, jeton, travailleur, q, t, t + duree_s) for g, r, q in [("mission", mission, 1), *(("ressource", r, q) for r, (q, _) in (ressources or {}).items())]])
+        return jeton
+
+    def prolonger(self, jeton: str, duree_s: float) -> bool:
+        """Un bail déjà expiré ne se prolonge pas : un autre a pu le reprendre."""
+        t = self._h().timestamp()
+        with self._m.tx() as c:
+            return c.execute("UPDATE p1c_baux SET expire=? WHERE org=? AND jeton=? AND expire>?", (t + duree_s, self.org, jeton, t)).rowcount > 0
+
+    def liberer(self, jeton: str) -> None:
+        with self._m.tx() as c:
+            c.execute("DELETE FROM p1c_baux WHERE org=? AND jeton=?", (self.org, jeton))
+
+    def baux(self) -> list[dict]:
+        t = self._h().timestamp()
+        with self._m.tx() as c:
+            return [{k: r[k] for k in ("genre", "ref", "jeton", "travailleur", "quantite", "expire")} for r in c.execute("SELECT * FROM p1c_baux WHERE org=? AND expire>? ORDER BY genre,ref", (self.org, t))]
 
     def quotas(self) -> dict:
         r = self.trouver("quotas", "quotas")

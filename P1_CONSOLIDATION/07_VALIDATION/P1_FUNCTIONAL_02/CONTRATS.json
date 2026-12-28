@@ -1,0 +1,440 @@
+{
+ "schema": "P1_FUNCTIONAL_02_CONTRACTS_V1",
+ "resources": {
+  "adoption": {
+   "etat": "ADOPTEE_DANS_P1",
+   "decision": "Fondateur, consigne P1-FUNCTIONAL-02, 28/12/2026",
+   "autorite_d_allocation": "NONE",
+   "portee": "propositions de planification ; aucune allocation réelle"
+  },
+  "provenance": "ACQUISITION_NOUVELLE_METADATA_05",
+  "lectures": [
+   "declaree",
+   "reconnue",
+   "observee",
+   "verifiee",
+   "disponible",
+   "reservee",
+   "allouee (toujours faux)",
+   "autorisee (toujours faux)"
+  ],
+  "sortie": "propositions seulement"
+ },
+ "ordonnanceur": {
+  "autorite": {
+   "scheduler_sovereign_authority": "NONE",
+   "decision_authority": "KX108_ONLY",
+   "execution_authorized": false
+  },
+  "strategies": [
+   "EQUITABLE",
+   "PRIORITE",
+   "ANCIENNETE",
+   "ECHEANCE",
+   "COURTE"
+  ],
+  "transitions": {
+   "RECUE": {
+    "etats_canoniques": "OUVERTE, EN_COURS sans mandat",
+    "sortie_par": "la personne responsable confie la mission"
+   },
+   "PRETE": {
+    "etats_canoniques": "OUVERTE, EN_COURS",
+    "sortie_par": "l'ordonnanceur"
+   },
+   "ATTENTE_DEPENDANCE": {
+    "etats_canoniques": "OUVERTE, EN_COURS",
+    "sortie_par": "la mission amont"
+   },
+   "ATTENTE_RESSOURCE": {
+    "etats_canoniques": "OUVERTE, EN_COURS, BLOQUEE",
+    "sortie_par": "le retour de la ressource"
+   },
+   "ATTENTE_QUOTA": {
+    "etats_canoniques": "OUVERTE, EN_COURS",
+    "sortie_par": "la fenêtre de quota suivante"
+   },
+   "ATTENTE_MANDAT": {
+    "etats_canoniques": "OUVERTE, EN_COURS",
+    "sortie_par": "la personne responsable renouvelle le mandat"
+   },
+   "ATTENTE_DROIT": {
+    "etats_canoniques": "BLOQUEE",
+    "sortie_par": "droit rétabli puis reprise par une personne"
+   },
+   "ATTENTE_APPROBATION": {
+    "etats_canoniques": "EN_ATTENTE",
+    "sortie_par": "une personne habilitée, distincte"
+   },
+   "EN_COURS": {
+    "etats_canoniques": "EN_COURS avec étape prise",
+    "sortie_par": "le travailleur, ou l'expiration de son bail"
+   },
+   "SUSPENDUE": {
+    "etats_canoniques": "SUSPENDUE",
+    "sortie_par": "une personne responsable"
+   },
+   "REFUSEE": {
+    "etats_canoniques": "REFUSEE",
+    "sortie_par": "une modification de l'étape refusée"
+   },
+   "INTERROMPUE": {
+    "etats_canoniques": "EN_COURS, bail expiré",
+    "sortie_par": "l'ordonnanceur : récupération native"
+   },
+   "EN_REPRISE": {
+    "etats_canoniques": "EN_COURS après récupération",
+    "sortie_par": "l'ordonnanceur"
+   },
+   "TERMINEE": {
+    "etats_canoniques": "TERMINEE, CLOTUREE",
+    "sortie_par": "-"
+   },
+   "ANNULEE": {
+    "etats_canoniques": "ANNULEE",
+    "sortie_par": "-"
+   },
+   "EN_ERREUR": {
+    "etats_canoniques": "BLOQUEE par une étape en échec",
+    "sortie_par": "une personne : correction ou reprise"
+   },
+   "QUARANTAINE": {
+    "etats_canoniques": "tout état douteux ou interrompu trop souvent",
+    "sortie_par": "une personne : réconciliation"
+   }
+  },
+  "concurrence": {
+   "prise": "bail exclusif par mission, écrit dans une transaction",
+   "duree_s": 60.0,
+   "prolongation": "au quart du bail",
+   "ecriture": "refusée si le bail est perdu",
+   "ressources": "réservation tout ou rien, avec le bail"
+  },
+  "reprise": {
+   "arret_brutal": "bail expiré, puis récupération native : l'étape est rejouée, son accord n'est jamais supposé",
+   "interruptions_avant_quarantaine": 3,
+   "garantie": "au moins une fois, un seul résultat retenu"
+  },
+  "limites": [
+   "étapes sans effet extérieur seulement",
+   "travailleurs sur un seul poste",
+   "24 h au plus par démarrage"
+  ]
+ },
+ "traducteur": {
+  "classes": {
+   "ADAPTER_DONNEES": "adaptateur de données avec validation, à partir d'un contrat de champs",
+   "PLANIFIER": "outil de planification sous dépendances et capacités",
+   "REPARER": "réparation d'une fonction à partir de cas qui échouent",
+   "REUNIFIER": "réunification fonctionnelle de plusieurs sources, en propositions",
+   "WORKFLOW": "workflow métier persistant, à partir d'étapes, d'acteurs et de contraintes déclarés"
+  },
+  "nouvelles": [
+   "REUNIFIER",
+   "WORKFLOW"
+  ],
+  "universalite": "NON_DECLAREE"
+ },
+ "operations": {
+  "etat": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "organisation.deposer": {
+   "droit": "ORGANISER",
+   "requis": [
+    "organisation"
+   ],
+   "facultatif": []
+  },
+  "organisation.lire": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": [
+    "version"
+   ]
+  },
+  "organisation.historique": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "organisation.evoluer": {
+   "droit": "ORGANISER",
+   "requis": [
+    "transitions"
+   ],
+   "facultatif": [
+    "missions"
+   ]
+  },
+  "mission.creer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "workflow"
+   ],
+   "facultatif": []
+  },
+  "mission.lire": {
+   "droit": "LIRE",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": [
+    "version"
+   ]
+  },
+  "mission.lister": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "mission.historique": {
+   "droit": "LIRE",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "mission.avancer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": [
+    "etapes_max",
+    "etapes"
+   ]
+  },
+  "mission.modifier": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "workflow"
+   ],
+   "facultatif": []
+  },
+  "mission.reaffecter": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "etape",
+    "acteur"
+   ],
+   "facultatif": []
+  },
+  "mission.suspendre": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "raison"
+   ],
+   "facultatif": []
+  },
+  "mission.reprendre": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "mission.recuperer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "mission.annuler": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "raison"
+   ],
+   "facultatif": []
+  },
+  "mission.cloturer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "approbation.lister": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "approbation.lire": {
+   "droit": "LIRE",
+   "requis": [
+    "demande_ref"
+   ],
+   "facultatif": []
+  },
+  "approbation.aviser": {
+   "droit": "AVISER",
+   "requis": [
+    "demande_ref",
+    "avis",
+    "motif"
+   ],
+   "facultatif": []
+  },
+  "approbation.decider": {
+   "droit": "APPROUVER",
+   "requis": [
+    "demande_ref",
+    "liaison_sha256",
+    "choix",
+    "motif"
+   ],
+   "facultatif": []
+  },
+  "plan.proposer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "plan.reviser": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "plan.comparer": {
+   "droit": "LIRE",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "preuves.journal": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": [
+    "depuis"
+   ]
+  },
+  "preuves.verifier": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "ordonnanceur.confier": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": [
+    "priorite",
+    "apres",
+    "duree_h"
+   ]
+  },
+  "ordonnanceur.retirer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "ordonnanceur.reconcilier": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "motif"
+   ],
+   "facultatif": []
+  },
+  "ordonnanceur.etat": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "ordonnanceur.impact": {
+   "droit": "LIRE",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "ordonnanceur.recu": {
+   "droit": "LIRE",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "ressource.declarer": {
+   "droit": "ORGANISER",
+   "requis": [
+    "porteur_ref",
+    "genre",
+    "ressources"
+   ],
+   "facultatif": [
+    "de",
+    "jusqu_a",
+    "roles"
+   ]
+  },
+  "ressource.reconnaitre": {
+   "droit": "APPROUVER",
+   "requis": [
+    "porteur_ref"
+   ],
+   "facultatif": []
+  },
+  "ressource.observer": {
+   "droit": "ORGANISER",
+   "requis": [
+    "porteur_ref"
+   ],
+   "facultatif": []
+  },
+  "ressource.retirer": {
+   "droit": "ORGANISER",
+   "requis": [
+    "porteur_ref",
+    "motif"
+   ],
+   "facultatif": [
+    "revoquer"
+   ]
+  },
+  "ressource.remplacer": {
+   "droit": "ORGANISER",
+   "requis": [
+    "porteur_ref",
+    "nouveau_ref"
+   ],
+   "facultatif": []
+  },
+  "ressource.etat": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "ressource.planifier": {
+   "droit": "PILOTER",
+   "requis": [],
+   "facultatif": []
+  },
+  "ressource.reviser": {
+   "droit": "PILOTER",
+   "requis": [],
+   "facultatif": []
+  },
+  "ressource.continuite": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  }
+ }
+}

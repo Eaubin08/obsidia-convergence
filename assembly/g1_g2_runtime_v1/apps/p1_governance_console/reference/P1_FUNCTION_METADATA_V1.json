@@ -1355,6 +1355,240 @@
    "preuves": "Aucune",
    "effet": "ÉCRITURE seulement dans le dossier nommé",
    "limites": "Données fictives."
+  },
+  "ordonnanceur demarrer": {
+   "resume": "Démarrer de un à quatre travailleurs de fond qui avancent les missions confiées.",
+   "fonctions_natives": [
+    "obsidia_p1_scheduler_v1.demarrer",
+    "obsidia_p1_scheduler_v1.Travailleur.boucle"
+   ],
+   "sortie": "Identifiant et pid de chaque travailleur",
+   "preconditions": "Missions confiées par `ordonnanceur.confier`",
+   "refus_et_erreurs": "Nombre, durée ou stratégie hors limites ; code 2",
+   "preuves": "Baux, journal chaîné, bilan de fin par travailleur",
+   "effet": "Processus locaux bornés à 24 h ; ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Au moins une fois, avec un seul résultat retenu ; n'approuve rien."
+  },
+  "ordonnanceur arreter": {
+   "resume": "Demander l'arrêt propre des travailleurs.",
+   "fonctions_natives": [
+    "obsidia_p1_service_store_v1.Magasin.demander_arret"
+   ],
+   "sortie": "Demande enregistrée",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Base illisible ; code 2",
+   "preuves": "État ARRETE du travailleur",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. L'étape en cours se termine d'abord."
+  },
+  "ordonnanceur etat": {
+   "resume": "Voir les travailleurs et, pour une organisation, la situation et le motif de chaque mission.",
+   "fonctions_natives": [
+    "obsidia_p1_scheduler_v1.etat"
+   ],
+   "sortie": "Travailleurs ; missions, motifs, réservations",
+   "preconditions": "--acteur inscrit avec LIRE pour voir les missions",
+   "refus_et_erreurs": "Accès refusé ; code 2",
+   "preuves": "Lu dans l'état versionné",
+   "effet": "LECTURE seule",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD."
+  },
+  "sauvegarde creer": {
+   "resume": "Copier l'état du service de façon cohérente, même pendant que les travailleurs tournent.",
+   "fonctions_natives": [
+    "obsidia_p1_service_backup_v1.sauvegarder"
+   ],
+   "sortie": "Numéro d'état, empreinte, taille",
+   "preconditions": "Dossier neuf ; espace libre suffisant",
+   "refus_et_erreurs": "Dossier existant, taille excessive, secret détecté ; code 2",
+   "preuves": "Manifeste sha256 de chaque fichier",
+   "effet": "Écrit un dossier neuf",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. 500 Mo au plus ; ni dépôts, ni archives, ni clés."
+  },
+  "sauvegarde verifier": {
+   "resume": "Contrôler qu'une sauvegarde est complète et intacte.",
+   "fonctions_natives": [
+    "obsidia_p1_service_backup_v1.verifier"
+   ],
+   "sortie": "Intègre ou motif",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Fichier absent, ajouté ou changé ; manifeste altéré ; code 2",
+   "preuves": "Manifeste recalculé",
+   "effet": "LECTURE seule",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Intègre ne veut pas dire à jour."
+  },
+  "sauvegarde restaurer": {
+   "resume": "Restaurer dans une base vide, en lecture seule jusqu'à reconnaissance.",
+   "fonctions_natives": [
+    "obsidia_p1_service_backup_v1.restaurer"
+   ],
+   "sortie": "État A_RECONNAITRE",
+   "preconditions": "Base --base/service vide",
+   "refus_et_erreurs": "Dossier non vide ; sauvegarde refusée ; code 2",
+   "preuves": "Tête d'état comparée au manifeste",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. À un autre emplacement, les arrêts natifs restent liés à leur dépôt d'origine."
+  },
+  "sauvegarde reconnaitre": {
+   "resume": "Reconnaître l'état restauré comme état courant.",
+   "fonctions_natives": [
+    "obsidia_p1_service_backup_v1.reconnaitre",
+    "obsidia_p1_witness_registry_v1.Registre.fraicheur"
+   ],
+   "sortie": "Verdict et légitimité",
+   "preconditions": "Déclaration du témoin, ou motif écrit si aucun témoin n'est reconnu",
+   "refus_et_erreurs": "État plus ancien que le témoin ; témoin muet ; code 2",
+   "preuves": "Reconnaissance conservée et journalisée",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD."
+  },
+  "temoin declarer": {
+   "resume": "Inscrire la fiche publique d'un témoin externe.",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.declarer"
+   ],
+   "sortie": "État DECLARE",
+   "preconditions": "Fiche produite par p1_temoin_portable_v1.py",
+   "refus_et_erreurs": "Fiche illisible ; déjà déclaré ; code 2",
+   "preuves": "Registre versionné",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
+  },
+  "temoin reconnaitre": {
+   "resume": "Reconnaître un témoin déclaré : acte de la personne qui répond de l'installation.",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.reconnaitre"
+   ],
+   "sortie": "État RECONNU",
+   "preconditions": "Aucun autre témoin actif",
+   "refus_et_erreurs": "Déjà actif, révoqué ou remplacé ; code 2",
+   "preuves": "Registre versionné, journal",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
+  },
+  "temoin demande": {
+   "resume": "Écrire la demande à porter au témoin : un numéro et une empreinte.",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.demande"
+   ],
+   "sortie": "Fichier JSON",
+   "preconditions": "Fichier de sortie neuf",
+   "refus_et_erreurs": "Fichier existant ; code 2",
+   "preuves": "Têtes des journaux revérifiées",
+   "effet": "Écrit un fichier neuf",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
+  },
+  "temoin enregistrer": {
+   "resume": "Ranger la réponse signée du témoin comme ancre.",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.enregistrer",
+    "obsidia_p1_functions_cli_v1.verify_witness"
+   ],
+   "sortie": "Compteur et nombre d'ancres",
+   "preconditions": "Témoin reconnu ; demande correspondante",
+   "refus_et_erreurs": "Signature, tête ou compteur refusés ; état changé depuis ; code 2",
+   "preuves": "Déclaration signée conservée",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
+  },
+  "temoin fraicheur": {
+   "resume": "Confronter l'état local à la dernière déclaration du témoin.",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.fraicheur",
+    "obsidia_p1_functions_cli_v1.freshness"
+   ],
+   "sortie": "A_JOUR, CONTINU, ROLLBACK_SUSPECTE, FORK_SUSPECT, INDETERMINE ou INCONNU",
+   "preconditions": "Témoin reconnu",
+   "refus_et_erreurs": "Verdict non admissible ; code 2",
+   "preuves": "Signature vérifiée",
+   "effet": "LECTURE seule",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
+  },
+  "temoin revoquer": {
+   "resume": "Révoquer ou retirer un témoin.",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.revoquer"
+   ],
+   "sortie": "Nouvel état",
+   "preconditions": "Témoin déclaré ou reconnu",
+   "refus_et_erreurs": "Déjà révoqué ; code 2",
+   "preuves": "Registre versionné",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
+  },
+  "temoin remplacer": {
+   "resume": "Remplacer un témoin en gardant la suite des compteurs.",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.remplacer"
+   ],
+   "sortie": "Continuité démontrée ou rupture déclarée",
+   "preconditions": "Nouveau témoin déclaré",
+   "refus_et_erreurs": "Même clé ; état local en recul ; code 2",
+   "preuves": "Succession conservée",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
+  },
+  "temoin etat": {
+   "resume": "Lister les témoins et la dernière ancre.",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.etat"
+   ],
+   "sortie": "Témoins, ancres, indépendance",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Base illisible ; code 2",
+   "preuves": "Registre versionné",
+   "effet": "LECTURE seule",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
+  },
+  "pilote observer": {
+   "resume": "Relever les chantiers Git du poste sans rien modifier.",
+   "fonctions_natives": [
+    "obsidia_p1_internal_pilot_v1.observer"
+   ],
+   "sortie": "Relevé JSON : observé, déclaré, déduit, inconnu",
+   "preconditions": "Fichier de sortie neuf",
+   "refus_et_erreurs": "Fichier existant ; code 2",
+   "preuves": "Empreinte du dépôt avant et après",
+   "effet": "Écrit un fichier neuf ; Git en lecture seule",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié."
+  },
+  "pilote lancer": {
+   "resume": "Ouvrir ou réviser la mission du pilote Obsidia et mener l'analyse jusqu'à votre décision.",
+   "fonctions_natives": [
+    "obsidia_p1_internal_pilot_v1.lancer",
+    "obsidia_p1_internal_pilot_v1.workflow"
+   ],
+   "sortie": "Mission en attente d'approbation",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Relevé illisible ; code 2",
+   "preuves": "Mission versionnée, contrôleur indépendant",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié."
+  },
+  "pilote etat": {
+   "resume": "Lire la situation et les propositions du pilote.",
+   "fonctions_natives": [
+    "obsidia_p1_internal_pilot_v1.etape"
+   ],
+   "sortie": "Situation, propositions, qualification",
+   "preconditions": "Mission lancée",
+   "refus_et_erreurs": "Mission absente ; code 2",
+   "preuves": "Résultats versionnés",
+   "effet": "LECTURE seule",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié."
+  },
+  "fondateur finalite-qualifier": {
+   "resume": "Rejouer l'essai K1 et les cas de finalité du module corrigé, puis écrire le reçu qui clôt les trois lots.",
+   "fonctions_natives": [
+    "obsidia_p1_exploitation_cli_v1.qualifier_finalite",
+    "obsidia_p1_candidate_trials_v1.executer"
+   ],
+   "sortie": "Reçu JSON local, non signé",
+   "preconditions": "--confirmer ; clé K1 locale de la personne qui lance",
+   "refus_et_erreurs": "Essai K1 ou cas de finalité non réussi ; code 2",
+   "preuves": "Reçu lié à l'empreinte du module",
+   "effet": "Écrit un reçu ; la clé n'est ni lue ni affichée par la CLI et ne signe rien",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Réservé au Fondateur."
   }
  }
 }

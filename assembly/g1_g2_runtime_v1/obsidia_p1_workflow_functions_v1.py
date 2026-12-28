@@ -101,7 +101,7 @@ def executer_outil(e, ctx):
 
 
 def composer_besoin(e, ctx):
-    """Traducteur de besoins : trois classes, refus nommé sinon."""
+    """Traducteur de besoins : cinq classes, refus nommé sinon."""
     import obsidia_p1_need_translation_v1 as T
     _champs(e, ("besoin",))
     r = T.traduire(e["besoin"], org=ctx["org"], mandat=_mandat(ctx))
@@ -121,8 +121,36 @@ def demander_effet(e, ctx):
     return {"conforme": False, "raisons": ["PORTE_KX108:" + str(p.get("status")) + ":" + str(p.get("reason"))], "sortie": p}
 
 
+def reunifier(e, ctx):
+    import obsidia_p1_functional_reunification_v1 as RF
+    return RF.etape(e, ctx)
+
+
+def piloter(e, ctx):
+    """Pilote interne : raisonne sur un relevé fourni en entrée ; ne lit rien sur le poste."""
+    import obsidia_p1_internal_pilot_v1 as IP
+    return IP.etape(e, ctx)
+
+
+def controler_resultat(e, ctx):
+    """Contrôle déclaré d'un résultat métier : égalités et bornes. Le verdict est une SORTIE (il ouvre une branche), pas une panne ; `bloquant` en fait un refus."""
+    _champs(e, ("valeur", "regles"), ("bloquant",))
+    ko = []
+    for r in e["regles"]:
+        v = e["valeur"]
+        try:
+            for k in filter(None, str(r.get("champ", "")).split(".")):
+                v = v[int(k)] if isinstance(v, list) else v[k]
+            ok = {"egal": lambda: v == r["attendu"], "au_moins": lambda: v >= r["attendu"], "au_plus": lambda: v <= r["attendu"], "non_vide": lambda: bool(v)}[r["regle"]]()
+        except (KeyError, TypeError, IndexError, ValueError):
+            ok = False
+        if not ok:
+            ko.append(f"{r.get('champ', '')}:{r.get('regle')}")
+    return {"conforme": not (ko and e.get("bloquant")), "raisons": ko if e.get("bloquant") else [], "sortie": {"valide": not ko, "ecarts": ko, "regles": len(e["regles"])}}
+
+
 FONCTIONS = {"organisation.examiner": examiner_organisation, "organisation.gouverner": gouverner_organisation, "besoin.traduire": traduire, "besoin.composer": composer_besoin, "processus.optimiser": optimiser_processus, "capacite.planifier": planifier_capacite,
-             "outil.construire": construire_outil, "outil.optimiser": optimiser_outil, "outil.executer": executer_outil, "effet.demander": demander_effet}
+             "outil.construire": construire_outil, "outil.optimiser": optimiser_outil, "outil.executer": executer_outil, "effet.demander": demander_effet, "reunification.etape": reunifier, "metier.controler": controler_resultat, "pilote.etape": piloter}
 
 
 def executer(nom: str, entree: dict, ctx: dict) -> dict:

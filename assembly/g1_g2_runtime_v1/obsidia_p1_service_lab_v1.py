@@ -33,8 +33,8 @@ def _remplacer(v, org):
     return org if v == C.ORG else v
 
 
-def organisation(org: str = "org:alpha") -> dict:
-    """L'organisation fictive de la campagne, reconstruite sous un autre nom par les constructeurs natifs."""
+def organisation(org: str = "org:alpha", *, missions_en_plus: int = 0) -> dict:
+    """L'organisation fictive de la campagne, reconstruite sous un autre nom par les constructeurs natifs. `missions_en_plus` : copies de la mission de relecture, pour les essais à plusieurs missions."""
     from obsidia_product_mission_delegation_review_v1 import _FIELDS, build_mission_delegation_extension
     from obsidia_product_organization_assignments_v1 import _RECORD_FIELDS, build_organization_actor_assignment_extension
     from obsidia_product_organization_lifecycle_v1 import build_organization_lifecycle_extension
@@ -47,6 +47,11 @@ def organisation(org: str = "org:alpha") -> dict:
     b2 = build_organization_actor_assignment_extension(company_model_snapshot=c1, **{k: [{c: v for c, v in x.items() if c in f} for x in ac[k]] for k, f in _RECORD_FIELDS.items() if k in ac})
     b3 = build_organization_lifecycle_extension(company_model_snapshot=c1, actor_assignment_extension=b2, units=lc["units"], relations=lc["relations"], transitions=[])
     m = {k: src["mission_extension"][k] for k in _FIELDS}
+    if missions_en_plus:
+        modele = next(x for x in m["missions"] if x["mission_ref"] == "mission:audit")
+        tache = next(x for x in m["tasks"] if x["task_ref"] in modele["task_refs"])
+        m = {**m, "missions": [*m["missions"], *({**modele, "mission_ref": f"mission:lot-{i}", "lead_actor_ref": "actor:ada", "candidate_actor_refs": ["actor:ada", "actor:noe"], "task_refs": [f"task:lot-{i}"]} for i in range(missions_en_plus))],
+             "tasks": [*m["tasks"], *({**tache, "task_ref": f"task:lot-{i}", "mission_ref": f"mission:lot-{i}", "actor_refs": ["actor:ada"]} for i in range(missions_en_plus))]}
     b4 = build_mission_delegation_extension(company_model_snapshot=c1, actor_assignment_extension=b2, organization_lifecycle_extension=b3, **m)
     return {**src, "company_model_snapshot": c1, "actor_assignment_extension": b2, "organization_lifecycle_extension": b3, "mission_extension": b4}
 
@@ -83,11 +88,11 @@ def principal_de(org: str, acteur: str) -> str:
 EQUIPE = {"actor:ada": ["LIRE", "ORGANISER", "PILOTER"], "actor:lin": ["LIRE", "APPROUVER", "AVISER"], "actor:noe": ["LIRE", "PILOTER"], "actor:mia": ["LIRE", "AVISER", "APPROUVER"], "agent:triage": ["LIRE", "AVISER", "APPROUVER", "PILOTER"]}
 
 
-def etablir(s: S.Service, org: str = "org:alpha", *, deposer: bool = True) -> None:
+def etablir(s: S.Service, org: str = "org:alpha", *, deposer: bool = True, missions_en_plus: int = 0) -> None:
     for a, d in EQUIPE.items():
         s.inscrire(org, principal_de(org, a), a, d)
     if deposer:
-        s.appeler(s.operateur(org, "actor:ada"), "organisation.deposer", {"organisation": organisation(org)})
+        s.appeler(s.operateur(org, "actor:ada"), "organisation.deposer", {"organisation": organisation(org, missions_en_plus=missions_en_plus)})
 
 
 def workflow_simple(approbation: bool = True) -> dict:

@@ -1,0 +1,141 @@
+{
+ "schema": "P1_FUNCTIONAL_02_GUARANTEES_V1",
+ "garanties": {
+  "l'ordonnanceur n'approuve rien": {
+   "contre_epreuves": [
+    "test_p1_functional02_scheduler_v1::test_l_ordonnanceur_n_approuve_rien_et_attend_une_personne"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "une seule prise par étape": {
+   "contre_epreuves": [
+    "test_p1_functional02_scheduler_v1::test_quatre_travailleurs_une_seule_prise_par_etape"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "jamais plus que la capacité": {
+   "contre_epreuves": [
+    "test_p1_functional02_scheduler_v1::test_reservations_atomiques_jamais_au_dela_de_la_capacite"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "un travailleur dépossédé n'écrit plus": {
+   "contre_epreuves": [
+    "test_p1_functional02_scheduler_v1::test_travailleur_ressuscite_ne_peut_plus_ecrire"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "mandat relu avant d'agir": {
+   "contre_epreuves": [
+    "test_p1_functional02_scheduler_v1::test_mandat_retire_entre_le_choix_et_l_execution",
+    "test_p1_functional02_scheduler_v1::test_mandat_qui_ne_tient_plus"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "état douteux mis à part": {
+   "contre_epreuves": [
+    "test_p1_functional02_scheduler_v1::test_etat_natif_altere_mis_en_quarantaine_sans_arreter_les_autres",
+    "test_p1_functional02_scheduler_v1::test_trop_d_interruptions_quarantaine_puis_reconciliation_humaine"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "chaque donnée compte": {
+   "contre_epreuves": [
+    "test_p1_functional02_end_to_end_v1::test_influence"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "organisations isolées": {
+   "contre_epreuves": [
+    "test_p1_functional02_end_to_end_v1::test_dependance_vers_une_autre_organisation"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "effet réel arrêté à la porte": {
+   "contre_epreuves": [
+    "test_p1_functional02_end_to_end_v1::test_bout_en_bout_missions_concurrentes_processus_reels"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "restaurer n'est pas légitimer": {
+   "contre_epreuves": [
+    "test_p1_functional02_continuity_v1::test_perte_du_service_puis_reprise_au_meme_endroit",
+    "test_p1_functional02_continuity_v1::test_sauvegarde_ancienne_refusee_par_le_temoin"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "sauvegarde altérée refusée": {
+   "contre_epreuves": [
+    "test_p1_functional02_continuity_v1::test_sauvegardes_refusees"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "historique réécrit vu par le témoin": {
+   "contre_epreuves": [
+    "test_p1_functional02_continuity_v1::test_historique_reecrit_vu_grace_a_l_ancre"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "pilote en lecture seule": {
+   "contre_epreuves": [
+    "test_p1_functional02_end_to_end_v1::test_pilote_observe_propose_attend_et_ne_modifie_rien",
+    "test_p1_functional02_end_to_end_v1::test_pilote_ne_dispose_d_aucune_commande_git_modifiante"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "aucun rapprochement faux sur le corpus annoté": {
+   "contre_epreuves": [
+    "test_p1_functional02_needs_v1::test_corpus_annote_aucun_rapprochement_faux"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "Resources sans allocation": {
+   "contre_epreuves": [
+    "test_p1_functional02_scheduler_v1::test_porteurs_dynamiques_sept_lectures_distinctes"
+   ],
+   "tenue": true,
+   "absents": []
+  }
+ },
+ "constitution": {
+  "entrees": 105,
+  "statuts_conserves": {
+   "CONNECTED_NOT_DEMONSTRATED": 31,
+   "CONTRACT_DEFINED": 52,
+   "FUNCTIONALLY_DEMONSTRATED": 8,
+   "IMPLEMENTED_NOT_CONNECTED": 14
+  },
+  "modifiees": 0,
+  "ratifiee": false,
+  "preuve_formelle_ajoutee": 0,
+  "lecture": "statuts inchangés : aucun essai de cette campagne ne vaut ratification"
+ },
+ "lean": {
+  "sources": 6,
+  "recompilees": 6,
+  "sorry": 0,
+  "axiomes_ajoutes": 0,
+  "version": "4.36.0",
+  "limite": "la preuve porte sur le modèle, pas sur le programme"
+ },
+ "organes": [
+  "CONSTRUIRE",
+  "GOUVERNER",
+  "OPTIMISER",
+  "commun"
+ ]
+}

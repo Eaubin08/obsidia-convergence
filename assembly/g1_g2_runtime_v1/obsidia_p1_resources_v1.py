@@ -12,6 +12,7 @@ import obsidia_p1_capacity_planning_v1 as K
 import obsidia_p1_native_organs_v1 as N
 
 ORIGINE = "ACQUISITION_NOUVELLE_METADATA_05"
+ADOPTION = {"etat": "ADOPTEE_DANS_P1", "decision": "Fondateur, consigne P1-FUNCTIONAL-02, 28/12/2026", "autorite_d_allocation": "NONE", "portee": "propositions de planification ; aucune allocation réelle"}
 _FIN = 24 * 366 * 5.0                                                        # horizon : cinq ans, en heures
 AUTORITE = {"allocation_effectuee": False, "reservation_creee": False, "autorisee": False, "decision_authority": "KX108_ONLY"}
 

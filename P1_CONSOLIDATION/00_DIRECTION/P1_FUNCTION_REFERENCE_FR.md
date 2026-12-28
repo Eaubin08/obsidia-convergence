@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (109 commandes)
+## Zone `fonctions` (128 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -461,6 +461,20 @@ Rejoue le test K1 avec la clé locale du Fondateur ; exige --confirmer.
 - **Preuves** : aucune écriture disque ; clé en mémoire seulement
 - **Effet** : LECTURE (clé déchiffrée en mémoire)
 - **Limites** : Rejeu à la seule initiative du Fondateur ; déjà réussi le 24/12/2026 (P1_FOUNDER_QUALIFICATIONS_V1.json). L'assistant ne la relance jamais.
+
+### `fonctions fondateur finalite-qualifier`
+
+Rejouer l'essai K1 et les cas de finalité du module corrigé, puis écrire le reçu qui clôt les trois lots.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur finalite-qualifier`
+- **Paramètres** : `--confirmer`; `--sortie`
+- **Fonctions natives réutilisées** : obsidia_p1_exploitation_cli_v1.qualifier_finalite, obsidia_p1_candidate_trials_v1.executer
+- **Résultat** : Reçu JSON local, non signé
+- **Préconditions** : --confirmer ; clé K1 locale de la personne qui lance
+- **Refus et erreurs** : Essai K1 ou cas de finalité non réussi ; code 2
+- **Preuves** : Reçu lié à l'empreinte du module
+- **Effet** : Écrit un reçu ; la clé n'est ni lue ni affichée par la CLI et ne signe rien
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Réservé au Fondateur.
 
 ### `fonctions ancrage contrat`
 
@@ -1497,6 +1511,258 @@ Dossier final de la réunification : état, limites, décisions restantes.
 - **Preuves** : DOSSIER_FINAL_REUNIFICATION.json
 - **Effet** : LECTURE
 - **Limites** : Laboratoire, non souverain : aucune autorisation. Résultats enregistrés, non rejoués à l'affichage.
+
+### `fonctions ordonnanceur demarrer`
+
+Démarrer de un à quatre travailleurs de fond qui avancent les missions confiées.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ordonnanceur demarrer`
+- **Paramètres** : `--base-de-donnees`; `--nombre`; `--strategie`; `--heures`; `--inactif-s`
+- **Fonctions natives réutilisées** : obsidia_p1_scheduler_v1.demarrer, obsidia_p1_scheduler_v1.Travailleur.boucle
+- **Résultat** : Identifiant et pid de chaque travailleur
+- **Préconditions** : Missions confiées par `ordonnanceur.confier`
+- **Refus et erreurs** : Nombre, durée ou stratégie hors limites ; code 2
+- **Preuves** : Baux, journal chaîné, bilan de fin par travailleur
+- **Effet** : Processus locaux bornés à 24 h ; ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Au moins une fois, avec un seul résultat retenu ; n'approuve rien.
+
+### `fonctions ordonnanceur arreter`
+
+Demander l'arrêt propre des travailleurs.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ordonnanceur arreter`
+- **Paramètres** : `--base-de-donnees`; `--travailleur`
+- **Fonctions natives réutilisées** : obsidia_p1_service_store_v1.Magasin.demander_arret
+- **Résultat** : Demande enregistrée
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Base illisible ; code 2
+- **Preuves** : État ARRETE du travailleur
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. L'étape en cours se termine d'abord.
+
+### `fonctions ordonnanceur etat`
+
+Voir les travailleurs et, pour une organisation, la situation et le motif de chaque mission.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ordonnanceur etat`
+- **Paramètres** : `--base-de-donnees`; `--organisation`; `--acteur`
+- **Fonctions natives réutilisées** : obsidia_p1_scheduler_v1.etat
+- **Résultat** : Travailleurs ; missions, motifs, réservations
+- **Préconditions** : --acteur inscrit avec LIRE pour voir les missions
+- **Refus et erreurs** : Accès refusé ; code 2
+- **Preuves** : Lu dans l'état versionné
+- **Effet** : LECTURE seule
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD.
+
+### `fonctions sauvegarde creer`
+
+Copier l'état du service de façon cohérente, même pendant que les travailleurs tournent.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] sauvegarde creer`
+- **Paramètres** : `--base-de-donnees`; `dossier` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_service_backup_v1.sauvegarder
+- **Résultat** : Numéro d'état, empreinte, taille
+- **Préconditions** : Dossier neuf ; espace libre suffisant
+- **Refus et erreurs** : Dossier existant, taille excessive, secret détecté ; code 2
+- **Preuves** : Manifeste sha256 de chaque fichier
+- **Effet** : Écrit un dossier neuf
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. 500 Mo au plus ; ni dépôts, ni archives, ni clés.
+
+### `fonctions sauvegarde verifier`
+
+Contrôler qu'une sauvegarde est complète et intacte.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] sauvegarde verifier`
+- **Paramètres** : `--base-de-donnees`; `dossier` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_service_backup_v1.verifier
+- **Résultat** : Intègre ou motif
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Fichier absent, ajouté ou changé ; manifeste altéré ; code 2
+- **Preuves** : Manifeste recalculé
+- **Effet** : LECTURE seule
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Intègre ne veut pas dire à jour.
+
+### `fonctions sauvegarde restaurer`
+
+Restaurer dans une base vide, en lecture seule jusqu'à reconnaissance.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] sauvegarde restaurer`
+- **Paramètres** : `--base-de-donnees`; `dossier` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_service_backup_v1.restaurer
+- **Résultat** : État A_RECONNAITRE
+- **Préconditions** : Base --base/service vide
+- **Refus et erreurs** : Dossier non vide ; sauvegarde refusée ; code 2
+- **Preuves** : Tête d'état comparée au manifeste
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. À un autre emplacement, les arrêts natifs restent liés à leur dépôt d'origine.
+
+### `fonctions sauvegarde reconnaitre`
+
+Reconnaître l'état restauré comme état courant.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] sauvegarde reconnaitre`
+- **Paramètres** : `--base-de-donnees`; `--declaration`; `--sans-temoin`
+- **Fonctions natives réutilisées** : obsidia_p1_service_backup_v1.reconnaitre, obsidia_p1_witness_registry_v1.Registre.fraicheur
+- **Résultat** : Verdict et légitimité
+- **Préconditions** : Déclaration du témoin, ou motif écrit si aucun témoin n'est reconnu
+- **Refus et erreurs** : État plus ancien que le témoin ; témoin muet ; code 2
+- **Preuves** : Reconnaissance conservée et journalisée
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD.
+
+### `fonctions temoin declarer`
+
+Inscrire la fiche publique d'un témoin externe.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin declarer`
+- **Paramètres** : `--base-de-donnees`; `fiche` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_witness_registry_v1.Registre.declarer
+- **Résultat** : État DECLARE
+- **Préconditions** : Fiche produite par p1_temoin_portable_v1.py
+- **Refus et erreurs** : Fiche illisible ; déjà déclaré ; code 2
+- **Preuves** : Registre versionné
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.
+
+### `fonctions temoin reconnaitre`
+
+Reconnaître un témoin déclaré : acte de la personne qui répond de l'installation.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin reconnaitre`
+- **Paramètres** : `--base-de-donnees`; `temoin` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_witness_registry_v1.Registre.reconnaitre
+- **Résultat** : État RECONNU
+- **Préconditions** : Aucun autre témoin actif
+- **Refus et erreurs** : Déjà actif, révoqué ou remplacé ; code 2
+- **Preuves** : Registre versionné, journal
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.
+
+### `fonctions temoin demande`
+
+Écrire la demande à porter au témoin : un numéro et une empreinte.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin demande`
+- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_witness_registry_v1.Registre.demande
+- **Résultat** : Fichier JSON
+- **Préconditions** : Fichier de sortie neuf
+- **Refus et erreurs** : Fichier existant ; code 2
+- **Preuves** : Têtes des journaux revérifiées
+- **Effet** : Écrit un fichier neuf
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.
+
+### `fonctions temoin enregistrer`
+
+Ranger la réponse signée du témoin comme ancre.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin enregistrer`
+- **Paramètres** : `--base-de-donnees`; `reponse` (obligatoire); `--demande` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_witness_registry_v1.Registre.enregistrer, obsidia_p1_functions_cli_v1.verify_witness
+- **Résultat** : Compteur et nombre d'ancres
+- **Préconditions** : Témoin reconnu ; demande correspondante
+- **Refus et erreurs** : Signature, tête ou compteur refusés ; état changé depuis ; code 2
+- **Preuves** : Déclaration signée conservée
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.
+
+### `fonctions temoin fraicheur`
+
+Confronter l'état local à la dernière déclaration du témoin.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin fraicheur`
+- **Paramètres** : `--base-de-donnees`; `--reponse`
+- **Fonctions natives réutilisées** : obsidia_p1_witness_registry_v1.Registre.fraicheur, obsidia_p1_functions_cli_v1.freshness
+- **Résultat** : A_JOUR, CONTINU, ROLLBACK_SUSPECTE, FORK_SUSPECT, INDETERMINE ou INCONNU
+- **Préconditions** : Témoin reconnu
+- **Refus et erreurs** : Verdict non admissible ; code 2
+- **Preuves** : Signature vérifiée
+- **Effet** : LECTURE seule
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.
+
+### `fonctions temoin revoquer`
+
+Révoquer ou retirer un témoin.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin revoquer`
+- **Paramètres** : `--base-de-donnees`; `temoin` (obligatoire); `--retrait`
+- **Fonctions natives réutilisées** : obsidia_p1_witness_registry_v1.Registre.revoquer
+- **Résultat** : Nouvel état
+- **Préconditions** : Témoin déclaré ou reconnu
+- **Refus et erreurs** : Déjà révoqué ; code 2
+- **Preuves** : Registre versionné
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.
+
+### `fonctions temoin remplacer`
+
+Remplacer un témoin en gardant la suite des compteurs.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin remplacer`
+- **Paramètres** : `--base-de-donnees`; `ancien` (obligatoire); `nouveau` (obligatoire); `--derniere`
+- **Fonctions natives réutilisées** : obsidia_p1_witness_registry_v1.Registre.remplacer
+- **Résultat** : Continuité démontrée ou rupture déclarée
+- **Préconditions** : Nouveau témoin déclaré
+- **Refus et erreurs** : Même clé ; état local en recul ; code 2
+- **Preuves** : Succession conservée
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.
+
+### `fonctions temoin etat`
+
+Lister les témoins et la dernière ancre.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin etat`
+- **Paramètres** : `--base-de-donnees`
+- **Fonctions natives réutilisées** : obsidia_p1_witness_registry_v1.Registre.etat
+- **Résultat** : Témoins, ancres, indépendance
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Base illisible ; code 2
+- **Preuves** : Registre versionné
+- **Effet** : LECTURE seule
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.
+
+### `fonctions pilote observer`
+
+Relever les chantiers Git du poste sans rien modifier.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] pilote observer`
+- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire); `--depot`; `--sans-sessions`
+- **Fonctions natives réutilisées** : obsidia_p1_internal_pilot_v1.observer
+- **Résultat** : Relevé JSON : observé, déclaré, déduit, inconnu
+- **Préconditions** : Fichier de sortie neuf
+- **Refus et erreurs** : Fichier existant ; code 2
+- **Preuves** : Empreinte du dépôt avant et après
+- **Effet** : Écrit un fichier neuf ; Git en lecture seule
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié.
+
+### `fonctions pilote lancer`
+
+Ouvrir ou réviser la mission du pilote Obsidia et mener l'analyse jusqu'à votre décision.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] pilote lancer`
+- **Paramètres** : `--base-de-donnees`; `--releve`
+- **Fonctions natives réutilisées** : obsidia_p1_internal_pilot_v1.lancer, obsidia_p1_internal_pilot_v1.workflow
+- **Résultat** : Mission en attente d'approbation
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Relevé illisible ; code 2
+- **Preuves** : Mission versionnée, contrôleur indépendant
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié.
+
+### `fonctions pilote etat`
+
+Lire la situation et les propositions du pilote.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] pilote etat`
+- **Paramètres** : `--base-de-donnees`; `--json`
+- **Fonctions natives réutilisées** : obsidia_p1_internal_pilot_v1.etape
+- **Résultat** : Situation, propositions, qualification
+- **Préconditions** : Mission lancée
+- **Refus et erreurs** : Mission absente ; code 2
+- **Preuves** : Résultats versionnés
+- **Effet** : LECTURE seule
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié.
 
 ### `fonctions memoire creer`
 

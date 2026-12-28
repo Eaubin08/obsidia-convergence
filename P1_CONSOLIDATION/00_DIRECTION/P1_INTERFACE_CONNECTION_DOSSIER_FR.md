@@ -185,7 +185,7 @@ Détail : P1_R08_CONSTITUTION_IMPLEMENTATION_MATRIX.md (formulations et résidue
 | 99 | oui | NOT_PROVEN | non | non | DOCUMENTED_ONLY |
 
 ## D. Commandes
-- Zone `fonctions` : 109 commandes (contrat : P1_FUNCTION_REFERENCE_FR.md).
+- Zone `fonctions` : 128 commandes (contrat : P1_FUNCTION_REFERENCE_FR.md).
 - Zones natives : admin 80, organisation 1, gouvernance 11, approbation-pre 1, produit 13, qualification 3, rejeu-consolide 1, rejeu-s34 1.
 
 ## E. 222 routes du serveur local

@@ -188,3 +188,15 @@ Organisations isolées, missions, approbations humaines et plans, conservés apr
 - `fonctions service appeler OPERATION --organisation ORG --acteur ACTEUR [--entree f.json] [--champ nom=valeur]` : par exemple `mission.creer`, `mission.avancer`, `approbation.decider`, `plan.proposer`, `preuves.verifier`
 - API : `python apps/p1_governance_console/backend/server.py --clients-seulement`, puis `POST /api/p1/client/op/OPERATION` ; toutes les autres routes sont fermées dans ce mode
 - Réservé au Fondateur, avec sa clé : `fonctions fondateur k1-etat`, puis `fonctions fondateur k1-rejouer --confirmer`
+
+## Exploitation continue (P1-FUNCTIONAL-02)
+
+Même base que `fonctions service`. Local, de laboratoire : KX108 répond HOLD. Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_FUNCTIONAL_02/LISEZMOI.md`.
+
+- `fonctions service appeler ordonnanceur.confier … --champ mission_ref=M` : confier une mission ; `.retirer`, `.impact`, `.recu`, `.reconcilier`
+- `fonctions ordonnanceur demarrer [--nombre N] [--heures H]` · `etat` · `arreter` : travailleurs de fond, bornés dans le temps
+- `fonctions service appeler ressource.declarer …` : porteurs de ressources ; `.reconnaitre`, `.observer`, `.planifier`, `.reviser` ; propositions seulement
+- `fonctions sauvegarde creer|verifier|restaurer DOSSIER` · `reconnaitre` : un état restauré reste en lecture seule jusqu'à sa reconnaissance
+- `fonctions temoin …` : témoin externe ; sur l'autre machine, `python p1_temoin_portable_v1.py initialiser|recevoir|derniere`
+- `fonctions pilote observer|lancer|etat` : chantiers Obsidia, lecture et propositions
+- Réservé au Fondateur, avec sa clé : `fonctions fondateur finalite-qualifier --confirmer` écrit le reçu qui clôt les trois derniers lots

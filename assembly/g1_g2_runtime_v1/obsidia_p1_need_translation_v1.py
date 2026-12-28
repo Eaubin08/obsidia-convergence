@@ -1,7 +1,7 @@
-"""P1-FUNCTIONAL-01 : du besoin déclaré au contrat technique (CONSTRUIRE, traducteur universel sur trois classes de besoins).
+"""P1-FUNCTIONAL-01 : du besoin déclaré au contrat technique (CONSTRUIRE, traducteur sur cinq classes de besoins).
 
 besoin → domaine → contexte → contrat canonique → IR → contrat technique → capacités → candidat → (chaîne CONSTRUIRE) → retour exploitable.
-Classes couvertes : ADAPTER_DONNEES, PLANIFIER, REPARER. Toute autre demande est refusée en nommant ce qui manque. Le besoin est STRUCTURÉ : aucune
+Classes couvertes : ADAPTER_DONNEES, PLANIFIER, REPARER, puis REUNIFIER et WORKFLOW (P1-FUNCTIONAL-02), qui rendent un workflow persistant et non un outil. Toute autre demande est refusée en nommant ce qui manque. Le besoin est STRUCTURÉ : aucune
 compréhension libre du langage naturel n'est prétendue. Les cas d'essai viennent du contrat ou d'un organe natif, jamais du code produit.
 """
 from __future__ import annotations
@@ -13,7 +13,8 @@ import json
 import obsidia_p1_native_organs_v1 as N
 import obsidia_p1_reunification_v1 as U
 
-CLASSES = {"ADAPTER_DONNEES": "adaptateur de données avec validation, à partir d'un contrat de champs", "PLANIFIER": "outil de planification sous dépendances et capacités", "REPARER": "réparation d'une fonction à partir de cas qui échouent"}
+CLASSES = {"ADAPTER_DONNEES": "adaptateur de données avec validation, à partir d'un contrat de champs", "PLANIFIER": "outil de planification sous dépendances et capacités", "REPARER": "réparation d'une fonction à partir de cas qui échouent",
+           "REUNIFIER": "réunification fonctionnelle de plusieurs sources, en propositions", "WORKFLOW": "workflow métier persistant, à partir d'étapes, d'acteurs et de contraintes déclarés"}
 _TYPES = {"entier": "isinstance(v, int)", "nombre": "isinstance(v, (int, float))", "texte": "isinstance(v, str)"}
 
 
@@ -233,6 +234,15 @@ def traduire(besoin: dict, *, org: dict | None = None, mandat: dict | None = Non
         raise BesoinRefuse("DEMANDE_NON_CANONIQUE:" + str(dem.get("reason")))
     rep = U.representer({"classe": classe, "contrat": json.loads(json.dumps(contrat))}, source_ref="p1:besoin")
     trace.append(["REPRESENTATION INTERMEDIAIRE", f"{rep['termes']} termes"])
+    if classe in ("REUNIFIER", "WORKFLOW"):                                    # le résultat est une mission à confier au service, pas un outil à construire
+        import obsidia_p1_business_workflow_v1 as BW
+        import obsidia_p1_functional_reunification_v1 as RF
+        try:
+            r = {"analyse": RF.contrat(contrat), "workflow": RF.mission(contrat)} if classe == "REUNIFIER" else BW.composer(contrat, org=org)
+        except (RF.DemandeRefusee, BW.WorkflowRefuse) as exc:
+            raise BesoinRefuse(str(exc)) from exc
+        trace += [["CONTRAT TECHNIQUE", f"{len(r['workflow']['etapes'])} étapes"], ["COMPOSITION", "besoin → workflow natif → mission.creer → ordonnanceur"]]
+        return {"classe": classe, "trace": trace, "workflow": r["workflow"], "analyse": r["analyse"], "ir_sha256": rep["graphe_sha256"], "autorise": False, "limites": "un workflow valide n'est pas un workflow autorisé"}
     extra = {}
     if classe == "ADAPTER_DONNEES":
         src, cas = _adaptateur(contrat)
@@ -252,4 +262,4 @@ def traduire(besoin: dict, *, org: dict | None = None, mandat: dict | None = Non
         raise BesoinRefuse("CAPACITE_REFUSEE:" + str(cap.get("reason")))
     trace.append(["COMPOSITION", "besoin → chaîne CONSTRUIRE → bac à sable → relecture humaine"])
     return {"classe": classe, "trace": trace, "besoin": {"nom": classe.lower().replace("_", "-"), "titre": CLASSES[classe], "objectif": b["objectif"], "formats": ["PYTHON_SOURCE"], "cible": f"periphery/agents/p1_lab_{fs[0]}.py", "fonctions": fs, "source": src, "cas": cas}, "ir_sha256": rep["graphe_sha256"], "reparation": {k: v for k, v in extra.items() if k != "source"} or None,
-            "limites": "besoin structuré, trois classes ; aucune équivalence de sens n'est affirmée"}
+            "limites": "besoin structuré, cinq classes ; aucune équivalence de sens n'est affirmée"}

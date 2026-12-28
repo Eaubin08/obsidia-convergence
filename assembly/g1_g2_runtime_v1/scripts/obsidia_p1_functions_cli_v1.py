@@ -22,12 +22,16 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   organisation modele --sortie f.json | ajouter acteur|service|ressource|responsabilite REF --entree f.json | affecter --acteur A --fonction F --entree f.json
   ancrage     contrat | etat | fraicheur --temoin-courant t.json (détecte une restauration) | enregistrer --etat f.json --temoin t.json --cle-publique-b64 K   (C26 : témoin externe ; indépendance non démontrée)
   projet      creer|voir|modifier|comparer|affecter|verifier|preparer|resultats NOM …   (F9 : contrat d'ingénierie BUILD09 + Obsidure natif, candidats seulement)
-  fondateur   k1-procedure | k1-etat | k1-rejouer --confirmer      (qualification K1 : la clé n'est jamais lue par la CLI hors test natif)
+  fondateur   k1-procedure | k1-etat | k1-rejouer --confirmer | finalite-qualifier --confirmer      (qualification K1 : la clé n'est jamais lue par la CLI hors test natif)
   mission     declarer REF … --entree org.json | creer NOM … | etat|suspendre|decision|reprendre|verifier-reprise NOM
   offres      perimetre [--domaine D] | modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
   metadonnees synthese | contrat | chercher TEXTE | voir UID | relations | omissions | lots | verifier   catalogue du patrimoine (P1, Codex 1, Codex 2, historique), lecture seule
   reunification gouverner | optimiser AVANT APRES | construire | organes | programmes | questions | representer | induire | equivalence | analyser | lois | registres | portabilite | lots | couverture   moteurs des trois Codex composés, porte KX108 = HOLD
   service     inscrire | confiance | quotas | operations | appeler OPERATION --organisation O --acteur A [--entree f.json] | modele   organisations, missions, approbations et plans persistants (mêmes opérations que l'API)
+  ordonnanceur demarrer [--nombre N --heures H --strategie S] | arreter | etat [--organisation O --acteur A]   travailleurs de fond bornés, missions confiées seulement
+  sauvegarde  creer D | verifier D | restaurer D | reconnaitre [--declaration r.json | --sans-temoin MOTIF]   état du service ; restaurer n'est pas légitimer
+  temoin      declarer f.json | reconnaitre T | demande --sortie d.json | enregistrer r.json --demande d.json | fraicheur | revoquer | remplacer | etat   témoin externe (C26, non qualifiée)
+  pilote      observer --sortie r.json | lancer | etat [--json]   chantiers Obsidia : lecture et propositions seulement
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
 """
 from __future__ import annotations
@@ -2269,6 +2273,8 @@ def build_parser() -> argparse.ArgumentParser:
     _SC.enregistrer(top, sys.modules[__name__])
     import obsidia_p1_reunification_cli_v1 as _RC
     _RC.enregistrer(top, sys.modules[__name__])
+    import obsidia_p1_exploitation_cli_v1 as _XC
+    _XC.enregistrer(top, sys.modules[__name__])
 
     m = top.add_parser("memoire").add_subparsers(dest="cmd", required=True)
     x = m.add_parser("creer"); x.add_argument("--session", required=True); x.add_argument("--relation", action="append"); x.add_argument("--persister", action="store_true", help="enregistre aussi l\'association de session (chaînée) pour la retrouver après un redémarrage"); x.set_defaults(fn=cmd_mem_creer)

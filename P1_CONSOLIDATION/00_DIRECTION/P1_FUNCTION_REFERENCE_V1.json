@@ -437,6 +437,42 @@
    "resume": "Boucle du niveau 2 : observer, comprendre, diagnostiquer, proposer ; mesurer et réexaminer par comparaison ; décider/appliquer réservés.",
    "sortie": "constats (inconnus, preuves externes requises), propositions, comparaison au diagnostic précédent ; code 0"
   },
+  "fondateur finalite-qualifier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur finalite-qualifier",
+   "effet": "Écrit un reçu ; la clé n'est ni lue ni affichée par la CLI et ne signe rien",
+   "fonctions_natives": [
+    "obsidia_p1_exploitation_cli_v1.qualifier_finalite",
+    "obsidia_p1_candidate_trials_v1.executer"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Réservé au Fondateur.",
+   "parametres": [
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--confirmer",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--confirmer ; clé K1 locale de la personne qui lance",
+   "preuves": "Reçu lié à l'empreinte du module",
+   "refus_et_erreurs": "Essai K1 ou cas de finalité non réussi ; code 2",
+   "resume": "Rejouer l'essai K1 et les cas de finalité du module corrigé, puis écrire le reçu qui clôt les trois lots.",
+   "sortie": "Reçu JSON local, non signé"
+  },
   "fondateur k1-etat": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur k1-etat",
    "effet": "LECTURE",
@@ -1888,6 +1924,152 @@
    "resume": "Compare une situation initiale et une situation MESURÉE EN LABORATOIRE ; refuse l'intégration si une fonction à préserver est perdue.",
    "sortie": "Écarts par indicateur, fonctions préservées perdues, statut d'intégration (ELIGIBLE_FOR_GOVERNED_REVIEW ou REJECTED_CONSERVATION_VIOLATION), classe de preuve LAB_MEASURED ; code 0, ou 2 si une fonction à préserver est perdue."
   },
+  "ordonnanceur arreter": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ordonnanceur arreter",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_service_store_v1.Magasin.demander_arret"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. L'étape en cours se termine d'abord.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "un seul ; sinon tous",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--travailleur",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "État ARRETE du travailleur",
+   "refus_et_erreurs": "Base illisible ; code 2",
+   "resume": "Demander l'arrêt propre des travailleurs.",
+   "sortie": "Demande enregistrée"
+  },
+  "ordonnanceur demarrer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ordonnanceur demarrer",
+   "effet": "Processus locaux bornés à 24 h ; ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_scheduler_v1.demarrer",
+    "obsidia_p1_scheduler_v1.Travailleur.boucle"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Au moins une fois, avec un seul résultat retenu ; n'approuve rien.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": 1,
+     "drapeau": false,
+     "nom": "--nombre",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "EQUITABLE",
+     "drapeau": false,
+     "nom": "--strategie",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": 8,
+     "drapeau": false,
+     "nom": "--heures",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "s'arrêter après cette inactivité",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--inactif-s",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Missions confiées par `ordonnanceur.confier`",
+   "preuves": "Baux, journal chaîné, bilan de fin par travailleur",
+   "refus_et_erreurs": "Nombre, durée ou stratégie hors limites ; code 2",
+   "resume": "Démarrer de un à quatre travailleurs de fond qui avancent les missions confiées.",
+   "sortie": "Identifiant et pid de chaque travailleur"
+  },
+  "ordonnanceur etat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ordonnanceur etat",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_scheduler_v1.etat"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--organisation",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--acteur",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--acteur inscrit avec LIRE pour voir les missions",
+   "preuves": "Lu dans l'état versionné",
+   "refus_et_erreurs": "Accès refusé ; code 2",
+   "resume": "Voir les travailleurs et, pour une organisation, la situation et le motif de chaque mission.",
+   "sortie": "Travailleurs ; missions, motifs, réservations"
+  },
   "organisation affecter": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] organisation affecter",
    "effet": "ÉCRIT dans --base (laboratoire)",
@@ -2372,6 +2554,132 @@
    "refus_et_erreurs": "commande hors résultat attendu",
    "resume": "Rejoue les parcours réels des 15 fonctionnalités et affiche leurs critères.",
    "sortie": "✔/✘ par commande ; code 0 si tous conformes"
+  },
+  "pilote etat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] pilote etat",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_internal_pilot_v1.etape"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--json",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Mission lancée",
+   "preuves": "Résultats versionnés",
+   "refus_et_erreurs": "Mission absente ; code 2",
+   "resume": "Lire la situation et les propositions du pilote.",
+   "sortie": "Situation, propositions, qualification"
+  },
+  "pilote lancer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] pilote lancer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_internal_pilot_v1.lancer",
+    "obsidia_p1_internal_pilot_v1.workflow"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "relevé existant ; sinon nouvelle observation",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--releve",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "Mission versionnée, contrôleur indépendant",
+   "refus_et_erreurs": "Relevé illisible ; code 2",
+   "resume": "Ouvrir ou réviser la mission du pilote Obsidia et mener l'analyse jusqu'à votre décision.",
+   "sortie": "Mission en attente d'approbation"
+  },
+  "pilote observer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] pilote observer",
+   "effet": "Écrit un fichier neuf ; Git en lecture seule",
+   "fonctions_natives": [
+    "obsidia_p1_internal_pilot_v1.observer"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--depot",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--sans-sessions",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier de sortie neuf",
+   "preuves": "Empreinte du dépôt avant et après",
+   "refus_et_erreurs": "Fichier existant ; code 2",
+   "resume": "Relever les chantiers Git du poste sans rien modifier.",
+   "sortie": "Relevé JSON : observé, déclaré, déduit, inconnu"
   },
   "projet affecter": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] projet affecter",
@@ -4025,6 +4333,157 @@
    "resume": "Planifier sous capacité variable, relever les conflits, comparer des allocations.",
    "sortie": "Plan proposé, conflits, mesures par allocation"
   },
+  "sauvegarde creer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] sauvegarde creer",
+   "effet": "Écrit un dossier neuf",
+   "fonctions_natives": [
+    "obsidia_p1_service_backup_v1.sauvegarder"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. 500 Mo au plus ; ni dépôts, ni archives, ni clés.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "dossier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Dossier neuf ; espace libre suffisant",
+   "preuves": "Manifeste sha256 de chaque fichier",
+   "refus_et_erreurs": "Dossier existant, taille excessive, secret détecté ; code 2",
+   "resume": "Copier l'état du service de façon cohérente, même pendant que les travailleurs tournent.",
+   "sortie": "Numéro d'état, empreinte, taille"
+  },
+  "sauvegarde reconnaitre": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] sauvegarde reconnaitre",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_service_backup_v1.reconnaitre",
+    "obsidia_p1_witness_registry_v1.Registre.fraicheur"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "dernière déclaration du témoin",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--declaration",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "motif écrit, seulement si aucun témoin n'est reconnu",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sans-temoin",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Déclaration du témoin, ou motif écrit si aucun témoin n'est reconnu",
+   "preuves": "Reconnaissance conservée et journalisée",
+   "refus_et_erreurs": "État plus ancien que le témoin ; témoin muet ; code 2",
+   "resume": "Reconnaître l'état restauré comme état courant.",
+   "sortie": "Verdict et légitimité"
+  },
+  "sauvegarde restaurer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] sauvegarde restaurer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_service_backup_v1.restaurer"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. À un autre emplacement, les arrêts natifs restent liés à leur dépôt d'origine.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "dossier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Base --base/service vide",
+   "preuves": "Tête d'état comparée au manifeste",
+   "refus_et_erreurs": "Dossier non vide ; sauvegarde refusée ; code 2",
+   "resume": "Restaurer dans une base vide, en lecture seule jusqu'à reconnaissance.",
+   "sortie": "État A_RECONNAITRE"
+  },
+  "sauvegarde verifier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] sauvegarde verifier",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_service_backup_v1.verifier"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Intègre ne veut pas dire à jour.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "dossier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "Manifeste recalculé",
+   "refus_et_erreurs": "Fichier absent, ajouté ou changé ; manifeste altéré ; code 2",
+   "resume": "Contrôler qu'une sauvegarde est complète et intacte.",
+   "sortie": "Intègre ou motif"
+  },
   "service appeler": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] service appeler",
    "effet": "ÉCRIT dans --base (laboratoire)",
@@ -4381,6 +4840,318 @@
    "refus_et_erreurs": "aucun scénario trouvé (code 2)",
    "resume": "Consulte les 124 SKIP historiques : nœud de laboratoire, classification, résultats, cinq dimensions.",
    "sortie": "synthèse ou détail ; code 0/2"
+  },
+  "temoin declarer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin declarer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.declarer"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "fiche",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fiche produite par p1_temoin_portable_v1.py",
+   "preuves": "Registre versionné",
+   "refus_et_erreurs": "Fiche illisible ; déjà déclaré ; code 2",
+   "resume": "Inscrire la fiche publique d'un témoin externe.",
+   "sortie": "État DECLARE"
+  },
+  "temoin demande": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin demande",
+   "effet": "Écrit un fichier neuf",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.demande"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier de sortie neuf",
+   "preuves": "Têtes des journaux revérifiées",
+   "refus_et_erreurs": "Fichier existant ; code 2",
+   "resume": "Écrire la demande à porter au témoin : un numéro et une empreinte.",
+   "sortie": "Fichier JSON"
+  },
+  "temoin enregistrer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin enregistrer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.enregistrer",
+    "obsidia_p1_functions_cli_v1.verify_witness"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "reponse",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--demande",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Témoin reconnu ; demande correspondante",
+   "preuves": "Déclaration signée conservée",
+   "refus_et_erreurs": "Signature, tête ou compteur refusés ; état changé depuis ; code 2",
+   "resume": "Ranger la réponse signée du témoin comme ancre.",
+   "sortie": "Compteur et nombre d'ancres"
+  },
+  "temoin etat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin etat",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.etat"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "Registre versionné",
+   "refus_et_erreurs": "Base illisible ; code 2",
+   "resume": "Lister les témoins et la dernière ancre.",
+   "sortie": "Témoins, ancres, indépendance"
+  },
+  "temoin fraicheur": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin fraicheur",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.fraicheur",
+    "obsidia_p1_functions_cli_v1.freshness"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "absente : témoin injoignable",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--reponse",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Témoin reconnu",
+   "preuves": "Signature vérifiée",
+   "refus_et_erreurs": "Verdict non admissible ; code 2",
+   "resume": "Confronter l'état local à la dernière déclaration du témoin.",
+   "sortie": "A_JOUR, CONTINU, ROLLBACK_SUSPECTE, FORK_SUSPECT, INDETERMINE ou INCONNU"
+  },
+  "temoin reconnaitre": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin reconnaitre",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.reconnaitre"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "temoin",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucun autre témoin actif",
+   "preuves": "Registre versionné, journal",
+   "refus_et_erreurs": "Déjà actif, révoqué ou remplacé ; code 2",
+   "resume": "Reconnaître un témoin déclaré : acte de la personne qui répond de l'installation.",
+   "sortie": "État RECONNU"
+  },
+  "temoin remplacer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin remplacer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.remplacer"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "ancien",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nouveau",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "dernière déclaration de l'ancien ; absente : rupture déclarée",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--derniere",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Nouveau témoin déclaré",
+   "preuves": "Succession conservée",
+   "refus_et_erreurs": "Même clé ; état local en recul ; code 2",
+   "resume": "Remplacer un témoin en gardant la suite des compteurs.",
+   "sortie": "Continuité démontrée ou rupture déclarée"
+  },
+  "temoin revoquer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin revoquer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_witness_registry_v1.Registre.revoquer"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "temoin",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--retrait",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Témoin déclaré ou reconnu",
+   "preuves": "Registre versionné",
+   "refus_et_erreurs": "Déjà révoqué ; code 2",
+   "resume": "Révoquer ou retirer un témoin.",
+   "sortie": "Nouvel état"
   },
   "traducteurs catalogue": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] traducteurs catalogue",

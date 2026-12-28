@@ -448,7 +448,7 @@ def test_plan_sur_durees_mesurees_puis_revise_quand_une_ressource_change(b):
     w = {"etapes": [{"id": f"e{i}", "fonction": "besoin.traduire", "entree": {"valeur": {"n": i}}, "duree_supposee_h": 2, "ressources": {"tool:desk": {"quantite": 1, "unite": "poste"}}} for i in range(4)]}
     b("ada", "mission.creer", mission_ref=M, workflow=w)
     p = b("ada", "plan.proposer", mission_ref=M)
-    assert p["duree_totale_h"] == 4 and p["reservation_creee"] is False and p["adoption_canonique"] == "A_CONFIRMER_PAR_LE_FONDATEUR"      # deux postes, quatre fois 2 h
+    assert p["duree_totale_h"] == 4 and p["reservation_creee"] is False and p["adoption_canonique"] == "ADOPTEE_DANS_P1"      # deux postes, quatre fois 2 h
     b.h.avancer(hours=1)
     assert b("ada", "plan.reviser", mission_ref=M)["etat"] == "INCHANGE"
     m = C.missions("T0")
@@ -540,7 +540,8 @@ def test_api_authentifiee_isolee_et_parite_avec_la_cli(api):
             loc = api.s.appeler(api.s.operateur(A, "actor:ada"), op, k)["resultat"]
             assert web["statut"] == "OK", (op, web)
             if op not in ("etat", "preuves.journal", "preuves.verifier"):
-                assert json.loads(json.dumps(loc)) == web["resultat"], op
+                net = lambda x: {y: v for y, v in x.items() if y not in ("mandat_version", "expire")} if isinstance(x, dict) and op.startswith("ordonnanceur.") else x  # noqa: E731 — confier deux fois rend deux versions du mandat
+                assert net(json.loads(json.dumps(loc))) == net(web["resultat"]), op
         except S.Refus as exc:
             assert web["raison"] == exc.code, op
     api("ada", "mission.creer", org=B, mission_ref=M, workflow=L.workflow_simple(False))

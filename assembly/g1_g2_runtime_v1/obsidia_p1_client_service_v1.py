@@ -20,7 +20,9 @@ from pathlib import Path
 
 import obsidia_p1_governance_depth_v1 as D
 import obsidia_p1_native_organs_v1 as N
+import obsidia_p1_resource_holders_v1 as RH
 import obsidia_p1_resources_v1 as R
+import obsidia_p1_scheduler_v1 as OR
 import obsidia_p1_workflow_functions_v1 as WF
 import obsidia_product_client_identity_v1 as I
 from obsidia_p1_service_store_v1 import QUOTAS_DEFAUT, Espace, Magasin, Refus, canon, iso, sha
@@ -42,6 +44,8 @@ class Appelant:
     genre: str                                                                # NATURAL_PERSON, AI_AGENT, …
     authentification: str                                                     # IDENTITE_DE_LABORATOIRE ou OPERATEUR_LOCAL
     principal: str | None = None
+    bail: str | None = None                                                   # renseignés par l'ordonnanceur seulement
+    travailleur: str | None = None
 
 
 def _bm():
@@ -186,6 +190,8 @@ class Service:
                 raise Refus("ENTREE_INVALIDE", 400, sorted(set(entree) - {*requis, *permis}) if isinstance(entree, dict) else None)
             if manque := [k for k in requis if entree.get(k) in (None, "")]:
                 raise Refus("ENTREE_INCOMPLETE", 400, manque)
+            if droit != "LIRE" and (x := self.magasin.meta("restauration")) and x["etat"] != "RECONNUE":
+                raise Refus("ETAT_RESTAURE_NON_RECONNU", 409, "une restauration technique ne prouve pas que cet état est l'état courant légitime")
             if droit not in q.droits:
                 raise Refus("DROIT_ABSENT:" + droit, 403)
             r = f(self, q, e, **copy.deepcopy(entree))
@@ -295,7 +301,7 @@ class Service:
             elif not {g["assignor_ref"], g["delegatee_ref"]} <= actifs:
                 out.append("DELEGATION_SANS_PARTIE_ACTIVE:" + t["delegation"])
         if t.get("ressources"):
-            f, _ = R.fenetres(org, at)
+            f, _ = R.fenetres(RH.vue(e, org, at), at)
             for r, b in t["ressources"].items():
                 if R._capacite(f.get(r, []), 0) < b["quantite"]:
                     out.append("RESSOURCE_INDISPONIBLE:" + r)
@@ -420,7 +426,8 @@ class Service:
         return [{"version": x["version"], "a": x["a"], "auteur": x["auteur"], "etat": x["corps"]["etat"], "arret": x["corps"]["arret"], "sha256": x["sha"]} for x in e.versions("mission", mission_ref) or [e.lire("mission", mission_ref)]]
 
     # ── orchestration ──
-    def mi_avancer(self, q, e, mission_ref, etapes_max=40):
+    def mi_avancer(self, q, e, mission_ref, etapes_max=40, etapes=None):
+        """`etapes` : ne lancer que celles-ci parmi les étapes prêtes (l'ordonnanceur ne lance que ce qu'il a pu réserver)."""
         org = self._org(e)["corps"]["organisation"]
         self._pilote(q, org, mission_ref)
         for _ in range(max(1, min(int(etapes_max), 40))):
@@ -431,6 +438,8 @@ class Service:
             if m["en_cours"]:
                 raise Refus("EXECUTION_DEJA_EN_COURS", 409, {"depuis": m["en_cours"]["depuis"]})
             self._coherente(m)
+            if q.bail and (x := OR.mandat(self, e, mission_ref)):              # le mandat donné à l'ordonnanceur est relu avant chaque opération
+                raise Refus("MANDAT_ORDONNANCEUR:" + x[0], 403, x)
             oo = self._org(e)                                                 # relu à chaque tour : un changement de mandat pendant la mission compte aussitôt
             org = oo["corps"]["organisation"]
             par_id = {t["id"]: t for t in m["workflow"]["etapes"]}
@@ -451,9 +460,11 @@ class Service:
             libres = [t for t in prets if not t.get("approbation") or self._approuvee(e, m, t, oo)]
             if not libres:
                 return self._demander(q, e, o, m, prets[0], oo)
+            if etapes is not None and not (libres := [t for t in libres if t["id"] in etapes]):
+                raise Refus("ETAPE_NON_ADMISSIBLE", 409, etapes)
             e.exiger_marge(10, 3 * (len(str(m)) + 4 * SORTIE_MAX))
             e.compter("executions_par_heure", 3600, e.quotas()["executions_par_heure"])
-            m.update(etat="EN_COURS", en_cours={"etapes": [t["id"] for t in libres[:3]], "depuis": self._at(), "jeton": secrets.token_hex(8)})
+            m.update(etat="EN_COURS", en_cours={"etapes": [t["id"] for t in libres[:3]], "depuis": self._at(), "jeton": secrets.token_hex(8), "bail": q.bail, "travailleur": q.travailleur})
             pris = e.ecrire("mission", mission_ref, m, attendu=o["version"])      # prise exclusive : un second pilote reçoit CONFLIT_DE_VERSION
             with ThreadPoolExecutor(3) as ex:
                 faits = list(ex.map(lambda t: self._executer(m, t, org), libres[:3]))
@@ -461,7 +472,7 @@ class Service:
             rates = {}
             for t, f in zip(libres[:3], faits):
                 if f["conforme"]:
-                    m["resultats"][t["id"]] = {"etat": "FAITE", **f, "acteur": t["acteur"], "approbation": m["demande"] if t.get("approbation") else None}
+                    m["resultats"][t["id"]] = {"etat": "FAITE", **f, "acteur": t["acteur"], "approbation": m["demande"] if t.get("approbation") else None, **({"travailleur": q.travailleur} if q.travailleur else {})}
                     if t.get("approbation"):
                         d = e.lire("demande", m["demande"])
                         e.ecrire("demande", m["demande"], {**d["corps"], "etat": "APPLIQUEE", "application": {"nature": "EXECUTION_SANS_EFFET_REEL", "sortie_sha256": f["sortie_sha256"], "a": self._at()}}, attendu=d["version"])
@@ -657,7 +668,8 @@ class Service:
             raise Refus("MISSION_" + m["etat"], 409)
         p, constat = self._projection(m), []
         if m["en_cours"]:
-            if (self.horloge() - I._time(m["en_cours"]["depuis"])).total_seconds() < BAIL_S:
+            j = m["en_cours"].get("bail")                                      # pris par l'ordonnanceur : son bail, prolongé tant que le travailleur vit, dit s'il est encore là
+            if any(b["jeton"] == j for b in e.baux()) if j else (self.horloge() - I._time(m["en_cours"]["depuis"])).total_seconds() < BAIL_S:
                 raise Refus("EXECUTION_PEUT_ETRE_ACTIVE", 409, {"bail_s": BAIL_S})
             constat.append("EXECUTION_INTERROMPUE:" + ",".join(m["en_cours"]["etapes"]))
             m["en_cours"] = None
@@ -705,11 +717,11 @@ class Service:
         m.update(etat="CLOTUREE", arret={"motif": "CLOTURE_DOCUMENTAIRE", "natif": "aucune action gouvernée exécutée : la clôture native, réservée à une action autorisée, ne s'applique pas"})
         return self._rendre(e.ecrire("mission", mission_ref, m, attendu=o["version"]))
 
-    # ═════════ plan des étapes, sur durées mesurées (Resources : laboratoire, adoption à confirmer par le Fondateur) ═════════
-    def _vue_plan(self, m, org) -> dict:
+    # ═════════ plan des étapes, sur durées mesurées (Resources, adopté dans P1 le 28/12/2026 ; propositions seulement) ═════════
+    def _vue_plan(self, e, m, org) -> dict:
         ts = m["workflow"]["etapes"]
         return {"mission_extension": {"missions": [{"mission_ref": m["mission_ref"], "deadline_utc": None}], "tasks": [{"task_ref": t["id"], "mission_ref": m["mission_ref"], "resource_refs": sorted(t.get("ressources") or {})} for t in ts],
-                                      "dependencies": [{"from_task_ref": t["id"], "to_task_ref": x} for t in ts for x in t["depend_de"]], "resource_observations": org["mission_extension"]["resource_observations"]}}
+                                      "dependencies": [{"from_task_ref": t["id"], "to_task_ref": x} for t in ts for x in t["depend_de"]], "resource_observations": RH.vue(e, org, self._at())["mission_extension"]["resource_observations"]}}
 
     def _besoins(self, e, m) -> dict:
         mes, out = e.lister("mesure"), {}
@@ -723,12 +735,12 @@ class Service:
         o, oo = e.lire("mission", mission_ref), self._org(e)
         m, b, at = o["corps"], None, self._at()
         b = self._besoins(e, m)
-        p = R.placer(self._vue_plan(m, oo["corps"]["organisation"]), b, at)
+        p = R.placer(self._vue_plan(e, m, oo["corps"]["organisation"]), b, at)
         if p["etat"] != "PROPOSE":
             raise Refus("PLAN_REFUSE", 409, p["refus"])
         a = e.trouver("plan", mission_ref)
         r = e.ecrire("plan", mission_ref, {"plan": p, "besoins": b, "version_organisation": oo["version"], "version_workflow": m["version_workflow"], "origine": "PROPOSITION"}, attendu=a["version"] if a else 0)
-        return {"version": r["version"], **p, "besoins": b, "adoption_canonique": "A_CONFIRMER_PAR_LE_FONDATEUR"}
+        return {"version": r["version"], **p, "besoins": b, "adoption_canonique": R.ADOPTION["etat"]}
 
     def pl_reviser(self, q, e, mission_ref):
         o, oo, a = e.lire("mission", mission_ref), self._org(e), e.lire("plan", mission_ref)
@@ -737,7 +749,7 @@ class Service:
             raise Refus("PLAN_D_UN_AUTRE_WORKFLOW", 409)
         avant = e.lire("organisation", "organisation", a["corps"]["version_organisation"])["corps"]["organisation"]
         h = max(0.0, (self.horloge() - I._time(p["a"])).total_seconds() / 3600)
-        r = R.reviser(self._vue_plan(m, avant), p, self._vue_plan(m, oo["corps"]["organisation"]), a["corps"]["besoins"], p["a"], h)
+        r = R.reviser(self._vue_plan(e, m, avant), p, self._vue_plan(e, m, oo["corps"]["organisation"]), a["corps"]["besoins"], p["a"], h)
         if r["etat"] == "REVISION_PROPOSEE":
             corps = {**{k: v for k, v in p.items() if k != "plan_sha256"}, "plan": r["plan"], "duree_totale_h": r["duree_h"][1]}
             e.ecrire("plan", mission_ref, {**a["corps"], "plan": {**corps, "plan_sha256": N._sha(corps)}, "version_organisation": oo["version"], "origine": "REVISION"}, attendu=a["version"])
@@ -755,7 +767,7 @@ class Service:
     def pr_verifier(self, q, e):
         """Relit toutes les versions de tous les objets, la chaîne du journal et l'état natif des missions."""
         n = 0
-        for g in ("organisation", "mission", "demande", "client", "quotas", "plan", "mesure"):
+        for g in ("organisation", "mission", "demande", "client", "quotas", "plan", "mesure", "ordonnancement", "porteur", "plan_global"):
             for o in e.lister(g):
                 n += len(e.versions(g, o["ref"]))
         for o in e.lister("mission"):
@@ -813,7 +825,7 @@ OPERATIONS = {
     "mission.lire": (Service.mi_lire, "LIRE", ("mission_ref",), ("version",)),
     "mission.lister": (Service.mi_lister, "LIRE", (), ()),
     "mission.historique": (Service.mi_historique, "LIRE", ("mission_ref",), ()),
-    "mission.avancer": (Service.mi_avancer, "PILOTER", ("mission_ref",), ("etapes_max",)),
+    "mission.avancer": (Service.mi_avancer, "PILOTER", ("mission_ref",), ("etapes_max", "etapes")),
     "mission.modifier": (Service.mi_modifier, "PILOTER", ("mission_ref", "workflow"), ()),
     "mission.reaffecter": (Service.mi_reaffecter, "PILOTER", ("mission_ref", "etape", "acteur"), ()),
     "mission.suspendre": (Service.mi_suspendre, "PILOTER", ("mission_ref", "raison"), ()),
@@ -831,3 +843,5 @@ OPERATIONS = {
     "preuves.journal": (Service.pr_journal, "LIRE", (), ("depuis",)),
     "preuves.verifier": (Service.pr_verifier, "LIRE", (), ()),
 }
+OPERATIONS.update(OR.OPERATIONS)
+OPERATIONS.update(RH.OPERATIONS)

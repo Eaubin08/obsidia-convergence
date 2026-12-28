@@ -33,6 +33,33 @@
     "mesures C132 indépendantes (PRE ALLOW réel)"
    ],
    "test_historique_ferme": "test_current_pre_status_revalidates_the_persisted_hold_and_build_approval : fermé par l'exécution personnelle du Fondateur. Il continue d'échouer dans la suite native ISOLÉE (clé du Fondateur absente par conception) : ce n'est plus un défaut ouvert mais une précondition fondatrice satisfaite hors suite."
+  },
+  {
+   "id": "K1_FOUNDER_REPLAY_FAB305C",
+   "resultat": "PASS",
+   "indicateur": "K1_FOUNDER_REPLAY = PASS",
+   "test": "tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval",
+   "commande": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py fonctions fondateur k1-rejouer --confirmer",
+   "executant": "le Fondateur, personnellement",
+   "cle": "clé K1 locale protégée par DPAPI : ni lue, ni copiée, ni affichée par la CLI ni par l'assistant",
+   "pass": 1,
+   "echecs": 0,
+   "duree_secondes": 0.41,
+   "main_au_moment_du_rapport": "fab305c0d7466d90a0f9826a679a070092a45f1c",
+   "rapporte_le": "2026-12-28",
+   "recu_natif": null,
+   "nature_de_la_preuve": "DÉCLARATION du Fondateur dans la consigne P1-FUNCTIONAL-02. L'essai n'écrit aucun reçu : le résultat n'est pas vérifiable après coup.",
+   "etablit": "authenticité cryptographique LOCALE (HMAC avec la clé K1 locale) de l'enregistrement PRE persisté kxpre-37ca3e8f…, porte HOLD, approbation de build revalidée et liée",
+   "n_etablit_pas": [
+    "attestation externe de l'identité civile du Fondateur",
+    "ratification constitutionnelle",
+    "autorisation de production",
+    "levée de FREEZE, RELEASE ou VOIE_B",
+    "indépendance d'un témoin anti-rollback (C26)",
+    "mesures C132 indépendantes (PRE ALLOW réel)",
+    "finalité négative C2/K1 : cet essai ne charge aucun des modules corrigés (constaté dans sys.modules)"
+   ],
+   "suite": "`fonctions fondateur finalite-qualifier --confirmer` rejoue K1 et les cas de finalité, et écrit un reçu"
   }
  ],
  "trois_niveaux_a_ne_pas_confondre": {
