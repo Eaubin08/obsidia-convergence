@@ -1,0 +1,653 @@
+{
+ "status": {
+  "args": []
+ },
+ "founder": {
+  "review": {
+   "args": []
+  },
+  "genesis": {
+   "args": [
+    "--registry-db"
+   ]
+  },
+  "prepare": {
+   "args": [
+    "*--identity",
+    "*--constitution-ref",
+    "*--key-id",
+    "*--scope",
+    "*--contract-version",
+    "--source-ref",
+    "*--output"
+   ]
+  },
+  "g4p-prepare": {
+   "args": [
+    "*--output",
+    "--ttl-seconds"
+   ]
+  },
+  "g4p-verify": {
+   "args": [
+    "*--challenge",
+    "*--response",
+    "*--replay-db"
+   ]
+  },
+  "g4p-import": {
+   "args": [
+    "*--receipt",
+    "*--receipt-sha256",
+    "*--output"
+   ]
+  },
+  "g4q-prepare": {
+   "args": [
+    "*--declaration",
+    "--mandate",
+    "--g4p-dir",
+    "*--output",
+    "--fresh-challenge",
+    "--fresh-response",
+    "--replay-db",
+    "--g4p-receipt",
+    "--g4p-receipt-sha256"
+   ]
+  },
+  "signature-prepare": {
+   "args": [
+    "*--declaration",
+    "*--constitution",
+    "*--output",
+    "--lifetime-seconds"
+   ]
+  },
+  "signature-import": {
+   "args": [
+    "*--dossier",
+    "*--response",
+    "*--output"
+   ]
+  },
+  "signature-verify": {
+   "args": [
+    "*--declaration",
+    "*--constitution",
+    "*--package",
+    "*--replay-db",
+    "*--output"
+   ]
+  },
+  "signature-consume-g4q": {
+   "args": [
+    "*--declaration",
+    "*--package",
+    "*--receipt",
+    "*--constitution",
+    "*--replay-db",
+    "--g4p-dir",
+    "*--output"
+   ]
+  },
+  "g4q-policy-prepare": {
+   "args": [
+    "*--policy-body",
+    "*--root-certificate-der",
+    "*--output"
+   ]
+  },
+  "g4q-policy-import": {
+   "args": [
+    "*--dossier",
+    "*--response",
+    "*--output"
+   ]
+  },
+  "g4q-policy-verify-candidate": {
+   "args": [
+    "*--policy"
+   ]
+  },
+  "g4q-challenge-prepare": {
+   "args": [
+    "*--issuer-id",
+    "*--issuer-jurisdiction-ref",
+    "*--issuer-certificate-chain",
+    "*--policy",
+    "*--policy-predecessors",
+    "*--replay-db",
+    "--ttl-seconds",
+    "*--output"
+   ]
+  },
+  "g4q-verify": {
+   "args": [
+    "--binding",
+    "--revocation",
+    "--issuer-public-key",
+    "--expected-nonce"
+   ]
+  },
+  "g4q-admit": {
+   "args": [
+    "*--evidence-package",
+    "*--policy",
+    "*--policy-predecessors",
+    "*--challenge",
+    "*--expected-nonce",
+    "*--replay-db",
+    "*--output"
+   ]
+  },
+  "c875-review": {
+   "args": [
+    "*--config",
+    "*--machine-id"
+   ]
+  },
+  "mandate-prepare": {
+   "args": [
+    "*--mandate-id",
+    "*--holder",
+    "*--function",
+    "*--jurisdiction",
+    "*--origin-authority-ref",
+    "*--declaration",
+    "*--right",
+    "*--duty",
+    "*--limit",
+    "--delegable-right",
+    "--delegation-condition",
+    "--delegable-function",
+    "--require-delegated-organization-relationship",
+    "--delegated-relationship-kind",
+    "--delegated-organization-ref",
+    "--authority-family",
+    "--principal-kind",
+    "--parent-mandate",
+    "--valid-from-utc",
+    "--expires-utc",
+    "--validity-kind",
+    "--organization-binding",
+    "--temporal-basis-ref",
+    "--evidence-ref",
+    "*--output"
+   ]
+  },
+  "mandate-resolve": {
+   "args": [
+    "*--mandate",
+    "*--identity",
+    "*--function",
+    "*--jurisdiction",
+    "*--operation",
+    "--parent-mandate",
+    "--proof-state"
+   ]
+  },
+  "mandate-stage": {
+   "args": [
+    "*--db",
+    "*--mandate"
+   ]
+  },
+  "mandate-registration-request": {
+   "args": [
+    "*--mandate",
+    "--genesis-transition",
+    "--g4q-evidence",
+    "--origin-authority",
+    "*--output"
+   ]
+  },
+  "mandate-origin-grant-prepare": {
+   "args": [
+    "*--mandate",
+    "*--constitution-ref",
+    "*--g4p-public-key-id",
+    "*--output"
+   ]
+  },
+  "mandate-registration-receipt-review": {
+   "args": [
+    "*--receipt",
+    "*--mandate",
+    "*--registry-id",
+    "*--signer-public-key",
+    "*--output"
+   ]
+  },
+  "mandate-registration-receipt-lab-emit": {
+   "args": [
+    "*--config",
+    "*--db",
+    "*--mandate-id",
+    "*--registration-request",
+    "*--approval",
+    "*--nonce",
+    "*--output",
+    "*--signer-public-key-output"
+   ]
+  },
+  "mandate-inspect": {
+   "args": [
+    "*--db",
+    "*--mandate-id"
+   ]
+  },
+  "mandate-context-review": {
+   "args": [
+    "*--db",
+    "*--mandate-id",
+    "*--identity",
+    "*--function",
+    "*--jurisdiction",
+    "*--operation",
+    "*--context",
+    "*--required-scope",
+    "*--output"
+   ]
+  },
+  "mandate-lifecycle-request": {
+   "args": [
+    "*--db",
+    "*--mandate-id",
+    "*--admin-id",
+    "*--operation",
+    "*--nonce",
+    "--payload",
+    "--expires-utc",
+    "*--output"
+   ]
+  },
+  "mandate-qualification-request": {
+   "args": [
+    "*--db",
+    "*--mandate-id",
+    "*--admin-id",
+    "*--bundle",
+    "*--nonce",
+    "--expires-utc",
+    "*--output"
+   ]
+  },
+  "mandate-anchor-request": {
+   "args": [
+    "*--db",
+    "*--registry-id",
+    "*--output"
+   ]
+  },
+  "mandate-anchor-verify": {
+   "args": [
+    "*--request",
+    "*--receipt",
+    "*--signer-public-key",
+    "*--output",
+    "--config",
+    "--db"
+   ]
+  },
+  "mandate-chain-resolve": {
+   "args": [
+    "*--db",
+    "*--mandate-id",
+    "*--anchor-request",
+    "*--anchor-verification",
+    "--c655-registration-receipt-review",
+    "*--g4q-evidence",
+    "*--genesis-transition",
+    "*--origin-authority",
+    "*--identity",
+    "*--function",
+    "*--jurisdiction",
+    "*--operation",
+    "*--output"
+   ]
+  },
+  "mandate-consume": {
+   "args": [
+    "*--c875-config",
+    "*--machine-id",
+    "*--db",
+    "*--mandate-id",
+    "*--identity",
+    "*--function",
+    "*--jurisdiction",
+    "*--operation",
+    "--parent-mandate",
+    "--proof-state"
+   ]
+  }
+ },
+ "trust": {
+  "review": {
+   "args": []
+  },
+  "inspect": {
+   "args": [
+    "--db"
+   ]
+  },
+  "history": {
+   "args": [
+    "*--db"
+   ]
+  },
+  "prepare": {
+   "args": [
+    "*--request",
+    "*--output"
+   ]
+  },
+  "validate": {
+   "args": [
+    "*--request"
+   ]
+  },
+  "lab-init": {
+   "args": [
+    "*--config",
+    "*--db"
+   ]
+  },
+  "lab-prepare": {
+   "args": [
+    "*--config",
+    "*--db",
+    "*--request",
+    "*--certificate"
+   ]
+  },
+  "register": {
+   "args": [
+    "*--config",
+    "*--db",
+    "*--request",
+    "*--certificate"
+   ]
+  },
+  "read": {
+   "args": [
+    "*--config",
+    "*--db",
+    "*--anchor-id"
+   ]
+  },
+  "suspend": {
+   "args": [
+    "*--config",
+    "*--db",
+    "*--anchor-id",
+    "*--approval"
+   ]
+  },
+  "revoke": {
+   "args": [
+    "*--config",
+    "*--db",
+    "*--anchor-id",
+    "*--approval"
+   ]
+  },
+  "verify": {
+   "args": [
+    "*--config",
+    "*--db"
+   ]
+  }
+ },
+ "verifier": {
+  "review": {
+   "args": [
+    "*--bundle"
+   ]
+  },
+  "prepare": {
+   "args": [
+    "*--verifier-id",
+    "*--machine-id",
+    "--scope",
+    "*--output"
+   ]
+  },
+  "measurement-challenge": {
+   "args": [
+    "*--measurement",
+    "*--execution-authority-hash",
+    "*--pre-context-id",
+    "*--pre-context-record-hash",
+    "*--output"
+   ]
+  },
+  "measurement-review": {
+   "args": [
+    "*--measurement",
+    "*--challenge",
+    "*--bundle",
+    "--replay-db",
+    "--lab-policy"
+   ]
+  },
+  "register": {
+   "args": [
+    "*--request-id"
+   ]
+  },
+  "suspend": {
+   "args": [
+    "*--request-id"
+   ]
+  },
+  "revoke": {
+   "args": [
+    "*--request-id"
+   ]
+  }
+ },
+ "sigma": {
+  "review": {
+   "args": []
+  },
+  "prepare": {
+   "args": [
+    "*--output"
+   ]
+  },
+  "qualification-dossiers": {
+   "args": [
+    "*--output-dir"
+   ]
+  },
+  "validate": {
+   "args": [
+    "*--approval"
+   ]
+  },
+  "collect": {
+   "args": [
+    "*--context-id",
+    "*--context-record-hash",
+    "*--batch-execution-id",
+    "*--child-execution-id",
+    "*--proposal-id",
+    "*--proposal-hash",
+    "*--execution-dir",
+    "*--pre-context-dir",
+    "*--test-results-dir",
+    "*--output",
+    "--approval-id",
+    "--test-result-id",
+    "*--approved-scope",
+    "--approval-request"
+   ]
+  },
+  "register": {
+   "args": [
+    "*--request-id"
+   ]
+  },
+  "revoke": {
+   "args": [
+    "*--request-id"
+   ]
+  }
+ },
+ "writer": {
+  "preflight": {
+   "args": [
+    "--target",
+    "--repo-root",
+    "--system-observation"
+   ]
+  },
+  "isolation-candidate": {
+   "args": [
+    "*--output"
+   ]
+  },
+  "account-plan": {
+   "args": []
+  },
+  "deploy-plan": {
+   "args": []
+  },
+  "ipc-plan": {
+   "args": []
+  },
+  "acl-verify": {
+   "args": [
+    "--initial",
+    "--observed"
+   ]
+  },
+  "restore-plan": {
+   "args": [
+    "--manifest",
+    "--backup-file"
+   ]
+  }
+ },
+ "build": {
+  "review": {
+   "args": [
+    "*--request",
+    "*--execution-dir"
+   ]
+  }
+ },
+ "pre": {
+  "args": [
+   "*action",
+   "--store",
+   "--request",
+   "--execution-dir",
+   "--pre-context-dir",
+   "--repo-root",
+   "--approval-id",
+   "--sigma-bundle",
+   "--c132-host-config",
+   "--c132-host-config-sha256"
+  ]
+ },
+ "post": {
+  "args": [
+   "*action",
+   "--store"
+  ]
+ },
+ "transaction": {
+  "spine": {
+   "args": [
+    "*--events",
+    "*--output"
+   ]
+  }
+ },
+ "c132": {
+  "checkpoint-export": {
+   "args": [
+    "*--db",
+    "*--output"
+   ]
+  },
+  "witness-request": {
+   "args": [
+    "*--db",
+    "*--output",
+    "--previous-receipt",
+    "--c675-request",
+    "--c675-receipt"
+   ]
+  },
+  "witness-review": {
+   "args": [
+    "*--checkpoint",
+    "*--receipt",
+    "*--witness-public-key",
+    "--previous-receipt",
+    "*--output"
+   ]
+  }
+ },
+ "contextual-rule": {
+  "declare": {
+   "args": [
+    "*--rule",
+    "*--output"
+   ]
+  },
+  "consume": {
+   "args": [
+    "*--rule",
+    "*--context",
+    "--mode",
+    "*--output"
+   ]
+  },
+  "lifecycle": {
+   "args": [
+    "*--rule",
+    "*--event-action",
+    "*--event-ref",
+    "*--authority-ref",
+    "*--evidence",
+    "*--output"
+   ]
+  }
+ },
+ "constitution": {
+  "evaluate": {
+   "args": [
+    "*--operation",
+    "*--request",
+    "*--output"
+   ]
+  }
+ },
+ "create": {
+  "prepare": {
+   "args": [
+    "*--root",
+    "*--target",
+    "*--content",
+    "*--patch",
+    "*--proposal-file",
+    "*--proposal-id",
+    "*--proposal-sha256",
+    "*--batch-id",
+    "*--child-id",
+    "*--execution-dir",
+    "*--pre-context-dir",
+    "*--policy-id",
+    "--output"
+   ]
+  },
+  "review": {
+   "args": [
+    "*--bundle"
+   ]
+  }
+ }
+}
