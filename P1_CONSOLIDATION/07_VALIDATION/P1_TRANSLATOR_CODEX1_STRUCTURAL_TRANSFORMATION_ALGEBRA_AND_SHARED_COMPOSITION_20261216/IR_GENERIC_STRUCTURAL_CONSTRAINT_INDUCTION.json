@@ -1,0 +1,2116 @@
+{
+  "algorithm": "feature projection -> one/two-term equality hypothesis search -> train precision/support -> signature-disjoint holdout qualification",
+  "all_qualified_hypotheses": 46,
+  "anti_unification_reuse": {
+    "module": "obsidia_native_formation_law_extraction_v1.anti_unify_structures",
+    "negative_examples": 64,
+    "patterns": {
+      "negative_structure": {
+        "constraint_families_available": [
+          "FIELD_EQUALS_LIST_LENGTH",
+          "FIELD_EQUALS_FIELD",
+          "FIELD_LESS_EQUAL_FIELD",
+          "LIST_LENGTH_EQUALS_LIST_LENGTH",
+          "LIST_ELEMENTS_UNIQUE",
+          "FIELD_MEMBER_OF_LIST"
+        ],
+        "constraints": [],
+        "pattern": {
+          "ancestor_container_kinds": [
+            "structure",
+            "array",
+            "structure"
+          ],
+          "array_member_signature_divergence_after_local_edit": true,
+          "depth": 2,
+          "explicit_empty_root_tuple_candidate": false,
+          "operation": {
+            "$term_variable": {
+              "id": "V0",
+              "type_constraint": {
+                "allowed": [
+                  "str"
+                ],
+                "kind": "EXACT_PYTHON_TYPE_SET",
+                "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+              }
+            }
+          },
+          "parent_cardinality_after": {
+            "$term_variable": {
+              "id": "V1",
+              "type_constraint": {
+                "allowed": [
+                  "int"
+                ],
+                "kind": "EXACT_PYTHON_TYPE_SET",
+                "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+              }
+            }
+          },
+          "parent_cardinality_before": 2,
+          "parent_kind": "structure",
+          "parent_signature_root_kind": "(",
+          "position_class": {
+            "$term_variable": {
+              "id": "V2",
+              "type_constraint": {
+                "allowed": [
+                  "str"
+                ],
+                "kind": "EXACT_PYTHON_TYPE_SET",
+                "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+              }
+            }
+          },
+          "root_edit": false,
+          "source_signature_root_kind": "a"
+        },
+        "sample_count": 64,
+        "scope": "recursive structural anti-unification; collection elements retain recursive schemas and observed host-kind constraints; sequence length is bounded by the observed range; relational constraints are induced candidates only; no native admissibility and no semantic equivalence implied",
+        "sequence_patterns": [],
+        "variables": [
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 3,
+            "observed_types": [
+              "str"
+            ],
+            "paths": [
+              "/operation"
+            ],
+            "sample_value_sha256": [
+              "16a68a4849fa36a949e2e6ed8f770cb920822664a1b36bca6fcb87fcefab901c",
+              "499cd1cc47160900e9edbd1d0b655a60947dc7c57953fb484145cd693aae00da",
+              "a54f5b4e6bc9bd93b18a882ef270764969c74ab54029122b4a2f41f2573d4ca8"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "str"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V0",
+            "variable_kind": "TYPED",
+            "variable_properties": [
+              "TYPED"
+            ]
+          },
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 3,
+            "observed_types": [
+              "int"
+            ],
+            "paths": [
+              "/parent_cardinality_after"
+            ],
+            "sample_value_sha256": [
+              "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+              "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+              "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "int"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V1",
+            "variable_kind": "TYPED",
+            "variable_properties": [
+              "TYPED"
+            ]
+          },
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 3,
+            "observed_types": [
+              "str"
+            ],
+            "paths": [
+              "/position_class"
+            ],
+            "sample_value_sha256": [
+              "2081fd17e4a66ecba5846219ac6f3ec934aecb3c43b7ccff51afffa2da965d78",
+              "aea417d7da77838ab7f1c3245068e7b3f7f1a0be40a30c8ddd99c03f7d6c9584",
+              "de5f2cbf4c10a0d146f2a671aac363e8640fefc469ad42ac25364f19e4bc194f"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "str"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V2",
+            "variable_kind": "TYPED",
+            "variable_properties": [
+              "TYPED"
+            ]
+          }
+        ]
+      },
+      "positive_structure": {
+        "constraint_families_available": [
+          "FIELD_EQUALS_LIST_LENGTH",
+          "FIELD_EQUALS_FIELD",
+          "FIELD_LESS_EQUAL_FIELD",
+          "LIST_LENGTH_EQUALS_LIST_LENGTH",
+          "LIST_ELEMENTS_UNIQUE",
+          "FIELD_MEMBER_OF_LIST"
+        ],
+        "constraints": [
+          {
+            "formal_proof": false,
+            "kind": "FIELD_LESS_EQUAL_FIELD",
+            "left_path": "/depth",
+            "native_contract": false,
+            "right_path": "/parent_cardinality_after",
+            "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
+            "training_examples": 64
+          },
+          {
+            "formal_proof": false,
+            "kind": "FIELD_LESS_EQUAL_FIELD",
+            "left_path": "/depth",
+            "native_contract": false,
+            "right_path": "/parent_cardinality_before",
+            "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
+            "training_examples": 64
+          },
+          {
+            "formal_proof": false,
+            "kind": "FIELD_EQUALS_LIST_LENGTH",
+            "left_path": "/parent_cardinality_before",
+            "native_contract": false,
+            "right_path": "/ancestor_container_kinds",
+            "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
+            "training_examples": 64
+          },
+          {
+            "field_path": "/ancestor_container_kinds/0",
+            "formal_proof": false,
+            "kind": "FIELD_MEMBER_OF_LIST",
+            "list_path": "/ancestor_container_kinds",
+            "native_contract": false,
+            "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
+            "training_examples": 64
+          },
+          {
+            "field_path": "/parent_kind",
+            "formal_proof": false,
+            "kind": "FIELD_MEMBER_OF_LIST",
+            "list_path": "/ancestor_container_kinds",
+            "native_contract": false,
+            "status": "INDUCED_FROM_TRAINING_OBSERVATIONS",
+            "training_examples": 64
+          }
+        ],
+        "pattern": {
+          "ancestor_container_kinds": {
+            "$term_sequence": {
+              "element_pattern": {
+                "$term_variable": {
+                  "id": "V0",
+                  "type_constraint": {
+                    "allowed": [
+                      "str"
+                    ],
+                    "kind": "EXACT_PYTHON_TYPE_SET",
+                    "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+                  }
+                }
+              },
+              "element_scope": "each collection element is checked with fresh local bindings",
+              "length_constraint": {
+                "formal_proof": false,
+                "maximum_observed": 2,
+                "minimum_observed": 1,
+                "native_contract": false,
+                "observed_lengths": [
+                  1,
+                  2
+                ],
+                "status": "INDUCED_FROM_TRAINING_OBSERVATIONS"
+              },
+              "path": "/ancestor_container_kinds",
+              "sequence": "S0"
+            }
+          },
+          "array_member_signature_divergence_after_local_edit": null,
+          "depth": {
+            "$term_variable": {
+              "id": "V1",
+              "type_constraint": {
+                "allowed": [
+                  "int"
+                ],
+                "kind": "EXACT_PYTHON_TYPE_SET",
+                "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+              }
+            }
+          },
+          "explicit_empty_root_tuple_candidate": false,
+          "operation": {
+            "$term_variable": {
+              "id": "V2",
+              "type_constraint": {
+                "allowed": [
+                  "str"
+                ],
+                "kind": "EXACT_PYTHON_TYPE_SET",
+                "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+              }
+            }
+          },
+          "parent_cardinality_after": {
+            "$term_variable": {
+              "id": "V3",
+              "type_constraint": {
+                "allowed": [
+                  "int"
+                ],
+                "kind": "EXACT_PYTHON_TYPE_SET",
+                "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+              }
+            }
+          },
+          "parent_cardinality_before": {
+            "$term_variable": {
+              "id": "V4",
+              "type_constraint": {
+                "allowed": [
+                  "int"
+                ],
+                "kind": "EXACT_PYTHON_TYPE_SET",
+                "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+              }
+            }
+          },
+          "parent_kind": "structure",
+          "parent_signature_root_kind": "(",
+          "position_class": {
+            "$term_variable": {
+              "id": "V5",
+              "type_constraint": {
+                "allowed": [
+                  "str"
+                ],
+                "kind": "EXACT_PYTHON_TYPE_SET",
+                "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+              }
+            }
+          },
+          "root_edit": {
+            "$term_variable": {
+              "id": "V6",
+              "type_constraint": {
+                "allowed": [
+                  "bool"
+                ],
+                "kind": "EXACT_PYTHON_TYPE_SET",
+                "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+              }
+            }
+          },
+          "source_signature_root_kind": "("
+        },
+        "sample_count": 64,
+        "scope": "recursive structural anti-unification; collection elements retain recursive schemas and observed host-kind constraints; sequence length is bounded by the observed range; relational constraints are induced candidates only; no native admissibility and no semantic equivalence implied",
+        "sequence_patterns": [
+          {
+            "element_pattern": {
+              "$term_variable": {
+                "id": "V0",
+                "type_constraint": {
+                  "allowed": [
+                    "str"
+                  ],
+                  "kind": "EXACT_PYTHON_TYPE_SET",
+                  "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+                }
+              }
+            },
+            "element_scope": "each collection element is checked with fresh local bindings",
+            "length_constraint": {
+              "formal_proof": false,
+              "maximum_observed": 2,
+              "minimum_observed": 1,
+              "native_contract": false,
+              "observed_lengths": [
+                1,
+                2
+              ],
+              "status": "INDUCED_FROM_TRAINING_OBSERVATIONS"
+            },
+            "path": "/ancestor_container_kinds",
+            "sequence": "S0"
+          }
+        ],
+        "variables": [
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 1,
+            "observed_types": [
+              "str"
+            ],
+            "paths": [
+              "/ancestor_container_kinds/*"
+            ],
+            "sample_value_sha256": [
+              "0afc75935d8f29003564553e23ae9809bb1e19451a1810d18a56273d89112b67"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "str"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V0",
+            "variable_kind": "TYPED",
+            "variable_properties": [
+              "TYPED"
+            ]
+          },
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 2,
+            "observed_types": [
+              "int"
+            ],
+            "paths": [
+              "/depth"
+            ],
+            "sample_value_sha256": [
+              "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+              "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "int"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V1",
+            "variable_kind": "CONSTRAINED",
+            "variable_properties": [
+              "TYPED",
+              "CONSTRAINED"
+            ]
+          },
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 4,
+            "observed_types": [
+              "str"
+            ],
+            "paths": [
+              "/operation"
+            ],
+            "sample_value_sha256": [
+              "16a68a4849fa36a949e2e6ed8f770cb920822664a1b36bca6fcb87fcefab901c",
+              "3350ceb8999b3b997d256da22dacf1abeea0378c3f653a3a90755142c89106f0",
+              "499cd1cc47160900e9edbd1d0b655a60947dc7c57953fb484145cd693aae00da",
+              "a54f5b4e6bc9bd93b18a882ef270764969c74ab54029122b4a2f41f2573d4ca8"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "str"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V2",
+            "variable_kind": "TYPED",
+            "variable_properties": [
+              "TYPED"
+            ]
+          },
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 3,
+            "observed_types": [
+              "int"
+            ],
+            "paths": [
+              "/parent_cardinality_after"
+            ],
+            "sample_value_sha256": [
+              "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+              "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+              "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "int"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V3",
+            "variable_kind": "CONSTRAINED",
+            "variable_properties": [
+              "TYPED",
+              "CONSTRAINED"
+            ]
+          },
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 2,
+            "observed_types": [
+              "int"
+            ],
+            "paths": [
+              "/parent_cardinality_before"
+            ],
+            "sample_value_sha256": [
+              "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+              "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "int"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V4",
+            "variable_kind": "CONSTRAINED",
+            "variable_properties": [
+              "TYPED",
+              "CONSTRAINED"
+            ]
+          },
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 3,
+            "observed_types": [
+              "str"
+            ],
+            "paths": [
+              "/position_class"
+            ],
+            "sample_value_sha256": [
+              "2081fd17e4a66ecba5846219ac6f3ec934aecb3c43b7ccff51afffa2da965d78",
+              "aea417d7da77838ab7f1c3245068e7b3f7f1a0be40a30c8ddd99c03f7d6c9584",
+              "de5f2cbf4c10a0d146f2a671aac363e8640fefc469ad42ac25364f19e4bc194f"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "str"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V5",
+            "variable_kind": "TYPED",
+            "variable_properties": [
+              "TYPED"
+            ]
+          },
+          {
+            "binding": "FREE",
+            "observed_distinct_values": 2,
+            "observed_types": [
+              "bool"
+            ],
+            "paths": [
+              "/root_edit"
+            ],
+            "sample_value_sha256": [
+              "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+              "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+            ],
+            "type_constraint": {
+              "allowed": [
+                "bool"
+              ],
+              "kind": "EXACT_PYTHON_TYPE_SET",
+              "status": "OBSERVED_CANDIDATE_NOT_NATIVE_TYPE_PROOF"
+            },
+            "variable": "V6",
+            "variable_kind": "TYPED",
+            "variable_properties": [
+              "TYPED"
+            ]
+          }
+        ]
+      }
+    },
+    "positive_examples": 64
+  },
+  "candidate_rules": [
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true
+      },
+      "constraint_id": "SC-0bf9d50ffc571450a42e",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 274,
+      "holdout_target_count": 274,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 864,
+      "training_target_count": 864
+    },
+    {
+      "condition": {
+        "ancestor_container_kinds": [
+          "structure",
+          "array",
+          "structure"
+        ],
+        "array_member_signature_divergence_after_local_edit": true
+      },
+      "constraint_id": "SC-4b41759b1838d23fb056",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 274,
+      "holdout_target_count": 274,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.ancestor_container_kinds",
+            "value": [
+              "structure",
+              "array",
+              "structure"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 864,
+      "training_target_count": 864
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "explicit_empty_root_tuple_candidate": false
+      },
+      "constraint_id": "SC-58f8b7bf870ac2220bd9",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 274,
+      "holdout_target_count": 274,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": false
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 864,
+      "training_target_count": 864
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "root_edit": false
+      },
+      "constraint_id": "SC-6738337d9ef632295898",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 274,
+      "holdout_target_count": 274,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.root_edit",
+            "value": false
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 864,
+      "training_target_count": 864
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "parent_cardinality_before": 2
+      },
+      "constraint_id": "SC-6d3b2b5d93bda6b8505a",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 274,
+      "holdout_target_count": 274,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_before",
+            "value": 2
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 864,
+      "training_target_count": 864
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "depth": 2
+      },
+      "constraint_id": "SC-b227b0dc38f1285434ae",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 274,
+      "holdout_target_count": 274,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.depth",
+            "value": 2
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 864,
+      "training_target_count": 864
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "source_signature_root_kind": "a"
+      },
+      "constraint_id": "SC-d7de228a10e934640790",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 274,
+      "holdout_target_count": 274,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.source_signature_root_kind",
+            "value": "a"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 864,
+      "training_target_count": 864
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "parent_cardinality_after": 3
+      },
+      "constraint_id": "SC-1a1ce62ef3743e607d0e",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 138,
+      "holdout_target_count": 138,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 3
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 438,
+      "training_target_count": 438
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "operation": "INSERT"
+      },
+      "constraint_id": "SC-6d02c3cb9012b0bfa3d5",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 138,
+      "holdout_target_count": 138,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "INSERT"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 438,
+      "training_target_count": 438
+    },
+    {
+      "condition": {
+        "ancestor_container_kinds": [
+          "structure",
+          "array",
+          "structure"
+        ],
+        "operation": "INSERT"
+      },
+      "constraint_id": "SC-8fb98de112479cfafb69",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 138,
+      "holdout_target_count": 138,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.ancestor_container_kinds",
+            "value": [
+              "structure",
+              "array",
+              "structure"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "INSERT"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 438,
+      "training_target_count": 438
+    },
+    {
+      "condition": {
+        "ancestor_container_kinds": [
+          "structure",
+          "array",
+          "structure"
+        ],
+        "parent_cardinality_after": 3
+      },
+      "constraint_id": "SC-b245c8b8bdd6d4ba98aa",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 138,
+      "holdout_target_count": 138,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.ancestor_container_kinds",
+            "value": [
+              "structure",
+              "array",
+              "structure"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 3
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 438,
+      "training_target_count": 438
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "position_class": "first"
+      },
+      "constraint_id": "SC-3d9c320e268d52a43396",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 136,
+      "holdout_target_count": 136,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.position_class",
+            "value": "first"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 426,
+      "training_target_count": 426
+    },
+    {
+      "condition": {
+        "parent_cardinality_after": 0
+      },
+      "constraint_id": "SC-de0bf944a30c1cd728af",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "explicit_empty_root_tuple_candidate": true
+      },
+      "constraint_id": "SC-e1d03ff332650733a081",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "ancestor_container_kinds": [
+          "structure"
+        ],
+        "explicit_empty_root_tuple_candidate": true
+      },
+      "constraint_id": "SC-283c63de2b5e37278556",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.ancestor_container_kinds",
+            "value": [
+              "structure"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "ancestor_container_kinds": [
+          "structure"
+        ],
+        "parent_cardinality_after": 0
+      },
+      "constraint_id": "SC-29d86c26c5e522ab9846",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.ancestor_container_kinds",
+            "value": [
+              "structure"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "explicit_empty_root_tuple_candidate": true,
+        "position_class": "first"
+      },
+      "constraint_id": "SC-30224947c55686045059",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.position_class",
+            "value": "first"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "explicit_empty_root_tuple_candidate": true,
+        "operation": "REMOVE"
+      },
+      "constraint_id": "SC-3efcce620a4647f07220",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "REMOVE"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "ancestor_container_kinds": [
+          "structure"
+        ],
+        "operation": "REMOVE"
+      },
+      "constraint_id": "SC-4020cad00802d1a4442a",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.ancestor_container_kinds",
+            "value": [
+              "structure"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "REMOVE"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "operation": "REMOVE",
+        "root_edit": true
+      },
+      "constraint_id": "SC-50eff5db81802c9d49d2",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "REMOVE"
+          },
+          {
+            "op": "eq",
+            "path": "features.root_edit",
+            "value": true
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "depth": 0,
+        "explicit_empty_root_tuple_candidate": true
+      },
+      "constraint_id": "SC-6bb56ddb534ebe6a3ef6",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.depth",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "operation": "REMOVE",
+        "parent_cardinality_after": 0
+      },
+      "constraint_id": "SC-83603e990f398578326c",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "REMOVE"
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "depth": 0,
+        "parent_cardinality_after": 0
+      },
+      "constraint_id": "SC-8f4d6d8a5e47cf6eada3",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.depth",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "parent_cardinality_after": 0,
+        "root_edit": true
+      },
+      "constraint_id": "SC-a82e293b35411b67b5d6",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "features.root_edit",
+            "value": true
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "depth": 0,
+        "operation": "REMOVE"
+      },
+      "constraint_id": "SC-b082b145152df839c571",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.depth",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "REMOVE"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": null,
+        "parent_cardinality_after": 0
+      },
+      "constraint_id": "SC-b09a643d1eaa036c8109",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": null
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "parent_cardinality_after": 0,
+        "position_class": "first"
+      },
+      "constraint_id": "SC-b1393a8fd1a408add947",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "features.position_class",
+            "value": "first"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "operation": "REMOVE",
+        "parent_cardinality_before": 1
+      },
+      "constraint_id": "SC-b4ff08e2ace9da146f75",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "REMOVE"
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_before",
+            "value": 1
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "explicit_empty_root_tuple_candidate": true,
+        "parent_cardinality_before": 1
+      },
+      "constraint_id": "SC-c0d5cf7018ef834de551",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_before",
+            "value": 1
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "parent_cardinality_after": 0,
+        "parent_cardinality_before": 1
+      },
+      "constraint_id": "SC-ceedb64ab75f1bb60643",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_before",
+            "value": 1
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "explicit_empty_root_tuple_candidate": true,
+        "parent_cardinality_after": 0
+      },
+      "constraint_id": "SC-dce25c4d78a549abfed4",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "explicit_empty_root_tuple_candidate": true,
+        "root_edit": true
+      },
+      "constraint_id": "SC-de8c6f6d925a13389bd6",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.root_edit",
+            "value": true
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": null,
+        "explicit_empty_root_tuple_candidate": true
+      },
+      "constraint_id": "SC-f8ae6f9aed62672c436f",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 119,
+      "holdout_target_count": 119,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": null
+          },
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 393,
+      "training_target_count": 393
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "parent_cardinality_after": 1
+      },
+      "constraint_id": "SC-2394ab3b7485b3efa60c",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 92,
+      "holdout_target_count": 92,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 1
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 292,
+      "training_target_count": 292
+    },
+    {
+      "condition": {
+        "ancestor_container_kinds": [
+          "structure",
+          "array",
+          "structure"
+        ],
+        "parent_cardinality_after": 1
+      },
+      "constraint_id": "SC-65fefcd17be59d36abdd",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 92,
+      "holdout_target_count": 92,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.ancestor_container_kinds",
+            "value": [
+              "structure",
+              "array",
+              "structure"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 1
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 292,
+      "training_target_count": 292
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "position_class": "last"
+      },
+      "constraint_id": "SC-cfb1bb708d7357df8d7b",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 92,
+      "holdout_target_count": 92,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.position_class",
+            "value": "last"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 292,
+      "training_target_count": 292
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "operation": "REMOVE"
+      },
+      "constraint_id": "SC-e2647f762e669c84df37",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 92,
+      "holdout_target_count": 92,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "REMOVE"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 292,
+      "training_target_count": 292
+    },
+    {
+      "condition": {
+        "ancestor_container_kinds": [
+          "structure",
+          "array",
+          "structure"
+        ],
+        "operation": "REMOVE"
+      },
+      "constraint_id": "SC-f8573dfe4784bae50430",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 92,
+      "holdout_target_count": 92,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.ancestor_container_kinds",
+            "value": [
+              "structure",
+              "array",
+              "structure"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "REMOVE"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 292,
+      "training_target_count": 292
+    },
+    {
+      "condition": {
+        "parent_cardinality_after": 0,
+        "source_signature_root_kind": "a"
+      },
+      "constraint_id": "SC-301abe4deefc339a00fa",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 75,
+      "holdout_target_count": 75,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "features.source_signature_root_kind",
+            "value": "a"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 244,
+      "training_target_count": 244
+    },
+    {
+      "condition": {
+        "explicit_empty_root_tuple_candidate": true,
+        "source_signature_root_kind": "a"
+      },
+      "constraint_id": "SC-a7b4effe2182e11052d5",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 75,
+      "holdout_target_count": 75,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.source_signature_root_kind",
+            "value": "a"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 244,
+      "training_target_count": 244
+    },
+    {
+      "condition": {
+        "ancestor_container_kinds": [
+          "structure",
+          "array",
+          "structure"
+        ],
+        "position_class": "interior"
+      },
+      "constraint_id": "SC-5b11e29e3fe60921bfd4",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 46,
+      "holdout_target_count": 46,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.ancestor_container_kinds",
+            "value": [
+              "structure",
+              "array",
+              "structure"
+            ]
+          },
+          {
+            "op": "eq",
+            "path": "features.position_class",
+            "value": "interior"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 146,
+      "training_target_count": 146
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "position_class": "interior"
+      },
+      "constraint_id": "SC-ca70f0c88a6aa545ffd7",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 46,
+      "holdout_target_count": 46,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.position_class",
+            "value": "interior"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 146,
+      "training_target_count": 146
+    },
+    {
+      "condition": {
+        "parent_cardinality_after": 0,
+        "source_signature_root_kind": "("
+      },
+      "constraint_id": "SC-6b4b100bcd82ce8024ed",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 41,
+      "holdout_target_count": 41,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 0
+          },
+          {
+            "op": "eq",
+            "path": "features.source_signature_root_kind",
+            "value": "("
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 138,
+      "training_target_count": 138
+    },
+    {
+      "condition": {
+        "explicit_empty_root_tuple_candidate": true,
+        "source_signature_root_kind": "("
+      },
+      "constraint_id": "SC-719e76e72ce465d1b216",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 41,
+      "holdout_target_count": 41,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.explicit_empty_root_tuple_candidate",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.source_signature_root_kind",
+            "value": "("
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "GIO_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 138,
+      "training_target_count": 138
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "operation": "PERMUTE"
+      },
+      "constraint_id": "SC-6e35bdac24db9f1f6748",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 44,
+      "holdout_target_count": 44,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.operation",
+            "value": "PERMUTE"
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 134,
+      "training_target_count": 134
+    },
+    {
+      "condition": {
+        "array_member_signature_divergence_after_local_edit": true,
+        "parent_cardinality_after": 2
+      },
+      "constraint_id": "SC-ca641fa7525ef8970e96",
+      "holdout_counterexample_ids": [],
+      "holdout_precision": 1.0,
+      "holdout_qualified": true,
+      "holdout_support": 44,
+      "holdout_target_count": 44,
+      "predicate": {
+        "op": "all",
+        "terms": [
+          {
+            "op": "eq",
+            "path": "features.array_member_signature_divergence_after_local_edit",
+            "value": true
+          },
+          {
+            "op": "eq",
+            "path": "features.parent_cardinality_after",
+            "value": 2
+          }
+        ]
+      },
+      "status": "INDUCED_CANDIDATE_FROM_STRUCTURAL_FEATURES",
+      "target_outcome": "TRANSFORM_REFUSAL",
+      "training_precision": 1.0,
+      "training_support": 134,
+      "training_target_count": 134
+    }
+  ],
+  "feature_extraction": {
+    "documentary_names_hashes_diagnostics_excluded": true,
+    "fields": [
+      "ancestor_container_kinds",
+      "array_cardinality",
+      "array_member_signature_divergence_after_local_edit",
+      "depth",
+      "explicit_empty_root_tuple_candidate",
+      "operation",
+      "parent_cardinality_after",
+      "parent_cardinality_before",
+      "parent_kind",
+      "parent_signature_root_kind",
+      "position_class",
+      "root_edit",
+      "source_signature_root_kind"
+    ],
+    "implementation_origin": "PROGRAMMED_GENERIC_STRUCTURAL_OBSERVATION_EXTRACTOR"
+  },
+  "limits": [
+    "Not a universal law learner; hypothesis space is one/two equality conditions over the declared generic feature vocabulary.",
+    "The feature extractor itself is programmed; candidate predicate contents are induced, not prewritten by rule name.",
+    "Holdout is signature-disjoint within one D-Bus corpus, not cross-family qualification."
+  ],
+  "origin_legend": {
+    "EXTRACTED": "only directly declared native contract metadata; no native rule in this matrix is treated as an extracted contract",
+    "INDUCED": "predicate AST and condition generated by search over observed feature/outcome associations",
+    "PROGRAMMED": "feature extractor and bounded hypothesis search algorithm",
+    "QUALIFIED": "candidate met held-out support and precision thresholds within the bounded domain"
+  },
+  "partition": {
+    "holdout_attempts": 1492,
+    "holdout_signatures": 119,
+    "signature_disjoint": true,
+    "training_attempts": 4636,
+    "training_signatures": 393
+  },
+  "qualified_rules": [
+    "SC-0bf9d50ffc571450a42e",
+    "SC-de0bf944a30c1cd728af"
+  ],
+  "registry_database": "structural_knowledge_v1.sqlite3",
+  "rule_reduction": {
+    "active_minimal_rules": 2,
+    "qualified_hypotheses": 46,
+    "superseded_redundant_rules": 44
+  },
+  "schema": "IR_GENERIC_STRUCTURAL_CONSTRAINT_INDUCTION_V1",
+  "source": {
+    "matrix": "IR_512_STRUCTURAL_LAW_FINAL_MATRIX_20261216.json",
+    "observations": 6128,
+    "sha256": "d6949c9346aed1f938af974136b88bb1254c50471d814c5e044f1a2d03457640"
+  }
+}

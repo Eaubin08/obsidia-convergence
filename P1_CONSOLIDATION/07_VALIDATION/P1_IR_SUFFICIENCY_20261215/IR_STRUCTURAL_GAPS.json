@@ -1,0 +1,118 @@
+{
+  "conclusion": "observed gaps are presently schema/grammar/relation/adapter/fidelity questions; none establishes irreducibility of a new primitive",
+  "gaps": [
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "stable scoped entity identity plus explicit equivalence policy",
+      "classification": [
+        "SCHEMA",
+        "REFERENCE",
+        "FIDELITY_CONTRACT"
+      ],
+      "distinction": "two distinct objects with equal visible properties",
+      "evidence": "node_id currently incorporates model hash/path; payload may include native GUID/runtimeId; no cross-capture identity contract",
+      "gap_id": "G-ID-01"
+    },
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "typed VALUE payload or external type term with units/cardinality",
+      "classification": [
+        "TYPE_SYSTEM",
+        "SCHEMA"
+      ],
+      "distinction": "same scalar value, different native types",
+      "evidence": "COM property projection carries native_type in complement; token VALUE alone does not",
+      "gap_id": "G-TYPE-01"
+    },
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "typed, scoped relation labels with domain/range and evidence",
+      "classification": [
+        "RELATION_MODEL",
+        "GRAMMAR"
+      ],
+      "distinction": "containment vs dependency vs reference vs implementation",
+      "evidence": "current application graph uses relationship strings; historical FLOW relation semantics do not define these distinctions",
+      "gap_id": "G-REL-01"
+    },
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "per-event timestamp, monotonic/wall clock domain and uncertainty interval",
+      "classification": [
+        "SCHEMA",
+        "FIDELITY_CONTRACT"
+      ],
+      "distinction": "capture order vs event time vs clock domain vs duration",
+      "evidence": "D-Bus profile currently has only one shared capture window; event serials absent",
+      "gap_id": "G-TIME-01"
+    },
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "relation evidence and causality status remain distinct fields",
+      "classification": [
+        "RELATION_MODEL",
+        "EPISTEMIC_CONTRACT"
+      ],
+      "distinction": "correlation/order vs demonstrated causality",
+      "evidence": "current relations explicitly set NOT_ASSERTED",
+      "gap_id": "G-CAUSAL-01"
+    },
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "declare exact/structural/complementary/partial/restore-source classes",
+      "classification": [
+        "FIDELITY_CONTRACT",
+        "COMPOSITION"
+      ],
+      "distinction": "source restoration vs inverse transformation",
+      "evidence": "native source preservation is not an inverse",
+      "gap_id": "G-REV-01"
+    },
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "retain epistemic_status and phase on node/edge",
+      "classification": [
+        "EPISTEMIC_SCHEMA",
+        "COMPOSITION"
+      ],
+      "distinction": "declared operation vs available action vs invoked operation",
+      "evidence": "candidate projection already separates DECLARED_NOT_EXECUTED and LAB_INVOCATION_OBSERVED",
+      "gap_id": "G-DECL-OBS-01"
+    },
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "identity continuity plus explicit lifecycle transition and capture completeness",
+      "classification": [
+        "LIFECYCLE_SCHEMA",
+        "EPISTEMIC_CONTRACT"
+      ],
+      "distinction": "creation/destruction vs not observed",
+      "evidence": "no AT-SPI application lifecycle profile qualified",
+      "gap_id": "G-LIFECYCLE-01"
+    },
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "operation result contract, completion event, cancellation and ordering constraints",
+      "classification": [
+        "TYPE_SYSTEM",
+        "RELATION_MODEL",
+        "SCHEMA"
+      ],
+      "distinction": "sync call vs async completion/cancellation",
+      "evidence": "WinRT async descriptors are not yet profiled semantically",
+      "gap_id": "G-SYNC-01"
+    },
+    {
+      "alphabet_irreducible": false,
+      "candidate_remedy": "field-level mapped/unmapped/lost/unknown accounting",
+      "classification": [
+        "ADAPTER",
+        "FIDELITY_CONTRACT"
+      ],
+      "distinction": "unmapped native field vs intrinsic information loss",
+      "evidence": "candidate currently preserves source model as separate complement",
+      "gap_id": "G-LOSS-01"
+    }
+  ],
+  "schema": "P1_IR_STRUCTURAL_GAPS_CANDIDATE_V1"
+}

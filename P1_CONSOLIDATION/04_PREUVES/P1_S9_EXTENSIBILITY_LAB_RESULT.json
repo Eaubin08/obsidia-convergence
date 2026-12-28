@@ -1,0 +1,76 @@
+{
+  "schema": "OBSIDIA_P1_S9_EXTENSIBILITY_LAB_RESULT_V1",
+  "evidence_class": "SYNTHETIC_LAB_ONLY",
+  "no_sovereign_evidence": true,
+  "compatible_rule": {
+    "candidate_status": "CANDIDATE_UNQUALIFIED",
+    "candidate_sha256": "184d12c8c7a55ab3a19c145ddb9225e49bb9f23680fff51756c131bc64596eaf",
+    "laboratory_consumption": "LAB_MATCH_NON_SOVEREIGN",
+    "production_status": "HOLD",
+    "production_reason": "CONTEXT_RULE_ORIGIN_AUTHORITY_NOT_RECOGNIZED",
+    "evaluation_trace": {
+      "context_sha256": "efa703613f2e0b5ffd9d8408f806d3a1a1eb6515f8227c6fea4767df5b91a766",
+      "predicate_results": [
+        {
+          "field": "risk",
+          "operator": "EQ",
+          "satisfied": true
+        },
+        {
+          "field": "actor",
+          "operator": "PRESENT",
+          "satisfied": true
+        }
+      ]
+    }
+  },
+  "contradictory_rule": {
+    "status": "HOLD",
+    "reason": "CONTEXT_RULE_CONTRADICTS_NON_DELEGABLE_BOUNDARY"
+  },
+  "native_vertical_chain": {
+    "status": "HOLD",
+    "rule_evaluation": "LAB_MATCH_NON_SOVEREIGN",
+    "authority_resolution": "PUBLIC_UNTRUSTED_INGEST_ONLY",
+    "c875_resolution": {
+      "schema": "OBSIDIA_C875_MANDATE_RESOLUTION_V1",
+      "status": "HOLD",
+      "blockers": [
+        "C655_MANDATE_RECORDS_MISSING"
+      ],
+      "authority_granted": false,
+      "execution_authorized": false,
+      "authorizing": false
+    },
+    "kx108_gate": "HOLD",
+    "kx108_reason": "INVALID_OR_STALE_MEASURE_UNKNOWN_RULE_lab:contextual:review-new-risk",
+    "effect_state": "UNKNOWN",
+    "missing_transaction_stages": [
+      "BRODY_PROPOSAL",
+      "OBSIDURE_PROPOSAL",
+      "CONSTITUTIONAL_CONTEXT",
+      "AUTHORITY_RESOLUTION",
+      "SIGMA_QUALIFICATION",
+      "HUMAN_APPROVAL",
+      "C132_ATTESTATION",
+      "KX108_PRE",
+      "WRITER_RESULT",
+      "POST_RECEIPT"
+    ],
+    "writer_invoked": false,
+    "execution_authorized": false
+  },
+  "sigma_registry_mutated": false,
+  "writer_invoked": false,
+  "pre_executed": false,
+  "c132_conditional_paths_demonstrated": false,
+  "c132_conditional_path_count": 124,
+  "limitations": [
+    "C655 mandate records unavailable in this empty synthetic C875 input",
+    "Origin authority unrecognized",
+    "No Sigma promotion",
+    "No execution/effect",
+    "No external proof or legal qualification"
+  ],
+  "created_utc": "2026-12-08T17:50:00.834413+00:00"
+}

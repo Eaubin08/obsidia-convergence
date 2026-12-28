@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import time
+import stat
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Set
 
@@ -30,6 +31,7 @@ class FileLock:
         self.timeout_s = timeout_s
         self.poll_interval_s = poll_interval_s
         self.fd: Optional[int] = None
+        self.poisoned = False
 
     def __enter__(self):
         start = time.monotonic()
@@ -39,27 +41,22 @@ class FileLock:
                 return self
             except (FileExistsError, PermissionError):
                 if time.monotonic() - start > self.timeout_s:
-                    # Sécurité lock stale (> 10s)
-                    try:
-                        mtime = os.path.getmtime(self.lock_path)
-                        if time.time() - mtime > 10.0:
-                            os.remove(self.lock_path)
-                            continue
-                    except OSError:
-                        pass
                     raise TimeoutError(f"LOCK_TIMEOUT:{self.lock_path}")
                 time.sleep(self.poll_interval_s)
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.fd is not None:
             try:
+                held = os.fstat(self.fd)
+                named = os.lstat(self.lock_path)
+                same = (held.st_dev, held.st_ino) == (named.st_dev, named.st_ino)
+            except OSError:
+                same = False
+            finally:
                 os.close(self.fd)
-            except OSError:
-                pass
-            try:
+                self.fd = None
+            if same and not self.poisoned:
                 os.remove(self.lock_path)
-            except OSError:
-                pass
 
 
 def store_ticket(ticket: SovereignTicket, store_path: str | None = None) -> None:
@@ -82,89 +79,106 @@ def load_tickets(store_path: str | None = None) -> list[dict[str, Any]]:
     return entries
 
 
-def load_consumed_nonces(store_path: str | None = None) -> dict[str, dict[str, Any]]:
-    """Charge l'ensemble des nonces consommés et leur état."""
-    path = store_path or _DEFAULT_CONSUMED_STORE
-    if not os.path.exists(path):
-        return {}
+def _identity(st):
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or getattr(st, "st_file_attributes", 0) & 0x400:
+        raise PermissionError("NONCE_STORE_NOT_SINGLE_REGULAR")
+    return (st.st_dev, st.st_ino)
+
+
+def _read_records(fh):
     records = {}
-    with open(path, "r", encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if line:
-                try:
-                    data = json.loads(line)
-                    nonce = data.get("nonce")
-                    if nonce:
-                        records[nonce] = data
-                except json.JSONDecodeError:
-                    continue
+    for line in fh:
+        if not line.endswith("\n"):
+            raise ValueError("NONCE_STORE_TORN_ROW")
+        row = json.loads(line)
+        if not isinstance(row, dict):
+            raise ValueError("NONCE_STORE_INVALID_ROW")
+        nonce, ticket, state = (row.get(k) for k in ("nonce", "ticket_id", "state"))
+        if not isinstance(nonce, str) or not nonce or not isinstance(ticket, str) or not ticket or state not in ("RESERVED", "COMMITTED", "FAILED"):
+            raise ValueError("NONCE_STORE_INVALID_ROW")
+        prior = records.get(nonce)
+        if prior is None:
+            if state != "RESERVED":
+                raise ValueError("NONCE_STORE_INVALID_INITIAL_STATE")
+        elif prior["ticket_id"] != ticket or state == "RESERVED" or (prior["state"], state) not in (("RESERVED", "COMMITTED"), ("RESERVED", "FAILED"), ("COMMITTED", "FAILED"), ("FAILED", "FAILED")):
+            raise ValueError("NONCE_STORE_INVALID_TRANSITION")
+        records[nonce] = row
     return records
 
 
-def reserve_ticket_nonce(nonce: str, ticket_id: str, store_path: str | None = None) -> bool:
-    """Réserve atomiquement un nonce. Échoue si le nonce est déjà réservé ou consommé."""
-    if not nonce:
-        return False
+def load_consumed_nonces(store_path: str | None = None) -> dict[str, dict[str, Any]]:
+    path = store_path or _DEFAULT_CONSUMED_STORE
+    if not os.path.lexists(path):
+        return {}
+    identity = _identity(os.lstat(path))
+    with open(path, "r", encoding="utf-8", newline="") as fh:
+        if _identity(os.fstat(fh.fileno())) != identity:
+            raise PermissionError("NONCE_STORE_IDENTITY_DRIFT")
+        records = _read_records(fh)
+        if _identity(os.lstat(path)) != identity:
+            raise PermissionError("NONCE_STORE_IDENTITY_DRIFT")
+        return records
+
+
+def _transition(nonce, ticket_id, state, store_path, reason=""):
+    if not isinstance(nonce, str) or not nonce or not isinstance(ticket_id, str) or not ticket_id:
+        raise ValueError("NONCE_STORE_INVALID_IDENTITY")
     path = store_path or _DEFAULT_CONSUMED_STORE
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    lock_path = path + ".lock"
+    with FileLock(path + ".lock") as lock:
+        # Never truncate or repair a ledger. Retain the lock on uncertain I/O.
+        try:
+            if os.path.lexists(path):
+                identity = _identity(os.lstat(path))
+                fh = open(path, "r+", encoding="utf-8", newline="")
+            else:
+                fh = open(path, "x+", encoding="utf-8", newline="")
+                identity = _identity(os.fstat(fh.fileno()))
+            with fh:
+                if _identity(os.fstat(fh.fileno())) != identity:
+                    raise PermissionError("NONCE_STORE_IDENTITY_DRIFT")
+                records = _read_records(fh)
+                prior = records.get(nonce)
+                if state == "RESERVED":
+                    if prior is not None:
+                        return False
+                else:
+                    if prior is None or prior["ticket_id"] != ticket_id:
+                        raise ValueError("NONCE_STORE_TRANSITION_OWNER")
+                    if state == "COMMITTED" and prior["state"] != "RESERVED":
+                        raise ValueError("NONCE_STORE_INVALID_TRANSITION")
+                    if state == "FAILED" and prior["state"] == "FAILED":
+                        return True
+                if _identity(os.lstat(path)) != identity:
+                    raise PermissionError("NONCE_STORE_IDENTITY_DRIFT")
+                entry = {"nonce": nonce, "ticket_id": ticket_id, "state": state,
+                         "timestamp": datetime.now(timezone.utc).isoformat()}
+                if state == "FAILED":
+                    entry["reason"] = reason
+                fh.seek(0, os.SEEK_END)
+                fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+                if _identity(os.lstat(path)) != identity:
+                    raise PermissionError("NONCE_STORE_IDENTITY_DRIFT")
+            return True
+        except (OSError, ValueError):
+            lock.poisoned = True
+            raise
 
-    with FileLock(lock_path):
-        records = load_consumed_nonces(path)
-        if nonce in records:
-            current_state = records[nonce].get("state")
-            if current_state in ("RESERVED", "COMMITTED"):
-                return False
 
-        with open(path, "a", encoding="utf-8") as fh:
-            entry = {
-                "nonce": nonce,
-                "ticket_id": ticket_id,
-                "state": "RESERVED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
-        return True
+def reserve_ticket_nonce(nonce: str, ticket_id: str, store_path: str | None = None) -> bool:
+    if not nonce:
+        return False
+    return _transition(nonce, ticket_id, "RESERVED", store_path)
 
 
 def commit_ticket_nonce(nonce: str, ticket_id: str, store_path: str | None = None) -> None:
-    """Marque définitivement un nonce comme COMMITTED après exécution réussie."""
-    if not nonce:
-        return
-    path = store_path or _DEFAULT_CONSUMED_STORE
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    lock_path = path + ".lock"
-
-    with FileLock(lock_path):
-        with open(path, "a", encoding="utf-8") as fh:
-            entry = {
-                "nonce": nonce,
-                "ticket_id": ticket_id,
-                "state": "COMMITTED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    _transition(nonce, ticket_id, "COMMITTED", store_path)
 
 
 def fail_ticket_nonce(nonce: str, ticket_id: str, reason: str = "", store_path: str | None = None) -> None:
-    """Marque un nonce comme FAILED en cas d'erreur opérationnelle."""
-    if not nonce:
-        return
-    path = store_path or _DEFAULT_CONSUMED_STORE
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    lock_path = path + ".lock"
-
-    with FileLock(lock_path):
-        with open(path, "a", encoding="utf-8") as fh:
-            entry = {
-                "nonce": nonce,
-                "ticket_id": ticket_id,
-                "state": "FAILED",
-                "reason": reason,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    _transition(nonce, ticket_id, "FAILED", store_path, reason)
 
 
 def verify_and_consume_sovereign_ticket(

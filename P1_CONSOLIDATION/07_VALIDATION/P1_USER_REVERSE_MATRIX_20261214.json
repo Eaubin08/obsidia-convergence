@@ -1,0 +1,71 @@
+{
+  "campaign": "P1 user-facing structural reverse, 2026-12-14",
+  "projections": [
+    {
+      "source": "Captured browser DOM IR subset",
+      "target": "HTML structure",
+      "classification": "STRUCTURAL_PROJECTION",
+      "source_reused": "Existing IR->HTML composition serializer",
+      "status": "QUALIFIED_BOUNDED",
+      "not_claimed": [
+        "exact original bytes",
+        "original lexical source",
+        "CSSOM/layout",
+        "rendered pixels",
+        "reproduction of action"
+      ]
+    },
+    {
+      "source": "Operation records",
+      "target": "WAT",
+      "classification": "BOUNDED_STRUCTURAL_RECONSTRUCTION",
+      "status": "PRESERVED_FROM_PRIOR_QUALIFICATION",
+      "not_claimed": [
+        "original source recovery",
+        "byte-identical inverse",
+        "causal reconstruction"
+      ]
+    }
+  ],
+  "identity_correspondence": {
+    "uia_to_dom": "NO_MATCH_ESTABLISHED",
+    "same_process_metadata_observed": true,
+    "runtime_ids_captured": true,
+    "object_identity_claimed": false
+  },
+  "limits": [
+    "Reverse does not authorize or execute actions.",
+    "Unknown and unsupported structural fields remain losses/refusals.",
+    "No source-preservation shortcut was used for DOM to HTML projection."
+  ],
+  "invariants": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "arbitrary_execution": false,
+    "authority_from_translation": false
+  },
+  "new_projections_20261215": [
+    {
+      "source": "D-Bus introspection structural contract",
+      "target": "D-Bus standard introspection XML",
+      "status": "STRUCTURAL_ROUNDTRIP_PASS",
+      "exact_original_lexical_bytes": false,
+      "object_instantiated": false,
+      "method_invoked": false
+    },
+    {
+      "source": "COM TypeLib/WinMD/GIRepository metadata",
+      "target": "historical IR L2 JSON structure",
+      "status": "MODEL_TO_IR_ROUNDTRIP_PASS",
+      "classification": "representation encoding; not reconstruction of a native object"
+    }
+  ],
+  "limitations_20261215": [
+    "No COM object model activation or instance reconstruction.",
+    "No WinRT object creation.",
+    "D-Bus XML preserves parsed structure, not original lexical formatting or provenance authenticity.",
+    "AT-SPI app object not qualified.",
+    "UIA/DOM object identity remains unknown."
+  ]
+}

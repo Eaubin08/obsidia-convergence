@@ -1,0 +1,445 @@
+{
+  "controlled_elf_profile": {
+    "function_count": 3,
+    "instructions_extracted": 10,
+    "status": "ELF_OBJECT_DISASSEMBLY_AND_METADATA_EXTRACTED_NO_SEMANTIC_LIFT"
+  },
+  "coverage_claim": "15 controlled UOp probes only; not exhaustive over 79 Ops, 189 patterns, or their products",
+  "existing_qualified_pipeline_laws": [
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "ADD"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "STACK",
+        "BUFFER"
+      ],
+      "candidate_ir_output_primitives": [
+        null,
+        null
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_int_add_zero",
+      "input_candidate_ir_sha256": "738617c6c2f950fc3080cef91170848c60464791edfe4af49fce461754b422de",
+      "input_uop_graph_sha256": "18394cf58316a24b3d35f42602f0634f97a5a09d61c277dda94dd5ee157beceb",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "f5a1f8fa0c524b476de8a1c149a03cac1ee112265e39d165c445521f7decd95c",
+      "output_uop_graph_sha256": "bb3700ce60280933b7243148120d083e0d10f42c82da71408f97961fe4463928",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "6603befc4cbe86b3aae6351139d6934ded8e814bd75d9906d46da34828ccd7ef",
+      "result_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "add",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "MUL"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "STACK",
+        "BUFFER"
+      ],
+      "candidate_ir_output_primitives": [
+        null,
+        null
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_int_mul_one",
+      "input_candidate_ir_sha256": "caf8e069d93dc14d137d973ba6143b9c9f644b51f362e24879453454336cd19e",
+      "input_uop_graph_sha256": "d216f514e621f6d6052fa4415f1835b82d3be439075a2ac9e38e0e549648129f",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "a1ac41c6964b6608be7dbdd909278fac8660ece0bef920ed6f07160d0068a4b1",
+      "output_uop_graph_sha256": "cff09382fd83454468e9bb1a4e51e8f21c433f50b91a28fdf7cd682305068918",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "9386da6243c09ca35319a831311e245fb7cf7de4e5dbf8242b24cafadb66a5c7",
+      "result_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "mul",
+        "right": {
+          "kind": "constant",
+          "value": 1
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "MUL"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "CONST"
+      ],
+      "candidate_ir_output_primitives": [
+        "VALUE"
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_int_mul_zero",
+      "input_candidate_ir_sha256": "3d04479289f6d7ff10fd66f96ec84e19062721e8c91689d3b611ef2ad2b69b98",
+      "input_uop_graph_sha256": "70d7192095ea7f1bea0d213123a63d2f01393898b21c6b666374b2cc700517f5",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "9178bf23d6a4d8c7290dfadca4d89c3d593543bfaee89f6b148999bb4174eb7c",
+      "output_uop_graph_sha256": "3051306daef58db2d298c64f8f93e963e87b2120bf9373df6783209c69b01ad0",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "bd7fcc81fee67e1f690389ee8248f91014f2bee2212362e169a5f2827bb5c6fc",
+      "result_expression": {
+        "kind": "constant",
+        "value": 0
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "mul",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "AND"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "CONST"
+      ],
+      "candidate_ir_output_primitives": [
+        "VALUE"
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_i32_and_zero",
+      "input_candidate_ir_sha256": "51d720e3fe68d3a197b9c5f43320a44e511703003d0ff0e69f20d7e75376f58a",
+      "input_uop_graph_sha256": "4588ff5e6200590074f7fc1a19d4b83a82c0f8e959e00b19bd8f962b43c525a2",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "b5c882068a193d954ebc2594faa1a1c6d6486777078ab40208423cc4cf35bc5f",
+      "output_uop_graph_sha256": "60353b4633fbdc8442109f1ba0d63119d78a36737890b333877830b2ffcf7c5d",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "e1526fa7edc28c1f7a84ff24ec03617bcab9a1a7a530621fde0d11a13f47cd24",
+      "result_expression": {
+        "kind": "constant",
+        "value": 0
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "bit_and",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "OR"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "STACK",
+        "BUFFER"
+      ],
+      "candidate_ir_output_primitives": [
+        null,
+        null
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_i32_or_zero",
+      "input_candidate_ir_sha256": "18981b4b6225a4329162c33dada7d0962d7f117ebed8879832840e601129454e",
+      "input_uop_graph_sha256": "330b6412c8c321dbf3dd899acf517b79b9e879335747473e51dbab82bbbcd97b",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "253e2ed07573ca6c5accdf58289e4e18ea01e0cc8d93cdf3f5dd2968d5dbd125",
+      "output_uop_graph_sha256": "fbd0f9f01d0b304be4a38b3c82a571fdd59102f7056846be320d3c56445edf9b",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "138fecff0d88174c1e8a8067337de3c53c9b1abc7904c9467f4676869400a429",
+      "result_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "bit_or",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "XOR"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "STACK",
+        "BUFFER"
+      ],
+      "candidate_ir_output_primitives": [
+        null,
+        null
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_i32_xor_zero",
+      "input_candidate_ir_sha256": "1e383854e33b35681ccc39113ada27cf4c205cf5917e435c6607cb6ca1ef7d4f",
+      "input_uop_graph_sha256": "eb226087a3ce83f0d22d8f445ab7d5f6d60a557d00136797ddf2bc84970fb329",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "49116902f964ad7ec2fa86d71d28597939ae504f2657bd9d94c1c8a8cfe5681f",
+      "output_uop_graph_sha256": "fc05811f92899eae71d6d4aac0d4c7390dbfc8bad4e3ee160ddb6652dd42f77c",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "4e1e51d27357efd23f9f2f93249eb55f79b8850e92c22ef16ef316f09532d0e9",
+      "result_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "bit_xor",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    }
+  ],
+  "mlir_llvm_native_pass_corpus": {
+    "profile_count": 11,
+    "profile_ids": [
+      "mlir18:add_zero",
+      "mlir18:sub_zero",
+      "mlir18:mul_zero",
+      "mlir18:mul_one",
+      "mlir18:div_one",
+      "mlir18:rem_one",
+      "mlir18:and_zero",
+      "mlir18:or_zero",
+      "mlir18:xor_zero",
+      "mlir18:signed_less_self",
+      "mlir18:add_two_variables"
+    ],
+    "status": "NATIVE_PARSE_CANONICALIZE_LOWER_VERIFY_PROFILE_PASS",
+    "structural_canonicalizations": 10
+  },
+  "schema": "OBSIDIA_IR_INDUSTRIAL_LAW_EXTRACTION_MATRIX_V2",
+  "tinygrad_native_fixture_acquisition": {
+    "catalogued_profiles": 15,
+    "general_laws_qualified": 0,
+    "profile_ids": [
+      "tinygrad-0.14.0:simplify:add_zero",
+      "tinygrad-0.14.0:simplify:sub_zero",
+      "tinygrad-0.14.0:simplify:mul_zero",
+      "tinygrad-0.14.0:simplify:mul_one",
+      "tinygrad-0.14.0:simplify:floordiv_one",
+      "tinygrad-0.14.0:simplify:floormod_one",
+      "tinygrad-0.14.0:simplify:and_zero",
+      "tinygrad-0.14.0:simplify:or_zero",
+      "tinygrad-0.14.0:simplify:xor_zero",
+      "tinygrad-0.14.0:simplify:cmplt_self",
+      "tinygrad-0.14.0:simplify:cmpne_self",
+      "tinygrad-0.14.0:simplify:cmpeq_self",
+      "tinygrad-0.14.0:simplify:max_self",
+      "tinygrad-0.14.0:simplify:add_two_variables",
+      "tinygrad-0.14.0:simplify:mul_two_variables"
+    ],
+    "status": "FIXTURE_OBSERVATIONS_EXTRACTED_NOT_GENERAL_LAWS",
+    "structural_transformations_observed": 11,
+    "unchanged_profiles": 4
+  }
+}

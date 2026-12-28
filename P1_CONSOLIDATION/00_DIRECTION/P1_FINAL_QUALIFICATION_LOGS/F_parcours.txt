@@ -1,0 +1,130 @@
+
+=== Fonctionnalité 1 ===
+  ✔ gouvernance product-intake --stdin → code 0 (ok) · déterministe | {"action_ticket_issued":false,"canonical_operation":{"caller_refs":{"actor_ref":"client:lab:1","capability_ref
+  ✔ fonctions intake --fichier C:\Users\User\AppData\Local\Temp\p1lab_fin2/req_lab.j → code 0 (ok) | Statut : PRODUCT_REQUEST_CANDIDATE · raison : CANONICALIZED_FOR_GOVERNED_REVIEW
+  ✔ fonctions relire C:\Users\User\AppData\Local\Temp\p1lab_fin2/f1/intake_1865A6.js → code 0 (ok) | CONFORME : CANDIDAT_CONFORME_NON_AUTORISANT · statut du candidat : PRODUCT_REQUEST_CANDIDATE
+  Critères : 8 démontrés · 2 non applicables · 0 non démontrés
+
+=== Fonctionnalité 2 ===
+  ✔ fonctions traducteurs traduire --format JSON_TEXT --texte {"demande":"inspection → code 0 (ok) | Statut : STRUCTURAL_TRANSLATION_CANDIDATE
+  ✔ gouvernance product-translate --stdin → code 2 (refus légitime attendu) | {"action_ticket_issued":false,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"
+  ✔ fonctions traducteurs traduire --format JSON_TEXT --texte {"a":1} --sortie C:\Us → code 0 (ok) | Statut : STRUCTURAL_TRANSLATION_CANDIDATE
+  ✔ fonctions traducteurs relire C:\Users\User\AppData\Local\Temp\p1lab_fin2/f2/trad → code 0 (ok) | CONFORME : CANDIDAT_CONFORME_NON_AUTORISANT · statut du candidat : STRUCTURAL_TRANSLATION_CANDIDATE
+  Critères : 8 démontrés · 2 non applicables · 0 non démontrés
+
+=== Fonctionnalité 3 ===
+  ✔ fonctions traducteurs catalogue → code 0 (ok) | Formats d'entrée acceptés par les traducteurs (liste blanche native, lecture seule) :
+  ✔ fonctions traducteurs traduire --format PYTHON_SOURCE --texte x = 1
+print(x)
+ -- → code 0 (ok) | Statut : STRUCTURAL_TRANSLATION_CANDIDATE
+  ✔ fonctions traducteurs traduire --format SQL_SELECT --texte select a from t → code 2 (refus légitime attendu) | Statut : HOLD
+  ✔ fonctions traducteurs relire C:\Users\User\AppData\Local\Temp\p1lab_fin2/f3/preu → code 0 (ok) | CONFORME : CANDIDAT_CONFORME_NON_AUTORISANT · statut du candidat : STRUCTURAL_TRANSLATION_CANDIDATE
+  Critères : 8 démontrés · 2 non applicables · 0 non démontrés
+
+=== Fonctionnalité 4 ===
+  ✔ fonctions organisation modele --sortie C:\Users\User\AppData\Local\Temp\p1lab_fi → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\1
+  ✔ fonctions organisation ajouter service unit:lab-compta --entree C:\Users\User\Ap → code 0 (ok) | [version 2] service « unit:lab-compta » ajouté (4 au total) ; empreintes recalculées en cascade ; déclaré, NON
+  ✔ organisation overview --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\ → code 0 (ok) | P1 administration — overview
+  ✔ organisation completeness --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parco → code 0 (ok) | P1 administration — completeness
+  ✔ organisation structure --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours → code 0 (ok) | P1 administration — structure
+  ✔ fonctions diagnostic --entree C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcou → code 0 (ok) | OBSERVER / COMPRENDRE : overview=READ_ONLY_RESULT, completeness=READ_ONLY_RESULT, structure=READ_ONLY_RESULT, 
+  ✔ fonctions organisation historique --entree C:\Users\User\AppData\Local\Temp\p1la → code 0 (ok) | 2 version(s) · chaîne de hachage INTACTE
+  ✔ fonctions organisation restaurer --entree C:\Users\User\AppData\Local\Temp\p1lab → code 0 (ok) | Contenu de la version 1 rétabli comme NOUVELLE version 3 (aucune version supprimée).
+  Critères : 10 démontrés · 0 non applicables · 0 non démontrés
+
+=== Fonctionnalité 5 ===
+  ✔ fonctions organisation modele --sortie C:\Users\User\AppData\Local\Temp\p1lab_fi → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\1
+  ✔ fonctions organisation ajouter acteur actor:lab-nouveau --entree C:\Users\User\A → code 0 (ok) | [version 2] acteur « actor:lab-nouveau » ajouté (4 au total) ; empreintes recalculées en cascade ; déclaré, NO
+  ✔ fonctions organisation affecter --acteur actor:lab-nouveau --fonction function:l → code 0 (ok) | [version 3] Affectation assignment:lab-nouveau-lab-comptable déclarée ; elle ne confère AUCUN pouvoir : l'habi
+  ✔ organisation actors --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\18 → code 0 (ok) | P1 administration — actors
+  ✔ organisation roles --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\186 → code 0 (ok) | P1 administration — roles
+  ✔ organisation assignments --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcou → code 0 (ok) | P1 administration — assignments
+  ✔ organisation responsibilities --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\p → code 0 (ok) | P1 administration — responsibilities
+  ✔ organisation eligibility --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcou → code 0 (ok) | P1 administration — eligibility
+  ✔ fonctions organisation historique --entree C:\Users\User\AppData\Local\Temp\p1la → code 0 (ok) | 3 version(s) · chaîne de hachage INTACTE
+  ✔ fonctions organisation comparer --entree C:\Users\User\AppData\Local\Temp\p1lab_ → code 0 (ok) | Comparaison native des missions v1 → v3 : ajoutées [] · retirées [] · modifiées []
+  Critères : 10 démontrés · 0 non applicables · 0 non démontrés
+
+=== Fonctionnalité 6 ===
+  ✔ fonctions organisation modele --sortie C:\Users\User\AppData\Local\Temp\p1lab_fi → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\1
+  ✔ fonctions organisation ajouter acteur actor:lab-exec --entree C:\Users\User\AppD → code 0 (ok) | [version 2] acteur « actor:lab-exec » ajouté (4 au total) ; empreintes recalculées en cascade ; déclaré, NON a
+  ✔ fonctions mission declarer mission:lab-inspection --objectif Inspecter le site - → code 0 (ok) | [version 3] Mission « mission:lab-inspection » déclarée (3 au total) · objectif : Inspecter le site · responsa
+  ✔ fonctions mission declarer mission:lab-inspection --objectif doublon --responsab → code 2 (refus légitime attendu) | Refus : la mission mission:lab-inspection existe déjà.
+  ✔ organisation mission --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\1 → code 0 (ok) | P1 administration — mission
+  ✔ organisation tasks --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\186 → code 0 (ok) | P1 administration — tasks
+  ✔ organisation delegations --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcou → code 0 (ok) | P1 administration — delegations
+  ✔ fonctions mission creer parcours-1865A6 --objectif Inspecter le site --chemins n → code 0 (ok) | Mission bornée créée : msn-79acdb7bd261e2c6cf52334e7443e3df · état WORKTREE_BOUND · périmètre notes.txt · 1 ac
+  ✔ fonctions mission etat parcours-1865A6 → code 0 (ok) | Mission parcours-1865A6 (msn-79acdb7bd261e2c6cf52334e7443e3df) : état WORKTREE_BOUND · révision 2 · statut de 
+  ✔ fonctions mission modifier mission:lab-inspection --entree C:\Users\User\AppData → code 0 (ok) | [version 4] Mission mission:lab-inspection modifiée : {"candidats_ajoutes": ["actor:ada"], "echeance": "2026-1
+  ✔ fonctions mission modifier mission:lab-inspection --entree C:\Users\User\AppData → code 2 (refus légitime attendu) | Refus : le responsable ne peut pas être retiré des candidats (changez d'abord le responsable).
+  ✔ fonctions organisation comparer --entree C:\Users\User\AppData\Local\Temp\p1lab_ → code 0 (ok) | Comparaison native des missions v3 → v4 : ajoutées [] · retirées [] · modifiées ['mission:lab-inspection']
+  ✔ fonctions organisation historique --entree C:\Users\User\AppData\Local\Temp\p1la → code 0 (ok) | 4 version(s) · chaîne de hachage INTACTE
+  Critères : 10 démontrés · 0 non applicables · 0 non démontrés
+
+=== Fonctionnalité 7 ===
+  ✔ fonctions organisation modele --sortie C:\Users\User\AppData\Local\Temp\p1lab_fi → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\1
+  ✔ fonctions workflow creer --nom Parcours F7 --etapes demande,revue,approbation -- → code 0 (ok) | Workflow candidat enregistré : WF-1865A6 (3 étapes) · empreinte d4fe135c353eea02…
+  ✔ fonctions workflow affecter WF-1865A6 --etape revue --acteur actor:ada --organis → code 0 (ok) | Étape « revue » : acteur candidat actor:ada déclaré · nouvelle empreinte e028062a25ee0576… · aucune autorité a
+  ✔ fonctions workflow modifier WF-1865A6 --ajouter cloture --apres approbation → code 0 (ok) | Modifié : WF-1865A6 · 4 étapes · nouvelle empreinte bae7ba6c54c015b9…
+  ✔ fonctions workflow valider WF-1865A6 → code 0 (ok) | {
+  ✔ fonctions workflow lister → code 0 (ok) |   WF-P1-GOVERNED-PIPELINE       6 étapes  Chaîne Gouvernée P1 (Planifié vs Exécuté)
+  ✔ fonctions workflow executer WF-1865A6 → code 2 (refus légitime attendu) | {"action_ticket_issued":false,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"
+  Critères : 10 démontrés · 0 non applicables · 0 non démontrés
+
+=== Fonctionnalité 8 ===
+  ✔ admin sigma review → code 0 (ok) | {
+  Critères : 5 démontrés · 5 non applicables · 0 non démontrés
+
+=== Fonctionnalité 9 ===
+  · script RUN_BUILD09_DEMOS.py : non rejoué ici (voir la démonstration, étape correspondante)
+  ✔ fonctions construire --besoin C:\Users\User\AppData\Local\Temp\p1lab_fin2/f9_bes → code 2 (refus légitime attendu) | BESOIN : Suivi de prospects (laboratoire)
+  ✔ fonctions construire --besoin C:\Users\User\AppData\Local\Temp\p1lab_fin2/f9_bes → code 2 (refus légitime attendu) | BESOIN : Suivi de prospects (laboratoire)
+  ✔ fonctions relire C:\Users\User\AppData\Local\Temp\p1lab_fin2/f9/plan_1865A6.json → code 0 (ok) | CONFORME : CANDIDAT_CONFORME_NON_AUTORISANT · statut du candidat : BUILD_PLAN_CANDIDATE
+  Critères : 8 démontrés · 0 non applicables · 2 non démontrés (modification, affectations)
+
+=== Fonctionnalité 10 ===
+  ✔ fonctions capacites liste → code 0 (ok) | 17 capacités natives (liste blanche) ; santé sondée à l'appel :
+  ✔ fonctions capacites resoudre --format CSV_BYTES --mandat C:\Users\User\AppData\L → code 0 (ok) | {
+  ✔ fonctions capacites resoudre --format PDF_BYTES --mandat C:\Users\User\AppData\L → code 2 (refus légitime attendu) | {
+  ✔ fonctions capacites resoudre --format CSV_BYTES → code 2 (refus légitime attendu) | {
+  ✔ fonctions capacites resoudre --format CSV_BYTES --mandat C:\Users\User\AppData\L → code 2 (refus légitime attendu) | {
+  Critères : 7 démontrés · 3 non applicables · 0 non démontrés
+
+=== Fonctionnalité 11 ===
+  ✔ gouvernance execute --operation WORLD_ACTION → code 2 (refus légitime attendu) | {"action_ticket_issued":false,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"
+  Critères : 4 démontrés · 6 non applicables · 0 non démontrés
+
+=== Fonctionnalité 12 ===
+  ✔ zones  → code 0 (ok) | admin            Administration native : fondateur, confiance, vérificateurs, Sigma, writer, build, PRE/POST, 
+  ✔ commandes  → code 0 (ok) |  1. Product Intake, IR L2, adaptateurs structurels
+  ✔ qualification liste → code 0 (ok) | ID   tests  statut                                   fonction
+  Critères : 5 démontrés · 5 non applicables · 0 non démontrés
+
+=== Fonctionnalité 13 ===
+  ✔ fonctions mission creer reprise-1865A6 --objectif Mission à reprendre --chemins  → code 0 (ok) | Mission bornée créée : msn-db6058d431c14a93db7987f09c209277 · état WORKTREE_BOUND · périmètre notes.txt · 1 ac
+  ✔ fonctions mission reprendre reprise-1865A6 → code 2 (refus légitime attendu) | Refus : reprise impossible sans HOLD ouvert ET décision humaine enregistrée (aucune reprise sans preuve).
+  ✔ fonctions mission suspendre reprise-1865A6 --raison à confirmer --question Confi → code 0 (ok) | HOLD_OPENED · 
+  ✔ fonctions mission reprendre reprise-1865A6 → code 2 (refus légitime attendu) | Refus : reprise impossible sans HOLD ouvert ET décision humaine enregistrée (aucune reprise sans preuve).
+  ✔ fonctions mission decision reprise-1865A6 --option CONFIRMER --ref-humaine fonda → code 0 (ok) | DECISION_RECORDED · 
+  ✔ fonctions mission reprendre reprise-1865A6 → code 0 (ok) | HOLD_RESOLVED · 
+  ✔ fonctions mission verifier-reprise reprise-1865A6 → code 0 (ok) | {
+  ✔ fonctions mission etat reprise-1865A6 → code 0 (ok) | Mission reprise-1865A6 (msn-db6058d431c14a93db7987f09c209277) : état WORKTREE_BOUND · révision 4 · statut de p
+  Critères : 10 démontrés · 0 non applicables · 0 non démontrés
+
+=== Fonctionnalité 14 ===
+  ✔ fonctions organisation modele --sortie C:\Users\User\AppData\Local\Temp\p1lab_fi → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\1
+  ✔ organisation overview --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\ → code 0 (ok) | {"status": "EXPORTED_NEW_FILE", "format": "markdown", "file_name": "restitution_1865A6.md", "bytes": 2515}
+  ✔ organisation overview --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\ → code 3 (refus légitime attendu) | {"error": {"code": "EXPORT_TARGET_EXISTS", "detail": "Export refuses to overwrite an existing file."}, "author
+  Critères : 5 démontrés · 5 non applicables · 0 non démontrés
+
+=== Fonctionnalité 15 ===
+  ✔ fonctions organisation modele --sortie C:\Users\User\AppData\Local\Temp\p1lab_fi → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\1
+  ✔ organisation replay --input C:\Users\User\AppData\Local\Temp\p1lab_fin2\parcours\18 → code 0 (ok) | P1 administration — replay
+  ✔ gouvernance merkle --sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa → code 0 (ok) | {"count":2,"decision_authority":"KX108_ONLY","execution_authorized":false,"readonly":true,"release_authorized"
+  ✔ fonctions ancrage contrat → code 0 (ok) | Contrat C26 (anti-rollback indépendant) — préconditions à fournir par le Fondateur :
+  ✔ fonctions organisation modele --sortie C:\Users\User\AppData\Local\Temp\p1lab_fi → code 0 (ok) | Organisation de LABORATOIRE (org:synthetic) copiée dans C:\Users\User\AppData\Local\Temp\p1lab_fin2/f15_org_18
+  ✔ fonctions organisation historique --entree C:\Users\User\AppData\Local\Temp\p1la → code 0 (ok) | 1 version(s) · chaîne de hachage INTACTE
+  Critères : 7 démontrés · 3 non applicables · 0 non démontrés
+
+Parcours exécutés : 15 conformes, 0 en écart. Aucun effet réel ; les refus légitimes sont des résultats attendus.
+FIN

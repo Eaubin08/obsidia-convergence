@@ -1,0 +1,60 @@
+{
+  "non_claims": [
+    "bits do not determine a unique interpretation",
+    "no general ABI is claimed",
+    "no IEEE 754 proof is claimed"
+  ],
+  "rows": [
+    {
+      "evidence": "tests/test_binary_representation.py; Lean bitpattern model",
+      "interpretation": "0..255",
+      "representation": "uint8",
+      "status": "TESTED_AND_FORMALIZED_BOUNDED",
+      "support": "8-bit patterns"
+    },
+    {
+      "evidence": "tests/test_binary_representation.py; IR_BINARY_INTERPRETATION_LAWS_V1.lean",
+      "interpretation": "-128..127",
+      "representation": "int8_twos_complement",
+      "status": "TESTED_AND_FORMALIZED_BOUNDED",
+      "support": "8-bit patterns"
+    },
+    {
+      "evidence": "Python int.from_bytes contract and tests",
+      "interpretation": "little or big endian integer",
+      "representation": "byte_order",
+      "status": "TESTED_BOUNDED",
+      "support": "byte strings of fixed width"
+    },
+    {
+      "evidence": "candidate implementation plus Lean 8-bit theorem",
+      "interpretation": "addition modulo 2^width",
+      "representation": "bitvector_add",
+      "status": "TESTED_AND_FORMALIZED_BOUNDED",
+      "support": "positive bit width"
+    },
+    {
+      "evidence": null,
+      "interpretation": "sign/exponent/fraction and rounding",
+      "representation": "IEEE754_float",
+      "status": "RESEARCH_REQUIRED",
+      "support": "format-specific encodings"
+    },
+    {
+      "evidence": null,
+      "interpretation": "layout, alignment, padding",
+      "representation": "C_ABI_struct",
+      "status": "RESEARCH_REQUIRED",
+      "support": "target/compiler dependent"
+    },
+    {
+      "evidence": null,
+      "interpretation": "opcode and operand fields",
+      "representation": "instruction_encoding",
+      "status": "RESEARCH_REQUIRED",
+      "support": "ISA-specific"
+    }
+  ],
+  "schema": "OBSIDIA_IR_BINARY_REPRESENTATION_MATRIX_CANDIDATE_V1",
+  "status": "BOUNDED_RESEARCH"
+}

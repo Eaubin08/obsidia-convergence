@@ -1,0 +1,176 @@
+--- S32/scripts/obsidia_governed_apply_v0.py
++++ S34-D6/c2_apply_candidate.py
+@@ -398,6 +398,7 @@
+     rollback_result_dir: Optional[Path] = None,
+     repo_root: Optional[Path] = None,
+     derived_authority_context=None,
++    recovery=None,
+ ) -> dict:
+     """Chemin de PRODUCTION gouverné unique — cf. bannière ci-dessus.
+ 
+@@ -411,52 +412,32 @@
+         physique + la mesure post-écriture s'exécutent SOUS LE MÊME verrou
+         inter-processus (`mission_id`) que le writer de révocation HMA.
+     """
++    from c2_recovery_candidate import Recovery
++    if not isinstance(recovery, Recovery) or derived_authority_context is not None:
++        return _rej("D6_DETACHED_RECOVERY_PROFILE_REQUIRED")
+     SEV, TC, ADP, DISP, RB, WG = _c2_mod()
+     root = Path(repo_root or _C._REPO_ROOT).resolve()
+ 
+-    def _governed_inline_atomic_replace(
+-        target_abs: Path,
+-        content: bytes,
+-        expected_target_pre_sha256: str,
+-    ) -> dict:
+-        import time as _t
+-        if target_abs.exists():
+-            cur_hash = hashlib.sha256(target_abs.read_bytes()).hexdigest()
+-        else:
+-            cur_hash = None
+-        if cur_hash != expected_target_pre_sha256:
+-            return {
+-                "status": _C.TARGET_PRECONDITION_MISMATCH,
+-                "expected_target_pre_sha256": expected_target_pre_sha256,
+-                "actual_target_sha256": cur_hash,
+-            }
+-        exp_hash = hashlib.sha256(content).hexdigest()
+-        tmp = target_abs.parent / f".{target_abs.name}.obsidia_c2.{os.getpid()}.{_t.time_ns()}.tmp"
+-        try:
+-            target_abs.parent.mkdir(parents=True, exist_ok=True)
+-            with open(tmp, "wb") as fh:
+-                fh.write(content)
+-                fh.flush()
+-                os.fsync(fh.fileno())
+-            if hashlib.sha256(tmp.read_bytes()).hexdigest() != exp_hash:
+-                tmp.unlink(missing_ok=True)
+-                return {"status": _C.WRITE_FAILED_TARGET_UNCHANGED, "reason": "TEMP_HASH_MISMATCH"}
+-            os.replace(tmp, target_abs)
+-            final_hash = hashlib.sha256(target_abs.read_bytes()).hexdigest()
+-            if final_hash != exp_hash:
+-                return {"status": _C.WRITE_FAILED_TARGET_UNCHANGED, "reason": "POST_WRITE_HASH_MISMATCH"}
+-            return {
+-                "status": _C.CONTENT_APPLIED,
+-                "target_pre_sha256": cur_hash,
+-                "target_post_sha256": final_hash,
+-                "bytes_written": len(content),
+-            }
+-        except OSError:
+-            try:
+-                tmp.unlink(missing_ok=True)
+-            except OSError:
+-                pass
+-            return {"status": _C.WRITE_FAILED_TARGET_UNCHANGED, "reason": "INLINE_ATOMIC_WRITE_FAILED"}
++    try:
++        recovery.validate_call(batch_execution_id, child_execution_id, approval_id, kx108_pre_decision_record_id, execution_dir=execution_dir, context_dir=pre_execution_context_dir, decision_dir=kx108_decision_dir, post_dir=post_decision_store_dir, receipt_dir=sealed_receipt_dir, evidence_dir=sealed_rollback_evidence_dir, results_dir=test_contract_results_dir, rollback_dir=rollback_result_dir, repo=root)
++    except Exception as exc:
++        return _rej("D6_CALL_BINDING_REFUSED:"+str(exc))
++
++    def _governed_inline_atomic_replace(target_abs, content, expected_target_pre_sha256):
++        return recovery.write(target_abs, content, expected_target_pre_sha256)
++
++    def _failure_recovery(RB, DISP, **kw):
++        if kw.get("post_decision_record_id") is not None:
++            # Authentic negative POST restoration remains native C2 in D5.
++            # In D6 its terminal WAL integration is not yet qualified.
++            return _quarantine("D6_NEGATIVE_POST_FINALITY_PENDING", commit_review_eligible=False, rollback_required=True, quarantine_required=True, **kw.get("ctx_common", {}))
++        if recovery.recover():
++            return {"status": GOVERNED_REMEDIATION_REJECTED_ROLLED_BACK,
++                    "reason": kw["reason"], "target_mutated": True,
++                    "rollback_status": "K1_WAL_RECOVERED", "commit_review_eligible": False,
++                    "rollback_required": False, "quarantine_required": False,
++                    **kw.get("ctx_common", {})}
++        return _quarantine("D6_RECOVERY_UNCONFIRMED:" + kw["reason"], commit_review_eligible=False, rollback_required=True, quarantine_required=True, **kw.get("ctx_common", {}))
+ 
+     # ── 1. Revalidation pré-écriture COMPLÈTE (preflight_cache_authority = NONE) ──
+     pf = validate_governed_apply_preflight(
+@@ -586,6 +567,12 @@
+         return _rej(f"ROLLBACK_EVIDENCE_SEAL_VERIFY_FAILED:{r_sre2}")
+     sre_id = sre_rec["sealed_rollback_evidence_id"]
+     sre_hash = sre_rec["sealed_rollback_evidence_hash"]
++
++    # Native K1 ticket and authenticated WAL, durable PREPARED before ACT.
++    try:
++        recovery.prepare(sre_id, sre_hash)
++    except Exception as exc:
++        return _rej("D6_WAL_PREPARE_REFUSED:" + str(exc))
+ 
+     # ── 6. MUTATION — double-check pré-état + reparse juste avant, remesure ──
+     if derived_authority_context is not None:
+@@ -650,9 +637,9 @@
+         # §13 — état re-MESURÉ, jamais supposé
+         if measured == child_target_pre:
+             return _rej(f"APPLY_FAILED_NO_CONFIRMED_MUTATION:{wres.get('status')}",
+-                        write_result=wres, write_exception=write_exc, **ctx_common)
++                        write_result=wres, write_exception=write_exc, recovery_wal_retained=True, **ctx_common)
+         if measured == child_source_sha:
+-            return _rollback_after_mutation(
++            return _failure_recovery(
+                 RB, DISP, reason=f"WRITE_ANOMALY_MUTATION_OCCURRED:{wres.get('status')}",
+                 trigger_code="POST_EVIDENCE_UNAVAILABLE",
+                 child_execution_id=child_execution_id,
+@@ -694,7 +681,7 @@
+             sar_ok = ok_sar_v
+     if not sar_ok:
+         # §22 — B existe mais le reçu scellé n'a pu être persisté/vérifié.
+-        return _rollback_after_mutation(
++        return _failure_recovery(
+             RB, DISP, reason=f"SEALED_APPLY_RECEIPT_SEAL_FAILED:{r_sar}",
+             trigger_code="POST_EVIDENCE_UNAVAILABLE",
+             child_execution_id=child_execution_id,
+@@ -727,7 +714,7 @@
+     except Exception:  # noqa: BLE001
+         tcr_id = None
+     if not tcr_id:
+-        return _rollback_after_mutation(
++        return _failure_recovery(
+             RB, DISP, reason="TEST_CONTRACT_RESULT_UNAVAILABLE",
+             trigger_code="TEST_INFRA_FAILURE",
+             child_execution_id=child_execution_id,
+@@ -751,7 +738,7 @@
+         sealed_rollback_evidence_dir=sealed_rollback_evidence_dir,
+     )
+     if tr.get("status") != ADP.READY_FOR_KX108_SUBMISSION:
+-        return _rollback_after_mutation(
++        return _failure_recovery(
+             RB, DISP, reason=f"POST_EVIDENCE_TRANSLATION_FAILED:{tr.get('reason')}",
+             trigger_code="POST_EVIDENCE_UNAVAILABLE",
+             child_execution_id=child_execution_id,
+@@ -776,6 +763,10 @@
+         "test_result_record_hash": tcr_hash,
+         "kx108_input_translation_hash": translation_hash,
+     }
++    try:
++        recovery.fence_post()
++    except Exception as exc:
++        return _quarantine("D6_POST_FENCE_FAILED:" + str(exc), **ctx_common)
+     post_out = _DS.run_and_persist_kx108_post_execution_decision(
+         tr["tooling_build_state_kwargs"], binding_context, kx108_pre_decision_record_id,
+         execution_dir=execution_dir, pre_decision_store_dir=kx108_decision_dir,
+@@ -786,7 +777,7 @@
+         },
+     )
+     if post_out.get("status") != "STORED" or not post_out.get("verify_ok"):
+-        return _rollback_after_mutation(
++        return _failure_recovery(
+             RB, DISP, reason=f"KX108_POST_STORE_OR_VERIFY_FAILED:{post_out.get('reason') or post_out.get('verify_reason')}",
+             trigger_code="KX108_POST_STORE_FAILURE",
+             child_execution_id=child_execution_id,
+@@ -817,12 +808,16 @@
+     }
+     if disp.get("disposition") == DISP.KEEP_ELIGIBLE_FOR_HUMAN_COMMIT_REVIEW \
+             and post_out.get("x108_gate") == "ALLOW":
++        try:
++            recovery.finalize(post_id,common_out)
++        except Exception as exc:
++            return _quarantine("D6_POST_FINALITY_UNCONFIRMED:" + str(exc), **ctx_common)
+         return {"status": GOVERNED_REMEDIATION_KEPT_ELIGIBLE_FOR_HUMAN_COMMIT_REVIEW,
+                 "reason": "KX108_POST_GATE_ALLOW", "target_mutated": True,
+                 "commit_review_eligible": True, "rollback_required": False, **common_out}
+ 
+     # MUST_ROLLBACK (POST HOLD/BLOCK ou signal) -> D2
+-    return _rollback_after_mutation(
++    return _failure_recovery(
+         RB, DISP, reason=f"KX108_POST_DISPOSITION_{disp.get('disposition')}_GATE_{post_out.get('x108_gate')}",
+         post_decision_record_id=post_id,
+         child_execution_id=child_execution_id,

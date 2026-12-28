@@ -1,0 +1,17 @@
+F.......                                                                 [100%]
+================================== FAILURES ===================================
+_______________ test_native_transport_nine_unqualified_measures _______________
+test_b2b_post_transport.py:19: in test_native_transport_nine_unqualified_measures
+    assert r['status']=='STORED' and r['verify_ok'] and r['kx108_kernel_call_count']==1,r
+E   AssertionError: {'kx108_kernel_call_count': 0, 'reason': 'POST_PHASE_CONTRACT:POST_RESULT_STORE_REQUIRED', 'status': 'REJECTED'}
+E   assert ('REJECTED' == 'STORED'
+E     
+E     - STORED
+E     + REJECTED)
+---------------------------- Captured stderr setup ----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True\n\U0001f50d [KERNEL_TRACE] Aggregate Audit for Domain.TOOLING_BUILD | Verdict: READY_FOR_COMMIT_REVIEW | Integrity: 0.95 | Severity: S2\n\U0001f50d [KERNEL_TRACE] Sovereign Audit for tooling_build | Verdict: READY_FOR_COMMIT_REVIEW | Gate: ALLOW | Integrity: 0.95 | Governance: 0.5 | Readiness: 0.66 | Severity: S0
+---------------------------- Captured stderr call -----------------------------
+\U0001f50d [KERNEL_TRACE] ToolingBuildState active: session=child-1 | approval=APPROVED | worktree=True
+=========================== short test summary info ===========================
+FAILED test_b2b_post_transport.py::test_native_transport_nine_unqualified_measures
+1 failed, 7 passed in 3.08s

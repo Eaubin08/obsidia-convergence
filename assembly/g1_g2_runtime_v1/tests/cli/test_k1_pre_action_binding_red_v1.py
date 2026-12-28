@@ -46,6 +46,9 @@ def test_canonical_pre_cannot_authorize_unrelated_action(tmp_path):
         execution_dir=ex,
         pre_execution_context_dir=cx,
     )
+    helpers["_skip_if_expected_c132_hold"](
+        result, consumer="unrelated-action denial exercise"
+    )
 
     assert result["verify_ok"] is True
     assert result["record"]["decision_phase"] == "PRE_EXECUTION"

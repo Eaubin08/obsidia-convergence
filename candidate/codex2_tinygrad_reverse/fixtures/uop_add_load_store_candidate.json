@@ -1,0 +1,219 @@
+{
+  "authority": {
+    "allowed_to_act": false,
+    "allowed_to_decide": false,
+    "decision_authority": "KX108_ONLY",
+    "execution_authorized": false,
+    "readonly": true
+  },
+  "contract_status": "CANDIDATE_NOT_HISTORICAL_CANON",
+  "graph_cyclic": false,
+  "graph_sha256": "155a13bbad61deadc8f3d20240124fcf0ce37892c9a6e0b03146c79445ce1bb9",
+  "information_loss": [
+    "Original source text, comments, and high-level tensor expression provenance are not carried by UOps.",
+    "UOp source edges preserve native dependency structure; operand roles are not upgraded to data/control semantics.",
+    "Tinygrad UOps are not the historical Obsidia IR and do not replace its twelve primitives.",
+    "Some operation arguments are redacted or not in the portable scalar/enum subset."
+  ],
+  "ir_alphabet": [
+    "VALUE",
+    "STATE",
+    "READ",
+    "WRITE",
+    "FLOW",
+    "COND",
+    "LOOP",
+    "CALL",
+    "RETURN",
+    "EVENT",
+    "TIME",
+    "ERROR"
+  ],
+  "native_ops_catalogue": [
+    "ADD",
+    "CONST",
+    "CUSTOM",
+    "IF",
+    "LOAD",
+    "PARAM",
+    "RANGE",
+    "STORE"
+  ],
+  "nodes": [
+    {
+      "arg": {
+        "redacted": true,
+        "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "type": "int"
+      },
+      "arg_reversible": false,
+      "candidate_ir_primitive": "VALUE",
+      "dtype": "int32",
+      "dtype_descriptor": {
+        "native_type": "DType",
+        "reconstructible": false
+      },
+      "dtype_reversible": false,
+      "mapping_note": "Candidate value-operation family; numeric and type semantics still require a matching contract.",
+      "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+      "metadata": null,
+      "metadata_reversible": true,
+      "native_op": "PARAM",
+      "node_id": "uop:0",
+      "sequence": 0,
+      "shape": [
+        4
+      ],
+      "source_count": 0,
+      "tag": null,
+      "tag_reversible": true
+    },
+    {
+      "arg": {
+        "redacted": true,
+        "sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+        "type": "int"
+      },
+      "arg_reversible": false,
+      "candidate_ir_primitive": "VALUE",
+      "dtype": "int32",
+      "dtype_descriptor": {
+        "native_type": "DType",
+        "reconstructible": false
+      },
+      "dtype_reversible": false,
+      "mapping_note": "Candidate value-operation family; numeric and type semantics still require a matching contract.",
+      "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+      "metadata": null,
+      "metadata_reversible": true,
+      "native_op": "CONST",
+      "node_id": "uop:1",
+      "sequence": 1,
+      "shape": [],
+      "source_count": 0,
+      "tag": null,
+      "tag_reversible": true
+    },
+    {
+      "arg": null,
+      "arg_reversible": true,
+      "candidate_ir_primitive": "VALUE",
+      "dtype": "int32",
+      "dtype_descriptor": {
+        "native_type": "DType",
+        "reconstructible": false
+      },
+      "dtype_reversible": false,
+      "mapping_note": "Candidate value-operation family; numeric and type semantics still require a matching contract.",
+      "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+      "metadata": null,
+      "metadata_reversible": true,
+      "native_op": "ADD",
+      "node_id": "uop:2",
+      "sequence": 2,
+      "shape": [
+        4
+      ],
+      "source_count": 2,
+      "tag": null,
+      "tag_reversible": true
+    },
+    {
+      "arg": null,
+      "arg_reversible": true,
+      "candidate_ir_primitive": "READ",
+      "dtype": "int32",
+      "dtype_descriptor": {
+        "native_type": "DType",
+        "reconstructible": false
+      },
+      "dtype_reversible": false,
+      "mapping_note": "Native memory operator; IR payload and memory model equivalence are not established.",
+      "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+      "metadata": null,
+      "metadata_reversible": true,
+      "native_op": "LOAD",
+      "node_id": "uop:3",
+      "sequence": 3,
+      "shape": [
+        4
+      ],
+      "source_count": 2,
+      "tag": null,
+      "tag_reversible": true
+    },
+    {
+      "arg": null,
+      "arg_reversible": true,
+      "candidate_ir_primitive": "WRITE",
+      "dtype": "void",
+      "dtype_descriptor": {
+        "native_type": "DType",
+        "reconstructible": false
+      },
+      "dtype_reversible": false,
+      "mapping_note": "Native memory operator; IR payload and memory model equivalence are not established.",
+      "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+      "metadata": null,
+      "metadata_reversible": true,
+      "native_op": "STORE",
+      "node_id": "uop:4",
+      "sequence": 4,
+      "shape": null,
+      "source_count": 2,
+      "tag": null,
+      "tag_reversible": true
+    }
+  ],
+  "relations": [
+    {
+      "causal": false,
+      "from_node": "uop:1",
+      "operand_index": 0,
+      "relation": "UOP_SOURCE_DEPENDENCY",
+      "to_node": "uop:2"
+    },
+    {
+      "causal": false,
+      "from_node": "uop:0",
+      "operand_index": 1,
+      "relation": "UOP_SOURCE_DEPENDENCY",
+      "to_node": "uop:2"
+    },
+    {
+      "causal": false,
+      "from_node": "uop:0",
+      "operand_index": 0,
+      "relation": "UOP_SOURCE_DEPENDENCY",
+      "to_node": "uop:3"
+    },
+    {
+      "causal": false,
+      "from_node": "uop:2",
+      "operand_index": 1,
+      "relation": "UOP_SOURCE_DEPENDENCY",
+      "to_node": "uop:3"
+    },
+    {
+      "causal": false,
+      "from_node": "uop:0",
+      "operand_index": 0,
+      "relation": "UOP_SOURCE_DEPENDENCY",
+      "to_node": "uop:4"
+    },
+    {
+      "causal": false,
+      "from_node": "uop:3",
+      "operand_index": 1,
+      "relation": "UOP_SOURCE_DEPENDENCY",
+      "to_node": "uop:4"
+    }
+  ],
+  "representation": "TINYGRAD_UOP_OPERATION_GRAPH",
+  "schema": "OBSIDIA_TINYGRAD_UOP_GRAPH_CANDIDATE_V1",
+  "source_object_kind": "FakeUOp",
+  "source_ref": "fixture:synthetic-uop-add-load-store",
+  "structural_reverse_available": false,
+  "tinygrad_version": "NOT_INSTALLED",
+  "unknowns": []
+}

@@ -1,0 +1,254 @@
+{
+  "available_profile": "WASM via WABT wasm2wat and wasm-objdump on controlled generated modules",
+  "controlled_elf_profile": {
+    "architecture": "x86_64-pc-linux-gnu",
+    "artifacts": [
+      {
+        "path": "artifacts/binary_lifting/elf_x86_64/controlled.c",
+        "sha256": "5da9ad0af11c8e7379d898e7fd46fedb416be33b4046d9d76c00257c7bde74b2",
+        "size_bytes": 210
+      },
+      {
+        "path": "artifacts/binary_lifting/elf_x86_64/controlled.ll",
+        "sha256": "6fabde4c911f9fd0f3ef84ab45b51d2a7c52dfe9bd984107ae2468526b6c30e2",
+        "size_bytes": 1680
+      },
+      {
+        "path": "artifacts/binary_lifting/elf_x86_64/controlled.o",
+        "sha256": "4bbfa16374e2b900a40877e0ad2d9b8d7bad89414ef35dc8a5e0c4cac6f9cca8",
+        "size_bytes": 816
+      },
+      {
+        "path": "artifacts/binary_lifting/elf_x86_64/llvm_objdump.txt",
+        "sha256": "220a96ed6b40db97c22af2dfdb01be475d2454d50faa58cc7352aebf0b8f7abc",
+        "size_bytes": 855
+      },
+      {
+        "path": "artifacts/binary_lifting/elf_x86_64/readelf.txt",
+        "sha256": "1fec889017e3e7728f478f4742ebf1976e0975eca3e0028803b31238e4e8934b",
+        "size_bytes": 2470
+      },
+      {
+        "path": "artifacts/binary_lifting/elf_x86_64/commands.json",
+        "sha256": "da3a2ccecccb7342f28a47a7f889cf92d89e2434bd2527b50281842a2775fade",
+        "size_bytes": 2132
+      }
+    ],
+    "binary_executed": false,
+    "commands": [
+      {
+        "argv": [
+          "/usr/bin/clang-18",
+          "-target",
+          "x86_64-pc-linux-gnu",
+          "-O1",
+          "-S",
+          "-emit-llvm",
+          "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.c",
+          "-o",
+          "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.ll"
+        ],
+        "exit_code": 0,
+        "stage": "clang_emit_llvm",
+        "stderr": "",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "argv": [
+          "/usr/bin/clang-18",
+          "-target",
+          "x86_64-pc-linux-gnu",
+          "-O1",
+          "-fno-stack-protector",
+          "-fno-asynchronous-unwind-tables",
+          "-c",
+          "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.c",
+          "-o",
+          "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.o"
+        ],
+        "exit_code": 0,
+        "stage": "clang_compile_object",
+        "stderr": "",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "argv": [
+          "/usr/bin/llvm-objdump-18",
+          "-d",
+          "-r",
+          "--triple=x86_64-pc-linux-gnu",
+          "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.o"
+        ],
+        "exit_code": 0,
+        "stage": "llvm_objdump",
+        "stderr": "",
+        "stdout_sha256": "4ede5334753d99e06527be1fd4c47ab3f346f9d9ef3573a7d981fdbc3c032267"
+      },
+      {
+        "argv": [
+          "/usr/bin/readelf",
+          "-h",
+          "-S",
+          "-s",
+          "-r",
+          "-W",
+          "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.o"
+        ],
+        "exit_code": 0,
+        "stage": "readelf",
+        "stderr": "",
+        "stdout_sha256": "65b8e0077e601e772221c5f3c06d97ef3702bc0c7e7a6664ca6e7605b59840cb"
+      }
+    ],
+    "elf_class_byte": 2,
+    "elf_data_byte": 1,
+    "elf_sha256": "4bbfa16374e2b900a40877e0ad2d9b8d7bad89414ef35dc8a5e0c4cac6f9cca8",
+    "functions": [
+      {
+        "function": "add_i32",
+        "instruction_count": 3,
+        "instructions": [
+          {
+            "address": "0",
+            "bytes": [
+              "8d",
+              "04",
+              "37"
+            ],
+            "mnemonic": "leal",
+            "operands": "(%rdi,%rsi), %eax"
+          },
+          {
+            "address": "3",
+            "bytes": [
+              "c3"
+            ],
+            "mnemonic": "retq",
+            "operands": ""
+          },
+          {
+            "address": "4",
+            "bytes": [
+              "66",
+              "66",
+              "66",
+              "2e",
+              "0f",
+              "1f",
+              "84",
+              "00",
+              "00",
+              "00",
+              "00",
+              "00"
+            ],
+            "mnemonic": "nopw",
+            "operands": "%cs:(%rax,%rax)"
+          }
+        ],
+        "native_semantics": "UNLIFTED; bytes/mnemonic/operands extracted only",
+        "source_to_machine_equivalence_proved": false
+      },
+      {
+        "function": "sub_i32",
+        "instruction_count": 4,
+        "instructions": [
+          {
+            "address": "10",
+            "bytes": [
+              "89",
+              "f8"
+            ],
+            "mnemonic": "movl",
+            "operands": "%edi, %eax"
+          },
+          {
+            "address": "12",
+            "bytes": [
+              "29",
+              "f0"
+            ],
+            "mnemonic": "subl",
+            "operands": "%esi, %eax"
+          },
+          {
+            "address": "14",
+            "bytes": [
+              "c3"
+            ],
+            "mnemonic": "retq",
+            "operands": ""
+          },
+          {
+            "address": "15",
+            "bytes": [
+              "66",
+              "66",
+              "2e",
+              "0f",
+              "1f",
+              "84",
+              "00",
+              "00",
+              "00",
+              "00",
+              "00"
+            ],
+            "mnemonic": "nopw",
+            "operands": "%cs:(%rax,%rax)"
+          }
+        ],
+        "native_semantics": "UNLIFTED; bytes/mnemonic/operands extracted only",
+        "source_to_machine_equivalence_proved": false
+      },
+      {
+        "function": "mul_i32",
+        "instruction_count": 3,
+        "instructions": [
+          {
+            "address": "20",
+            "bytes": [
+              "89",
+              "f8"
+            ],
+            "mnemonic": "movl",
+            "operands": "%edi, %eax"
+          },
+          {
+            "address": "22",
+            "bytes": [
+              "0f",
+              "af",
+              "c6"
+            ],
+            "mnemonic": "imull",
+            "operands": "%esi, %eax"
+          },
+          {
+            "address": "25",
+            "bytes": [
+              "c3"
+            ],
+            "mnemonic": "retq",
+            "operands": ""
+          }
+        ],
+        "native_semantics": "UNLIFTED; bytes/mnemonic/operands extracted only",
+        "source_to_machine_equivalence_proved": false
+      }
+    ],
+    "llvm_ir_sha256": "6fabde4c911f9fd0f3ef84ab45b51d2a7c52dfe9bd984107ae2468526b6c30e2",
+    "object_kind": "ELF relocatable object",
+    "qualification": "controlled source compiled to ELF object; LLVM objdump and readelf structures recovered; no Ghidra/P-code lifter used",
+    "readelf_metadata_sha256": "1fec889017e3e7728f478f4742ebf1976e0975eca3e0028803b31238e4e8934b",
+    "schema": "OBSIDIA_CONTROLLED_ELF_DISASSEMBLY_PROFILE_V1",
+    "status": "ELF_OBJECT_DISASSEMBLY_AND_METADATA_EXTRACTED_NO_SEMANTIC_LIFT"
+  },
+  "elf_semantic_lifting": "NOT_QUALIFIED; instructions and metadata recovered without assigning IR primitives",
+  "no_arbitrary_binary_execution": true,
+  "not_connected": [
+    "PE/ELF machine-code lifters Ghidra/SLEIGH/P-code, angr/pyvex, DWARF/PDB reconstruction"
+  ],
+  "schema": "OBSIDIA_IR_BINARY_LIFTING_RESULTS_V1",
+  "status": "WASM_REVERSE_AND_ELF_DISASSEMBLY_STRUCTURAL_PROFILES"
+}

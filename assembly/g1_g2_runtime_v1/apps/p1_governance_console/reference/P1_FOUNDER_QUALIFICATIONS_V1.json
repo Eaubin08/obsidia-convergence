@@ -1,0 +1,50 @@
+{
+ "schema": "P1_FOUNDER_QUALIFICATIONS_V1",
+ "date_enregistrement": "2026-12-24",
+ "qualifications": [
+  {
+   "id": "K1_FOUNDER_REPLAY",
+   "resultat": "PASS",
+   "indicateur": "K1_FOUNDER_REPLAY = PASS",
+   "test": "tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval",
+   "commande": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py fonctions fondateur k1-rejouer --confirmer",
+   "executant": "le Fondateur, personnellement",
+   "machine": "machine réelle du Fondateur (non nommée dans le rapport)",
+   "cle": "clé K1 locale protégée par DPAPI : ni lue, ni copiée, ni affichée par la CLI ni par l'assistant",
+   "sortie_rapportee": [
+    ". [100%]",
+    "1 passed in 0.61s",
+    "Qualification K1 du Fondateur : RÉUSSIE — l'enregistrement PRE persisté est revalidé avec votre clé.",
+    "Aucune clé n'a été copiée ni affichée par la CLI."
+   ],
+   "pass": 1,
+   "echecs": 0,
+   "duree_secondes": 0.61,
+   "main_au_moment_du_rapport": "3fb3dccee2a200de2910c01895b4de3490b790ce",
+   "rapporte_le": "2026-12-24",
+   "nature_de_la_preuve": "DÉCLARATION du Fondateur de sa propre exécution, conservée telle que rapportée. L'assistant n'a ni exécuté, ni observé, ni revérifié cette exécution et ne la relance pas.",
+   "etablit": "authenticité cryptographique LOCALE (HMAC avec la clé K1 locale) de l'enregistrement PRE persisté kxpre-37ca3e8f…, porte HOLD, approbation de build revalidée et liée",
+   "n_etablit_pas": [
+    "attestation externe de l'identité civile du Fondateur",
+    "ratification constitutionnelle",
+    "autorisation de production",
+    "levée de FREEZE, RELEASE ou VOIE_B",
+    "indépendance d'un témoin anti-rollback (C26)",
+    "mesures C132 indépendantes (PRE ALLOW réel)"
+   ],
+   "test_historique_ferme": "test_current_pre_status_revalidates_the_persisted_hold_and_build_approval : fermé par l'exécution personnelle du Fondateur. Il continue d'échouer dans la suite native ISOLÉE (clé du Fondateur absente par conception) : ce n'est plus un défaut ouvert mais une précondition fondatrice satisfaite hors suite."
+  }
+ ],
+ "trois_niveaux_a_ne_pas_confondre": {
+  "1_qualification_cryptographique_locale": "K1 : RÉUSSIE (cette entrée)",
+  "2_attestation_externe_de_l_identite_civile": "NON FAITE (fournisseur d'identité externe : à décider)",
+  "3_ratification_constitutionnelle": "NON FAITE (acte souverain)"
+ },
+ "invariants": {
+  "K1_FOUNDER_REPLAY": "PASS",
+  "KX108_AUTHORITY": "UNCHANGED",
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "VOIE_B": "HOLD"
+ }
+}

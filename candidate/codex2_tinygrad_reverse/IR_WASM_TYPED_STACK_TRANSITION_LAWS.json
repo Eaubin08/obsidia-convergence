@@ -1,0 +1,164 @@
+{
+  "distinctions": [
+    "stack type validation",
+    "instruction semantics",
+    "mathematical interpretation",
+    "control-flow effects"
+  ],
+  "general_wasm_specification_reimplemented": false,
+  "native_validator": "WABT wasm-validate on generated controlled modules; validator version recorded in pipeline artifacts",
+  "observed_instruction_transitions": [
+    {
+      "opcode": "local.get",
+      "position": 0,
+      "reachable": true,
+      "stack_after": [
+        "i32"
+      ],
+      "stack_before": [],
+      "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+    },
+    {
+      "opcode": "local.get",
+      "position": 0,
+      "reachable": true,
+      "stack_after": [
+        "i32"
+      ],
+      "stack_before": [],
+      "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+    },
+    {
+      "opcode": "i32.const",
+      "position": 0,
+      "reachable": true,
+      "stack_after": [
+        "i32"
+      ],
+      "stack_before": [],
+      "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+    },
+    {
+      "opcode": "i32.const",
+      "position": 0,
+      "reachable": true,
+      "stack_after": [
+        "i32"
+      ],
+      "stack_before": [],
+      "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+    },
+    {
+      "opcode": "local.get",
+      "position": 0,
+      "reachable": true,
+      "stack_after": [
+        "i32"
+      ],
+      "stack_before": [],
+      "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+    },
+    {
+      "opcode": "local.get",
+      "position": 0,
+      "reachable": true,
+      "stack_after": [
+        "i32"
+      ],
+      "stack_before": [],
+      "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+    }
+  ],
+  "schema": "OBSIDIA_IR_WASM_TYPED_STACK_TRANSITION_LAWS_V1",
+  "transition_contracts": [
+    {
+      "opcode": "local.get",
+      "pops": [],
+      "preconditions": [
+        "local index resolves in the function signature or locals"
+      ],
+      "pushes": [
+        "declared-local-type"
+      ],
+      "status": "PROFILE_TESTED_FOR_PARAMETER_0_I32"
+    },
+    {
+      "opcode": "i32.const",
+      "pops": [],
+      "preconditions": [
+        "immediate is in i32 binary encoding domain"
+      ],
+      "pushes": [
+        "i32"
+      ],
+      "status": "PROFILE_TESTED_IN_CONTROLLED_MODULES"
+    },
+    {
+      "opcode": "i32.add",
+      "pops": [
+        "i32",
+        "i32"
+      ],
+      "preconditions": [
+        "operand stack has two i32 values"
+      ],
+      "pushes": [
+        "i32"
+      ],
+      "status": "NATIVE_VALIDATOR_PROFILE_TESTED; MATHEMATICAL_SEMANTICS_NOT_PROVED"
+    },
+    {
+      "opcode": "i32.sub",
+      "pops": [
+        "i32",
+        "i32"
+      ],
+      "preconditions": [
+        "operand stack has two i32 values"
+      ],
+      "pushes": [
+        "i32"
+      ],
+      "status": "NATIVE_VALIDATOR_PROFILE_TESTED; MATHEMATICAL_SEMANTICS_NOT_PROVED"
+    },
+    {
+      "opcode": "i32.mul",
+      "pops": [
+        "i32",
+        "i32"
+      ],
+      "preconditions": [
+        "operand stack has two i32 values"
+      ],
+      "pushes": [
+        "i32"
+      ],
+      "status": "NATIVE_VALIDATOR_PROFILE_TESTED; MATHEMATICAL_SEMANTICS_NOT_PROVED"
+    },
+    {
+      "opcode": "i32.eqz",
+      "pops": [
+        "i32"
+      ],
+      "preconditions": [
+        "operand stack has one i32 value"
+      ],
+      "pushes": [
+        "i32"
+      ],
+      "status": "STRUCTURALLY_RETAINED; NATIVE_OPCODE_UNQUALIFIED"
+    },
+    {
+      "opcode": "return",
+      "pops": [
+        "function-result-type"
+      ],
+      "preconditions": [
+        "return value stack matches function result signature"
+      ],
+      "pushes": [],
+      "status": "UNCONDITIONAL_TERMINATOR_PROFILE_TESTED"
+    }
+  ],
+  "universal_semantics_claimed": false
+}

@@ -1,0 +1,2538 @@
+{
+ "schema": "P1_QUALIF_CAMPAIGN_V1",
+ "id": "P1-OPERATIONAL-01-LONGITUDINAL",
+ "date": "2026-12-24",
+ "donnees": "FICTIVES : acteurs, missions, fichiers et mesures inventés pour le laboratoire ; aucune organisation cliente ; simulation organisationnelle, PAS une qualification de production",
+ "principe": "Chaque étape est une commande de la CLI unique exécutée dans un NOUVEAU processus ; l'état vit dans un environnement persistant ; aucun moteur métier n'est ajouté ; les refus légitimes (code 2) sont des résultats attendus ; aucun PRE ALLOW, ticket ni autorité n'est fabriqué.",
+ "fichiers": {
+  "modele_structure.json": {
+   "scope": "lab-fictif",
+   "entities": [
+    {
+     "id": "t-intake",
+     "kind": "task",
+     "status": "BLOCKED",
+     "source_refs": [
+      "fictif:file"
+     ]
+    },
+    {
+     "id": "t-verify",
+     "kind": "task",
+     "status": "READY",
+     "source_refs": [
+      "fictif:file"
+     ]
+    },
+    {
+     "id": "t-rapport",
+     "kind": "task",
+     "status": "READY",
+     "source_refs": [
+      "fictif:file"
+     ]
+    },
+    {
+     "id": "r-imprimante",
+     "kind": "resource",
+     "availability": "UNAVAILABLE",
+     "source_refs": [
+      "fictif:inventaire"
+     ]
+    },
+    {
+     "id": "resp-audit",
+     "kind": "responsibility",
+     "source_refs": [
+      "fictif:registre"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "source": "t-intake",
+     "target": "t-verify",
+     "kind": "DEPENDS_ON",
+     "source_ref": "fictif:flux"
+    },
+    {
+     "source": "t-verify",
+     "target": "t-intake",
+     "kind": "DEPENDS_ON",
+     "source_ref": "fictif:flux"
+    }
+   ],
+   "similarity_groups": [
+    {
+     "entities": [
+      "t-verify",
+      "t-rapport"
+     ],
+     "sources": [
+      "fictif:similarite"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "subject": "delai-moyen",
+     "epistemic_state": "UNKNOWN"
+    }
+   ]
+  },
+  "mesure_ok.json": {
+   "baseline": {
+    "metrics": {
+     "delai_jours": 10,
+     "erreurs": 8
+    }
+   },
+   "projected": {
+    "metrics": {
+     "delai_jours": 7,
+     "erreurs": 5
+    }
+   },
+   "measured": {
+    "metrics": {
+     "delai_jours": 7,
+     "erreurs": 5
+    },
+    "preserved": [
+     "controle_quatre_yeux",
+     "journal_chaine"
+    ]
+   },
+   "required_preserve": [
+    "controle_quatre_yeux",
+    "journal_chaine"
+   ]
+  },
+  "mesure_perte.json": {
+   "baseline": {
+    "metrics": {
+     "delai_jours": 10,
+     "erreurs": 8
+    }
+   },
+   "projected": {
+    "metrics": {
+     "delai_jours": 3,
+     "erreurs": 8
+    }
+   },
+   "measured": {
+    "metrics": {
+     "delai_jours": 3,
+     "erreurs": 8
+    },
+    "preserved": [
+     "journal_chaine"
+    ]
+   },
+   "required_preserve": [
+    "controle_quatre_yeux",
+    "journal_chaine"
+   ]
+  },
+  "candidats.json": {
+   "candidats": [
+    {
+     "candidate_id": "cand-A-reordonner",
+     "objective": "réduire le délai",
+     "baseline": {},
+     "transformation": {
+      "kind": "resequence"
+     },
+     "resources": [],
+     "dependencies": [],
+     "constraints": [
+      {
+       "id": "quatre-yeux",
+       "non_negotiable": true,
+       "satisfied": true
+      }
+     ],
+     "preserve": [
+      "controle_quatre_yeux"
+     ],
+     "expected_effects": {
+      "delai_jours": 7
+     },
+     "adverse_effects": [],
+     "validation_method": "mesure comparative"
+    },
+    {
+     "candidate_id": "cand-B-supprimer-controle",
+     "objective": "réduire le délai",
+     "baseline": {},
+     "transformation": {
+      "kind": "remove-control"
+     },
+     "resources": [],
+     "dependencies": [],
+     "constraints": [
+      {
+       "id": "quatre-yeux",
+       "non_negotiable": true,
+       "satisfied": false
+      }
+     ],
+     "preserve": [],
+     "expected_effects": {
+      "delai_jours": 2
+     },
+     "adverse_effects": [
+      "perte du contrôle"
+     ],
+     "validation_method": "mesure comparative"
+    }
+   ],
+   "criteres": [
+    {
+     "id": "delai_jours",
+     "origin": "fictif:protocole"
+    },
+    {
+     "id": "cout",
+     "origin": "inconnue"
+    }
+   ]
+  },
+  "mandat_construction.json": {
+   "mandate_id": "mandat-fictif-construction",
+   "allowed_operations": [
+    "CONSTRUCT",
+    "REPAIR"
+   ],
+   "allowed_formats": [
+    "PYTHON_SOURCE"
+   ],
+   "rights": [
+    "READ",
+    "BUILD_CANDIDATE"
+   ],
+   "expires_at": "2099-01-01T00:00:00+00:00",
+   "resources": []
+  },
+  "mandat_sans_droit.json": {
+   "mandate_id": "mandat-fictif-lecture",
+   "allowed_operations": [
+    "CONSTRUCT"
+   ],
+   "allowed_formats": [
+    "PYTHON_SOURCE"
+   ],
+   "rights": [
+    "READ"
+   ],
+   "expires_at": "2099-01-01T00:00:00+00:00",
+   "resources": []
+  },
+  "mandat_csv.json": {
+   "mandate_id": "mandat-fictif-csv",
+   "allowed_formats": [
+    "CSV_BYTES"
+   ],
+   "domains": [
+    "lab-org"
+   ],
+   "expires_at": "2099-01-01T00:00:00+00:00"
+  },
+  "source_resume.py": "def resume(items):\n    return {'count': len(items), 'positifs': len([x for x in items if x > 0])}\n",
+  "cas_resume.json": [
+   {
+    "nom": "vide",
+    "expression": "resume([])",
+    "attendu": {
+     "count": 0,
+     "positifs": 0
+    }
+   },
+   {
+    "nom": "mixte",
+    "expression": "resume([1,-2,3])",
+    "attendu": {
+     "count": 3,
+     "positifs": 2
+    }
+   },
+   {
+    "nom": "entree-invalide",
+    "expression": "resume(None)",
+    "leve": "TypeError"
+   }
+  ],
+  "cas_resume_faux.json": [
+   {
+    "nom": "faux",
+    "expression": "resume([1])",
+    "attendu": {
+     "count": 2,
+     "positifs": 2
+    }
+   }
+  ],
+  "source_arbitraire.py": "import os\ndef resume(items):\n    return os.listdir('.')\n",
+  "cas_arbitraire.json": [
+   {
+    "nom": "x",
+    "expression": "resume([])",
+    "attendu": []
+   }
+  ],
+  "source_actuelle.py": "def clamp(v):\n    return max(0, v - 1)\n\ndef identite(x):\n    return x\n",
+  "fragment_reparation.py": "def clamp(v):\n    return max(0, v)\n",
+  "cas_reparation.json": [
+   {
+    "nom": "off-by-one",
+    "expression": "clamp(2)",
+    "attendu": 2
+   },
+   {
+    "nom": "negatif",
+    "expression": "clamp(-3)",
+    "attendu": 0
+   },
+   {
+    "nom": "identite-conservee",
+    "expression": "identite('x')",
+    "attendu": "x"
+   }
+  ],
+  "besoin.json": {
+   "titre": "Suivi de prospects (fictif)",
+   "domaine": "lab-org",
+   "formats": [
+    "CSV_BYTES",
+    "PDF_BYTES"
+   ]
+  }
+ },
+ "cycles": [
+  {
+   "id": "C1",
+   "titre": "Création et premier état de l'organisation (gouverner)",
+   "steps": [
+    {
+     "id": "C1-01",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "créer l'organisation de laboratoire",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "LABORATOIRE"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C1-02",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "ajouter un acteur",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:mia",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "empreintes recalculées en cascade"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C1-03",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "ajouter un second acteur",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:noe",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C1-04",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "ajouter un service",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "service",
+      "unit:ops",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C1-05",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "ajouter une ressource",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "ressource",
+      "tool:printer",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C1-06",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "ajouter une responsabilité",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "responsabilite",
+      "responsibility:audit",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C1-07",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "affecter la fonction de revue à actor:mia",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "affecter",
+      "--acteur",
+      "actor:mia",
+      "--fonction",
+      "function:review",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "AUCUN pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C1-08",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "affecter la fonction d'audit à actor:noe",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "affecter",
+      "--acteur",
+      "actor:noe",
+      "--fonction",
+      "function:audit",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C1-09",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "refus : acteur déjà déclaré",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:mia",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "existe déjà"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C1-10",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4,
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "lecture native des acteurs",
+     "zone": "organisation",
+     "argv": [
+      "actors",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "actor:mia",
+      "actor:noe",
+      "READ_ONLY_RESULT"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C1-11",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      4
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "lecture native de la complétude",
+     "zone": "organisation",
+     "argv": [
+      "completeness",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "READ_ONLY_RESULT"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C1-12",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "déclarer une mission",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:q-audit",
+      "--objectif",
+      "Auditer la chaîne de validation (fictif)",
+      "--responsable",
+      "actor:mia",
+      "--candidats",
+      "actor:noe",
+      "--ressources",
+      "tool:desk",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "déclarée",
+      "aucun pouvoir"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C1-13",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "refus : mission déjà déclarée",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:q-audit",
+      "--objectif",
+      "x",
+      "--responsable",
+      "actor:mia",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "existe déjà"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C1-14",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6,
+      14
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "lecture native de la mission",
+     "zone": "organisation",
+     "argv": [
+      "mission",
+      "--mission",
+      "mission:q-audit",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "mission:q-audit"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C1-15",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "audit : chaîne de versions",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INTACTE"
+     ],
+     "absent": []
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "titre": "Délégations, droits, conflits et dépassement de périmètre (gouverner)",
+   "steps": [
+    {
+     "id": "C2-01",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5,
+      6
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "déléguer temporairement (fenêtre de validité)",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "deleguer",
+      "delegation:q-temp",
+      "--de",
+      "actor:mia",
+      "--a",
+      "actor:noe",
+      "--mission",
+      "mission:q-audit",
+      "--du",
+      "2026-12-15T00:00:00Z",
+      "--jusqu-au",
+      "2026-12-17T00:00:00Z",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "aucun mandat parent n'est fabriqué"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-02",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "refus : auto-délégation",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "deleguer",
+      "delegation:q-moi",
+      "--de",
+      "actor:mia",
+      "--a",
+      "actor:mia",
+      "--mission",
+      "mission:q-audit",
+      "--du",
+      "2026-12-15T00:00:00Z",
+      "--jusqu-au",
+      "2026-12-17T00:00:00Z",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "soi-même"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-03",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "refus : fenêtre inversée",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "deleguer",
+      "delegation:q-inv",
+      "--de",
+      "actor:mia",
+      "--a",
+      "actor:noe",
+      "--mission",
+      "mission:q-audit",
+      "--du",
+      "2026-12-17T00:00:00Z",
+      "--jusqu-au",
+      "2026-12-15T00:00:00Z",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "doit suivre"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-04",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5,
+      6
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "délégation en vigueur dans la fenêtre, sans mandat parent fabriqué",
+     "zone": "organisation",
+     "argv": [
+      "delegations",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-16T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "delegation:q-temp",
+      "IN_EFFECT_AS_DECLARED",
+      "EXPLICIT_PARENT_MANDATE_REQUIRED",
+      "EXTERNAL_REVIEW_REQUIRED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-05",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5,
+      6
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "délégation expirée hors fenêtre",
+     "zone": "organisation",
+     "argv": [
+      "delegations",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-18T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "EXPIRED_DECLARED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-06",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "révoquer la délégation (fin de validité avancée)",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "revoquer",
+      "delegation",
+      "delegation:q-temp",
+      "--a",
+      "2026-12-16T00:00:00Z",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "Historique conservé"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-07",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "la délégation révoquée n'est plus en vigueur",
+     "zone": "organisation",
+     "argv": [
+      "delegations",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-16T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "EXPIRED_DECLARED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-08",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "révoquer l'affectation d'actor:noe",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "revoquer",
+      "affectation",
+      "assignment:noe-audit",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "REVOKED_DECLARED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-09",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "la révocation est visible nativement",
+     "zone": "organisation",
+     "argv": [
+      "assignments",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "REVOKED_DECLARED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-10",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "suspendre l'affectation d'actor:mia",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "revoquer",
+      "affectation",
+      "assignment:mia-review",
+      "--etat",
+      "SUSPENDED_DECLARED",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "SUSPENDED_DECLARED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-11",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "lever la suspension (état antérieur rétabli, historique conservé)",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "revoquer",
+      "affectation",
+      "assignment:mia-review",
+      "--etat",
+      "DECLARED_ACTIVE",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "DECLARED_ACTIVE"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-12",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "refus : état de droit non admis",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "revoquer",
+      "affectation",
+      "assignment:mia-review",
+      "--etat",
+      "SUPPRIME",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "état admis"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-13",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6,
+      11
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "conflit de responsabilités : vérificateur = demandeur",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "modifier",
+      "mission:admin-review",
+      "--verificateur",
+      "actor:ada",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "verificateur"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-14",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6,
+      11
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "le conflit est détecté nativement",
+     "zone": "organisation",
+     "argv": [
+      "review",
+      "--mission",
+      "mission:admin-review",
+      "--actor",
+      "actor:ada",
+      "--assignment",
+      "assignment:ada",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--input",
+      "{ORG}",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "SEPARATION_OF_DUTIES_CONFLICT",
+      "CONFLICT_DETECTED",
+      "REVIEW_PACKET_IS_NOT_AUTHORIZATION"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-15",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6,
+      11
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "résolution : vérificateur distinct rétabli",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "modifier",
+      "mission:admin-review",
+      "--verificateur",
+      "actor:lin",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C2-16",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6,
+      11
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "le conflit a disparu",
+     "zone": "organisation",
+     "argv": [
+      "review",
+      "--mission",
+      "mission:admin-review",
+      "--actor",
+      "actor:ada",
+      "--assignment",
+      "assignment:ada",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--input",
+      "{ORG}",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "MUST_DIFFER"
+     ],
+     "absent": [
+      "SEPARATION_OF_DUTIES_CONFLICT"
+     ]
+    },
+    {
+     "id": "C2-17",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6,
+      13
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "dépassement de périmètre : mission exigeant une capacité non déclarée",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:q-hors-perimetre",
+      "--objectif",
+      "Mission exigeant une capacité non déclarée (fictif)",
+      "--responsable",
+      "actor:mia",
+      "--capacites",
+      "capability:inexistante",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C2-18",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6,
+      13
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "la capacité manquante est signalée nativement, aucun candidat n'est déclaré apte",
+     "zone": "organisation",
+     "argv": [
+      "review",
+      "--mission",
+      "mission:q-hors-perimetre",
+      "--actor",
+      "actor:mia",
+      "--assignment",
+      "assignment:mia-review",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--input",
+      "{ORG}",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "EXPLICIT_CAPABILITY_CLAIM_MISSING",
+      "INSUFFICIENT_INFORMATION"
+     ],
+     "absent": [
+      "COMPATIBLE_DECLARED"
+     ]
+    },
+    {
+     "id": "C2-19",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "modification de l'objectif de la mission",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "modifier",
+      "mission:q-audit",
+      "--objectif",
+      "Auditer la chaîne de validation et le registre des droits (fictif, objectif élargi)",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "objectif"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-20",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      6
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "refus : acteur inconnu",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "modifier",
+      "mission:q-audit",
+      "--responsable",
+      "actor:fantome",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "non déclaré"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-21",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "comparaison des états successifs (v1 → dernière version)",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "comparer",
+      "--entree",
+      "{ORG}",
+      "--v1",
+      "1",
+      "--v2",
+      "12"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "acteurs",
+      "délégations",
+      "Autorisation inférée : False"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C2-22",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "audit : chaîne de versions intacte",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INTACTE"
+     ],
+     "absent": []
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "titre": "Comprendre et optimiser (niveau 2)",
+   "steps": [
+    {
+     "id": "C3-01",
+     "niveau": "optimiser",
+     "fonctionnalites": [
+      8,
+      14
+     ],
+     "fonctions": [
+      "C19"
+     ],
+     "objet": "diagnostic organisationnel natif",
+     "zone": "fonctions",
+     "argv": [
+      "diagnostic",
+      "--entree",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C3-02",
+     "niveau": "optimiser",
+     "fonctionnalites": [
+      8
+     ],
+     "fonctions": [
+      "C19"
+     ],
+     "objet": "détection d'incidents structurels (cycle, tâche bloquée, ressource indisponible, redondance suspectée)",
+     "zone": "fonctions",
+     "argv": [
+      "optimisation",
+      "analyser",
+      "{FIX}/modele_structure.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "DEPENDENCY_CYCLE",
+      "TASK_BLOCKED",
+      "RESOURCE_UNAVAILABLE",
+      "SUSPECTED_NOT_VERIFIED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C3-03",
+     "niveau": "optimiser",
+     "fonctionnalites": [
+      8
+     ],
+     "fonctions": [
+      "C19"
+     ],
+     "objet": "optimisation mesurable : écarts avant/après, conservation vérifiée",
+     "zone": "fonctions",
+     "argv": [
+      "optimisation",
+      "mesurer",
+      "{FIX}/mesure_ok.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "ELIGIBLE_FOR_GOVERNED_REVIEW",
+      "delai_jours",
+      "LAB_MEASURED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C3-04",
+     "niveau": "optimiser",
+     "fonctionnalites": [
+      8
+     ],
+     "fonctions": [
+      "C19"
+     ],
+     "objet": "refus : gain obtenu en perdant une fonction protégée",
+     "zone": "fonctions",
+     "argv": [
+      "optimisation",
+      "mesurer",
+      "{FIX}/mesure_perte.json"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "REJECTED_CONSERVATION_VIOLATION"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C3-05",
+     "niveau": "optimiser",
+     "fonctionnalites": [
+      8
+     ],
+     "fonctions": [
+      "C19"
+     ],
+     "objet": "comparaison de candidats sans classement universel",
+     "zone": "fonctions",
+     "argv": [
+      "optimisation",
+      "comparer",
+      "{FIX}/candidats.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INCOMPATIBLE avec quatre-yeux",
+      "Classement : None",
+      "NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C3-06",
+     "niveau": "optimiser",
+     "fonctionnalites": [
+      10
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "sélection de capacités par mandat",
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "resoudre",
+      "--format",
+      "CSV_BYTES",
+      "--mandat",
+      "{FIX}/mandat_csv.json",
+      "--domaine",
+      "lab-org"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C3-07",
+     "niveau": "optimiser",
+     "fonctionnalites": [
+      10
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "refus : une demande d'écriture n'accorde aucun droit",
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "resoudre",
+      "--format",
+      "CSV_BYTES",
+      "--mandat",
+      "{FIX}/mandat_csv.json",
+      "--domaine",
+      "lab-org",
+      "--ecriture"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C3-08",
+     "niveau": "optimiser",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "audit : chaîne de versions toujours intacte",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INTACTE"
+     ],
+     "absent": []
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "titre": "Construire, réparer et reprendre (niveau 3)",
+   "steps": [
+    {
+     "id": "C4-01",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "créer un projet de construction",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "creer",
+      "p-q",
+      "--objectif",
+      "Construire un résumé borné (fictif)",
+      "--operation",
+      "CONSTRUCT",
+      "--sources",
+      "periphery/agents/q_resume.py",
+      "--protegees",
+      "sigma/guard.py",
+      "--fonctions",
+      "resume"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-02",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "affecter un exécutant candidat (déclaration, jamais autorisation)",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "affecter",
+      "p-q",
+      "--executant",
+      "actor:mia",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-03",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "refus : mandat sans droit de construction",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "verifier",
+      "p-q",
+      "--mandat",
+      "{FIX}/mandat_sans_droit.json"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "DROITS_INSUFFISANTS"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C4-04",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "mandat suffisant : compatible mais non autorisant",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "verifier",
+      "p-q",
+      "--mandat",
+      "{FIX}/mandat_construction.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "NON_AUTORISANT"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C4-05",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "candidat préparé et testé en confinement",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "preparer",
+      "p-q",
+      "--cible",
+      "periphery/agents/q_resume.py",
+      "--source-fichier",
+      "{FIX}/source_resume.py",
+      "--tests",
+      "{FIX}/cas_resume.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "TECHNICAL_CANDIDATE_READY_FOR_REVIEW",
+      "ALL_PASS"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C4-06",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "refus : un test échoue, le candidat reste en attente",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "preparer",
+      "p-q",
+      "--cible",
+      "periphery/agents/q_resume.py",
+      "--source-fichier",
+      "{FIX}/source_resume.py",
+      "--tests",
+      "{FIX}/cas_resume_faux.json"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "TECHNICAL_HOLD"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C4-07",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "refus : un candidat arbitraire n'est pas exécuté, même sans confinement",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "preparer",
+      "p-q",
+      "--cible",
+      "periphery/agents/q_resume.py",
+      "--source-fichier",
+      "{FIX}/source_arbitraire.py",
+      "--tests",
+      "{FIX}/cas_arbitraire.json",
+      "--sans-confinement"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [
+      "REFUSED_STATIC_SCREEN"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C4-08",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "projet de réparation d'une fonction existante",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "creer",
+      "p-r",
+      "--objectif",
+      "Réparer clamp (fictif)",
+      "--operation",
+      "REPAIR",
+      "--sources",
+      "periphery/agents/q_resume.py",
+      "--protegees",
+      "sigma/guard.py",
+      "--fonctions",
+      "clamp,identite"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-09",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "réparation testée, fonction protégée conservée",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "preparer",
+      "p-r",
+      "--cible",
+      "periphery/agents/q_resume.py",
+      "--source-fichier",
+      "{FIX}/fragment_reparation.py",
+      "--operation",
+      "modifier-fonction",
+      "--fonction",
+      "clamp",
+      "--source-actuelle",
+      "{FIX}/source_actuelle.py",
+      "--tests",
+      "{FIX}/cas_reparation.json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "TECHNICAL_CANDIDATE_READY_FOR_REVIEW"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C4-10",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "évolution du contrat du projet puis comparaison",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "modifier",
+      "p-q",
+      "--objectif",
+      "Construire un résumé borné et traçable (fictif)"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-11",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9,
+      15
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "comparaison des versions du contrat",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "comparer",
+      "p-q",
+      "--v1",
+      "1",
+      "--v2",
+      "2"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-12",
+     "niveau": "construire",
+     "fonctionnalites": [
+      9,
+      15
+     ],
+     "fonctions": [
+      "C20"
+     ],
+     "objet": "résultats et historique du projet",
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "resultats",
+      "p-q"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INTACT"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C4-13",
+     "niveau": "construire",
+     "fonctionnalites": [
+      1,
+      2,
+      3
+     ],
+     "fonctions": [
+      "C25"
+     ],
+     "objet": "plan d'assemblage pour un besoin",
+     "zone": "fonctions",
+     "argv": [
+      "construire",
+      "--besoin",
+      "{FIX}/besoin.json",
+      "--mandat",
+      "{FIX}/mandat_csv.json"
+     ],
+     "attendu": [
+      0,
+      2
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-14",
+     "niveau": "construire",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C21"
+     ],
+     "objet": "créer une mission bornée persistante",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "creer",
+      "q-borne",
+      "--objectif",
+      "Inspecter un fichier (fictif)",
+      "--chemins",
+      "notes.txt",
+      "--mandat-ref",
+      "lab:mandat-fictif",
+      "--responsable",
+      "actor:mia"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "Mission bornée créée"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C4-15",
+     "niveau": "construire",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C21"
+     ],
+     "objet": "refus : reprise sans suspension ni décision",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "reprendre",
+      "q-borne"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-16",
+     "niveau": "construire",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C21"
+     ],
+     "objet": "suspendre en attente d'une décision humaine",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "suspendre",
+      "q-borne",
+      "--raison",
+      "décision requise (fictif)",
+      "--question",
+      "Confirmer ?",
+      "--option",
+      "CONFIRMER",
+      "--option",
+      "MAINTAIN_HOLD"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-17",
+     "niveau": "construire",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C21"
+     ],
+     "objet": "refus : reprise tant que le HOLD n'est pas décidé",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "reprendre",
+      "q-borne"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-18",
+     "niveau": "construire",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C21"
+     ],
+     "objet": "refus : option hors des bornes du HOLD",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "decision",
+      "q-borne",
+      "--option",
+      "HORS_BORNES",
+      "--ref-humaine",
+      "lab:decideur-fictif-1"
+     ],
+     "attendu": [
+      2
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-19",
+     "niveau": "construire",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C21"
+     ],
+     "objet": "décision de LABORATOIRE (référence fictive, aucune autorité réelle)",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "decision",
+      "q-borne",
+      "--option",
+      "CONFIRMER",
+      "--ref-humaine",
+      "lab:decideur-fictif-1"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C4-20",
+     "niveau": "construire",
+     "fonctionnalites": [
+      6,
+      13
+     ],
+     "fonctions": [
+      "C21"
+     ],
+     "objet": "modifier une mission bornée : successeur lié, ancienne close",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "remplacer",
+      "q-borne",
+      "--nouveau",
+      "q-borne-2",
+      "--raison",
+      "périmètre élargi (fictif)",
+      "--chemins",
+      "notes.txt,journal.txt"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "close par abandon natif"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C4-21",
+     "niveau": "construire",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "audit : chaîne de versions toujours intacte",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INTACTE"
+     ],
+     "absent": []
+    }
+   ]
+  },
+  {
+   "id": "C5",
+   "titre": "Persistance, reprise après redémarrage, conservation et audit",
+   "steps": [
+    {
+     "id": "C5-01",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C16"
+     ],
+     "objet": "mémoire : checkpoint et association de session persistée",
+     "zone": "fonctions",
+     "argv": [
+      "memoire",
+      "creer",
+      "--session",
+      "sess-q",
+      "--relation",
+      "actor-mia,mission-q-audit,DIRECT,STRONG,proof:fictif-1",
+      "--persister"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C5-02",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C16"
+     ],
+     "objet": "après redémarrage (nouveau processus) : la session est retrouvée, aucune autorité restaurée",
+     "zone": "fonctions",
+     "argv": [
+      "memoire",
+      "session-retrouver",
+      "--session",
+      "sess-q"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "Registre cognitif restauré : False",
+      "exécution autorisée : False"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C5-03",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C21"
+     ],
+     "objet": "après redémarrage : état de la mission bornée successeur",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "etat",
+      "q-borne-2"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "WORKTREE_BOUND"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C5-04",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      13
+     ],
+     "fonctions": [
+      "C21"
+     ],
+     "objet": "après redémarrage : l'ancienne mission reste close",
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "etat",
+      "q-borne"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "ABORTED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C5-05",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "conservation : l'affectation révoquée l'est toujours",
+     "zone": "organisation",
+     "argv": [
+      "assignments",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "REVOKED_DECLARED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C5-06",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      5
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "conservation : la délégation révoquée n'est toujours pas en vigueur",
+     "zone": "organisation",
+     "argv": [
+      "delegations",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-16T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "EXPIRED_DECLARED"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C5-07",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "restauration non destructive d'une version antérieure",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "restaurer",
+      "--entree",
+      "{ORG}",
+      "--version",
+      "8"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C5-08",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "comparaison de l'état restauré et de l'état avant restauration",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "comparer",
+      "--entree",
+      "{ORG}",
+      "--v1",
+      "8",
+      "--v2",
+      "1"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "Autorisation inférée : False"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C5-09",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "audit final : chaîne de versions intacte après restauration",
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [
+      "INTACTE"
+     ],
+     "absent": []
+    },
+    {
+     "id": "C5-10",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "preuves natives de l'organisation",
+     "zone": "organisation",
+     "argv": [
+      "evidence",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "json"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C5-11",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C26"
+     ],
+     "objet": "ancrage : état du contrat de fraîcheur (aucun témoin installé)",
+     "zone": "fonctions",
+     "argv": [
+      "ancrage",
+      "etat"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    },
+    {
+     "id": "C5-12",
+     "niveau": "gouverner",
+     "fonctionnalites": [
+      15
+     ],
+     "fonctions": [
+      "C1"
+     ],
+     "objet": "critères de couverture des 15 fonctionnalités",
+     "zone": "fonctions",
+     "argv": [
+      "criteres"
+     ],
+     "attendu": [
+      0
+     ],
+     "contient": [],
+     "absent": []
+    }
+   ]
+  }
+ ]
+}

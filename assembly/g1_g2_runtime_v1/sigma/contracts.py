@@ -559,6 +559,9 @@ class DomainAggregate(UniversalBase):
     risk_flags: List[str] = field(default_factory=list)
     evidence_refs: List[str] = field(default_factory=list)
     agent_votes: List[AgentVote] = field(default_factory=list)
+    # Independent rule observations travel beside, never inside, the ballot.
+    # This preserves TOOLING_BUILD aggregate4's exactly-four-vote contract.
+    rule_measurements: List[Any] = field(default_factory=list)
     extra_metrics: dict = field(default_factory=dict)
     severity: Severity = field(default_factory=lambda: Severity.S0)
 
@@ -566,6 +569,7 @@ class DomainAggregate(UniversalBase):
         self.domain = "unknown"; self.market_verdict = "HOLD"; self.confidence = 0.0
         self.contradictions = []; self.unknowns = []; self.risk_flags = []
         self.evidence_refs = []; self.agent_votes = []; self.extra_metrics = {}
+        self.rule_measurements = []
         self.severity = Severity.S0
         super().__init__(*args, **kwargs)
         v = getattr(self, "agent_votes", [])

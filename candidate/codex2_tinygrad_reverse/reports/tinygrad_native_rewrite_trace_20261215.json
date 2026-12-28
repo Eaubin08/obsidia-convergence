@@ -1,0 +1,206 @@
+{
+  "schema": "OBSIDIA_TINYGRAD_NATIVE_REWRITE_TRACE_V1",
+  "status": "NATIVE_PATTERN_MATCH_TRACE_RECORDED",
+  "tinygrad_version": "0.14.0",
+  "rewrite_name": "fixture-add-constant-fold",
+  "input_graph": {
+    "node_count": 3,
+    "relation_count": 2,
+    "operation_counts": {
+      "ADD": 1,
+      "CONST": 2
+    },
+    "abstract_structure_sha256": "9255107df43c36403bf07e2eb33e6319a1fe3759ab8154a3b54a858ef9415878",
+    "operational_graph_sha256": "cc9759370ddae0dc378f74ab8a3d61440234594186460619a7b2ed5796c933d6",
+    "native_representation_sha256": "262fe5febd8f2b0ce87b2adbb076f3ea348e4598d3c355803c23258dfdbe01f4",
+    "native_representation_identity": "COMPLETE",
+    "provenance_sha256": "1cb2d1621e0f3c7e2fbcd1f163245690492286d9c46c821286af5d5046b87c93",
+    "source_ref": "fixture:tinygrad-native-pattern-rewrite:before",
+    "argument_policy": "INCLUDE_PORTABLE_ARGUMENTS",
+    "structural_reverse_available": true,
+    "graph_sha256": "86c694730bb277b6fa95246b1f5018eb4f3b630537446aef7185417ad69f6f97",
+    "graph_cyclic": false,
+    "nodes": [
+      {
+        "node_id": "uop:0",
+        "sequence": 0,
+        "native_op": "CONST",
+        "source_count": 0,
+        "candidate_ir_primitive": "VALUE",
+        "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+        "mapping_note": "Candidate value-operation family; numeric and type semantics still require a matching contract.",
+        "dtype": "int",
+        "dtype_descriptor": {
+          "native_type": "DType",
+          "name": "int",
+          "bitsize": 32,
+          "priority": 5,
+          "fmt": "i",
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "shape": [],
+        "arg": 2,
+        "arg_reversible": true,
+        "tag": null,
+        "tag_reversible": true,
+        "metadata": null,
+        "metadata_reversible": true
+      },
+      {
+        "node_id": "uop:1",
+        "sequence": 1,
+        "native_op": "CONST",
+        "source_count": 0,
+        "candidate_ir_primitive": "VALUE",
+        "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+        "mapping_note": "Candidate value-operation family; numeric and type semantics still require a matching contract.",
+        "dtype": "int",
+        "dtype_descriptor": {
+          "native_type": "DType",
+          "name": "int",
+          "bitsize": 32,
+          "priority": 5,
+          "fmt": "i",
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "shape": [],
+        "arg": 3,
+        "arg_reversible": true,
+        "tag": null,
+        "tag_reversible": true,
+        "metadata": null,
+        "metadata_reversible": true
+      },
+      {
+        "node_id": "uop:2",
+        "sequence": 2,
+        "native_op": "ADD",
+        "source_count": 2,
+        "candidate_ir_primitive": "VALUE",
+        "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+        "mapping_note": "Candidate value-operation family; numeric and type semantics still require a matching contract.",
+        "dtype": "int",
+        "dtype_descriptor": {
+          "native_type": "DType",
+          "name": "int",
+          "bitsize": 32,
+          "priority": 5,
+          "fmt": "i",
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "shape": [],
+        "arg": null,
+        "arg_reversible": true,
+        "tag": null,
+        "tag_reversible": true,
+        "metadata": null,
+        "metadata_reversible": true
+      }
+    ],
+    "relations": [
+      {
+        "from_node": "uop:0",
+        "to_node": "uop:2",
+        "relation": "UOP_SOURCE_DEPENDENCY",
+        "operand_index": 0,
+        "causal": false
+      },
+      {
+        "from_node": "uop:1",
+        "to_node": "uop:2",
+        "relation": "UOP_SOURCE_DEPENDENCY",
+        "operand_index": 1,
+        "causal": false
+      }
+    ],
+    "unknown_operations": [],
+    "information_loss": [
+      "Original source text, comments, and high-level tensor expression provenance are not carried by UOps.",
+      "UOp source edges preserve native dependency structure; operand roles are not upgraded to data/control semantics.",
+      "Tinygrad UOps are not the historical Obsidia IR and do not replace its twelve primitives."
+    ]
+  },
+  "output_graph": {
+    "node_count": 1,
+    "relation_count": 0,
+    "operation_counts": {
+      "CONST": 1
+    },
+    "abstract_structure_sha256": "9bdb2583db54b7aba5bc27173754027f0501b369ae53a26ae994a4f9c3e52c0d",
+    "operational_graph_sha256": "8f801aab42548e8ed662683ff5e331c87900d2984fcef4cabc92e146e630b12b",
+    "native_representation_sha256": "4ac429bbb71111909eb2830de57093828b8b8cd0c4d6cf5fc2f3e52f609837df",
+    "native_representation_identity": "COMPLETE",
+    "provenance_sha256": "41a47bb1ba841357d81f2c9c2a5d0677fb8fe9c57c4eb163dccaf895351ac1fe",
+    "source_ref": "fixture:tinygrad-native-pattern-rewrite:after",
+    "argument_policy": "INCLUDE_PORTABLE_ARGUMENTS",
+    "structural_reverse_available": true,
+    "graph_sha256": "57f8326e0436250ace2309fc20b18403c4836d543accb4c2840ba8bcb49c7ad3",
+    "graph_cyclic": false,
+    "nodes": [
+      {
+        "node_id": "uop:0",
+        "sequence": 0,
+        "native_op": "CONST",
+        "source_count": 0,
+        "candidate_ir_primitive": "VALUE",
+        "mapping_status": "CANDIDATE_NAME_AND_ROLE_MATCH",
+        "mapping_note": "Candidate value-operation family; numeric and type semantics still require a matching contract.",
+        "dtype": "int",
+        "dtype_descriptor": {
+          "native_type": "DType",
+          "name": "int",
+          "bitsize": 32,
+          "priority": 5,
+          "fmt": "i",
+          "reconstructible": true
+        },
+        "dtype_reversible": true,
+        "shape": [],
+        "arg": 5,
+        "arg_reversible": true,
+        "tag": null,
+        "tag_reversible": true,
+        "metadata": null,
+        "metadata_reversible": true
+      }
+    ],
+    "relations": [],
+    "unknown_operations": [],
+    "information_loss": [
+      "Original source text, comments, and high-level tensor expression provenance are not carried by UOps.",
+      "UOp source edges preserve native dependency structure; operand roles are not upgraded to data/control semantics.",
+      "Tinygrad UOps are not the historical Obsidia IR and do not replace its twelve primitives."
+    ]
+  },
+  "firings": [
+    {
+      "rewrite_name": "fixture-add-constant-fold",
+      "rule_location": {
+        "file": "trace_tinygrad_rewrite.py",
+        "line": 11
+      },
+      "before_trace_id": 2,
+      "before_node_id": "uop:2",
+      "before_native_op": "ADD",
+      "after_trace_id": 3,
+      "after_node_id": "uop:0",
+      "after_native_op": "CONST",
+      "native_reported_firing": true
+    }
+  ],
+  "trace_source": "TrackedPatternMatcher + TRACK_MATCH_STATS=2",
+  "argument_policy": "PORTABLE_ARGUMENTS_INCLUDED_IN_CONTROLLED_FIXTURE",
+  "program_executed": false,
+  "tensor_realized": false,
+  "execution_authorized": false,
+  "allowed_to_act": false,
+  "decision_authority": "KX108_ONLY",
+  "limitations": [
+    "Trace applies to the supplied controlled matcher and graph only.",
+    "A trace firing proves the native matcher reported a replacement, not behavioral equivalence.",
+    "The rule location is provenance for this process and is not an authenticated source identity."
+  ]
+}

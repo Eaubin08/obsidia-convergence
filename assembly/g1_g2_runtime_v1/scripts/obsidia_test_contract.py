@@ -203,6 +203,12 @@ def _run_diff_scope_check(check: dict, repo_root: Path) -> dict:
             "check_id": check.get("check_id"), "result": RESULT_ERROR,
             "reason": str(exc), "started_at": started, "finished_at": _now(),
         }
+    if proc.returncode != 0:
+        return {
+            "check_id": check.get("check_id"), "result": RESULT_ERROR,
+            "reason": "GIT_DIFF_FAILED", "exit_code": proc.returncode,
+            "started_at": started, "finished_at": _now(),
+        }
     actual_paths = sorted(p for p in proc.stdout.splitlines() if p.strip())
     expected_paths = sorted(check.get("expected_diff_paths") or [])
     result = RESULT_PASS if actual_paths == expected_paths else RESULT_FAIL

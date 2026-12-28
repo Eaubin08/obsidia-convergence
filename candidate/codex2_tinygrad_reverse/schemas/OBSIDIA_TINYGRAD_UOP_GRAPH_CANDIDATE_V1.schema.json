@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obsidia.invalid/contracts/OBSIDIA_TINYGRAD_UOP_GRAPH_CANDIDATE_V1.schema.json",
+  "title": "Obsidia Tinygrad UOp Graph Candidate V1",
+  "description": "A read-only structural interchange candidate. Not a historical IR trace contract, not executable, and not a Kernel Language action contract.",
+  "type": "object",
+  "additionalProperties": false,
+      "required": ["schema", "contract_status", "representation", "source_ref", "tinygrad_version", "source_object_kind", "native_ops_catalogue", "ir_alphabet", "nodes", "relations", "unknowns", "information_loss", "graph_cyclic", "structural_reverse_available", "authority", "graph_sha256"],
+  "properties": {
+    "schema": {"const": "OBSIDIA_TINYGRAD_UOP_GRAPH_CANDIDATE_V1"},
+    "contract_status": {"const": "CANDIDATE_NOT_HISTORICAL_CANON"},
+    "representation": {"const": "TINYGRAD_UOP_OPERATION_GRAPH"},
+    "source_ref": {"type": "string", "minLength": 1},
+    "tinygrad_version": {"type": "string", "minLength": 1},
+    "source_object_kind": {"type": "string", "minLength": 1},
+    "native_ops_catalogue": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "ir_alphabet": {"const": ["VALUE", "STATE", "READ", "WRITE", "FLOW", "COND", "LOOP", "CALL", "RETURN", "EVENT", "TIME", "ERROR"]},
+    "nodes": {"type": "array", "minItems": 1, "maxItems": 4096, "items": {"$ref": "#/$defs/node"}},
+    "relations": {"type": "array", "items": {"$ref": "#/$defs/relation"}},
+    "unknowns": {"type": "array", "items": {"type": "string"}},
+    "information_loss": {"type": "array", "items": {"type": "string"}},
+    "graph_cyclic": {"type": "boolean"},
+    "structural_reverse_available": {"type": "boolean"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision_authority", "allowed_to_decide", "allowed_to_act", "execution_authorized", "readonly"],
+      "properties": {"decision_authority": {"const": "KX108_ONLY"}, "allowed_to_decide": {"const": false}, "allowed_to_act": {"const": false}, "execution_authorized": {"const": false}, "readonly": {"const": true}}
+    },
+    "graph_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "$defs": {
+    "node": {
+      "type": "object", "additionalProperties": false,
+      "required": ["node_id", "sequence", "native_op", "source_count", "candidate_ir_primitive", "mapping_status", "mapping_note", "dtype", "dtype_descriptor", "dtype_reversible", "shape", "arg", "arg_reversible", "tag", "tag_reversible", "metadata", "metadata_reversible"],
+      "properties": {
+        "node_id": {"type": "string", "minLength": 1},
+        "sequence": {"type": "integer", "minimum": 0},
+        "native_op": {"type": "string", "minLength": 1},
+        "source_count": {"type": "integer", "minimum": 0},
+        "candidate_ir_primitive": {"oneOf": [{"type": "null"}, {"enum": ["VALUE", "STATE", "READ", "WRITE", "FLOW", "COND", "LOOP", "CALL", "RETURN", "EVENT", "TIME", "ERROR"]}]},
+        "mapping_status": {"enum": ["CANDIDATE_NAME_AND_ROLE_MATCH", "UNMAPPED_NATIVE_OPERATION"]},
+        "mapping_note": {"oneOf": [{"type": "null"}, {"type": "string"}]},
+        "dtype": {"oneOf": [{"type": "null"}, {"type": "string"}]},
+        "dtype_descriptor": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/dtypeDescriptor"}]},
+        "dtype_reversible": {"type": "boolean"},
+        "shape": {"oneOf": [{"type": "null"}, {"type": "array", "items": {"type": "integer"}}]},
+        "arg": {"$ref": "#/$defs/encodedValue"},
+        "arg_reversible": {"type": "boolean"},
+        "tag": {"$ref": "#/$defs/encodedValue"},
+        "tag_reversible": {"type": "boolean"},
+        "metadata": {"$ref": "#/$defs/encodedValue"},
+        "metadata_reversible": {"type": "boolean"}
+      }
+    },
+    "dtypeDescriptor": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["native_type", "reconstructible"],
+         "properties": {"native_type": {"type": "string", "minLength": 1}, "reconstructible": {"const": false}}},
+        {"type": "object", "additionalProperties": false, "required": ["native_type", "name", "bitsize", "priority", "fmt", "reconstructible"],
+         "properties": {"native_type": {"const": "DType"}, "name": {"type": "string", "minLength": 1}, "bitsize": {"type": "integer"}, "priority": {"type": "integer"}, "fmt": {"oneOf": [{"type": "null"}, {"type": "string"}]}, "reconstructible": {"const": true}}}
+      ]
+    },
+    "encodedValue": {
+      "oneOf": [
+        {"type": ["null", "string", "boolean", "integer", "number"]},
+        {"type": "array", "items": {"$ref": "#/$defs/encodedValue"}},
+        {"type": "object", "additionalProperties": false, "required": ["redacted", "type"],
+         "properties": {"redacted": {"const": true}, "type": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}},
+        {"type": "object", "additionalProperties": false, "required": ["$tuple"], "properties": {"$tuple": {"type": "array", "items": {"$ref": "#/$defs/encodedValue"}}}},
+        {"type": "object", "additionalProperties": false, "required": ["$list"], "properties": {"$list": {"type": "array", "items": {"$ref": "#/$defs/encodedValue"}}}},
+        {"type": "object", "additionalProperties": false, "required": ["$enum"], "properties": {"$enum": {"type": "object", "additionalProperties": false, "required": ["type", "member"], "properties": {"type": {"type": "string"}, "member": {"type": "string"}}}}},
+        {"type": "object", "additionalProperties": false, "required": ["$dtype"], "properties": {"$dtype": {"$ref": "#/$defs/dtypeDescriptor"}}},
+        {"type": "object", "additionalProperties": false, "required": ["$record"], "properties": {"$record": {"type": "object", "additionalProperties": false, "required": ["type", "fields"], "properties": {"type": {"const": "ParamArg"}, "fields": {"type": "object", "additionalProperties": false, "required": ["slot", "dtype", "vmin_vmax", "multiple_of", "name", "addrspace", "axis", "device", "volatile"], "properties": {"slot": {"$ref": "#/$defs/encodedValue"}, "dtype": {"$ref": "#/$defs/encodedValue"}, "vmin_vmax": {"$ref": "#/$defs/encodedValue"}, "multiple_of": {"$ref": "#/$defs/encodedValue"}, "name": {"$ref": "#/$defs/encodedValue"}, "addrspace": {"$ref": "#/$defs/encodedValue"}, "axis": {"$ref": "#/$defs/encodedValue"}, "device": {"$ref": "#/$defs/encodedValue"}, "volatile": {"$ref": "#/$defs/encodedValue"}}}}}}}
+      ]
+    },
+    "relation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["from_node", "to_node", "relation", "operand_index", "causal"],
+      "properties": {"from_node": {"type": "string"}, "to_node": {"type": "string"}, "relation": {"const": "UOP_SOURCE_DEPENDENCY"}, "operand_index": {"type": "integer", "minimum": 0}, "causal": {"const": false}}
+    }
+  }
+}

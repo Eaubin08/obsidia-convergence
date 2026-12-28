@@ -1,0 +1,183 @@
+{
+ "schema": "P1_FINAL_QUALIFICATION_PROCEDURE_V1",
+ "date": "2026-12-24",
+ "objet": "Procédure UNIQUE de qualification finale du produit. Elle n'a pas été lancée : elle sera rejouée une seule fois, quand les dernières décisions et préconditions seront réunies.",
+ "regles": [
+  "Aucune campagne n'est relancée à chaque modification documentaire.",
+  "Environnement isolé pour toute suite (LOCALAPPDATA et APPDATA vides, variables OBSIDIA_* retirées).",
+  "Une seule copie de 2 Go à la fois ; vérifier l'espace disque avant ; supprimer ensuite.",
+  "Ne jamais lancer K1 à la place du Fondateur ; ne jamais lire sa clé.",
+  "Un résultat non reproduit est consigné tel quel, jamais arrondi ; aucun échec n'est transformé en SKIP.",
+  "Aucun push, aucune promotion automatique.",
+  "Chemins absolus pour toutes les commandes des zones natives (admin, gouvernance…)."
+ ],
+ "isolation_powershell": "$base = Join-Path $env:TEMP \"p1_qualif_vide\"; New-Item -ItemType Directory -Force \"$base\\local\",\"$base\\app\" | Out-Null; $env:LOCALAPPDATA = \"$base\\local\"; $env:APPDATA = \"$base\\app\"; $env:PYTHONUTF8 = \"1\"; $env:PYTHONDONTWRITEBYTECODE = \"1\"; Get-ChildItem Env: | Where-Object { $_.Name -like \"OBSIDIA_*\" } | ForEach-Object { Remove-Item \"Env:$($_.Name)\" }",
+ "etapes": [
+  {
+   "id": "Q0",
+   "objet": "État, décisions et préconditions",
+   "quand": "toujours, en premier",
+   "acteur": "opérateur",
+   "commande": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py fonctions reste ; python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py fonctions fondateur k1-etat",
+   "attendu": "liste des décisions restantes ; K1 : qualification réussie affichée avec sa provenance",
+   "arret": "incohérence avec le reçu canonique P1_FINAL_RECEIPT.json",
+   "effet": "LECTURE"
+  },
+  {
+   "id": "Q1",
+   "objet": "Intégrité du dépôt et du lot canonique",
+   "quand": "toujours",
+   "acteur": "opérateur",
+   "commande": "git -C <dépôt> rev-parse HEAD ; git -C <dépôt> status --short ; vérification des empreintes de P1_CONSOLIDATION\\00_DIRECTION\\SHA256_MANIFEST.json (voir §3)",
+   "attendu": "HEAD = la référence de clôture annoncée ; aucun fichier suivi modifié ; empreintes conformes",
+   "arret": "écart d'empreinte ou fichier modifié : HOLD, conserver l'état",
+   "effet": "LECTURE"
+  },
+  {
+   "id": "Q2",
+   "objet": "Suites ciblées P1 (rapides)",
+   "quand": "après toute modification",
+   "acteur": "opérateur",
+   "commande": "python -m pytest -q -p no:cacheprovider apps/p1_governance_console/tests/test_p1_unified_cli.py apps/p1_governance_console/tests/test_p1_capacites_cli.py tests/integration/test_p1_functions_cli_v1.py tests/integration/test_p1_engineering_projects_v1.py tests/integration/test_p1_binder_current_contract_v1.py (depuis assembly\\g1_g2_runtime_v1, environnement isolé)",
+   "attendu": "tous verts (62 le 24/12 avant ajouts de cette passe : le nombre ne doit pas baisser)",
+   "arret": "un seul échec : stopper et analyser",
+   "effet": "écrit dans des dossiers temporaires"
+  },
+  {
+   "id": "Q3",
+   "objet": "Qualification S34/S35 et monde réel G4O sur le runtime consolidé",
+   "quand": "à chaque fois que le noyau ou le runtime consolidé change, et avant toute promotion finale",
+   "acteur": "opérateur",
+   "commande": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py rejeu-consolide --suites d7,d6,g4o,s35 --conserver-rapports <DOSSIER_NEUF>",
+   "attendu": "D7 30/30 · D5 63 · D6 16/16 · G4O monde réel 17/17 · S35-A 223/223 · 56 empreintes du runtime conformes",
+   "arret": "tout écart",
+   "effet": "copie jetable ; rapports dans le dossier demandé"
+  },
+  {
+   "id": "Q4",
+   "objet": "Suite native complète (profil A)",
+   "quand": "une seule fois, une fois les décisions réunies",
+   "acteur": "opérateur",
+   "commande": "python -m pytest tests -p no:cacheprovider (depuis assembly\\g1_g2_runtime_v1, environnement isolé, dépôt Git de laboratoire présent)",
+   "attendu": "référence du 23/12 (5bc83d9) : 1573 réussis, 124 SKIP, 18 échecs = 16 historiques conservés (P1_GUARANTEE_BRIDGE_16_V1.json) + 1 test K1 (clé absente par conception en isolation) + 1 Playwright (instable sous isolation : rejouer en profil B) ; depuis, des tests ont été ajoutés : le nombre de réussis ne doit pas baisser et les échecs doivent rester exactement ceux-là",
+   "arret": "tout échec supplémentaire ; un identifiant historique disparu",
+   "effet": "dossiers temporaires ; ~2 Go à prévoir ; espace disque à vérifier avant"
+  },
+  {
+   "id": "Q5",
+   "objet": "Profils B (navigateur) et C (WSL)",
+   "quand": "avec Q4",
+   "acteur": "opérateur",
+   "commande": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py qualification verifier C25 (profil B : le seul test de navigateur est rattaché à C25 ; la CLI crée elle-même la jonction vers le Chromium installé) ; pytest tests/integration/test_ir_native_formation_laws_v1.py -k wsl_gtk4_atspi (profil C)",
+   "attendu": "Playwright 1/1 ; WSL 1/1 (30/30 tests WSL isolés au dernier passage)",
+   "arret": "échec persistant après rejeu",
+   "effet": "navigateur local ; WSL"
+  },
+  {
+   "id": "Q6",
+   "objet": "Parcours, critères et SKIP (lectures)",
+   "quand": "avec Q4",
+   "acteur": "opérateur",
+   "commande": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py fonctions parcours ; … fonctions criteres ; … fonctions skips",
+   "attendu": "15 parcours conformes, 0 écart ; 150 critères (115 démontrés, 35 non applicables justifiés, 0 non démontré) ; 124 SKIP classés (aucun levé)",
+   "arret": "un parcours non conforme ou un critère non démontré",
+   "effet": "LECTURE"
+  },
+  {
+   "id": "Q7",
+   "objet": "Garanties résiduelles (16 tests) : pont conservé",
+   "quand": "avec Q4",
+   "acteur": "opérateur",
+   "commande": "python -m pytest -q -p no:cacheprovider tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py tests/integration/test_c2_write_intent_g4h_prewrite_stdlib_v1.py tests/integration/test_c2_wal_outcome_g4i_stdlib_v1.py tests/integration/test_r12_r8_apply_patch_binder_stdlib_v1.py tests/integration/test_obsidure_r12_r8_canonical_stdlib_v1.py",
+   "attendu": "exactement 16 échecs identiques à la liste du pont (jamais plus, jamais moins sans analyse) ; équivalents réels verts (Q3)",
+   "arret": "un 17e échec, ou un des 16 qui passe sans explication",
+   "effet": "dossiers temporaires"
+  },
+  {
+   "id": "Q8",
+   "objet": "Serveur local et routes",
+   "quand": "avant le raccordement de l'interface",
+   "acteur": "opérateur",
+   "commande": "démarrer le serveur sur 127.0.0.1 (voir dossier de transmission §4) ; sonder SEULEMENT les routes GET sans paramètre et hors connecteurs ; arrêter le serveur",
+   "attendu": "222 routes enregistrées ; 80 GET accessibles ; 5 réponses 4xx connues (3 paramètres manquants, /product et /product/ absents) ; aucune route d'écriture appelée",
+   "arret": "une route GET accessible devient 5xx ; une route de plus ou de moins",
+   "effet": "processus local temporaire"
+  },
+  {
+   "id": "Q9",
+   "objet": "Démonstration complète",
+   "quand": "en dernier, une seule fois",
+   "acteur": "opérateur",
+   "commande": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py demo --pause (Entrée = suite, q = arrêt)",
+   "attendu": "66 étapes ; 58 sans refus, 7 refus légitimes, 1 non démontrée ; 54 exécutées, 11 consultées",
+   "arret": "blocage, étape manquante ou refus nouveau",
+   "effet": "copie jetable (~2 Go)"
+  },
+  {
+   "id": "Q10",
+   "objet": "Qualification fondatrice K1",
+   "quand": "à votre initiative seulement",
+   "acteur": "FONDATEUR SEUL",
+   "commande": "python assembly\\g1_g2_runtime_v1\\obsidia_p1_cli_v1.py fonctions fondateur k1-rejouer --confirmer",
+   "attendu": "1 passed ; « Qualification K1 du Fondateur : RÉUSSIE »",
+   "arret": "—",
+   "effet": "lit votre clé en mémoire seulement ; l'assistant ne la lance JAMAIS"
+  },
+  {
+   "id": "Q11",
+   "objet": "Clôture : reçu, manifeste, sauvegarde",
+   "quand": "après Q0 à Q9",
+   "acteur": "opérateur puis Fondateur",
+   "commande": "mise à jour de P1_FINAL_RECEIPT.json et SHA256_MANIFEST.json ; tag local ; bundle dans ObsidiaP1Backups (nouveau nom, jamais de suppression)",
+   "attendu": "reçu signé des résultats réels, écarts consignés tels quels",
+   "arret": "résultat non reproduit : le consigner, ne pas l'arrondir",
+   "effet": "écriture dans le dépôt local ; promotion dans main par le Fondateur seul"
+  }
+ ],
+ "rejeux_conditionnels": [
+  {
+   "id": "C-C26",
+   "condition": "décision C26 prise et témoin en service",
+   "a_rejouer": "`ancrage fraicheur` avec une déclaration réelle du témoin choisi ; scénarios de restauration du dossier P1_C26_PORTABILITY ; consigner l'indépendance observée",
+   "tant_que_non_reunie": "ANTI_ROLLBACK_NOT_PROVEN conservé"
+  },
+  {
+   "id": "C-IDENTITE",
+   "condition": "émetteur civil reconnu et liaison identité-clé signée fournis",
+   "a_rejouer": "`admin founder g4q-verify` / `g4q-admit` selon la procédure unique des actes humains (pas avant)",
+   "tant_que_non_reunie": "G4Q = HOLD ; aucune identité civile affirmée"
+  },
+  {
+   "id": "C-C132",
+   "condition": "attestation C132 indépendante d'un vérificateur reconnu",
+   "a_rejouer": "parcours PRE ALLOW authentiques (les 124 SKIP natifs restent des SKIP tant qu'elle n'existe pas : jamais « levés » sans elle)",
+   "tant_que_non_reunie": "PRE sans mesures C132 = HOLD"
+  },
+  {
+   "id": "C-PRE-ALLOW",
+   "condition": "PRE ALLOW authentique obtenu",
+   "a_rejouer": "qualification Windows C2 de bout en bout, concurrence, interruption/reprise (hors périmètre de cette procédure : à définir avec le noyau)",
+   "tant_que_non_reunie": "HOLD/QUARANTINE ne prouvent pas un rollback réussi"
+  },
+  {
+   "id": "C-CONFINEMENT",
+   "condition": "mécanisme de confinement complet choisi (décision H9)",
+   "a_rejouer": "Q2 (tests de candidats) et rejeu de la sonde de non-persistance sous le nouveau mécanisme",
+   "tant_que_non_reunie": "aucun candidat arbitraire n'est exécuté"
+  },
+  {
+   "id": "C-RATIFICATION",
+   "condition": "acte R8 de ratification existant",
+   "a_rejouer": "aucune campagne : enregistrer l'acte et mettre à jour les états ; ne rien activer",
+   "tant_que_non_reunie": "CONSTITUTION_RATIFIED = FALSE"
+  }
+ ],
+ "invariants": {
+  "KX108_ONLY": true,
+  "KX108_AUTHORITY": "UNCHANGED",
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "VOIE_B": "HOLD",
+  "K1_FOUNDER_REPLAY": "PASS"
+ }
+}

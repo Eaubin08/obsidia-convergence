@@ -1,0 +1,99 @@
+{
+  "schema": "OBSIDIA_CODEX2_PROGRAM_TRANSFORMATION_CATALOG_V1",
+  "entries": [
+    {
+      "family": "portable_compute",
+      "technologies": [
+        "Tinygrad",
+        "TVM",
+        "OpenXLA",
+        "Triton",
+        "CUDA",
+        "ROCm",
+        "HIP",
+        "OpenCL",
+        "SYCL",
+        "SPIR-V",
+        "PTX",
+        "IREE"
+      ],
+      "status": "TINYGRAD_RENDERERS_PROFILE_QUALIFIED; OTHER_BACKENDS_BY_AVAILABILITY",
+      "local_qualification": "79 Ops/GroupOp registry, type and operation-family UOp roundtrips, simplify, traced PatternMatcher/graph_rewrite, schedule_linear, 45 source renders; C/OpenCL/LLVM parsed/validated. PTX/WGSL unvalidated; no execution."
+    },
+    {
+      "family": "architecture_translation",
+      "technologies": [
+        "QEMU TCG",
+        "Valgrind VEX",
+        "angr VEX",
+        "Remill",
+        "McSema",
+        "rev.ng",
+        "REKO"
+      ],
+      "status": "DOCUMENTED_SELECTIVELY",
+      "local_qualification": "No lifter runtime available"
+    },
+    {
+      "family": "source_transformation",
+      "technologies": [
+        "C2Rust",
+        "HIPIFY",
+        "SYCLomatic",
+        "Emscripten",
+        "Coccinelle",
+        "Rascal",
+        "Stratego"
+      ],
+      "status": "INVENTORY_ONLY",
+      "local_qualification": "No transpiler connected"
+    },
+    {
+      "family": "reverse_engineering",
+      "technologies": [
+        "Ghidra SLEIGH",
+        "Ghidra P-code",
+        "angr",
+        "RetDec",
+        "Remill",
+        "McSema",
+        "rev.ng",
+        "Reko"
+      ],
+      "status": "DOCUMENTED_SELECTIVELY",
+      "local_qualification": "Ghidra P-code API source checked; not installed"
+    },
+    {
+      "family": "source_analysis",
+      "technologies": [
+        "CPython ast",
+        "symtable",
+        "dis",
+        "Roslyn",
+        "Tree-sitter",
+        "TypeScript Compiler API",
+        "Rust-analyzer",
+        "go/types",
+        "LSP"
+      ],
+      "status": "PYTHON_ROSLYN_CLANG_TYPESCRIPT_TREESITTER_PROFILE_QUALIFIED",
+      "local_qualification": "Python AST/symtable/bytecode and AST record reverse; Roslyn SemanticModel/IOperation/CFG/dataflow; Clang JSON AST with contextual READ/WRITE candidates; TypeScript 6.0.2 TypeChecker/API; Tree-sitter CST for 21 exercised grammars (426 catalogued); Java javac/javap controlled profile. No target program execution."
+    },
+    {
+      "family": "validation_and_proofs",
+      "technologies": [
+        "Alive2",
+        "CBMC",
+        "KLEE",
+        "Z3",
+        "cvc5",
+        "Why3",
+        "Frama-C",
+        "Lean"
+      ],
+      "status": "HISTORICAL_LEAN_REFERENCES_ONLY",
+      "local_qualification": "No new equivalence proof"
+    }
+  ],
+  "selection_rule": "Prefer installed/public interfaces and high-leverage registries; no mass installation; no runtime success inferred from documentation."
+}

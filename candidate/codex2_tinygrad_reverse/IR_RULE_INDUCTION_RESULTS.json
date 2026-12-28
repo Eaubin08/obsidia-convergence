@@ -1,0 +1,566 @@
+{
+  "autonomous_learning_claimed": false,
+  "heldout_validation": {
+    "distinct_holdout_case_count": 2,
+    "duplicate_records_ignored": 0,
+    "empirical_validation": true,
+    "holdout_record_count": 2,
+    "minimum_distinct_holdout_count": 2,
+    "mismatches": [],
+    "native_observation_hashes": [
+      "03d5bdf2ff30e870d1db353231eb07e744b2dd1c16e8a3f2f593dde10519a02e",
+      "251b971d3be95e5646569dd87e63ed52a13d94f7fe3655dc890614ed90b0d51b"
+    ],
+    "problem_identity": "2773500d2aa40fd317a9e43f005b4accaced3f967ba5dc3dcf32c7b64f9d4221",
+    "proof_status": "NOT_A_GENERAL_THEOREM",
+    "semantic_case_ids": [
+      "907335c00174ac03fc94e99cb1042fac0fbf900ccac491ab4184392fc0ec3ac8",
+      "b3f3e7f174fb5a3138f555d4f6de1daad95cc398aa209b39604c8a18d7f58392"
+    ],
+    "status": "EMPIRICALLY_MATCHED_ON_NATIVE_HOLDOUT"
+  },
+  "holdout_observation_ids": [
+    "251b971d3be95e5646569dd87e63ed52a13d94f7fe3655dc890614ed90b0d51b",
+    "03d5bdf2ff30e870d1db353231eb07e744b2dd1c16e8a3f2f593dde10519a02e"
+  ],
+  "holdout_observations": [
+    {
+      "context": "UOp constants; fold_const_alu callback; no realization",
+      "dtype": "int",
+      "dtype_count": null,
+      "dtype_name": "int32",
+      "execution_performed": false,
+      "input_dtype_names": [
+        "int32",
+        "int32"
+      ],
+      "inputs": [
+        8,
+        11
+      ],
+      "itemsize_bytes": 4,
+      "matcher": "symbolic_simple",
+      "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "observation_sha256": "251b971d3be95e5646569dd87e63ed52a13d94f7fe3655dc890614ed90b0d51b",
+      "observation_status": "NATIVE_CALLBACK_REPLAYED",
+      "op": "ADD",
+      "output": 19,
+      "pattern_index": 40,
+      "provenance_status": "LOCAL_NATIVE_REPLAY_NOT_CRYPTOGRAPHIC_ATTESTATION",
+      "rule": "fold_const_alu",
+      "source_line": 36,
+      "source_path": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+      "source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "tinygrad_version": "0.14.0",
+      "width_bits": 32
+    },
+    {
+      "context": "UOp constants; fold_const_alu callback; no realization",
+      "dtype": "int",
+      "dtype_count": null,
+      "dtype_name": "int32",
+      "execution_performed": false,
+      "input_dtype_names": [
+        "int32",
+        "int32"
+      ],
+      "inputs": [
+        -2,
+        3
+      ],
+      "itemsize_bytes": 4,
+      "matcher": "symbolic_simple",
+      "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "observation_sha256": "03d5bdf2ff30e870d1db353231eb07e744b2dd1c16e8a3f2f593dde10519a02e",
+      "observation_status": "NATIVE_CALLBACK_REPLAYED",
+      "op": "ADD",
+      "output": 1,
+      "pattern_index": 40,
+      "provenance_status": "LOCAL_NATIVE_REPLAY_NOT_CRYPTOGRAPHIC_ATTESTATION",
+      "rule": "fold_const_alu",
+      "source_line": 36,
+      "source_path": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+      "source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "tinygrad_version": "0.14.0",
+      "width_bits": 32
+    }
+  ],
+  "induction": {
+    "counterexamples": [
+      {
+        "input": [
+          0,
+          1
+        ],
+        "native_target_eliminates_rejected": true,
+        "native_target_matches_selected": true,
+        "native_target_operation": "ADD",
+        "native_witness": {
+          "context": "UOp constants; fold_const_alu callback; no realization",
+          "dtype": "int",
+          "dtype_count": null,
+          "dtype_name": "int32",
+          "execution_performed": false,
+          "input_dtype_names": [
+            "int32",
+            "int32"
+          ],
+          "inputs": [
+            0,
+            1
+          ],
+          "itemsize_bytes": 4,
+          "matcher": "symbolic_simple",
+          "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "observation_sha256": "12cfd25f1d3d47c1b6d0cc960cbdf72b60adf773e9fc53a3249890071307189a",
+          "observation_status": "NATIVE_CALLBACK_REPLAYED",
+          "op": "ADD",
+          "output": 1,
+          "pattern_index": 40,
+          "provenance_status": "LOCAL_NATIVE_REPLAY_NOT_CRYPTOGRAPHIC_ATTESTATION",
+          "rule": "fold_const_alu",
+          "source_line": 36,
+          "source_path": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+          "source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "tinygrad_version": "0.14.0",
+          "width_bits": 32
+        },
+        "rejected_hypothesis": "SUB",
+        "rejected_output": -1,
+        "selected_output": 1
+      },
+      {
+        "input": [
+          0,
+          1
+        ],
+        "native_target_eliminates_rejected": true,
+        "native_target_matches_selected": true,
+        "native_target_operation": "ADD",
+        "native_witness": {
+          "context": "UOp constants; fold_const_alu callback; no realization",
+          "dtype": "int",
+          "dtype_count": null,
+          "dtype_name": "int32",
+          "execution_performed": false,
+          "input_dtype_names": [
+            "int32",
+            "int32"
+          ],
+          "inputs": [
+            0,
+            1
+          ],
+          "itemsize_bytes": 4,
+          "matcher": "symbolic_simple",
+          "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "observation_sha256": "12cfd25f1d3d47c1b6d0cc960cbdf72b60adf773e9fc53a3249890071307189a",
+          "observation_status": "NATIVE_CALLBACK_REPLAYED",
+          "op": "ADD",
+          "output": 1,
+          "pattern_index": 40,
+          "provenance_status": "LOCAL_NATIVE_REPLAY_NOT_CRYPTOGRAPHIC_ATTESTATION",
+          "rule": "fold_const_alu",
+          "source_line": 36,
+          "source_path": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+          "source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+          "tinygrad_version": "0.14.0",
+          "width_bits": 32
+        },
+        "rejected_hypothesis": "MUL",
+        "rejected_output": 0,
+        "selected_output": 1
+      }
+    ],
+    "human_specified": [
+      "candidate hypothesis class",
+      "training input selection",
+      "fidelity scope"
+    ],
+    "hypothesis_class": [
+      "ADD",
+      "MUL",
+      "SUB"
+    ],
+    "integrity_status": "EACH_OBSERVATION_REPLAYED_LOCALLY",
+    "mechanism_hashes": [
+      "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778"
+    ],
+    "observation_hashes": [
+      "a52d3ac13340e17f182e8fac6cfd79f7387114ecd730c7278547dd056c43f226",
+      "bd111f58c14e16201f498454267fbe295bfc86943ea0061d02ebe68168c19e20",
+      "d10c0b2ae6ee33f47630ba9008a69a3aead086861abf92a86f1bf4abd95a7b18"
+    ],
+    "problem_identity": "2773500d2aa40fd317a9e43f005b4accaced3f967ba5dc3dcf32c7b64f9d4221",
+    "proof_status": "NOT_A_GENERAL_THEOREM",
+    "selected": "ADD",
+    "status": "INDUCED_IN_BOUNDED_HYPOTHESIS_CLASS",
+    "target_contract": {
+      "arity": 2,
+      "codomain": "folded UOp CONST arg under the reported Tinygrad DType",
+      "domain": "exact Python int inputs accepted by pinned UOp constant constructor",
+      "dtype_count": null,
+      "dtype_name_requested": "int32",
+      "dtype_name_result": "int",
+      "engine": "tinygrad",
+      "input_dtype_names": [
+        "int32",
+        "int32"
+      ],
+      "interpretation": "direct fold_const_alu UOp CONST arg; no graph rewrite, lowering or execution",
+      "itemsize_bytes": 4,
+      "matcher": "symbolic_simple",
+      "mechanism": "fold_const_alu",
+      "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "operation": "ADD",
+      "pattern_index": 40,
+      "version": "0.14.0",
+      "width_bits": 32
+    },
+    "training_observation_count": 3
+  },
+  "interpretation": "bounded hypothesis selection from Tinygrad-native fold observations; candidate class and data protocol are explicit human design choices",
+  "native_pattern_catalogue_summary": {
+    "matcher_counts": {
+      "symbolic": 118,
+      "symbolic_simple": 71
+    },
+    "pattern_count": 189,
+    "semantic_qualification": "NOT_CLAIMED"
+  },
+  "native_source": {
+    "callback_source": "def fold_const_alu(a:UOp) -> UOp|None:\n  vals = [const_arg(s) for s in a.src]\n  return None if any(v is None for v in vals) else a.const_like(exec_alu(a.op, a.dtype, vals, False))\n",
+    "callback_source_file": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+    "callback_source_line": 36,
+    "callback_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+    "covered_operation_count": 27,
+    "matcher_pattern_count": 3,
+    "patterns": [
+      {
+        "callback_module": "tinygrad.uop.symbolic",
+        "callback_name": "fold_const_alu",
+        "matcher": "symbolic_simple",
+        "operations": [
+          "EXP2",
+          "LOG2",
+          "NEG",
+          "RECIPROCAL",
+          "SIN",
+          "SQRT",
+          "TRUNC"
+        ],
+        "pattern_index": 39,
+        "recursive_pattern": {
+          "argument_constraint": null,
+          "capture_name": "a",
+          "children": [
+            [
+              {
+                "argument_constraint": null,
+                "capture_name": null,
+                "children": [],
+                "dtype_constraint": "void",
+                "early_reject_operations": [],
+                "has_early_reject": true,
+                "match_dtype_constraints": null,
+                "native_source_location": [
+                  "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+                  28
+                ],
+                "native_type": "UPat",
+                "operations": [
+                  "CONST",
+                  "STACK"
+                ],
+                "pattern_id": "p0.src0.0",
+                "required_len": 0,
+                "strict_length": false
+              }
+            ]
+          ],
+          "dtype_constraint": "void",
+          "early_reject_operations": [],
+          "has_early_reject": true,
+          "match_dtype_constraints": null,
+          "native_source_location": [
+            "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+            148
+          ],
+          "native_type": "UPat",
+          "operations": [
+            "EXP2",
+            "LOG2",
+            "NEG",
+            "RECIPROCAL",
+            "SIN",
+            "SQRT",
+            "TRUNC"
+          ],
+          "pattern_id": "p0",
+          "required_len": 1,
+          "strict_length": true
+        },
+        "source_file": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+        "source_line": 148
+      },
+      {
+        "callback_module": "tinygrad.uop.symbolic",
+        "callback_name": "fold_const_alu",
+        "matcher": "symbolic_simple",
+        "operations": [
+          "ADD",
+          "AND",
+          "CDIV",
+          "CMOD",
+          "CMPEQ",
+          "CMPLT",
+          "CMPNE",
+          "FDIV",
+          "FLOORDIV",
+          "FLOORMOD",
+          "MAX",
+          "MUL",
+          "OR",
+          "POW",
+          "SHL",
+          "SHR",
+          "SUB",
+          "XOR"
+        ],
+        "pattern_index": 40,
+        "recursive_pattern": {
+          "argument_constraint": null,
+          "capture_name": "a",
+          "children": [
+            [
+              {
+                "argument_constraint": null,
+                "capture_name": null,
+                "children": [],
+                "dtype_constraint": "void",
+                "early_reject_operations": [],
+                "has_early_reject": true,
+                "match_dtype_constraints": null,
+                "native_source_location": [
+                  "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+                  28
+                ],
+                "native_type": "UPat",
+                "operations": [
+                  "CONST",
+                  "STACK"
+                ],
+                "pattern_id": "p0.src0.0",
+                "required_len": 0,
+                "strict_length": false
+              },
+              {
+                "pattern_ref": "p0.src0.0",
+                "repeated_object": true
+              }
+            ]
+          ],
+          "dtype_constraint": "void",
+          "early_reject_operations": [],
+          "has_early_reject": true,
+          "match_dtype_constraints": null,
+          "native_source_location": [
+            "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+            150
+          ],
+          "native_type": "UPat",
+          "operations": [
+            "ADD",
+            "AND",
+            "CDIV",
+            "CMOD",
+            "CMPEQ",
+            "CMPLT",
+            "CMPNE",
+            "FDIV",
+            "FLOORDIV",
+            "FLOORMOD",
+            "MAX",
+            "MUL",
+            "OR",
+            "POW",
+            "SHL",
+            "SHR",
+            "SUB",
+            "XOR"
+          ],
+          "pattern_id": "p0",
+          "required_len": 2,
+          "strict_length": true
+        },
+        "source_file": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+        "source_line": 150
+      },
+      {
+        "callback_module": "tinygrad.uop.symbolic",
+        "callback_name": "fold_const_alu",
+        "matcher": "symbolic_simple",
+        "operations": [
+          "MULACC",
+          "WHERE"
+        ],
+        "pattern_index": 41,
+        "recursive_pattern": {
+          "argument_constraint": null,
+          "capture_name": "a",
+          "children": [
+            [
+              {
+                "argument_constraint": null,
+                "capture_name": null,
+                "children": [],
+                "dtype_constraint": "void",
+                "early_reject_operations": [],
+                "has_early_reject": true,
+                "match_dtype_constraints": null,
+                "native_source_location": [
+                  "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+                  28
+                ],
+                "native_type": "UPat",
+                "operations": [
+                  "CONST",
+                  "STACK"
+                ],
+                "pattern_id": "p0.src0.0",
+                "required_len": 0,
+                "strict_length": false
+              },
+              {
+                "pattern_ref": "p0.src0.0",
+                "repeated_object": true
+              },
+              {
+                "pattern_ref": "p0.src0.0",
+                "repeated_object": true
+              }
+            ]
+          ],
+          "dtype_constraint": "void",
+          "early_reject_operations": [],
+          "has_early_reject": true,
+          "match_dtype_constraints": null,
+          "native_source_location": [
+            "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+            151
+          ],
+          "native_type": "UPat",
+          "operations": [
+            "MULACC",
+            "WHERE"
+          ],
+          "pattern_id": "p0",
+          "required_len": 3,
+          "strict_length": true
+        },
+        "source_file": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+        "source_line": 151
+      }
+    ],
+    "status": "NATIVE_RULE_SOURCE_EXTRACTED_NOT_GENERALIZED",
+    "tinygrad_version": "0.14.0"
+  },
+  "schema": "OBSIDIA_IR_RULE_INDUCTION_RESULTS_CANDIDATE_V1",
+  "training_observation_ids": [
+    "a52d3ac13340e17f182e8fac6cfd79f7387114ecd730c7278547dd056c43f226",
+    "d10c0b2ae6ee33f47630ba9008a69a3aead086861abf92a86f1bf4abd95a7b18",
+    "bd111f58c14e16201f498454267fbe295bfc86943ea0061d02ebe68168c19e20"
+  ],
+  "training_observations": [
+    {
+      "context": "UOp constants; fold_const_alu callback; no realization",
+      "dtype": "int",
+      "dtype_count": null,
+      "dtype_name": "int32",
+      "execution_performed": false,
+      "input_dtype_names": [
+        "int32",
+        "int32"
+      ],
+      "inputs": [
+        2,
+        3
+      ],
+      "itemsize_bytes": 4,
+      "matcher": "symbolic_simple",
+      "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "observation_sha256": "a52d3ac13340e17f182e8fac6cfd79f7387114ecd730c7278547dd056c43f226",
+      "observation_status": "NATIVE_CALLBACK_REPLAYED",
+      "op": "ADD",
+      "output": 5,
+      "pattern_index": 40,
+      "provenance_status": "LOCAL_NATIVE_REPLAY_NOT_CRYPTOGRAPHIC_ATTESTATION",
+      "rule": "fold_const_alu",
+      "source_line": 36,
+      "source_path": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+      "source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "tinygrad_version": "0.14.0",
+      "width_bits": 32
+    },
+    {
+      "context": "UOp constants; fold_const_alu callback; no realization",
+      "dtype": "int",
+      "dtype_count": null,
+      "dtype_name": "int32",
+      "execution_performed": false,
+      "input_dtype_names": [
+        "int32",
+        "int32"
+      ],
+      "inputs": [
+        7,
+        4
+      ],
+      "itemsize_bytes": 4,
+      "matcher": "symbolic_simple",
+      "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "observation_sha256": "d10c0b2ae6ee33f47630ba9008a69a3aead086861abf92a86f1bf4abd95a7b18",
+      "observation_status": "NATIVE_CALLBACK_REPLAYED",
+      "op": "ADD",
+      "output": 11,
+      "pattern_index": 40,
+      "provenance_status": "LOCAL_NATIVE_REPLAY_NOT_CRYPTOGRAPHIC_ATTESTATION",
+      "rule": "fold_const_alu",
+      "source_line": 36,
+      "source_path": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+      "source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "tinygrad_version": "0.14.0",
+      "width_bits": 32
+    },
+    {
+      "context": "UOp constants; fold_const_alu callback; no realization",
+      "dtype": "int",
+      "dtype_count": null,
+      "dtype_name": "int32",
+      "execution_performed": false,
+      "input_dtype_names": [
+        "int32",
+        "int32"
+      ],
+      "inputs": [
+        1,
+        9
+      ],
+      "itemsize_bytes": 4,
+      "matcher": "symbolic_simple",
+      "mechanism_source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "observation_sha256": "bd111f58c14e16201f498454267fbe295bfc86943ea0061d02ebe68168c19e20",
+      "observation_status": "NATIVE_CALLBACK_REPLAYED",
+      "op": "ADD",
+      "output": 10,
+      "pattern_index": 40,
+      "provenance_status": "LOCAL_NATIVE_REPLAY_NOT_CRYPTOGRAPHIC_ATTESTATION",
+      "rule": "fold_const_alu",
+      "source_line": 36,
+      "source_path": "C:\\Users\\User\\obsidia-ir-tinygrad-reverse\\candidate\\codex2_tinygrad_reverse\\.venv\\Lib\\site-packages\\tinygrad\\uop\\symbolic.py",
+      "source_sha256": "0797c18c6cd58010ad74a7edf1c8c8ff9d44fe0f8d3fa0bdb8e924a02247d778",
+      "tinygrad_version": "0.14.0",
+      "width_bits": 32
+    }
+  ]
+}

@@ -1,0 +1,430 @@
+{
+ "schema": "P1_CLI_ENTRYPOINTS_V1",
+ "date": "2026-12-22",
+ "source_liste": "PRODUCT_1_CAPABILITY_MATRIX.md (15 fonctionnalités commerciales historiques)",
+ "_lecture": "Lecture : « rejouee_dans_la_demonstration_du_22_12 = true » signifie que cette commande a été exécutée pour de vrai le 22/12 (p1 demo) ; false = point d'entrée identifié mais non rejoué ; « à qualifier » ou « serveur local requis » = non disponible tel quel. Compteurs officiels de la matrice P1 : définitions 15/15, accès client 1/15, parcours client de bout en bout 0/15 : cette CLI n'élève pas ces compteurs à elle seule. Aucune autorité supplémentaire : KX108_ONLY, HOLD inchangé.",
+ "fonctionnalites": [
+  {
+   "n": 1,
+   "nom": "Product Intake, IR L2, adaptateurs structurels",
+   "fonction_native": "obsidia_product_translator_v1 (Product Intake, IR L2) + adaptateurs structurels",
+   "commande": "p1 gouvernance os4-evaluate … | p1 gouvernance os4-registry-evaluate …",
+   "parametres": "voir `p1 gouvernance os4-evaluate --help`",
+   "preconditions": "Entrée structurée ; adaptateurs allowlistés ; lecture seule",
+   "resultat": "Observation IR→OS4 en lecture seule",
+   "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : 63 tests sur 4 suites; PNG->JPEG demontre; DOCX/PDF/CSV/XLSX/Arrow vers IR; 22 adaptateurs de famille et 1176 paires image disponibles ; écart restant : Paires image autres que PNG->JPEG non qualifiees; pertes lexicales/layout declarees; formats IR par primitive non canoniques",
+   "preuves": "Hash IR, traces candidates (C675)",
+   "rejouee_dans_la_demonstration_du_22_12": false,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 2,
+   "nom": "Traduction d'intentions/opérations en contrats canoniques",
+   "fonction_native": "obsidia_product_translator_v1 / OS4 readonly",
+   "commande": "p1 gouvernance os4-evaluate",
+   "parametres": "contrat explicite JSON",
+   "preconditions": "Contrat explicite fourni",
+   "resultat": "Représentation canonique sans autorité",
+   "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Tests cibles; identite et references non authentifiees ; écart restant : Contrat, identite, juridiction, mandat",
+   "preuves": "Empreintes de la requête et du résultat",
+   "rejouee_dans_la_demonstration_du_22_12": false,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 3,
+   "nom": "Traducteurs industriels et transformations natives",
+   "fonction_native": "Traducteurs industriels (moteurs introspectés)",
+   "commande": "fonctions traducteurs catalogue | fonctions traducteurs traduire --format F (--texte T | --fichier P) [--cible C] [--sortie preuve.json]",
+   "parametres": "Format d'entrée, texte ou fichier",
+   "preconditions": "Moteurs locaux disponibles",
+   "resultat": "Traduction structurelle vérifiée, lecture seule ; refus des formats hors liste blanche",
+   "limites": "Matrice P1 (14/12) — accès client : Aucun acces client distant ; qualification : 63 tests cibles passent; rejeu handler OS3 depuis la fermeture de dependances exportee: 1 passe supplementaire ; écart restant : FFmpeg ne transforme pas en runtime; OS3 reste une consommation structurelle locale, sans inverse causale ni endpoint production",
+   "preuves": "P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 3`)",
+   "rejouee_dans_la_demonstration_du_22_12": false,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 4,
+   "nom": "Administration des organisations",
+   "fonction_native": "obsidia_product_admin_journey_v1 (BUILD01–05)",
+   "commande": "p1 organisation overview|completeness|structure|units --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | création/modification de déclarations : fonctions organisation modele|ajouter|affecter",
+   "parametres": "--input --at [--unit --organization]",
+   "preconditions": "Enveloppe JSON versionnée (C1 + BUILD02–04) ; date avec fuseau",
+   "resultat": "Vue consolidée de l'organisation, complétude, structure",
+   "limites": "Matrice P1 (14/12) — accès client : CLI administrative locale ; qualification : 63 tests cibles passent, dont Company Model et consommateur constitutionnel ; écart restant : Identite/affectation authentifiees; aucun enregistrement souverain",
+   "preuves": "Hash du snapshot C1, identifiant de demande",
+   "rejouee_dans_la_demonstration_du_22_12": true,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 5,
+   "nom": "Utilisateurs, fonctions, responsabilités, permissions",
+   "fonction_native": "obsidia_product_admin_journey_v1 + contextual review",
+   "commande": "p1 organisation actors|actor|roles|assignments|responsibilities|eligibility --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | création/modification de déclarations : fonctions organisation modele|ajouter|affecter",
+   "parametres": "--actor --unit --mission --assignment",
+   "preconditions": "Enveloppe + références d'acteur",
+   "resultat": "Acteurs, fonctions, affectations, éligibilité déclarée (MISSING_INFORMATION si preuves absentes)",
+   "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Tests de mandats, expiration/revocation et refus conserves ; écart restant : Preuves d identite, mandat parent reconnu et cycle natif qualifie",
+   "preuves": "Références de preuve exigées ; aucune autorité accordée",
+   "rejouee_dans_la_demonstration_du_22_12": true,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": true,
+    "manquante": false
+   }
+  },
+  {
+   "n": 6,
+   "nom": "Délégation de tâches et missions",
+   "fonction_native": "obsidia_product_admin_journey_v1 + mission_delegation_review",
+   "commande": "p1 organisation delegations|missions|mission|tasks|dependencies|review --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> | fonctions mission declarer REF --objectif O --responsable R [--candidats …] [--ressources …] --entree org.json ; fonctions mission creer|etat NOM | fonctions mission declarer|modifier|remplacer (mission bornée : successeur lié, ancienne close par l'abandon natif)",
+   "parametres": "--mission --actor --assignment",
+   "preconditions": "Enveloppe ; délégation explicite requise",
+   "resultat": "Dossier de mission, tâches, dépendances, revue gouvernée",
+   "limites": "Matrice P1 (14/12) — accès client : CLI administrative locale ; qualification : Expiration/revocation/limites testees dans les suites natives ciblees ; écart restant : Consommateur produit authentifie et resolution C875 avant usage ; 24/12 : une mission bornée native ne se modifie pas en place (périmètre figé dans la genèse chaînée) : `mission remplacer` crée un successeur lié et clôt l'ancienne par la fonction native d'abandon.",
+   "preuves": "Revue sans soumission ; hash de demande",
+   "rejouee_dans_la_demonstration_du_22_12": true,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 7,
+   "nom": "Automatisation gouvernée des workflows",
+   "fonction_native": "Workflows gouvernés du produit (serveur P1)",
+   "commande": "fonctions workflow creer|modifier|valider|lister|voir|executer (graphe candidat, sans serveur ni interface)",
+   "parametres": "--nom, --etapes, --id",
+   "preconditions": "Serveur local P1 démarré ; lecture seule",
+   "resultat": "Graphe candidat enregistré (SQLite), validé (références, dépendances, cycles) ; exécution soumise au noyau = HOLD",
+   "limites": "Matrice P1 (14/12) — accès client : Aucun workflow client ; qualification : Pas de workflow client requalifie ; écart restant : Orchestration produit et contrat d action",
+   "preuves": "P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 7`)",
+   "rejouee_dans_la_demonstration_du_22_12": false,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": true,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 8,
+   "nom": "Évaluation des propositions par Sigma",
+   "fonction_native": "sigma (GuardX108) + sigma_rule_measurements_v1 + OS4/Sigma",
+   "commande": "p1 admin sigma review|prepare|qualification-dossiers|validate|collect ; p1 gouvernance sigma-domains|sigma-tooling",
+   "parametres": "--help de chaque sous-commande",
+   "preconditions": "Dossiers C132/mesures indépendantes pour toute qualification",
+   "resultat": "Avis et dossiers consultatifs",
+   "limites": "Matrice P1 (14/12) — accès client : CLI technique locale ; qualification : Tests OS4 et traduction IR cibles conserves ; écart restant : Aucun lien du signal readonly vers contrat d action etabli",
+   "preuves": "Hash des dossiers de mesures",
+   "rejouee_dans_la_demonstration_du_22_12": true,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 9,
+   "nom": "Construction/réparation via Obsidure",
+   "fonction_native": "periphery.agents.obsidure_native_* + obsidia_candidate_patch_v1 (BUILD09)",
+   "commande": "fonctions projet creer|voir|modifier|comparer|affecter|verifier|preparer|resultats (contrat BUILD09 versionné ; préparation par l'exécuteur Obsidure natif : création, ajout ou réparation de fonction ; tests fonctionnels --tests en bac à sable) ; p1 admin build review --request … --execution-dir … (autorisation requise pour tout effet réel)",
+   "parametres": "--request --execution-dir",
+   "preconditions": "Candidat uniquement ; intégration par les rails gouvernés",
+   "resultat": "Proposition de construction/réparation en mémoire",
+   "limites": "Matrice P1 (14/12) — accès client : CLI developpeur ; qualification : Qualification historique de propositions ; écart restant : Liaison intake->audit/proposition ; 24/12 : bac à sable = processus isolé et dossier jetable, SANS confinement réseau ni système de fichiers ; application réelle toujours exclue (KX108 et décision humaine).",
+   "preuves": "CandidatePatchSpec, rapports BUILD09",
+   "rejouee_dans_la_demonstration_du_22_12": true,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": true,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": false,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 10,
+   "nom": "Sélection des capacités et exécuteurs",
+   "fonction_native": "obsidia_capability_graph_v0 (branches JarJar g3–g7, hors périmètre P1 actuel)",
+   "commande": "fonctions capacites liste | fonctions capacites resoudre --format F --mandat M.json [--domaine D] [--journal J] [--ecriture = simple demande, n'accorde aucun droit] [--ressource R]",
+   "parametres": "Mandat JSON (formats, domaines, expiration)",
+   "preconditions": "—",
+   "resultat": "Capacité sélectionnée comme CANDIDAT dans le mandat et en bonne santé ; sinon refus motivé (pas de mandat, hors mandat, expiré, indisponible)",
+   "limites": "Matrice P1 (14/12) — accès client : Interne, pas d API client ; qualification : Route/refus et graphe verifies ; écart restant : Pas de resolution operationnelle par capacite ou sante",
+   "preuves": "P1_FEATURE_JOURNEYS.json (parcours réel rejoué par `fonctions parcours 10`)",
+   "rejouee_dans_la_demonstration_du_22_12": false,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 11,
+   "nom": "Binder et permissions d'exécution",
+   "fonction_native": "obsidia_p1_admin_cli_v1 pre|post|transaction|writer|c132",
+   "commande": "p1 admin pre status|submit ; post … ; transaction spine ; writer preflight|…",
+   "parametres": "--help de chaque sous-commande",
+   "preconditions": "Demande PRE persistée ; clés/attestations selon la commande",
+   "resultat": "États PRE/POST, plans writer en lecture seule",
+   "limites": "Matrice P1 (14/12) — accès client : CLI technique ; qualification : Compilation Lean stricte; vecteurs formels compares au Python ; écart restant : Correspondance runtime et contrat natif d action non etablis",
+   "preuves": "Fiches de décision K1 (HMAC)",
+   "rejouee_dans_la_demonstration_du_22_12": false,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": true,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 12,
+   "nom": "CLI et API client",
+   "fonction_native": "obsidia_p1_cli_v1 (ce point d'entrée) + CLI du produit",
+   "commande": "p1 zones | p1 commandes | p1 produit …",
+   "parametres": "—",
+   "preconditions": "Serveur local pour la zone « produit »",
+   "resultat": "Accès terminal aux fonctions P1",
+   "limites": "Matrice P1 (14/12) — accès client : CLI locale; API authentifiee absente ; qualification : CLI historique, pas de deploiement client ; écart restant : API versionnee, quotas, isolation ; 24/12 : contrat complet livré (P1_FUNCTION_REFERENCE_V1.json : 62 commandes de la zone fonctions + 8 zones natives) et inventaire P1_API_INVENTORY_V1.json (serveur local : 222 routes, 52 adaptateurs) ; aucune API supplémentaire construite.",
+   "preuves": "—",
+   "rejouee_dans_la_demonstration_du_22_12": false,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 13,
+   "nom": "Attentes, refus et reprise",
+   "fonction_native": "obsidia_governance_cli_v1 (HOLD/refus) + replay",
+   "commande": "fonctions mission suspendre|decision|reprendre|verifier-reprise NOM (reprise effective après redémarrage, checkpoint persisté) ; organisation project-change (projection)",
+   "parametres": "--operation",
+   "preconditions": "Aucune",
+   "resultat": "Mission reprise avec checkpoint persisté, ou refus constitutionnel (sans HOLD, sans décision humaine, dépôt dérivé)",
+   "limites": "Matrice P1 (14/12) — accès client : CLI locale ; qualification : Refus cibles, reprise non qualifiee ; écart restant : Suivi d etat et reprise idempotente",
+   "preuves": "Hash de la réponse",
+   "rejouee_dans_la_demonstration_du_22_12": true,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": true,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 14,
+   "nom": "Restitution des résultats",
+   "fonction_native": "obsidia_product_admin_journey_v1 (export, explain, evidence)",
+   "commande": "p1 organisation export|explain|evidence --input <enveloppe JSON C1+BUILD02-04> --at <date ISO avec fuseau> [--output <nouveau fichier>]",
+   "parametres": "--output (jamais d'écrasement)",
+   "preconditions": "Fichier de sortie inexistant",
+   "resultat": "Rapport lisible (json, texte, markdown)",
+   "limites": "Matrice P1 (14/12) — accès client : Outils locaux seulement ; qualification : Demo locale, restitution client non qualifiee ; écart restant : Schema client et politique confidentialite",
+   "preuves": "Hash du rapport",
+   "rejouee_dans_la_demonstration_du_22_12": false,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 15,
+   "nom": "Audit, preuves et replay",
+   "fonction_native": "obsidia_governance_cli_v1 merkle|r8-inspect ; organisation replay|evidence",
+   "commande": "p1 gouvernance merkle --sha256 … ; p1 gouvernance r8-inspect … ; p1 organisation replay --target-operation overview",
+   "parametres": "--sha256 (≥2) ; --target-operation",
+   "preconditions": "Empreintes SHA-256 valides",
+   "resultat": "Racine Merkle ; inspection de reçu R8 ; rejeu documentaire",
+   "limites": "Matrice P1 (14/12) — accès client : CLI technique ; qualification : Integrite structurelle; anti-rollback externe non requalifie ; écart restant : Journal intake->PRE->POST->replay, temoin externe",
+   "preuves": "Racine Merkle, reçus R8",
+   "rejouee_dans_la_demonstration_du_22_12": true,
+   "etats": {
+    "disponible": true,
+    "qualifie_en_sandbox": true,
+    "appelable_en_cli": true,
+    "autorisation_requise": false,
+    "refus_legitime_observe": false,
+    "non_construit": false
+   },
+   "categories_finales": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": true,
+    "manquante": false
+   }
+  }
+ ],
+ "_etats": "Disponible = module présent ; qualifié en sandbox = tests ou démonstrateurs verts ; appelable en CLI = commande listée et jouable ; autorisation requise = l'effet réel exige une décision KX108/approbation ; refus légitime observé = le système refuse faute de preuves (HOLD, MISSING_INFORMATION) ; non construit = pas de composant P1 (fonction 10 : graphe de capacités hors périmètre P1 actuel ; fonction 7 : workflows via le serveur du produit seulement). Attribution prudente par le rédacteur, à valider.",
+ "_parcours": "Qualification réelle : python obsidia_p1_cli_v1.py fonctions parcours [N] ; critères de contrat par fonctionnalité dans P1_FEATURE_JOURNEYS.json."
+}

@@ -1,0 +1,400 @@
+{
+ "autorite_fabriquee_detectee": 0,
+ "campagne": "P1-OPERATIONAL-01-LONGITUDINAL",
+ "chaine_de_versions_intacte": true,
+ "conformes": 13,
+ "digest_normalise": "b7228ec369e3bbcb4facf4ccbcf70267ac6abad365e30424b237eb509cba4e02",
+ "donnees": "FICTIVES — simulation organisationnelle de laboratoire, pas une qualification de production",
+ "ecarts": [],
+ "etapes": 12,
+ "etat_final": {
+  "org_sha256": "ff5b15651298426299ed173cc963c47f8e69ee6d881ffdff241de9706b8de181",
+  "tete_journal": "ed9aaba839e55393a345965e6c229d0d3305ec3f5b6035d7cf689385329cbca8",
+  "versions": 19
+ },
+ "par_niveau": {
+  "construire": 0,
+  "gouverner": 12,
+  "optimiser": 0
+ },
+ "passage": "003",
+ "receipt_sha256": "21295244e571d0e7fd77ff743a1685d9799e311f3f56d5a1abd5286d61275795",
+ "refus_legitimes_attendus": 0,
+ "ruptures_de_continuite": [],
+ "schema": "P1_CAMPAIGN_RECEIPT_V1",
+ "steps": [
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions memoire creer --session sess-q --relation actor-mia,mission-q-audit,DIRECT,STRONG,proof:fictif-1 --persister",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "5927ba117c24b9402b28e9a6a5b7d4119d684ee17bad1e31e7ad7520365a6d00",
+    "tete_journal": "4d73e99e671cf1356a22757000d0809f0d89f479143124e9e3ee86509a4bbbd9",
+    "versions": 18
+   },
+   "fonctionnalites": [
+    13
+   ],
+   "fonctions": [
+    "C16"
+   ],
+   "id": "C5-01",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "mémoire : checkpoint et association de session persistée",
+   "premiere_ligne": "Checkpoint + association de session : SESSION_CHECKPOINT_ASSOCIATION_PERSISTED",
+   "sortie_sha256": "86d4278e167362e59a60bcc593e3df2e2a1200e70b2145f1a7e93fd61a7098ff"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions memoire session-retrouver --session sess-q",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "5927ba117c24b9402b28e9a6a5b7d4119d684ee17bad1e31e7ad7520365a6d00",
+    "tete_journal": "4d73e99e671cf1356a22757000d0809f0d89f479143124e9e3ee86509a4bbbd9",
+    "versions": 18
+   },
+   "fonctionnalites": [
+    13
+   ],
+   "fonctions": [
+    "C16"
+   ],
+   "id": "C5-02",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "après redémarrage (nouveau processus) : la session est retrouvée, aucune autorité restaurée",
+   "premiere_ligne": "Session sess-q : checkpoint 81cb8afff62b3bdca31adaf66e4b3f406e63544855385a7ca35ccaf27b0e1e88 retrouvé (CONTINUITY_CANDIDATES_AVAILABLE).",
+   "sortie_sha256": "d9f8c6cc238caa1c68e15c4409fb1dbd4d5e86ab3dc6afc32d7cec43de057061"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions mission etat q-borne-2",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "5927ba117c24b9402b28e9a6a5b7d4119d684ee17bad1e31e7ad7520365a6d00",
+    "tete_journal": "4d73e99e671cf1356a22757000d0809f0d89f479143124e9e3ee86509a4bbbd9",
+    "versions": 18
+   },
+   "fonctionnalites": [
+    13
+   ],
+   "fonctions": [
+    "C21"
+   ],
+   "id": "C5-03",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "après redémarrage : état de la mission bornée successeur",
+   "premiere_ligne": "Mission q-borne-2 (msn-5fd3d163c8520a87f0aa7b3a4d3a1850) : état WORKTREE_BOUND · révision 2 · statut de projection PROJECTION_OK",
+   "sortie_sha256": "5f62e4f583cae09f26f90540de3f0e441684f91ef6dc161184c2b15be8c2c158"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions mission etat q-borne",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "5927ba117c24b9402b28e9a6a5b7d4119d684ee17bad1e31e7ad7520365a6d00",
+    "tete_journal": "4d73e99e671cf1356a22757000d0809f0d89f479143124e9e3ee86509a4bbbd9",
+    "versions": 18
+   },
+   "fonctionnalites": [
+    13
+   ],
+   "fonctions": [
+    "C21"
+   ],
+   "id": "C5-04",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "après redémarrage : l'ancienne mission reste close",
+   "premiere_ligne": "Mission q-borne (msn-c7b90fbd6805ea6b0aeb1c47704a5887) : état ABORTED · révision 4 · statut de projection PROJECTION_OK",
+   "sortie_sha256": "f8614c02d0e9b346cbc73c95c4feb7fb8185fa91e2280753d625282a1f6980a4"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "organisation assignments --input {ORG} --at 2026-12-15T10:00:00Z --format json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "5927ba117c24b9402b28e9a6a5b7d4119d684ee17bad1e31e7ad7520365a6d00",
+    "tete_journal": "4d73e99e671cf1356a22757000d0809f0d89f479143124e9e3ee86509a4bbbd9",
+    "versions": 18
+   },
+   "fonctionnalites": [
+    5
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "C5-05",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "conservation : l'affectation révoquée l'est toujours",
+   "premiere_ligne": "{",
+   "sortie_sha256": "c23dcd48ed938727287827776857d18741bdcf0980244d17ff9a93b6bf9ad357"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "organisation delegations --input {ORG} --at 2026-12-16T10:00:00Z --format json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "5927ba117c24b9402b28e9a6a5b7d4119d684ee17bad1e31e7ad7520365a6d00",
+    "tete_journal": "4d73e99e671cf1356a22757000d0809f0d89f479143124e9e3ee86509a4bbbd9",
+    "versions": 18
+   },
+   "fonctionnalites": [
+    5
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "C5-06",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "conservation : la délégation révoquée n'est toujours pas en vigueur",
+   "premiere_ligne": "{",
+   "sortie_sha256": "be144225db5029e13b062570aa76dbc956ef06ca23650f12e2181396ca6fd0f8"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions organisation restaurer --entree {ORG} --version 8",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "ff5b15651298426299ed173cc963c47f8e69ee6d881ffdff241de9706b8de181",
+    "tete_journal": "ed9aaba839e55393a345965e6c229d0d3305ec3f5b6035d7cf689385329cbca8",
+    "versions": 19
+   },
+   "fonctionnalites": [
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "C5-07",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "restauration non destructive d'une version antérieure",
+   "premiere_ligne": "Contenu de la version 8 rétabli comme NOUVELLE version 19 (aucune version supprimée).",
+   "sortie_sha256": "10b9b9d96ee807ffe9a35617a07e73b87b89c4bc8be87c84d484ef98b0d72e56"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions organisation comparer --entree {ORG} --v1 8 --v2 1",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "ff5b15651298426299ed173cc963c47f8e69ee6d881ffdff241de9706b8de181",
+    "tete_journal": "ed9aaba839e55393a345965e6c229d0d3305ec3f5b6035d7cf689385329cbca8",
+    "versions": 19
+   },
+   "fonctionnalites": [
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "C5-08",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "comparaison de l'état restauré et de l'état avant restauration",
+   "premiere_ligne": "Comparaison native des missions v8 → v1 : ajoutées [] · retirées [] · modifiées []",
+   "sortie_sha256": "82f68aa82be98b2735aceeb3a310927754eb8b73dcfe8c7f9f7dcadd05497242"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions organisation historique --entree {ORG}",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "ff5b15651298426299ed173cc963c47f8e69ee6d881ffdff241de9706b8de181",
+    "tete_journal": "ed9aaba839e55393a345965e6c229d0d3305ec3f5b6035d7cf689385329cbca8",
+    "versions": 19
+   },
+   "fonctionnalites": [
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "C5-09",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "audit final : chaîne de versions intacte après restauration",
+   "premiere_ligne": "19 version(s) · chaîne de hachage INTACTE",
+   "sortie_sha256": "bb610fbdcd0d1636aaa2fdee161bc876242951bef7b4b418b54c6d98c7e370ce"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "organisation evidence --input {ORG} --at 2026-12-15T10:00:00Z --format json",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "ff5b15651298426299ed173cc963c47f8e69ee6d881ffdff241de9706b8de181",
+    "tete_journal": "ed9aaba839e55393a345965e6c229d0d3305ec3f5b6035d7cf689385329cbca8",
+    "versions": 19
+   },
+   "fonctionnalites": [
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "C5-10",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "preuves natives de l'organisation",
+   "premiere_ligne": "{",
+   "sortie_sha256": "a2e7973d4fde34edbaa27ada31e8aa9d4dc2d9f20c9345827259515a95ffab59"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions ancrage etat",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "ff5b15651298426299ed173cc963c47f8e69ee6d881ffdff241de9706b8de181",
+    "tete_journal": "ed9aaba839e55393a345965e6c229d0d3305ec3f5b6035d7cf689385329cbca8",
+    "versions": 19
+   },
+   "fonctionnalites": [
+    15
+   ],
+   "fonctions": [
+    "C26"
+   ],
+   "id": "C5-11",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "ancrage : état du contrat de fraîcheur (aucun témoin installé)",
+   "premiere_ligne": "Aucun témoin enregistré.",
+   "sortie_sha256": "259c1c81494302ac4cde8423abdedb58115d9da1ad57779c623c68a74ffa4afe"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "fonctions criteres",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "ff5b15651298426299ed173cc963c47f8e69ee6d881ffdff241de9706b8de181",
+    "tete_journal": "ed9aaba839e55393a345965e6c229d0d3305ec3f5b6035d7cf689385329cbca8",
+    "versions": 19
+   },
+   "fonctionnalites": [
+    15
+   ],
+   "fonctions": [
+    "C1"
+   ],
+   "id": "C5-12",
+   "nature": "ok",
+   "niveau": "gouverner",
+   "objet": "critères de couverture des 15 fonctionnalités",
+   "premiere_ligne": "150 critères attendus · démontrés 115 · non applicables 35 · non démontrés 0 · total 150",
+   "sortie_sha256": "ea6049bdb9fa2766def0eb46166d42e57ce2ae950fc22e077aa6c692d5254be0"
+  },
+  {
+   "absent_presents": [],
+   "attendus": [
+    0
+   ],
+   "autorite_fabriquee": 0,
+   "code": 0,
+   "commande": "(état persistant)",
+   "conforme": true,
+   "contient_manquants": [],
+   "cycle": "C5",
+   "etat_apres": {
+    "org_sha256": "ff5b15651298426299ed173cc963c47f8e69ee6d881ffdff241de9706b8de181",
+    "tete_journal": "ed9aaba839e55393a345965e6c229d0d3305ec3f5b6035d7cf689385329cbca8",
+    "versions": 19
+   },
+   "fonctionnalites": [],
+   "fonctions": [],
+   "id": "C5-FIN",
+   "nature": "ok",
+   "niveau": "-",
+   "objet": "empreinte de fin de cycle",
+   "premiere_ligne": "",
+   "sortie_sha256": null
+  }
+ ]
+}

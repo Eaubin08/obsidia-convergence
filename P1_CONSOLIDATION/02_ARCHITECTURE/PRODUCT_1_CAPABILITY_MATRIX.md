@@ -281,3 +281,18 @@ Native metadata was re-read through COM, WinMD, GIRepository and an allowlisted 
 - Gio D-Bus: 34/34 bounded binary profiles pass, generated invalid candidates are rejected, and the typed IR-tree reconstruction does not retain source blobs or send messages to the bus.
 - Codex2 interop: exact equality AST seam was profile-tested; unsupported interval predicates remain opaque. Codex2 archive was read-only.
 - No canonical IR token added; KX108_ONLY, FREEZE=HOLD, RELEASE=HOLD; no commit/push/reset/stash.
+
+
+---
+## MISE À JOUR DU 24/12/2026 (état intégré dans `main`) — l'historique ci-dessus est conservé
+Les lignes datées du 14/12 décrivent l'état de l'époque. État actuel, par fonctionnalité (source : `P1_CAPABILITY_REGISTRY.json`, `P1_FEATURE_JOURNEYS.json`) :
+| N° | Fonctionnalité | Ce qui a changé depuis le 14/12 | Reste |
+|---|---|---|---|
+| 3 | Traducteurs industriels | commande dédiée `fonctions traducteurs catalogue|traduire|relire` ; sorties scellées et relues | pas d'accès client distant |
+| 4-5 | Organisations, acteurs | création et modification de déclarations (`fonctions organisation`), historique chaîné, restauration, diagnostic | identité non authentifiée |
+| 6 | Délégation et missions | déclaration, modification versionnée, mission bornée native persistante | pas d'effet réel |
+| 7 | Workflows | `fonctions workflow` sans serveur : création, modification, validation, affectation candidate ; exécution = HOLD | pas de workflow client |
+| 9 | Construction / réparation | `fonctions projet` : contrat BUILD09 versionné, affectation, mandat, préparation Obsidure en mémoire | application réelle = KX108 + humain |
+| 10 | Sélection des capacités | résolveur non souverain par mandat, domaine, droits, ressources, santé | pas de santé distante |
+| 13 | Attentes, refus, reprise | reprise effective (HOLD, décision humaine, checkpoint, redémarrage) | laboratoire |
+Aucune de ces évolutions ne confère d'accès client réel ni ne lève un HOLD : compteurs officiels inchangés (accès client 1/15, bout en bout 0/15).

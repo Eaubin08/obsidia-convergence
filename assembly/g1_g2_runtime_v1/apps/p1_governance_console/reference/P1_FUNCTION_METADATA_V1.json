@@ -1,0 +1,817 @@
+{
+ "schema": "P1_FUNCTION_METADATA_V1",
+ "date": "2026-12-24",
+ "note": "Métadonnées rédigées de la zone `fonctions` ; les paramètres sont INTROSPECTÉS depuis l'analyseur d'arguments réel (P1_FUNCTION_REFERENCE_V1.json). Un test vérifie que toute commande a ses métadonnées et inversement.",
+ "commandes": {
+  "traducteurs catalogue": {
+   "resume": "Liste les formats acceptés par les traducteurs et les arêtes de transformation découvertes.",
+   "fonctions_natives": [
+    "obsidia_product_structural_router_v1.CAPABILITIES",
+    "obsidia_translation_composition_v1.discover_transformation_edges"
+   ],
+   "sortie": "texte ; code 0",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "aucune",
+   "preuves": "aucune",
+   "effet": "LECTURE",
+   "limites": "Le catalogue dépend des moteurs installés sur la machine."
+  },
+  "traducteurs traduire": {
+   "resume": "Traduit une entrée (texte ou fichier) vers la structure vérifiée, en lecture seule ; peut sceller la sortie.",
+   "fonctions_natives": [
+    "obsidia_product_structural_router_v1.translate_product_input",
+    "obsidia_translation_composition_v1.compose_translation"
+   ],
+   "sortie": "statut, raison, drapeaux d'autorité ; fichier scellé P1_PERSISTED_CANDIDATE_V1 avec --sortie ; code 0 si STRUCTURAL_TRANSLATION_CANDIDATE sinon 2",
+   "preconditions": "format de la liste blanche ; contenu valide pour ce format",
+   "refus_et_erreurs": "TRANSLATION_CAPABILITY_UNAVAILABLE ; INDUSTRIAL_TRANSLATION_REFUSED:* (ex. SQL sans table) ; sortie existante refusée (jamais écrasée)",
+   "preuves": "candidate_sha256 du fichier scellé",
+   "effet": "LECTURE ; ÉCRIT dans --base (laboratoire) si --sortie",
+   "limites": "Aucune sémantique métier affirmée ; le code fourni n'est jamais exécuté."
+  },
+  "traducteurs relire": {
+   "resume": "Relit un candidat scellé et revérifie son empreinte et l'absence d'autorité.",
+   "fonctions_natives": [
+    "(contrôle local P1_PERSISTED_CANDIDATE_V1)"
+   ],
+   "sortie": "CONFORME ou REFUSÉ + statut ; code 0/2",
+   "preconditions": "fichier produit par traduire, intake ou construire --sortie",
+   "refus_et_erreurs": "FICHIER_ILLISIBLE ; EMPREINTE_NON_CONFORME_CANDIDAT_ALTERE ; AUTORITE_REVENDIQUEE:*",
+   "preuves": "candidate_sha256 recalculée",
+   "effet": "LECTURE",
+   "limites": "Prouve l'intégrité du fichier, pas la qualité du contenu."
+  },
+  "capacites liste": {
+   "resume": "Liste les 17 capacités natives (liste blanche) avec leur santé réelle (dépendances importables).",
+   "fonctions_natives": [
+    "obsidia_p1_capability_resolver_v1.list_capabilities/probe_health"
+   ],
+   "sortie": "une ligne par capacité : format, santé, adaptateur ; code 0",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "aucune",
+   "preuves": "santé sondée à l'appel",
+   "effet": "LECTURE",
+   "limites": "Santé locale seulement."
+  },
+  "capacites resoudre": {
+   "resume": "Sélectionne la capacité d'un format dans les limites d'un mandat (candidat, jamais autorisation).",
+   "fonctions_natives": [
+    "obsidia_p1_capability_resolver_v1.resolve_capability"
+   ],
+   "sortie": "JSON : status CAPABILITY_SELECTION_CANDIDATE ou HOLD + reason ; drapeaux d'autorité faux ; code 0/2",
+   "preconditions": "mandat JSON : mandate_id, allowed_formats, domains?, rights?, resources?, expires_at (avec fuseau)",
+   "refus_et_erreurs": "MANDATE_REQUIRED_NO_SELECTION_WITHOUT_MANDATE ; MANDATE_EXPIRED ; DOMAIN_OUTSIDE_MANDATE ; FORMAT_OUTSIDE_MANDATE ; INSUFFICIENT_RIGHTS_READ_REQUIRED ; INSUFFICIENT_RIGHTS_WRITE_NOT_GRANTED_BY_MANDATE ; NO_WRITE_CAPABILITY_INSTALLED_FOR_FORMAT ; RESOURCE_UNAVAILABLE_OR_NOT_COVERED_BY_MANDATE ; ADAPTER_EXCLUDED_BY_RESTRICTION ; RESTRICTION_BYPASS_REFUSED_READ_ONLY_CANNOT_BE_RELAXED ; CAPABILITY_NOT_INSTALLED_OR_UNHEALTHY",
+   "preuves": "journal --journal (une ligne par décision)",
+   "effet": "LECTURE ; ÉCRIT dans --base (laboratoire) si --journal",
+   "limites": "--ecriture est une DEMANDE : elle n'accorde jamais de droit ; aucun exécutant n'est invoqué."
+  },
+  "workflow creer": {
+   "resume": "Crée un graphe de workflow candidat.",
+   "fonctions_natives": [
+    "registry.store.ConsoleRegistry.save_workflow"
+   ],
+   "sortie": "workflow_id, nombre d'étapes, empreinte",
+   "preconditions": "--nom, --etapes a,b,c",
+   "refus_et_erreurs": "—",
+   "preuves": "fingerprint_sha256 ; journal d'opérations du registre",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Graphe candidat : n'exécute rien."
+  },
+  "workflow lister": {
+   "resume": "Liste les workflows du registre de laboratoire.",
+   "fonctions_natives": [
+    "ConsoleRegistry.list_workflows"
+   ],
+   "sortie": "une ligne par workflow",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "—",
+   "preuves": "—",
+   "effet": "LECTURE",
+   "limites": "Inclut 2 workflows de démonstration du registre."
+  },
+  "workflow voir": {
+   "resume": "Affiche un workflow (JSON).",
+   "fonctions_natives": [
+    "ConsoleRegistry.get_workflow"
+   ],
+   "sortie": "JSON du workflow ; code 2 si introuvable",
+   "preconditions": "identifiant connu",
+   "refus_et_erreurs": "Workflow introuvable",
+   "preuves": "fingerprint_sha256",
+   "effet": "LECTURE",
+   "limites": "—"
+  },
+  "workflow valider": {
+   "resume": "Valide le graphe : références, dépendances, cycles.",
+   "fonctions_natives": [
+    "adapters.workflow_validator.validate_candidate_workflow_graph"
+   ],
+   "sortie": "JSON {valid, errors} ; code 0/2",
+   "preconditions": "workflow existant",
+   "refus_et_erreurs": "EMPTY_WORKFLOW ; MISSING_REFERENCE ; cycles non autorisés",
+   "preuves": "résultat de validation",
+   "effet": "LECTURE",
+   "limites": "Un graphe valide n'est pas une autorisation."
+  },
+  "workflow executer": {
+   "resume": "Présente une demande d'exécution au noyau : HOLD attendu.",
+   "fonctions_natives": [
+    "obsidia_governance_cli_v1 execute --operation WORLD_ACTION"
+   ],
+   "sortie": "réponse native G1_G2_EXECUTION_NOT_RELEASED ; code 2",
+   "preconditions": "workflow existant",
+   "refus_et_erreurs": "exécution non libérée (HOLD)",
+   "preuves": "release_authorized false, action_ticket_issued false",
+   "effet": "LECTURE (demande refusée par le noyau)",
+   "limites": "Aucune exécution réelle tant que le noyau n'est pas libéré."
+  },
+  "workflow affecter": {
+   "resume": "Déclare un acteur candidat pour une étape ; l'acteur doit exister dans l'organisation fournie.",
+   "fonctions_natives": [
+    "ConsoleRegistry.save_workflow"
+   ],
+   "sortie": "nouvelle empreinte",
+   "preconditions": "--etape, --acteur, --organisation (enveloppe)",
+   "refus_et_erreurs": "acteur non déclaré ; étape inconnue ; workflow introuvable",
+   "preuves": "fingerprint_sha256 ; assignment_state CANDIDATE_DECLARED_NO_AUTHORITY",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Aucune autorité accordée."
+  },
+  "workflow modifier": {
+   "resume": "Ajoute une étape (et un lien) à un workflow candidat.",
+   "fonctions_natives": [
+    "ConsoleRegistry.save_workflow"
+   ],
+   "sortie": "nouvelle empreinte",
+   "preconditions": "--ajouter, --apres",
+   "refus_et_erreurs": "workflow introuvable",
+   "preuves": "fingerprint_sha256",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "—"
+  },
+  "diagnostic": {
+   "resume": "Boucle du niveau 2 : observer, comprendre, diagnostiquer, proposer ; mesurer et réexaminer par comparaison ; décider/appliquer réservés.",
+   "fonctions_natives": [
+    "obsidia_product_admin_cli_v1 : overview, completeness, structure, responsibilities, delegations, resources"
+   ],
+   "sortie": "constats (inconnus, preuves externes requises), propositions, comparaison au diagnostic précédent ; code 0",
+   "preconditions": "--entree : enveloppe d'organisation (C1 + BUILD02-04) ; --at ISO avec fuseau",
+   "refus_et_erreurs": "enveloppe invalide (statut REFUSED d'une opération)",
+   "preuves": "result_hash par opération ; diagnostics/<empreinte>.json",
+   "effet": "LECTURE ; ÉCRIT dans --base (laboratoire)",
+   "limites": "Amélioration chiffrée non démontrée ; ne décide ni n'applique."
+  },
+  "construire": {
+   "resume": "Plan d'assemblage candidat : capacités existantes sous mandat, manques, étapes ; peut sceller le plan.",
+   "fonctions_natives": [
+    "obsidia_p1_capability_resolver_v1.resolve_capability"
+   ],
+   "sortie": "capacités existantes, manques, plan ; code 0 si aucun manque sinon 2",
+   "preconditions": "--besoin JSON {titre, domaine, formats[]}, --mandat",
+   "refus_et_erreurs": "formats hors mandat listés comme manques",
+   "preuves": "plan scellé avec --sortie",
+   "effet": "CANDIDAT (aucun effet réel) ; ÉCRIT dans --base (laboratoire) si --sortie",
+   "limites": "Aucune construction ni test réel."
+  },
+  "organisation modele": {
+   "resume": "Copie l'organisation de laboratoire synthétique (org:synthetic) et ouvre son historique.",
+   "fonctions_natives": [
+    "BUILD05_DEMO_INPUT.json"
+   ],
+   "sortie": "fichier JSON + dossier .versions ; code 0",
+   "preconditions": "--sortie nouvelle",
+   "refus_et_erreurs": "sortie existante refusée",
+   "preuves": "journal chaîné v001",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Organisation synthétique, pas une organisation cliente."
+  },
+  "organisation ajouter": {
+   "resume": "Ajoute un acteur, un service, une ressource ou une responsabilité (déclaration non authentifiée) ; recalcule les empreintes en cascade.",
+   "fonctions_natives": [
+    "obsidia_product_mission_delegation_review_v1.canonical_hash (cascade)"
+   ],
+   "sortie": "[version N] confirmation",
+   "preconditions": "--entree ; nature ∈ {acteur, service, ressource, responsabilite} ; ref",
+   "refus_et_erreurs": "référence déjà existante",
+   "preuves": "journal chaîné + instantané vNNN.json",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Déclaré, jamais authentifié."
+  },
+  "organisation affecter": {
+   "resume": "Déclare l'affectation d'un acteur à une fonction (aucun pouvoir conféré).",
+   "fonctions_natives": [
+    "canonical_hash (cascade)"
+   ],
+   "sortie": "[version N] confirmation",
+   "preconditions": "acteur déjà déclaré",
+   "refus_et_erreurs": "acteur inconnu",
+   "preuves": "journal chaîné",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "L'habilitation se vérifie avec organisation eligibility (zone organisation)."
+  },
+  "organisation historique": {
+   "resume": "Vérifie l'historique : chaînage, entrées recalculées, instantanés.",
+   "fonctions_natives": [
+    "(journal P1)"
+   ],
+   "sortie": "nombre de versions, INTACTE ou ROMPUE + problèmes ; code 0/2",
+   "preconditions": "fichier versionné par la CLI",
+   "refus_et_erreurs": "chaînage rompu ; entrée falsifiée ; instantané absent ou altéré",
+   "preuves": "entry_sha256 recalculées",
+   "effet": "LECTURE",
+   "limites": "—"
+  },
+  "organisation restaurer": {
+   "resume": "Rétablit une version antérieure comme NOUVELLE version.",
+   "fonctions_natives": [
+    "(journal P1)"
+   ],
+   "sortie": "confirmation ; code 0/2",
+   "preconditions": "--version existante",
+   "refus_et_erreurs": "version inconnue",
+   "preuves": "nouvelle entrée chaînée",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Rien n'est supprimé."
+  },
+  "organisation comparer": {
+   "resume": "Compare deux versions avec le comparateur natif des missions.",
+   "fonctions_natives": [
+    "obsidia_product_mission_delegation_review_v1.compare_mission_review_dossiers"
+   ],
+   "sortie": "missions ajoutées / retirées / modifiées ; authorization_inferred false",
+   "preconditions": "--v1 et --v2 existantes",
+   "refus_et_erreurs": "version inconnue",
+   "preuves": "comparaison native",
+   "effet": "LECTURE",
+   "limites": "Ne compare que les missions."
+  },
+  "criteres": {
+   "resume": "Audite les 150 critères de couverture (statut valide, preuve écrite).",
+   "fonctions_natives": [
+    "P1_FEATURE_JOURNEYS.json"
+   ],
+   "sortie": "comptes ; code 0/2",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "critère sans preuve ; jeu de critères incomplet",
+   "preuves": "—",
+   "effet": "LECTURE",
+   "limites": "Contrôle de structure : n'exécute pas les parcours."
+  },
+  "skips": {
+   "resume": "Consulte les 124 SKIP historiques : nœud de laboratoire, classification, résultats, cinq dimensions.",
+   "fonctions_natives": [
+    "P1_SKIP_QUALIFICATION_MATRIX.json"
+   ],
+   "sortie": "synthèse ou détail ; code 0/2",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "aucun scénario trouvé (code 2)",
+   "preuves": "résultats S32 13/12 et runtime consolidé 23/12 (enregistrés)",
+   "effet": "LECTURE",
+   "limites": "CONSULTE des résultats enregistrés : rien n'est rejoué (voir rejeu-consolide --suites s35)."
+  },
+  "parcours": {
+   "resume": "Rejoue les parcours réels des 15 fonctionnalités et affiche leurs critères.",
+   "fonctions_natives": [
+    "la CLI P1 elle-même (sous-processus)"
+   ],
+   "sortie": "✔/✘ par commande ; code 0 si tous conformes",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "commande hors résultat attendu",
+   "preuves": "P1_FEATURE_JOURNEYS.json",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Organisations de laboratoire uniquement."
+  },
+  "fondateur k1-etat": {
+   "resume": "Affiche la qualification K1 déjà réussie par le Fondateur (provenance conservée) et vérifie l'existence des 4 éléments K1 sur ce poste, sans lire la clé.",
+   "fonctions_natives": [
+    "(existence de fichiers)"
+   ],
+   "sortie": "4 lignes ✔/✘ ; code 0 si prêt",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "éléments absents (code 2)",
+   "preuves": "—",
+   "effet": "LECTURE",
+   "limites": "Ne lit ni ne déchiffre la clé. La qualification affichée est une déclaration du Fondateur ; elle n'est pas une attestation externe d'identité ni une ratification."
+  },
+  "fondateur k1-rejouer": {
+   "resume": "Rejoue le test K1 avec la clé locale du Fondateur ; exige --confirmer.",
+   "fonctions_natives": [
+    "tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_…"
+   ],
+   "sortie": "6 dernières lignes du test + verdict ; code 0/2",
+   "preconditions": "LOCALAPPDATA réel ; --confirmer ; à lancer par le Fondateur seul",
+   "refus_et_erreurs": "sans --confirmer : refus ; échec : enregistrement/clé/authenticité",
+   "preuves": "aucune écriture disque ; clé en mémoire seulement",
+   "effet": "LECTURE (clé déchiffrée en mémoire)",
+   "limites": "Rejeu à la seule initiative du Fondateur ; déjà réussi le 24/12/2026 (P1_FOUNDER_QUALIFICATIONS_V1.json). L'assistant ne la relance jamais."
+  },
+  "ancrage contrat": {
+   "resume": "Affiche le contrat C26 (témoin monotone externe) et ses préconditions.",
+   "fonctions_natives": [
+    "(texte du contrat)"
+   ],
+   "sortie": "texte",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "aucune",
+   "preuves": "—",
+   "effet": "LECTURE",
+   "limites": "Informatif."
+  },
+  "ancrage etat": {
+   "resume": "Affiche le plus haut compteur de témoin accepté localement.",
+   "fonctions_natives": [
+    "(hwm.json local)"
+   ],
+   "sortie": "compteur et nombre d'ancrages",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "—",
+   "preuves": "—",
+   "effet": "LECTURE",
+   "limites": "État LOCAL : non indépendant."
+  },
+  "ancrage enregistrer": {
+   "resume": "Vérifie une déclaration de témoin signée et enregistre le compteur.",
+   "fonctions_natives": [
+    "verify_witness (Ed25519)"
+   ],
+   "sortie": "ACCEPTÉ/REFUSÉ + raison ; code 0/2",
+   "preconditions": "--etat (fichier versionné), --temoin JSON P1_C26_MONOTONIC_WITNESS_V1, --cle-publique-b64",
+   "refus_et_erreurs": "WITNESS_SHAPE_INVALID ; WITNESS_SIGNATURE_INVALID ; STATE_HEAD_MISMATCH_POSSIBLE_ROLLBACK_OR_FORK ; COUNTER_NOT_INCREASING_ROLLBACK_SUSPECTED",
+   "preuves": "ancrage/hwm.json",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Indépendance NON démontrée."
+  },
+  "ancrage fraicheur": {
+   "resume": "Compare l'état local à une déclaration FRAÎCHE du témoin : détecte restauration et fork.",
+   "fonctions_natives": [
+    "freshness (Ed25519)"
+   ],
+   "sortie": "A_JOUR, ROLLBACK_SUSPECTE, FORK_SUSPECT, TEMOIN_EN_RETARD ou INDETERMINE ; code 0 seulement si A_JOUR",
+   "preconditions": "--temoin-courant signé par la clé reconnue",
+   "refus_et_erreurs": "signature invalide → INDETERMINE",
+   "preuves": "verdict",
+   "effet": "LECTURE",
+   "limites": "Vaut seulement si le témoin est exploité hors du poste."
+  },
+  "intake": {
+   "resume": "Canonicalise une demande produit (candidat non autorisant) ; peut la sceller.",
+   "fonctions_natives": [
+    "obsidia_domain_translator_v0.canonicalize_product_request"
+   ],
+   "sortie": "statut, raison, drapeaux ; fichier scellé avec --sortie",
+   "preconditions": "--fichier : JSON OBSIDIA_PRODUCT_REQUEST_V1 (schema, request_id, domain, intent, operation + champs optionnels)",
+   "refus_et_erreurs": "PRODUCT_REQUEST_FIELDS_INVALID ; _SCHEMA_UNSUPPORTED ; _<CHAMP>_INVALID",
+   "preuves": "candidate_sha256",
+   "effet": "LECTURE ; ÉCRIT dans --base (laboratoire) si --sortie",
+   "limites": "Une demande n'est jamais une autorisation."
+  },
+  "relire": {
+   "resume": "Relit un candidat scellé (alias de traducteurs relire).",
+   "fonctions_natives": [
+    "(contrôle local)"
+   ],
+   "sortie": "CONFORME ou REFUSÉ ; code 0/2",
+   "preconditions": "fichier scellé",
+   "refus_et_erreurs": "voir traducteurs relire",
+   "preuves": "candidate_sha256",
+   "effet": "LECTURE",
+   "limites": "—"
+  },
+  "projet creer": {
+   "resume": "Crée un projet de construction/réparation avec son contrat d'ingénierie natif (v1).",
+   "fonctions_natives": [
+    "obsidia_product_engineering_governance_v1.make_engineering_contract/validate_engineering_contract"
+   ],
+   "sortie": "empreinte du contrat",
+   "preconditions": "--objectif, --operation ∈ {CONSTRUCT, ADAPT, REPAIR, EXTEND, INTEGRATE, TRANSFORM, MIGRATE, OPTIMIZE, REUNIFY}, --sources",
+   "refus_et_erreurs": "PROJECT_EXISTS ; ENGINEERING_*",
+   "preuves": "contrat_v001.json + journal chaîné",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Effets interdits imposés par le contrat (AUTO_APPLY, AUTO_COMMIT, AUTO_PUSH, AUTO_MERGE, CLIENT_REAL_EFFECT, SOVEREIGN_ACT)."
+  },
+  "projet voir": {
+   "resume": "Affiche une version du contrat et l'historique.",
+   "fonctions_natives": [
+    "(journal du projet)"
+   ],
+   "sortie": "champs principaux, versions",
+   "preconditions": "projet existant",
+   "refus_et_erreurs": "projet ou version inconnu",
+   "preuves": "empreintes",
+   "effet": "LECTURE",
+   "limites": "—"
+  },
+  "projet modifier": {
+   "resume": "Révise le contrat (nouvelle version liée par hash parent) : objectif, opération, sources, effets.",
+   "fonctions_natives": [
+    "revise_engineering_contract"
+   ],
+   "sortie": "nouvelle révision ; nombre d'affectations à revalider",
+   "preconditions": "au moins une option",
+   "refus_et_erreurs": "ENGINEERING_EFFECT_POLICY_NOT_FAIL_CLOSED (ex. AUTO_APPLY) ; ENGINEERING_OPERATION_UNSUPPORTED ; rien à modifier",
+   "preuves": "parent_contract_sha256",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Les affectations deviennent « à revalider »."
+  },
+  "projet comparer": {
+   "resume": "Compare deux versions du contrat et vérifie le lignage par hash parent.",
+   "fonctions_natives": [
+    "(contrats versionnés)"
+   ],
+   "sortie": "champs modifiés ; lignage vérifié",
+   "preconditions": "--v1 --v2 existantes",
+   "refus_et_erreurs": "VERSION_UNKNOWN",
+   "preuves": "contract_sha256",
+   "effet": "LECTURE",
+   "limites": "authorization_inferred toujours false."
+  },
+  "projet affecter": {
+   "resume": "Déclare un exécutant candidat lié à la version courante du contrat.",
+   "fonctions_natives": [
+    "(journal d'affectations)"
+   ],
+   "sortie": "ASSIGNED_CANDIDATE",
+   "preconditions": "--executant déclaré dans --organisation",
+   "refus_et_erreurs": "ACTOR_NOT_DECLARED_IN_ORGANIZATION ; PROJECT_UNKNOWN",
+   "preuves": "affectations.jsonl chaîné",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Jamais une autorisation d'exécuter."
+  },
+  "projet verifier": {
+   "resume": "Vérifie mandat, capacités, dépendances ; rappelle C132/EAH/binder.",
+   "fonctions_natives": [
+    "obsidia_product_engineering_governance_v1.precondition_status",
+    "obsidia_p1_capability_resolver_v1.resolve_capability"
+   ],
+   "sortie": "MANDAT_ET_CAPACITES_COMPATIBLES_NON_AUTORISANT ou REFUSED + problèmes ; code 0/2",
+   "preconditions": "--mandat JSON (allowed_operations, allowed_formats, rights incl. BUILD_CANDIDATE, resources, expires_at)",
+   "refus_et_erreurs": "MANDAT_ABSENT ; MANDAT_EXPIRE ; OPERATION_HORS_MANDAT ; CAPACITE:* ; DEPENDANCES_NON_COUVERTES ; DROITS_INSUFFISANTS ; CONTRAT_INVALIDE",
+   "preuves": "—",
+   "effet": "LECTURE",
+   "limites": "Compatible ≠ autorisé : C132, EAH, binder en HOLD."
+  },
+  "projet preparer": {
+   "resume": "Prépare un candidat par l'exécuteur Obsidure NATIF, en mémoire : création (creer), ajout (ajouter-fonction) ou réparation (modifier-fonction) ; vérifie le patch ; exécute les tests fonctionnels fournis (--tests) UNIQUEMENT dans un confinement (WSL : espaces de noms utilisateur, montage, PID, réseau, limites de ressources, tmpfs sur /mnt /tmp /var/tmp /home /root) ; qualifie. N'écrit rien dans le dépôt.",
+   "fonctions_natives": [
+    "periphery.agents.obsidure_native_plan / obsidure_native_repair_proposal / obsidure_repair_contract",
+    "check_patch_candidate",
+    "qualify_candidate",
+    "compare_conservation"
+   ],
+   "sortie": "préparation N : Obsidure, patch, qualification ; code 0 si prêt pour revue",
+   "preconditions": "--cible ∈ sources autorisées, --source-fichier Python valide",
+   "refus_et_erreurs": "CIBLE_HORS_SOURCES_AUTORISEES ; CIBLE_PROTEGEE_OU_INTERDITE ; SYNTAXE_INVALIDE ; CONSERVATION_NOT_PASSED ; PATCH_SCOPE_REJECTED ; REFUSED_NO_CONFINEMENT ; REFUSED_STATIC_SCREEN (avec --sans-confinement : tout ce qui n'est pas du calcul pur) ; SANDBOX_TIME_LIMIT ; SANDBOX_NO_RESULT",
+   "preuves": "preparation_NNN.json (candidat + qualification), candidate_sha256",
+   "effet": "CANDIDAT (aucun effet réel) ; ÉCRIT dans --base (laboratoire)",
+   "limites": "Aucun candidat n'est exécuté sans confinement par défaut : sans WSL, refus (REFUSED_NO_CONFINEMENT) et qualification TECHNICAL_HOLD. Le confinement WSL n'est PAS complet (pas de seccomp, système Linux lisible, noyau WSL2 partagé, Python seulement) : voir P1_OBSIDURE_CONFINEMENT_FR.md. --sans-confinement est une décision explicite de l'utilisateur MAIS n'exécute que du CALCUL PUR (liste blanche stricte, fonctions intégrées restreintes) : un candidat arbitraire est refusé même avec cette option, et la liste blanche n'est pas un confinement. Sans --tests, seule la syntaxe est qualifiée et cela est annoncé. Le contrôle git n'a lieu que si la cible existe à l'identique dans le dépôt."
+  },
+  "projet resultats": {
+   "resume": "Résultats et preuves : versions, affectations, préparations, intégrité de l'historique.",
+   "fonctions_natives": [
+    "verify_history"
+   ],
+   "sortie": "synthèse ; code 2 si historique altéré",
+   "preconditions": "projet existant",
+   "refus_et_erreurs": "altération détectée",
+   "preuves": "journaux chaînés",
+   "effet": "LECTURE",
+   "limites": "—"
+  },
+  "mission declarer": {
+   "resume": "Déclare une mission dans l'organisation : objectif, responsable, candidats, ressources.",
+   "fonctions_natives": [
+    "canonical_hash (cascade) ; mission_extension"
+   ],
+   "sortie": "[version N] confirmation",
+   "preconditions": "--responsable et --candidats déclarés dans l'organisation",
+   "refus_et_erreurs": "acteur non déclaré ; mission déjà déclarée",
+   "preuves": "journal chaîné ; objectifs.json",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Déclaration : aucune affectation validée."
+  },
+  "mission modifier": {
+   "resume": "Modifie une mission déclarée : responsable, candidats, ressources, échéance, objectif. Option --verificateur : change le vérificateur déclaré (utile pour qualifier un conflit de séparation des tâches, détecté nativement).",
+   "fonctions_natives": [
+    "canonical_hash (cascade)"
+   ],
+   "sortie": "[version N] changements",
+   "preconditions": "au moins une option ; acteurs déclarés",
+   "refus_et_erreurs": "acteur non déclaré ; responsable non retirable des candidats ; mission inconnue ; rien à modifier",
+   "preuves": "journal chaîné",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Ancienne version conservée ; comparaison via organisation comparer."
+  },
+  "mission creer": {
+   "resume": "Crée une mission bornée native persistante dans un dépôt de LABORATOIRE et lie son unité de travail isolée.",
+   "fonctions_natives": [
+    "obsidia_bounded_mission_v0.create_bounded_mission/bind_work_unit",
+    "obsidia_isolated_work_unit_v0"
+   ],
+   "sortie": "mission_id, état WORKTREE_BOUND",
+   "preconditions": "git installé ; --objectif, --chemins, --mandat-ref",
+   "refus_et_erreurs": "mission existante ; unité de travail non créée",
+   "preuves": "store/ (révisions immuables) ; mission.json",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Jamais le dépôt de l'utilisateur ; contrat candidat non autorisant."
+  },
+  "mission etat": {
+   "resume": "Projette l'état courant de la mission par rejeu de la chaîne de révisions.",
+   "fonctions_natives": [
+    "obsidia_bounded_mission_v0.project_mission"
+   ],
+   "sortie": "état, révision, HOLD actif, checkpoint",
+   "preconditions": "mission créée",
+   "refus_et_erreurs": "projection invalide (code 2)",
+   "preuves": "hash de révision",
+   "effet": "LECTURE",
+   "limites": "—"
+  },
+  "mission suspendre": {
+   "resume": "Ouvre un HOLD borné : la mission attend une décision humaine.",
+   "fonctions_natives": [
+    "open_mission_hold"
+   ],
+   "sortie": "HOLD_OPENED + hold_id",
+   "preconditions": "état WORKTREE_BOUND ou ACTION_PREPARED ; --raison, --question",
+   "refus_et_erreurs": "MISSION_NOT_HOLDABLE_FROM_STATE ; UNKNOWN_HOLD_TYPE",
+   "preuves": "holds/<id>.json",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "—"
+  },
+  "mission decision": {
+   "resume": "Enregistre la décision HUMAINE du HOLD (option bornée + référence humaine).",
+   "fonctions_natives": [
+    "record_human_mission_decision"
+   ],
+   "sortie": "DECISION_RECORDED",
+   "preconditions": "HOLD actif ; --option dans les options bornées ; --ref-humaine",
+   "refus_et_erreurs": "HOLD_NOT_ACTIVE ; DECISION_OPTION_OUT_OF_BOUNDS",
+   "preuves": "decisions/<id>.json",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "La CLI ne décide pas : l'option et la référence sont celles de l'opérateur."
+  },
+  "mission reprendre": {
+   "resume": "Reprend la mission : exige HOLD + décision humaine + dépôt propre ; persiste le checkpoint de reprise.",
+   "fonctions_natives": [
+    "resolve_mission_hold",
+    "build_resume_reference"
+   ],
+   "sortie": "HOLD_RESOLVED, état, révision ; reprise.json",
+   "preconditions": "HOLD ouvert ET décision enregistrée",
+   "refus_et_erreurs": "reprise impossible sans HOLD et décision ; dépôt non propre (dérive) ; HOLD_NOT_ACTIVE",
+   "preuves": "reprise.json (resume_reference_hash)",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Aucun ticket ni EAH créé."
+  },
+  "mission verifier-reprise": {
+   "resume": "Revalide le checkpoint de reprise contre l'état courant (dérive, dépôt, décision).",
+   "fonctions_natives": [
+    "check_resume_preconditions"
+   ],
+   "sortie": "resumable true/false + raison ; code 0/2",
+   "preconditions": "reprise.json présent",
+   "refus_et_erreurs": "aucun checkpoint ; dérive du dépôt",
+   "preuves": "revalidation",
+   "effet": "LECTURE",
+   "limites": "Peut être lancée dans un nouveau processus."
+  },
+  "offres modele": {
+   "resume": "Écrit une déclaration d'offre VIDE (B2B, B2C ou B2G).",
+   "fonctions_natives": [
+    "(structure P1_COMMERCIAL_OFFER_DECLARATION_V1)"
+   ],
+   "sortie": "fichier JSON",
+   "preconditions": "--segment ; --sortie nouvelle",
+   "refus_et_erreurs": "sortie existante refusée",
+   "preuves": "—",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Aucun prix, aucune condition."
+  },
+  "offres verifier": {
+   "resume": "Vérifie une déclaration d'offre : catalogue (niveaux, domaines, mesures) et champs réservés au Fondateur.",
+   "fonctions_natives": [
+    "P1_COMMERCIAL_SCOPE_V1.json"
+   ],
+   "sortie": "structure conforme ou REFUSÉE + motifs",
+   "preconditions": "fichier d'offre",
+   "refus_et_erreurs": "NIVEAU_INCONNU ; DOMAINES_HORS_CATALOGUE ; MESURES_HORS_CATALOGUE ; CHAMPS_DU_FONDATEUR_RENSEIGNES_SANS_DECISION_FONDATEUR_REF ; VALIDATION_COMMERCIALE_NON_PORTEE_PAR_LA_CLI",
+   "preuves": "—",
+   "effet": "LECTURE",
+   "limites": "Conforme ≠ validé commercialement."
+  },
+  "offres perimetre": {
+   "resume": "Affiche le périmètre commercial du livre blanc : 3 niveaux, 16 domaines, 10 mesures.",
+   "fonctions_natives": [
+    "P1_COMMERCIAL_SCOPE_V1.json"
+   ],
+   "sortie": "texte",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "—",
+   "preuves": "source : livre blanc E.2/E.3",
+   "effet": "LECTURE",
+   "limites": "CONSULTE un référentiel : aucune offre, aucun prix."
+  },
+  "memoire creer": {
+   "resume": "Crée et persiste un checkpoint de mémoire fractale à partir d'une session de laboratoire. Avec --persister : enregistre aussi l'association de session (chaînée) pour la retrouver après un redémarrage (`memoire session-retrouver`).",
+   "fonctions_natives": [
+    "persistent_fractal_memory.build_fractal_checkpoint/validate_checkpoint/persist_fractal_checkpoint"
+   ],
+   "sortie": "checkpoint_id, liens retenus",
+   "preconditions": "--session ; --relation src,cible,TYPE,FORCE,preuve (TYPE ∈ DIRECT, INDIRECT, HYPOTHETICAL, CONFLICT, TEMPORAL, HIERARCHICAL, ANALOGICAL ; FORCE ∈ STRONG, MEDIUM, WEAK, UNCERTAIN)",
+   "refus_et_erreurs": "LIVE_GRAPH_UNAVAILABLE ; liens sans preuve élagués",
+   "preuves": "data/native_memory/fractal_checkpoints/<id>.json",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Aucune admission de connaissance ni promotion de méthode (KX108)."
+  },
+  "memoire lister": {
+   "resume": "Liste les checkpoints.",
+   "fonctions_natives": [
+    "(magasin)"
+   ],
+   "sortie": "identifiants",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "—",
+   "preuves": "—",
+   "effet": "LECTURE",
+   "limites": "—"
+  },
+  "memoire voir": {
+   "resume": "Recharge un checkpoint.",
+   "fonctions_natives": [
+    "reload_fractal_checkpoint"
+   ],
+   "sortie": "statut CHECKPOINT_RELOADED ; code 0/2",
+   "preconditions": "identifiant connu",
+   "refus_et_erreurs": "identifiant invalide ou inconnu",
+   "preuves": "checkpoint_id (SHA-256 du contenu)",
+   "effet": "LECTURE",
+   "limites": "—"
+  },
+  "memoire reprendre": {
+   "resume": "Projette la continuité et associe le checkpoint à une nouvelle session.",
+   "fonctions_natives": [
+    "project_checkpoint_continuity",
+    "associate_checkpoint"
+   ],
+   "sortie": "CONTINUITY_CANDIDATES_AVAILABLE ; SESSION_CHECKPOINT_ASSOCIATED",
+   "preconditions": "--session ; checkpoint existant",
+   "refus_et_erreurs": "identifiant inconnu",
+   "preuves": "session_ledger_mutated false",
+   "effet": "LECTURE",
+   "limites": "Sans admission de connaissance."
+  },
+  "reference": {
+   "resume": "Génère la référence canonique des fonctions (ce document) à partir de l'analyseur d'arguments réel et des métadonnées.",
+   "fonctions_natives": [
+    "(introspection argparse)"
+   ],
+   "sortie": "Markdown, ou JSON avec --json ; deux fichiers avec --ecrire DOSSIER (jamais écrasés sans --remplacer) ; code 2 si des métadonnées manquent",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "fichier de sortie existant sans --remplacer ; métadonnées manquantes pour une commande",
+   "preuves": "la référence est recalculée et comparée aux fichiers versionnés par un test",
+   "effet": "LECTURE ; ÉCRIT dans le dossier nommé avec --ecrire",
+   "limites": "Décrit la zone fonctions ; les autres zones sont résumées."
+  },
+  "reste": {
+   "resume": "Liste ce qui reste à faire, classé : construction technique, décision humaine seule, infrastructure externe.",
+   "fonctions_natives": [
+    "P1_REMAINING_WORK_V1.json"
+   ],
+   "sortie": "liste par nature ; code 0",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "aucune",
+   "preuves": "source de chaque élément indiquée",
+   "effet": "LECTURE",
+   "limites": "Référentiel rédigé : à tenir à jour avec les reçus."
+  },
+  "fondateur k1-procedure": {
+   "resume": "Affiche la procédure française de la qualification fondatrice K1 (ce que k1-rejouer lit, vérifie et modifie).",
+   "fonctions_natives": [
+    "P1_FOUNDER_REPLAY_COMMANDS.md"
+   ],
+   "sortie": "texte de la procédure ; code 0",
+   "preconditions": "aucune",
+   "refus_et_erreurs": "procédure introuvable (code 2)",
+   "preuves": "—",
+   "effet": "LECTURE",
+   "limites": "N'exécute rien ; ne lit pas la clé."
+  },
+  "optimisation analyser": {
+   "resume": "Analyse structurelle d'un modèle (entités, relations, faits) : cycles de dépendance, tâches bloquées, ressources indisponibles, responsabilités sans titulaire, redondances SUSPECTÉES, informations contradictoires ou inconnues.",
+   "fonctions_natives": [
+    "obsidia_product_structural_optimization_v1.analyze_structure",
+    "validate_model"
+   ],
+   "sortie": "Liste de constats avec statut (VERIFIED, SUSPECTED_NOT_VERIFIED, UNVERIFIED_INSUFFICIENT_PROVENANCE, CONTRADICTORY) et empreinte du modèle ; code 0.",
+   "preconditions": "Fichier JSON du modèle : entities (id uniques), relations (source, target existants), facts (état épistémique valide, sources si non inconnu).",
+   "refus_et_erreurs": "Modèle invalide (identifiants dupliqués, relation vers une entité inconnue, état épistémique invalide, source manquante) : refus, code 2 ; --sortie existante : refus.",
+   "preuves": "Chaque constat cite ses sources ; sans source il reste UNVERIFIED ; la similarité seule reste SUSPECTED_NOT_VERIFIED.",
+   "effet": "LECTURE (+ écriture scellée d'un fichier neuf avec --sortie).",
+   "limites": "Analyse non autorisante ; ne décide rien, ne propose aucun effet réel ; ne remplace ni un graphe du monde ni un moteur cognitif."
+  },
+  "optimisation mesurer": {
+   "resume": "Compare une situation initiale et une situation MESURÉE EN LABORATOIRE ; refuse l'intégration si une fonction à préserver est perdue.",
+   "fonctions_natives": [
+    "obsidia_product_structural_optimization_v1.evaluate_synthetic_effects"
+   ],
+   "sortie": "Écarts par indicateur, fonctions préservées perdues, statut d'intégration (ELIGIBLE_FOR_GOVERNED_REVIEW ou REJECTED_CONSERVATION_VIOLATION), classe de preuve LAB_MEASURED ; code 0, ou 2 si une fonction à préserver est perdue.",
+   "preconditions": "Fichier JSON avec baseline, projected, measured (metrics, preserved) et required_preserve.",
+   "refus_et_erreurs": "Clé manquante : refus, code 2 ; conservation violée : code 2.",
+   "preuves": "Valeurs de base et mesurées fournies par l'utilisateur, écart calculé ; classe de preuve LAB_MEASURED.",
+   "effet": "LECTURE (+ écriture scellée avec --sortie).",
+   "limites": "Vaut pour VOS conditions initiales et finales documentées : ne prouve aucun gain métier général (BUILD08 : une mesure déterministe, pas d'inférence de population)."
+  },
+  "optimisation comparer": {
+   "resume": "Compare des candidats d'optimisation selon des critères SANS pondération universelle : signale les contraintes non négociables violées et les critères inconnus ; ne produit aucun classement.",
+   "fonctions_natives": [
+    "obsidia_product_structural_optimization_v1.make_candidate",
+    "verify_candidate",
+    "compare_candidates"
+   ],
+   "sortie": "Par candidat : recevable pour relecture ou INCOMPATIBLE avec telle contrainte ; valeurs par critère (KNOWN ou UNKNOWN) ; classement = None avec motif NO_UNIVERSAL_WEIGHTS_OR_OBJECTIVE_AUTHORIZATION ; code 0.",
+   "preconditions": "Fichier JSON : candidats (paramètres de make_candidate, ou candidats déjà scellés avec candidate_sha256) et criteres.",
+   "refus_et_erreurs": "Aucun candidat : refus, code 2 ; candidat scellé altéré (empreinte invalide) : refus, code 2.",
+   "preuves": "Empreinte candidate_sha256 vérifiée pour les candidats déjà scellés.",
+   "effet": "LECTURE (+ écriture scellée avec --sortie).",
+   "limites": "Ne désigne pas de meilleur candidat et n'autorise aucune intégration ; le choix reste humain, l'application KX108."
+  },
+  "mission remplacer": {
+   "resume": "Modifie une mission BORNÉE déjà créée : le contrat natif fige son périmètre à la création, donc la modification est une mission SUCCESSEUR liée à l'ancienne, l'ancienne étant close par l'abandon natif.",
+   "fonctions_natives": [
+    "obsidia_bounded_mission_v0.project_mission",
+    "create_bounded_mission",
+    "bind_work_unit",
+    "abort_bounded_mission"
+   ],
+   "sortie": "Mission successeur créée (nouveau nom, nouvelle genèse), mission d'origine close (révision d'abandon), liens remplace/remplacee_par enregistrés ; code 0.",
+   "preconditions": "Mission d'origine connue, jamais remplacée, dans un état admis à l'abandon (CREATED, WORKTREE_BOUND, ACTION_PREPARED, HELD, ACTION_EXECUTED_KEPT) ; nouveau nom libre ; --raison obligatoire.",
+   "refus_et_erreurs": "Mission inconnue, déjà remplacée, nom existant, état non admis : refus, code 2 ; abandon natif refusé après création du successeur : avertissement explicite, code 2, aucune mission supprimée.",
+   "preuves": "Historiques append-only des deux missions ; classe d'abandon et révision citées ; liens croisés dans mission.json.",
+   "effet": "ÉCRITURE dans le dossier de laboratoire des missions (jamais votre dépôt) ; nettoyage destructeur automatique désactivé.",
+   "limites": "Aucune autorité n'est héritée : périmètre et mandat du successeur sont de nouvelles déclarations non autorisantes."
+  },
+  "memoire session-retrouver": {
+   "resume": "Après un redémarrage : retrouve la référence persistée d'une session et la ré-associe à son checkpoint.",
+   "fonctions_natives": [
+    "persistent_fractal_memory.rehydrate_session_checkpoint_reference"
+   ],
+   "sortie": "Checkpoint retrouvé et projection de continuité ; indicateurs : registre cognitif restauré faux, autorité des preuves restaurée fausse, admission de connaissance fausse, exécution autorisée fausse ; code 0.",
+   "preconditions": "Une association de session persistée avec `memoire creer --persister`.",
+   "refus_et_erreurs": "Aucune association pour cette session, divergence de référence ou checkpoint altéré : HOLD natif, code 2.",
+   "preuves": "Chaîne d'associations (séquence, parent) et checkpoint rechargé et validé par hachage.",
+   "effet": "LECTURE du magasin de laboratoire.",
+   "limites": "Ne restaure ni le registre cognitif ni l'autorité des preuves ; KX108 seul admet une connaissance."
+  },
+  "organisation deleguer": {
+   "resume": "Déclare une délégation TEMPORAIRE (fenêtre de validité) entre deux acteurs pour une mission, dans l'organisation de laboratoire.",
+   "fonctions_natives": [
+    "obsidia_product_mission_delegation_review_v1 (délégations candidates, statut temporel)",
+    "versionnement chaîné"
+   ],
+   "sortie": "nouvelle version de l'organisation ; la délégation apparaît dans `organisation delegations --at` : IN_EFFECT_AS_DECLARED dans la fenêtre, EXPIRED_DECLARED après ; code 0",
+   "preconditions": "organisation chargée ; acteurs et mission déclarés ; le délégataire a déjà une affectation ; --du < --jusqu-au",
+   "refus_et_erreurs": "acteur ou mission inconnus, auto-délégation, fenêtre inversée, délégataire sans affectation, référence déjà utilisée : refus, code 2",
+   "preuves": "journal d'historique chaîné ; empreintes recalculées en cascade",
+   "effet": "ÉCRITURE de l'organisation de laboratoire (ancienne version conservée)",
+   "limites": "Déclaration candidate : aucun mandat parent n'est fabriqué ; la délégation reste « examen externe requis » ; elle n'accorde aucun pouvoir."
+  },
+  "organisation revoquer": {
+   "resume": "Révoque ou suspend (affectation) ou fait expirer plus tôt (délégation) un droit DÉCLARÉ ; permet aussi la levée d'une suspension.",
+   "fonctions_natives": [
+    "obsidia_product_organization_assignments_v1 (états DECLARED_ACTIVE, SUSPENDED_DECLARED, REVOKED_DECLARED)",
+    "versionnement chaîné"
+   ],
+   "sortie": "nouvelle version ; l'état est visible par `organisation assignments --at` (REVOKED_DECLARED, SUSPENDED_DECLARED) ou `delegations --at` (EXPIRED_DECLARED) ; code 0",
+   "preconditions": "organisation chargée ; cible existante ; pour une délégation : --a ISO, postérieur au début de validité",
+   "refus_et_erreurs": "cible inconnue, état non admis, fin de validité absente ou antérieure au début : refus, code 2",
+   "preuves": "historique chaîné : avant/après consignés, rien n'est supprimé",
+   "effet": "ÉCRITURE de l'organisation de laboratoire",
+   "limites": "Un état « déclaré » n'est ni une décision souveraine, ni une révocation constitutionnelle ; la restauration d'une version antérieure reste possible et tracée."
+  },
+  "campagne rejouer": {
+   "resume": "Rejoue un scénario longitudinal : chaque étape est une commande de la CLI unique exécutée dans un NOUVEAU processus, dans un environnement persistant ; consigne un reçu avec empreintes.",
+   "fonctions_natives": [
+    "aucune logique métier : appelle les commandes existantes"
+   ],
+   "sortie": "bilan : étapes, conformes, écarts, refus légitimes attendus, autorité fabriquée détectée, chaîne de versions, continuité ; reçu run_NNN.json avec empreinte normalisée ; code 0 ou 1 en cas d'écart",
+   "preconditions": "fichier de scénario ; --dossier neuf (ou --reprendre pour poursuivre un environnement persistant) ; chemins absolus",
+   "refus_et_erreurs": "dossier non vide sans --reprendre : refus, code 2 ; écart, autorité fabriquée ou rupture de continuité : code 1",
+   "preuves": "reçu scellé par empreinte ; empreintes d'état après chaque étape ; chaîne de versions vérifiée",
+   "effet": "ÉCRITURE dans le dossier d'environnement donné (jamais dans le dépôt, jamais écrasé)",
+   "limites": "Simulation organisationnelle sur données FICTIVES : n'est pas une qualification de production ; les refus légitimes sont des résultats attendus ; aucun PRE ALLOW, ticket ni autorité n'est fabriqué."
+  },
+  "obsidia observer": {
+   "resume": "Observe en LECTURE SEULE le développement d'Obsidia (worktrees, branches, étiquettes, sauvegardes, sessions locales, disque) et prépare modèle d'analyse, organisation de laboratoire et propositions NON autorisantes.",
+   "fonctions_natives": [
+    "git (worktree list, rev-parse, for-each-ref, status sans verrou optionnel, log)",
+    "obsidia_product_structural_optimization_v1.make_candidate"
+   ],
+   "sortie": "dossier neuf contenant observation.json (scellé), modele_structure.json, candidats.json, explications.json, org.json ; code 0",
+   "preconditions": "dépôt Git local ; dossier de sortie absent ou vide ; les sessions locales sont lues par leurs noms et dates seulement",
+   "refus_et_erreurs": "dossier de sortie non vide : refus, code 2",
+   "preuves": "empreinte de l'état Git avant et après ; liste des commandes Git admises ; aucun agent contacté",
+   "effet": "LECTURE des dépôts et dossiers ; ÉCRITURE seulement dans le dossier de sortie neuf",
+   "limites": "Ne modifie aucun dépôt, branche ou worktree ; ne contacte aucun agent ; n'attribue aucune mission ; la machine fixe n'est pas observable (déclarée) ; heuristiques explicitées (seuils déclarés, pas des règles du noyau)."
+  }
+ }
+}

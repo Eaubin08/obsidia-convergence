@@ -1,0 +1,33 @@
+{
+  "schema": "P1_ATSPI_TARGETED_APT_SIMULATION_20261215",
+  "environment": "Ubuntu 24.04 WSL2 / WSLg profile",
+  "apt_simulation": "apt-get -s --no-install-recommends install gir1.2-gtk-4.0 at-spi2-core",
+  "existing_dependency": {
+    "package": "at-spi2-core",
+    "version": "2.52.0-1build1",
+    "status": "already installed; simulation reports newest version"
+  },
+  "candidate_additional_packages": [
+    {"package":"gir1.2-gdkpixbuf-2.0","version":"2.42.10+dfsg-3ubuntu3.3","installed_kib":44,"download_bytes":9482},
+    {"package":"gir1.2-graphene-1.0","version":"1.10.8-3build2","installed_kib":52,"download_bytes":11146},
+    {"package":"gir1.2-gtk-4.0","version":"4.14.5+ds-0ubuntu0.10","installed_kib":882,"download_bytes":223160},
+    {"package":"gir1.2-harfbuzz-0.0","version":"8.3.0-2build2","installed_kib":188,"download_bytes":44488},
+    {"package":"gir1.2-pango-1.0","version":"1.52.1+ds-1build1","installed_kib":136,"download_bytes":34750},
+    {"package":"libcairo-script-interpreter2","version":"1.18.0-3build1","installed_kib":200,"download_bytes":60272},
+    {"package":"libgles2","version":"1.7.0-1build1","installed_kib":105,"download_bytes":17122},
+    {"package":"libgraphene-1.0-0","version":"1.10.8-3build2","installed_kib":147,"download_bytes":46224},
+    {"package":"libgtk-4-1","version":"4.14.5+ds-0ubuntu0.10","installed_kib":11979,"download_bytes":3295234},
+    {"package":"libgtk-4-common","version":"4.14.5+ds-0ubuntu0.10","installed_kib":6588,"download_bytes":1496922},
+    {"package":"libharfbuzz-gobject0","version":"8.3.0-2build2","installed_kib":175,"download_bytes":34332},
+    {"package":"libpangoxft-1.0-0","version":"1.52.1+ds-1build1","installed_kib":78,"download_bytes":20272},
+    {"package":"libxft2","version":"2.3.6-1build1","installed_kib":118,"download_bytes":45280}
+  ],
+  "estimated_additional_packages": 13,
+  "estimated_installed_size_mib": 20.21,
+  "estimated_download_size_mib": 5.09,
+  "purpose": "GTK 4 introspection and runtime for a controlled synthetic accessible application profile",
+  "limitation": "Package installation alone does not establish an active AT-SPI registry, WSLg display connectivity, or an accessible application. GTK version 4 was selected because its GI package is available; Gtk namespace support remains unqualified until installed and exercised.",
+  "installed": false,
+  "human_sudo_required_for_installation": true,
+  "installation_performed": false
+}

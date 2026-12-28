@@ -1,0 +1,26 @@
+{
+  "rules": [
+    {
+      "derivation": "implemented rule + exhaustive 8-bit tests",
+      "identity": "PYTHON_BYTES_U8",
+      "origin": "PUBLIC_STANDARD_LIBRARY_CONTRACT",
+      "source": "int.from_bytes/int.to_bytes API",
+      "status": "CONTRACT_DERIVED_AND_TESTED"
+    },
+    {
+      "derivation": "Lean 8-bit proofs + Python tests",
+      "identity": "I8_TWOS_COMPLEMENT",
+      "origin": "EXPLICIT_MATHEMATICAL_DEFINITION",
+      "source": "formula x if x<2^(w-1) else x-2^w",
+      "status": "FORMALIZED_BOUNDED"
+    },
+    {
+      "derivation": "single observed fixture; no generalization",
+      "identity": "fixture-add-constant-fold",
+      "origin": "NATIVE_TINYGRAD_TRACE",
+      "source": "Tinygrad 0.14.0 native graph_rewrite trace preserved in reports/tinygrad_native_rewrite_trace_20261215.json",
+      "status": "OBSERVED_NOT_INFERRED"
+    }
+  ],
+  "schema": "OBSIDIA_IR_LEARNED_RULES_PROVENANCE_V1"
+}

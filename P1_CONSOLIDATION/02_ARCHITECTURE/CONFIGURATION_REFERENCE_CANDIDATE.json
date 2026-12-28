@@ -1,0 +1,299 @@
+{
+  "config_manifests": [
+    {
+      "bytes": 625,
+      "path": "assembly/g1_g2_runtime_v1/DEPS_PORTABLE_C2_BRIDGE_MANIFEST.json",
+      "sha256": "a85b31aca320ffcb5085e942b6f0e553361801a4ebaf415a56d1e6731578a1b4"
+    },
+    {
+      "bytes": 700,
+      "path": "assembly/g1_g2_runtime_v1/DEPS_PORTABLE_C2_OBSIDURE_MANIFEST.json",
+      "sha256": "afb2ac192035df3e050cc94f5af224364cf47acf80b37d615378c6da3be0462d"
+    },
+    {
+      "bytes": 3839,
+      "path": "assembly/g1_g2_runtime_v1/DEPS_PORTABLE_IMPORT_MANIFEST.json",
+      "sha256": "a770f5de572fe95762b8678b0743c832aae253e4ceb9359020bbcdffb2011a68"
+    },
+    {
+      "bytes": 3190,
+      "path": "assembly/g1_g2_runtime_v1/portability_manifest_v1.json",
+      "sha256": "48456942cf30ffa643af6da132e8f63752f173f9f93e6592d19412aaa3ae6992"
+    },
+    {
+      "bytes": 3190,
+      "path": "assembly/g1_g2_runtime_v1/portability_manifest_v1.json",
+      "sha256": "48456942cf30ffa643af6da132e8f63752f173f9f93e6592d19412aaa3ae6992"
+    },
+    {
+      "bytes": 8820,
+      "path": "imports/k1-zero-vote-guard/IMPORT_MANIFEST.json",
+      "sha256": "8e7350c38fbb50b90295c51801eb66d6f1398e59f005bc360004373bf6032563"
+    },
+    {
+      "bytes": 5698,
+      "path": "imports/pc1-k1-v5-runtime/IMPORT_MANIFEST.json",
+      "sha256": "5c50690a278be153d77d3fc4b029e08614cee7619972bd572eeae5a05d89b39c"
+    },
+    {
+      "bytes": 2403,
+      "path": "imports/pc1-k1-v5-runtime-deps/IMPORT_MANIFEST.json",
+      "sha256": "47985bfcf89076b6b5f5edda89997f0d3f5d5a6190cb275e3d93607c168b5fa7"
+    },
+    {
+      "bytes": 55690,
+      "path": "imports/pc2-governance-g1-g2/IMPORT_MANIFEST.json",
+      "sha256": "9a543e2b7962af7b23500f4ddc1616f8d6e15d4a811a1de7cee62b24460c2a42"
+    }
+  ],
+  "environment": {
+    "authority": "candidate only",
+    "host": "DESKTOP-Q5MD7J7",
+    "os": "Windows-11-10.0.26300-SP0",
+    "packages_observed": {
+      "cryptography": "46.0.7",
+      "pytest": "9.0.3"
+    },
+    "python_command": "py -3",
+    "python_version": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]"
+  },
+  "excluded_values": [
+    "private keys",
+    "secrets",
+    "active register contents",
+    "USB protected material"
+  ],
+  "reference_head": "064c3e87192b84cb9d7bea2770ac70c83f8f8882",
+  "reproducibility": "The candidate Python packages are version-pinned in the local requirements lock and verified by the entrypoint. The entrypoint resolves paths relative to itself, checks the reference branch/HEAD and recorded manifest hashes, isolates site packages, pins import/cwd/temp settings per run, and stores regression output under 07_VALIDATION. Wheel artifact hashes and OS/Python installer reproducibility are not claimed.",
+  "runtime_root": "assembly/g1_g2_runtime_v1",
+  "schema": "OBSIDIA_P1_CONFIGURATION_REFERENCE_CANDIDATE_V1",
+  "entrypoint": {
+    "path": "P1_CONSOLIDATION/00_DIRECTION/p1_entrypoint.ps1",
+    "sha256": "2173330451aedab1fbd0c1b100bebf4e254ed232a4673dbf26756679c0698681",
+    "purpose": "preconditions, candidate environment, evidence/blocker consultation, native status, resume, candidate/global regression"
+  },
+  "candidate_environment": {
+    "python_version": "3.13.3",
+    "isolation": "venv with include-system-site-packages=false",
+    "venv_path": "P1_CONSOLIDATION/.candidate-venv-py313",
+    "requirements_lock": {
+      "path": "P1_CONSOLIDATION/00_DIRECTION/requirements-p1-candidate.lock",
+      "bytes": 610,
+      "sha256": "5bcb22784239921f28caba8469cb512ae956d17ea303c15b52116d5860f01c8d"
+    },
+    "installed_packages": {
+      "pip": "25.0.1",
+      "pytest": "9.0.3",
+      "iniconfig": "2.3.0",
+      "packaging": "24.2",
+      "pluggy": "1.6.0",
+      "Pygments": "2.19.1",
+      "colorama": "0.4.6",
+      "cryptography": "46.0.7",
+      "cffi": "2.0.0",
+      "pycparser": "2.22",
+      "fastapi": "0.115.14",
+      "starlette": "0.41.3",
+      "pydantic": "2.13.3",
+      "pydantic-core": "2.46.3",
+      "annotated-types": "0.7.0",
+      "typing-inspection": "0.4.2",
+      "typing_extensions": "4.15.0",
+      "anyio": "4.8.0",
+      "idna": "3.10",
+      "sniffio": "1.3.1",
+      "uvicorn": "0.46.0",
+      "click": "8.1.8",
+      "h11": "0.14.0",
+      "requests": "2.33.1",
+      "certifi": "2025.1.31",
+      "charset-normalizer": "3.4.1",
+      "urllib3": "2.3.0"
+    },
+    "working_directory": "runtime root is set by entrypoint",
+    "import_path": "PYTHONPATH is set to the absolute runtime root for each native call and restored after",
+    "temporary_data": "per-run unique folder under P1_CONSOLIDATION/07_VALIDATION; retained for provenance",
+    "authority": "candidate only; no services, active registries, secrets, or governed Writer"
+  },
+  "last_validation": {
+    "updated_utc": "2026-12-08T11:13:47.2885276Z",
+    "candidate_integration": {
+      "status": "PASS_WITH_CONDITIONAL_SKIPS",
+      "passed": 420,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 5,
+      "subtests_passed": 146,
+      "log": "P1_CONSOLIDATION/07_VALIDATION/P1_CANDIDATE_REGRESSION_44d9c2825712445c96251125915fc536.log",
+      "log_sha256": "5f5244e0de11721496ebdeae8587d0f10fdd9b4036002ee1ec68f52871aa1e7b"
+    },
+    "full_runtime": {
+      "status": "PASS_WITH_CONDITIONAL_SKIPS",
+      "passed": 478,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 130,
+      "subtests_passed": 146,
+      "log": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_b59bba03512d4117ab8a6435abd760d3.log",
+      "log_sha256": "3d20eaf113f38be8a7191d450f1a58d29ce0025e78b23deb396ffd29718fef5d"
+    }
+  },
+  "p1_s3_recovery": {
+    "entrypoint": "P1_CONSOLIDATION/00_DIRECTION/p1_entrypoint.ps1",
+    "modes": [
+      "Check",
+      "Init",
+      "Evidence",
+      "Blockers",
+      "Resume",
+      "P1Regression",
+      "Regression"
+    ],
+    "cwd_independent": true,
+    "environment": "isolated Python 3.13.3 candidate venv with pinned lock",
+    "conditional_c132_manifest": "P1_CONSOLIDATION/07_VALIDATION/PARCOURS_CONDITIONNELS_C132.json",
+    "do_not_run_regression_until": "trusted native C132 consumer, recognized issuer/revocation, qualified candidate rules and exact PRE dependencies available",
+    "no_temporary_shell_or_implicit_cwd_dependency": true
+  },
+  "native_authority_components": [
+    {
+      "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_genesis_g4q_v1.py",
+      "sha256": "f2f99a1156fbc81eef6e380c8fa6f3047dd431ed6dcd858d8fd5bcf62c9ec680",
+      "bytes": 69379,
+      "state": "candidate_only"
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_authority_registry_extension_v1.py",
+      "sha256": "20278bb45c19dc28b1bdf58f0bc548bd9b094383f7c01e4308d9f255545e2af5",
+      "bytes": 26388,
+      "state": "candidate_only"
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_vertical_convergence_v1.py",
+      "sha256": "bf2dad60c8bd57eb43a62defa49c7d351896011711e204e0952f898ffd1139f4",
+      "bytes": 19436,
+      "state": "candidate_only"
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_sigma_rule_measurements_v1.py",
+      "sha256": "e6e83669af5a9c1ca129cbe1f9315112332629db9681e7823d31145177930289",
+      "bytes": 49894,
+      "state": "candidate_only"
+    },
+    {
+      "path": "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_admin_cli_v1.py",
+      "sha256": "2c3e479373d2b0ea7a6f8a3a425e78a3da32551d0946d86661f82fde004d52ca",
+      "bytes": 116168,
+      "state": "candidate_only"
+    }
+  ],
+  "trust_configuration": {
+    "g4q_constituent_root_sha256": null,
+    "c132_constituent_root": null,
+    "origin_authority_resolver": "NOT_CONFIGURED",
+    "c675_extension_publisher": "NOT_SUPPORTED_BY_NATIVE_PUBLISHER",
+    "policy_recognition": "HOLD_without_constitutionally_pinned_root"
+  },
+  "p1_s4_entrypoint_routes": [
+    "founder g4q-admit",
+    "founder mandate-registration-request",
+    "founder mandate-stage",
+    "founder mandate-anchor-request",
+    "founder mandate-anchor-verify",
+    "founder mandate-chain-resolve",
+    "founder measurement-review"
+  ],
+  "updated_utc": "2026-12-08T17:52:09.792873+00:00",
+  "synthetic_c132_validation": {
+    "implemented_in": "assembly/g1_g2_runtime_v1/tests/integration/test_p1_s4_authority_chain_v1.py",
+    "status": "VERIFIED_LAB_ONLY",
+    "real_challenge_created": false,
+    "keys_persisted": false,
+    "production_policy_changed": false,
+    "independence_authenticated": false
+  },
+  "p1_s5": {
+    "authority_state": {
+      "KX108_AUTHORITY": "UNCHANGED",
+      "CONSTITUTION_RATIFIED": false,
+      "G4Q": "HOLD",
+      "LEGAL_VALIDATION": "PENDING",
+      "FREEZE": "HOLD",
+      "RELEASE": "HOLD"
+    },
+    "native_c675_publisher": {
+      "module": "C:\\Users\\User\\Downloads\\P1_C665001_C675000_G4Q_EXTERNAL_STATE_ANCHOR\\src\\g4q_external_state_anchor.py",
+      "class": "G4QExternalStateAnchorCandidate",
+      "method": "publish_anchor",
+      "extension_binding": "signed execution_context.p1_authority_mandate_snapshot",
+      "historical_snapshot_schema_preserved": true,
+      "sovereign_publication": false,
+      "source_sha256": "b01cb494afbcb2b933c8fbfb1b077d22f22c614d9c7afe34f50738f2c9d7f38a"
+    },
+    "native_c655": {
+      "producer": "G4QLabRegistry",
+      "candidate_event_path": "isolated lab adapter",
+      "sovereign_registrar_recognized": false,
+      "module": "C:\\Users\\User\\Downloads\\P1_C665001_C675000_G4Q_EXTERNAL_STATE_ANCHOR\\src\\g4q_lab_registry.py",
+      "source_sha256": "d4dfc2bd9c73a6879e5e80cf688f757d082ffcad077ba0ebff4bca0b25431c89"
+    },
+    "g4q_root": {
+      "configured": false,
+      "pinned_root_sha256": null,
+      "cli_supplied_roots_trusted": false
+    },
+    "c132_replay": {
+      "store": "CandidateSQLiteNonceStore",
+      "atomic_local_ledger": true,
+      "append_only_hash_chain": true,
+      "merkle_checkpoint": true,
+      "external_checkpoint_request_prepared": true,
+      "external_witness_recognized": false,
+      "hardware_monotonic_counter_available": false,
+      "rollback_resistance_proven": false,
+      "limitation": "SQLite, local hash/Merkle, and restorable backup are not anti-rollback proof"
+    },
+    "conditional_c132_paths": {
+      "count": 124,
+      "status": "NOT_DEMONSTRATED"
+    }
+  },
+  "p1_s6": {
+    "c875": {
+      "complete_mandate_map_match": true,
+      "temporal_validity_checked": true,
+      "explicit_revoked_status_rejected": true,
+      "mandate_revocation_contract_available": false,
+      "resolution_input_sha256": true
+    },
+    "c132": {
+      "local_integrity_status": "LOCAL_INTEGRITY_VERIFIED",
+      "external_anchor_status": "EXTERNAL_ANCHOR_PENDING",
+      "anti_rollback_status": "ANTI_ROLLBACK_NOT_PROVEN",
+      "event_ledger_binding": true,
+      "append_only_sql_guards": true,
+      "create_only_checkpoint_export": true,
+      "independent_witness_configured": false,
+      "hardware_monotonic_component_configured": false
+    },
+    "sigma_policy": "UNCHANGED",
+    "writer_post": "DISABLED"
+  },
+  "p1_s9_contextual_rule_interface": {
+    "entrypoint": "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_admin_cli_v1.py",
+    "commands": [
+      "contextual-rule declare",
+      "contextual-rule consume",
+      "contextual-rule lifecycle"
+    ],
+    "working_directory": "assembly/g1_g2_runtime_v1",
+    "input_schema": "OBSIDIA_CONTEXTUAL_RULE_CONTRACT_CANDIDATE_V1",
+    "candidate_artifacts_create_only": true,
+    "unknown_or_unrecognized_authority": "HOLD",
+    "sigma_registry_mutation": false,
+    "execution_authorized": false,
+    "laboratory_mode": "synthetic rule/context only; cannot be admitted by production Sigma/KX108",
+    "vertical_chain": "scripts/obsidia_p1_vertical_convergence_v1.py::evaluate_contextual_rule_vertical_chain",
+    "c875_consumer": "scripts/obsidia_p1_vertical_convergence_v1.py::resolve_c875_mandate_chain"
+  }
+}

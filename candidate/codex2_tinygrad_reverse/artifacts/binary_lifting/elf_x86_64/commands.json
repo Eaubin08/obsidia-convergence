@@ -1,0 +1,65 @@
+[
+  {
+    "stage": "clang_emit_llvm",
+    "argv": [
+      "/usr/bin/clang-18",
+      "-target",
+      "x86_64-pc-linux-gnu",
+      "-O1",
+      "-S",
+      "-emit-llvm",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.c",
+      "-o",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.ll"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "stage": "clang_compile_object",
+    "argv": [
+      "/usr/bin/clang-18",
+      "-target",
+      "x86_64-pc-linux-gnu",
+      "-O1",
+      "-fno-stack-protector",
+      "-fno-asynchronous-unwind-tables",
+      "-c",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.c",
+      "-o",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.o"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr": ""
+  },
+  {
+    "stage": "llvm_objdump",
+    "argv": [
+      "/usr/bin/llvm-objdump-18",
+      "-d",
+      "-r",
+      "--triple=x86_64-pc-linux-gnu",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.o"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "4ede5334753d99e06527be1fd4c47ab3f346f9d9ef3573a7d981fdbc3c032267",
+    "stderr": ""
+  },
+  {
+    "stage": "readelf",
+    "argv": [
+      "/usr/bin/readelf",
+      "-h",
+      "-S",
+      "-s",
+      "-r",
+      "-W",
+      "/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.o"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "65b8e0077e601e772221c5f3c06d97ef3702bc0c7e7a6664ca6e7605b59840cb",
+    "stderr": ""
+  }
+]

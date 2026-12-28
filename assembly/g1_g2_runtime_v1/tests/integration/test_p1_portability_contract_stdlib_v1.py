@@ -108,9 +108,14 @@ class PortabilityContractOnRealRuntime(unittest.TestCase):
                        "obsidia_mission_local_snapshot_v0",
                        "obsidia_mission_authority_v0"):
             self.assertEqual(by[module]["status"], P.AVAILABLE_PINNED, by[module])
-        # Aucune source canonique pour periphery.ecom_attestation, et agent_obsidure non intégré :
-        self.assertEqual(by["periphery.ecom_attestation"]["status"], P.MISSING)
-        self.assertEqual(by["periphery.agents.agent_obsidure"]["status"], P.MISSING)
+        # La source Obsidure présente est un candidat local différent de l'ABI
+        # canonique épinglée. Elle ne peut donc pas être présentée comme une
+        # source disponible et épinglée. Ecom V3 est un candidat présent sans pin dans le manifeste.
+        # La fermeture HOLD doit toujours signaler les deux écarts.
+        ecom = ROOT / "periphery/ecom_attestation.py"
+        self.assertEqual(_sha(ecom.read_bytes()), "d72a0528671203b08f707d1daccc443b4f0f47dfda86518b0b538cfe39ce77f2")
+        self.assertEqual(by["periphery.ecom_attestation"]["status"], P.UNPINNED_PRESENT)
+        self.assertEqual(by["periphery.agents.agent_obsidure"]["status"], P.HASH_DIVERGENT)
         self.assertFalse(res["portable_closure_verified"])
         self.assertEqual(res["status"], "HOLD")
         self.assertEqual(

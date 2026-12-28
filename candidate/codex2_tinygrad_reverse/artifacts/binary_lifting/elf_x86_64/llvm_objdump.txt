@@ -1,0 +1,20 @@
+
+/mnt/c/Users/User/obsidia-ir-tinygrad-reverse/candidate/codex2_tinygrad_reverse/artifacts/binary_lifting/elf_x86_64/controlled.o:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000000000000 <add_i32>:
+       0: 8d 04 37                     	leal	(%rdi,%rsi), %eax
+       3: c3                           	retq
+       4: 66 66 66 2e 0f 1f 84 00 00 00 00 00  	nopw	%cs:(%rax,%rax)
+
+0000000000000010 <sub_i32>:
+      10: 89 f8                        	movl	%edi, %eax
+      12: 29 f0                        	subl	%esi, %eax
+      14: c3                           	retq
+      15: 66 66 2e 0f 1f 84 00 00 00 00 00     	nopw	%cs:(%rax,%rax)
+
+0000000000000020 <mul_i32>:
+      20: 89 f8                        	movl	%edi, %eax
+      22: 0f af c6                     	imull	%esi, %eax
+      25: c3                           	retq

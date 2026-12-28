@@ -1,0 +1,104 @@
+{
+  "schema": "OBSIDIA_P1_S6_CHECKPOINT_V1",
+  "phase": "P1-S6",
+  "status": "LOCAL_TECHNICAL_CONTROLS_COMPLETE_WITH_CONSTITUENT_AND_EXTERNAL_HOLDS",
+  "created_utc": "2026-12-08T13:41:06.050429+00:00",
+  "workspace": "C:\\Users\\User\\obsidia-convergence-p1-build-repair",
+  "branch": "repair/p1-governed-build-convergence",
+  "head": "064c3e87192b84cb9d7bea2770ac70c83f8f8882",
+  "resume_source": "P1_CONSOLIDATION/00_DIRECTION/CHECKPOINT_GLOBAL.json",
+  "baseline_s5": {
+    "candidate_P1": "427 PASS, 5 SKIP",
+    "runtime": "485 PASS, 130 SKIP",
+    "conditional_c132_paths": 124
+  },
+  "s6_validation": {
+    "command": "python -m pytest -q tests/integration/test_p1_genesis_g4q_convergence_v1.py tests/integration/test_p1_s4_authority_chain_v1.py",
+    "working_directory": "assembly/g1_g2_runtime_v1",
+    "passed": 22,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log": "P1_CONSOLIDATION/07_VALIDATION/P1_S6_TARGETED_REGRESSION_67b407b9d226409f90bc8be43b2bd113.log",
+    "log_sha256": "3bf52bead81a24b0e19da0f216c4b0a3e944cac5dce2147055dde5384ab8d651",
+    "global_regression_rerun": false,
+    "prior_attempts": [
+      {
+        "log": "P1_CONSOLIDATION/07_VALIDATION/P1_S6_TARGETED_REGRESSION_1e279a928b994902ae6a94468ce556db.log",
+        "sha256": "90bce4ebd5be0f0d1d2e55dfa393ec0679f357ed782d32e67500e2b870d6bee5",
+        "result": "one test failed on C875 timestamp variable shadowing; fixed before final run"
+      }
+    ]
+  },
+  "technical_changes": [
+    "C875 requires exact complete mandate map and extension version/hash consistency from C675; checks validity windows, explicit revocation/suspension and deterministically hashes inputs.",
+    "C132 enforces ordinary append-only DB operations, validates event-to-ledger binding, exports checkpoints create-only and verifies a supplied signed external reference against checkpoint hash and continuity.",
+    "C132 outputs LOCAL_INTEGRITY_VERIFIED, EXTERNAL_ANCHOR_PENDING and ANTI_ROLLBACK_NOT_PROVEN as separate states.",
+    "Sovereign C655 mandate revocation contract remains unavailable and fail-closed; absence is not interpreted as not revoked."
+  ],
+  "modified_files": {
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_sigma_rule_measurements_v1.py": "de9147e849e58c0210050e21004d74fab5d94a29ae49ac5ca50a6e82533ed961",
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_vertical_convergence_v1.py": "24686e3622c4a4103ca34474fccd0aa8d56fe4d9ad53f37f9d217bac6c7197e9",
+    "assembly/g1_g2_runtime_v1/tests/integration/test_p1_s4_authority_chain_v1.py": "c4552c573b8a288d626f903f60858a539583b6516f0e36bf1523ab135cd29afd",
+    "assembly/g1_g2_runtime_v1/tests/integration/test_p1_genesis_g4q_convergence_v1.py": "7a806a8293affe38e20934b51cbfdefb20549f70c82210a556e5870501663539",
+    "P1_CONSOLIDATION/RAPPORT_TECHNIQUE_P1_S6.md": "1f95af169a801c3b4e3876e5058248675e93293596d229221e6196881057864a",
+    "P1_CONSOLIDATION/DECISIONS_FONDATEUR_A_TRANCHER.md": "949ba7cdbe09b3c38c56ed6f90aa5b8f74a428083b388573a7ecedd645775c2b",
+    "P1_CONSOLIDATION/PREUVES_EXTERNES_A_OBTENIR.md": "2287f2bc0548b591b113e39b06efb93bf88f14b3fb4dfc4742cd8dabb275a7af",
+    "P1_CONSOLIDATION/PROCEDURE_REPRISE_P1_S7.md": "73391586d603ba949833c26fd2c9a2e8c9a35e727b1dd5b15146c8234fc8a17c",
+    "P1_CONSOLIDATION/08_INTERVENTIONS_HUMAINES/PROCEDURE_UNIQUE_INTERVENTIONS_HUMAINES.md": "9a630a8626a37bbc818f232cbd0f3735912e6c1e65ae7b1b58cc6e7d5b0db909",
+    "P1_CONSOLIDATION/08_INTERVENTIONS_HUMAINES/DECISIONS_CONSTITUANTES_P1.md": "428ed59c64a7f3a7877f610fdabae16bc9d6dd7113f4718f5fbce2d74f160e47",
+    "P1_CONSOLIDATION/09_CLOTURE/BLOCAGES_REELS_RESTANTS.md": "7abbfdb1632c55b8cc79e6c5b6c0aa628d562f73d70ed0a8163ea099ac40440a",
+    "P1_CONSOLIDATION/09_CLOTURE/RAPPORT_CONSOLIDE_P1.md": "12a6fdad51a32c5f402414e50e3b290352d15fc703876357484c6a3d46747014",
+    "P1_CONSOLIDATION/01_CONSTITUTION/CONSTITUTION_IMPLEMENTATION_MATRIX.md": "1a128b6594db20897f8b29f92644c5070b47d8d578b61c0a8b55453de64fbb19",
+    "P1_CONSOLIDATION/02_ARCHITECTURE/CONFIGURATION_REFERENCE_CANDIDATE.json": "f67d39e5d076ea04e6d82f74467a14898b9f7815e933731ed34b167831fc12a5",
+    "P1_CONSOLIDATION/03_AUTORITES/CHAINE_CAUSALE_ET_PREUVES_P1.md": "1e1d181f3eb53f302da8e87e8354c6ebd5ebb93f2d6ff3bbb6e59bb088d1f6fb",
+    "P1_CONSOLIDATION/04_PREUVES/INDEX_DES_PREUVES.json": "49ab8c1374369e633ac3bb0ce65a360a3849f3847447686f70bc0ea834dd7a9b",
+    "P1_CONSOLIDATION/06_SOURCES_ET_DEPENDANCES/SOURCE_MANIFEST.json": "f96c1ec06088428632e22e3a9f77cb87652e1744ef662bf1784e4c106ba66623",
+    "P1_CONSOLIDATION/06_SOURCES_ET_DEPENDANCES/DEPENDENCY_GRAPH.json": "af0662f1bfe26b5e82c0715477ee2530242f3c344944215b1a00da3872ff96ae",
+    "P1_CONSOLIDATION/07_VALIDATION/RESULTATS_REGRESSION_GLOBALE.json": "7ce35f75506c7b07bc340b678734cb257037f5cb4c77803a452ec3925e5a5ecb",
+    "P1_CONSOLIDATION/00_DIRECTION/ETAT_REEL_P1.json": "3ee846bb713b0b407bf9b905e4dc12314d2b3e040397d63ce5c6790a8ce49622",
+    "P1_CONSOLIDATION/07_VALIDATION/P1_S6_TARGETED_REGRESSION_d93d112218714f26a43d06dda4a40d47.log": "297c56e348cfdc5de18cea68977bf754d2d53a60cbcfa6f25556389f9e9b245b",
+    "P1_CONSOLIDATION/07_VALIDATION/P1_S6_TARGETED_REGRESSION_67b407b9d226409f90bc8be43b2bd113.log": "3bf52bead81a24b0e19da0f216c4b0a3e944cac5dce2147055dde5384ab8d651",
+    "P1_CONSOLIDATION/07_VALIDATION/P1_S6_TARGETED_REGRESSION_1e279a928b994902ae6a94468ce556db.log": "90bce4ebd5be0f0d1d2e55dfa393ec0679f357ed782d32e67500e2b870d6bee5"
+  },
+  "deliverables": {
+    "P1_CONSOLIDATION/RAPPORT_TECHNIQUE_P1_S6.md": "1f95af169a801c3b4e3876e5058248675e93293596d229221e6196881057864a",
+    "P1_CONSOLIDATION/DECISIONS_FONDATEUR_A_TRANCHER.md": "949ba7cdbe09b3c38c56ed6f90aa5b8f74a428083b388573a7ecedd645775c2b",
+    "P1_CONSOLIDATION/PREUVES_EXTERNES_A_OBTENIR.md": "2287f2bc0548b591b113e39b06efb93bf88f14b3fb4dfc4742cd8dabb275a7af",
+    "P1_CONSOLIDATION/PROCEDURE_REPRISE_P1_S7.md": "73391586d603ba949833c26fd2c9a2e8c9a35e727b1dd5b15146c8234fc8a17c",
+    "P1_CONSOLIDATION/08_INTERVENTIONS_HUMAINES/PROCEDURE_UNIQUE_INTERVENTIONS_HUMAINES.md": "9a630a8626a37bbc818f232cbd0f3735912e6c1e65ae7b1b58cc6e7d5b0db909",
+    "P1_CONSOLIDATION/09_CLOTURE/BLOCAGES_REELS_RESTANTS.md": "7abbfdb1632c55b8cc79e6c5b6c0aa628d562f73d70ed0a8163ea099ac40440a",
+    "P1_CONSOLIDATION/09_CLOTURE/RAPPORT_CONSOLIDE_P1.md": "12a6fdad51a32c5f402414e50e3b290352d15fc703876357484c6a3d46747014"
+  },
+  "log_sha256": "3bf52bead81a24b0e19da0f216c4b0a3e944cac5dce2147055dde5384ab8d651",
+  "authority_state": {
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "KX108_AUTHORITY": "UNCHANGED",
+    "SIGMA_POLICY": "UNCHANGED",
+    "CONSTITUTION_RATIFIED": false,
+    "G4Q": "HOLD",
+    "LEGAL_VALIDATION": "PENDING"
+  },
+  "demonstrated": {
+    "targeted_tests": 22,
+    "native_sovereign_registration": false,
+    "independent_anti_rollback": false,
+    "human_signature_or_ratification": false,
+    "sigma_promotion": false,
+    "writer_post_activation": false,
+    "pc2_required": false
+  },
+  "remaining_holds": [
+    "G4Q constituent root/policy decision and legitimate admission mechanism.",
+    "Civil issuer, current revocation, registrar, C675 witness and C132 verifier external proofs/recognition.",
+    "Sovereign C655 mandate registration and revocation event/consumer contract is missing.",
+    "Independent monotonic witness or non-restorable hardware component unavailable/configuration absent.",
+    "Legal validation, KX108 exact PRE authorization; Sigma/Writer/POST activation not performed."
+  ],
+  "next_action": "Founder reviews DECISIONS_FONDATEUR_A_TRANCHER.md; acquire only the external proofs listed in PREUVES_EXTERNES_A_OBTENIR.md after the matching consumer and procedure are ready.",
+  "manifest_hashes": {
+    "P1_CONSOLIDATION/06_SOURCES_ET_DEPENDANCES/SOURCE_MANIFEST.json": "f96c1ec06088428632e22e3a9f77cb87652e1744ef662bf1784e4c106ba66623",
+    "P1_CONSOLIDATION/04_PREUVES/INDEX_DES_PREUVES.json": "49ab8c1374369e633ac3bb0ce65a360a3849f3847447686f70bc0ea834dd7a9b"
+  }
+}

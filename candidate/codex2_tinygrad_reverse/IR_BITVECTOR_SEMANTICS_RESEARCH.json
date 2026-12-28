@@ -1,0 +1,17 @@
+{
+  "laws": [
+    "unsigned range",
+    "two-complement signed interpretation at 8 bits",
+    "generic-width addition modulo 2^w returns a value in Fin (2^w)",
+    "signed overflow distinct from modular result"
+  ],
+  "lean_file": "references/formal/IR_BINARY_INTERPRETATION_LAWS_V1.lean",
+  "limitations": [
+    "generic Lean theorem proves closure/formula but not signed interpretation for all widths",
+    "no C/LLVM/WASM cross-semantics binding",
+    "no floating-point formalization"
+  ],
+  "model": "Fin 256 in Lean for width 8; Python modular arithmetic for positive widths",
+  "schema": "OBSIDIA_IR_BITVECTOR_SEMANTICS_RESEARCH_V1",
+  "status": "BOUNDED_PROOFS_AND_TESTS"
+}

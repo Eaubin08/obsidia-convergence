@@ -1,0 +1,18 @@
+--- D6/c2_apply_candidate.py
++++ D7/c2_apply_candidate.py
+@@ -428,9 +428,12 @@
+ 
+     def _failure_recovery(RB, DISP, **kw):
+         if kw.get("post_decision_record_id") is not None:
+-            # Authentic negative POST restoration remains native C2 in D5.
+-            # In D6 its terminal WAL integration is not yet qualified.
+-            return _quarantine("D6_NEGATIVE_POST_FINALITY_PENDING", commit_review_eligible=False, rollback_required=True, quarantine_required=True, **kw.get("ctx_common", {}))
++            from c2_negative_terminal import finish_negative
++            try:
++                final=finish_negative(recovery,kw["post_decision_record_id"],kw["ctx_common"])
++            except Exception as exc:
++                return _quarantine("D7_NEGATIVE_FINALITY_UNCONFIRMED:"+str(exc),commit_review_eligible=False,rollback_required=True,quarantine_required=True,**kw.get("ctx_common",{}))
++            return {**kw.get("ctx_common",{}),**final,"status":GOVERNED_REMEDIATION_REJECTED_ROLLED_BACK,"reason":kw["reason"],"target_mutated":True,"commit_review_eligible":False,"rollback_required":False,"quarantine_required":False}
+         if recovery.recover():
+             return {"status": GOVERNED_REMEDIATION_REJECTED_ROLLED_BACK,
+                     "reason": kw["reason"], "target_mutated": True,

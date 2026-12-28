@@ -285,6 +285,8 @@ def execute_governed_remediation(
     authority_mode: str = DEFAULT_AUTHORITY_MODE,
     mission_id: "Optional[str]" = None,
     mission_store_dir: "Optional[str | Path]" = None,
+    rule_measurements=None,
+    expected_measurement_bindings=None,
 ) -> dict:
     """
     DEUX modes d'autorisation d'exécution, JAMAIS silencieux, JAMAIS de repli
@@ -448,13 +450,19 @@ def execute_governed_remediation(
         execution_dir=approval_dir, pre_execution_context_dir=Path(pre_execution_context_dir),
         repo_root=repo_root,
         derived_authority_context=_derived_ctx,
+        rule_measurements=rule_measurements,
+        expected_measurement_bindings=expected_measurement_bindings,
     )
     if tr.get("status") != _PREADP.STATUS_READY:
         return _pre_exec_reject(f"KX108_PRE_EVIDENCE_NOT_READY:{tr.get('reason')}")
     pre_out = _DS.run_and_persist_kx108_pre_execution_decision(
         tr["pre_tooling_build_state_kwargs"], tr["pre_binding_context"],
         store_dir=Path(kx108_pre_decision_dir),
-     execution_dir=approval_dir, pre_execution_context_dir=Path(pre_execution_context_dir), repo_root=repo_root, derived_authority_context=_derived_ctx,)
+        execution_dir=approval_dir, pre_execution_context_dir=Path(pre_execution_context_dir),
+        repo_root=repo_root, derived_authority_context=_derived_ctx,
+        rule_measurements=rule_measurements,
+        expected_measurement_bindings=expected_measurement_bindings,
+    )
     if not pre_out.get("verify_ok") or not pre_out.get("record"):
         return _pre_exec_reject(f"KX108_PRE_DECISION_NOT_PERSISTED:{pre_out.get('verify_reason') or pre_out.get('reason')}")
     pre_gate = pre_out["record"].get("x108_gate")

@@ -426,6 +426,16 @@ def _assert_pre_action_binding(
         refuse("PROPOSAL_CHILD_ID_MISMATCH")
 
     try:
+        evidence_inputs = {}
+        if "pre_c132_evidence" in record:
+            evidence = record["pre_c132_evidence"]
+            if (not isinstance(evidence, dict) or set(evidence) != {"measurements", "bindings"}
+                    or not isinstance(evidence["measurements"], list) or not evidence["measurements"]
+                    or not all(isinstance(row, dict) for row in evidence["measurements"])
+                    or not isinstance(evidence["bindings"], dict)):
+                refuse("SIGNED_PRE_C132_EVIDENCE_INVALID")
+            evidence_inputs = {"rule_measurements": evidence["measurements"],
+                               "expected_measurement_bindings": evidence["bindings"]}
         tr = _translate_pre(
             batch_execution_id=record.get("batch_execution_id"),
             child_execution_id=child_id,
@@ -434,6 +444,7 @@ def _assert_pre_action_binding(
             pre_execution_context_dir=Path(pre_execution_context_dir),
             repo_root=Path(repo_root) if repo_root else None,
             derived_authority_context=derived_authority_context,
+            **evidence_inputs,
         )
     except Exception as exc:
         refuse("CANONICAL_VERIFIER_UNAVAILABLE:" + type(exc).__name__)

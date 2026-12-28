@@ -1,0 +1,77 @@
+{
+  "canonical": false,
+  "explicit_non_goals": [
+    "not a new predicate engine",
+    "not an IR alphabet change",
+    "not a Codex2 source import"
+  ],
+  "purpose": "interop envelope preserving Codex1 and Codex2 law structures without merging engines",
+  "record_fields": {
+    "composition": {
+      "seams": [
+        "RESOLVED",
+        "CONTRADICTED",
+        "OPEN"
+      ],
+      "unknown_predicate_policy": "candidate only; no execution or qualification"
+    },
+    "identity": {
+      "required": true,
+      "source_specific_id_preserved": true
+    },
+    "invariants": {
+      "evidence_and_scope_required": true,
+      "required": true
+    },
+    "losses": {
+      "losses_are_not_invertibility_proofs": true,
+      "required": true
+    },
+    "postconditions": {
+      "same_as": "preconditions"
+    },
+    "preconditions": {
+      "conversion_policy": "only lossless explicitly recognized maps; unsupported stays opaque",
+      "required": true,
+      "variants": [
+        "codex1_exact_atom",
+        "codex2_predicate_ast",
+        "opaque_extension"
+      ]
+    },
+    "provenance": {
+      "origin_and_reference_are_declarations_until_checked": true,
+      "required": true
+    },
+    "qualification": {
+      "evidence_digest_is_not_authenticity": true,
+      "states": [
+        "DECLARED",
+        "CONTRACT_EXTRACTED",
+        "PROFILE_TESTED",
+        "BOUNDED_PROVEN",
+        "UNKNOWN",
+        "REFUSED"
+      ]
+    },
+    "source_representation": {
+      "fields": [
+        "native_id",
+        "family",
+        "type_descriptor",
+        "scope"
+      ],
+      "required": true
+    },
+    "target_representation": {
+      "fields": [
+        "native_id",
+        "family",
+        "type_descriptor",
+        "scope"
+      ],
+      "required": true
+    }
+  },
+  "schema": "IR_COMMON_MATHEMATICAL_KNOWLEDGE_SCHEMA_CANDIDATE_V1"
+}

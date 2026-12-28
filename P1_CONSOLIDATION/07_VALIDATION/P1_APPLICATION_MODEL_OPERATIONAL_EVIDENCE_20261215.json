@@ -1,0 +1,156 @@
+{
+  "as_of_utc": "2026-12-15T01:10:38.021821+00:00",
+  "base_pack": {
+    "integrity": "MATCHES_AUDITED_REFERENCE",
+    "name": "P1_TRANSLATOR_APPLICATION_MODELS_REVERSE_20261215.zip",
+    "sha256": "452e4c2ad91efaa67aba64bd96668b7980ee4b39e0da640b531a0bc2eef36dda"
+  },
+  "dbus_contract_corrections": {
+    "annotation_and_root_node_preservation": "ROUNDTRIP_TESTED",
+    "duplicate_method_name": "REJECTED_BY_P1_STRUCTURAL_CONTRACT_CHECK",
+    "gio_duplicate_method_parse": "NATIVE_PARSE_ACCEPTED; Gio parser does not enforce uniqueness",
+    "signal_argument_direction_in": "REJECTED_BY_GIO_AND_P1_CHECK",
+    "structural_hash": "INTEGRITY_ONLY_NOT_AUTHENTICITY",
+    "unsupported_attributes": "REJECTED"
+  },
+  "external_dependencies": {
+    "AT-SPI_packages": "installed and import verified per founder terminal receipts; no install required",
+    "GTK_application": "no Gtk GI namespace / graphical lab app detected",
+    "WSLg": "display and Wayland sockets observed",
+    "human_intervention_required_now": false,
+    "possible_future_intervention": "install a minimal GTK runtime only if the owner elects to obtain an actual AT-SPI application tree; not performed in this campaign"
+  },
+  "families": {
+    "atspi": {
+      "actions_invoked": false,
+      "application_action_path_qualified": false,
+      "desktop_children": 0,
+      "display": ":0",
+      "gi_atspi_import": true,
+      "pyatspi_import": true,
+      "registry_status": "NO_ACTIVE_REGISTRY_OWNER",
+      "tree_nodes": 0,
+      "wayland_display": "wayland-0"
+    },
+    "com": {
+      "field_or_property_descriptors_returned": 27284,
+      "inspected": 391,
+      "members_invoked": false,
+      "method_descriptors_returned": 60095,
+      "profile_limit_members_per_type": 64,
+      "profile_limit_types_per_library": 64,
+      "registered_libids": 435,
+      "servers_instantiated": false,
+      "truncated": false,
+      "type_descriptors_returned": 10147,
+      "unique_files": 397,
+      "unreadable": 6
+    },
+    "dbus_lab": {
+      "arbitrary_methods_invoked": false,
+      "call_return_event_state": {
+        "CALL": "LAB_INVOCATION_OBSERVED",
+        "EVENT": "NATIVE_SIGNAL_OBSERVED",
+        "RETURN": "NATIVE_METHOD_RETURN_OBSERVED",
+        "STATE": "NATIVE_PROPERTY_READ_OBSERVED"
+      },
+      "native_gio_parse": "NATIVE_PARSE_ACCEPTED",
+      "other_services_contacted": false,
+      "service": "org.example.ObsidiaP1Lab"
+    },
+    "gobject_gi": {
+      "constructors_called": false,
+      "members_invoked": false,
+      "method_descriptors_returned": 560,
+      "namespaces_inspected": 21,
+      "profiles_read": 21,
+      "type_descriptors_returned": 33,
+      "typelib_namespaces_discovered": 21
+    },
+    "windows_etw": {
+      "event_data_captured": false,
+      "event_descriptors_declared": 2792,
+      "profiles_read": 6,
+      "provider_metadata_profiles": 6,
+      "providers_detected": 1224,
+      "trace_sessions_started": false
+    },
+    "winrt_winmd": {
+      "classes_instantiated": false,
+      "files_discovered": 20,
+      "files_inspected": 20,
+      "metadata_read": 20,
+      "method_descriptors_returned": 30263,
+      "methods_invoked": false,
+      "type_descriptors_returned": 6630,
+      "unreadable": 0
+    }
+  },
+  "family_statuses": {
+    "AT-SPI": "CONNECTED and snapshot TESTED; registry/application path NOT PROFILE_QUALIFIED because no active registry owner and desktop tree is empty",
+    "COM": "PROFILE_QUALIFIED for read-only TypeLib metadata on 391/397 local file profiles; no server activation or member invocation",
+    "D-Bus": "PROFILE_QUALIFIED for synthetic local Gio service call/return/signal/property state; production-service methods remain uninvoked",
+    "GObject_GI": "PROFILE_QUALIFIED metadata profiles on all 21 detected typelibs/namespaces; constructors and members not invoked",
+    "UIA_DOM_OpenAPI_IR_Reverse": "historical audited qualification preserved; UIA counter=2 root cause remains unknown",
+    "WinRT_WinMD": "PROFILE_QUALIFIED for metadata reader on 20/20 files; no class activation",
+    "Windows_ETW": "1224 provider catalog entries; 6/6 fixed provider manifests read, 2792 manifest event descriptors; no live event capture"
+  },
+  "invariants": {
+    "FREEZE": "HOLD",
+    "KX108_MOTHER_MODIFIED": false,
+    "KX108_ONLY": true,
+    "RELEASE": "HOLD",
+    "arbitrary_application_invocations": false,
+    "commit": false,
+    "push": false,
+    "reset": false,
+    "stash": false,
+    "user_files_mutated": false
+  },
+  "ir_projection": {
+    "alphabet": [
+      "VALUE",
+      "STATE",
+      "READ",
+      "WRITE",
+      "FLOW",
+      "COND",
+      "LOOP",
+      "CALL",
+      "RETURN",
+      "EVENT",
+      "TIME",
+      "ERROR"
+    ],
+    "authority": {
+      "KX108_ONLY": true,
+      "allowed_to_act": false,
+      "execution_authorized": false
+    },
+    "contract_status": "CANDIDATE_NOT_HISTORICAL_GRAPH_CANON",
+    "declared_vs_observed": "preserved per node; discovered methods/actions are never treated as invoked",
+    "source_schemas_with_operational_projection": [
+      "P1_DBUS_INTROSPECTION_CONTRACT_CANDIDATE_V1",
+      "P1_ATSPI_ACCESSIBILITY_TREE_CANDIDATE_V1",
+      "P1_COM_TYPELIB_DESCRIPTION_V1",
+      "P1_WINRT_WINMD_METADATA_CANDIDATE_V1",
+      "P1_GOBJECT_INTROSPECTION_CANDIDATE_V1",
+      "P1_WINDOWS_UIA_CONTROL_MODEL_CANDIDATE_V1",
+      "P1_WINDOWS_ETW_PROVIDER_METADATA_CANDIDATE_V1"
+    ]
+  },
+  "new_consolidated_junit": {
+    "errors": 0,
+    "failures": 0,
+    "passed": 61,
+    "skipped": 0,
+    "tests": 61
+  },
+  "preserved_prior_qualification": {
+    "application_model_pack_junit": "130/130 PASS, historical audited result",
+    "extracted_junit": "8/8 PASS, historical audited result",
+    "uia_counter_2": "NOT_RESOLVED; not reproduced by latest five historical replays; no retry or assertion weakening",
+    "uia_trace_crosswalk": "five historical JUnit/trace pairs reconciled; timeout 954... before object identification/invocation; counter=2 cause remains unknown"
+  },
+  "schema": "P1_APPLICATION_MODEL_OPERATIONAL_EVIDENCE_V1"
+}

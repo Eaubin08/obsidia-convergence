@@ -1,0 +1,83 @@
+{
+  "schema": "OBSIDIA_P1_C132_D8_CONSUMER_RECHECK_V1",
+  "reviewed_at_utc": "2026-12-11T20:09:29Z",
+  "status": "D4_FIXTURE_SUCCESSION_COMPLIANT; C132_D8_AND_PRE_KX108_POST_TARGETED_VALIDATION_PASS; EXTERNAL_INDEPENDENCE_HOLD",
+  "scope": "Existing C132/D8 local mechanisms and native C675, C875, Sigma/PRE, KX108 and POST consumers. The D4 test now reads the existing signed policy and predecessor envelopes only; no signed policy, F10 source, active registry or KX108 mother was changed.",
+  "findings": {
+    "C132": "Local signatures, request hashes, checkpoint sequence, Merkle continuity and exact C675 snapshot binding are revalidated. These establish local integrity and cryptographic binding only.",
+    "C675": "The native anchor verifier consumes optional C132 evidence and validates that it binds the exact C675 request, anchor and registry snapshot. The C675 decision remains independent of optional evidence when the operation does not require C132 (HOLD noncontagious).",
+    "C875": "The resolver independently revalidates the supplied C132 evidence against the exact C675 request and receipt. When the applicable operation policy requires C132, absent evidence or a witness that is not recognized with proven rollback resistance remains a localized blocker.",
+    "Sigma_PRE": "The governed execution driver now forwards the existing C132 measurement channel into the native PRE evidence adapter and KX108 decision store. Before kernel submission, the adapter binds each challenge to the current execution-authority hash, PRE context id/hash, batch id and approved scope. Sigma then performs native C132 signature/policy/replay verification; boolean callbacks remain HOLD.",
+    "KX108_candidate": "The standalone constitutional-input consumer uses native C132 measurement verification and binds witness evidence into C675/C875 resolution when the verified operation policy marks c132_required. Its candidate result remains nonauthorizing and is separate from the KX108 mother.",
+    "POST": "The existing POST consumer continues to require the exact persisted PRE record, PRE ALLOW and matching execution-authority hash. Its read-only disposition classifies invalid/missing or HOLD/BLOCK POST as rollback-required; targeted linked PRE/POST tests passed in temporary fixtures."
+  },
+  "laboratory_demonstration": {
+    "positive_admissible": "Synthetic witness signature and exact C675 binding verify cryptographically; the review explicitly reports witness_recognized=false, independent_replication_verified=false and anti_rollback_proven=false. This is a valid laboratory binding demonstration, not an accepted independent witness.",
+    "refusals": [
+      "request/receipt or C675 snapshot binding mismatch",
+      "missing or invalid external checkpoint evidence when required",
+      "unrecognized witness even when its synthetic signature is valid",
+      "anti-rollback not proven",
+      "unauthenticated independence claims and bare boolean verifier claims",
+      "local checkpoint or cumulative receipt-chain mismatch",
+      "C132 challenge replay against a different current PRE execution-authority hash or PRE context"
+    ],
+    "authority_granted": false,
+    "execution_authorized": false,
+    "active_registers_modified": false,
+    "real_writer_used": false
+  },
+  "external_conditions_remaining": [
+    "A witness/verifier policy recognized by the applicable constituent trust path, with the witness identity and key independently qualified.",
+    "Authenticated evidence for the C132 independence contract: no self-review, distinct keys/signatures, no operator administration, isolated environment, applicable mandate/competence, replayable measurements, traceable results/contradictions, inability to alter evaluated results, and KX108 remaining the sole execution authority.",
+    "A genuinely independent rollback-resistant monotonic counter or witness state that cannot be restored by the evaluated operator, plus authenticated freshness/revocation and independent replication evidence where required by D8.",
+    "Operational consumer policy activation through existing authority boundaries; no such activation was performed here."
+  ],
+  "anti_rollback_proven": false,
+  "active_registers_modified": false,
+  "real_writer_used": false,
+  "execution_authorized": false,
+  "G4Q_CIVIL_ADMISSION": "HOLD",
+  "KX108_ONLY": true,
+  "CONSTITUTION_RATIFIED": false,
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "validation": {
+    "C132_D8_command": "python -m pytest -q tests/integration/test_p1_constituent_decisions_d5_d7_d8.py tests/integration/test_sigma_guard_independent_attestation_v1.py tests/integration/test_p1_s4_authority_chain_v1.py tests/integration/test_p1_admin_cli_v1.py tests/integration/test_p1_kx108_standalone_admissibility.py tests/integration/test_p1_s11_native_mandate_lifecycle.py",
+    "C132_D8_result": "72 passed",
+    "PRE_KX108_POST_command": "python -m pytest -q tests/cli/test_kx108_pre_execution_gate_v0.py tests/cli/test_kx108_post_pre_binding_v0.py tests/test_kx108_k1_ticket_decision_binding.py tests/integration/test_p1_r06_transaction_convergence_v1.py tests/integration/test_p1_s13_native_convergence.py tests/integration/test_sigma_rule_measurements_candidate_v1.py",
+    "PRE_KX108_POST_result": "62 passed, 34 skipped",
+    "combined_command": "python -m pytest -q tests/integration/test_p1_constituent_decisions_d5_d7_d8.py tests/integration/test_sigma_guard_independent_attestation_v1.py tests/integration/test_p1_s4_authority_chain_v1.py tests/integration/test_p1_admin_cli_v1.py tests/integration/test_p1_kx108_standalone_admissibility.py tests/integration/test_p1_s11_native_mandate_lifecycle.py tests/cli/test_kx108_pre_execution_gate_v0.py tests/cli/test_kx108_post_pre_binding_v0.py tests/test_kx108_k1_ticket_decision_binding.py tests/integration/test_p1_r06_transaction_convergence_v1.py tests/integration/test_p1_s13_native_convergence.py tests/integration/test_sigma_rule_measurements_candidate_v1.py",
+    "combined_result": "134 passed, 34 skipped",
+    "global_regression": {
+      "command": "python -m pytest -q -rs",
+      "result": "643 passed, 0 failed, 0 errors, 130 skipped, 146 subtests passed",
+      "log": "P1_CONSOLIDATION/07_VALIDATION/P1_GLOBAL_REGRESSION_FINAL_20261211.log",
+      "log_sha256": "8efd7eb93d74cc67fd447c79e7805c6dbdfad44a4078a9bb488b495e4c3347a3",
+      "targeted_34_skip_classification": "12 C2 + 21 POST + 1 PRE, all held for absent independent C132 evidence"
+    }
+  },
+  "modified_file_sha256": {
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_sigma_rule_measurements_v1.py": "7360b65f685fb0ba6e3c5e2f8666e518eb1696c33f3b995b0e29e9ff65c9a56f",
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_admin_cli_v1.py": "a19fb5801586511dbcd9f6a2268dcffa00388d24526ea2083509f915de2a9438",
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_authority_registry_extension_v1.py": "f97b24b48213bef7e8c95da490561e54be13018c37bb389fe95de7211953a397",
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_vertical_convergence_v1.py": "01725c0a27cde230f79966cc6eef338ea2e34254b58598d786e8e72a6bc7bb80",
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_kx108_constitutional_input_contract_candidate_v1.py": "cf3b9f6c9209fe937b46df2f8098cf3fcefef46c09e32f5e46654f6473c5cacf",
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_kx108_pre_execution_evidence_adapter_v0.py": "e8e7f458d75fa75b8a9753e2680f06a8c9abe2c7439252bffcb8f471cd05d8b6",
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_governed_execution_driver_v0.py": "79c4eb644a2da7ac60efccccb3355bcb9206303853b434013d4113f44c5fbcb0",
+    "assembly/g1_g2_runtime_v1/sigma/guard.py": "c3fe461bd3aa41a0d5f57defc7f0756d7931aeb1c9f979ac1ee1f17ea0ae43db",
+    "assembly/g1_g2_runtime_v1/tests/integration/test_sigma_guard_independent_attestation_v1.py": "649ea964e26f3273ebeb9e848764d6d115af80f60aebd0c49639545e7566f80b",
+    "assembly/g1_g2_runtime_v1/tests/integration/test_p1_constituent_decisions_d5_d7_d8.py": "6b6665072b8a16dadd5b1b24425a80320aa99c666911a624ceada19838635cce",
+    "assembly/g1_g2_runtime_v1/tests/integration/test_p1_s11_native_mandate_lifecycle.py": "cb0bde932ea49697e8aae3efb5b615a77e32ec64ece48ea565123f7673f07b18",
+    "assembly/g1_g2_runtime_v1/tests/integration/test_p1_r06_transaction_convergence_v1.py": "05300820effccbf5c5c5964a26a04943474f56b8a419d1665bae5f3c6703f962",
+    "assembly/g1_g2_runtime_v1/tests/integration/test_sigma_rule_measurements_candidate_v1.py": "dee6fa2bef92982c5287f6722fbfec79e96859696fdb9a9a73ed9fe7a31e984d"
+  },
+  "D4_fixture_repair": {
+    "cause": "The test fixture supplied an unsigned registrar dictionary and omitted the signed predecessor envelope set required by the native D4 resolver.",
+    "repair": "The test now loads the existing signed G4Q policy v2 and both existing signed predecessors read-only. It verifies successful native succession consumption, verifies no-history HOLD, resolves the exact policy registrar, and refuses the unrelated synthetic receipt signer.",
+    "production_resolver_modified": false,
+    "real_policy_modified": false,
+    "new_keys_or_signatures_created": false
+  },
+  "global_regression_rerun": true
+}

@@ -1,0 +1,124 @@
+{
+ "schema": "P1_KERNEL_DEPENDENCIES_V1",
+ "date": "2026-12-24",
+ "regle": "Rien n'est reconstruit dans le noyau ; les anciennes feuilles de route ne sont pas prises pour une preuve d'absence ; chaque annonce est confrontée au code et aux commits réels.",
+ "travaux_annonces_confrontes": [
+  {
+   "id": "N1",
+   "annonce": "Consolidation dans un runtime candidat réel (contrats de phase, relecture C132, routage POST, autorité commune de mutation et de récupération)",
+   "acquis_reels": "Consolidation P1 du 22/12 (commit 876c23c) : journal d'intention C2, fermeture KX108 PRE/POST, POST signé, identités machine RSA, amorçage administrateur fondateur, sans modifier KX108, Sigma ni Obsidure ; runtime de 56 fichiers à empreintes vérifiées ; qualification S34 sur ce runtime (D5 63, D6 16, D7 30, monde réel G4O 17).",
+   "garanties_existantes": [
+    "PRE canonique authentique exigé avant toute mutation (C2_SHARED_RESERVATION_REFUSED sinon)",
+    "rollback natif refusé sans décision POST valide (quarantaine fermée)",
+    "PRE ALLOW exige des mesures C132 indépendantes ; sans elles HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE"
+   ],
+   "ecart_reel": "Le runtime consolidé est un runtime de LABORATOIRE ; aucun déploiement en production (hors périmètre). Les contrats de phase, la relecture C132 indépendante et l'autorité commune de récupération en production restent à la décision humaine et à l'infrastructure externe (mesures C132).",
+   "dependance_P1": "FORTE : P1 la consomme telle quelle",
+   "action": "aucune (ne rien reconstruire)"
+  },
+  {
+   "id": "N2",
+   "annonce": "Réconciliation terminale autonome après redémarrage",
+   "acquis_reels": "La réconciliation terminale négative et la reprise du WAL K1 existent et sont qualifiées : `_reconcile_c2_negative_terminal_wal` (état RECONCILED/HOLD) et `_recover_c2_k1_wal_before_apply` dans obsidia_governed_apply_v0.py (lignes ~820-860, appel ligne 895) ; qualifications D6/D7 `K1_WAL_RECOVERED`.",
+   "garanties_existantes": [
+    "la récupération passe uniquement par le chemin authentifié de K1 ; tout non résolu donne HOLD",
+    "dossier WAL symlink ou jonction refusé (C2_K1_WAL_DIRECTORY_UNSAFE)"
+   ],
+   "ecart_reel": "Précision importante : la récupération est exécutée AVANT LE PROCHAIN apply (appel à la ligne 895), pas par un processus qui se réveille seul au redémarrage. Ce qui manque est donc un DÉCLENCHEUR autonome, non la réconciliation elle-même.",
+   "dependance_P1": "MOYENNE : P1 n'applique rien en réel ; la reprise de mission P1 (F13) vérifie ses propres préconditions en nouveau processus",
+   "action": "aucune dans P1 ; un déclencheur de démarrage relèverait du noyau/du service writer (décision et autorisation)"
+  },
+  {
+   "id": "N3",
+   "annonce": "Protection des registres contre la restauration (anti-rollback)",
+   "acquis_reels": "Détection de restauration CÔTÉ P1 : `ancrage fraicheur` (C26) avec témoin Ed25519 ; CÔTÉ NOYAU : refus des lignes de registre invalides, jamais de réparation automatique (obsidia_governed_write_capability_v1, ligne ~216 : « le registre JSONL n'est pas un magasin anti-rollback authentifié ») ; l'état est déclaré ANTI_ROLLBACK_NOT_PROVEN par la console d'administration.",
+   "garanties_existantes": [
+    "lignes déjà COMMITTED conservées, réservation concurrente rejetée (DECISION_ALREADY_USED) dans un même registre",
+    "aucun anti-rejeu global multi-registres démontré (S35-A)"
+   ],
+   "ecart_reel": "Aucun mécanisme n'empêche aujourd'hui qu'on restaure un ancien état complet de disque. D8 (12/12, déclaré par le Fondateur) : primitives de compteur TPM disponibles, aucun emplacement défini, autorisation propriétaire absente. Voir P1_C26_ASSURANCE_MODELS_FR.md.",
+   "dependance_P1": "FORTE pour l'assurance de fraîcheur ; limite assumée et affichée",
+   "action": "décision du Fondateur (modèle d'assurance) avant toute construction ; rien d'installé"
+  },
+  {
+   "id": "N4",
+   "annonce": "Confinement complet",
+   "acquis_reels": "Confinement structurel des chemins (relative_to sur chemins résolus : obsidia_batch_execution, obsidia_content_apply, obsidia_governed_apply, obsidia_bounded_mission_v0) ; unité de travail Git isolée (worktree) pour les missions bornées ; confinement Linux par espaces de noms + prlimit sous WSL (obsidia_translation_composition_v1.qualify_wsl_gdb_strace_lab_profile), réutilisé dans P1 pour les tests de candidats.",
+   "garanties_existantes": [
+    "refus des cibles protégées, hors dépôt, symlinks et jonctions",
+    "aucune application de candidat : check-only (git apply --check)"
+   ],
+   "ecart_reel": "Pas de confinement Windows natif (jeton restreint, objet Job, AppContainer) ; le writer isolé OS n'est qu'un contrat préparatoire (OS_ISOLATION_PRECONDITIONS=NOT_MET). Détail : P1_OBSIDURE_CONFINEMENT_FR.md.",
+   "dependance_P1": "FORTE pour tout candidat exécuté",
+   "action": "limites documentées ; exécution de candidat refusée sans confinement par défaut"
+  },
+  {
+   "id": "N5",
+   "annonce": "Raccordement Writer V1",
+   "acquis_reels": "obsidia_governed_writer_v1 : « contrat préparatoire du writer Windows isolé » (aucun service OS installé, aucun canal IPC actif, aucun secret provisionné) ; obsidia_governed_write_capability_v1 ; la zone `admin writer` produit des PLANS (preflight, isolation-candidate, account-plan, deploy-plan, ipc-plan, acl-verify, restore-plan).",
+   "garanties_existantes": [
+    "la CLI d'administration n'invoque jamais le writer gouverné (limite d'autorité documentée)",
+    "séquence transactionnelle bornée validée en logique, sans prétendre prouver l'isolation par ACL Windows"
+   ],
+   "ecart_reel": "Le writer réel (compte OS distinct, ACL, IPC authentifié) n'est ni installé ni raccordé : c'est une décision d'autorisation et une opération sur le système Windows, hors périmètre.",
+   "dependance_P1": "NULLE pour les fonctions P1 actuelles (aucun effet réel client : NO_CLIENT_REAL_EFFECT = TRUE)",
+   "action": "aucune ; décision humaine requise avant tout déploiement"
+  }
+ ],
+ "dependances_reelles_de_P1": [
+  {
+   "garantie_noyau": "KX108 seule autorité de décision (KX108_ONLY)",
+   "utilisee_par": "toutes les fonctions P1 (drapeaux decision_authority dans les sorties)",
+   "preuve": "drapeaux d'autorité des sorties JSON ; invariants testés"
+  },
+  {
+   "garantie_noyau": "HOLD par défaut ; exécution réelle non libérée",
+   "utilisee_par": "gouvernance execute ; build ; apply",
+   "preuve": "obsidia_governance_cli_v1 execute → G1_G2_EXECUTION_NOT_RELEASED (vérifié le 24/12)"
+  },
+  {
+   "garantie_noyau": "PRE canonique authentique avant mutation",
+   "utilisee_par": "chaîne build/apply (hors fonctions P1 de laboratoire)",
+   "preuve": "C2_SHARED_RESERVATION_REFUSED (obsidia_governed_apply_v0:1145,1190) ; G4O réel 17/17"
+  },
+  {
+   "garantie_noyau": "Rollback natif refusé sans décision POST valide ; quarantaine fermée",
+   "utilisee_par": "qualification G4E/G4H/G4I équivalents",
+   "preuve": "test_g4o_on_s34_world.py ; test_effective_restoration_is_distinct_from_quarantine"
+  },
+  {
+   "garantie_noyau": "Récupération du WAL K1 authentifiée avant l'apply suivant",
+   "utilisee_par": "reprise après faute",
+   "preuve": "_recover_c2_k1_wal_before_apply ; D6/D7 K1_WAL_RECOVERED"
+  },
+  {
+   "garantie_noyau": "Décisions PRE/POST authentifiées (HMAC K1, clé du Fondateur jamais exportée)",
+   "utilisee_par": "fondateur k1-etat ; binder",
+   "preuve": "K1_FOUNDER_REPLAY = PASS (déclaré par le Fondateur, 24/12)"
+  },
+  {
+   "garantie_noyau": "Sigma consultatif",
+   "utilisee_par": "admin sigma ; gouvernance sigma-*",
+   "preuve": "SIGMA_AUTHORITY = CONSULTATIVE_ONLY"
+  },
+  {
+   "garantie_noyau": "Obsidure : exécuteur natif en mémoire, patch check-only",
+   "utilisee_par": "projet preparer",
+   "preuve": "BUILD09 ; tests F9 ; applied = faux dans toutes les sorties"
+  }
+ ],
+ "synthese": {
+  "deja_acquis_par_le_noyau": [
+   "N1 (en laboratoire)",
+   "N2 (réconciliation et reprise WAL ; déclencheur au prochain apply)"
+  ],
+  "partiellement_acquis": [
+   "N4 (confinement structurel + espaces de noms Linux)"
+  ],
+  "non_acquis_et_hors_P1": [
+   "N3 anti-rollback (décision du Fondateur d'abord)",
+   "N5 writer réel (autorisation et système Windows)"
+  ],
+  "aucune_construction_dans_le_noyau": true
+ }
+}

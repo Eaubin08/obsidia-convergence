@@ -1,0 +1,2089 @@
+{
+ "schema": "P1_FEATURE_JOURNEYS_V1",
+ "date": "2026-12-23",
+ "criteres_ordre": [
+  "creation",
+  "consultation",
+  "modification",
+  "affectations",
+  "preparation",
+  "controles",
+  "resultat",
+  "persistance",
+  "reprise",
+  "preuves"
+ ],
+ "parcours": [
+  {
+   "n": 1,
+   "steps": [
+    {
+     "zone": "gouvernance",
+     "argv": [
+      "product-intake",
+      "--stdin"
+     ],
+     "stdin": "{\"schema\": \"OBSIDIA_PRODUCT_REQUEST_V1\", \"request_id\": \"lab-req-1\", \"domain\": \"lab_domain\", \"intent\": \"planifier une inspection\", \"operation\": \"create_work_item\", \"actor_ref\": \"client:lab:1\", \"organization_ref\": \"client:org:lab\", \"mandate_ref\": \"client:mandate:lab\", \"purpose\": \"laboratoire\", \"jurisdiction_ref\": \"client:lab:site\"}",
+     "attendu": [
+      0
+     ],
+     "stable": true
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "intake",
+      "--fichier",
+      "{BASE}/req_lab.json",
+      "--sortie",
+      "{BASE}/f1/intake_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "relire",
+      "{BASE}/f1/intake_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "demande canonicalisée en candidat"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "sortie lisible et rejouable"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "une demande canonique est immuable ; une nouvelle demande = un nouveau candidat"
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": "une demande de produit ne porte pas d'affectation"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "candidat non autorisant"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "schéma strict, refus des champs inconnus"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "JSON canonique + empreinte"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "candidat scellé (empreinte) persisté, jamais écrasé"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "relecture revérifiée : empreinte, absence d'autorité ; altération refusée"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "empreinte déterministe"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 2,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "traduire",
+      "--format",
+      "JSON_TEXT",
+      "--texte",
+      "{\"demande\":\"inspection\"}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "gouvernance",
+     "argv": [
+      "product-translate",
+      "--stdin"
+     ],
+     "stdin": "{\"request\": {\"schema\": \"OBSIDIA_PRODUCT_REQUEST_V1\", \"request_id\": \"lab-req-1\", \"domain\": \"lab_domain\", \"intent\": \"planifier une inspection\", \"operation\": \"create_work_item\", \"actor_ref\": \"client:lab:1\", \"organization_ref\": \"client:org:lab\", \"mandate_ref\": \"client:mandate:lab\", \"purpose\": \"laboratoire\", \"jurisdiction_ref\": \"client:lab:site\"}}",
+     "attendu": [
+      0,
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "traduire",
+      "--format",
+      "JSON_TEXT",
+      "--texte",
+      "{\"a\":1}",
+      "--sortie",
+      "{BASE}/f2/trad_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "relire",
+      "{BASE}/f2/trad_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "traduction candidate"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "statut, raison et drapeaux d'autorité affichés ; candidat relu par `relire`"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "une traduction se recalcule, elle ne se modifie pas"
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": "la traduction n'affecte personne"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "vers IR / OS4 lecture seule"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "contrat de domaine explicite exigé : refus sans contrat"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "STRUCTURAL_TRANSLATION_CANDIDATE, ou HOLD motivé quand le contrat de domaine manque"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "traduction scellée persistée"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "relecture revérifiée ; autorité revendiquée refusée"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "statuts et raisons natives"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 3,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "catalogue"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "traduire",
+      "--format",
+      "PYTHON_SOURCE",
+      "--texte",
+      "x = 1\nprint(x)\n",
+      "--sortie",
+      "{BASE}/f3/preuve_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "traduire",
+      "--format",
+      "SQL_SELECT",
+      "--texte",
+      "select a from t"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "traducteurs",
+      "relire",
+      "{BASE}/f3/preuve_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "traduction industrielle (AST Python)"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "catalogue des formats et arêtes"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "une traduction industrielle se recalcule, elle ne se modifie pas"
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": "aucune affectation dans une traduction"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "traduction industrielle vers l'IR historique préparée sans exécuter le code fourni"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "liste blanche ; SQL sans table refusé"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "statut de traduction et preuve scellée persistée"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "preuve JSON écrite, jamais écrasée"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "relecture revérifiée de la preuve scellée"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "empreinte de la preuve"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 4,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "service",
+      "unit:lab-compta",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "overview",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "completeness",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "structure",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "diagnostic",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "restaurer",
+      "--entree",
+      "{ORG}",
+      "--version",
+      "1"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "modèle de laboratoire + ajout de service (déclaration, non authentifiée)"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "overview, completeness, structure"
+    },
+    "modification": {
+     "statut": "démontré",
+     "preuve": "ajout avec recalcul d'empreintes en cascade, accepté par le natif"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "voir fonctionnalité 5"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "diagnostic et revue"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "complétude, inconnus, preuves externes requises"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "vues overview, completeness, structure et diagnostic (inconnus, preuves externes requises)"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "fichier de déclaration + diagnostics horodatés"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "historique chaîné + restauration d'une version antérieure (nouvelle version, rien de supprimé)"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "result_hash par opération"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 5,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:lab-nouveau",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "affecter",
+      "--acteur",
+      "actor:lab-nouveau",
+      "--fonction",
+      "function:lab-comptable",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "actors",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "roles",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "assignments",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--actor",
+      "actor:lab-nouveau"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "responsibilities",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--actor",
+      "actor:ada"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "eligibility",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--actor",
+      "actor:lab-nouveau",
+      "--mission",
+      "mission:admin-review"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "comparer",
+      "--entree",
+      "{ORG}",
+      "--v1",
+      "1",
+      "--v2",
+      "3"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "acteur déclaré"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "organisation actors|roles|assignments|responsibilities"
+    },
+    "modification": {
+     "statut": "démontré",
+     "preuve": "ajout d'acteur et d'affectation"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "affectation déclarée sans pouvoir"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "éligibilité"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "habilitation MISSING_INFORMATION faute de preuves : refus légitime"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "habilitation : MISSING_INFORMATION faute de preuves, ou compatibilité déclarée non autorisante"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "déclaration versionnée (instantanés + journal chaîné)"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "restauration d'une version de la déclaration"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "références de preuve exigées"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": true,
+    "manquante": false
+   }
+  },
+  {
+   "n": 6,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "ajouter",
+      "acteur",
+      "actor:lab-exec",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:lab-inspection",
+      "--objectif",
+      "Inspecter le site",
+      "--responsable",
+      "actor:ada",
+      "--candidats",
+      "actor:lab-exec",
+      "--ressources",
+      "tool:desk",
+      "--capacites",
+      "capability:review",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "declarer",
+      "mission:lab-inspection",
+      "--objectif",
+      "doublon",
+      "--responsable",
+      "actor:ada",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "mission",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--mission",
+      "mission:lab-inspection"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "tasks",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--mission",
+      "mission:admin-review"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "delegations",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "creer",
+      "parcours-{RUN}",
+      "--objectif",
+      "Inspecter le site",
+      "--chemins",
+      "notes.txt",
+      "--mandat-ref",
+      "fondateur:mandat-lab",
+      "--responsable",
+      "actor:ada",
+      "--executant",
+      "actor:lab-exec"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "etat",
+      "parcours-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "modifier",
+      "mission:lab-inspection",
+      "--entree",
+      "{ORG}",
+      "--echeance",
+      "2026-12-30T00:00:00Z",
+      "--ajouter-candidat",
+      "actor:ada"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "modifier",
+      "mission:lab-inspection",
+      "--entree",
+      "{ORG}",
+      "--retirer-candidat",
+      "actor:ada"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "comparer",
+      "--entree",
+      "{ORG}",
+      "--v1",
+      "3",
+      "--v2",
+      "4"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "mission déclarée (objectif, responsable, candidats, ressources) + mission bornée native créée"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "organisation mission|tasks|delegations et mission etat"
+    },
+    "modification": {
+     "statut": "démontré",
+     "preuve": "mission déclarée modifiable (responsable, candidats, ressources, échéance, objectif) : nouvelle version, ancienne conservée, comparaison native ; responsable protégé"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "délégations bornées"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "revue gouvernée"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "refus natif de délégation observé"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "dossier de mission et état de la mission bornée native"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "journal chaîné + instantanés + magasin natif des missions bornées"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "voir fonctionnalité 13"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "result_hash natif, empreintes de version, révisions immuables de mission"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 7,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "creer",
+      "--nom",
+      "Parcours F7",
+      "--etapes",
+      "demande,revue,approbation",
+      "--id",
+      "WF-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "affecter",
+      "WF-{RUN}",
+      "--etape",
+      "revue",
+      "--acteur",
+      "actor:ada",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "modifier",
+      "WF-{RUN}",
+      "--ajouter",
+      "cloture",
+      "--apres",
+      "approbation"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "valider",
+      "WF-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "lister"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "workflow",
+      "executer",
+      "WF-{RUN}"
+     ],
+     "attendu": [
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "graphe candidat enregistré"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "lister, voir"
+    },
+    "modification": {
+     "statut": "démontré",
+     "preuve": "ajout d'étape, nouvelle empreinte"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "acteur candidat déclaré par étape, acteur inconnu refusé, aucune autorité"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "validation références, dépendances, cycles"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "graphe invalide refusé ; exécution = HOLD du noyau"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "validation du graphe (valid / erreurs) et réponse HOLD du noyau à la demande d'exécution"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "base SQLite"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "relecture par nouvelle instance"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "empreinte + journal d'opérations"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 8,
+   "steps": [
+    {
+     "zone": "admin",
+     "argv": [
+      "sigma",
+      "review"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non applicable",
+     "preuve": "Sigma évalue des propositions fournies : aucun objet créé"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "avis consultatif"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "avis consultatif sans état modifiable"
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": "aucune affectation : Sigma évalue des propositions"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "avis consultatif préparé sur une proposition (`admin sigma review`)"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "aucun verdict n'autorise"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "avis Sigma consultatif affiché"
+    },
+    "persistance": {
+     "statut": "non applicable",
+     "preuve": "avis calculé à l'appel, non persisté par contrat"
+    },
+    "reprise": {
+     "statut": "non applicable",
+     "preuve": "sans état à reprendre"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "avis issu du Sigma natif ; aucun verdict n'autorise"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 9,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "creer",
+      "p9-{RUN}",
+      "--objectif",
+      "Construire un résumé",
+      "--operation",
+      "CONSTRUCT",
+      "--sources",
+      "periphery/agents/p1_lab_resume.py",
+      "--protegees",
+      "sigma/guard.py",
+      "--fonctions",
+      "resume"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "modifier",
+      "p9-{RUN}",
+      "--objectif",
+      "Construire un résumé borné"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "modifier",
+      "p9-{RUN}",
+      "--ajouter-effet",
+      "AUTO_APPLY"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "comparer",
+      "p9-{RUN}",
+      "--v1",
+      "1",
+      "--v2",
+      "2"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "affecter",
+      "p9-{RUN}",
+      "--executant",
+      "actor:lin",
+      "--organisation",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "verifier",
+      "p9-{RUN}"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "verifier",
+      "p9-{RUN}",
+      "--mandat",
+      "{BASE}/f9_mandat_build.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "preparer",
+      "p9-{RUN}",
+      "--cible",
+      "sigma/guard.py",
+      "--source-fichier",
+      "{BASE}/f9_cand.py"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "preparer",
+      "p9-{RUN}",
+      "--cible",
+      "periphery/agents/p1_lab_resume.py",
+      "--source-fichier",
+      "{BASE}/f9_cand.py"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "voir",
+      "p9-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "projet",
+      "resultats",
+      "p9-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "construire",
+      "--besoin",
+      "{BASE}/f9_besoin.json",
+      "--mandat",
+      "{BASE}/f9_mandat.json",
+      "--sortie",
+      "{BASE}/f9/plan_{RUN}.json"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "relire",
+      "{BASE}/f9/plan_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "contrat d'ingénierie natif (hash canonique) ; préparation par plan Obsidure natif en mémoire"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "projet voir / resultats : versions, affectations, préparations, preuves"
+    },
+    "modification": {
+     "statut": "démontré",
+     "preuve": "revise_engineering_contract natif : nouvelle révision liée par hash parent ; effet interdit (AUTO_APPLY) refusé"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "exécutant candidat déclaré, lié à une version du contrat, à revalider après modification ; jamais une autorisation"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "plan Obsidure natif + check-only du patch + qualification technique"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "mandat (opération, format, droits, expiration), préfixes interdits, cible protégée, conservation, C132/EAH/binder en HOLD"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "qualification technique du candidat (TECHNICAL_CANDIDATE_READY_FOR_REVIEW ou HOLD motivé)"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "contrats versionnés, journaux chaînés, préparations scellées"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "historique revérifié (altération détectée) ; versions antérieures consultables et comparables"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "empreintes de contrat, de candidat et d'entrées de journal"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": false,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 10,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "liste"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "resoudre",
+      "--format",
+      "CSV_BYTES",
+      "--mandat",
+      "{BASE}/f9_mandat.json",
+      "--domaine",
+      "lab-org",
+      "--journal",
+      "{BASE}/f10_journal.jsonl"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "resoudre",
+      "--format",
+      "PDF_BYTES",
+      "--mandat",
+      "{BASE}/f9_mandat.json",
+      "--journal",
+      "{BASE}/f10_journal.jsonl"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "resoudre",
+      "--format",
+      "CSV_BYTES"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "capacites",
+      "resoudre",
+      "--format",
+      "CSV_BYTES",
+      "--mandat",
+      "{BASE}/f9_mandat.json",
+      "--domaine",
+      "lab-org",
+      "--ecriture"
+     ],
+     "attendu": [
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non applicable",
+     "preuve": "registre natif, pas de création"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "liste + santé réelle"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "registre natif allowlisté : lecture seule"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "sélection liée au mandat, au domaine et aux ressources du mandat"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "sélection candidate"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "mandat absent/expiré, domaine, droits, ressource, installation, restrictions ; --ecriture = simple demande, refusée sans droit"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "sélection candidate ou refus motivé (mandat, domaine, droits, ressource, installation, restrictions)"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "journal des décisions"
+    },
+    "reprise": {
+     "statut": "non applicable",
+     "preuve": "résolution sans état à reprendre ; les décisions sont consignées au journal"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "journal des décisions (--journal) et santé sondée"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 11,
+   "steps": [
+    {
+     "zone": "gouvernance",
+     "argv": [
+      "execute",
+      "--operation",
+      "WORLD_ACTION"
+     ],
+     "attendu": [
+      0,
+      2
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "état de la porte d'exécution du noyau pour WORLD_ACTION"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
+    },
+    "preparation": {
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "exécution non libérée : HOLD"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "G1_G2_EXECUTION_NOT_RELEASED"
+    },
+    "persistance": {
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
+    },
+    "reprise": {
+     "statut": "non applicable",
+     "preuve": "porte de décision du noyau : aucun objet géré par la CLI"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "raison native G1_G2_EXECUTION_NOT_RELEASED, release_authorized false"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 12,
+   "steps": [
+    {
+     "zone": "zones",
+     "argv": [],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "commandes",
+     "argv": [],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "qualification",
+     "argv": [
+      "liste"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "zones, commandes, fonctions"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
+    },
+    "preparation": {
+     "statut": "non applicable",
+     "preuve": "surface d'accès : la préparation est celle de la zone appelée"
+    },
+    "controles": {
+     "statut": "non applicable",
+     "preuve": "les contrôles sont ceux de la zone appelée (la liste ne contrôle rien)"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "liste complète des zones, des 15 fonctionnalités et des 27 fonctions"
+    },
+    "persistance": {
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
+    },
+    "reprise": {
+     "statut": "non applicable",
+     "preuve": "surface d'accès (listes, aide) : aucun état propre"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "chaque entrée cite sa fonction native (référentiel P1_CLI_ENTRYPOINTS.json)"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 13,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "creer",
+      "reprise-{RUN}",
+      "--objectif",
+      "Mission à reprendre",
+      "--chemins",
+      "notes.txt",
+      "--mandat-ref",
+      "fondateur:mandat-lab",
+      "--responsable",
+      "actor:ada",
+      "--executant",
+      "actor:lin"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "reprendre",
+      "reprise-{RUN}"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "suspendre",
+      "reprise-{RUN}",
+      "--raison",
+      "à confirmer",
+      "--question",
+      "Confirmer le périmètre ?",
+      "--option",
+      "CONFIRMER",
+      "--option",
+      "MAINTAIN_HOLD"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "reprendre",
+      "reprise-{RUN}"
+     ],
+     "attendu": [
+      2
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "decision",
+      "reprise-{RUN}",
+      "--option",
+      "CONFIRMER",
+      "--ref-humaine",
+      "fondateur:decision-lab"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "reprendre",
+      "reprise-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "verifier-reprise",
+      "reprise-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "mission",
+      "etat",
+      "reprise-{RUN}"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "démontré",
+     "preuve": "mission bornée native"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "mission etat : révision, HOLD actif, checkpoint persisté"
+    },
+    "modification": {
+     "statut": "démontré",
+     "preuve": "HOLD puis décision humaine puis reprise : révisions immuables"
+    },
+    "affectations": {
+     "statut": "démontré",
+     "preuve": "responsable et exécutant candidat déclarés dans le contrat de mission (non autorisants)"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "HOLD et options bornées"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "refus constitutionnel d'une reprise sans preuves ; option hors bornes refusée"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "reprise effective, ou refus motivé (sans HOLD, sans décision, dérive)"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "chaîne de révisions + checkpoint de reprise persisté"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "reprise effective après redémarrage du processus ; refus sans HOLD, sans décision ou en cas de dérive du dépôt"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "chaîne de révisions immuables, reprise.json, resumable revalidé"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": true,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 14,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "overview",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "markdown",
+      "--output",
+      "{BASE}/f14/restitution_{RUN}.md"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "overview",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "markdown",
+      "--output",
+      "{BASE}/f14/restitution_{RUN}.md"
+     ],
+     "attendu": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non applicable",
+     "preuve": "la restitution ne crée ni ne modifie d'objet"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "texte, JSON, Markdown"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "la restitution ne crée ni ne modifie d'objet"
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": "la restitution ne crée ni ne modifie d'objet"
+    },
+    "preparation": {
+     "statut": "non applicable",
+     "preuve": "restitution directe d'un résultat natif"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "export refusé si la cible existe (jamais d'écrasement)"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "export explicite"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "fichier, jamais écrasé (second export refusé)"
+    },
+    "reprise": {
+     "statut": "non applicable",
+     "preuve": "export documentaire sans état"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "export Markdown nommé avec nombre d'octets ; second export refusé (EXPORT_TARGET_EXISTS)"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": false,
+    "manquante": false
+   }
+  },
+  {
+   "n": 15,
+   "steps": [
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{ORG}"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "organisation",
+     "argv": [
+      "replay",
+      "--input",
+      "{ORG}",
+      "--at",
+      "2026-12-15T10:00:00Z",
+      "--format",
+      "text",
+      "--target-operation",
+      "overview"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "gouvernance",
+     "argv": [
+      "merkle",
+      "--sha256",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "--sha256",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "ancrage",
+      "contrat"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "modele",
+      "--sortie",
+      "{BASE}/f15_org_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    },
+    {
+     "zone": "fonctions",
+     "argv": [
+      "organisation",
+      "historique",
+      "--entree",
+      "{BASE}/f15_org_{RUN}.json"
+     ],
+     "attendu": [
+      0
+     ]
+    }
+   ],
+   "criteres": {
+    "creation": {
+     "statut": "non applicable",
+     "preuve": "audit en lecture : aucun objet créé"
+    },
+    "consultation": {
+     "statut": "démontré",
+     "preuve": "organisation replay et historique chaîné"
+    },
+    "modification": {
+     "statut": "non applicable",
+     "preuve": "audit en lecture : aucun objet créé"
+    },
+    "affectations": {
+     "statut": "non applicable",
+     "preuve": "audit en lecture : aucun objet créé"
+    },
+    "preparation": {
+     "statut": "démontré",
+     "preuve": "contrat d'ancrage C26 et vérificateur de témoin externe (indépendance non démontrée)"
+    },
+    "controles": {
+     "statut": "démontré",
+     "preuve": "chaîne vérifiée : entrée falsifiée et instantané altéré refusés"
+    },
+    "resultat": {
+     "statut": "démontré",
+     "preuve": "rejeu documentaire"
+    },
+    "persistance": {
+     "statut": "démontré",
+     "preuve": "journal chaîné, instantanés, vérification d'altération (entrée falsifiée, instantané altéré)"
+    },
+    "reprise": {
+     "statut": "démontré",
+     "preuve": "rejeu"
+    },
+    "preuves": {
+     "statut": "démontré",
+     "preuve": "racine Merkle sans scellement"
+    }
+   },
+   "categories": {
+    "construite": true,
+    "directement_utilisable": true,
+    "qualifiee_en_laboratoire": true,
+    "necessite_autorisation": false,
+    "necessite_infrastructure_externe": true,
+    "manquante": false
+   }
+  }
+ ],
+ "_categories": "construite = module natif présent et appelé ; directement utilisable = commande CLI sans serveur ni interface ; qualifiée en laboratoire = parcours rejoué sur une organisation de laboratoire ; nécessite une autorisation = l'effet réel exige KX108/Fondateur ; nécessite une infrastructure externe = identité authentifiée, attestation indépendante, ancrage anti-rollback ; manquante. Aucune n'est qualifiée en production.",
+ "_justification_non_applicable": "« non applicable » = la fonctionnalité n'a pas cette dimension dans son contrat (lecture, avis ou porte de décision). Un manque réel reste « non démontré »."
+}

@@ -1,0 +1,829 @@
+{
+  "schema": "P1_S35_A_CONSOLIDATED_QUALIFICATION_V1",
+  "local_only": true,
+  "expected": 138,
+  "passed": 138,
+  "all_selected_pass": true,
+  "campaigns": [
+    {
+      "label": "PRE",
+      "expected": 17,
+      "passed": 17,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_first_candidate_native_pre_allow",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_replay_holds",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[no_profile]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[production_guard]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[missing_measure]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[duplicate_measure]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[v1_version]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[tampered_signature]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[signed_other_state]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[bad_pin]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[unsigned_profile]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[missing_lineage]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[production_pin]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[no_lab_root]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_refusal[physical_drift]",
+          "class": "test_qualification_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_pre_allow_assertions",
+          "class": "test_historical_pre",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_unrelated_action_denial_assertions",
+          "class": "test_historical_pre",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "POST_HISTORICAL",
+      "expected": 15,
+      "passed": 15,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_historical_post[test_a_pre_id_missing_rejected_no_kernel_call]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_a2_pre_id_empty_rejected]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_b_pre_record_integrity_invalid_rejected]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_c_referenced_record_is_post_phase_rejected]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_h_post_binding_eah_mismatch_rejected]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_i_tampered_envelope_eah_drift_rejected]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_i2_missing_post_binding_field_rejected]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_j2_kernel_invoked_exactly_once]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_19_pre_record_hash_bound_from_reloaded_record]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_19b_changing_pre_bytes_rejects_linked_post]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_11_linked_post_record_fields]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_22b_post_hold_must_rollback]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_22c_post_block_must_rollback]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_23e_invalid_post_record_must_rollback]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_historical_post[test_25b_disposition_never_writes]",
+          "class": "test_historical_post",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "POST_RECONCILIATION",
+      "expected": 24,
+      "passed": 24,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_j_positive_post",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_22_disposition",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_refusals[state]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_refusals[binding]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_refusals[target_drift]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_refusals[missing_profile]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_refusals[missing_measure]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_refusals[pre_measure_reuse]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_refusals[production_guard]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_refusals[replay]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_evidence_refusals[result_deleted]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_evidence_refusals[result_rehashed]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_evidence_refusals[bad_policy]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_evidence_refusals[signature]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_post_evidence_refusals[failed_contract]",
+          "class": "test_post_qualification",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_tamper_refuses_before_kernel[x108_gate-HOLD]",
+          "class": "test_post_refusal_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_tamper_refuses_before_kernel[x108_gate-BLOCK]",
+          "class": "test_post_refusal_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_tamper_refuses_before_kernel[approval_id-some-other-approval]",
+          "class": "test_post_refusal_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_original_tamper_refuses_before_kernel[execution_authority_hash-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]",
+          "class": "test_post_refusal_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_d_e_authentic_pre_hold",
+          "class": "test_post_refusal_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_f_authentic_pre_other_approval",
+          "class": "test_post_refusal_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_g_authentic_pre_other_eah",
+          "class": "test_post_refusal_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_23f_authentic_unlinked_post_holds",
+          "class": "test_post_refusal_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_23f_unsigned_legacy_refused",
+          "class": "test_post_refusal_reconciliation",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "K1_TICKET",
+      "expected": 10,
+      "passed": 10,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_original_ticket_loses_signed_measurement_binding",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_exact_ticket_issue_consume_and_no_measurement_replay",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_rehydration_refusals[missing]",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_rehydration_refusals[changed]",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_rehydration_refusals[reordered]",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_rehydration_refusals[other_record]",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_rehydration_refusals[no_context]",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_rehydration_refusals[other_source]",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_rehydration_refusals[target_drift]",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_rehydration_refusals[other_action]",
+          "class": "test_k1_evidence",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "K1_HISTORICAL",
+      "expected": 7,
+      "passed": 7,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_changed_canonical_source_is_refused",
+          "class": "test_k1_historical",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_crash_after_authorization_before_write_preserves_target",
+          "class": "test_k1_historical",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_delete_is_not_authorized_by_single_write_pre",
+          "class": "test_k1_historical",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_head_drift_after_authorization_is_refused",
+          "class": "test_k1_historical",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_k1_unresolved_wal_blocks_valid_pre_reentry",
+          "class": "test_k1_historical",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_multiple_operations_fail_closed",
+          "class": "test_k1_historical",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_patch_bytes_refused_before_write",
+          "class": "test_k1_historical",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "C2_D4_PILOT",
+      "expected": 16,
+      "passed": 16,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_native_c2_preflight",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_physical_transaction",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_failed_contract_rollback",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_refusal_before_mutation[source_drift]",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_refusal_before_mutation[target_drift]",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_refusal_before_mutation[pre_tamper]",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_refusal_before_mutation[approval_tamper]",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_repeat_refuses_changed_preimage",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_bare_failure_signal_cannot_restore_after_allow",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_receipt_seal_failure_holds_without_fabricated_post",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_injection_actual_physical_seam[before_replace]",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_injection_actual_physical_seam[after_replace]",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_injection_actual_physical_seam[foreign_bytes]",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_batchless_contract_bound_to_null_only",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_seal_tamper_after_translation_quarantines",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_git_head_and_index_unchanged",
+          "class": "test_c2_pilot",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "C2_D5_RECONCILIATION",
+      "expected": 9,
+      "passed": 9,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_source_independence_on_authentic_negative_post[deleted]",
+          "class": "test_c2_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_source_independence_on_authentic_negative_post[changed]",
+          "class": "test_c2_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_bare_signal_after_positive_post_never_authorizes_restore[deleted]",
+          "class": "test_c2_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_bare_signal_after_positive_post_never_authorizes_restore[changed]",
+          "class": "test_c2_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_real_c2_failure_seam[before_replace]",
+          "class": "test_c2_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_real_c2_failure_seam[after_replace]",
+          "class": "test_c2_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_real_c2_failure_seam[foreign_bytes]",
+          "class": "test_c2_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_real_c2_failure_seam[raise_on_write]",
+          "class": "test_c2_reconciliation",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_seal_failure_keeps_recovery_evidence_but_no_authority",
+          "class": "test_c2_reconciliation",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "SHARED_K1_BINDING",
+      "expected": 10,
+      "passed": 10,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_consumption_revalidates_changed_precondition_before_nonce",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_action_is_never_issued[action_id]",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_action_is_never_issued[content]",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_action_is_never_issued[path]",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_action_is_never_issued[scope]",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_action_is_never_issued[base_sha]",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_action_is_never_issued[worktree]",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_action_is_never_issued[type]",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_action_is_never_issued[multi]",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unapproved_action_is_never_issued[missing_evidence]",
+          "class": "test_missing_k1_binding",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "SHARED_K1_TICKETS",
+      "expected": 11,
+      "passed": 11,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_record_altered_after_issuance_is_refused",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_forged_record_with_recomputed_structural_hash_is_refused",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_input_binding_mismatch_is_refused",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_scope_outside_the_decision_domain_is_refused",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_verified_non_allow_decision_cannot_authorize",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_expired_ticket_is_refused",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_consumed_nonce_is_refused",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_a_decision_backs_a_single_execution",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unauthenticated_legacy_record_is_refused",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unavailable_decision_store_fails_closed",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_verified_allow_decision_is_usable_once_with_its_provenance",
+          "class": "test_missing_k1_ticket",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "C2_D7_WAL",
+      "expected": 17,
+      "passed": 17,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_prepare_native_wal",
+          "class": "test_c2_recovery",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_wal_replay_refusal",
+          "class": "test_c2_recovery",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_fence_disables_recovery",
+          "class": "test_c2_recovery",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_unprepared_never_recovers",
+          "class": "test_c2_recovery",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_changed_source_before_wal_refused",
+          "class": "test_c2_recovery",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_existing_post_store_blocks_recovery",
+          "class": "test_c2_recovery",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_no_physical_on_nonwindows_or_invalid_binding",
+          "class": "test_c2_recovery",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_wal_auth_before_post_fence",
+          "class": "test_c2_recovery",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_c2_requires_recovery_profile",
+          "class": "test_c2_recovery",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_negative_review_native_post_and_result",
+          "class": "test_c2_negative_terminal",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_negative_review_rejects_substituted_link[sealed_apply_receipt_hash]",
+          "class": "test_c2_negative_terminal",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_negative_review_rejects_substituted_link[sealed_rollback_evidence_hash]",
+          "class": "test_c2_negative_terminal",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_negative_review_rejects_substituted_link[kx108_input_translation_hash]",
+          "class": "test_c2_negative_terminal",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_negative_review_rejects_substituted_link[test_contract_result_id]",
+          "class": "test_c2_negative_terminal",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_negative_review_rejects_allow",
+          "class": "test_c2_negative_terminal",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_negative_review_rejects_ambiguous_store",
+          "class": "test_c2_negative_terminal",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_terminal_authentication_only",
+          "class": "test_c2_negative_terminal",
+          "outcome": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "CROSS_RAIL_RESERVATION",
+      "expected": 2,
+      "passed": 2,
+      "failed": [],
+      "errors": [],
+      "skips": [],
+      "complete": true,
+      "nodes": [
+        {
+          "name": "test_c2_reservation_blocks_second_k1_ticket",
+          "class": "test_s35_cross_rail",
+          "outcome": "PASS"
+        },
+        {
+          "name": "test_k1_reservation_blocks_c2_prepare",
+          "class": "test_s35_cross_rail",
+          "outcome": "PASS"
+        }
+      ]
+    }
+  ],
+  "native_historical_skip_lifted": 0,
+  "production_installation": false,
+  "production_authority": false,
+  "qualification_only": true,
+  "independent_attestation": false,
+  "anti_rollback_proven": false,
+  "release": "HOLD",
+  "freeze": "HOLD",
+  "native_runtime_hashes_verified": 56
+}

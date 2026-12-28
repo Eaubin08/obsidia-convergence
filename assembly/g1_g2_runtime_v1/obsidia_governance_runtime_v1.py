@@ -39,6 +39,21 @@ from obsidure_r12_r8_outcome_v1 import (
     _safe_stores as _r8_safe_stores,
     inspect_obsidure_r12_r8_outcome,
 )
+from obsidure_c278_signed_receipt_v1 import inspect_c278_detached_hmac_receipt
+from obsidure_c278_machine_rsa_receipt_v1 import inspect_c278_machine_rsa_receipt
+from obsidure_machine_identity_registry_v1 import inspect_machine_identity_registry
+from obsidure_r9_prepare_provenance_v1 import inspect_obsidure_r9_prepare_provenance
+from obsidure_r12_r8_outcome_v1 import inspect_obsidure_r12_r8_outcome
+from kx108_pre_post_closure_readonly_v1 import inspect_pre_post_write_closure
+from kx108_c2_receipts_readonly_v1 import inspect_c2_actual_receipts
+from kx108_c2_signed_post_readonly_v1 import inspect_c2_signed_post_receipts
+from kx108_c2_crash_window_readonly_v1 import inspect_c2_crash_window
+from c2_write_intent_wal_v1 import inspect_intent as inspect_c2_write_intent_wal
+from c2_wal_outcome_observer_v1 import inspect_c2_wal_outcome_state
+from c2_wal_machine_rsa_receipt_v1 import inspect_wal_machine_rsa_receipt
+from c2_wal_runner_observation_g4k_v1 import inspect_c2_wal_synthetic_runner_observation
+from obsidure_machine_role_proposal_g4m_v1 import inspect_obsidure_machine_role_proposal
+from obsidure_admin_bootstrap_g4n_v1 import inspect_obsidure_admin_bootstrap
 from scripts.obsidia_kx108_decision_store import (
     persist_kx108_world_action_pre_execution_decision,
 )
@@ -67,7 +82,22 @@ class ObsidiaGovernanceRuntime:
             "sigma_tooling_advisory": "BOUNDED_FOUR_VOTE_INTAKE_NO_TICKET",
             "obsidure_proposal": "C2_BRIDGE_READONLY_PRE_ADMISSION_NO_EXECUTION",
             "obsidure_r10_repair": "F7_REPAIR_CANDIDATES_READONLY_INSPECTION_NO_EXECUTION",
-            "kx108_k1_pre_post": "SOURCE_ASSEMBLED_VALIDATION_PENDING",
+            "obsidure_c278_sandbox": "CANONICAL_C278_REPLAY_AND_SANDBOX_BYTES_UNATTESTED",
+            "obsidure_c278_signed_receipt": "DETACHED_HMAC_VERIFICATION_ONLY_ORIGIN_UNATTESTED",
+            "obsidure_c278_machine_rsa_receipt": "PER_MACHINE_RSA_PUBLIC_VERIFICATION_ONLY_ORIGIN_UNATTESTED",
+            "obsidure_machine_identity": "PER_MACHINE_PUBLIC_KEY_ENROLLED_ON_PORTABLE_AWAITING_REVIEW_NO_AUTHORITY",
+            "obsidure_r9_prepare": "CANONICAL_V2_DESCRIPTOR_AND_PATCH_REPLAY_UNATTESTED",
+            "obsidure_r9_r12_link": "R9_TO_R8_HISTORICAL_READONLY_HOLD",
+            "obsidure_r12_r8_outcome": "CANONICAL_HISTORICAL_REPLAY_READONLY_NO_RETRY",
+            "kx108_k1_pre_post": "G4_PRE_HMAC_POST_STRUCTURAL_BINDING_INSPECTOR_READONLY",
+            "global_write_closure": "G4B_C2_CANONICAL_RECEIPTS_RELOAD_AND_STRUCTURAL_LINK_RELEASE_HOLD",
+            "kx108_c2_signed_post": "G4D_POST_K1_HMAC_WITH_C2_STRUCTURE_READONLY_RELEASE_HOLD",
+            "kx108_c2_crash_window": "G4F_PREIMAGE_HMAC_LINKED_LIVE_OBSERVATION_READONLY_NO_RESTORE",
+            "c2_write_intent_wal": "G4H_OPTIN_PREWRITE_G4I_READONLY_OUTCOME_INSPECTION_NO_RESTORE",
+            "c2_wal_machine_receipt": "G4J_PER_MACHINE_RSA_PINNED_VERIFICATION_ONLY_NO_TRUST_ROOT",
+            "c2_runner_observation": "G4K_SYNTHETIC_SUBPROCESS_TRACE_HASH_BINDING_READONLY_NO_PRODUCER_TRUST",
+            "machine_role_boundary": "G4M_PER_MACHINE_ROLE_PROPOSAL_PINNED_NOT_ENROLLED_OR_AUTHORIZED",
+            "obsidure_admin_bootstrap": "G4N_FOUNDER_ONLY_TEAM_PREPARED_FOUNDER_SIGNED_PROPOSAL_NOT_ACTIVE",
             "update": "K1_PREPARE_AVAILABLE_EXECUTION_HOLD",
             "create": "PREFLIGHT_ONLY",
             "world_action": "EVIDENCE_ONLY",
@@ -337,6 +367,51 @@ class ObsidiaGovernanceRuntime:
             "target_mutated": False,
             "automatic_retry": False,
         }
+    def inspect_obsidure_c278_signed_receipt(
+        self, *, r10_inspection: dict[str, Any], repair_request: dict[str, Any],
+        repair_proposal: dict[str, Any], c278_evidence: dict[str, Any],
+        repair_verdict: dict[str, Any], repo_root: Path,
+        receipt: dict[str, Any], trusted_issuer_id: str,
+        trusted_key_id: str, verifier_key: bytes | None,
+    ) -> dict[str, Any]:
+        """Vérifie un MAC Obsidure sans accorder d'autorité ni attester le runner.
+
+        La clé doit être indépendante du secret souverain KX108 K1.
+        Aucun producteur ou magasin de confiance n'est provisionné ici.
+        """
+        return inspect_c278_detached_hmac_receipt(
+            r10_inspection=r10_inspection, repair_request=repair_request,
+            repair_proposal=repair_proposal, c278_evidence=c278_evidence,
+            repair_verdict=repair_verdict, repo_root=repo_root,
+            receipt=receipt, trusted_issuer_id=trusted_issuer_id,
+            trusted_key_id=trusted_key_id, verifier_key=verifier_key,
+        )
+
+    def inspect_obsidure_machine_identity_registry(self, registry: Any) -> dict[str, Any]:
+        """Valide l'inventaire des PC et rôles, sans approuver de clé ni ticket."""
+        return inspect_machine_identity_registry(registry)
+
+    def inspect_obsidure_c278_machine_rsa_receipt(
+        self, *, r10_inspection: dict[str, Any], repair_request: dict[str, Any],
+        repair_proposal: dict[str, Any], c278_evidence: dict[str, Any],
+        repair_verdict: dict[str, Any], repo_root: Path,
+        receipt: dict[str, Any], public_certificate_der_base64: str | None,
+        pinned_certificate_sha256: str, expected_machine_id: str,
+    ) -> dict[str, Any]:
+        """Vérifie une signature RSA par PC ; jamais une admission KX108.
+
+        Le pin de certificat fourni ne constitue pas en lui-même un
+        enrôlement approuvé et aucun certificat privé n'est manipulé.
+        """
+        return inspect_c278_machine_rsa_receipt(
+            r10_inspection=r10_inspection, repair_request=repair_request,
+            repair_proposal=repair_proposal, c278_evidence=c278_evidence,
+            repair_verdict=repair_verdict, repo_root=repo_root,
+            receipt=receipt,
+            public_certificate_der_base64=public_certificate_der_base64,
+            pinned_certificate_sha256=pinned_certificate_sha256,
+            expected_machine_id=expected_machine_id,
+        )
 
     def inspect_obsidure_c278_r9_r12_outcome(
         self, *, action_evidence_id: str, stores_base_dir: Path,
@@ -436,6 +511,60 @@ class ObsidiaGovernanceRuntime:
         if result.get("target_mutated") is not False:
             return self._hold("K1_PREPARE_MUTATION_UNVERIFIED")
         return {**result, "execution_authorized": False}
+
+    def inspect_kx108_pre_post_write_closure(
+        self, *, pre_record_id: str, post_record_id: str,
+        pre_store_dir: Path, post_store_dir: Path,
+        expected_anchors: dict[str, str],
+    ) -> dict[str, Any]:
+        """G4 : relit les records PRE/POST, sans produire ni exécuter de décision.
+
+        Un POST structurel ne prouve pas l'identité de son producteur ;
+        les liens C2 ne prouvent pas les octets des reçus. Toujours HOLD.
+        """
+        return inspect_pre_post_write_closure(
+            pre_record_id=pre_record_id, post_record_id=post_record_id,
+            pre_store_dir=pre_store_dir, post_store_dir=post_store_dir,
+            expected_anchors=expected_anchors,
+        )
+
+    def inspect_kx108_c2_actual_receipts(self, **canonical_inputs: Any) -> dict[str, Any]:
+        """G4B : vrai rechargement structurel des reçus scellés, toujours HOLD."""
+        return inspect_c2_actual_receipts(**canonical_inputs)
+
+    def inspect_kx108_c2_signed_post_receipts(self, **canonical_inputs: Any) -> dict[str, Any]:
+        """G4D : joint POST HMAC K1 et reçus C2, sans attester une écriture."""
+        return inspect_c2_signed_post_receipts(**canonical_inputs)
+
+    def inspect_kx108_c2_crash_window(self, **canonical_inputs: Any) -> dict[str, Any]:
+        """G4F : observe une préimage C2 et la cible, sans reprise automatique."""
+        return inspect_c2_crash_window(**canonical_inputs)
+
+    def inspect_c2_write_intent_wal(self, *, wal_dir: Path, intent_id: str) -> dict[str, Any]:
+        """G4G : inspecte un intent isolé, sans jamais autoriser une reprise."""
+        return inspect_c2_write_intent_wal(wal_dir=wal_dir, intent_id=intent_id)
+
+    def inspect_c2_wal_outcome_state(self, *, wal_dir: Path, intent_id: str,
+                                     repo_root: Path) -> dict[str, Any]:
+        """G4I : observe les octets C2 + le claim WAL, sans exécuter."""
+        return inspect_c2_wal_outcome_state(
+            wal_dir=wal_dir, intent_id=intent_id, repo_root=repo_root)
+
+    def inspect_c2_wal_machine_rsa_receipt(self, **canonical_inputs: Any) -> dict[str, Any]:
+        """G4J : vérifie la possession de clé sur un WAL, sans ticket souverain."""
+        return inspect_wal_machine_rsa_receipt(**canonical_inputs)
+
+    def inspect_c2_wal_synthetic_runner_observation(self, **canonical_inputs: Any) -> dict[str, Any]:
+        """G4K : rapproche trace synthétique et RSA G4J, sans exécuter."""
+        return inspect_c2_wal_synthetic_runner_observation(**canonical_inputs)
+
+    def inspect_obsidure_machine_role_proposal(self, **canonical_inputs: Any) -> dict[str, Any]:
+        """G4M : compare registre/rôle et signature, sans approuver l'enrôlement."""
+        return inspect_obsidure_machine_role_proposal(**canonical_inputs)
+
+    def inspect_obsidure_admin_bootstrap(self, **canonical_inputs: Any) -> dict[str, Any]:
+        """G4N : V1 fondateur et V2 équipe préparée, aucune activation automatique."""
+        return inspect_obsidure_admin_bootstrap(**canonical_inputs)
 
     def record_world_action_evidence(
         self,

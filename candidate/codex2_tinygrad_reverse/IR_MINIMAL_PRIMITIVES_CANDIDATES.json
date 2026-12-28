@@ -1,0 +1,85 @@
+{
+  "candidates": [
+    {
+      "concept": "TYPE",
+      "hypothesis": "Keep as typed schema/attribute unless a cross-family counterexample proves token-level primitive is needed.",
+      "initial_status": "STRUCTURED_TYPE_SYSTEM_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "signed vs unsigned; scalar vs vector shape"
+    },
+    {
+      "concept": "RELATION",
+      "hypothesis": "Typed edge kinds may distinguish data, control, containment, reference, ordering and synchronization without a new operation token.",
+      "initial_status": "RELATION_SCHEMA_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "data dependency vs control successor"
+    },
+    {
+      "concept": "ENTITY",
+      "hypothesis": "Stable scoped identities may be attributes/relations; VALUE/STATE labels alone do not retain identity.",
+      "initial_status": "IDENTITY_AND_SCOPE_SCHEMA_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "two equal-valued but distinct resources"
+    },
+    {
+      "concept": "STRUCTURE",
+      "hypothesis": "Tuple/region/function structure may be represented by grammar and typed containment relations.",
+      "initial_status": "GRAMMAR_OR_COMPOSITION_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "tuple arity/order vs flat value list"
+    },
+    {
+      "concept": "CONSTRAINT",
+      "hypothesis": "Shape, range, alignment, alias and target constraints need explicit representation; token need not be primitive.",
+      "initial_status": "TYPED_CONSTRAINT_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "same opcode under distinct shape/target preconditions"
+    },
+    {
+      "concept": "REFERENCE",
+      "hypothesis": "References/aliases require scoped target identity and may be represented relationally.",
+      "initial_status": "IDENTITY_RELATION_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "same payload referencing different definitions"
+    },
+    {
+      "concept": "LIFECYCLE",
+      "hypothesis": "Creation, mutation and destruction may compose from operations and state transitions if identity and ownership are modeled.",
+      "initial_status": "OPERATION_COMPOSITION_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "allocation vs existing buffer"
+    },
+    {
+      "concept": "SYNC",
+      "hypothesis": "Barriers and memory order need typed scope/order relations; FLOW alone may be too coarse.",
+      "initial_status": "ORDERING_CONTRACT_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "ordered dependency vs synchronization barrier"
+    },
+    {
+      "concept": "TRANSFORM",
+      "hypothesis": "Program representation transformation may be a relation between graph versions with provenance/loss mapping, distinct from an in-program operation.",
+      "initial_status": "META_RELATION_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "source graph to rewritten graph vs runtime operation"
+    },
+    {
+      "concept": "OPERATION",
+      "hypothesis": "Opcode identity and typed operands can parameterize VALUE/READ/WRITE/etc; primitive token set need not enumerate opcodes.",
+      "initial_status": "GRAMMAR_AND_OPERATOR_ATTRIBUTE_CANDIDATE",
+      "irreducibility": "NOT_ESTABLISHED",
+      "tested_distinction": "ADD vs SUB"
+    }
+  ],
+  "criterion": "Minimality is relative to an explicit representation grammar, typing rules, composition operators and fidelity contract; none is fully fixed here.",
+  "schema": "OBSIDIA_IR_MINIMAL_PRIMITIVES_RESEARCH_CANDIDATE_V1",
+  "status": "RESEARCH_ONLY_NO_CANONICAL_CHANGE",
+  "comparison_v2": {
+    "status": "NO_IRREDUCIBLE_ADDITION_DEMONSTRATED",
+    "method": "Compare same bounded witnesses under A historical data-only contract, B closed typed grammar, C B plus proposed tags.",
+    "A": "Token-only view loses operator identity; historical L2 JSON structure is not an authenticated typed program grammar.",
+    "B": "Adds explicit fields and relations while retaining all twelve historical tokens.",
+    "C": "Adds candidate tags, but derived ENTITY/TYPE/OPERATION tags do not distinguish ADD from SUB without the B opcode field.",
+    "open": "A finite witness set does not establish universal redundancy or irreducibility."
+  }
+}

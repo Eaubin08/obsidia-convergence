@@ -1,0 +1,131 @@
+{
+  "schema": "P1_TRANSLATOR_INDUSTRIAL_DISCOVERY_AND_COMPOSITION_QUALIFICATION_V2",
+  "date": "2026-12-14",
+  "runtime": "assembly/g1_g2_runtime_v1",
+  "status": "PASS",
+  "tests": {
+    "suites": 4,
+    "passed": 63,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "junit": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_INDUSTRIAL_COMPOSITION_TARGETED_20261214.xml",
+    "packaged_os3_handler_replay": 1,
+    "packaged_router_dependency_replay": 1,
+    "packaged_router_replay": "CSV_BYTES -> TABULAR_DATA -> IR_VALUE; domain and product translator imports resolved from extracted package"
+  },
+  "discovery": {
+    "python_engines_detected": 12,
+    "python_engines_available": 12,
+    "system_tools_scanned": 20,
+    "system_tools_detected": [
+      "ffmpeg",
+      "convert",
+      "gcc",
+      "dotnet",
+      "node",
+      "npm",
+      "powershell"
+    ],
+    "read_only_fixed_probes": [
+      "ffmpeg -hide_banner -version",
+      "ffmpeg -hide_banner -formats",
+      "ffmpeg -hide_banner -filters",
+      "gcc --version",
+      "node --version",
+      "dotnet --list-sdks"
+    ],
+    "ffmpeg_formats_detected": 425,
+    "ffmpeg_filters_detected": 579,
+    "ffmpeg_connected": false,
+    "pillow_open_formats": 42,
+    "pillow_save_formats": 28,
+    "pillow_open_save_pairs_available": 1176,
+    "pillow_pairs_qualified_by_discovery": 0,
+    "pillow_pair_demonstrated_by_tests": 1,
+    "transformation_catalogue": {
+      "available": 1198,
+      "connected_family_adapters": 22,
+      "discovered_image_format_pairs": 1176,
+      "qualified_by_discovery": 0
+    },
+    "reusable_native_registry_found": false,
+    "router_is_product_intake_allowlist_not_general_engine_registry": true
+  },
+  "connected_and_demonstrated_families": [
+    "CPython AST/bytecode",
+    "Pillow image format conversion",
+    "lxml HTML DOM",
+    "OpenAPI declared operations",
+    "SQLite EXPLAIN QUERY PLAN",
+    "pandas CSV/XLSX",
+    "PyArrow IPC",
+    "python-docx",
+    "pypdf",
+    "historical IR L2"
+  ],
+  "route_paths": [
+    "PYTHON_SOURCE -> PYTHON_AST -> IR_VALUE",
+    "HTML_TEXT -> HTML_DOM -> IR_VALUE and reverse structural serialization",
+    "OPENAPI_DOCUMENT -> OPENAPI_OPERATIONS -> IR_VALUE",
+    "SQL_SELECT -> SQLite EXPLAIN QUERY PLAN -> IR_VALUE",
+    "CSV_BYTES/XLSX_BYTES -> TABULAR_DATA -> IR_VALUE or ARROW_IPC_BYTES",
+    "ARROW_IPC_BYTES -> TABULAR_DATA -> IR_VALUE",
+    "DOCX_BYTES -> DOCX_STRUCTURE -> IR_VALUE",
+    "PDF_BYTES -> PDF_TEXT_STRUCTURE -> IR_VALUE",
+    "IMAGE_BYTES:<format> -> IMAGE_BYTES:<registered target format>"
+  ],
+  "path_selection": "MINIMUM_DECLARED_LOSS_THEN_INVERSE_LIMITS_THEN_EDGE_COUNT",
+  "composition_contract": "representation/type/schema compatibility; downstream preconditions rechecked; candidate only",
+  "verification_fixes": {
+    "authority_injection": "REJECTED; strict KX108_ONLY/read-only booleans",
+    "result_not_last_edge_output": "REJECTED even after result hash reseal",
+    "intermediate_digest_discontinuity": "REJECTED even after graph and path hash reseal",
+    "edge_node_digest_correspondence": "CHECKED",
+    "authenticity": "NOT_ESTABLISHED_BY_UNKEYED_HASHES",
+    "execution_replay": "NOT_PERFORMED_BY_ENVELOPE_VERIFIER"
+  },
+  "losses_and_limits": [
+    "Only PNG-to-JPEG among 1176 Pillow open/save combinations was demonstrated; other pairs remain available/unqualified.",
+    "FFmpeg catalogs were discovered but no FFmpeg conversion edge was connected or run.",
+    "Image metadata/features may be lost; Pillow output is memory-only.",
+    "XLSX formulas/styles/macros/layout, DOCX layout/drawings/comments, and PDF visual layout are not reconstructed.",
+    "Arrow non-JSON values are wrapped with explicit loss markers; unsupported types refuse.",
+    "Static name-flow is lexical only; it is not resolved data dependency, runtime state, or causality.",
+    "Candidate transformation relations do not extend the historical IR token alphabet or establish semantics."
+  ],
+  "versions": {
+    "pillow": "11.1.0",
+    "pandas": "2.3.3",
+    "pyarrow": "19.0.0",
+    "python-docx": "1.2.0",
+    "pypdf": "6.11.0",
+    "openpyxl": "3.1.5",
+    "lxml": "5.3.1",
+    "fastapi": "0.115.14",
+    "pydantic": "2.13.3",
+    "httpx": "0.28.1",
+    "pytest": "9.0.3"
+  },
+  "historical_acquis": {
+    "prior_pack_sha256": "2484f161eacbe738d5d8a80a66eb2fd439da4e10528629426db5f617c65f89fe",
+    "windows_ui_dom_httpx_qualification": "PRESERVED_HISTORICAL_NOT_RERUN",
+    "os3_route_sha256": "00332ac3e390d0c42925cecf115d8d5ad7c56ba7f34cae8713ad172a27c5142b",
+    "os3_route_baseline_sha256": "D2F1239E694921C9C6470E7EE407A54718B20CA547E89AA9B1BFE26832E90B0D"
+  },
+  "product1_counters_unchanged": {
+    "defined": "15/15",
+    "client_access": "1/15",
+    "client_end_to_end": "0/15"
+  },
+  "authority": {
+    "KX108_ONLY": true,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "kx108_mother_modified": false,
+    "commit_or_push": false
+  },
+  "checkpoint_sha256": "64ab0fc5b70ae33acf6473589ba73a249348168a568618ea10a3280d65214804",
+  "matrix_sha256": "5b4dd30505e443b751402044cce233ab5fb1f25505c1db16d5400e3a19358ad7",
+  "discovery_snapshot": "P1_CONSOLIDATION/07_VALIDATION/P1_INDUSTRIAL_DISCOVERY_CATALOGUE_20261214.json"
+}

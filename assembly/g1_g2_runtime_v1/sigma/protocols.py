@@ -44,9 +44,12 @@ def run_bank_pipeline(state: BankState) -> CanonicalDecisionEnvelope:
     return GuardX108().decide(aggregate)
 
 
-def run_ecom_pipeline(state: EcomState) -> CanonicalDecisionEnvelope:
-    from .domains.ecom_agents import build_ecom_agents
-    aggregate = aggregate_ecom([a.evaluate(state) for a in build_ecom_agents()])
+def run_ecom_pipeline(state: EcomState, *, nonce_store_path=None,
+                      revocation_store_path=None) -> CanonicalDecisionEnvelope:
+    from .domains.ecom_agents import evaluate_ecom_agents
+    aggregate = aggregate_ecom(evaluate_ecom_agents(
+        state, nonce_store_path=nonce_store_path,
+        revocation_store_path=revocation_store_path))
     aggregate = _apply_meta_agents(aggregate)
     return GuardX108().decide(aggregate)
 
@@ -58,7 +61,11 @@ def run_gps_defense_aviation_pipeline(state: GpsDefenseAviationState) -> Canonic
     return GuardX108().decide(aggregate)
 
 
-def run_tooling_build_pipeline(state: ToolingBuildState) -> CanonicalDecisionEnvelope:
+def run_tooling_build_pipeline(
+    state: ToolingBuildState, *, rule_measurements=None, expected_measurement_bindings=None,
+    c132_replay_store=None, c132_expected_policy_sha256=None, c132_policy_predecessors=None,
+    phase_rule_context=None,
+) -> CanonicalDecisionEnvelope:
     """Pipeline formel pour le domaine tooling_build.
 
     DECISION_AUTHORITY=KX108_ONLY — le résultat ACT signifie READY_FOR_COMMIT_REVIEW,
@@ -67,6 +74,21 @@ def run_tooling_build_pipeline(state: ToolingBuildState) -> CanonicalDecisionEnv
     aggregate = aggregate_tooling_build(
         [a.evaluate(state) for a in build_tooling_build_agents()]
     )
+    # Preserve caller-supplied state risk signals for the cross-domain META
+    # controls. The domain agents may omit these on an otherwise clean vote;
+    # dropping them here would prevent PolicyScopeAgent from exercising its
+    # existing registered veto predicate.
+    aggregate.risk_flags = list(dict.fromkeys(
+        list(aggregate.risk_flags or []) + list(state.risk_flags or [])
+    ))
+    # Separate evidence channel: never append the nine measures to agent_votes.
+    aggregate.rule_measurements = list(rule_measurements or [])
+    if expected_measurement_bindings is not None:
+        aggregate.extra_metrics["tooling_build_measurement_bindings"] = dict(expected_measurement_bindings)
+    if phase_rule_context is not None:
+        aggregate.extra_metrics["tooling_build_phase_rule_context"] = phase_rule_context
     aggregate = _apply_meta_agents(aggregate)
-    return GuardX108().decide(aggregate)
+    return GuardX108(c132_replay_store=c132_replay_store,
+                     c132_expected_policy_sha256=c132_expected_policy_sha256,
+                     c132_policy_predecessors=c132_policy_predecessors).decide(aggregate)
 

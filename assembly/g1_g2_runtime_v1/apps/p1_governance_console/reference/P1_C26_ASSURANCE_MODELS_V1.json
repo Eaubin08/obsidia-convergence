@@ -1,0 +1,91 @@
+{
+ "schema": "P1_C26_ASSURANCE_MODELS_V1",
+ "date": "2026-12-24",
+ "statut": "PRÉSENTATION POUR DÉCISION : rien n'est installé, aucun matériel (ni TPM, ni emplacement NV) n'est modifié, aucun témoin n'est exploité.",
+ "ce_qui_existe": {
+  "verificateur": "construit et qualifié : vérifie une déclaration de témoin signée (Ed25519) et détecte une restauration (`ancrage fraicheur`)",
+  "client_de_temoin": "NON construit",
+  "independance_du_temoin": "NON établie",
+  "protocole": "P1_C26_WITNESS_PROTOCOL.md (modèles A à E)",
+  "d8": "P1_D8_HARDWARE_QUALIFICATION_S32_20261212.json : primitives TPM déclarées par le Fondateur ; ANTI_ROLLBACK_PROVEN = faux"
+ },
+ "modeles": [
+  {
+   "id": "M1",
+   "nom": "Témoin indépendant sur une autre machine (par exemple votre autre poste)",
+   "description": "Une seconde machine que vous possédez garde le dernier compteur signé (Ed25519) ; P1 vérifie la déclaration par `ancrage fraicheur`.",
+   "independance": "Moyenne : indépendante du stockage de CE poste, mais même exploitant, même réseau domestique, mêmes sauvegardes possibles.",
+   "anti_rollback": "Détecte la restauration de CE poste si la seconde machine n'est PAS restaurée avec lui ; ne protège pas si les deux sont restaurées ensemble ou si un attaquant contrôle les deux.",
+   "portabilite": "Bonne : un fichier de déclaration signé, indépendant de la machine ; la machine témoin est remplaçable.",
+   "recuperation": "Perte de la machine témoin : le dernier compteur est perdu ; réinitialisation possible par décision humaine (rupture de chaîne à consigner). Clé du témoin à sauvegarder séparément.",
+   "cout": "Aucun matériel à acheter (vous avez déjà deux postes) ; coût = discipline d'exploitation ; aucun prix inventé.",
+   "dependances": "Un client de témoin (à construire : non construit aujourd'hui) ou transfert manuel des déclarations ; clé publique du témoin fournie par vous ; allumage de la 2e machine.",
+   "limites": "Disponibilité liée à une machine personnelle ; aucune preuve d'indépendance au sens d'un tiers.",
+   "correspondance_protocole": "D (hors ligne) ou B (tiers) selon le degré d'automatisation"
+  },
+  {
+   "id": "M2",
+   "nom": "Témoin distant indépendant (service que vous ou un tiers exploitez, ou autorité d'horodatage)",
+   "description": "Un serveur hors de vos postes garde le dernier compteur ; variante : horodatage public RFC 3161 ou registre d'ancrage.",
+   "independance": "Forte si l'exploitant est un tiers et ses sauvegardes ne sont pas restaurées avec les vôtres ; moyenne si vous l'exploitez.",
+   "anti_rollback": "Bonne : le compteur vit hors de vos disques. Un horodatage seul prouve l'existence à une date, pas que l'état est le plus récent : il faut interroger la dernière entrée.",
+   "portabilite": "Très bonne : indépendante de la machine et du lieu.",
+   "recuperation": "Rotation de clés possible ; si le service disparaît il faut un autre témoin et consigner la rupture ; la clé publique du témoin doit être conservée hors ligne.",
+   "cout": "Variable selon l'exploitant (abonnement, hébergement ou service d'horodatage) : à demander ; aucun prix inventé.",
+   "dependances": "Réseau ; confiance dans l'exploitant ; client de témoin à construire (non construit) ; exploitant et clé publique à décider ; effet réseau sortant à autoriser explicitement.",
+   "limites": "Disponibilité réseau ; confiance dans l'exploitant ; donnée envoyée à un service externe (seulement des empreintes et compteurs) ; non qualifié tant que non exploité.",
+   "correspondance_protocole": "B et C"
+  },
+  {
+   "id": "M3",
+   "nom": "Ancrage matériel TPM 2.0 (compteur NV)",
+   "description": "Un compteur monotone dans le TPM de la machine, non restaurable avec le disque.",
+   "independance": "Moyenne : indépendant du DISQUE mais contrôlé par la même machine et la même personne ; ne protège pas contre qui contrôle machine ET matériel.",
+   "anti_rollback": "Bonne contre la simple restauration du disque ou d'une sauvegarde : le compteur matériel ne recule pas.",
+   "portabilite": "Faible : lié à UN poste physique ; un changement de carte mère ou une réinitialisation du TPM perd le compteur ; non utilisable depuis l'autre machine.",
+   "recuperation": "Réinitialisation, remplacement ou effacement du TPM : le compteur disparaît ; il faut prévoir une procédure de ré-ancrage humaine et un second témoin.",
+   "cout": "Pas d'achat si le TPM est présent (D8 : TPM 2.0 Intel sur le portable, déclaré par le Fondateur) ; coût = travail de construction et de qualification.",
+   "dependances": "D8 (12/12) signale NV_DefineSpace, NV_Increment, NV_Read, NV_ReadPublic et NV_Certify disponibles, 12 emplacements NV existants, MAIS aucun emplacement choisi ni défini et OWNER_AUTH_AVAILABLE = faux : définir un emplacement modifie l'état du TPM et exige votre autorisation propriétaire. Un client TPM (non construit) est nécessaire.",
+   "limites": "Non vérifié par l'assistant (déclaration du Fondateur) ; état du TPM non modifié ; l'autre poste n'est pas documenté.",
+   "correspondance_protocole": "A"
+  },
+  {
+   "id": "M4",
+   "nom": "Combinaisons",
+   "description": "Plusieurs mécanismes en même temps : par exemple TPM + témoin sur l'autre machine, ou témoin distant + témoin hors ligne, avec une règle de quorum k sur n.",
+   "independance": "La plus forte : supprime le point de défaillance unique si les témoins ont des exploitants et des supports différents.",
+   "anti_rollback": "La plus forte : il faut défaire tous les témoins requis pour faire reculer l'état ; chaque témoin détecte à son tour.",
+   "portabilite": "Dépend des composants (le TPM reste lié à son poste).",
+   "recuperation": "Plus de cas : perte d'un témoin tolérée par le quorum ; règle de désaccord et de remplacement à définir.",
+   "cout": "Somme des coûts des composants + complexité d'exploitation.",
+   "dependances": "Tout ce qui précède pour chaque composant ; règle de quorum et d'arbitrage à décider (qui arbitre, quelle trace).",
+   "limites": "Plus complexe donc plus d'erreurs possibles ; plus long à qualifier ; rien n'est construit.",
+   "correspondance_protocole": "E"
+  }
+ ],
+ "tableau_comparatif": {
+  "colonnes": [
+   "independance",
+   "anti_rollback",
+   "portabilite",
+   "recuperation",
+   "cout"
+  ],
+  "lecture": "Aucun modèle n'est « le bon » : le choix dépend du niveau d'assurance exigé (client, audit) et de ce que vous acceptez d'exploiter. M1 et M2 n'exigent aucun matériel nouveau ; M3 exige votre autorisation propriétaire sur le TPM ; M4 se construit par étapes."
+ },
+ "decisions_a_prendre_avant_toute_installation": [
+  "modèle ou combinaison retenus et niveau d'assurance cible",
+  "exploitant et lieu d'exploitation du témoin (hors de ce poste et de son stockage)",
+  "clé publique du témoin, politique de rotation et de perte",
+  "fréquence d'ancrage et événements qui l'imposent (reprise, sauvegarde, promotion)",
+  "règle en cas de désaccord ou de rupture de chaîne",
+  "pour M3 seulement : autorisation propriétaire du TPM et choix de l'emplacement NV"
+ ],
+ "construction_apres_decision": "client de témoin correspondant au modèle choisi (non construit) ; qualification indépendante ; aucune installation avant votre décision.",
+ "invariants": {
+  "MATERIEL_MODIFIE": false,
+  "TPM_MODIFIE": false,
+  "INSTALLATION_EFFECTUEE": false,
+  "ANTI_ROLLBACK_PROVEN": false
+ }
+}

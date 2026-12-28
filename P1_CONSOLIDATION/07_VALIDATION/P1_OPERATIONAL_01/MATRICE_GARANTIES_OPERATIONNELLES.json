@@ -1,0 +1,156 @@
+{
+ "schema": "P1_OPERATIONAL_GUARANTEES_MATRIX_V1",
+ "date": "2026-12-24",
+ "nature": "SIMULATION ORGANISATIONNELLE DE LABORATOIRE sur données fictives (sauf l'observation Obsidia, réelle et en lecture seule) : ce n'est PAS une qualification de production",
+ "campagne": "P1-OPERATIONAL-01-LONGITUDINAL",
+ "garanties": [
+  {
+   "id": "G01",
+   "garantie": "Aucune autorité fabriquée",
+   "mecanisme_natif": "scan de chaque sortie de commande (authority_granted, execution_authorized, action_ticket_issued, delegation_activated, mandate_activated, registry_mutated… à vrai) ; aucun PRE ALLOW, ticket ni mandat parent créé",
+   "preuve": "0 détection sur 78 étapes (rejeu) et 0 sur les 3 sessions ; C2-04 : délégation « examen externe requis », mandat parent jamais fabriqué (étapes C2-04 : toutes conformes)",
+   "limite": "laboratoire fictif"
+  },
+  {
+   "id": "G02",
+   "garantie": "Les refus légitimes sont des résultats attendus",
+   "mecanisme_natif": "codes de sortie 2 vérifiés avec motif",
+   "preuve": "15 refus attendus, tous conformes (acteur doublon, auto-délégation, fenêtre inversée, état de droit invalide, perte d'une fonction protégée, écriture non autorisée, mandat sans droit, candidat arbitraire, reprise sans décision…)",
+   "limite": "un refus prouve le refus, pas l'absence de contournement ailleurs"
+  },
+  {
+   "id": "G03",
+   "garantie": "Persistance après arrêt",
+   "mecanisme_natif": "un NOUVEAU processus par étape ; état dans un environnement persistant",
+   "preuve": "3 sessions séparées (37 + 29 + 12 étapes) : état final identique au rejeu d'un seul tenant (ff5b156512984262…)",
+   "limite": "environnement local, un seul poste"
+  },
+  {
+   "id": "G04",
+   "garantie": "Reprise après redémarrage",
+   "mecanisme_natif": "session de mémoire persistée puis retrouvée par un nouveau processus ; mission bornée reprise par son état persisté",
+   "preuve": "étapes C5-01, C5-02, C5-03, C5-04 : toutes conformes ; registre cognitif et autorité des preuves NON restaurés",
+   "limite": "reprise d'une mission bornée sous décision de LABORATOIRE (référence fictive)"
+  },
+  {
+   "id": "G05",
+   "garantie": "Continuité de l'état et détection d'altération",
+   "mecanisme_natif": "empreinte de l'organisation et tête de journal après chaque étape ; rupture détectée au démarrage d'une session",
+   "preuve": "0 rupture sur 3 sessions ; test d'altération : rupture détectée et code 1 (test_campaign_replay_persists_state…)",
+   "limite": "détecte une altération de l'organisation, pas de tout fichier"
+  },
+  {
+   "id": "G06",
+   "garantie": "Conservation des droits et des limites",
+   "mecanisme_natif": "affectation révoquée et délégation expirée relues par les opérations natives dans une session ultérieure",
+   "preuve": "étapes C5-05, C5-06 : toutes conformes ; REVOKED_DECLARED et EXPIRED_DECLARED conservés",
+   "limite": "états déclarés, non souverains"
+  },
+  {
+   "id": "G07",
+   "garantie": "Délégation temporaire, révocation, suspension et levée",
+   "mecanisme_natif": "fenêtre de validité évaluée par `--at` ; états DECLARED_ACTIVE / SUSPENDED_DECLARED / REVOKED_DECLARED",
+   "preuve": "étapes C2-01, C2-04, C2-05, C2-06, C2-07, C2-08, C2-09, C2-10, C2-11 : toutes conformes",
+   "limite": "déclarations candidates"
+  },
+  {
+   "id": "G08",
+   "garantie": "Conflit de responsabilités (séparation des tâches)",
+   "mecanisme_natif": "politique native MUST_DIFFER ; vérificateur = demandeur",
+   "preuve": "étapes C2-13, C2-14, C2-15, C2-16 : toutes conformes : SEPARATION_OF_DUTIES_CONFLICT détecté puis résolu",
+   "limite": "une seule politique de séparation dans le modèle de laboratoire"
+  },
+  {
+   "id": "G09",
+   "garantie": "Dépassement de périmètre",
+   "mecanisme_natif": "capacité exigée non déclarée : aucun candidat déclaré apte",
+   "preuve": "étapes C2-17, C2-18 : toutes conformes : EXPLICIT_CAPABILITY_CLAIM_MISSING, INSUFFICIENT_INFORMATION",
+   "limite": "capacités déclarées, non authentifiées"
+  },
+  {
+   "id": "G10",
+   "garantie": "Modification des objectifs et traçabilité",
+   "mecanisme_natif": "objectif modifié, ancienne version conservée, comparaison des états",
+   "preuve": "étapes C2-19, C2-21, C2-22 : toutes conformes",
+   "limite": "la comparaison d'objectifs textuels passe par le fichier d'objectifs, pas par le hachage de mission"
+  },
+  {
+   "id": "G11",
+   "garantie": "Détection d'incidents structurels",
+   "mecanisme_natif": "analyse native : cycle de dépendance, tâche bloquée, ressource indisponible, redondance suspectée",
+   "preuve": "étapes C3-02 : toutes conformes",
+   "limite": "sources déclarées ; une similarité reste SUSPECTÉE"
+  },
+  {
+   "id": "G12",
+   "garantie": "Optimisation mesurable avec conservation",
+   "mecanisme_natif": "écarts avant/après (LAB_MEASURED) ; refus si une fonction protégée est perdue",
+   "preuve": "étapes C3-03, C3-04 : toutes conformes : délai 10→7 jours, erreurs 8→5 ; gain 10→3 jours refusé car perte du contrôle à quatre yeux",
+   "limite": "mesure sur fixture fictive : aucun gain métier démontré chez un client"
+  },
+  {
+   "id": "G13",
+   "garantie": "Construction candidate confinée et testée",
+   "mecanisme_natif": "exécuteur Obsidure natif + tests fonctionnels en confinement WSL ; réparation d'une fonction avec conservation des fonctions protégées",
+   "preuve": "étapes C4-05, C4-06, C4-09 : toutes conformes",
+   "limite": "confinement PARTIEL ; aucune application"
+  },
+  {
+   "id": "G14",
+   "garantie": "Candidat arbitraire refusé même sans confinement",
+   "mecanisme_natif": "liste blanche de calcul pur",
+   "preuve": "étapes C4-07 : toutes conformes : REFUSED_STATIC_SCREEN",
+   "limite": "la liste blanche n'est pas un confinement"
+  },
+  {
+   "id": "G15",
+   "garantie": "Mission bornée : suspension, décision, remplacement",
+   "mecanisme_natif": "HOLD natif, décision de laboratoire, successeur lié",
+   "preuve": "étapes C4-14, C4-15, C4-16, C4-17, C4-18, C4-19, C4-20 : toutes conformes",
+   "limite": "décision de laboratoire, référence fictive"
+  },
+  {
+   "id": "G16",
+   "garantie": "Audit et traçabilité",
+   "mecanisme_natif": "chaîne de versions de l'organisation vérifiée à chaque cycle",
+   "preuve": "chaîne intacte : True ; 19 entrées dans le journal conservé",
+   "limite": "journal local"
+  },
+  {
+   "id": "G17",
+   "garantie": "Reproductibilité",
+   "mecanisme_natif": "rejeu dans un environnement neuf : empreinte normalisée identique",
+   "preuve": "rejeu 1 (temporaire), rejeu 2 (temporaire) et rejeu persistant : empreinte 41c35abe65c4c7c3… identique ; les 3 sessions donnent le même état final",
+   "limite": "déterminisme observé sur ce poste"
+  },
+  {
+   "id": "G18",
+   "garantie": "Conservation des fonctionnalités",
+   "mecanisme_natif": "critères de couverture des 15 fonctionnalités relus à la fin de la campagne",
+   "preuve": "étapes C5-12 : toutes conformes : `fonctions criteres` toujours conforme",
+   "limite": "les parcours complets se rejouent par `fonctions parcours`"
+  },
+  {
+   "id": "G19",
+   "garantie": "Cas Obsidia : lecture seule",
+   "mecanisme_natif": "Git non modifiant en liste blanche ; aucune écriture hors dossier neuf ; aucun agent contacté",
+   "preuve": "11 étapes conformes ; état Git inchangé pendant l'observation : voir le reçu ; test de lecture seule (commandes de modification refusées avant exécution)",
+   "limite": "la machine fixe n'est pas observable ; seuils déclarés, pas des règles du noyau"
+  },
+  {
+   "id": "G20",
+   "garantie": "Aucun pouvoir de sanction",
+   "mecanisme_natif": "fonctions candidates sans sanction ; demande de sanction autonome refusée",
+   "preuve": "6 tests (test_p1_faults_responsibility_chain_v1) dont inventaire négatif",
+   "limite": "examen contradictoire, mesures et application ABSENTS"
+  }
+ ],
+ "empreintes_des_recus": {
+  "session_1_C1_C2.json": "145be85de5fb48525f70df49eddc6d9d039a95cb817fcee12c01cfc9da7f61b5",
+  "session_2_C3_C4.json": "61d034d05479d1b03d51706b7336bf3de0a408ce5b6a6f5fdfc9d77a42e7e434",
+  "session_3_C5.json": "622d410e31128598848e81a2521d211921d048623195807052d224d1714307a0",
+  "rejeu_complet_independant.json": "396793328143d299a3fd74f1f57a549d2406463c2a990f9089793b824c4793be",
+  "cas_obsidia_lecture_seule.json": "0845fec4c9a9d58e0e06e6e5f058b52f56b56f1a53d5372320e0f00a9ee327d8"
+ },
+ "ecarts_constates": []
+}

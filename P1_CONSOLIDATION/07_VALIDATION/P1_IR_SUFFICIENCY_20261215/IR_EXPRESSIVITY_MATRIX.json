@@ -1,0 +1,177 @@
+{
+  "alphabet": [
+    "VALUE",
+    "STATE",
+    "READ",
+    "WRITE",
+    "FLOW",
+    "COND",
+    "LOOP",
+    "CALL",
+    "RETURN",
+    "EVENT",
+    "TIME",
+    "ERROR"
+  ],
+  "corpus_index": "IR_CORPUS_INDEX.json",
+  "families": [
+    {
+      "candidate_primitives": [
+        "STATE",
+        "CALL",
+        "RETURN",
+        "EVENT",
+        "VALUE",
+        "READ",
+        "WRITE"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "typed candidate relations; native signatures remain payload/complement",
+      "evidence_status": "CONTRACT_PROFILE_TESTED",
+      "family": "D-Bus introspection",
+      "native_structures": "interfaces/methods/signals/properties/annotations",
+      "reverse_scope": "contract structure can be reconstructed for supported XML subset"
+    },
+    {
+      "candidate_primitives": [
+        "CALL",
+        "RETURN",
+        "EVENT",
+        "STATE",
+        "TIME"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "association and capture-order labels; no serial/reply-serial or per-event timestamp",
+      "evidence_status": "ONE_LAB_PATH_TESTED",
+      "family": "D-Bus synthetic runtime",
+      "native_structures": "one allowlisted call/return/signal/property state",
+      "reverse_scope": "reconstruct graph records; no inversion of service implementation"
+    },
+    {
+      "candidate_primitives": [
+        "STATE",
+        "CALL",
+        "RETURN",
+        "VALUE",
+        "READ",
+        "WRITE",
+        "EVENT"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "identity/signature detail mainly node_kind, payload, source_ref and typed relation candidates",
+      "evidence_status": "METADATA_PROFILE_READ",
+      "family": "COM TypeLib",
+      "native_structures": "GUIDs, type kinds, methods, parameters, properties, interfaces",
+      "reverse_scope": "structured description possible; binary typelib/object not reconstructed"
+    },
+    {
+      "candidate_primitives": [
+        "STATE",
+        "CALL",
+        "RETURN",
+        "VALUE",
+        "EVENT"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "generics, async and attributes require native type/constraint grammar",
+      "evidence_status": "METADATA_PROFILE_READ",
+      "family": "WinRT WinMD",
+      "native_structures": "types, methods, signatures, properties, events, contracts",
+      "reverse_scope": "structured metadata only, not WinMD binary"
+    },
+    {
+      "candidate_primitives": [
+        "STATE",
+        "CALL",
+        "RETURN",
+        "VALUE",
+        "READ",
+        "WRITE",
+        "EVENT"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "object identity, ownership, nullable/transfer and lifecycle detail in complements",
+      "evidence_status": "METADATA_PROFILE_READ",
+      "family": "GObject/GI",
+      "native_structures": "types, methods, properties, signals, interfaces",
+      "reverse_scope": "descriptive reconstruction only; no object creation"
+    },
+    {
+      "candidate_primitives": [
+        "STATE",
+        "EVENT",
+        "VALUE"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "field templates are not complete for all providers; event instances not captured",
+      "evidence_status": "METADATA_PROFILE_READ",
+      "family": "Windows ETW metadata",
+      "native_structures": "provider/event descriptor/task/opcode/keyword/version",
+      "reverse_scope": "metadata descriptions only; no live event reverse"
+    },
+    {
+      "candidate_primitives": [
+        "STATE",
+        "VALUE",
+        "FLOW",
+        "CALL",
+        "TIME"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "no app object/active registry in observed WSLg environment",
+      "evidence_status": "ENVIRONMENT_BLOCKED_NOT_STRUCTURAL_REFUSAL",
+      "family": "AT-SPI",
+      "native_structures": "accessible object role/name/states/relations/actions",
+      "reverse_scope": "no application tree available to reconstruct"
+    },
+    {
+      "candidate_primitives": [
+        "STATE",
+        "VALUE",
+        "CALL",
+        "EVENT",
+        "WRITE",
+        "TIME"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "UIA/DOM crosswalk identity is profile-specific; historical double-count cause unknown",
+      "evidence_status": "HISTORICAL_TESTS_PRESERVED",
+      "family": "UIA / DOM",
+      "native_structures": "object IDs, properties, patterns, DOM events and states",
+      "reverse_scope": "DOM-to-HTML acquired in prior scope; action replay is separate"
+    },
+    {
+      "candidate_primitives": [
+        "VALUE",
+        "CALL",
+        "RETURN",
+        "ERROR",
+        "STATE"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "unions/cardinality/optional dependencies require typed schema rules",
+      "evidence_status": "PRIOR_PROFILES_PRESERVED",
+      "family": "OpenAPI / HTTP",
+      "native_structures": "schemas, parameter constraints, request/response/errors",
+      "reverse_scope": "contract projection is distinct from observed request execution"
+    },
+    {
+      "candidate_primitives": [
+        "VALUE",
+        "STATE",
+        "READ",
+        "WRITE",
+        "FLOW",
+        "TRANSFORM"
+      ],
+      "conclusion": "no universal sufficiency conclusion from this finite profile",
+      "current_grammar_or_complement": "recalculation, layout and external references are distinct; current family evidence incomplete",
+      "evidence_status": "RESEARCH_REQUIRED",
+      "family": "Document/tabular",
+      "native_structures": "document structure, formulas, references and cells",
+      "reverse_scope": "format-specific serialization and fidelity contract needed"
+    }
+  ],
+  "schema": "P1_IR_EXPRESSIVITY_MATRIX_CANDIDATE_V1",
+  "status": "FINITE_CORPUS_RESEARCH_NOT_UNIVERSAL_PROOF"
+}

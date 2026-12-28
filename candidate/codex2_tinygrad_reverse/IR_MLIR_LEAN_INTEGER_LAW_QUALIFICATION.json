@@ -1,0 +1,683 @@
+{
+  "equation_generation": "native source/result expression ASTs are rendered generically; no per-profile theorem equation is hard-coded",
+  "exit_code": 0,
+  "generated_obligations": [
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:add_zero",
+      "reason": null,
+      "relation": "source_result_equality",
+      "result_expression": {
+        "argument_index": 0,
+        "kind": "variable",
+        "name": "v0",
+        "native_ssa": "%arg0",
+        "type": "i32"
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 0
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.addi",
+        "operator": "add",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "GENERATED_CANDIDATE_OBLIGATION",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:sub_zero",
+      "reason": null,
+      "relation": "source_result_equality",
+      "result_expression": {
+        "argument_index": 0,
+        "kind": "variable",
+        "name": "v0",
+        "native_ssa": "%arg0",
+        "type": "i32"
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 0
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.subi",
+        "operator": "sub",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "GENERATED_CANDIDATE_OBLIGATION",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:mul_zero",
+      "reason": null,
+      "relation": "source_result_equality",
+      "result_expression": {
+        "kind": "constant",
+        "native_operation": "arith.constant",
+        "native_ssa": "%0",
+        "type": "i32",
+        "value": 0
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 0
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.muli",
+        "operator": "mul",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "GENERATED_CANDIDATE_OBLIGATION",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:mul_one",
+      "reason": null,
+      "relation": "source_result_equality",
+      "result_expression": {
+        "argument_index": 0,
+        "kind": "variable",
+        "name": "v0",
+        "native_ssa": "%arg0",
+        "type": "i32"
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 1
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.muli",
+        "operator": "mul",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "GENERATED_CANDIDATE_OBLIGATION",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:div_one",
+      "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+      "relation": "source_result_equality",
+      "result_expression": {
+        "argument_index": 0,
+        "kind": "variable",
+        "name": "v0",
+        "native_ssa": "%arg0",
+        "type": "i32"
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 1
+          }
+        ],
+        "domain": "signed integer bitvector",
+        "kind": "application",
+        "native_attributes": null,
+        "native_operation": "arith.divsi",
+        "operator": "signed_div",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:rem_one",
+      "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+      "relation": "source_result_equality",
+      "result_expression": {
+        "kind": "constant",
+        "native_operation": "arith.constant",
+        "native_ssa": "%0",
+        "type": "i32",
+        "value": 0
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 1
+          }
+        ],
+        "domain": "signed integer bitvector",
+        "kind": "application",
+        "native_attributes": null,
+        "native_operation": "arith.remsi",
+        "operator": "signed_rem",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:and_zero",
+      "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+      "relation": "source_result_equality",
+      "result_expression": {
+        "kind": "constant",
+        "native_operation": "arith.constant",
+        "native_ssa": "%0",
+        "type": "i32",
+        "value": 0
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 0
+          }
+        ],
+        "domain": "bitvector",
+        "kind": "application",
+        "native_attributes": null,
+        "native_operation": "arith.andi",
+        "operator": "bit_and",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:or_zero",
+      "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+      "relation": "source_result_equality",
+      "result_expression": {
+        "argument_index": 0,
+        "kind": "variable",
+        "name": "v0",
+        "native_ssa": "%arg0",
+        "type": "i32"
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 0
+          }
+        ],
+        "domain": "bitvector",
+        "kind": "application",
+        "native_attributes": null,
+        "native_operation": "arith.ori",
+        "operator": "bit_or",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:xor_zero",
+      "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+      "relation": "source_result_equality",
+      "result_expression": {
+        "argument_index": 0,
+        "kind": "variable",
+        "name": "v0",
+        "native_ssa": "%arg0",
+        "type": "i32"
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 0
+          }
+        ],
+        "domain": "bitvector",
+        "kind": "application",
+        "native_attributes": null,
+        "native_operation": "arith.xori",
+        "operator": "bit_xor",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:signed_less_self",
+      "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+      "relation": "source_result_equality",
+      "result_expression": {
+        "kind": "constant",
+        "native_operation": "arith.constant",
+        "native_ssa": "%0",
+        "type": "i1",
+        "value": false
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          }
+        ],
+        "domain": "predicate-dependent bitvector",
+        "kind": "application",
+        "native_attributes": "predicate = 2 : i64",
+        "native_operation": "arith.cmpi",
+        "operator": "integer_compare",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i1"
+      },
+      "source_result_type": "i1",
+      "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+      "profile": "mlir18:add_two_variables",
+      "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+      "relation": "source_result_equality",
+      "result_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "argument_index": 1,
+            "kind": "variable",
+            "name": "v1",
+            "native_ssa": "%arg1",
+            "type": "i32"
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.addi",
+        "operator": "add",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "argument_index": 1,
+            "kind": "variable",
+            "name": "v1",
+            "native_ssa": "%arg1",
+            "type": "i32"
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.addi",
+        "operator": "add",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "source_result_type": "i32",
+      "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+      "variables": [
+        "x0",
+        "x1"
+      ]
+    }
+  ],
+  "generated_source": "references/formal/IR_MLIR_INTEGER_CANONICALIZATION_LAWS_V1.lean",
+  "interpretation_mapping": "explicit partial typed map for MLIR arith.addi/subi/muli; comparisons, division, remainder and bitwise operators remain unmapped in this Lean fragment",
+  "obligation_count": 11,
+  "schema": "OBSIDIA_IR_MLIR_LEAN_INTEGER_LAW_QUALIFICATION_V1",
+  "scope": "Lean Int identities generated from extracted i32 fixture expressions; not BitVec, LLVM, MLIR runtime equivalence or industrial translation validation",
+  "source_sha256": "e52433c76d327f4eb75b3aab60c594782e003004646b8358f6eac0a226263f4d",
+  "status": "LEAN_NATIVE_EXPRESSION_OBLIGATIONS_PASS",
+  "stderr": "",
+  "stdout": "'eq_mlir18_add_zero' depends on axioms: [propext]\n'eq_mlir18_sub_zero' depends on axioms: [propext]\n'eq_mlir18_mul_zero' depends on axioms: [propext]\n'eq_mlir18_mul_one' depends on axioms: [propext]\n",
+  "theorem_count": 4,
+  "theorems": [
+    {
+      "axioms": [
+        "propext"
+      ],
+      "name": "eq_mlir18_add_zero",
+      "native_result_expression": {
+        "argument_index": 0,
+        "kind": "variable",
+        "name": "v0",
+        "native_ssa": "%arg0",
+        "type": "i32"
+      },
+      "native_source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 0
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.addi",
+        "operator": "add",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "profile": "mlir18:add_zero",
+      "statement": "(x0 + (0 : Int)) = x0",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "name": "eq_mlir18_sub_zero",
+      "native_result_expression": {
+        "argument_index": 0,
+        "kind": "variable",
+        "name": "v0",
+        "native_ssa": "%arg0",
+        "type": "i32"
+      },
+      "native_source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 0
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.subi",
+        "operator": "sub",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "profile": "mlir18:sub_zero",
+      "statement": "(x0 - (0 : Int)) = x0",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "name": "eq_mlir18_mul_zero",
+      "native_result_expression": {
+        "kind": "constant",
+        "native_operation": "arith.constant",
+        "native_ssa": "%0",
+        "type": "i32",
+        "value": 0
+      },
+      "native_source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 0
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.muli",
+        "operator": "mul",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "profile": "mlir18:mul_zero",
+      "statement": "(x0 * (0 : Int)) = (0 : Int)",
+      "variables": [
+        "x0"
+      ]
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "name": "eq_mlir18_mul_one",
+      "native_result_expression": {
+        "argument_index": 0,
+        "kind": "variable",
+        "name": "v0",
+        "native_ssa": "%arg0",
+        "type": "i32"
+      },
+      "native_source_expression": {
+        "arguments": [
+          {
+            "argument_index": 0,
+            "kind": "variable",
+            "name": "v0",
+            "native_ssa": "%arg0",
+            "type": "i32"
+          },
+          {
+            "kind": "constant",
+            "native_operation": "arith.constant",
+            "native_ssa": "%0",
+            "type": "i32",
+            "value": 1
+          }
+        ],
+        "domain": "integer-like bitvector",
+        "kind": "application",
+        "native_attributes": "overflowFlags = #arith.overflow<none>",
+        "native_operation": "arith.muli",
+        "operator": "mul",
+        "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+        "type": "i32"
+      },
+      "profile": "mlir18:mul_one",
+      "statement": "(x0 * (1 : Int)) = x0",
+      "variables": [
+        "x0"
+      ]
+    }
+  ],
+  "toolchain": "Lean 4.36.0"
+}

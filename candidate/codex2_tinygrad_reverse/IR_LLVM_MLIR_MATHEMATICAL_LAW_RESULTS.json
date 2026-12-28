@@ -1,0 +1,4139 @@
+{
+  "formal_ast_equivalence": {
+    "axiom_dependencies": {
+      "equiv_0_tinygrad_int_add_zero": [],
+      "equiv_1_tinygrad_int_mul_one": [
+        "propext"
+      ],
+      "equiv_2_tinygrad_int_mul_zero": [
+        "propext"
+      ]
+    },
+    "exit_code": 0,
+    "generated_source": "IR_AUTOMATIC_LAW_REUSE_GENERATED_V1.lean",
+    "no_axiom_dependency": false,
+    "scope": "mathematical Int equality of closed expression ASTs generated from validated candidate IR; does not prove runtime/native engine semantics",
+    "sorryAx_absent": true,
+    "source_sha256": "27c98b4bb7dabcb9c96b91950aab80eaec8583362c0979fbe3006464ea3d9fd0",
+    "status": "GENERATED_RUNTIME_AST_LEAN_PROOFS_PASS",
+    "stderr": "",
+    "stdout": "'equiv_0_tinygrad_int_add_zero' does not depend on any axioms\n'equiv_1_tinygrad_int_mul_one' depends on axioms: [propext]\n'equiv_2_tinygrad_int_mul_zero' depends on axioms: [propext]\n",
+    "theorem_count": 3,
+    "theorem_names": [
+      "equiv_0_tinygrad_int_add_zero",
+      "equiv_1_tinygrad_int_mul_one",
+      "equiv_2_tinygrad_int_mul_zero"
+    ],
+    "toolchain": "Lean 4.36.0",
+    "unsupported_law_ids_not_formalized_in_int_fragment": [
+      "tinygrad_i32_and_zero",
+      "tinygrad_i32_or_zero",
+      "tinygrad_i32_xor_zero"
+    ]
+  },
+  "laws": [
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "ADD"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "STACK",
+        "BUFFER"
+      ],
+      "candidate_ir_output_primitives": [
+        null,
+        null
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_int_add_zero",
+      "input_candidate_ir_sha256": "738617c6c2f950fc3080cef91170848c60464791edfe4af49fce461754b422de",
+      "input_uop_graph_sha256": "18394cf58316a24b3d35f42602f0634f97a5a09d61c277dda94dd5ee157beceb",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "f5a1f8fa0c524b476de8a1c149a03cac1ee112265e39d165c445521f7decd95c",
+      "output_uop_graph_sha256": "bb3700ce60280933b7243148120d083e0d10f42c82da71408f97961fe4463928",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "6603befc4cbe86b3aae6351139d6934ded8e814bd75d9906d46da34828ccd7ef",
+      "result_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "add",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "MUL"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "STACK",
+        "BUFFER"
+      ],
+      "candidate_ir_output_primitives": [
+        null,
+        null
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_int_mul_one",
+      "input_candidate_ir_sha256": "caf8e069d93dc14d137d973ba6143b9c9f644b51f362e24879453454336cd19e",
+      "input_uop_graph_sha256": "d216f514e621f6d6052fa4415f1835b82d3be439075a2ac9e38e0e549648129f",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "a1ac41c6964b6608be7dbdd909278fac8660ece0bef920ed6f07160d0068a4b1",
+      "output_uop_graph_sha256": "cff09382fd83454468e9bb1a4e51e8f21c433f50b91a28fdf7cd682305068918",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "9386da6243c09ca35319a831311e245fb7cf7de4e5dbf8242b24cafadb66a5c7",
+      "result_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "mul",
+        "right": {
+          "kind": "constant",
+          "value": 1
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "MUL"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "CONST"
+      ],
+      "candidate_ir_output_primitives": [
+        "VALUE"
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "integer",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_int_mul_zero",
+      "input_candidate_ir_sha256": "3d04479289f6d7ff10fd66f96ec84e19062721e8c91689d3b611ef2ad2b69b98",
+      "input_uop_graph_sha256": "70d7192095ea7f1bea0d213123a63d2f01393898b21c6b666374b2cc700517f5",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "9178bf23d6a4d8c7290dfadca4d89c3d593543bfaee89f6b148999bb4174eb7c",
+      "output_uop_graph_sha256": "3051306daef58db2d298c64f8f93e963e87b2120bf9373df6783209c69b01ad0",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "bd7fcc81fee67e1f690389ee8248f91014f2bee2212362e169a5f2827bb5c6fc",
+      "result_expression": {
+        "kind": "constant",
+        "value": 0
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "mul",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "AND"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "CONST"
+      ],
+      "candidate_ir_output_primitives": [
+        "VALUE"
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_i32_and_zero",
+      "input_candidate_ir_sha256": "51d720e3fe68d3a197b9c5f43320a44e511703003d0ff0e69f20d7e75376f58a",
+      "input_uop_graph_sha256": "4588ff5e6200590074f7fc1a19d4b83a82c0f8e959e00b19bd8f962b43c525a2",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "b5c882068a193d954ebc2594faa1a1c6d6486777078ab40208423cc4cf35bc5f",
+      "output_uop_graph_sha256": "60353b4633fbdc8442109f1ba0d63119d78a36737890b333877830b2ffcf7c5d",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "e1526fa7edc28c1f7a84ff24ec03617bcab9a1a7a530621fde0d11a13f47cd24",
+      "result_expression": {
+        "kind": "constant",
+        "value": 0
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "bit_and",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "OR"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "STACK",
+        "BUFFER"
+      ],
+      "candidate_ir_output_primitives": [
+        null,
+        null
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_i32_or_zero",
+      "input_candidate_ir_sha256": "18981b4b6225a4329162c33dada7d0962d7f117ebed8879832840e601129454e",
+      "input_uop_graph_sha256": "330b6412c8c321dbf3dd899acf517b79b9e879335747473e51dbab82bbbcd97b",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "253e2ed07573ca6c5accdf58289e4e18ea01e0cc8d93cdf3f5dd2968d5dbd125",
+      "output_uop_graph_sha256": "fbd0f9f01d0b304be4a38b3c82a571fdd59102f7056846be320d3c56445edf9b",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "138fecff0d88174c1e8a8067337de3c53c9b1abc7904c9467f4676869400a429",
+      "result_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "bit_or",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    },
+    {
+      "behavioral_execution": false,
+      "candidate_ir_input_node_opcodes": [
+        "STACK",
+        "BUFFER",
+        "CONST",
+        "XOR"
+      ],
+      "candidate_ir_input_primitives": [
+        null,
+        null,
+        "VALUE",
+        "VALUE"
+      ],
+      "candidate_ir_output_node_opcodes": [
+        "STACK",
+        "BUFFER"
+      ],
+      "candidate_ir_output_primitives": [
+        null,
+        null
+      ],
+      "candidate_ir_schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1",
+      "codomain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "width_bits": 32
+      },
+      "common_math_representation": "closed typed expression AST extracted from the validated candidate IR V2 graph; bitwise operators remain native-recognized unqualified mappings",
+      "domain": {
+        "math": "bitvector",
+        "tinygrad_dtype": "int",
+        "variable_range": [
+          -100,
+          100
+        ],
+        "width_bits": 32
+      },
+      "equivalence_contract": "structural UOp simplification on the stated variable range and dtype",
+      "general_math_theorem": false,
+      "identity": "tinygrad_i32_xor_zero",
+      "input_candidate_ir_sha256": "1e383854e33b35681ccc39113ada27cf4c205cf5917e435c6607cb6ca1ef7d4f",
+      "input_uop_graph_sha256": "eb226087a3ce83f0d22d8f445ab7d5f6d60a557d00136797ddf2bc84970fb329",
+      "origin": "Tinygrad 0.14.0 UOp.simplify native rewrite",
+      "output_candidate_ir_sha256": "49116902f964ad7ec2fa86d71d28597939ae504f2657bd9d94c1c8a8cfe5681f",
+      "output_uop_graph_sha256": "fc05811f92899eae71d6d4aac0d4c7390dbfc8bad4e3ee160ddb6652dd42f77c",
+      "projection_source": "candidate IR V2 graph, not retained source UOp object",
+      "record_sha256": "4e1e51d27357efd23f9f2f93249eb55f79b8850e92c22ef16ef316f09532d0e9",
+      "result_expression": {
+        "kind": "variable",
+        "name": "x"
+      },
+      "source_expression": {
+        "kind": "binary",
+        "left": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "operator": "bit_xor",
+        "right": {
+          "kind": "constant",
+          "value": 0
+        }
+      },
+      "status": "NATIVE_REWRITE_RECORDED_CANDIDATE_IR_VALIDATED"
+    }
+  ],
+  "mlir_fixture_integer_law_qualification": {
+    "equation_generation": "native source/result expression ASTs are rendered generically; no per-profile theorem equation is hard-coded",
+    "exit_code": 0,
+    "generated_obligations": [
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:add_zero",
+        "reason": null,
+        "relation": "source_result_equality",
+        "result_expression": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.addi",
+          "operator": "add",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "GENERATED_CANDIDATE_OBLIGATION",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:sub_zero",
+        "reason": null,
+        "relation": "source_result_equality",
+        "result_expression": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.subi",
+          "operator": "sub",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "GENERATED_CANDIDATE_OBLIGATION",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:mul_zero",
+        "reason": null,
+        "relation": "source_result_equality",
+        "result_expression": {
+          "kind": "constant",
+          "native_operation": "arith.constant",
+          "native_ssa": "%0",
+          "type": "i32",
+          "value": 0
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.muli",
+          "operator": "mul",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "GENERATED_CANDIDATE_OBLIGATION",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:mul_one",
+        "reason": null,
+        "relation": "source_result_equality",
+        "result_expression": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 1
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.muli",
+          "operator": "mul",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "GENERATED_CANDIDATE_OBLIGATION",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:div_one",
+        "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+        "relation": "source_result_equality",
+        "result_expression": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 1
+            }
+          ],
+          "domain": "signed integer bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.divsi",
+          "operator": "signed_div",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:rem_one",
+        "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+        "relation": "source_result_equality",
+        "result_expression": {
+          "kind": "constant",
+          "native_operation": "arith.constant",
+          "native_ssa": "%0",
+          "type": "i32",
+          "value": 0
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 1
+            }
+          ],
+          "domain": "signed integer bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.remsi",
+          "operator": "signed_rem",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:and_zero",
+        "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+        "relation": "source_result_equality",
+        "result_expression": {
+          "kind": "constant",
+          "native_operation": "arith.constant",
+          "native_ssa": "%0",
+          "type": "i32",
+          "value": 0
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.andi",
+          "operator": "bit_and",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:or_zero",
+        "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+        "relation": "source_result_equality",
+        "result_expression": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.ori",
+          "operator": "bit_or",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:xor_zero",
+        "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+        "relation": "source_result_equality",
+        "result_expression": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "bitvector",
+          "kind": "application",
+          "native_attributes": null,
+          "native_operation": "arith.xori",
+          "operator": "bit_xor",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:signed_less_self",
+        "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+        "relation": "source_result_equality",
+        "result_expression": {
+          "kind": "constant",
+          "native_operation": "arith.constant",
+          "native_ssa": "%0",
+          "type": "i1",
+          "value": false
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            }
+          ],
+          "domain": "predicate-dependent bitvector",
+          "kind": "application",
+          "native_attributes": "predicate = 2 : i64",
+          "native_operation": "arith.cmpi",
+          "operator": "integer_compare",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i1"
+        },
+        "source_result_type": "i1",
+        "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "operator_mapping_contract": "explicit partial map for addi/subi/muli to Lean Int",
+        "profile": "mlir18:add_two_variables",
+        "reason": "requires extracted i32 expressions over mapped add/sub/mul only",
+        "relation": "source_result_equality",
+        "result_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "argument_index": 1,
+              "kind": "variable",
+              "name": "v1",
+              "native_ssa": "%arg1",
+              "type": "i32"
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.addi",
+          "operator": "add",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "argument_index": 1,
+              "kind": "variable",
+              "name": "v1",
+              "native_ssa": "%arg1",
+              "type": "i32"
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.addi",
+          "operator": "add",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "source_result_type": "i32",
+        "status": "NOT_GENERATED_MAPPING_OR_TYPE_GAP",
+        "variables": [
+          "x0",
+          "x1"
+        ]
+      }
+    ],
+    "generated_source": "references/formal/IR_MLIR_INTEGER_CANONICALIZATION_LAWS_V1.lean",
+    "interpretation_mapping": "explicit partial typed map for MLIR arith.addi/subi/muli; comparisons, division, remainder and bitwise operators remain unmapped in this Lean fragment",
+    "obligation_count": 11,
+    "schema": "OBSIDIA_IR_MLIR_LEAN_INTEGER_LAW_QUALIFICATION_V1",
+    "scope": "Lean Int identities generated from extracted i32 fixture expressions; not BitVec, LLVM, MLIR runtime equivalence or industrial translation validation",
+    "source_sha256": "e52433c76d327f4eb75b3aab60c594782e003004646b8358f6eac0a226263f4d",
+    "status": "LEAN_NATIVE_EXPRESSION_OBLIGATIONS_PASS",
+    "stderr": "",
+    "stdout": "'eq_mlir18_add_zero' depends on axioms: [propext]\n'eq_mlir18_sub_zero' depends on axioms: [propext]\n'eq_mlir18_mul_zero' depends on axioms: [propext]\n'eq_mlir18_mul_one' depends on axioms: [propext]\n",
+    "theorem_count": 4,
+    "theorems": [
+      {
+        "axioms": [
+          "propext"
+        ],
+        "name": "eq_mlir18_add_zero",
+        "native_result_expression": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "native_source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.addi",
+          "operator": "add",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "profile": "mlir18:add_zero",
+        "statement": "(x0 + (0 : Int)) = x0",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "axioms": [
+          "propext"
+        ],
+        "name": "eq_mlir18_sub_zero",
+        "native_result_expression": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "native_source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.subi",
+          "operator": "sub",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "profile": "mlir18:sub_zero",
+        "statement": "(x0 - (0 : Int)) = x0",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "axioms": [
+          "propext"
+        ],
+        "name": "eq_mlir18_mul_zero",
+        "native_result_expression": {
+          "kind": "constant",
+          "native_operation": "arith.constant",
+          "native_ssa": "%0",
+          "type": "i32",
+          "value": 0
+        },
+        "native_source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 0
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.muli",
+          "operator": "mul",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "profile": "mlir18:mul_zero",
+        "statement": "(x0 * (0 : Int)) = (0 : Int)",
+        "variables": [
+          "x0"
+        ]
+      },
+      {
+        "axioms": [
+          "propext"
+        ],
+        "name": "eq_mlir18_mul_one",
+        "native_result_expression": {
+          "argument_index": 0,
+          "kind": "variable",
+          "name": "v0",
+          "native_ssa": "%arg0",
+          "type": "i32"
+        },
+        "native_source_expression": {
+          "arguments": [
+            {
+              "argument_index": 0,
+              "kind": "variable",
+              "name": "v0",
+              "native_ssa": "%arg0",
+              "type": "i32"
+            },
+            {
+              "kind": "constant",
+              "native_operation": "arith.constant",
+              "native_ssa": "%0",
+              "type": "i32",
+              "value": 1
+            }
+          ],
+          "domain": "integer-like bitvector",
+          "kind": "application",
+          "native_attributes": "overflowFlags = #arith.overflow<none>",
+          "native_operation": "arith.muli",
+          "operator": "mul",
+          "qualification": "EXPLICIT_TYPED_NATIVE_TO_MATH_CANDIDATE",
+          "type": "i32"
+        },
+        "profile": "mlir18:mul_one",
+        "statement": "(x0 * (1 : Int)) = x0",
+        "variables": [
+          "x0"
+        ]
+      }
+    ],
+    "toolchain": "Lean 4.36.0"
+  },
+  "mlir_native_tool": "/usr/lib/llvm-18/bin/mlir-opt 18.1.3",
+  "not_qualified": [
+    "nsw/nuw",
+    "poison/undef/freeze",
+    "atomics",
+    "memory ordering",
+    "general MLIR dialect-conversion laws"
+  ],
+  "profiles": [
+    {
+      "artifacts": [
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.mlir",
+          "sha256": "11a183b67f52945a7589a00463074fa7540f16535272d3cbfada44eeb8393994",
+          "size_bytes": 156
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.canonical.mlir",
+          "sha256": "623bf6bdb14d1a7a9456830751e4cf60e8cd157db5bdb9ef21bfbdde0daaa37a",
+          "size_bytes": 87
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.llvm-dialect.mlir",
+          "sha256": "9fa8b24f890e1f4ef225c9fdf5e091ca129e30cc0473df8c73ec098e0b5d692d",
+          "size_bytes": 92
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.ll",
+          "sha256": "29c507f44c538a5bff8eb2934f4bcae4643bfb46b20b9093b1ce90b63320fd11",
+          "size_bytes": 206
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.optimized.ll",
+          "sha256": "d277c8929050b60327b6915c2dad91c9ba66dfdc3dd1b90e50b45b1afef79304",
+          "size_bytes": 263
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.bc",
+          "sha256": "6784573134deb9cd64cb5efb5392304faf17147b009c8bb967595a414c2cdaa0",
+          "size_bytes": 1468
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.optimized.bc",
+          "sha256": "6784573134deb9cd64cb5efb5392304faf17147b009c8bb967595a414c2cdaa0",
+          "size_bytes": 1468
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.o",
+          "sha256": "022dfc14b11fc9cdbda840c10c324408585c94f5fe5f8a030cb40a7f7f7e1937",
+          "size_bytes": 159
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.wasm",
+          "sha256": "d65a2167931440c385b4a9bc42ccb2e119fff92f9f1204fec01a891fd3f64fbc",
+          "size_bytes": 183
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.wat",
+          "sha256": "af6a13267b0685df18095e8df751b54bd838bc2a6fbe62b016a3d49d80fa5a1f",
+          "size_bytes": 305
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.roundtrip.wasm",
+          "sha256": "793fed93c3f46e22b8bc8788332e8f650248ec8b1704fa2c42634d79b73a06d0",
+          "size_bytes": 71
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/obsidia_law_0.wasm-objdump.txt",
+          "sha256": "c265653962c86e279f61b5addaf70c9aa2bd0217afa9671b45a13bb51acc65bb",
+          "size_bytes": 780
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/wasm_reverse_candidate.json",
+          "sha256": "5b427c556cee35a8bd3b50dc36727cf08dbd545457424865c13cbca0269ca898",
+          "size_bytes": 2073
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/source_result_graphs_and_expressions.json",
+          "sha256": "67178aa5223d05a958e6addf6dac6bf8b30e7f7160ff367b56d083c4b22bde43",
+          "size_bytes": 28859
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_add_zero/commands.json",
+          "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+          "size_bytes": 919
+        }
+      ],
+      "canonical_result_is_argument": true,
+      "canonical_result_matches_law": true,
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "execution_performed": false,
+      "function_type_preserved": true,
+      "gpu_execution_performed": false,
+      "law": "tinygrad_int_add_zero",
+      "llvm_result_is_argument": true,
+      "llvm_result_matches_law": true,
+      "mlir_after_canonicalize": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "a53a72c7d49c5025e1dd3b115aac9328f0b34e3e1413acbddf1189e3d84ca907",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_0\""
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "8218a16cc2946bb7eb61d8345dff02dd24aed9bd44043e7ae46d388296d28ff4",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_0\"",
+          "value = 0 : i32",
+          "overflowFlags = #arith.overflow<none>"
+        ],
+        "operation_counts": {
+          "arith.addi": 1,
+          "arith.constant": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.addi",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_llvm_dialect": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "016cab96a48893bd3b1bdd97bd764dba1723ef9bea070faf5bba55766cc874be",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_0\", unnamed_addr = 0 : i64, visibility_ = 0 : i64"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "mlir_source_sha256": "f251f8a00346532cff35fa5d683284d929ec995279e77fe7ce1dad164b4284b8",
+      "selected_llvm_operation_remains": false,
+      "selected_operations": {
+        "llvm": "llvm.add",
+        "mlir": "arith.addi",
+        "wasm": "i32.add"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_int_add_zero:wasm32",
+      "stages": [
+        "Tinygrad UOp.simplify",
+        "typed candidate IR V2",
+        "MLIR arith parse/verify",
+        "MLIR canonicalize",
+        "MLIR convert-to-llvm",
+        "mlir-translate LLVM IR",
+        "llvm-as",
+        "opt InstCombine and verify-each",
+        "llc wasm32",
+        "wasm-ld",
+        "wasm-validate",
+        "wasm2wat",
+        "wat2wasm",
+        "wasm-validate rebuilt"
+      ],
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED",
+      "tool_versions": {
+        "llvm": "18.1.3",
+        "mlir": "18.1.3",
+        "tinygrad": "0.14.0",
+        "wabt": "1.0.34"
+      },
+      "wasm_binary_sections": {
+        "binary_identical": false,
+        "core_sections_identical": true,
+        "custom_sections_removed": [
+          "name",
+          "target_features"
+        ],
+        "differences": [
+          {
+            "index": 6,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "name",
+              "encoded_section_sha256": "f8f36b6ee314044773b97d5bb402c81b8522e26ffefc62c06bdc9ada507b3e2d",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "c2b3fb899375f6e737cb8584cf4cf8229535528601c8c07b8ad07a18ca58df49",
+              "payload_size": 64
+            }
+          },
+          {
+            "index": 7,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "target_features",
+              "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+              "payload_size": 44
+            }
+          }
+        ],
+        "roundtrip": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "168f8aaa82b06d4a1aca1c872100c2736ff5e2cdd8fe7eb18aacb499af211f60",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "7113aa422ecb5c8fe9ebfa01a902004ac0cfbdc876b8d62bf9e92f455055f9eb",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+            "payload_size": 6
+          }
+        ],
+        "roundtrip_module_sha256": "793fed93c3f46e22b8bc8788332e8f650248ec8b1704fa2c42634d79b73a06d0",
+        "same_section_sequence": false,
+        "source": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "168f8aaa82b06d4a1aca1c872100c2736ff5e2cdd8fe7eb18aacb499af211f60",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "7113aa422ecb5c8fe9ebfa01a902004ac0cfbdc876b8d62bf9e92f455055f9eb",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+            "payload_size": 6
+          },
+          {
+            "custom_name": "name",
+            "encoded_section_sha256": "f8f36b6ee314044773b97d5bb402c81b8522e26ffefc62c06bdc9ada507b3e2d",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2b3fb899375f6e737cb8584cf4cf8229535528601c8c07b8ad07a18ca58df49",
+            "payload_size": 64
+          },
+          {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        ],
+        "source_module_sha256": "d65a2167931440c385b4a9bc42ccb2e119fff92f9f1204fec01a891fd3f64fbc"
+      },
+      "wasm_object_input": "reassembled InstCombine output, not original unoptimized bitcode",
+      "wasm_operational_reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_LOCAL_GET",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_0",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "local.get",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "wasm_wat_roundtrip": {
+        "binary_bytes_identical": false,
+        "fidelity": "WAT reparse and validation; byte identity reported separately",
+        "roundtrip_wasm_sha256": "793fed93c3f46e22b8bc8788332e8f650248ec8b1704fa2c42634d79b73a06d0",
+        "source_wasm_sha256": "d65a2167931440c385b4a9bc42ccb2e119fff92f9f1204fec01a891fd3f64fbc",
+        "valid": true
+      }
+    },
+    {
+      "artifacts": [
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.mlir",
+          "sha256": "a3ff2a789297f94a31896bef8c432cb1fc12ce151c34a038d99999429cf2d415",
+          "size_bytes": 156
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.canonical.mlir",
+          "sha256": "025c913f2cf58f4e81797c7b2dc4ec4f0a3af72b3c8b777dc75995f6d3ef9bc3",
+          "size_bytes": 87
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.llvm-dialect.mlir",
+          "sha256": "1fc44199948184558b94ae192b5a10734e145a0fc3893ee1d360609b2d8f4db5",
+          "size_bytes": 92
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.ll",
+          "sha256": "df0f5e89b86f38de2d67bfeac5da66f7b13d963a9258d8c625174aba66493968",
+          "size_bytes": 206
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.optimized.ll",
+          "sha256": "d357487b9e804b85448c26dda3d0041a851770b7d9e6582ce66a36c21ba176e7",
+          "size_bytes": 263
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.bc",
+          "sha256": "734cfde16454969d0b8fe2df802b65339c1abadd645f83e73bc26252d812f18b",
+          "size_bytes": 1468
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.optimized.bc",
+          "sha256": "734cfde16454969d0b8fe2df802b65339c1abadd645f83e73bc26252d812f18b",
+          "size_bytes": 1468
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.o",
+          "sha256": "2e3a59498f59e5dd2847ffa60d284f4608ef392d030aa5402d92cda37e3c240e",
+          "size_bytes": 159
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.wasm",
+          "sha256": "11b6df15dd5940f4e85a5e58bd6422203300e37fa9c49d4b9424a9d0e9cd4da9",
+          "size_bytes": 183
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.wat",
+          "sha256": "b54d8680d6b7bedfa0bfd5a60d0b70f86e5be52e445449962aac6e8fe1d5d520",
+          "size_bytes": 305
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.roundtrip.wasm",
+          "sha256": "0b81f4e262dd881e55fcdddc650c5f298aae9276d99ef28b6631d2f69c8990b8",
+          "size_bytes": 71
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/obsidia_law_1.wasm-objdump.txt",
+          "sha256": "70a37ccc07200c112f115637fbb2684c6fa41c6cd0f887128e7d5b2b062a72c6",
+          "size_bytes": 780
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/wasm_reverse_candidate.json",
+          "sha256": "024fa74f20c67a1fa0c1d9e3991d07fca296ef1d253086f541c6f31a021a0ba5",
+          "size_bytes": 2073
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/source_result_graphs_and_expressions.json",
+          "sha256": "1a9777d394ae3c5b4e82279ef50d45ad5988a4be67745cd6b4b7812b8d933ae4",
+          "size_bytes": 28846
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_one/commands.json",
+          "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+          "size_bytes": 919
+        }
+      ],
+      "canonical_result_is_argument": true,
+      "canonical_result_matches_law": true,
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "execution_performed": false,
+      "function_type_preserved": true,
+      "gpu_execution_performed": false,
+      "law": "tinygrad_int_mul_one",
+      "llvm_result_is_argument": true,
+      "llvm_result_matches_law": true,
+      "mlir_after_canonicalize": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "7618b13021a1f00723e35539ed132be2b20ec598c82e59f4c953cf88d4c92b3d",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_1\""
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "d8e398ecce81169cc7755500a0fcdea47dde8ec265f4d3f35d3d66e205c45363",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_1\"",
+          "value = 1 : i32",
+          "overflowFlags = #arith.overflow<none>"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "arith.muli": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.muli",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_llvm_dialect": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "1be936d1ee8ec1ef4e4dd7bc804fb3357bb3514d3451e23767555106308c52de",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_1\", unnamed_addr = 0 : i64, visibility_ = 0 : i64"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "mlir_source_sha256": "4045a6f0d53d12657cfd42144242e12ede93b9e693b8acc22b06804633f2f7e7",
+      "selected_llvm_operation_remains": false,
+      "selected_operations": {
+        "llvm": "llvm.mul",
+        "mlir": "arith.muli",
+        "wasm": "i32.mul"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_int_mul_one:wasm32",
+      "stages": [
+        "Tinygrad UOp.simplify",
+        "typed candidate IR V2",
+        "MLIR arith parse/verify",
+        "MLIR canonicalize",
+        "MLIR convert-to-llvm",
+        "mlir-translate LLVM IR",
+        "llvm-as",
+        "opt InstCombine and verify-each",
+        "llc wasm32",
+        "wasm-ld",
+        "wasm-validate",
+        "wasm2wat",
+        "wat2wasm",
+        "wasm-validate rebuilt"
+      ],
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED",
+      "tool_versions": {
+        "llvm": "18.1.3",
+        "mlir": "18.1.3",
+        "tinygrad": "0.14.0",
+        "wabt": "1.0.34"
+      },
+      "wasm_binary_sections": {
+        "binary_identical": false,
+        "core_sections_identical": true,
+        "custom_sections_removed": [
+          "name",
+          "target_features"
+        ],
+        "differences": [
+          {
+            "index": 6,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "name",
+              "encoded_section_sha256": "0f847a4b70c621cad52de146b3f838a00d2fb0118be4714c8a3b858b82922440",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "506f86f3c8bb4fba25037bd57279e60795d4d927f6e3802d4cf4d734d9bc9452",
+              "payload_size": 64
+            }
+          },
+          {
+            "index": 7,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "target_features",
+              "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+              "payload_size": 44
+            }
+          }
+        ],
+        "roundtrip": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "9303e280006a59f89bc481e387da4176ef50865223831ff18cb33a28edccc27b",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "fcc3347d33ad48c32d7aee39379b694e0ef9afa8ff96948ff3baf9321b40d956",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+            "payload_size": 6
+          }
+        ],
+        "roundtrip_module_sha256": "0b81f4e262dd881e55fcdddc650c5f298aae9276d99ef28b6631d2f69c8990b8",
+        "same_section_sequence": false,
+        "source": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "9303e280006a59f89bc481e387da4176ef50865223831ff18cb33a28edccc27b",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "fcc3347d33ad48c32d7aee39379b694e0ef9afa8ff96948ff3baf9321b40d956",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+            "payload_size": 6
+          },
+          {
+            "custom_name": "name",
+            "encoded_section_sha256": "0f847a4b70c621cad52de146b3f838a00d2fb0118be4714c8a3b858b82922440",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "506f86f3c8bb4fba25037bd57279e60795d4d927f6e3802d4cf4d734d9bc9452",
+            "payload_size": 64
+          },
+          {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        ],
+        "source_module_sha256": "11b6df15dd5940f4e85a5e58bd6422203300e37fa9c49d4b9424a9d0e9cd4da9"
+      },
+      "wasm_object_input": "reassembled InstCombine output, not original unoptimized bitcode",
+      "wasm_operational_reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_LOCAL_GET",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_1",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "local.get",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "wasm_wat_roundtrip": {
+        "binary_bytes_identical": false,
+        "fidelity": "WAT reparse and validation; byte identity reported separately",
+        "roundtrip_wasm_sha256": "0b81f4e262dd881e55fcdddc650c5f298aae9276d99ef28b6631d2f69c8990b8",
+        "source_wasm_sha256": "11b6df15dd5940f4e85a5e58bd6422203300e37fa9c49d4b9424a9d0e9cd4da9",
+        "valid": true
+      }
+    },
+    {
+      "artifacts": [
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.mlir",
+          "sha256": "cbb985aba05fbd302128d59fb827673a1c2cd33874ee39b4dc06289d347a2393",
+          "size_bytes": 156
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.canonical.mlir",
+          "sha256": "37dbd2f54d91aa4ad8f323f4082450f59f8a060305a7217daa3e26de9ece325e",
+          "size_bytes": 126
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.llvm-dialect.mlir",
+          "sha256": "fdcf74a24abce6c5a00a0b46a26a906d3f1708fc9cc00bd4b5fdf10a77346831",
+          "size_bytes": 132
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.ll",
+          "sha256": "500a7db42e016054cb9ae95e73b518eb09e2beaa04663e4b92d31264f5afb13c",
+          "size_bytes": 205
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.optimized.ll",
+          "sha256": "457fe44fdb933b7b50210389432b42e6136e5b2f578fe1f8f90c1a8f9f0dd1da",
+          "size_bytes": 262
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.bc",
+          "sha256": "7581fb6f97af0b792b0e8ba85467c02c1f795617a606c701a2d8e9a79fa14326",
+          "size_bytes": 1480
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.optimized.bc",
+          "sha256": "7581fb6f97af0b792b0e8ba85467c02c1f795617a606c701a2d8e9a79fa14326",
+          "size_bytes": 1480
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.o",
+          "sha256": "1edcfeb224a918971b916e034080fda0386e5cf0c246575f4bd5996ede7342e1",
+          "size_bytes": 159
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.wasm",
+          "sha256": "99c4150062d64daef6d52af581a5aff69979c3bf69a549fa869d7ed9a651910b",
+          "size_bytes": 183
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.wat",
+          "sha256": "d35cdd8a1a90a046c7e89221a5ed8534ca0e642fc8d24efa8c98b4a0afe7cc18",
+          "size_bytes": 305
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.roundtrip.wasm",
+          "sha256": "c7eff27648c06e4dcd33e33859c794d4ec28435651d15bf588a628d4842470a5",
+          "size_bytes": 71
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/obsidia_law_2.wasm-objdump.txt",
+          "sha256": "7b1a3b61ec8774989b4cd3e4c208e7ac5c5ddef4102f9e84b9f49542b99ba890",
+          "size_bytes": 780
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/wasm_reverse_candidate.json",
+          "sha256": "2007ed0d1eec2d0401beb5799128fcc9aa206f4740033c1715c5ee536ee37723",
+          "size_bytes": 2072
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/source_result_graphs_and_expressions.json",
+          "sha256": "6881e69e9bf1452294b7c56055240fc6ca970f84b84e5c265f2b92c7b0361bb6",
+          "size_bytes": 25037
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_int_mul_zero/commands.json",
+          "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+          "size_bytes": 919
+        }
+      ],
+      "canonical_result_is_argument": false,
+      "canonical_result_matches_law": true,
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "execution_performed": false,
+      "function_type_preserved": true,
+      "gpu_execution_performed": false,
+      "law": "tinygrad_int_mul_zero",
+      "llvm_result_is_argument": false,
+      "llvm_result_matches_law": true,
+      "mlir_after_canonicalize": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "5911aee69552740767e864a9b79175aace1e3c6adf727855c0c169ff97ef1311",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_2\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "bc333db4839f87fe90954ef11f6bc8a0912d02f801dc667f11cd2ae0b47cfe7f",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_2\"",
+          "value = 0 : i32",
+          "overflowFlags = #arith.overflow<none>"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "arith.muli": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.muli",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_llvm_dialect": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "5f61d68458d92479170ce7efb9e02fb7698bc9a50110da7c4890c41dcd17b1cf",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_2\", unnamed_addr = 0 : i64, visibility_ = 0 : i64",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.mlir.constant": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.mlir.constant",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "mlir_source_sha256": "43a71ed47df32ea219977ed3d6f395b73001ffa71c9d0f86c104860f22665be1",
+      "selected_llvm_operation_remains": false,
+      "selected_operations": {
+        "llvm": "llvm.mul",
+        "mlir": "arith.muli",
+        "wasm": "i32.mul"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_int_mul_zero:wasm32",
+      "stages": [
+        "Tinygrad UOp.simplify",
+        "typed candidate IR V2",
+        "MLIR arith parse/verify",
+        "MLIR canonicalize",
+        "MLIR convert-to-llvm",
+        "mlir-translate LLVM IR",
+        "llvm-as",
+        "opt InstCombine and verify-each",
+        "llc wasm32",
+        "wasm-ld",
+        "wasm-validate",
+        "wasm2wat",
+        "wat2wasm",
+        "wasm-validate rebuilt"
+      ],
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED",
+      "tool_versions": {
+        "llvm": "18.1.3",
+        "mlir": "18.1.3",
+        "tinygrad": "0.14.0",
+        "wabt": "1.0.34"
+      },
+      "wasm_binary_sections": {
+        "binary_identical": false,
+        "core_sections_identical": true,
+        "custom_sections_removed": [
+          "name",
+          "target_features"
+        ],
+        "differences": [
+          {
+            "index": 6,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "name",
+              "encoded_section_sha256": "67d3c9d50450a403d5c7f353c44ef4b07dbc1b37d9dc75b9349463bc3fee9fcf",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "c69da8637ae213f57e8554d282601401e5c227496c0555f41842c1dc59e5c767",
+              "payload_size": 64
+            }
+          },
+          {
+            "index": 7,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "target_features",
+              "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+              "payload_size": 44
+            }
+          }
+        ],
+        "roundtrip": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "9c2166d5fafb0b6003bc31df078c63b583426ceabd4f756559c9adce1aa15dba",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "07a04940037ab9cca8a758eafe60207d21450b1c54ae18bcd761a18feb8d46ef",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0c5f811cc887328f670f63d91f06f8f0c8cd0cbe30857a4f88ef9a5dbb3061bb",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "3a46e823414cb112003b8c4bd38ec842a55ca20cd75ab002b6e853885205bcd6",
+            "payload_size": 6
+          }
+        ],
+        "roundtrip_module_sha256": "c7eff27648c06e4dcd33e33859c794d4ec28435651d15bf588a628d4842470a5",
+        "same_section_sequence": false,
+        "source": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "9c2166d5fafb0b6003bc31df078c63b583426ceabd4f756559c9adce1aa15dba",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "07a04940037ab9cca8a758eafe60207d21450b1c54ae18bcd761a18feb8d46ef",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0c5f811cc887328f670f63d91f06f8f0c8cd0cbe30857a4f88ef9a5dbb3061bb",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "3a46e823414cb112003b8c4bd38ec842a55ca20cd75ab002b6e853885205bcd6",
+            "payload_size": 6
+          },
+          {
+            "custom_name": "name",
+            "encoded_section_sha256": "67d3c9d50450a403d5c7f353c44ef4b07dbc1b37d9dc75b9349463bc3fee9fcf",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c69da8637ae213f57e8554d282601401e5c227496c0555f41842c1dc59e5c767",
+            "payload_size": 64
+          },
+          {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        ],
+        "source_module_sha256": "99c4150062d64daef6d52af581a5aff69979c3bf69a549fa869d7ed9a651910b"
+      },
+      "wasm_object_input": "reassembled InstCombine output, not original unoptimized bitcode",
+      "wasm_operational_reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_I32_CONST",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_2",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "constant",
+          "value": 0
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "i32.const",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "wasm_wat_roundtrip": {
+        "binary_bytes_identical": false,
+        "fidelity": "WAT reparse and validation; byte identity reported separately",
+        "roundtrip_wasm_sha256": "c7eff27648c06e4dcd33e33859c794d4ec28435651d15bf588a628d4842470a5",
+        "source_wasm_sha256": "99c4150062d64daef6d52af581a5aff69979c3bf69a549fa869d7ed9a651910b",
+        "valid": true
+      }
+    },
+    {
+      "artifacts": [
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.mlir",
+          "sha256": "c964935dd6bfddddedf2b75eaad4c43d39e523806c5716672dcbb192f821b595",
+          "size_bytes": 156
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.canonical.mlir",
+          "sha256": "503d6b4ceccdf44f99c1281560bcbacdb9419b1e27670bf660735e7a98095a9f",
+          "size_bytes": 126
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.llvm-dialect.mlir",
+          "sha256": "25e18902f8ebfc15946e63bf9ad08e57c88a1498915f21d5e269db947c5b2a19",
+          "size_bytes": 132
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.ll",
+          "sha256": "8d6ce1f9521cf941769e68e53304c9d152c157bbea52de73d49f92ff3c20d418",
+          "size_bytes": 205
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.optimized.ll",
+          "sha256": "7920b18058af364720a79d15d3239a3d93cc179408bbc08d6592d4aba813f633",
+          "size_bytes": 262
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.bc",
+          "sha256": "979632f76b05e409d2436805850719f732d765e0f952f97eb8722062b29a4948",
+          "size_bytes": 1480
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.optimized.bc",
+          "sha256": "979632f76b05e409d2436805850719f732d765e0f952f97eb8722062b29a4948",
+          "size_bytes": 1480
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.o",
+          "sha256": "f217d9f4aa318aed5cd9e6b5abd345d6260b131ed2ba244b99e0fcab537b0dc1",
+          "size_bytes": 159
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.wasm",
+          "sha256": "aed26c9d5f2d916020865d14b6d61d4465891bae6405732461466f427cd9a102",
+          "size_bytes": 183
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.wat",
+          "sha256": "2473b8e67d815bf8c9888460d9c01965c81e50b5cf99f8e4c25a7277395a1870",
+          "size_bytes": 305
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.roundtrip.wasm",
+          "sha256": "af80f70d34a4a10c72af9728973462f15856489749b363d382e9c83ae88e61f1",
+          "size_bytes": 71
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/obsidia_law_3.wasm-objdump.txt",
+          "sha256": "3f91dca548e7d39e96c41989f60214ca8b8736a27011a6b9eb95d598ffcc0594",
+          "size_bytes": 780
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/wasm_reverse_candidate.json",
+          "sha256": "804c90681913d7af6900ac0b68f0776f87bfeb09285fda6d041712610fcfa5e4",
+          "size_bytes": 2072
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/source_result_graphs_and_expressions.json",
+          "sha256": "2b9707927ab74bd1757158baa8b1fd549e072f6ed9826da23e10260287701fbe",
+          "size_bytes": 25058
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_and_zero/commands.json",
+          "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+          "size_bytes": 919
+        }
+      ],
+      "canonical_result_is_argument": false,
+      "canonical_result_matches_law": true,
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "execution_performed": false,
+      "function_type_preserved": true,
+      "gpu_execution_performed": false,
+      "law": "tinygrad_i32_and_zero",
+      "llvm_result_is_argument": false,
+      "llvm_result_matches_law": true,
+      "mlir_after_canonicalize": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "86bb976cb1dec863a82bf50838a1a814b70ce1d63abf3e7d3ad33140b1469c06",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_3\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "661febfa1b6b633012591753d072698af8cc343cb159884fe6a119d01ba3f0f6",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_3\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.andi": 1,
+          "arith.constant": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.andi",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_llvm_dialect": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "98155d8fefbadc9d10515b784381d881adc31f605af8b6dd65ef514f7dc0e319",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_3\", unnamed_addr = 0 : i64, visibility_ = 0 : i64",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.mlir.constant": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.mlir.constant",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "mlir_source_sha256": "52ec244e7804edb4f498d9e6b2fe7467af6a389d76cbcac07ed8fb0647a32152",
+      "selected_llvm_operation_remains": false,
+      "selected_operations": {
+        "llvm": "llvm.and",
+        "mlir": "arith.andi",
+        "wasm": "i32.and"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_i32_and_zero:wasm32",
+      "stages": [
+        "Tinygrad UOp.simplify",
+        "typed candidate IR V2",
+        "MLIR arith parse/verify",
+        "MLIR canonicalize",
+        "MLIR convert-to-llvm",
+        "mlir-translate LLVM IR",
+        "llvm-as",
+        "opt InstCombine and verify-each",
+        "llc wasm32",
+        "wasm-ld",
+        "wasm-validate",
+        "wasm2wat",
+        "wat2wasm",
+        "wasm-validate rebuilt"
+      ],
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED",
+      "tool_versions": {
+        "llvm": "18.1.3",
+        "mlir": "18.1.3",
+        "tinygrad": "0.14.0",
+        "wabt": "1.0.34"
+      },
+      "wasm_binary_sections": {
+        "binary_identical": false,
+        "core_sections_identical": true,
+        "custom_sections_removed": [
+          "name",
+          "target_features"
+        ],
+        "differences": [
+          {
+            "index": 6,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "name",
+              "encoded_section_sha256": "f36c96da7fe1831cdc804bc8fe09c540ff65cf5cfdb6fad66b31b970be0fd3c7",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "52d53b3d449f1abb85524875152dce40b13e170ee5bffe857dd48584ce22fb30",
+              "payload_size": 64
+            }
+          },
+          {
+            "index": 7,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "target_features",
+              "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+              "payload_size": 44
+            }
+          }
+        ],
+        "roundtrip": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "2ea3cd7110d52a4099da8c1f5abfad20ad40041b54cfeba2710c4babb425db74",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "6dfc2a6c4e2cf565481b1535ee9c255ed7fde1c7189e8e092e82d7998142482b",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0c5f811cc887328f670f63d91f06f8f0c8cd0cbe30857a4f88ef9a5dbb3061bb",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "3a46e823414cb112003b8c4bd38ec842a55ca20cd75ab002b6e853885205bcd6",
+            "payload_size": 6
+          }
+        ],
+        "roundtrip_module_sha256": "af80f70d34a4a10c72af9728973462f15856489749b363d382e9c83ae88e61f1",
+        "same_section_sequence": false,
+        "source": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "2ea3cd7110d52a4099da8c1f5abfad20ad40041b54cfeba2710c4babb425db74",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "6dfc2a6c4e2cf565481b1535ee9c255ed7fde1c7189e8e092e82d7998142482b",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0c5f811cc887328f670f63d91f06f8f0c8cd0cbe30857a4f88ef9a5dbb3061bb",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "3a46e823414cb112003b8c4bd38ec842a55ca20cd75ab002b6e853885205bcd6",
+            "payload_size": 6
+          },
+          {
+            "custom_name": "name",
+            "encoded_section_sha256": "f36c96da7fe1831cdc804bc8fe09c540ff65cf5cfdb6fad66b31b970be0fd3c7",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "52d53b3d449f1abb85524875152dce40b13e170ee5bffe857dd48584ce22fb30",
+            "payload_size": 64
+          },
+          {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        ],
+        "source_module_sha256": "aed26c9d5f2d916020865d14b6d61d4465891bae6405732461466f427cd9a102"
+      },
+      "wasm_object_input": "reassembled InstCombine output, not original unoptimized bitcode",
+      "wasm_operational_reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_I32_CONST",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_3",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "constant",
+          "value": 0
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "i32.const",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "wasm_wat_roundtrip": {
+        "binary_bytes_identical": false,
+        "fidelity": "WAT reparse and validation; byte identity reported separately",
+        "roundtrip_wasm_sha256": "af80f70d34a4a10c72af9728973462f15856489749b363d382e9c83ae88e61f1",
+        "source_wasm_sha256": "aed26c9d5f2d916020865d14b6d61d4465891bae6405732461466f427cd9a102",
+        "valid": true
+      }
+    },
+    {
+      "artifacts": [
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.mlir",
+          "sha256": "a976aa6a06587288b0f8507ec975cef72c13ff28f4659be2f162f12e73830734",
+          "size_bytes": 155
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.canonical.mlir",
+          "sha256": "c3e7cd16d15dff918ef70b096c50c750ca5327406ceaa59a110469c95df1bc6f",
+          "size_bytes": 87
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.llvm-dialect.mlir",
+          "sha256": "2d02913d930f686c38a9260a36a31005369dc6e56e902529421bdff1fb479d62",
+          "size_bytes": 92
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.ll",
+          "sha256": "e24d2796aab6ec400a3e548c16f3246c493f12740321efdac79dbeb76da834e7",
+          "size_bytes": 206
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.optimized.ll",
+          "sha256": "200ad24bacc21a5687c1641f19a5e24fa11a41dc9d774f1c8c3fbfc041eda127",
+          "size_bytes": 263
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.bc",
+          "sha256": "6cbf8877f4868ecda4857d9545c744ec19c4a6fbf662723e2816453d190c89ba",
+          "size_bytes": 1468
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.optimized.bc",
+          "sha256": "6cbf8877f4868ecda4857d9545c744ec19c4a6fbf662723e2816453d190c89ba",
+          "size_bytes": 1468
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.o",
+          "sha256": "be7157b5700b9cba12bcb26c65d7933a738af7f3e80c3332fb0d3af625c500aa",
+          "size_bytes": 159
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.wasm",
+          "sha256": "81d9a978520e8092c8a66e8aa6c7c30a9b060871b85b6166635432869378ed0a",
+          "size_bytes": 183
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.wat",
+          "sha256": "eb98d3e44a6b64e62aaf1f78620610f6f4464bc39c247afd91e9371cc4c9aed2",
+          "size_bytes": 305
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.roundtrip.wasm",
+          "sha256": "f58971de9a2f5ecb684d3dade28acbc0dfcf3675e0e3ae2d5260953e40d84d70",
+          "size_bytes": 71
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/obsidia_law_4.wasm-objdump.txt",
+          "sha256": "dd1a97eff26879d5e349876eee19d6cbf51c4322a7f8f05ec97161e3127b2aae",
+          "size_bytes": 780
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/wasm_reverse_candidate.json",
+          "sha256": "a8e3240c9aebaad588183ba63e498f21b27919039e38a385b9b3fbc714de910c",
+          "size_bytes": 2073
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/source_result_graphs_and_expressions.json",
+          "sha256": "8300df38e148dff4bdfc67c7b89cd47cbbf10b5c5df37cc077b7a4206f395544",
+          "size_bytes": 28860
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_or_zero/commands.json",
+          "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+          "size_bytes": 919
+        }
+      ],
+      "canonical_result_is_argument": true,
+      "canonical_result_matches_law": true,
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "execution_performed": false,
+      "function_type_preserved": true,
+      "gpu_execution_performed": false,
+      "law": "tinygrad_i32_or_zero",
+      "llvm_result_is_argument": true,
+      "llvm_result_matches_law": true,
+      "mlir_after_canonicalize": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "a2bb349842891b7df16ec9970950fd8e7d1607c55e7aeb9a89e63c77a971743b",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_4\""
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "acfc82af071994836846e206d91afed5fdf20a71379a5d6130e0639c6bdc477a",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_4\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "arith.ori": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.ori",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_llvm_dialect": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "3e7e79b62d0fdfa5acbf587c6abca36cbfa4d62b2d6d949949954a02114d3964",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_4\", unnamed_addr = 0 : i64, visibility_ = 0 : i64"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "mlir_source_sha256": "cb340363a08f0529551bcd7ba352660d7324c7bbe7702dea89fae107480c516c",
+      "selected_llvm_operation_remains": false,
+      "selected_operations": {
+        "llvm": "llvm.or",
+        "mlir": "arith.ori",
+        "wasm": "i32.or"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_i32_or_zero:wasm32",
+      "stages": [
+        "Tinygrad UOp.simplify",
+        "typed candidate IR V2",
+        "MLIR arith parse/verify",
+        "MLIR canonicalize",
+        "MLIR convert-to-llvm",
+        "mlir-translate LLVM IR",
+        "llvm-as",
+        "opt InstCombine and verify-each",
+        "llc wasm32",
+        "wasm-ld",
+        "wasm-validate",
+        "wasm2wat",
+        "wat2wasm",
+        "wasm-validate rebuilt"
+      ],
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED",
+      "tool_versions": {
+        "llvm": "18.1.3",
+        "mlir": "18.1.3",
+        "tinygrad": "0.14.0",
+        "wabt": "1.0.34"
+      },
+      "wasm_binary_sections": {
+        "binary_identical": false,
+        "core_sections_identical": true,
+        "custom_sections_removed": [
+          "name",
+          "target_features"
+        ],
+        "differences": [
+          {
+            "index": 6,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "name",
+              "encoded_section_sha256": "446ba70169f355347c92e352dbeff1c8c2f352659271638d016b031d6432c784",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "54139e798c1ac22bb3f2916740cf96a21583e9f083622e795e4311e8a6678695",
+              "payload_size": 64
+            }
+          },
+          {
+            "index": 7,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "target_features",
+              "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+              "payload_size": 44
+            }
+          }
+        ],
+        "roundtrip": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "99bc6d8d2c01d42572d335295d88f298081dbcc1dd8d8c116e9bfbeec675ab43",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "95f0c2a145713b1c1d2c997bb3073664544e49240d7da6db58d4127caeb9ce53",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+            "payload_size": 6
+          }
+        ],
+        "roundtrip_module_sha256": "f58971de9a2f5ecb684d3dade28acbc0dfcf3675e0e3ae2d5260953e40d84d70",
+        "same_section_sequence": false,
+        "source": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "99bc6d8d2c01d42572d335295d88f298081dbcc1dd8d8c116e9bfbeec675ab43",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "95f0c2a145713b1c1d2c997bb3073664544e49240d7da6db58d4127caeb9ce53",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+            "payload_size": 6
+          },
+          {
+            "custom_name": "name",
+            "encoded_section_sha256": "446ba70169f355347c92e352dbeff1c8c2f352659271638d016b031d6432c784",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "54139e798c1ac22bb3f2916740cf96a21583e9f083622e795e4311e8a6678695",
+            "payload_size": 64
+          },
+          {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        ],
+        "source_module_sha256": "81d9a978520e8092c8a66e8aa6c7c30a9b060871b85b6166635432869378ed0a"
+      },
+      "wasm_object_input": "reassembled InstCombine output, not original unoptimized bitcode",
+      "wasm_operational_reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_LOCAL_GET",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_4",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "local.get",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "wasm_wat_roundtrip": {
+        "binary_bytes_identical": false,
+        "fidelity": "WAT reparse and validation; byte identity reported separately",
+        "roundtrip_wasm_sha256": "f58971de9a2f5ecb684d3dade28acbc0dfcf3675e0e3ae2d5260953e40d84d70",
+        "source_wasm_sha256": "81d9a978520e8092c8a66e8aa6c7c30a9b060871b85b6166635432869378ed0a",
+        "valid": true
+      }
+    },
+    {
+      "artifacts": [
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.mlir",
+          "sha256": "b5830ab7a46a205ec8771a2d222f87e18233e8f451ab9eb58444bda2a454344f",
+          "size_bytes": 156
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.canonical.mlir",
+          "sha256": "a16b5ba8fc4854c839d187eec789214173e18eeb451f3ec768fa09e57fa8f58c",
+          "size_bytes": 87
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.llvm-dialect.mlir",
+          "sha256": "394ed3abcdabb785d27957a75c57b6e6076689d7402aedead74f8bebe90d48b3",
+          "size_bytes": 92
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.ll",
+          "sha256": "5af007a889bfae61142d206d2520814cf8592c6cd0057f5c26a885a879264139",
+          "size_bytes": 206
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.optimized.ll",
+          "sha256": "65b3403619396a716d16160f2e3c5e736b7c8f740f29635c03ab3341cc47e69c",
+          "size_bytes": 263
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.bc",
+          "sha256": "4f8a1be755882c81697d43942227e9731dd9897dcd9962bc16b503a7217a53b1",
+          "size_bytes": 1468
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.optimized.bc",
+          "sha256": "4f8a1be755882c81697d43942227e9731dd9897dcd9962bc16b503a7217a53b1",
+          "size_bytes": 1468
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.o",
+          "sha256": "aabee1c4fe25901d0fcd67a635bf454532a86809e79bd8de9509c9de99f339eb",
+          "size_bytes": 159
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.wasm",
+          "sha256": "705fef67c7899be6841a2a19553ecb08164b186171354490538fabe142e34144",
+          "size_bytes": 183
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.wat",
+          "sha256": "b88df64cd59b293e7c54aeb3b3bd3d31c734eda7ba000237406f5ab5743cf7c2",
+          "size_bytes": 305
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.roundtrip.wasm",
+          "sha256": "de6a728873d12243c6d83072a7b0c49ca33a5ad6b61846afae69ae0597145778",
+          "size_bytes": 71
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/obsidia_law_5.wasm-objdump.txt",
+          "sha256": "ea1864e74e696b0879055284f71355f4a44a4aa408d71c37504a61f28d2cdb26",
+          "size_bytes": 780
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/wasm_reverse_candidate.json",
+          "sha256": "ef2aef2ef3def7b474cba53b31ec0bec80cc6ba183e5bb0e6035cad0ccb44fc1",
+          "size_bytes": 2073
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/source_result_graphs_and_expressions.json",
+          "sha256": "6b29e66679a78cec9ba1b7226a6de953c5f45f57e4a42a36eba10ee545f085e7",
+          "size_bytes": 28880
+        },
+        {
+          "path": "artifacts/industrial_law_reuse/tinygrad_i32_xor_zero/commands.json",
+          "sha256": "e6f7afd484b13ef7dbda331691d2f40684697e0a3f36254041186114afc1b336",
+          "size_bytes": 919
+        }
+      ],
+      "canonical_result_is_argument": true,
+      "canonical_result_matches_law": true,
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "execution_performed": false,
+      "function_type_preserved": true,
+      "gpu_execution_performed": false,
+      "law": "tinygrad_i32_xor_zero",
+      "llvm_result_is_argument": true,
+      "llvm_result_matches_law": true,
+      "mlir_after_canonicalize": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "0c1629cb45c858d8471f879848c2cb94de226dbf1f0a744cdb0abdf839db1aad",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_5\""
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "c9f3222fb9d1b24a05b473d75265a7ccff761a014de472ca93e9e7f52c99656a",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_5\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "arith.xori": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.xori",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "mlir_llvm_dialect": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "4d75ab8fc441dc47cd9f99e11d4852ba8ffed3cf0e9ddcb8510dac033916a3df",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_5\", unnamed_addr = 0 : i64, visibility_ = 0 : i64"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "mlir_source_sha256": "8eb9cb4acbe5b6dbcf61e4a2ffbf708205309ed4249f41dbdfce86ab0b9d1c5f",
+      "selected_llvm_operation_remains": false,
+      "selected_operations": {
+        "llvm": "llvm.xor",
+        "mlir": "arith.xori",
+        "wasm": "i32.xor"
+      },
+      "selected_route": "TINYGRAD_IR_MLIR_LLVM_WASM",
+      "selection_consumed": true,
+      "selection_id": "selection:tinygrad_i32_xor_zero:wasm32",
+      "stages": [
+        "Tinygrad UOp.simplify",
+        "typed candidate IR V2",
+        "MLIR arith parse/verify",
+        "MLIR canonicalize",
+        "MLIR convert-to-llvm",
+        "mlir-translate LLVM IR",
+        "llvm-as",
+        "opt InstCombine and verify-each",
+        "llc wasm32",
+        "wasm-ld",
+        "wasm-validate",
+        "wasm2wat",
+        "wat2wasm",
+        "wasm-validate rebuilt"
+      ],
+      "status": "TINYGRAD_IR_MLIR_LLVM_WASM_PROFILE_QUALIFIED",
+      "tool_versions": {
+        "llvm": "18.1.3",
+        "mlir": "18.1.3",
+        "tinygrad": "0.14.0",
+        "wabt": "1.0.34"
+      },
+      "wasm_binary_sections": {
+        "binary_identical": false,
+        "core_sections_identical": true,
+        "custom_sections_removed": [
+          "name",
+          "target_features"
+        ],
+        "differences": [
+          {
+            "index": 6,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "name",
+              "encoded_section_sha256": "af14ae600a9147990059e94b2ae05557d5fe1c86d28d3eb958fa68a836749139",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "cfdaa5194b21388d30baf58285ccbac56423336b1ba11fceab00d49e8f997a70",
+              "payload_size": 64
+            }
+          },
+          {
+            "index": 7,
+            "rebuilt": null,
+            "source": {
+              "custom_name": "target_features",
+              "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+              "id": 0,
+              "name": "custom",
+              "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+              "payload_size": 44
+            }
+          }
+        ],
+        "roundtrip": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "4a25418562013c241c9f386a90d0118a65951ec5f70d0ed3e030a564dae74463",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "4994ca262fd5bbc24ea9d9d4d3338cce074cf3944ed4a417cdf9ae6d8cdff112",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+            "payload_size": 6
+          }
+        ],
+        "roundtrip_module_sha256": "de6a728873d12243c6d83072a7b0c49ca33a5ad6b61846afae69ae0597145778",
+        "same_section_sequence": false,
+        "source": [
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "a61f32aa57111807430c133d53fbf1b20f4f14e585163148dd2d34c5c12437c4",
+            "id": 1,
+            "name": "type",
+            "payload_sha256": "0817ca7f1008b29bfe19d6d70df2f9cc6d05b9c82617f52cf9f59298e9fb044c",
+            "payload_size": 6
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "0714146c8fe6ae04f23d44476c0658ed157c4f65d8920a8c11a009b4daace2c6",
+            "id": 3,
+            "name": "function",
+            "payload_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+            "payload_size": 2
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "60c5ae17debdcd22d2fc9663907c6dec39d5f046ddc46bf4e536403d90fd68ca",
+            "id": 5,
+            "name": "memory",
+            "payload_sha256": "16305a6b2292e931665a34089864ee3fcc24171c81551f152cf4d1db0dd6122d",
+            "payload_size": 3
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "5d27efc2fd815990a9b0326d729c461c8b9e0e839c58f5d781d23d5b6472df40",
+            "id": 6,
+            "name": "global",
+            "payload_sha256": "c5289093d062c5d29d9d97224a8e19fdd494696f1c0e421df23404d6148cec7e",
+            "payload_size": 8
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "4a25418562013c241c9f386a90d0118a65951ec5f70d0ed3e030a564dae74463",
+            "id": 7,
+            "name": "export",
+            "payload_sha256": "4994ca262fd5bbc24ea9d9d4d3338cce074cf3944ed4a417cdf9ae6d8cdff112",
+            "payload_size": 26
+          },
+          {
+            "custom_name": null,
+            "encoded_section_sha256": "07d87faa01f9bbf910ba8f4e24ec5e2c0eb77983b0b04f725b187db607c4a97d",
+            "id": 10,
+            "name": "code",
+            "payload_sha256": "7d937d251fb96a3533debce9ca7e698fb45c258e689b8cd4df95f71347e8ef5f",
+            "payload_size": 6
+          },
+          {
+            "custom_name": "name",
+            "encoded_section_sha256": "af14ae600a9147990059e94b2ae05557d5fe1c86d28d3eb958fa68a836749139",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "cfdaa5194b21388d30baf58285ccbac56423336b1ba11fceab00d49e8f997a70",
+            "payload_size": 64
+          },
+          {
+            "custom_name": "target_features",
+            "encoded_section_sha256": "6bcaa849ecbdf9088112ab74ab24240c47ebdba29d76627e79cdbdc26ad09bae",
+            "id": 0,
+            "name": "custom",
+            "payload_sha256": "c2f16355ba7f7dd0a5441f5755aea6d06b1e0506d9a94fbcf6448976013ddb7b",
+            "payload_size": 44
+          }
+        ],
+        "source_module_sha256": "705fef67c7899be6841a2a19553ecb08164b186171354490538fabe142e34144"
+      },
+      "wasm_object_input": "reassembled InstCombine output, not original unoptimized bitcode",
+      "wasm_operational_reverse": {
+        "behavioral_execution": false,
+        "candidate_graph": {
+          "native_context": {},
+          "nodes": [
+            {
+              "argument": 0,
+              "constraints": [],
+              "effect": "UNKNOWN",
+              "identity": "wasm:0",
+              "metadata": null,
+              "opcode": "WASM_LOCAL_GET",
+              "opcode_status": "NATIVE_RECOGNIZED_UNQUALIFIED",
+              "operand_relation_kind": "DATA_DEPENDENCY",
+              "operands": [],
+              "primitive": null,
+              "provenance": "WABT wasm2wat reverse; native instruction retained unqualified",
+              "result_type": {
+                "address_space": null,
+                "bits": 32,
+                "element": null,
+                "family": "int",
+                "lanes": null,
+                "name": "i32",
+                "native_bitsize": null,
+                "native_format": null,
+                "native_priority": null,
+                "shape": [],
+                "signed": true
+              },
+              "scope": "wasm:function:obsidia_law_5",
+              "tag": null
+            }
+          ],
+          "relations": [],
+          "roots": [
+            "wasm:0"
+          ],
+          "schema": "OBSIDIA_IR_TYPED_GRAMMAR_CANDIDATE_V1"
+        },
+        "control_flow": {
+          "branch_graph_reconstructed": false,
+          "fragment": "single straight-line function body",
+          "unconditional_return_terminates_path": true,
+          "unreachable_code_affects_expression": false
+        },
+        "expression": {
+          "kind": "variable",
+          "name": "x"
+        },
+        "instruction_count": 1,
+        "instruction_stream_fully_consumed": true,
+        "instruction_stream_source": "WABT wasm2wat tokenized module AST; comments removed lexically",
+        "instruction_trace": [
+          {
+            "opcode": "local.get",
+            "position": 0,
+            "reachable": true,
+            "stack_after": [
+              "i32"
+            ],
+            "stack_before": [],
+            "transition_status": "TYPED_FRAGMENT_TRANSITION_CANDIDATE"
+          }
+        ],
+        "native_opcode_status": "RECOGNIZED_UNQUALIFIED",
+        "primitive_mapping": "NONE_ASSIGNED",
+        "reachable_instruction_count": 1,
+        "result_type": "i32",
+        "unreachable_instruction_count": 0,
+        "unreachable_instructions": []
+      },
+      "wasm_wat_roundtrip": {
+        "binary_bytes_identical": false,
+        "fidelity": "WAT reparse and validation; byte identity reported separately",
+        "roundtrip_wasm_sha256": "de6a728873d12243c6d83072a7b0c49ca33a5ad6b61846afae69ae0597145778",
+        "source_wasm_sha256": "705fef67c7899be6841a2a19553ecb08164b186171354490538fabe142e34144",
+        "valid": true
+      }
+    }
+  ],
+  "schema": "OBSIDIA_IR_LLVM_MLIR_MATHEMATICAL_LAW_RESULTS_V2"
+}

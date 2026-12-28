@@ -1,0 +1,80 @@
+{
+  "schema": "OBSIDIA_P1_G4Q_C132_TRUST_CONFIGURATION_CANDIDATE_V1",
+  "status": "CANDIDATE_NOT_RECOGNIZED",
+  "admission_mode": "HOLD",
+  "g4q": {
+    "schema": "OBSIDIA_G4Q_TRUST_POLICY_CONFIGURATION_CANDIDATE_V1",
+    "status": "CANDIDATE_NOT_RECOGNIZED",
+    "admission_mode": "HOLD",
+    "native_root_pin_configured": false,
+    "root_certificate_sha256": null,
+    "candidate_root_certificate": {
+      "path": "P1_CONSOLIDATION/03_AUTORITES/G4Q_CONSTITUENT_ROOT_CANDIDATE.der",
+      "certificate_der_sha256": "3482ccfe2d182d89ce7266a25387d0511c6c8e22ff9623ef2c04ca1cfa65e7a2",
+      "spki_sha256": "574af12da7e5f5c4e2fd68f4ba0554ce9c5be456053226cc5f00a02c115f7312",
+      "subject": "CN=OBSIDIA-ADMIN-FOUNDER-ETIENNE",
+      "issuer": "CN=OBSIDIA-ADMIN-FOUNDER-ETIENNE",
+      "public_key_algorithm": "RSA",
+      "public_key_size": 3072,
+      "signature_algorithm": "1.2.840.113549.1.1.11",
+      "key_usage": {"digital_signature": true, "key_cert_sign": false, "crl_sign": false},
+      "valid_from_utc": "2026-11-19T19:09:10Z",
+      "valid_until_utc": "2027-11-19T19:19:10Z",
+      "candidate_only": true,
+      "root_recognized": false,
+      "authorizing": false
+    },
+    "root_scope": ["AUTHENTICATE_CONSTITUENT_ACTS_AND_TRUST_POLICIES"],
+    "root_exclusions": [
+      "DOES_NOT_ITSELF_EXERCISE_CONSTITUENT_POWERS",
+      "DOES_NOT_NOMINATE_FOUNDERS_OR_AUTHORITIES",
+      "DOES_NOT_AUTHORIZE_KX108_EXECUTION",
+      "DOES_NOT_REPLACE_CIVIL_IDENTITY_ISSUERS",
+      "DOES_NOT_CREATE_OR_REVOKE_MANDATES"
+    ],
+    "accept_cli_root": false,
+    "issuers": [],
+    "issuer_candidate_contract": {
+      "required_fields": [
+        "issuer_id", "jurisdictions", "scopes", "certificate_chain_sha256",
+        "revocation_source_ref", "status"
+      ],
+      "status_for_unrecognized_candidate": "CANDIDATE_NOT_RECOGNIZED",
+      "required_checks": ["authenticity", "validity_window", "certificate_chain",
+        "revocation", "jurisdiction", "scope"]
+    },
+    "separation": ["CIVIL_IDENTITY", "IDENTITY_KEY_BINDING", "AUTHORITY_CONSTITUTION",
+      "ACT_AUTHENTICATION", "KX108_EXECUTION_ADMISSIBILITY"]
+  },
+  "c132": {
+    "schema": "P1_C132_RECOGNIZED_TRUST_POLICY_V1",
+    "native_root_recognized": false,
+    "policy_admitted": false,
+    "verifiers": [],
+    "independence_contract_requirements": [
+      "no_self_review", "distinct_keys_and_signatures", "no_admin_control_by_operator",
+      "isolated_environment", "mandate_and_competence", "replayable_measurements",
+      "traceable_results_and_contradictions", "cannot_modify_evaluated_results",
+      "kx108_remains_exclusive_execution_authority"
+    ],
+    "admission_requires_signed_policy_and_evidence_references": true,
+    "synthetic_policy_scope": "LAB_ONLY"
+  },
+  "anti_rollback": {
+    "required_components": ["MERKLE_ROOT_CONTINUITY", "PROTECTED_MONOTONIC_COUNTER",
+      "RECOGNIZED_INDEPENDENT_WITNESS", "CRYPTOGRAPHIC_SIGNATURES", "INDEPENDENT_REPLICATION",
+      "AUTOMATIC_HOLD_ON_CONTRADICTION"],
+    "supported_mechanism_families": ["RECOGNIZED_INDEPENDENT_WITNESS",
+      "ATTESTED_NONRESTORABLE_HARDWARE_COUNTER"],
+    "proven": false
+  },
+  "invariants": {
+    "CONSTITUTION_RATIFIED": false,
+    "KX108_AUTHORITY": "UNCHANGED",
+    "G4Q": "HOLD",
+    "SIGMA_POLICY": "UNCHANGED",
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD",
+    "authorizing": false
+  }
+}

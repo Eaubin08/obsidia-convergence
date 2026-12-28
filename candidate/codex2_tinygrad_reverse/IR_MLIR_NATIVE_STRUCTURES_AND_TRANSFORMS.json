@@ -1,0 +1,1010 @@
+{
+  "coverage_limits": [
+    "arith, builtin, func and llvm dialect slices in controlled fixtures",
+    "no general catalog of all registered dialects or operations is claimed",
+    "MLIR pattern observation is not a general equivalence proof; only these exact fixture shapes are classified"
+  ],
+  "profiles": [
+    {
+      "after_canonicalization": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "a53a72c7d49c5025e1dd3b115aac9328f0b34e3e1413acbddf1189e3d84ca907",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_0\""
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "after_llvm_dialect_conversion": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "016cab96a48893bd3b1bdd97bd764dba1723ef9bea070faf5bba55766cc874be",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_0\", unnamed_addr = 0 : i64, visibility_ = 0 : i64"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "8218a16cc2946bb7eb61d8345dff02dd24aed9bd44043e7ae46d388296d28ff4",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_0\"",
+          "value = 0 : i32",
+          "overflowFlags = #arith.overflow<none>"
+        ],
+        "operation_counts": {
+          "arith.addi": 1,
+          "arith.constant": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.addi",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "law": "tinygrad_int_add_zero"
+    },
+    {
+      "after_canonicalization": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "7618b13021a1f00723e35539ed132be2b20ec598c82e59f4c953cf88d4c92b3d",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_1\""
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "after_llvm_dialect_conversion": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "1be936d1ee8ec1ef4e4dd7bc804fb3357bb3514d3451e23767555106308c52de",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_1\", unnamed_addr = 0 : i64, visibility_ = 0 : i64"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "d8e398ecce81169cc7755500a0fcdea47dde8ec265f4d3f35d3d66e205c45363",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_1\"",
+          "value = 1 : i32",
+          "overflowFlags = #arith.overflow<none>"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "arith.muli": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.muli",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "law": "tinygrad_int_mul_one"
+    },
+    {
+      "after_canonicalization": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "5911aee69552740767e864a9b79175aace1e3c6adf727855c0c169ff97ef1311",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_2\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "after_llvm_dialect_conversion": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "5f61d68458d92479170ce7efb9e02fb7698bc9a50110da7c4890c41dcd17b1cf",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_2\", unnamed_addr = 0 : i64, visibility_ = 0 : i64",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.mlir.constant": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.mlir.constant",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "bc333db4839f87fe90954ef11f6bc8a0912d02f801dc667f11cd2ae0b47cfe7f",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_2\"",
+          "value = 0 : i32",
+          "overflowFlags = #arith.overflow<none>"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "arith.muli": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.muli",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "law": "tinygrad_int_mul_zero"
+    },
+    {
+      "after_canonicalization": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "86bb976cb1dec863a82bf50838a1a814b70ce1d63abf3e7d3ad33140b1469c06",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_3\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "after_llvm_dialect_conversion": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "98155d8fefbadc9d10515b784381d881adc31f605af8b6dd65ef514f7dc0e319",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_3\", unnamed_addr = 0 : i64, visibility_ = 0 : i64",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.mlir.constant": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.mlir.constant",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "661febfa1b6b633012591753d072698af8cc343cb159884fe6a119d01ba3f0f6",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_3\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.andi": 1,
+          "arith.constant": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.andi",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "law": "tinygrad_i32_and_zero"
+    },
+    {
+      "after_canonicalization": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "a2bb349842891b7df16ec9970950fd8e7d1607c55e7aeb9a89e63c77a971743b",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_4\""
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "after_llvm_dialect_conversion": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "3e7e79b62d0fdfa5acbf587c6abca36cbfa4d62b2d6d949949954a02114d3964",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_4\", unnamed_addr = 0 : i64, visibility_ = 0 : i64"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "acfc82af071994836846e206d91afed5fdf20a71379a5d6130e0639c6bdc477a",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_4\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "arith.ori": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.ori",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "law": "tinygrad_i32_or_zero"
+    },
+    {
+      "after_canonicalization": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "0c1629cb45c858d8471f879848c2cb94de226dbf1f0a744cdb0abdf839db1aad",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_5\""
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "after_llvm_dialect_conversion": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "builtin",
+          "llvm"
+        ],
+        "function_type_attributes": [],
+        "generic_ir_sha256": "4d75ab8fc441dc47cd9f99e11d4852ba8ffed3cf0e9ddcb8510dac033916a3df",
+        "native_attribute_clauses": [
+          "CConv = #llvm.cconv<ccc>, function_type = !llvm.func<i32 (i32)>, linkage = #llvm.linkage<external>, sym_name = \"obsidia_law_5\", unnamed_addr = 0 : i64, visibility_ = 0 : i64"
+        ],
+        "operation_counts": {
+          "builtin.module": 1,
+          "llvm.func": 1,
+          "llvm.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "llvm.func",
+          "llvm.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32",
+          "i64"
+        ]
+      },
+      "before": {
+        "block_label_count": 1,
+        "dialects_observed": [
+          "arith",
+          "builtin",
+          "func"
+        ],
+        "function_type_attributes": [
+          "(i32)"
+        ],
+        "generic_ir_sha256": "c9f3222fb9d1b24a05b473d75265a7ccff761a014de472ca93e9e7f52c99656a",
+        "native_attribute_clauses": [
+          "function_type = (i32) -> i32, sym_name = \"obsidia_law_5\"",
+          "value = 0 : i32"
+        ],
+        "operation_counts": {
+          "arith.constant": 1,
+          "arith.xori": 1,
+          "builtin.module": 1,
+          "func.func": 1,
+          "func.return": 1
+        },
+        "operation_names": [
+          "builtin.module",
+          "func.func",
+          "arith.constant",
+          "arith.xori",
+          "func.return"
+        ],
+        "regions_detected": 2,
+        "types_observed": [
+          "i32"
+        ]
+      },
+      "commands": [
+        {
+          "exit": 0,
+          "stage": "mlir_parse_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_canonicalize"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_convert_to_llvm_dialect"
+        },
+        {
+          "exit": 0,
+          "stage": "mlir_translate_to_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_as"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_instcombine_and_verify"
+        },
+        {
+          "exit": 0,
+          "stage": "reassemble_verified_optimized_llvm_ir"
+        },
+        {
+          "exit": 0,
+          "stage": "llvm_to_wasm_object"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_link"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm2wat_reverse"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_objdump_sections_and_instructions"
+        },
+        {
+          "exit": 0,
+          "stage": "wat2wasm_roundtrip"
+        },
+        {
+          "exit": 0,
+          "stage": "wasm_validate_roundtrip"
+        }
+      ],
+      "law": "tinygrad_i32_xor_zero"
+    },
+    {
+      "canonical_slice_sha256": "d072b60a0d92b82cf3ab3b5673cf36fde4cce2d535d5831856db15e57456bc39",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:add_zero",
+      "source_operation": "arith.addi",
+      "source_slice_sha256": "4b040092e474cf411e04e5d3c4c46c6811756a2f2dad01d1d90857165517b8d4"
+    },
+    {
+      "canonical_slice_sha256": "57d0600d146fae089a40b73cf80d3bc69b134be85643ef354fe2b9d2b3511afe",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:sub_zero",
+      "source_operation": "arith.subi",
+      "source_slice_sha256": "6cfde385a18e9b1b26b5223bea16e897b67119c7e7ab9ad09019ae90ca027ee5"
+    },
+    {
+      "canonical_slice_sha256": "1f0e9249b2ec498b411aa7be9fa9b0149d6ebd8bdf9ac868404e468c2a721bbc",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:mul_zero",
+      "source_operation": "arith.muli",
+      "source_slice_sha256": "a41ac346bcb7653360d846d823fc91b67ad31d64cbfc94fc1fb1ca10f43f94c5"
+    },
+    {
+      "canonical_slice_sha256": "9cc8a5f92c0c5bbc1c8e64f942c32ed177b288d798188feb8f32395e1948e1d8",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:mul_one",
+      "source_operation": "arith.muli",
+      "source_slice_sha256": "09ef1a474e1eeccb14ea4e5c913246c92aea22bf139fae1e5b219f828a79c7d6"
+    },
+    {
+      "canonical_slice_sha256": "a5075731d45957961ef667497a0e7b9aff0a614343ef48e7656c9accfe63dfdc",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:div_one",
+      "source_operation": "arith.divsi",
+      "source_slice_sha256": "a27596d21f9f4be0740c1ae96e2f799d0eaf6c4f0742698708199f1a2f291ca4"
+    },
+    {
+      "canonical_slice_sha256": "e7fa44de976dbed97430386571c174b6e4e07010f99bad14a797e3588f16a4f7",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:rem_one",
+      "source_operation": "arith.remsi",
+      "source_slice_sha256": "012fa64ab90fb490929d7e4cc8d1e69c8c78c75cda079cf18eabdc19c76d0ced"
+    },
+    {
+      "canonical_slice_sha256": "2d5cfaa63494816f154cb3ffd8ffc50bcec43b0709d4bd67bae6603deb3b2559",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:and_zero",
+      "source_operation": "arith.andi",
+      "source_slice_sha256": "36fa43c9bf71f8f69033fc382a7988b97aed9b124b63044e0e7021369583a919"
+    },
+    {
+      "canonical_slice_sha256": "94ccdf6b20a13f49652782180cf888e911d2fc8129a6d1bf012a3f25188f4be1",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:or_zero",
+      "source_operation": "arith.ori",
+      "source_slice_sha256": "764f723f7b1891e5528c30563ade9e7832895f8f415136116a191f94cac76840"
+    },
+    {
+      "canonical_slice_sha256": "60647fdd7b09723842160f1dee900be50b0b8332cd50275f8d819ba0f5e24d07",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:xor_zero",
+      "source_operation": "arith.xori",
+      "source_slice_sha256": "1223265ceb4f8dec5ff81fb3d086c02177cc7f6618c3fd6a0bf074e0b7ebbe8b"
+    },
+    {
+      "canonical_slice_sha256": "a44625598442d8648cdde49ed41a4025466eaaff57889d2cbae02188b0fa4305",
+      "canonicalization": "STRUCTURAL_CANONICALIZATION_OBSERVED",
+      "law": "mlir18:signed_less_self",
+      "source_operation": "arith.cmpi",
+      "source_slice_sha256": "505c727bbbcac48030de1c2ef67201a5939bf29986e51200be52502e9b72f85e"
+    },
+    {
+      "canonical_slice_sha256": "be44700f28aa1c5cc9141d45844bee7b949bed9027977b7d0aa57cde918f9050",
+      "canonicalization": "OPERATION_RETAINED_OR_NOT_CANONICALIZED_IN_THIS_PROFILE",
+      "law": "mlir18:add_two_variables",
+      "source_operation": "arith.addi",
+      "source_slice_sha256": "be44700f28aa1c5cc9141d45844bee7b949bed9027977b7d0aa57cde918f9050"
+    }
+  ],
+  "schema": "OBSIDIA_IR_MLIR_NATIVE_STRUCTURES_AND_TRANSFORMS_V1",
+  "status": "MULTI_OPERATION_BOUNDED_CANONICALIZATION_CORPUS_PASS",
+  "tool": {
+    "binary": "/usr/lib/llvm-18/bin/mlir-opt",
+    "status": "AVAILABLE_AND_FUNCTIONALLY_EXERCISED",
+    "version": "Ubuntu LLVM version 18.1.3"
+  }
+}

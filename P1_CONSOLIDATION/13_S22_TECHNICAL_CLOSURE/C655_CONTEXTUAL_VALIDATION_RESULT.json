@@ -1,0 +1,47 @@
+{
+  "schema": "P1_S22_C655_CONTEXTUAL_VALIDATION_V1",
+  "recorded_utc": "2026-12-11T14:46:39Z",
+  "scope": "Targeted functional validation of the existing C655 mandate, organization-relation and time-scope connections; no general audit.",
+  "command": "python -m pytest -q tests/integration/test_p1_s11_native_mandate_lifecycle.py tests/integration/test_p1_s4_authority_chain_v1.py tests/integration/test_p1_s12_authority_jurisdiction_convergence.py tests/integration/test_p1_s13_native_convergence.py tests/integration/test_p1_admin_cli_v1.py tests/integration/test_p1_s22_c655_contextual_mandate_controls.py",
+  "result": {
+    "passed": 69,
+    "failed": 0,
+    "duration_seconds": 4.87,
+    "suite_files": 6
+  },
+  "coverage": {
+    "fixed_and_indefinite_mandates": "PASS; explicit mode; no universal/default duration; expiry and indefinite-shape refusal exercised.",
+    "parent_child_temporal_compatibility": "PASS; child interval containment and indefinite child under fixed-term parent refusal exercised.",
+    "organization_relation": "PASS; current lab relation accepted non-authorizing; absent, expired, inactive/departed and non-current revocation evidence refused; C875 consumes current review and holds missing/inactive/revoked relation.",
+    "employee_departure": "PASS; C875 holds relationship-dependent mandate when relationship becomes inactive; independent hat remains separate.",
+    "partial_and_complete_delegation": "PASS; rights subset and full function scope bounded; parent rights/status unchanged by child candidate construction.",
+    "implicit_subdelegation": "PASS; child with no delegated rights cannot issue a further child.",
+    "company_separation": "PASS; customer child uses same C655 mandate schema; mismatched organization and jurisdiction refused.",
+    "c655_c675_c875_reuse": "PASS; existing native lifecycle/anchor/resolution suites pass, and new relation cases enter C875 current-evidence gate."
+  },
+  "defect_found_and_corrected": {
+    "condition": "A personal parent mandate requiring EMPLOYMENT relation did not bind the child organization to an explicit organization scope; an organizational parent without organization_binding could omit that check.",
+    "correction": "Added delegated_organization_ref to the shared mandate contract and CLI. C655/C875 now require an employment-bound child to match this scope; organizational parents are also bound to their own holder reference.",
+    "remaining_input": "Canonical Obsidia organization reference is not present in the authoritative inputs reviewed; D4 candidate leaves it null and refuses child resolution until supplied."
+  },
+  "lab_boundary": {
+    "fixtures": "Synthetic only",
+    "organization_evidence": "LAB_ONLY",
+    "authority_granted": false,
+    "execution_authorized": false,
+    "registry_mutated": false,
+    "signatures_created": false
+  },
+  "key_preparation": {
+    "artifact": "P1_CONSOLIDATION/13_S22_TECHNICAL_CLOSURE/C655_REGISTRAR_KEY_CEREMONY_COMMANDS.md",
+    "executed": false,
+    "key_generated": false
+  },
+  "invariants": {
+    "KX108_ONLY": true,
+    "G4Q_CIVIL_ADMISSION": "HOLD",
+    "CONSTITUTION_RATIFIED": false,
+    "FREEZE": "HOLD",
+    "RELEASE": "HOLD"
+  }
+}

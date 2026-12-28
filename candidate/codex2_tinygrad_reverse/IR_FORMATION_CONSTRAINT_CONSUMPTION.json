@@ -1,0 +1,114 @@
+{
+  "archive_crc": "PASS",
+  "archive_sha256_expected": "49cfa1dfa3b88998e9acda2feac212b4cd89a0eef62710a3ec6d84c6ab95d549",
+  "archive_verified": true,
+  "checkpoint": {
+    "campaign": "P1_TRANSLATOR_CODEX1_ACTIVE_GRAMMAR_ACQUISITION_20261215",
+    "codex2_reference_sha256": "6a463e66ce7392b6ccef98b17759cfcde4922b6c767d00ebeab3f80aa906af1c",
+    "historical_corpus": {
+      "distinct_identity_form_observations": 115927,
+      "records": 154969,
+      "status": "PRESERVED_HISTORICAL_NOT_RECOUNTED",
+      "structural_forms": 15282
+    },
+    "new_active_profiles": {
+      "cross_codex": "BOUNDED_PROFILE_EXECUTED_GENERAL_LAW_OPEN",
+      "dbus_generated": 512,
+      "dbus_roundtrips": 512,
+      "json_schema_profiles": 2,
+      "lean": "3 theorems compiled",
+      "xml_schema": "PASS"
+    },
+    "predecessor_sha256": "d832576a0563ac71633a697a222fbe8a988a8fd19f8c011481a7b753a6568fa2",
+    "status": {
+      "FREEZE": "HOLD",
+      "IR_alphabet": "preserved",
+      "KX108_ONLY": true,
+      "RELEASE": "HOLD",
+      "canonical_grammar_change": false,
+      "codex2_worktree_modified": false,
+      "commit_or_push": false
+    }
+  },
+  "compatible_constraints_consumed": 0,
+  "formation_constraints_considered": [
+    {
+      "compatibility": "NO_DIRECT_SEMANTIC_CROSSWALK",
+      "consumer_candidate": "Tinygrad UPat source tuple / UOp graph operands",
+      "contract": {
+        "interpretation": "257 is accepted under these specific schemas and native constructors; no finite maximum was inferred from training examples",
+        "json_schema": [
+          {
+            "cardinality_257": "ACCEPTED",
+            "has_maxItems": false,
+            "profile": "method_signature",
+            "schema_sha256": "0e43bdf8fdfb9a4d87491f1d59d896093c09ffa4eb19fee11ec55695ba3cde2b"
+          },
+          {
+            "cardinality_257": "ACCEPTED",
+            "has_maxItems": false,
+            "profile": "event_signature",
+            "schema_sha256": "e70a2c841ef454e4be4e179b1298d0e0ef74e2af5bf98e11506854f35e8a164c"
+          }
+        ],
+        "native_dbus_array_probes": [
+          {
+            "cardinality": 0,
+            "observed_cardinality": 0,
+            "status": "NATIVE_ACCEPTED"
+          },
+          {
+            "cardinality": 1,
+            "observed_cardinality": 1,
+            "status": "NATIVE_ACCEPTED"
+          },
+          {
+            "cardinality": 2,
+            "observed_cardinality": 2,
+            "status": "NATIVE_ACCEPTED"
+          },
+          {
+            "cardinality": 16,
+            "observed_cardinality": 16,
+            "status": "NATIVE_ACCEPTED"
+          },
+          {
+            "cardinality": 128,
+            "observed_cardinality": 128,
+            "status": "NATIVE_ACCEPTED"
+          },
+          {
+            "cardinality": 257,
+            "observed_cardinality": 257,
+            "status": "NATIVE_ACCEPTED"
+          }
+        ],
+        "schema": "IR_GENERATIVE_CARDINALITY_GENERALIZATION_V1",
+        "unknowns": [
+          "implementation resource ceilings beyond probed values",
+          "other schema keyword semantics outside bounded generator subset"
+        ],
+        "xml_schema": {
+          "cardinality_257": "ACCEPTED",
+          "max_occurs": "unbounded"
+        }
+      },
+      "family": "JSON/XML schema array cardinality",
+      "reason": "Codex 1 cardinalities concern schema parameter/event arrays; UPat children have native operation-specific contracts and cannot inherit those cardinalities by structural resemblance.",
+      "source_member": "campaign/IR_GENERATIVE_CARDINALITY_GENERALIZATION.json"
+    }
+  ],
+  "manifest_entries_verified": 55,
+  "pattern_count": 189,
+  "rejected_crosswalks": [
+    {
+      "from": "Codex1 schema array cardinality",
+      "status": "REFUSED_UNTIL_SHARED_FORMATION_CONTRACT_EXISTS",
+      "to": "Tinygrad UPat source arity"
+    }
+  ],
+  "schema": "IR_FORMATION_CONSTRAINT_CONSUMPTION_V1",
+  "status": "PREGENERATION_CONSTRAINT_REVIEW_COMPLETED_NO_INCOMPATIBLE_RULE_APPLIED",
+  "validation_before_witness_generation": true,
+  "worktree_codex1_modified": false
+}
