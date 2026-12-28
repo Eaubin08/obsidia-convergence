@@ -254,70 +254,9 @@ def _read_target_sha256(path: Path) -> "Optional[str]":
 
 def _atomic_restore(target_literal: Path, target_canonical: Path, preimage: bytes,
                     expected_pre_sha256: str, expected_post_sha256: str,
-                    repo_root: Path) -> dict:
-    """Retourne {status, reason, observed_after}. N'écrit la cible qu'après
-    une 2e garde TOCTOU (état == expected_post_sha256) + re-vérification
-    lien/reparse (cible + composants parent) immédiatement avant os.replace."""
-    # (re)canonicalisation + re-lstat
-    tgt_c, treason = _C.canonicalize_write_target(str(target_literal.relative_to(Path(repo_root).resolve())), repo_root)
-    if treason or tgt_c is None or tgt_c != target_canonical:
-        return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": f"RECANONICALIZE:{treason or 'PATH_CHANGED'}"}
-    if _is_unsafe_link_or_reparse(target_literal):
-        return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": "TARGET_IS_LINK_OR_REPARSE"}
-    ok_p, reason_p = _verify_no_reparse_on_path(repo_root, target_literal)
-    if not ok_p:
-        return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": reason_p}
-
-    tmp = target_literal.parent / f".{target_literal.name}.obsidia_rollback.{os.getpid()}.{hashlib.sha256(str(time.time_ns()).encode()).hexdigest()[:16]}.tmp"
-    try:
-        with open(tmp, "wb") as fh:
-            fh.write(preimage)
-            fh.flush()
-            os.fsync(fh.fileno())
-    except OSError:
-        try:
-            tmp.unlink(missing_ok=True)
-        except OSError:
-            pass
-        return {"status": ROLLBACK_FAILED, "reason": "TEMP_WRITE_FAILED"}
-
-    try:
-        if _sha256_hex(tmp.read_bytes()) != expected_pre_sha256:
-            tmp.unlink(missing_ok=True)
-            return {"status": ROLLBACK_FAILED, "reason": "TEMP_HASH_MISMATCH"}
-
-        # 2e garde TOCTOU : la cible DOIT encore être exactement l'état B.
-        if _read_target_sha256(target_literal) != expected_post_sha256:
-            tmp.unlink(missing_ok=True)
-            return {"status": ROLLBACK_REFUSED_POST_STATE_DRIFT, "reason": "DRIFT_BEFORE_REPLACE"}
-        if _is_unsafe_link_or_reparse(target_literal):
-            tmp.unlink(missing_ok=True)
-            return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": "TARGET_BECAME_LINK_OR_REPARSE"}
-        ok_p2, reason_p2 = _verify_no_reparse_on_path(repo_root, target_literal)
-        if not ok_p2:
-            tmp.unlink(missing_ok=True)
-            return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": reason_p2}
-
-        try:
-            os.replace(str(tmp), str(target_literal))
-        except OSError as exc:
-            try:
-                tmp.unlink(missing_ok=True)
-            except OSError:
-                pass
-            return {"status": ROLLBACK_FAILED, "reason": f"ATOMIC_REPLACE_FAILED:{exc.__class__.__name__}"}
-    finally:
-        try:
-            if tmp.exists():
-                tmp.unlink(missing_ok=True)
-        except OSError:
-            pass
-
-    observed_after = _read_target_sha256(target_literal)
-    if observed_after != expected_pre_sha256:
-        return {"status": ROLLBACK_FAILED, "reason": "POST_RESTORE_HASH_MISMATCH",
-                "observed_after": observed_after}
-    return {"status": ROLLBACK_SUCCEEDED, "reason": None, "observed_after": observed_after}
+                    repo_root: Path, *, _internal_sentinel=None) -> dict:
+    """Denied compatibility stub; target writes are scoped to governed rollback."""
+    raise PermissionError("HOLD_ATOMIC_RESTORE_REQUIRES_AUTHENTIC_GOVERNED_D1")
 
 
 # ── Entrypoint ───────────────────────────────────────────────────────────
@@ -399,6 +338,7 @@ def _sealed_rollback_tail(
     kx108_pre_decision_record_id, pre_hash,
     sealed_rollback_evidence_id, sealed_apply_receipt_id,
     sealed_receipt_dir, sealed_rollback_evidence_dir, rollback_result_dir,
+    restore_atomic,
 ) -> dict:
     """Queue de rollback pour évidence SCELLÉE C2. B attendu = autorité
     EAH-liée child.source_content_sha256 (jamais reçu / stamp / fichier
@@ -498,8 +438,8 @@ def _sealed_rollback_tail(
                     observed_before=observed_before)
 
     # 12s. Restauration atomique gardée (double TOCTOU + re-check reparse)
-    restore = _atomic_restore(target_literal, target_canonical, preimage,
-                              pre_write_sha256, expected_post, root)
+    restore = restore_atomic(target_literal, target_canonical, preimage,
+                             pre_write_sha256, expected_post, root)
     return _fin(restore["status"], restore.get("reason"),
                 observed_before=observed_before, observed_after=restore.get("observed_after"))
 
@@ -527,6 +467,73 @@ def run_governed_rollback(
     execution_status / closure / Family Wiring / Ledger.
     L'appelant ne fournit que des identifiants + un déclencheur canonique.
     """
+    def _authorized_atomic_restore(target_literal: Path, target_canonical: Path, preimage: bytes,
+                        expected_pre_sha256: str, expected_post_sha256: str,
+                        repo_root: Path) -> dict:
+        """Retourne {status, reason, observed_after}. N'écrit la cible qu'après
+        une 2e garde TOCTOU (état == expected_post_sha256) + re-vérification
+        lien/reparse (cible + composants parent) immédiatement avant os.replace."""
+        # (re)canonicalisation + re-lstat
+        tgt_c, treason = _C.canonicalize_write_target(str(target_literal.relative_to(Path(repo_root).resolve())), repo_root)
+        if treason or tgt_c is None or tgt_c != target_canonical:
+            return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": f"RECANONICALIZE:{treason or 'PATH_CHANGED'}"}
+        if _is_unsafe_link_or_reparse(target_literal):
+            return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": "TARGET_IS_LINK_OR_REPARSE"}
+        ok_p, reason_p = _verify_no_reparse_on_path(repo_root, target_literal)
+        if not ok_p:
+            return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": reason_p}
+
+        tmp = target_literal.parent / f".{target_literal.name}.obsidia_rollback.{os.getpid()}.{hashlib.sha256(str(time.time_ns()).encode()).hexdigest()[:16]}.tmp"
+        try:
+            with open(tmp, "wb") as fh:
+                fh.write(preimage)
+                fh.flush()
+                os.fsync(fh.fileno())
+        except OSError:
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+            return {"status": ROLLBACK_FAILED, "reason": "TEMP_WRITE_FAILED"}
+
+        try:
+            if _sha256_hex(tmp.read_bytes()) != expected_pre_sha256:
+                tmp.unlink(missing_ok=True)
+                return {"status": ROLLBACK_FAILED, "reason": "TEMP_HASH_MISMATCH"}
+
+            # 2e garde TOCTOU : la cible DOIT encore être exactement l'état B.
+            if _read_target_sha256(target_literal) != expected_post_sha256:
+                tmp.unlink(missing_ok=True)
+                return {"status": ROLLBACK_REFUSED_POST_STATE_DRIFT, "reason": "DRIFT_BEFORE_REPLACE"}
+            if _is_unsafe_link_or_reparse(target_literal):
+                tmp.unlink(missing_ok=True)
+                return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": "TARGET_BECAME_LINK_OR_REPARSE"}
+            ok_p2, reason_p2 = _verify_no_reparse_on_path(repo_root, target_literal)
+            if not ok_p2:
+                tmp.unlink(missing_ok=True)
+                return {"status": ROLLBACK_REFUSED_PATH_SAFETY, "reason": reason_p2}
+
+            try:
+                os.replace(str(tmp), str(target_literal))
+            except OSError as exc:
+                try:
+                    tmp.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                return {"status": ROLLBACK_FAILED, "reason": f"ATOMIC_REPLACE_FAILED:{exc.__class__.__name__}"}
+        finally:
+            try:
+                if tmp.exists():
+                    tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+        observed_after = _read_target_sha256(target_literal)
+        if observed_after != expected_pre_sha256:
+            return {"status": ROLLBACK_FAILED, "reason": "POST_RESTORE_HASH_MISMATCH",
+                    "observed_after": observed_after}
+        return {"status": ROLLBACK_SUCCEEDED, "reason": None, "observed_after": observed_after}
+
     root = Path(repo_root or _C._REPO_ROOT).resolve()
     ctx: dict = {"child_execution_id": child_execution_id,
                  "kx108_pre_decision_record_id": kx108_pre_decision_record_id}
@@ -534,6 +541,14 @@ def run_governed_rollback(
     # 0. Forme du déclencheur : EXACTEMENT une.
     has_post = bool(kx108_post_decision_record_id and str(kx108_post_decision_record_id).strip())
     has_code = bool(rollback_trigger_code and str(rollback_trigger_code).strip())
+    if has_post and has_code:
+        return _finalize(status=ROLLBACK_REFUSED_NOT_MUST_ROLLBACK,
+                         reason="TRIGGER_FORM_INVALID_EXACTLY_ONE_REQUIRED", ctx=ctx,
+                         rollback_result_dir=rollback_result_dir)
+    if not has_post and not has_code:
+        return _finalize(status=ROLLBACK_REFUSED_POST_DECISION_INVALID,
+                         reason="KX108_POST_DECISION_ID_REQUIRED",
+                         ctx=ctx, rollback_result_dir=rollback_result_dir)
     if has_post == has_code:
         return _finalize(status=ROLLBACK_REFUSED_NOT_MUST_ROLLBACK,
                          reason="TRIGGER_FORM_INVALID_EXACTLY_ONE_REQUIRED", ctx=ctx,
@@ -557,6 +572,10 @@ def run_governed_rollback(
                          ctx=ctx, rollback_result_dir=rollback_result_dir)
     if pre.get("x108_gate") != "ALLOW":
         return _finalize(status=ROLLBACK_REFUSED_PRE_DECISION_INVALID, reason="PRE_GATE_NOT_ALLOW",
+                         ctx=ctx, rollback_result_dir=rollback_result_dir)
+    if has_code:
+        return _finalize(status=ROLLBACK_REFUSED_POST_DECISION_INVALID,
+                         reason="AUTHENTIC_KX108_POST_REQUIRED_FOR_ROLLBACK",
                          ctx=ctx, rollback_result_dir=rollback_result_dir)
     batch_execution_id = pre.get("batch_execution_id")
     approval_id = pre.get("approval_id")
@@ -661,6 +680,7 @@ def run_governed_rollback(
             sealed_receipt_dir=sealed_receipt_dir,
             sealed_rollback_evidence_dir=sealed_rollback_evidence_dir,
             rollback_result_dir=rollback_result_dir,
+            restore_atomic=_authorized_atomic_restore,
         )
 
     # 5. ApplyReceipt — octets exacts hachés au chargement + recoupements sémantiques
@@ -770,8 +790,8 @@ def run_governed_rollback(
                          observed_before=observed_before, rollback_result_dir=rollback_result_dir)
 
     # 10. Restauration atomique gardée (double TOCTOU + re-check reparse)
-    restore = _atomic_restore(target_literal, target_canonical, preimage,
-                              pre_write_sha256, expected_post, root)
+    restore = _authorized_atomic_restore(target_literal, target_canonical, preimage,
+                                         pre_write_sha256, expected_post, root)
     return _finalize(status=restore["status"], reason=restore.get("reason"), ctx=ctx,
                      observed_before=observed_before, observed_after=restore.get("observed_after"),
                      rollback_result_dir=rollback_result_dir)

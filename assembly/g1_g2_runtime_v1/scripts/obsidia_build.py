@@ -53,11 +53,15 @@ from pathlib import Path
 from obsidia_candidate_patch_v1 import (
     CandidatePatchSpec,
     CANDIDATE_PATCH_MODE,
-    apply_candidate_patch,
     bind_candidate_to_objective,
     check_candidate_patch,
     load_candidate_patch_file,
 )
+
+
+def apply_candidate_patch(*_args, **_kwargs):
+    """P1 C13601 V3 quarantine: block direct patch application via obsidia_build."""
+    raise PermissionError("HOLD_APPLY_CANDIDATE_PATCH_QUARANTINED_IN_BUILDER")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSION = "0.2.0"
@@ -589,13 +593,8 @@ def get_base_sha(repo_root: Path | None = None) -> str:
 
 
 def _probe_api_status() -> str:
-    try:
-        with urllib.request.urlopen(
-            "http://127.0.0.1:8000/api/health", timeout=2
-        ) as r:
-            return "API_UP" if r.status == 200 else "API_DOWN"
-    except Exception:
-        return "API_DOWN_OR_UNREACHABLE"
+    """P1 C13601 V3 quarantine: legacy network probe disabled."""
+    return "API_PROBE_DISABLED_QUARANTINE"
 
 
 def _call_kx108(plan: dict, full_state: dict | None = None) -> tuple[str, dict]:
@@ -609,6 +608,9 @@ def _call_kx108(plan: dict, full_state: dict | None = None) -> tuple[str, dict]:
     full_state : dict complet ToolingBuildState (optionnel).
     Si absent, construit un état minimal depuis plan.
     """
+    # P1 C12201 quarantine: legacy HTTP transport disabled.
+    print('BLOCKED_KX108_LEGACY_TRANSPORT')
+    return "BLOCKED_KX108_CONTRACT_UNAVAILABLE", {"reason": "LEGACY_TRANSPORT_DISABLED"}
     if full_state is not None:
         state_payload = full_state
     else:
@@ -690,9 +692,28 @@ def _call_kx108(plan: dict, full_state: dict | None = None) -> tuple[str, dict]:
         return "BLOCKED_KX108_UNAVAILABLE", {"error": str(exc)}
 
 
+_P1_ALLOWED_GIT_COMMANDS = frozenset({
+    ("rev-parse", "--abbrev-ref", "HEAD"),
+    ("rev-parse", "HEAD"),
+    ("status", "--short"),
+    ("status", "--porcelain"),
+    ("diff", "--name-only"),
+    ("diff", "--staged"),
+    ("diff", "--staged", "--stat"),
+    ("diff", "--staged", "--name-only"),
+    ("diff", "--diff-filter=D", "--name-only"),
+    ("ls-files", "--others", "--exclude-standard"),
+})
+
+
 def _git(args: list[str], cwd: Path, timeout: int = 30) -> tuple[int, str, str]:
+    """P1 C13601 V3 quarantine: allow strictly validated read-only git commands only."""
+    if not isinstance(args, (list, tuple)) or not args or not all(isinstance(a, str) for a in args):
+        raise PermissionError("HOLD_GIT_COMMAND_INVALID_QUARANTINE")
+    if tuple(args) not in _P1_ALLOWED_GIT_COMMANDS:
+        raise PermissionError(f"HOLD_GIT_COMMAND_NOT_ALLOWED_QUARANTINE:{args!r}")
     r = subprocess.run(
-        ["git"] + args,
+        ["git"] + list(args),
         capture_output=True, text=True, cwd=cwd, timeout=timeout,
     )
     return r.returncode, r.stdout.strip(), r.stderr.strip()
@@ -736,6 +757,9 @@ def cmd_execute(
     une redécouverte heuristique divergente (pas de recalcul de portée
     différent entre planification et exécution).
     """
+    # P1 C12201 quarantine: fail-closed before any worktree or file write.
+    print('HOLD_KX108_PRE_AUTHORITY_BINDING_REQUIRED')
+    return 2
     root = repo_root or REPO_ROOT
     sdir = state_dir or OBSIDIA_BUILD_STATE_DIR
     sep = "=" * 70
@@ -1496,6 +1520,8 @@ def _legacy_resume_run_test(
     """
     Historical synthetic fixture validator.
     """
+    # P1 C13601 V3 quarantine: refuse unauthenticated test execution.
+    raise PermissionError("HOLD_LEGACY_RESUME_TEST_QUARANTINED_NO_PRE_AUTHORITY")
 
     command = (
         "python -m pytest "
@@ -1684,6 +1710,8 @@ def _resume_real_candidate_tests(
     Le receipt n'acquiert aucune autorité shell:
     chaque command repasse par _resume_recorded_pytest_argv.
     """
+    # P1 C13601 V3 quarantine: refuse unauthenticated test replay.
+    raise PermissionError("HOLD_RESUME_CANDIDATE_TESTS_QUARANTINED_NO_PRE_AUTHORITY")
 
     commands = receipt.get(
         "tests_commands"
@@ -1791,6 +1819,9 @@ def cmd_resume_kx108(
     NE reapplique PAS le patch. NE cree PAS de worktree. NE cree PAS de branche.
     JAMAIS de commit, push, merge.
     """
+    # P1 C12201 quarantine: fail-closed before KX108 transport or receipt write.
+    print('HOLD_KX108_PRE_AUTHORITY_BINDING_REQUIRED')
+    return 2
     root = repo_root or REPO_ROOT
     sdir = state_dir or OBSIDIA_BUILD_STATE_DIR
     sep = "=" * 70
@@ -2324,8 +2355,66 @@ def cmd_resume_kx108(
     return 0 if overall_ok else 2
 
 
+
+# --- P1 C12201-C12300 SESSION & REPARSE BOUNDARY GUARD ---
+import os as _p1_os
+import re as _p1_re
+import stat as _p1_stat
+
+_P1_SESSION_ID_RE = _p1_re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+
+
+def _p1_is_reparse(p: Path) -> bool:
+    try:
+        if p.is_symlink():
+            return True
+        st = _p1_os.lstat(p)
+        attrs = getattr(st, "st_file_attributes", 0)
+        if attrs & 0x0400:
+            return True
+        if _p1_stat.S_ISLNK(st.st_mode):
+            return True
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    return False
+
+
+def _p1_validate_state_dir(state_dir: Path) -> Path:
+    sdir = Path(state_dir)
+    if _p1_is_reparse(sdir):
+        raise PermissionError("HOLD_REPARSE_POINT_OR_SYMLINK_REFUSED:state_dir")
+    for parent in sdir.parents:
+        if _p1_is_reparse(parent):
+            raise PermissionError("HOLD_REPARSE_POINT_IN_PARENT_REFUSED:state_dir")
+    return sdir
+
+
+def _p1_validate_session_path(session_id: str, state_dir: Path) -> Path:
+    if not isinstance(session_id, str) or not session_id:
+        raise PermissionError("HOLD_INVALID_SESSION_ID_EMPTY")
+    if "/" in session_id or "\\" in session_id or ".." in session_id or ":" in session_id or "\x00" in session_id:
+        raise PermissionError(f"HOLD_INVALID_SESSION_ID_TRAVERSAL:{session_id!r}")
+    if not _P1_SESSION_ID_RE.match(session_id):
+        raise PermissionError(f"HOLD_INVALID_SESSION_ID_FORMAT:{session_id!r}")
+    sdir = _p1_validate_state_dir(state_dir)
+    sp = sdir / session_id
+    if _p1_is_reparse(sp):
+        raise PermissionError(f"HOLD_REPARSE_POINT_OR_SYMLINK_REFUSED:{session_id}")
+    try:
+        res_sdir = sdir.resolve(strict=False)
+        res_sp = sp.resolve(strict=False)
+        res_sp.relative_to(res_sdir)
+    except Exception as exc:
+        raise PermissionError(f"HOLD_PATH_ESCAPES_STATE_DIR:{session_id}") from exc
+    return sp
+
 def _write_receipt(state_dir: Path, session_id: str, receipt: dict) -> Path:
     """Ecrit le receipt hors depot. Retourne le chemin de la session."""
+    # P1 C12201 quarantine: validate session boundary and block unauthenticated write sink.
+    _p1_validate_session_path(session_id, state_dir)
+    raise PermissionError('HOLD_WRITE_RECEIPT_QUARANTINED_NO_P1_AUTHORITY')
     session_path = state_dir / session_id
     session_path.mkdir(parents=True, exist_ok=True)
 
@@ -2383,6 +2472,7 @@ def _write_receipt(state_dir: Path, session_id: str, receipt: dict) -> Path:
 
 def _load_receipt(session_id: str, state_dir: Path | None = None) -> "dict | None":
     """Charge receipt.json. Retourne None si absent ou illisible."""
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
     p = (state_dir or OBSIDIA_BUILD_STATE_DIR) / session_id / "receipt.json"
     if not p.exists():
         return None
@@ -2394,6 +2484,7 @@ def _load_receipt(session_id: str, state_dir: Path | None = None) -> "dict | Non
 
 def _load_apply_receipt(session_id: str, state_dir: Path | None = None) -> "dict | None":
     """Charge apply_receipt.json. Retourne None si absent ou illisible."""
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
     p = (state_dir or OBSIDIA_BUILD_STATE_DIR) / session_id / "apply_receipt.json"
     if not p.exists():
         return None
@@ -2405,6 +2496,7 @@ def _load_apply_receipt(session_id: str, state_dir: Path | None = None) -> "dict
 
 def _load_lifecycle_events(session_id: str, state_dir: Path | None = None) -> list:
     """Charge lifecycle_events.jsonl. Retourne [] si absent."""
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
     p = (state_dir or OBSIDIA_BUILD_STATE_DIR) / session_id / "lifecycle_events.jsonl"
     if not p.exists():
         return []
@@ -2429,6 +2521,9 @@ def _append_lifecycle_event(
     state_dir: "Path | None" = None,
 ) -> None:
     """Ajoute un événement dans lifecycle_events.jsonl. Ne touche pas les receipts."""
+    # P1 C12201 quarantine: validate session boundary and block unauthenticated lifecycle append.
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
+    raise PermissionError('HOLD_LIFECYCLE_EVENT_QUARANTINED_NO_P1_AUTHORITY')
     session_path = (state_dir or OBSIDIA_BUILD_STATE_DIR) / session_id
     session_path.mkdir(parents=True, exist_ok=True)
     event = {
@@ -2604,6 +2699,7 @@ def _session_summary(session_id: str, state_dir: "Path | None" = None) -> dict:
 
 def cmd_list(state_dir: "Path | None" = None) -> int:
     """Liste toutes les sessions avec leur lifecycle_status dérivé."""
+    _p1_validate_state_dir(state_dir or OBSIDIA_BUILD_STATE_DIR)
     sdir = state_dir or OBSIDIA_BUILD_STATE_DIR
     sep = "=" * 70
     print(f"\n{sep}")
@@ -2629,6 +2725,7 @@ def cmd_list(state_dir: "Path | None" = None) -> int:
 
 def cmd_status(session_id: str, state_dir: "Path | None" = None) -> int:
     """Vue courte déterministe d'une session."""
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
     sdir = state_dir or OBSIDIA_BUILD_STATE_DIR
     if _load_receipt(session_id, sdir) is None and _load_apply_receipt(session_id, sdir) is None:
         print(f"  [STATUS_FAIL] Session inconnue : {session_id}")
@@ -2661,6 +2758,7 @@ def cmd_status(session_id: str, state_dir: "Path | None" = None) -> int:
 
 def cmd_inspect(session_id: str, state_dir: "Path | None" = None) -> int:
     """Vue détaillée et auditable. READ_ONLY."""
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
     sdir = state_dir or OBSIDIA_BUILD_STATE_DIR
     receipt = _load_receipt(session_id, sdir)
     apply_receipt = _load_apply_receipt(session_id, sdir)
@@ -2729,6 +2827,10 @@ def cmd_resume(
     Ne re-joue jamais une étape déjà prouvée.
     HOLD_SESSION_STATE_MISMATCH si la branche git diverge du receipt.
     """
+    # P1 C12201 quarantine: validate session boundary and block unauthenticated KX108 resume.
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
+    print('HOLD_KX108_PRE_AUTHORITY_BINDING_REQUIRED')
+    return 2
     sdir = state_dir or OBSIDIA_BUILD_STATE_DIR
     receipt = _load_receipt(session_id, sdir)
     apply_receipt = _load_apply_receipt(session_id, sdir)
@@ -2796,6 +2898,7 @@ def cmd_resume(
 
 def cmd_review(session_id: str, state_dir: "Path | None" = None) -> int:
     """Vue opérateur pour READY_FOR_COMMIT_REVIEW. Ne commit PAS."""
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
     sdir = state_dir or OBSIDIA_BUILD_STATE_DIR
     receipt = _load_receipt(session_id, sdir)
     apply_receipt = _load_apply_receipt(session_id, sdir)
@@ -2853,6 +2956,10 @@ def cmd_abort(
     Écrit uniquement dans lifecycle_events.jsonl — receipts immutables.
     HOLD si worktree dirty non préservé.
     """
+    # P1 C12201 quarantine: validate session boundary then fail-closed before _append_lifecycle_event.
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
+    print('HOLD_ABORT_RECEIPT_AUTHENTICITY_NOT_PROVEN')
+    return 3
     sdir = state_dir or OBSIDIA_BUILD_STATE_DIR
     receipt = _load_receipt(session_id, sdir)
     apply_receipt = _load_apply_receipt(session_id, sdir)
@@ -2901,6 +3008,10 @@ def cmd_cleanup(session_id: str, state_dir: "Path | None" = None) -> int:
     NE supprime PAS state_dir ni les preuves.
     Autorisé uniquement si lifecycle_status ∈ {COMMITTED, ABORTED}.
     """
+    # P1 C12201 quarantine: validate session boundary then fail-closed.
+    _p1_validate_session_path(session_id, state_dir or OBSIDIA_BUILD_STATE_DIR)
+    print('HOLD_CLEANUP_RECEIPT_AUTHENTICITY_NOT_PROVEN')
+    return 3
     sdir = state_dir or OBSIDIA_BUILD_STATE_DIR
     receipt = _load_receipt(session_id, sdir)
     apply_receipt = _load_apply_receipt(session_id, sdir)

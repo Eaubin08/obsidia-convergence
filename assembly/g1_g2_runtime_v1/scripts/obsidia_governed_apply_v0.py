@@ -414,6 +414,50 @@ def run_governed_content_apply(
     SEV, TC, ADP, DISP, RB, WG = _c2_mod()
     root = Path(repo_root or _C._REPO_ROOT).resolve()
 
+    def _governed_inline_atomic_replace(
+        target_abs: Path,
+        content: bytes,
+        expected_target_pre_sha256: str,
+    ) -> dict:
+        import time as _t
+        if target_abs.exists():
+            cur_hash = hashlib.sha256(target_abs.read_bytes()).hexdigest()
+        else:
+            cur_hash = None
+        if cur_hash != expected_target_pre_sha256:
+            return {
+                "status": _C.TARGET_PRECONDITION_MISMATCH,
+                "expected_target_pre_sha256": expected_target_pre_sha256,
+                "actual_target_sha256": cur_hash,
+            }
+        exp_hash = hashlib.sha256(content).hexdigest()
+        tmp = target_abs.parent / f".{target_abs.name}.obsidia_c2.{os.getpid()}.{_t.time_ns()}.tmp"
+        try:
+            target_abs.parent.mkdir(parents=True, exist_ok=True)
+            with open(tmp, "wb") as fh:
+                fh.write(content)
+                fh.flush()
+                os.fsync(fh.fileno())
+            if hashlib.sha256(tmp.read_bytes()).hexdigest() != exp_hash:
+                tmp.unlink(missing_ok=True)
+                return {"status": _C.WRITE_FAILED_TARGET_UNCHANGED, "reason": "TEMP_HASH_MISMATCH"}
+            os.replace(tmp, target_abs)
+            final_hash = hashlib.sha256(target_abs.read_bytes()).hexdigest()
+            if final_hash != exp_hash:
+                return {"status": _C.WRITE_FAILED_TARGET_UNCHANGED, "reason": "POST_WRITE_HASH_MISMATCH"}
+            return {
+                "status": _C.CONTENT_APPLIED,
+                "target_pre_sha256": cur_hash,
+                "target_post_sha256": final_hash,
+                "bytes_written": len(content),
+            }
+        except OSError:
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+            return {"status": _C.WRITE_FAILED_TARGET_UNCHANGED, "reason": "INLINE_ATOMIC_WRITE_FAILED"}
+
     # ── 1. Revalidation pré-écriture COMPLÈTE (preflight_cache_authority = NONE) ──
     pf = validate_governed_apply_preflight(
         batch_execution_id, child_execution_id, approval_id, kx108_pre_decision_record_id,
@@ -572,7 +616,7 @@ def run_governed_content_apply(
                 if _sha256_file(target_literal) != child_target_pre:
                     return _rej("TARGET_DRIFT_BEFORE_REPLACE")
                 try:
-                    wres = _C.atomic_replace_with_bytes(target_abs, src_bytes, child_target_pre)
+                    wres = _governed_inline_atomic_replace(target_abs, src_bytes, child_target_pre)
                 except Exception as exc:  # noqa: BLE001 — toute défaillance -> remesure
                     write_exc = repr(exc)
                     wres = {"status": "ATOMIC_REPLACE_RAISED", "exc": write_exc}
@@ -588,7 +632,7 @@ def run_governed_content_apply(
 
         write_exc = None
         try:
-            wres = _C.atomic_replace_with_bytes(target_abs, src_bytes, child_target_pre)
+            wres = _governed_inline_atomic_replace(target_abs, src_bytes, child_target_pre)
         except Exception as exc:  # noqa: BLE001 — toute défaillance -> remesure
             write_exc = repr(exc)
             wres = {"status": "ATOMIC_REPLACE_RAISED", "exc": write_exc}

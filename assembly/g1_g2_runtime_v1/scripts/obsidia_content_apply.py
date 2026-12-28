@@ -346,20 +346,7 @@ def atomic_replace_with_bytes(
     content: bytes,
     expected_target_pre_sha256: "Optional[str]",
 ) -> dict:
-    """
-    Primitive PURE d'ecriture atomique — aucune verification d'approbation,
-    de batch, ni de portee. Reservee a un appelant deja entierement
-    autorise (apply_validated_source_content), ou a des tests unitaires
-    exercant directement la mecanique d'ecriture sur une cible temporaire.
-
-    Garde TOCTOU immediate : relit la cible juste avant l'ecriture et
-    compare a expected_target_pre_sha256 (None = cible doit rester
-    absente). Ecrit dans un fichier temporaire frere (meme repertoire,
-    meme systeme de fichiers) puis remplace atomiquement via os.replace.
-    Verifie le hash du temporaire AVANT remplacement, et le hash de la
-    cible APRES remplacement. Nettoie systematiquement le temporaire.
-    """
-    # Recheck TOCTOU immediat.
+    """P1 C15101 candidate: read-only TOCTOU precheck preserved; all direct writes blocked."""
     if target_abs.exists():
         try:
             current_bytes = target_abs.read_bytes()
@@ -376,60 +363,7 @@ def atomic_replace_with_bytes(
             "actual_target_sha256": current_hash,
         }
 
-    expected_sha256 = _full_sha256(content)
-    tmp = target_abs.parent / f".{target_abs.name}.obsidia_apply.{os.getpid()}.{_sha16(str(time.time_ns()))}.tmp"
-
-    try:
-        _ensure_dir(target_abs.parent)
-        with open(tmp, "wb") as fh:
-            fh.write(content)
-            fh.flush()
-            os.fsync(fh.fileno())
-    except OSError:
-        try:
-            tmp.unlink(missing_ok=True)
-        except OSError:
-            pass
-        return {"status": TEMP_WRITE_FAILED}
-
-    try:
-        tmp_bytes = tmp.read_bytes()
-    except OSError:
-        tmp.unlink(missing_ok=True)
-        return {"status": TEMP_WRITE_FAILED}
-
-    if _full_sha256(tmp_bytes) != expected_sha256:
-        tmp.unlink(missing_ok=True)
-        return {"status": TEMP_HASH_MISMATCH}
-
-    try:
-        os.replace(tmp, target_abs)
-    except OSError:
-        try:
-            tmp.unlink(missing_ok=True)
-        except OSError:
-            pass
-        return {"status": ATOMIC_REPLACE_FAILED}
-
-    try:
-        post_bytes = target_abs.read_bytes()
-    except OSError:
-        return {"status": POST_WRITE_HASH_MISMATCH, "reason": "TARGET_UNREADABLE_AFTER_REPLACE"}
-
-    post_sha256 = _full_sha256(post_bytes)
-    if post_sha256 != expected_sha256:
-        return {
-            "status": POST_WRITE_HASH_MISMATCH,
-            "expected_sha256": expected_sha256,
-            "actual_sha256": post_sha256,
-        }
-
-    return {
-        "status": CONTENT_APPLIED,
-        "target_pre_sha256": expected_target_pre_sha256,
-        "target_post_sha256": post_sha256,
-        "bytes_written": len(content),
-    }
+    raise PermissionError("HOLD_ATOMIC_REPLACE_QUARANTINED_NO_DIRECT_WRITE")
 
 
 # ─── Preuve de rollback ──────────────────────────────────────────────────────
@@ -493,18 +427,10 @@ def apply_validated_source_content(
     evidence_dir: Optional[Path] = None,
 ) -> dict:
     """
-    Chemin de PRODUCTION unique. Refuse d'ecrire sans :
-      - enveloppe d'execution existante et integrity_verified
-      - artefact d'approbation CHARGE depuis le magasin canonique (jamais
-        un dict fourni par l'appelant) et valide contre l'enveloppe
-      - BatchProposal d'origine relu et reverifie (verify_batch_integrity)
-      - enfant PLANNED, operation supportee, cible non protegee
-      - source relue MAINTENANT (TOCTOU) et conforme
-      - cible relue MAINTENANT (TOCTOU) et conforme a la precondition
-
-    Ne fabrique JAMAIS kx108_decision. Une application reussie
-    (CONTENT_APPLIED) n'est PAS un ACT.
+    Chemin de PRODUCTION unique — neutralisé dans le candidat C14551 car
+    dépourvu de liaison KX108_PRE authentifiée. Utiliser run_governed_content_apply.
     """
+    raise PermissionError("HOLD_CONTENT_APPLY_REQUIRES_GOVERNED_CAPABILITY_V1")
     root = repo_root or _REPO_ROOT
     E = _batch_execution_module()
     S = _selector_module()
