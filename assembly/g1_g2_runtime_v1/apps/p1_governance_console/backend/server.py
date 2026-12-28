@@ -20,7 +20,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Start OBSIDIA P1 Universal Governance Console V1")
     parser.add_argument("--host", default=cfg.get("host", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(cfg.get("port", 8410)))
+    parser.add_argument("--clients-seulement", action="store_true", help="n'ouvre que le service client authentifié (/api/p1/client) ; toutes les routes de la console locale sont fermées")
     args = parser.parse_args()
+    if args.host not in ("127.0.0.1", "localhost", "::1") and not args.clients_seulement:
+        parser.error("hors de ce poste, seule l'option --clients-seulement est admise : la console locale n'est pas authentifiée")
+    if args.clients_seulement:
+        from p1_governance_console.backend.api import create_app
+        uvicorn.run(create_app(clients_only=True), host=args.host, port=args.port, log_level="info")
+        return
 
     uvicorn.run(
         "p1_governance_console.backend.api:app",

@@ -15,6 +15,7 @@ Les packs d'origine (runtime S32) restent intacts : voir `rejeu-s34`.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -25,8 +26,22 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 RUNTIME = REPO / "assembly" / "g1_g2_runtime_v1"
 PACKS = REPO / "P1_CONSOLIDATION" / "05_TRANSACTIONS" / "D6_D7_CONVERGENCE" / "CONSOLIDATED_QUALIFICATION_20261223"
+DECISIONS = REPO / "P1_CONSOLIDATION" / "07_VALIDATION" / "P1_FUNCTIONAL_01" / "DECISIONS_FONDATEUR.json"
 LAUNCH = {"d7": ("D7_CONSOLIDATED", ["run_d7.py", "--regression"]), "d6": ("D6_CONSOLIDATED", ["run_d6.py"]),
           "g4o": ("D7_CONSOLIDATED", ["run_g4o.py"]), "s35": ("S35_CONSOLIDATED", ["run_s35.py", "--output", "{OUT}"])}
+
+
+def deriver(pack: Path) -> list[str]:
+    """Dans la COPIE du pack : remplace l'empreinte des seuls fichiers changés par une décision du Fondateur. Le manifeste du 23/12 reste intact ;
+    toute autre différence du runtime fait toujours échouer la vérification."""
+    f, faits = pack / "MANIFEST.json", []
+    m = json.loads(f.read_text(encoding="utf-8"))
+    for chemin, (avant, apres) in json.loads(DECISIONS.read_text(encoding="utf-8"))["requalification"].items():
+        if m["runtime_sha256"].get(chemin) == avant:
+            m["runtime_sha256"][chemin] = apres
+            faits.append(chemin)
+    f.write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
+    return faits
 
 
 def main() -> int:
@@ -48,6 +63,7 @@ def main() -> int:
             pack_name, cmd = LAUNCH[suite]
             pack = work / f"pack_{suite}"
             shutil.copytree(PACKS / pack_name, pack, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            print(f"Empreintes requalifiées par décision du Fondateur : {deriver(pack)}", flush=True)
             env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("OBSIDIA_", "P1_LAB_", "S34_"))}
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             env["PYTHONUTF8"] = "1"

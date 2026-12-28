@@ -1,0 +1,122 @@
+{
+ "schema": "P1_FOUNDER_DECISION_RECEIPT_V1",
+ "date": "2026-12-28",
+ "auteur_de_la_decision": "Fondateur",
+ "source": "consigne P1-FUNCTIONAL-01, partie II, et son addendum, reçus dans la session de travail",
+ "signature_cryptographique": null,
+ "signature_motif": "aucune signature n'a été fournie ; ce reçu constate une instruction écrite, il ne l'authentifie pas",
+ "commit_de_depart": "d8af432a259e7925eb1800dbf4985eb379374ea3",
+ "decisions": [
+  {
+   "decision": 1,
+   "objet": "Finalité négative C2/K1",
+   "choix": "APPLIQUER",
+   "portee": "module d'application P1 ; les copies du noyau dans imports/ ne sont pas touchées",
+   "correctif": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_03/CORRECTIF_CANDIDAT_FINALITE_NEGATIVE_C2.diff",
+   "fichiers": {
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_governed_apply_v0.py": {
+     "avant": "cd1b8baa82478cd82f746b894e09e2e13daab286d3d9405889a0616b88bf1390",
+     "apres": "f6c102aced68dfe696b73e75f0f9b27085bed33c5ae0a5e7baf4bebc4f32c93d"
+    }
+   }
+  },
+  {
+   "decision": 2,
+   "objet": "Obsidure",
+   "choix": "RECONNAITRE LA VERSION PRESENTE",
+   "portee": "manifeste de portabilité P1 seulement ; le moteur Obsidure est inchangé ; l'ancienne empreinte reste dans superseded_sha256",
+   "correctif": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_OBSIDURE/CORRECTIF_CANDIDAT_RECONNAISSANCE.diff",
+   "fichiers": {
+    "assembly/g1_g2_runtime_v1/portability_manifest_v1.json": {
+     "avant": "48456942cf30ffa643af6da132e8f63752f173f9f93e6592d19412aaa3ae6992",
+     "apres": "093fdc0c31541be64a9cbfc333ffb1126034b7c2233bc8cbc0ae68b9d9db156e"
+    }
+   }
+  },
+  {
+   "decision": 3,
+   "objet": "GObject",
+   "choix": "LISTE DECLAREE",
+   "portee": "quatre espaces par défaut ; les autres nommés à chaque appel",
+   "correctif": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_GOBJECT/CORRECTIF_CANDIDAT_LISTE_DECLAREE.diff",
+   "fichiers": {
+    "assembly/g1_g2_runtime_v1/obsidia_gobject_introspection_probe_v1.py": {
+     "avant": "302a5bf542634daac048b38423fadd3750540a01196ccb494ce842aeef4e0808",
+     "apres": "f134d97999aa6c688c179e1350fd3674aa4cf4d4a611d7408b86d44027842afa"
+    },
+    "assembly/g1_g2_runtime_v1/obsidia_application_model_discovery_v1.py": {
+     "avant": "78efd3753523cfb3d42ef86c9995c277bd0b989caeb50da17c0c1a5e6e877a6e",
+     "apres": "c1e3f4c0220849a43a20e46917b669bc0a6a3c5852c8bfead3cc1053bf5b3aff",
+     "correctif_seul": "26c67eebbff45734866237ae7095fa12e5fdd123a1b4da22066663a62acbf15b",
+     "complement": "après le correctif : refus d'une déclaration non installée et relevé des espaces effectivement chargés (consigne A06)"
+    }
+   }
+  },
+  {
+   "decision": 4,
+   "objet": "Relations de contrôle",
+   "choix": "CONSERVER LA DIVERGENCE",
+   "portee": "ancien registre conservé ; aucune équivalence déclarée",
+   "correctif": null,
+   "fichiers": {}
+  },
+  {
+   "decision": 5,
+   "objet": "Rejeu R8",
+   "choix": "INTEGRER",
+   "portee": "vérificateur de reçus",
+   "correctif": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05/EPREUVE_REJEU_R8/CORRECTIF_CANDIDAT_REJEU_R8.diff",
+   "fichiers": {
+    "assembly/g1_g2_runtime_v1/scripts/obsidia_canonical_receipt_replay_v1.py": {
+     "avant": "04f6167dbd74a8b3447c820ca9433d6ca934bb3e6ec713399a74482fb88cbe20",
+     "apres": "b136b6194a7c74aafaf606a4543cfbbf6ac953a87baf31ccde74e11da2e8f6cf"
+    }
+   }
+  },
+  {
+   "decision": 6,
+   "objet": "F-06",
+   "choix": "INTEGRER",
+   "portee": "programme seulement ; le modèle mathématique est inchangé",
+   "correctif": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_F06/CORRECTIF_CANDIDAT_STATUT_INVOCATION.diff",
+   "fichiers": {
+    "assembly/g1_g2_runtime_v1/obsidia_ir_candidate_grammar_v1.py": {
+     "avant": "aadd80e894fb4f0e3bb9b4f7dda7bca70e43438bea796bb6a65a199c25e6dcd6",
+     "apres": "e138047716a2ca25a5cb3c4f5c930ccf150518291ea0c019ec584a3251ad34d5"
+    }
+   }
+  },
+  {
+   "decision": 7,
+   "objet": "Analyseur Codex 2",
+   "choix": "INTEGRER",
+   "portee": "analyse seulement ; aucune exécution de plus",
+   "correctif": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/CORRECTIF_CANDIDAT_LAMBDA_EN_ARGUMENT.diff",
+   "fichiers": {
+    "candidate/codex2_tinygrad_reverse/obsidia_codex2/python_language.py": {
+     "avant": "11871a4804eed165d0065b078353cd3ec5ec05e81eb52fe1d24761661f42029e",
+     "apres": "966e776bb52529f216bfe34ed21997682009b3af0434682f9bcedaf1fe87e1d8"
+    }
+   }
+  }
+ ],
+ "n_autorise_pas": [
+  "modifier KX108 ou étendre son autorité",
+  "ratifier la constitution",
+  "fabriquer un PRE ALLOW",
+  "exécuter réellement sans autorisation",
+  "lever un HOLD"
+ ],
+ "requalification": {
+  "scripts/obsidia_governed_apply_v0.py": [
+   "cd1b8baa82478cd82f746b894e09e2e13daab286d3d9405889a0616b88bf1390",
+   "f6c102aced68dfe696b73e75f0f9b27085bed33c5ae0a5e7baf4bebc4f32c93d"
+  ]
+ },
+ "non_retouche": [
+  "manifestes de qualification du 23/12 (preuves historiques)",
+  "SOURCE_MANIFEST.json (inventaire daté)",
+  "K1_CANONICAL_ABI_SNAPSHOT (contrat K1)",
+  "obsidure_c278_source_snapshot_v1 (instantané C278)"
+ ]
+}

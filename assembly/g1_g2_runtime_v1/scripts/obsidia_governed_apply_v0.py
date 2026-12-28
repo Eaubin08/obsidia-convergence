@@ -1450,7 +1450,7 @@ def run_governed_content_apply(
         {"post_decision_record_id": post_id} if classified_rollback
         else {"trigger_code": "POST_EVIDENCE_UNAVAILABLE"}
     )
-    return _rollback_after_mutation(
+    negative_result = _rollback_after_mutation(
         RB, DISP, reason=f"KX108_POST_DISPOSITION_{disp.get('disposition')}_GATE_{post_out.get('x108_gate')}",
         **trigger_kwargs,
         child_execution_id=child_execution_id,
@@ -1462,7 +1462,7 @@ def run_governed_content_apply(
         sealed_rollback_evidence_dir=sealed_rollback_evidence_dir,
         sealed_apply_receipt_id=sar_id, sealed_receipt_dir=sealed_receipt_dir,
         ctx_common={**ctx_common, **common_out})
-    if negative_result.get("rollback_required"):
+    if negative_result.get("rollback_required") or not classified_rollback:
         return negative_result
     try:
         post_record = _DS.load_kx108_decision_record(post_id, post_decision_store_dir)

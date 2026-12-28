@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import subprocess
@@ -44,6 +45,9 @@ def winrt_type_shape(item: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--espace-gi", action="append", default=[], help="espace GObject lu en plus des quatre par défaut (à répéter) ; un espace non installé est une erreur")
+    declared = tuple(parser.parse_args().espace_gi)
     print("COM metadata extraction starting", flush=True)
     com_profile = safe_profile("COM", lambda: native.inspect_registered_com_typelibs(
         max_entries=512, max_libraries=512, max_types_per_library=64, max_members_per_type=64))
@@ -51,7 +55,7 @@ def main() -> None:
     winmd_profile = safe_profile("WinRT", _discover_winmd_catalog_built_helper)
     print("WinMD metadata extraction finished", flush=True)
     gobject_profile = safe_profile("GObject_GI", lambda: native.discover_wsl_gobject_catalog(
-        max_namespaces=64, max_types_per_namespace=128, max_members_per_type=128))
+        declared=declared, max_namespaces=64, max_types_per_namespace=128, max_members_per_type=128))
     print("GObject/GI metadata extraction finished", flush=True)
     etw_profile = safe_profile("ETW", lambda: {
         "catalog": native.discover_windows_etw_provider_catalog(max_providers=4096),

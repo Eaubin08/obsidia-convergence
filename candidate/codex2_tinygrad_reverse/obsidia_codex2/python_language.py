@@ -96,10 +96,9 @@ def _encoded_scalar(value: Any, *, identifiers: bool, literals: bool,
 
 def _encode_ast_field(value: Any, *, owner: ast.AST, field_name: str,
                       path: tuple[Any, ...], node_ids: dict[tuple[Any, ...], str],
-                      identifiers: bool, literals: bool) -> tuple[Any, bool]:
+                      identifiers: bool, literals: bool, listed: bool = False) -> tuple[Any, bool]:
     if isinstance(value, ast.AST):
-        node_path = (path if len(path) >= 2 and path[-2] == field_name
-                     and type(path[-1]) is int else path + (field_name, None))
+        node_path = path if listed else path + (field_name, None)
         return {"$node_ref": node_ids[node_path]}, True
     if type(value) is list:
         result, complete = [], True
@@ -107,7 +106,7 @@ def _encode_ast_field(value: Any, *, owner: ast.AST, field_name: str,
             encoded, item_complete = _encode_ast_field(
                 item, owner=owner, field_name=field_name,
                 path=path + (field_name, item_index), node_ids=node_ids,
-                identifiers=identifiers, literals=literals)
+                identifiers=identifiers, literals=literals, listed=True)
             result.append(encoded)
             complete = complete and item_complete
         return {"$list": result}, complete

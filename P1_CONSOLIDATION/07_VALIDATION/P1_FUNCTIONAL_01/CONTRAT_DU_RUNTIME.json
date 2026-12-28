@@ -1,0 +1,288 @@
+{
+ "schema": "P1_REUNIFIED_RUNTIME_CONTRACT_V1",
+ "organes": {
+  "GOUVERNER": {
+   "entree": "organisation déclarée, contexte, période précédente",
+   "sortie": "dossier de relecture, plan de capacité, preuves à conserver",
+   "arret": "tout organe bloquant qui refuse",
+   "etapes": 35,
+   "depend_de": [
+    "Codex 1",
+    "Codex 3"
+   ]
+  },
+  "CONSTRUIRE": {
+   "entree": "besoin, mandat, cas d'essai",
+   "sortie": "candidat qualifié, jamais appliqué",
+   "arret": "capacité, mandat, spécification, essai ou préparation refusés",
+   "etapes": 24,
+   "depend_de": [
+    "Codex 1",
+    "Codex 2",
+    "Codex 3"
+   ]
+  },
+  "OPTIMISER": {
+   "entree": "deux versions, fonctions à préserver, cas",
+   "sortie": "mesures, verdict de préservation, candidat",
+   "arret": "une fonction ni identique, ni prouvée, ni essayée",
+   "etapes": 18,
+   "depend_de": [
+    "Codex 1",
+    "Codex 2",
+    "Codex 3"
+   ]
+  },
+  "commun": "dernière étape : porte KX108, réponse HOLD ; aucune autorisation, aucun ticket"
+ },
+ "entrees": {
+  "cli": "fonctions service appeler <operation>",
+  "api": "POST /api/p1/client/op/<operation>",
+  "cœur": "obsidia_p1_client_service_v1.Service.appeler"
+ },
+ "operations": {
+  "etat": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "organisation.deposer": {
+   "droit": "ORGANISER",
+   "requis": [
+    "organisation"
+   ],
+   "facultatif": []
+  },
+  "organisation.lire": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": [
+    "version"
+   ]
+  },
+  "organisation.historique": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "organisation.evoluer": {
+   "droit": "ORGANISER",
+   "requis": [
+    "transitions"
+   ],
+   "facultatif": [
+    "missions"
+   ]
+  },
+  "mission.creer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "workflow"
+   ],
+   "facultatif": []
+  },
+  "mission.lire": {
+   "droit": "LIRE",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": [
+    "version"
+   ]
+  },
+  "mission.lister": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "mission.historique": {
+   "droit": "LIRE",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "mission.avancer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": [
+    "etapes_max"
+   ]
+  },
+  "mission.modifier": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "workflow"
+   ],
+   "facultatif": []
+  },
+  "mission.reaffecter": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "etape",
+    "acteur"
+   ],
+   "facultatif": []
+  },
+  "mission.suspendre": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "raison"
+   ],
+   "facultatif": []
+  },
+  "mission.reprendre": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "mission.recuperer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "mission.annuler": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref",
+    "raison"
+   ],
+   "facultatif": []
+  },
+  "mission.cloturer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "approbation.lister": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  },
+  "approbation.lire": {
+   "droit": "LIRE",
+   "requis": [
+    "demande_ref"
+   ],
+   "facultatif": []
+  },
+  "approbation.aviser": {
+   "droit": "AVISER",
+   "requis": [
+    "demande_ref",
+    "avis",
+    "motif"
+   ],
+   "facultatif": []
+  },
+  "approbation.decider": {
+   "droit": "APPROUVER",
+   "requis": [
+    "demande_ref",
+    "liaison_sha256",
+    "choix",
+    "motif"
+   ],
+   "facultatif": []
+  },
+  "plan.proposer": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "plan.reviser": {
+   "droit": "PILOTER",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "plan.comparer": {
+   "droit": "LIRE",
+   "requis": [
+    "mission_ref"
+   ],
+   "facultatif": []
+  },
+  "preuves.journal": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": [
+    "depuis"
+   ]
+  },
+  "preuves.verifier": {
+   "droit": "LIRE",
+   "requis": [],
+   "facultatif": []
+  }
+ },
+ "fonctions_de_workflow": [
+  "besoin.composer",
+  "besoin.traduire",
+  "capacite.planifier",
+  "effet.demander",
+  "organisation.examiner",
+  "organisation.gouverner",
+  "outil.construire",
+  "outil.executer",
+  "outil.optimiser",
+  "processus.optimiser"
+ ],
+ "dependances": {
+  "python": "bibliothèque standard ; FastAPI pour l'API",
+  "wsl": "bac à sable de construction et d'exécution d'outils",
+  "kx108": "lecture de la porte seulement"
+ },
+ "etats_persistants": {
+  "p1c_objets": "organisation, mission, demande, plan, mesure, inscription, quotas ; versions immuables",
+  "p1c_journal": "chaîné par organisation",
+  "p1c_defis": "défis à usage unique",
+  "p1c_usage": "compteurs de quotas",
+  "p1c_confiance": "émetteur et révocations",
+  "natif/": "missions, HOLD et décisions humaines natives",
+  "sessions": "en mémoire : perdues au redémarrage, volontairement"
+ },
+ "quotas_par_defaut": {
+  "requetes_par_minute": 120,
+  "objets": 5000,
+  "octets": 50000000,
+  "octets_par_objet": 4000000,
+  "missions_ouvertes": 10,
+  "sessions": 5,
+  "executions_par_heure": 200
+ },
+ "erreurs": "refus nommé ; HTTP 400, 401, 403, 404, 409, 413 ou 429 ; CLI : code 2",
+ "preconditions": [
+  "organisation déposée",
+  "acteur inscrit avec le droit requis",
+  "identité de laboratoire vérifiée (API)"
+ ],
+ "reprise": "mission.recuperer : jamais d'accord supposé, étape interrompue rejouée car sans effet",
+ "autorite": {
+  "decision_authority": "KX108_ONLY",
+  "execution_authorized": false,
+  "action_ticket_issued": false
+ },
+ "limites": [
+  "poste local, sans TLS ni hébergement",
+  "émetteur d'identité de laboratoire",
+  "mission.avancer est appelé : aucun ordonnanceur ne tourne en fond",
+  "traducteur : trois classes de besoins structurés",
+  "planification Resources : adoption définitive à confirmer par le Fondateur"
+ ]
+}

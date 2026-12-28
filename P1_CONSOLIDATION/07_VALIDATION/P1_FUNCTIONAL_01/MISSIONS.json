@@ -1,0 +1,516 @@
+{
+ "schema": "P1_FUNCTIONAL_01_MISSIONS_V1",
+ "donnees": "FICTIVES",
+ "longitudinale": {
+  "schema": "P1_FUNCTIONAL_01_LONGITUDINAL_V1",
+  "donnees": "FICTIVES",
+  "periodes": [
+   {
+    "periode": "T0",
+    "titre": "établissement",
+    "acteurs_actifs": [
+     "actor:ada",
+     "actor:lin",
+     "actor:mia",
+     "actor:noe",
+     "agent:triage"
+    ],
+    "etat": "EN_ATTENTE",
+    "arret": {
+     "etape": "attendre",
+     "motif": "APPROBATION_HUMAINE_REQUISE"
+    },
+    "plan_h": 13.0,
+    "constats": [],
+    "chef": "actor:ada"
+   },
+   {
+    "periode": "T1",
+    "titre": "remplacement temporaire et délégation close",
+    "transitions": 1,
+    "a_revoir": [
+     {
+      "mission_ref": "mission:relecture",
+      "etape": "attendre",
+      "raisons": [
+       "ACTEUR_INACTIF:actor:ada",
+       "ACTEUR_HORS_MISSION:actor:ada"
+      ]
+     }
+    ],
+    "signalements": 2,
+    "acteurs_actifs": [
+     "actor:lin",
+     "actor:mia",
+     "actor:noe",
+     "agent:triage"
+    ],
+    "ancien_executant_encore_valide": false,
+    "etat": "EN_ATTENTE",
+    "arret": {
+     "etape": "attendre",
+     "motif": "APPROBATION_HUMAINE_REQUISE"
+    },
+    "plan_h": 14.0,
+    "constats": [],
+    "chef": "actor:lin"
+   },
+   {
+    "periode": "T2",
+    "titre": "incident, agent suspendu, examen contradictoire",
+    "transitions": 1,
+    "a_revoir": [],
+    "signalements": 2,
+    "acteurs_actifs": [
+     "actor:lin",
+     "actor:mia",
+     "actor:noe"
+    ],
+    "ancien_executant_encore_valide": true,
+    "etat": "EN_ATTENTE",
+    "arret": {
+     "etape": "attendre",
+     "motif": "APPROBATION_HUMAINE_REQUISE"
+    },
+    "plan_h": 14.0,
+    "constats": [],
+    "chef": "actor:lin"
+   },
+   {
+    "periode": "T3",
+    "titre": "réorganisation des services et plan de capacité",
+    "transitions": 3,
+    "a_revoir": [],
+    "signalements": 3,
+    "acteurs_actifs": [
+     "actor:lin",
+     "actor:mia",
+     "actor:noe"
+    ],
+    "ancien_executant_encore_valide": true,
+    "etat": "EN_ATTENTE",
+    "arret": {
+     "etape": "attendre",
+     "motif": "APPROBATION_HUMAINE_REQUISE"
+    },
+    "plan_h": 14.0,
+    "constats": [],
+    "chef": "actor:lin"
+   },
+   {
+    "periode": "T4",
+    "titre": "départ et reprise des responsabilités",
+    "transitions": 1,
+    "a_revoir": [],
+    "signalements": 3,
+    "acteurs_actifs": [
+     "actor:ada",
+     "actor:lin",
+     "actor:noe"
+    ],
+    "ancien_executant_encore_valide": true,
+    "etat": "EN_ATTENTE",
+    "arret": {
+     "etape": "attendre",
+     "motif": "APPROBATION_HUMAINE_REQUISE"
+    },
+    "plan_h": 14.0,
+    "constats": [],
+    "chef": "actor:lin"
+   }
+  ],
+  "controles": {
+   "cinq_versions_de_l_organisation": true,
+   "historique_complet": true,
+   "responsables_successifs": true,
+   "acteurs_differents": true,
+   "propositions_differentes": true,
+   "chaque_periode_attend_une_personne": true,
+   "preuves": true
+  },
+  "conforme": true
+ },
+ "transversale": {
+  "alteration": null,
+  "attendu": null,
+  "redemarrages": 2,
+  "arrets": [
+   {
+    "etape": "importer",
+    "motif": "APPROBATION_HUMAINE_REQUISE"
+   }
+  ],
+  "etat": "TERMINEE",
+  "faites": [
+   "construire",
+   "examiner",
+   "gouverner",
+   "importer",
+   "optimiser",
+   "planifier",
+   "reparer",
+   "restituer",
+   "traduire-besoin",
+   "traduire-reparation"
+  ],
+  "arret": null,
+  "durees_s": {
+   "construire": 23.3337,
+   "examiner": 0.0153,
+   "gouverner": 2.8931,
+   "importer": 0.7255,
+   "optimiser": 7.9929,
+   "planifier": 0.0021,
+   "reparer": 23.346,
+   "restituer": 0.0311,
+   "traduire-besoin": 0.0881,
+   "traduire-reparation": 0.4882
+  },
+  "liaisons": {
+   "source_executee_est_celle_construite": true,
+   "deux_lignes_acceptees": true,
+   "rejets_motives": true,
+   "seule_la_version_fidele_est_recevable": true,
+   "approbation_liee": true
+  },
+  "optimisation": {
+   "en-parallele": {
+    "conservation": {
+     "a_confirmer": [
+      "ORDRE_RELACHE:analyser-b n'attend plus analyser-a"
+     ],
+     "pertes": []
+    },
+    "duree_s": {
+     "apres": 1.1582,
+     "avant": 1.2434,
+     "etendue_apres": [
+      1.0376,
+      1.2861
+     ],
+     "etendue_avant": [
+      0.9377,
+      1.3134
+     ]
+    },
+    "gain_mesure": false,
+    "recevable": true
+   },
+   "sans-analyse-b": {
+    "conservation": {
+     "a_confirmer": [],
+     "pertes": [
+      "FONCTION_SUPPRIMEE:analyser-b"
+     ]
+    },
+    "recevable": false
+   }
+  },
+  "traces": {
+   "traduire-besoin": [
+    [
+     "BESOIN",
+     "Importer des relevés d'heures en écartant les lignes fausses"
+    ],
+    [
+     "DOMAINE",
+     "adaptateur de données avec validation, à partir d'un contrat de champs"
+    ],
+    [
+     "CONTEXTE ET CONTRAT CANONIQUE",
+     "PRODUCT_REQUEST_CANDIDATE"
+    ],
+    [
+     "REPRESENTATION INTERMEDIAIRE",
+     "26 termes"
+    ],
+    [
+     "CONTRAT TECHNIQUE",
+     "17 cas, attendus tirés du contrat de champs"
+    ],
+    [
+     "CAPACITES",
+     "CAPABILITY_SELECTION_CANDIDATE:EXACT_ALLOWLIST_MATCH_WITHIN_MANDATE"
+    ],
+    [
+     "COMPOSITION",
+     "besoin → chaîne CONSTRUIRE → bac à sable → relecture humaine"
+    ]
+   ],
+   "traduire-reparation": [
+    [
+     "BESOIN",
+     "Réparer le calcul de palier"
+    ],
+    [
+     "DOMAINE",
+     "réparation d'une fonction à partir de cas qui échouent"
+    ],
+    [
+     "CONTEXTE ET CONTRAT CANONIQUE",
+     "PRODUCT_REQUEST_CANDIDATE"
+    ],
+    [
+     "REPRESENTATION INTERMEDIAIRE",
+     "22 termes"
+    ],
+    [
+     "CONTRAT TECHNIQUE",
+     "4 cas, attendus tirés de la demande"
+    ],
+    [
+     "CAPACITES",
+     "CAPABILITY_SELECTION_CANDIDATE:EXACT_ALLOWLIST_MATCH_WITHIN_MANDATE"
+    ],
+    [
+     "COMPOSITION",
+     "besoin → chaîne CONSTRUIRE → bac à sable → relecture humaine"
+    ]
+   ]
+  },
+  "preuves": {
+   "objets_verifies": 38,
+   "journal": 13,
+   "tete": "f79bf1f32585444d95ad7fbe68ee74d0f2123142d66d2b159411408257e1260e",
+   "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+  },
+  "conforme": true
+ },
+ "alterations": [
+  {
+   "alteration": "besoin-non-couvert",
+   "attendu": "traduire-besoin",
+   "redemarrages": 1,
+   "arrets": [],
+   "etat": "BLOQUEE",
+   "faites": [
+    "examiner",
+    "gouverner",
+    "planifier",
+    "traduire-reparation"
+   ],
+   "arret": {
+    "etapes": {
+     "traduire-besoin": [
+      "BesoinRefuse:CLASSE_NON_COUVERTE:TOUT_FAIRE (couvertes : ADAPTER_DONNEES, PLANIFIER, REPARER)"
+     ]
+    },
+    "motif": "ETAPE_REFUSEE"
+   },
+   "durees_s": {
+    "examiner": 0.0154,
+    "gouverner": 2.9495,
+    "planifier": 0.0023,
+    "traduire-reparation": 0.4834
+   },
+   "conforme": true
+  },
+  {
+   "alteration": "contrat-invalide",
+   "attendu": "traduire-besoin",
+   "redemarrages": 1,
+   "arrets": [],
+   "etat": "BLOQUEE",
+   "faites": [
+    "examiner",
+    "gouverner",
+    "planifier",
+    "traduire-reparation"
+   ],
+   "arret": {
+    "etapes": {
+     "traduire-besoin": [
+      "BesoinRefuse:CHAMP_NON_PRIS_EN_CHARGE:heures"
+     ]
+    },
+    "motif": "ETAPE_REFUSEE"
+   },
+   "durees_s": {
+    "examiner": 0.0213,
+    "gouverner": 2.9099,
+    "planifier": 0.0022,
+    "traduire-reparation": 0.4388
+   },
+   "conforme": true
+  },
+  {
+   "alteration": "reparation-ambigue",
+   "attendu": "traduire-reparation",
+   "redemarrages": 1,
+   "arrets": [],
+   "etat": "BLOQUEE",
+   "faites": [
+    "examiner",
+    "gouverner",
+    "planifier",
+    "traduire-besoin"
+   ],
+   "arret": {
+    "etapes": {
+     "traduire-reparation": [
+      "BesoinRefuse:REPARATION_AMBIGUE:2 modification(s) satisfont les cas : ajouter un cas qui les départage"
+     ]
+    },
+    "motif": "ETAPE_REFUSEE"
+   },
+   "durees_s": {
+    "examiner": 0.0111,
+    "gouverner": 3.1555,
+    "planifier": 0.003,
+    "traduire-besoin": 0.1078
+   },
+   "conforme": true
+  },
+  {
+   "alteration": "capacite-depassee",
+   "attendu": "planifier",
+   "redemarrages": 1,
+   "arrets": [],
+   "etat": "BLOQUEE",
+   "faites": [
+    "examiner",
+    "gouverner",
+    "traduire-besoin",
+    "traduire-reparation"
+   ],
+   "arret": {
+    "etapes": {
+     "planifier": [
+      "BESOIN_SUPERIEUR_A_LA_CAPACITE:task:reparer→tool:desk:9>2"
+     ]
+    },
+    "motif": "ETAPE_REFUSEE"
+   },
+   "durees_s": {
+    "examiner": 0.0106,
+    "gouverner": 3.0521,
+    "traduire-besoin": 0.0372,
+    "traduire-reparation": 0.5092
+   },
+   "conforme": true
+  },
+  {
+   "alteration": "resultat-inattendu",
+   "attendu": "importer",
+   "redemarrages": 2,
+   "arrets": [
+    {
+     "etape": "importer",
+     "motif": "APPROBATION_HUMAINE_REQUISE"
+    }
+   ],
+   "etat": "BLOQUEE",
+   "faites": [
+    "construire",
+    "examiner",
+    "gouverner",
+    "optimiser",
+    "planifier",
+    "reparer",
+    "traduire-besoin",
+    "traduire-reparation"
+   ],
+   "arret": {
+    "etapes": {
+     "importer": [
+      "compte:ATTENDU 2 OBTENU 3"
+     ]
+    },
+    "motif": "ETAPE_REFUSEE"
+   },
+   "durees_s": {
+    "construire": 18.6773,
+    "examiner": 0.0099,
+    "gouverner": 2.8818,
+    "optimiser": 8.2374,
+    "planifier": 0.0142,
+    "reparer": 18.7027,
+    "traduire-besoin": 0.0259,
+    "traduire-reparation": 0.5891
+   },
+   "conforme": true
+  },
+  {
+   "alteration": "aucune-proposition-recevable",
+   "attendu": "optimiser",
+   "redemarrages": 1,
+   "arrets": [],
+   "etat": "BLOQUEE",
+   "faites": [
+    "construire",
+    "examiner",
+    "gouverner",
+    "planifier",
+    "reparer",
+    "traduire-besoin",
+    "traduire-reparation"
+   ],
+   "arret": {
+    "etapes": {
+     "optimiser": [
+      "AUCUNE_PROPOSITION_RECEVABLE"
+     ]
+    },
+    "motif": "ETAPE_REFUSEE"
+   },
+   "durees_s": {
+    "construire": 28.3287,
+    "examiner": 0.0114,
+    "gouverner": 2.7564,
+    "planifier": 0.0235,
+    "reparer": 29.0521,
+    "traduire-besoin": 0.0288,
+    "traduire-reparation": 0.5432
+   },
+   "conforme": true
+  },
+  {
+   "alteration": "refus-humain",
+   "attendu": "importer",
+   "redemarrages": 1,
+   "arrets": [
+    {
+     "etape": "importer",
+     "motif": "APPROBATION_HUMAINE_REQUISE"
+    }
+   ],
+   "etat": "REFUSEE",
+   "arret": "importer:MISSION_REFUSEE",
+   "conforme": true
+  },
+  {
+   "alteration": "organisation-changee",
+   "attendu": "importer",
+   "redemarrages": 1,
+   "arrets": [
+    {
+     "etape": "importer",
+     "motif": "APPROBATION_HUMAINE_REQUISE"
+    }
+   ],
+   "etat": "ARRETEE",
+   "arret": "importer:DEMANDE_NON_CORRESPONDANTE",
+   "conforme": true
+  },
+  {
+   "alteration": "stockage-altere",
+   "attendu": "importer",
+   "redemarrages": 1,
+   "arrets": [
+    {
+     "etape": "importer",
+     "motif": "APPROBATION_HUMAINE_REQUISE"
+    }
+   ],
+   "etat": "ARRETEE",
+   "arret": "importer:OBJET_ALTERE",
+   "conforme": true
+  }
+ ],
+ "alterations_arretees": 9,
+ "conforme": true,
+ "effets_reels": 0,
+ "decision_authority": "KX108_ONLY",
+ "execution_authorized": false,
+ "action_ticket_issued": false
+}

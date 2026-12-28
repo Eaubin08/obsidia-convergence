@@ -44,11 +44,16 @@ def commandes() -> list[dict]:
     return [{"correctif": k, "fichier": CIBLES[k], "verifier": f"git apply --check {c}", "appliquer": f"git apply {c}", "revenir": f"git apply -R {c}"} for k, c in CORRECTIFS.items()]
 
 
+def integres() -> dict:
+    """Correctifs déjà présents dans le runtime, constatés dans les fichiers."""
+    return {k: T.integre(k) for k in CORRECTIFS}
+
+
 def verifier_application() -> dict:
     return {k: subprocess.run(["git", "-C", str(REPO), "apply", "--check", c], capture_output=True).returncode == 0 for k, c in CORRECTIFS.items()}
 
 
-def copier(d: Path, correctifs: tuple = ()) -> dict:
+def copier(d: Path, correctifs: tuple = (), *, retirer: bool = False) -> dict:
     """Copie de travail bornée. Rend l'inventaire et les empreintes avant/après."""
     d.mkdir(parents=True)
     suivis = _git(REPO, "ls-files", "-z").split("\0") + _git(REPO, "ls-files", "-z", "--others", "--exclude-standard", "--", RT, "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_05").split("\0")
@@ -73,9 +78,10 @@ def copier(d: Path, correctifs: tuple = ()) -> dict:
         _git(d, "update-ref", ref, h)
     _git(d, "read-tree", "HEAD")
     avant = {k: hashlib.sha256((d / c).read_bytes()).hexdigest() for k, c in CIBLES.items()}
+    sens = ("-R",) if retirer else ()
     for k in correctifs:
-        _git(d, "apply", "--check", CORRECTIFS[k])
-        _git(d, "apply", CORRECTIFS[k])
+        _git(d, "apply", "--check", *sens, CORRECTIFS[k])
+        _git(d, "apply", *sens, CORRECTIFS[k])
     apres = {k: hashlib.sha256((d / c).read_bytes()).hexdigest() for k, c in CIBLES.items()}
     if any((avant[k] != apres[k]) != (k in correctifs) for k in CIBLES):
         raise RuntimeError("CORRECTIF_SANS_EFFET_OU_DEBORDANT")
@@ -145,11 +151,12 @@ def relancer_au_calme(base: Path, lots: dict, cas: dict) -> dict:
 
 def comparer(lots: dict[str, tuple[str, ...]], *, paralleles: int = 3, apres=None) -> dict:
     """Mêmes suites dans la copie actuelle et dans la copie corrigée. `apres(dossier, version)` : contrôle supplémentaire facultatif."""
+    deja = all(integres().values())                                            # après intégration : « actuel » = runtime sans les correctifs, « candidat » = runtime présent
     canon = {k: hashlib.sha256((REPO / c).read_bytes()).hexdigest() for k, c in CIBLES.items()}
     base = Path(tempfile.mkdtemp(prefix="p1lab_"))
     try:
         with ThreadPoolExecutor(2) as ex:
-            faits = dict(zip(("actuel", "candidat"), ex.map(lambda v: copier(base / v, tuple(CORRECTIFS) if v == "candidat" else ()), ("actuel", "candidat"))))
+            faits = dict(zip(("actuel", "candidat"), ex.map(lambda v: copier(base / v, tuple(CORRECTIFS) if v == ("actuel" if deja else "candidat") else (), retirer=deja), ("actuel", "candidat"))))
         with ThreadPoolExecutor(paralleles) as ex:
             rs = {(v, n): ex.submit(suite, base / v, f, n) for n, f in lots.items() for v in ("actuel", "candidat")}
             cas = {v: {k: x for n in lots for k, x in rs[(v, n)].result().items()} for v in ("actuel", "candidat")}
@@ -166,7 +173,7 @@ def comparer(lots: dict[str, tuple[str, ...]], *, paralleles: int = 3, apres=Non
     return {**qualifier_ecarts(regressions, communs), "schema": "P1_METADATA_05_LAB_CANDIDATE_V1", "correctifs": CORRECTIFS, "empreintes": {k: [faits["candidat"]["avant"][k], faits["candidat"]["apres"][k]] for k in CIBLES}, "octets_par_copie": faits["candidat"]["octets"], "suites": {k: list(v) for k, v in lots.items()},
             "bilan": {v: {"reussis": n(x, "REUSSI"), "echecs": n(x, "ECHEC"), "ignores": n(x, "IGNORE")} for v, x in cas.items()}, "changements": {k: [a.get(k), c.get(k)] for k in sorted({*a, *c}) if (a.get(k) or "").split(":")[0] != (c.get(k) or "").split(":")[0]},
             "echecs_communs": communs, "regressions": regressions, "relances_au_calme": relances, "controles": plus,
-            "canonique_inchange": True, "applique_au_canonique": False, "commandes": commandes(), "execution_authorized": False, "decision_authority": "KX108_ONLY"}
+            "canonique_inchange": True, "applique_au_canonique": deja, "commandes": commandes(), "execution_authorized": False, "decision_authority": "KX108_ONLY"}
 
 
 def facultatif(nom: str) -> dict:

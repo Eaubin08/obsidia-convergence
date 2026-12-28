@@ -1281,6 +1281,80 @@
    "preuves": "DOSSIER_FINAL_REUNIFICATION.json",
    "effet": "LECTURE",
    "limites": "Laboratoire, non souverain : aucune autorisation. Résultats enregistrés, non rejoués à l'affichage."
+  },
+  "service inscrire": {
+   "resume": "Inscrire un acteur d'une organisation avec ses droits du service, ou retirer son inscription.",
+   "fonctions_natives": [
+    "obsidia_p1_client_service_v1.Service.inscrire"
+   ],
+   "sortie": "État et droits inscrits",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Droit inconnu ; code 2",
+   "preuves": "Inscription versionnée, entrée de journal",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Réservé à l'exploitant du poste : jamais exposé par l'API."
+  },
+  "service confiance": {
+   "resume": "Enregistrer l'émetteur d'identités de laboratoire et la liste signée des révocations.",
+   "fonctions_natives": [
+    "obsidia_p1_client_service_v1.Service.faire_confiance",
+    "obsidia_p1_client_service_v1.Service.actualiser_revocations"
+   ],
+   "sortie": "Nombre de révocations et échéance",
+   "preconditions": "Fichiers JSON publics de l'émetteur",
+   "refus_et_erreurs": "Signature invalide, liste périmée ou en recul",
+   "preuves": "Confiance enregistrée",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Émetteur de laboratoire : pas un fournisseur d'identité réel."
+  },
+  "service quotas": {
+   "resume": "Voir ou fixer les quotas d'une organisation.",
+   "fonctions_natives": [
+    "obsidia_p1_client_service_v1.Service.fixer_quotas"
+   ],
+   "sortie": "Un quota par ligne",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Quota inconnu ou valeur invalide",
+   "preuves": "Quotas versionnés",
+   "effet": "LECTURE ; ÉCRIT dans --base (laboratoire) avec --valeur",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un client ne peut pas régler ses propres quotas."
+  },
+  "service operations": {
+   "resume": "Lister les opérations communes à la CLI et à l'API, avec le droit exigé.",
+   "fonctions_natives": [
+    "obsidia_p1_client_service_v1.OPERATIONS"
+   ],
+   "sortie": "Une opération par ligne",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Aucun",
+   "preuves": "Table lue dans le code",
+   "effet": "LECTURE",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD."
+  },
+  "service appeler": {
+   "resume": "Exécuter une opération : organisation, mission, approbation, plan ou preuves.",
+   "fonctions_natives": [
+    "obsidia_p1_client_service_v1.Service.appeler"
+   ],
+   "sortie": "Résultat JSON et empreinte du journal",
+   "preconditions": "Acteur inscrit avec le droit requis",
+   "refus_et_erreurs": "Refus nommé, code 2 : droit absent, quota dépassé, demande expirée, mission en attente…",
+   "preuves": "Objet versionné, journal chaîné",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD."
+  },
+  "service modele": {
+   "resume": "Écrire une organisation et un workflow fictifs pour essayer le service.",
+   "fonctions_natives": [
+    "obsidia_p1_service_lab_v1.organisation",
+    "obsidia_p1_service_lab_v1.workflow_simple"
+   ],
+   "sortie": "organisation.json et workflow.json",
+   "preconditions": "Dossier de sortie",
+   "refus_et_erreurs": "Fichier déjà présent : rien n'est écrasé",
+   "preuves": "Aucune",
+   "effet": "ÉCRITURE seulement dans le dossier nommé",
+   "limites": "Données fictives."
   }
  }
 }

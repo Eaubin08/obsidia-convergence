@@ -288,7 +288,7 @@ class PortableImportRequest(BaseModel):
 _PRODUCT_ENV: ContextVar[str] = ContextVar("obsidia_product_environment", default="CLIENT")
 
 
-def create_app(db_path: str | Path | None = None) -> FastAPI:
+def create_app(db_path: str | Path | None = None, *, client_service: Any = None, clients_only: bool = False) -> FastAPI:
     app = FastAPI(
         title="OBSIDIA P1 — Universal Governance Console V1",
         version="1.0.0",
@@ -3276,6 +3276,9 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     def v15_ollama_probe() -> dict[str, Any]:
         return probe_ollama_live()
 
+    # Service client authentifié (P1-FUNCTIONAL-01) : mêmes fonctions natives que la CLI, données séparées par organisation.
+    from .client_routes import enregistrer as _enregistrer_clients, service_par_defaut
+    _enregistrer_clients(app, (lambda: client_service) if client_service is not None else (lambda: service_par_defaut(registry.db_path)), clients_only=clients_only)
     return app
 
 

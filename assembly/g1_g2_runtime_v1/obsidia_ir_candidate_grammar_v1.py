@@ -450,6 +450,8 @@ def validate_graph(graph: Graph) -> dict[str, Any]:
         if op.kind is OperatorKind.METHOD_INVOCATION:
             if term.epistemic is Epistemic.DECLARED_NOT_EXECUTED:
                 raise GrammarError("INVOCATION_STATUS_CONTRADICTS_DECLARATION")
+            if term.epistemic in {Epistemic.AVAILABLE_NOT_INVOKED, Epistemic.EVENT_DECLARED}:
+                raise GrammarError("INVOCATION_STATUS_NOT_REALIZED")
             if type(op.target_id) is not str or op.target_id not in by_id:
                 raise GrammarError("METHOD_TARGET_REQUIRED")
             if by_id[op.target_id].sort not in {TermSort.ENTITY, TermSort.STRUCTURE, TermSort.TYPE}:

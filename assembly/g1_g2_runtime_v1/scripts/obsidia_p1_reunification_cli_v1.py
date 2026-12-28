@@ -225,7 +225,7 @@ def enregistrer(top, F) -> None:
             out(f"  {v['version']:<10} {v['reussis']} réussis, {v['echecs']} échecs")
         if a.suites:
             out(f"  suites natives : actuel {r['suites_natives']['actuel']}, candidat {r['suites_natives']['candidat']}, changements {len(r['suites_natives']['changements'])}")
-        out(f"Candidat {'conforme' if r['candidat_conforme'] else 'NON CONFORME'} ; fichier canonique inchangé ; correctif NON appliqué : la décision vous appartient.")
+        out(f"Candidat {'conforme' if r['candidat_conforme'] else 'NON CONFORME'} ; essai sans effet sur le fichier du runtime ; correctif {'INTÉGRÉ (« actuel » = version d’avant, reconstituée)' if r['applique_au_canonique'] else 'NON appliqué'}.")
         return F._sortie_scellee(a, r) or (0 if r["candidat_conforme"] and not r["regressions_du_candidat"] else 2)
 
     def decisions(a) -> int:
@@ -238,7 +238,10 @@ def enregistrer(top, F) -> None:
                 out(f"       {o['option']} : {o['effet']}")
         for x in d["autres_decisions"]:
             out(f"  {x['id']} — {x['question']}")
-        out("Rien n'est appliqué. Les HOLD sont conservés.")
+        out("Décisions reçues du Fondateur le 28/12/2026 (aucune signature fournie ni fabriquée) :")
+        for y in _j(F.REPO / "P1_CONSOLIDATION/07_VALIDATION/P1_FUNCTIONAL_01/DECISIONS_FONDATEUR.json")["decisions"]:
+            out(f"  {y['decision']}. {y['objet']} : {y['choix']} — {y['portee']}")
+        out("Les HOLD sont conservés.")
         return 0
 
     def fermeture(a) -> int:
@@ -329,15 +332,15 @@ def enregistrer(top, F) -> None:
     def candidat(a) -> int:
         """Les quatre correctifs : ce qu'ils changent, ce qu'ils ne prouvent pas, et les commandes. N'applique rien."""
         import obsidia_p1_lab_candidate_v1 as K
-        ok = K.verifier_application()
+        ok = K.integres()
         for x in _m05("CORRECTIFS.json")["correctifs"]:
             e = x["essais"]
             out(f"  {x['id']} — {x['fichier'].split('/')[-1]} : {x['effet']}")
             out(f"      essais réussis / échoués : actuel {e['actuel'][0]}/{e['actuel'][1]}, candidat {e['candidat'][0]}/{e['candidat'][1]} ; régressions : {len(e['regressions'])}")
             out(f"      limite : {x['limite']}")
-            out(f"      s'applique encore : {'oui' if ok[x['id']] else 'NON'} ; commande : {x['appliquer']}")
+            out(f"      dans le runtime : {'intégré' if ok[x['id']] else 'ABSENT'} ; revenir en arrière : {x['revenir']}")
         b = _m05("CANDIDAT_LABORATOIRE.json")
-        out(f"Runtime avec les quatre correctifs réunis : {len(b['regressions_fonctionnelles'])} régression fonctionnelle. Rien n'est appliqué : la décision vous appartient.")
+        out(f"Runtime avec les quatre correctifs réunis : {len(b['regressions_fonctionnelles'])} régression fonctionnelle. {sum(ok.values())}/4 intégrés par décision du Fondateur ; aucun HOLD levé.")
         return 0 if all(ok.values()) and not b["regressions_fonctionnelles"] else 2
 
     def arbitrages(a) -> int:
@@ -365,7 +368,7 @@ def enregistrer(top, F) -> None:
         out(f"  fonctions et capacités : {json.dumps(d['matrice']['apres'], ensure_ascii=False)}")
         out(f"  constitution : {d['constitution']['entrees']} entrées, non ratifiée")
         out(f"  mission conjointe : {'conforme' if d['mission_conjointe']['conforme'] else 'NON CONFORME'}, {d['mission_conjointe']['alterations_arretees']}/{d['mission_conjointe']['alterations']} altérations arrêtées")
-        out(f"  correctifs : {len(d['correctifs'])} éprouvés, 0 appliqué")
+        out(f"  correctifs : {len(d['correctifs'])} éprouvés, {sum(__import__('obsidia_p1_lab_candidate_v1').integres().values())} intégrés")
         for x in d["limites"]:
             out(f"  limite : {x}")
         for x in d["decisions_humaines"]:

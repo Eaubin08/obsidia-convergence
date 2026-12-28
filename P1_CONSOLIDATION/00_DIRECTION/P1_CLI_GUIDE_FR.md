@@ -177,3 +177,14 @@ Toujours en laboratoire : rien n'est appliqué ni alloué, KX108 répond HOLD. D
 - `fonctions reunification conjointe` : une mission fictive à travers les trois chaînes, six altérations (WSL, environ deux minutes)
 - `fonctions reunification approfondir [EPREUVE…]` : contre-épreuves des fonctions les moins éprouvées
 - `fonctions reunification ressources [FICHIER.json]` : planifier sous capacité variable, conflits, allocations comparées
+
+## Service persistant (P1-FUNCTIONAL-01)
+
+Organisations isolées, missions, approbations humaines et plans, conservés après un redémarrage. Local, de laboratoire : KX108 répond HOLD. Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_FUNCTIONAL_01/LISEZMOI.md`.
+
+- `fonctions service modele --dossier D` : organisation et workflow fictifs pour essayer
+- `fonctions service inscrire ORG PRINCIPAL ACTEUR --droits LIRE,PILOTER` · `quotas ORG [--valeur nom=nombre]` · `confiance` : réservé à l'exploitant du poste
+- `fonctions service operations` : les opérations, le droit exigé et les champs attendus
+- `fonctions service appeler OPERATION --organisation ORG --acteur ACTEUR [--entree f.json] [--champ nom=valeur]` : par exemple `mission.creer`, `mission.avancer`, `approbation.decider`, `plan.proposer`, `preuves.verifier`
+- API : `python apps/p1_governance_console/backend/server.py --clients-seulement`, puis `POST /api/p1/client/op/OPERATION` ; toutes les autres routes sont fermées dans ce mode
+- Réservé au Fondateur, avec sa clé : `fonctions fondateur k1-etat`, puis `fonctions fondateur k1-rejouer --confirmer`

@@ -422,7 +422,9 @@ def test_wsl_gobject_typelib_introspection_reads_gio_metadata_without_invocation
     assert decode_ir_to_value(encoded["ir"]) == result
     projected = discovery.application_model_to_operational_ir(result, source_ref="wsl:gi:Gio")
     assert {node["primitive"] for node in projected["projection"]["nodes"]} >= {"STATE", "CALL", "RETURN"}
-    gtk = discovery.discover_wsl_gobject_namespace("Gtk")
+    with pytest.raises(ValueError, match="GI_NAMESPACE_NOT_ALLOWLISTED"):      # décision du Fondateur du 28/12 : liste déclarée
+        discovery.discover_wsl_gobject_namespace("Gtk")
+    gtk = discovery.discover_wsl_gobject_namespace("Gtk", declared=("Gtk",))
     if gtk["status"] == "GI_TYPELIB_METADATA_READ":
         assert gtk["namespace"] == "Gtk"
         assert gtk["types"]

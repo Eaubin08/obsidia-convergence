@@ -1,5 +1,6 @@
 """P1-METADATA-04 : fermeture des lots, correctifs candidats, profondeur des trois chaînes, matrice et décisions."""
 import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ import obsidia_p1_decision_options_v1 as X  # noqa: E402
 import obsidia_p1_functional_matrix_v1 as M  # noqa: E402
 import obsidia_p1_llvm_text_projection_v1 as L  # noqa: E402
 import obsidia_p1_lots_closure_v1 as C  # noqa: E402
+import obsidia_p1_functional01_evolution_v1 as V  # noqa: E402
 import obsidia_p1_metadata04_state_v1 as E  # noqa: E402
 import obsidia_p1_native_assembly_v1 as A  # noqa: E402
 import obsidia_p1_optimization_depth_v1 as O  # noqa: E402
@@ -30,8 +32,8 @@ def etat():
 
 
 def test_les_syntheses_se_recalculent_a_l_identique(etat):
-    for nom, x in etat.items():
-        assert json.dumps(x, ensure_ascii=False, sort_keys=True) == json.dumps(E.lire(nom), ensure_ascii=False, sort_keys=True), nom
+    """Le dossier reste daté ; seules diffèrent les valeurs inscrites au registre avec la décision du Fondateur qui les explique."""
+    assert V.relever(E.DOSSIER, etat) == V.registre("METADATA_04")
 
 
 def test_chaque_lot_a_un_sort_et_aucun_n_est_autorise(etat):
@@ -65,10 +67,16 @@ def test_succession_atteignabilite_et_chemin_restent_distincts():
 
 
 @pytest.mark.parametrize("essai", ["finalite", "rejeu", "grammaire", "analyseur"])
-def test_les_correctifs_s_appliquent_et_ne_sont_pas_appliques(essai):
+def test_les_correctifs_sont_integres_et_l_ancienne_version_reste_retrouvable(essai):
+    """Avant le 28/12 : « applicables, non appliqués ». Depuis : intégrés, et retirer le correctif redonne l'empreinte d'avant à l'octet près."""
     x = T.ESSAIS[essai]
     source = (x.get("paquet", T.RUNTIME) / x["module"]).read_bytes().decode("utf-8")
-    assert T.corriger(source, x["correctif"]) != source                    # le correctif vise bien la version présente, qui ne le contient pas
+    d = {f.split("/")[-1]: e for y in V.decisions().values() for f, e in y["fichiers"].items()}[Path(x["module"]).name]
+    ancienne = T.corriger(source, x["correctif"], retirer=True)
+    assert (hashlib.sha256(ancienne.encode()).hexdigest(), hashlib.sha256(source.encode()).hexdigest()) == (d["avant"], d["apres"])
+    assert T.corriger(ancienne, x["correctif"]) == source
+    with pytest.raises(ValueError, match="CORRECTIF_INAPPLICABLE"):
+        T.corriger(source, x["correctif"])                                 # jamais appliqué deux fois
 
 
 @pytest.mark.parametrize("dossier", ["EPREUVE_FINALITE_NEGATIVE", "EPREUVE_REJEU_R8_R12", "EPREUVE_F06", "EPREUVE_ANALYSEUR_CODEX2"])
@@ -85,7 +93,8 @@ def test_epreuve_analyseur_rejouee():
 
 def test_f06_distingue_modele_et_programme(etat):
     f = etat["F06.json"]
-    assert f["implementation"]["statuts_en_ecart"] == ["AVAILABLE_NOT_INVOKED", "EVENT_DECLARED"] and f["obligation_originale"] == "INCHANGEE" and not f["candidat"]["applique"]
+    assert E.lire("F06.json")["implementation"]["statuts_en_ecart"] == ["AVAILABLE_NOT_INVOKED", "EVENT_DECLARED"]      # constat du 27/12, conservé
+    assert f["implementation"]["statuts_en_ecart"] == [] and f["obligation_originale"] == "INCHANGEE" and not f["candidat"]["applique"]
 
 
 def test_campagne_enregistree():
@@ -159,9 +168,12 @@ def test_un_grand_module_est_traduit_par_parties_sans_rien_omettre():
     assert U.traduire_structure("def f(:")["status"] == "HOLD"
 
 
-def test_le_refus_de_l_analyseur_est_montre():
-    with pytest.raises(U.ReunificationError, match="RECONSTRUCTION_REFUSEE"):
-        U.analyser_code("f(lambda d: d)", source_ref="x")
+def test_l_analyseur_relit_une_lambda_en_argument_et_refuse_toujours_l_invalide():
+    """Refusé (RECONSTRUCTION_REFUSEE) jusqu'à la décision 7 ; le rejet d'un code invalide, lui, n'a pas changé."""
+    a, b = (U.analyser_code(s, source_ref="x") for s in ("f(lambda d: d)", "f(lambda d: e)"))
+    assert a["source_sha256"] != b["source_sha256"]
+    with pytest.raises((U.ReunificationError, SyntaxError, ValueError)):
+        U.analyser_code("f(lambda d: )", source_ref="x")
 
 
 def test_attestation_et_obsidure():

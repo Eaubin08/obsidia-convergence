@@ -8,9 +8,9 @@ NON SOUVERAIN : aucune approbation, aucun ticket, aucun PRE ALLOW n'est produit 
 """
 from __future__ import annotations
 
-import contextlib
 import hashlib
 import io
+import threading
 import json
 import subprocess
 import sys
@@ -37,10 +37,22 @@ def _e(etape: str, statut: Any, organe: str, natif: str, conforme: bool, influen
     return {"etape": etape, "statut": str(statut), "organe": organe, "natif": natif, "conforme": bool(conforme), "influence": influence, **plus}
 
 
+_SOURDINE = {"verrou": threading.Lock(), "n": 0, "avant": None}
+
+
 def _muet(f, *a, **k):
     """Les organes natifs écrivent des traces de diagnostic : elles ne doivent pas salir la sortie."""
-    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+    with _SOURDINE["verrou"]:                                                 # compté : deux fils qui se chevauchent ne doivent pas laisser la sortie détournée
+        if not _SOURDINE["n"]:
+            _SOURDINE["avant"], sys.stdout, sys.stderr = (sys.stdout, sys.stderr), io.StringIO(), io.StringIO()
+        _SOURDINE["n"] += 1
+    try:
         return f(*a, **k)
+    finally:
+        with _SOURDINE["verrou"]:
+            _SOURDINE["n"] -= 1
+            if not _SOURDINE["n"]:
+                sys.stdout, sys.stderr = _SOURDINE["avant"]
 
 
 # ───────────── workflows (fonction 7) ─────────────

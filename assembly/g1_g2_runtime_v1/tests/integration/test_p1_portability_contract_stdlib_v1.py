@@ -108,19 +108,22 @@ class PortabilityContractOnRealRuntime(unittest.TestCase):
                        "obsidia_mission_local_snapshot_v0",
                        "obsidia_mission_authority_v0"):
             self.assertEqual(by[module]["status"], P.AVAILABLE_PINNED, by[module])
-        # La source Obsidure présente est un candidat local différent de l'ABI
-        # canonique épinglée. Elle ne peut donc pas être présentée comme une
-        # source disponible et épinglée. Ecom V3 est un candidat présent sans pin dans le manifeste.
-        # La fermeture HOLD doit toujours signaler les deux écarts.
+        # Obsidure : jusqu'au 28/12 la source présente divergeait de l'empreinte
+        # épinglée (HASH_DIVERGENT). Le Fondateur a reconnu la version présente
+        # (P1_FUNCTIONAL_01/DECISIONS_FONDATEUR.json, décision 2) ; l'ancienne
+        # empreinte reste dans superseded_sha256. Ecom V3 est un candidat présent sans pin dans le manifeste.
+        # La fermeture HOLD doit toujours signaler l'écart restant.
         ecom = ROOT / "periphery/ecom_attestation.py"
         self.assertEqual(_sha(ecom.read_bytes()), "d72a0528671203b08f707d1daccc443b4f0f47dfda86518b0b538cfe39ce77f2")
         self.assertEqual(by["periphery.ecom_attestation"]["status"], P.UNPINNED_PRESENT)
-        self.assertEqual(by["periphery.agents.agent_obsidure"]["status"], P.HASH_DIVERGENT)
+        self.assertEqual(by["periphery.agents.agent_obsidure"]["status"], P.AVAILABLE_PINNED)
+        obs = next(e for e in P.load_manifest()["entries"] if e["module"] == "periphery.agents.agent_obsidure")
+        self.assertTrue(any(x.startswith("fbf8f84d") for x in obs["superseded_sha256"]))
         self.assertFalse(res["portable_closure_verified"])
         self.assertEqual(res["status"], "HOLD")
         self.assertEqual(
             res["blocking_modules"],
-            ["periphery.ecom_attestation", "periphery.agents.agent_obsidure"],
+            ["periphery.ecom_attestation"],
         )
 
     def test_isolated_resolution_does_not_leave_the_runtime(self):

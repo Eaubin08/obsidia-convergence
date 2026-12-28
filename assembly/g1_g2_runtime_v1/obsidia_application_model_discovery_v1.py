@@ -591,8 +591,10 @@ def run_wsl_dbus_synthetic_lab_profile() -> dict[str, Any]:
                     service.kill()
 
 
-def discover_wsl_gobject_namespace(namespace: str = "Gio") -> dict[str, Any]:
-    """Use the installed PyGObject/GIRepository metadata reader in WSL."""
+def discover_wsl_gobject_namespace(namespace: str = "Gio", *, declared: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Use the installed PyGObject/GIRepository metadata reader in WSL. `declared`: namespaces explicitly named beyond the four defaults."""
+    if type(declared) is not tuple or any(type(n) is not str or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", n) for n in declared):
+        raise ValueError("GI_DECLARED_NAMESPACES_INVALID")
     if type(namespace) is not str or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", namespace):
         raise ValueError("GI_NAMESPACE_NAME_INVALID")
     helper = Path(__file__).with_name("obsidia_gobject_introspection_probe_v1.py")
@@ -602,13 +604,15 @@ def discover_wsl_gobject_namespace(namespace: str = "Gio") -> dict[str, Any]:
                                 text=True, timeout=5, check=False)
     if translated.returncode != 0:
         raise RuntimeError("GI_PROBE_PATH_TRANSLATION_FAILED")
-    completed = subprocess.run(["wsl.exe", "-e", "/usr/bin/python3", translated.stdout.strip(), namespace],
+    completed = subprocess.run(["wsl.exe", "-e", "/usr/bin/python3", translated.stdout.strip(), namespace, *declared],
                                capture_output=True, text=True, timeout=15, check=False)
     if completed.returncode != 0:
         try:
             failure = json.loads(completed.stdout)
         except json.JSONDecodeError:
             failure = {"error": completed.stderr[-300:]}
+        if failure.get("error") == "ValueError" and "NOT_ALLOWLISTED" in failure.get("detail", ""):
+            raise ValueError("GI_NAMESPACE_NOT_ALLOWLISTED")
         if failure.get("error") == "ValueError" and "TYPELIB_UNAVAILABLE" in failure.get("detail", ""):
             raise ValueError("GI_NAMESPACE_TYPELIB_UNAVAILABLE")
         raise RuntimeError(f"GI_PROBE_FAILED:{completed.returncode}:{completed.stderr[-500:]}")
@@ -623,7 +627,7 @@ def discover_wsl_gobject_namespace(namespace: str = "Gio") -> dict[str, Any]:
     return result
 
 
-def discover_wsl_gobject_catalog(*, max_namespaces: int = 64,
+def discover_wsl_gobject_catalog(*, declared: tuple[str, ...] = (), max_namespaces: int = 64,
                                  max_types_per_namespace: int = 128,
                                  max_members_per_type: int = 128) -> dict[str, Any]:
     """Enumerate installed GI typelibs and inspect bounded namespace metadata."""
@@ -641,11 +645,15 @@ def discover_wsl_gobject_catalog(*, max_namespaces: int = 64,
     catalog = json.loads(completed.stdout)
     if catalog.get("schema") != "P1_GOBJECT_TYPELIB_CATALOG_V1":
         raise ValueError("GI_CATALOG_SCHEMA_INVALID")
-    namespace_names = list(catalog.get("namespaces", {}))[:max_namespaces]
+    installed = list(catalog.get("namespaces", {}))
+    unknown = sorted(set(declared) - set(installed))
+    if unknown:                                       # a declaration naming nothing installed is an error, not a silent no-op
+        raise ValueError("GI_DECLARED_NAMESPACES_NOT_INSTALLED:" + ",".join(unknown))
+    namespace_names = installed[:max_namespaces]
     records = []
     for namespace in namespace_names:
         try:
-            result = discover_wsl_gobject_namespace(namespace)
+            result = discover_wsl_gobject_namespace(namespace, declared=declared)
             result["types"] = result.get("types", [])[:max_types_per_namespace]
             for item in result["types"]:
                 item["methods"] = item.get("methods", [])[:max_members_per_type]
@@ -656,7 +664,9 @@ def discover_wsl_gobject_catalog(*, max_namespaces: int = 64,
             records.append({"namespace": namespace, "status": "REFUSED_OR_UNREADABLE",
                             "reason": f"{type(exc).__name__}:{str(exc)[:300]}"})
     return {"schema": "P1_GOBJECT_FAMILY_CATALOG_V1", "catalog": catalog,
-            "namespaces_considered": len(namespace_names), "records": records,
+            "namespaces_considered": len(namespace_names), "records": records, "declared": list(declared),
+            "namespaces_loaded": [r["namespace"] for r in records if r["status"] == "PROFILE_INSPECTED"],
+            "namespaces_refused_undeclared": [r["namespace"] for r in records if "NOT_ALLOWLISTED" in r.get("reason", "")],
             "members_invoked": False, "constructors_called": False,
             "truncated": len(catalog.get("namespaces", {})) > len(namespace_names)}
 

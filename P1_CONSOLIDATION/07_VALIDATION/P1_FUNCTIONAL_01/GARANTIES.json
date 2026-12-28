@@ -1,0 +1,120 @@
+{
+ "schema": "P1_FUNCTIONAL_01_GUARANTEES_V1",
+ "garanties": {
+  "aucun effet sans autorisation native": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_un_effet_reel_reste_a_la_porte_meme_approuve"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "une approbation humaine n'est pas une autorisation": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_mission_arretee_puis_reprise_apres_redemarrage"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "un droit retiré ou expiré ne sert plus": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_une_approbation_devenue_invalide_ne_sert_pas",
+    "test_p1_functional01_service_v1::test_delegation_expiree_retire_le_droit",
+    "test_p1_functional01_service_v1::test_changement_de_mandat_pendant_la_mission"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "demandeur et approbateur distincts": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_demandeur_non_correspondance_expiration_et_avis"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "une IA n'approuve pas": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_qui_ne_peut_pas_approuver"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "organisations isolées": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_deux_organisations_ne_se_voient_jamais",
+    "test_p1_functional01_service_v1::test_la_console_locale_n_expose_pas_les_donnees_des_clients"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "une preuve d'identité sert une fois": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_identite_verifiee_puis_rejeu_refuse_meme_apres_redemarrage"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "quotas non contournables par les entrées connues": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_le_quota_est_partage_et_survit_au_redemarrage",
+    "test_p1_functional01_service_v1::test_api_contournements"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "historique immuable et vérifiable": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_une_alteration_du_stockage_est_detectee"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "un accord interrompu est redemandé": {
+   "contre_epreuves": [
+    "test_p1_functional01_service_v1::test_interruption_puis_recuperation_sans_supposer_l_accord"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "un gain ne retire ni fonction ni contrôle": {
+   "contre_epreuves": [
+    "test_p1_functional01_chains_v1::test_un_gain_obtenu_en_retirant_une_garantie_est_refuse"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "état incertain : bloqué, jamais deviné": {
+   "contre_epreuves": [
+    "test_p1_functional01_chains_v1::test_finalite_negative_interrompue"
+   ],
+   "tenue": true,
+   "absents": []
+  }
+ },
+ "seize_echecs_du_candidat_metadata05": {
+  "constats de l'ancien état": {
+   "nombre": 10,
+   "lecture": "le correctif change la valeur observée ; anciens constats relus depuis leurs dossiers, nouveaux reliés à leur décision (EVOLUTION_DES_CONSTATS.json)"
+  },
+  "incompatibilité historique R8/R12": {
+   "nombre": 4,
+   "lecture": "connue avant METADATA, présente avant et après ; laissée visible"
+  },
+  "propres à la copie de laboratoire": {
+   "nombre": 2,
+   "lecture": "clé éphémère et chemins par défaut ; ces deux essais réussissent dans le runtime réel"
+  }
+ },
+ "constitution": {
+  "entrees": 105,
+  "statuts_conserves": {
+   "CONNECTED_NOT_DEMONSTRATED": 31,
+   "CONTRACT_DEFINED": 52,
+   "FUNCTIONALLY_DEMONSTRATED": 8,
+   "IMPLEMENTED_NOT_CONNECTED": 14
+  },
+  "modifiees": 0,
+  "ratifiee": false,
+  "preuve_formelle_ajoutee": 0,
+  "lecture": "statuts repris de BUILD10, non relevés par cette campagne"
+ }
+}

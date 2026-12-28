@@ -11,6 +11,8 @@ import re
 import sys
 
 
+# Importing a namespace loads its native library: only these are read by default, any other must be named by the caller.
+DEFAULT_NAMESPACES = ("GLib", "GModule", "GObject", "Gio")
 NAMESPACE_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
 
 
@@ -41,7 +43,9 @@ def _callable_info(info):
             "member_invoked": False}
 
 
-def describe_namespace(namespace: str, *, max_types: int = 256, max_members: int = 256):
+def describe_namespace(namespace: str, *, max_types: int = 256, max_members: int = 256, declared=()):
+    if namespace not in DEFAULT_NAMESPACES and namespace not in declared:
+        raise ValueError("GI_NAMESPACE_NOT_ALLOWLISTED")
     if not NAMESPACE_NAME.fullmatch(namespace) or namespace not in available_namespaces():
         raise ValueError("GI_NAMESPACE_TYPELIB_UNAVAILABLE")
     if not 1 <= max_types <= 1024 or not 1 <= max_members <= 1024:
@@ -80,7 +84,7 @@ def describe_namespace(namespace: str, *, max_types: int = 256, max_members: int
     return {"schema": "P1_GOBJECT_INTROSPECTION_CANDIDATE_V1", "namespace": namespace,
             "typelib_versions_available": available_namespaces()[namespace],
             "library_version": getattr(module, "MAJOR_VERSION", None), "types": types,
-            "top_level_functions": functions, "status": "GI_TYPELIB_METADATA_READ",
+            "top_level_functions": functions, "allowance": "DEFAULT" if namespace in DEFAULT_NAMESPACES else "DECLARED_BY_CALLER", "status": "GI_TYPELIB_METADATA_READ",
             "constructors_called": False, "members_invoked": False,
             "epistemic_status": "LOCAL_GI_METADATA_DECLARATION"}
 
@@ -92,7 +96,7 @@ if __name__ == "__main__":
             print(json.dumps({"schema": "P1_GOBJECT_TYPELIB_CATALOG_V1", "namespaces": available_namespaces(),
                               "status": "TYPELIB_FILES_DISCOVERED_NO_NAMESPACE_IMPORTED"}, sort_keys=True))
         else:
-            print(json.dumps(describe_namespace(namespace), sort_keys=True))
+            print(json.dumps(describe_namespace(namespace, declared=tuple(sys.argv[2:])), sort_keys=True))
     except Exception as exc:
         print(json.dumps({"error": type(exc).__name__, "detail": str(exc)[:300]}))
         raise SystemExit(2)

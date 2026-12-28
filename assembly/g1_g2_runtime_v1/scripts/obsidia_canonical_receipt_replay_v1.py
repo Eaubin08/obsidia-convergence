@@ -11,6 +11,7 @@ beyond reading evidence files.
 """
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import re
@@ -236,6 +237,68 @@ def _verify_kx108(envelope: dict, stores: dict, result: dict) -> Optional[dict]:
     return record
 
 
+def _instant(value) -> Optional[datetime.datetime]:
+    try:
+        t = datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t if t.tzinfo else None
+
+
+def _verify_authorization_applies(envelope: dict, approval: Optional[dict], pre: Optional[dict], result: dict) -> None:
+    """The invoked authorization must be THE one of this action, and must cover any declared effect.
+
+    Same rules as the native gate before KX108_POST (run_and_persist_kx108_post_decision):
+    PRE phase, same execution, same child, same contract, ALLOW, approval still granted.
+    """
+    auth = envelope.get("authorization") or {}
+    session, prep = envelope.get("session_ref") or {}, envelope.get("prepare") or {}
+    execution, realized = envelope.get("execution") or {}, envelope.get("realized_state") or {}
+    conflicts = result["evidence_conflicts"]
+    result["authorization_expiry"] = "NOT_CARRIED_BY_RECEIPT"
+    flags = [part.get(k) for part in (execution, realized) for k in ("physical_effect_dispatched", "mutation_performed")]
+    engaged = any(f is True for f in flags) or execution.get("executor_status") == "INVOKED"
+    for key in ("physical_effect_dispatched", "mutation_performed"):
+        if {execution.get(key), realized.get(key)} == {True, False}:
+            conflicts.append("EFFECT_DECLARATIONS_DISAGREE")
+    if pre is not None and result["KX108_ref_valid"] == YES:
+        if _DS.decision_phase_of(pre) != _DS.PRE_DECISION_PHASE:
+            conflicts.append("KX108_PRE_DECISION_NOT_PRE_EXECUTION_PHASE")
+        pairs = [("child_execution_id", session.get("child_id"), "KX108_PRE_CHILD_ID_MISMATCH"),
+                 ("batch_execution_id", session.get("v2_exec_id"), "KX108_PRE_BATCH_ID_MISMATCH")]
+        if pre.get("pre_execution_context_id") == prep.get("descriptor_ref"):
+            pairs += [("pre_execution_context_record_hash", prep.get("descriptor_hash"), "KX108_PRE_CONTEXT_HASH_MISMATCH"),
+                      ("test_contract_hash", prep.get("manifest_hash"), "KX108_PRE_TEST_CONTRACT_HASH_MISMATCH")]
+        for field, declared, reason in pairs:
+            if declared and pre.get(field) != declared:
+                conflicts.append(reason)
+            elif engaged and not declared:
+                result["evidence_missing"].append("RECEIPT_FIELD_MISSING_FOR:" + field)
+        decided, written = _instant(pre.get("created_at")), _instant(envelope.get("created_at"))
+        granted = _instant((approval or {}).get("created_at"))
+        if decided and written and decided > written:
+            conflicts.append("KX108_DECISION_AFTER_RECEIPT")
+        if decided and granted and granted > decided:
+            conflicts.append("APPROVAL_AFTER_KX108_DECISION")
+        if auth.get("expires_at") is not None:
+            limit = _instant(auth["expires_at"])
+            if limit is None or decided is None or written is None:
+                result["authorization_expiry"] = "UNREADABLE"
+                conflicts.append("AUTHORIZATION_EXPIRY_UNREADABLE")
+            elif limit <= decided:
+                result["authorization_expiry"] = "EXPIRED"
+                conflicts.append("AUTHORIZATION_EXPIRED_BEFORE_DECISION")
+            elif limit <= written and engaged:
+                result["authorization_expiry"] = "UNPROVEN"
+                result["evidence_missing"].append("EXECUTION_TIME_WITHIN_VALIDITY_NOT_PROVEN")
+            else:
+                result["authorization_expiry"] = "WITHIN_VALIDITY"
+    if engaged and auth.get("kx108_verdict") != "ALLOW":
+        conflicts.append("EXECUTION_WITHOUT_KX108_ALLOW")
+    if engaged and (approval or {}).get("approval_status", _E.APPROVED_FOR_BOUNDED_EXECUTION) != _E.APPROVED_FOR_BOUNDED_EXECUTION:
+        conflicts.append("EXECUTION_WITHOUT_VALID_APPROVAL")
+
+
 def _verify_executor_binding(envelope: dict, result: dict) -> None:
     execution = envelope.get("execution") or {}
     ref = execution.get("executor_input_ref")
@@ -452,12 +515,13 @@ def replay_action_evidence(action_evidence_id: str, *, stores_base_dir) -> dict:
         return result
 
     _verify_descriptor(envelope, stores, result)
-    _verify_approval(envelope, stores, result)
+    approval = _verify_approval(envelope, stores, result)
     kxpre_record = _verify_kx108(envelope, stores, result)
     _binder_status(envelope, stores, result, kxpre_record)
     _verify_executor_binding(envelope, result)
     _verify_realized_state(envelope, result)
     _verify_outcome_consistency(envelope, result)
+    _verify_authorization_applies(envelope, approval, kxpre_record, result)
 
     result["evidence_complete"] = not result["evidence_missing"] and not result["evidence_conflicts"]
     result["replay_verdict"] = _final_verdict(result)

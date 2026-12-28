@@ -27,6 +27,7 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   offres      perimetre [--domaine D] | modele --segment B2B|B2C|B2G --sortie f.json | verifier f.json     (C22 : structure vide, aucune offre inventée)
   metadonnees synthese | contrat | chercher TEXTE | voir UID | relations | omissions | lots | verifier   catalogue du patrimoine (P1, Codex 1, Codex 2, historique), lecture seule
   reunification gouverner | optimiser AVANT APRES | construire | organes | programmes | questions | representer | induire | equivalence | analyser | lois | registres | portabilite | lots | couverture   moteurs des trois Codex composés, porte KX108 = HOLD
+  service     inscrire | confiance | quotas | operations | appeler OPERATION --organisation O --acteur A [--entree f.json] | modele   organisations, missions, approbations et plans persistants (mêmes opérations que l'API)
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
 """
 from __future__ import annotations
@@ -2264,6 +2265,8 @@ def build_parser() -> argparse.ArgumentParser:
     metas["omissions"].add_argument("--detail", choices=["contradictions", "collections_non_classees", "documents_illisibles", "imports_ambigus", "invariants_d_autorite"])
     metas["lots"].add_argument("--categorie"); metas["lots"].add_argument("--id")
 
+    import obsidia_p1_service_cli_v1 as _SC
+    _SC.enregistrer(top, sys.modules[__name__])
     import obsidia_p1_reunification_cli_v1 as _RC
     _RC.enregistrer(top, sys.modules[__name__])
 

@@ -35,10 +35,10 @@ def test_les_syntheses_se_recalculent_a_l_identique(etat):
 
 
 # ── correctifs ──
-def test_les_quatre_correctifs_s_appliquent_et_ne_sont_pas_appliques(etat):
-    assert L.verifier_application() == dict.fromkeys(L.CORRECTIFS, True)
+def test_les_quatre_correctifs_eprouves_sont_ceux_qui_sont_integres(etat):
+    assert L.integres() == dict.fromkeys(L.CORRECTIFS, True)
     for x in etat["CORRECTIFS.json"]["correctifs"]:
-        assert x["empreintes"][0] == hashlib.sha256((L.REPO / x["fichier"]).read_bytes()).hexdigest() != x["empreintes"][1], x["id"]
+        assert x["empreintes"][0] != hashlib.sha256((L.REPO / x["fichier"]).read_bytes()).hexdigest() == x["empreintes"][1], x["id"]
         assert x["essais"]["actuel"][1] > 0 == x["essais"]["candidat"][1] and x["essais"]["regressions"] == [] and x["limite"]
 
 
@@ -63,16 +63,16 @@ def test_les_neuf_lots_restent_ouverts_et_documentes(etat):
 
 
 @pytest.mark.parametrize("nom", ["obsidure", "gobject"])
-def test_les_deux_correctifs_facultatifs_sont_conformes_et_non_appliques(nom):
+def test_les_deux_correctifs_facultatifs_sont_conformes_et_integres(nom):
     r = E.lire({"obsidure": "EPREUVE_OBSIDURE", "gobject": "EPREUVE_GOBJECT"}[nom] + "/RESULTAT.json")
     assert r["candidat_conforme"] and not r["applique"] and len(r["essais_natifs_a_adapter"]) == 1
-    L._git(L.REPO, "apply", "--check", L.FACULTATIFS[nom]["correctif"])
+    L._git(L.REPO, "apply", "-R", "--check", L.FACULTATIFS[nom]["correctif"])
 
 
-def test_la_portabilite_reelle_reste_en_attente(etat):
+def test_la_portabilite_reconnait_obsidure_et_reste_en_attente_pour_ecom(etat):
     r = P.inspect_portability(P.load_manifest(), runtime_root=ROOT)
     e = {x["module"]: x["status"] for x in r["entries"]}
-    assert r["status"] == "HOLD" and e["periphery.agents.agent_obsidure"] == P.HASH_DIVERGENT and e["periphery.ecom_attestation"] == P.UNPINNED_PRESENT
+    assert r["status"] == "HOLD" and e["periphery.agents.agent_obsidure"] == P.AVAILABLE_PINNED and r["blocking_modules"] == ["periphery.ecom_attestation"] and e["periphery.ecom_attestation"] == P.UNPINNED_PRESENT
     a = etat["ATTESTATION_ECOM.json"]
     assert a["HOLD"] == "CONSERVE" and a["epingle"] is False and a["contrat"]["reussis"] == a["contrat"]["nombre"] == 13
 
@@ -187,7 +187,7 @@ def test_dossier_final_complet_et_sans_pretention(etat):
     assert {"reunification " + x for x in ("conjointe", "approfondir", "ressources", "candidat", "arbitrages", "dossier")} <= set(d["commandes_cli"])
 
 
-@pytest.mark.parametrize("args,code,texte", [(("dossier",), 0, "163/172"), (("candidat",), 0, "Rien n'est appliqué"), (("arbitrages",), 0, "9 ouverts"), (("arbitrages", "--lot", "LOT-inconnu"), 2, "Refus"), (("ressources",), 0, "Aucune ressource"),
+@pytest.mark.parametrize("args,code,texte", [(("dossier",), 0, "163/172"), (("candidat",), 0, "4/4 intégrés"), (("arbitrages",), 0, "9 ouverts"), (("arbitrages", "--lot", "LOT-inconnu"), 2, "Refus"), (("ressources",), 0, "Aucune ressource"),
                                              (("approfondir", "inconnue"), 2, "Refus")])
 def test_cli(tmp_path, capsys, args, code, texte):
     assert F.main(["--base", str(tmp_path), "reunification", *args]) == code

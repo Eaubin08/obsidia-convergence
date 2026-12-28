@@ -1,0 +1,99 @@
+{
+ "schema": "P1_FUNCTIONAL_01_EVOLUTION_V1",
+ "regle": "les dossiers METADATA restent inchangés ; chaque valeur recalculée qui diffère est inscrite ici avec sa décision ; toute autre différence est une régression",
+ "constats": {
+  "METADATA_04": {
+   "dossier": "P1_METADATA_04",
+   "differences": {
+    "F06.json": {
+     "/implementation/conforme_au_modele": [
+      false,
+      true
+     ],
+     "/implementation/statuts_en_ecart": [
+      [
+       "AVAILABLE_NOT_INVOKED",
+       "EVENT_DECLARED"
+      ],
+      []
+     ]
+    }
+   },
+   "decisions": {
+    "F06.json/implementation/conforme_au_modele": 6,
+    "F06.json/implementation/statuts_en_ecart": 6
+   }
+  },
+  "METADATA_03": {
+   "dossier": "P1_METADATA_03",
+   "differences": {
+    "ETAT_LOTS.json": {
+     "/finalite_negative_c2/atteignable": [
+      false,
+      true
+     ],
+     "/finalite_negative_c2/inatteignables": [
+      1,
+      0
+     ],
+     "/lots/83/comparaison/codes_retires": [
+      [
+       "GI_NAMESPACE_NOT_ALLOWLISTED"
+      ],
+      []
+     ],
+     "/lots/84/comparaison/codes_retires": [
+      [
+       "GI_NAMESPACE_NOT_ALLOWLISTED"
+      ],
+      []
+     ]
+    },
+    "PORTABILITE_PROVENANCE.json": {
+     "/elements/0/statut": [
+      "HASH_DIVERGENT",
+      "AVAILABLE_PINNED"
+     ]
+    },
+    "OBLIGATIONS_STRUCTURELLES.json": {
+     "/elements/0/obligations_preparees/1/controle/conforme": [
+      false,
+      true
+     ],
+     "/elements/0/obligations_preparees/1/controle/ecarts": [
+      [
+       "une invocation portant le statut AVAILABLE_NOT_INVOKED est acceptée",
+       "une invocation portant le statut EVENT_DECLARED est acceptée"
+      ],
+      []
+     ],
+     "/elements/0/obligations_preparees/1/controle/matrice/AVAILABLE_NOT_INVOKED/invocation": [
+      "ACCEPTEE",
+      "REFUSEE:INVOCATION_STATUS_NOT_REALIZED"
+     ],
+     "/elements/0/obligations_preparees/1/controle/matrice/EVENT_DECLARED/invocation": [
+      "ACCEPTEE",
+      "REFUSEE:INVOCATION_STATUS_NOT_REALIZED"
+     ],
+     "/elements/0/obligations_preparees/1/statut_propose": [
+      "OUVERTE",
+      "TESTEE_NON_PROUVEE"
+     ]
+    }
+   },
+   "decisions": {
+    "ETAT_LOTS.json/finalite_negative_c2/atteignable": 1,
+    "ETAT_LOTS.json/finalite_negative_c2/inatteignables": 1,
+    "ETAT_LOTS.json/lots/83/comparaison/codes_retires": 3,
+    "ETAT_LOTS.json/lots/84/comparaison/codes_retires": 3,
+    "PORTABILITE_PROVENANCE.json/elements/0/statut": 2,
+    "OBLIGATIONS_STRUCTURELLES.json/elements/0/obligations_preparees/1/controle/conforme": 6,
+    "OBLIGATIONS_STRUCTURELLES.json/elements/0/obligations_preparees/1/controle/ecarts": 6,
+    "OBLIGATIONS_STRUCTURELLES.json/elements/0/obligations_preparees/1/controle/matrice/AVAILABLE_NOT_INVOKED/invocation": 6,
+    "OBLIGATIONS_STRUCTURELLES.json/elements/0/obligations_preparees/1/controle/matrice/EVENT_DECLARED/invocation": 6,
+    "OBLIGATIONS_STRUCTURELLES.json/elements/0/obligations_preparees/1/statut_propose": 6
+   }
+  }
+ },
+ "nombre": 12
+}

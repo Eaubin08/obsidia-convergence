@@ -33,6 +33,9 @@ ESSAIS = {
     "analyseur": {"module": "python_language.py", "epreuve": VALIDATION / "P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/test_analyseur_lambda.py", "autres": (VALIDATION / "P1_METADATA_05/EPREUVE_ANALYSEUR_CODEX2/test_analyseur_limites.py",), "correctif": VALIDATION / "P1_METADATA_04/EPREUVE_ANALYSEUR_CODEX2/CORRECTIF_CANDIDAT_LAMBDA_EN_ARGUMENT.diff", "banc": None, "historiques": {},
                   "paquet": REPO / "candidate/codex2_tinygrad_reverse/obsidia_codex2"},
 }
+_FN = VALIDATION / "P1_METADATA_04/EPREUVE_FINALITE_NEGATIVE/test_finalite_negative_native.py"
+# P1-FUNCTIONAL-01 : même module et même correctif que « finalite », coupé entre deux étapes ; à part pour ne pas changer le compte des 109 essais.
+INTERRUPTIONS = {**ESSAIS["finalite"], "epreuve": VALIDATION / "P1_FUNCTIONAL_01/EPREUVE_INTERRUPTIONS/test_finalite_interruptions.py", "autres": (), "donnees": (_FN, VALIDATION / "P1_METADATA_05/EPREUVE_FINALITE_NEGATIVE/test_finalite_continuite.py"), "historiques": {}}
 # suites natives rejouées sur la version actuelle et sur la candidate (non-régression)
 SUITES = {
     "finalite": tuple(f"tests/integration/test_{x}.py" for x in ("p1_c2_k1_wal_bridge_v1", "p1_c301_toctou_guard_v1", "p1_c307_runtime_denial_v1", "p1_c309_envelope_adversarial_v1", "p1_c318_kx108_pre_authenticity_v1", "kx108_g4c_k1_auth_consumer_stdlib_v1")),
@@ -42,22 +45,36 @@ SUITES = {
 }
 
 
-def corriger(source: str, correctif: Path) -> str:
-    """Applique le correctif morceau par morceau ; un contexte introuvable ou ambigu est une erreur, jamais un ajustement."""
-    if "\r\n" in source:
-        return corriger(source.replace("\r\n", "\n"), correctif).replace("\n", "\r\n")
+def _essai(nom: str) -> dict:
+    return INTERRUPTIONS if nom == "interruptions" else ESSAIS[nom]
+
+
+def corriger(source: str, correctif: Path, *, retirer: bool = False) -> str:
+    """Applique (ou retire) le correctif morceau par morceau ; un contexte introuvable ou ambigu est une erreur, jamais un ajustement."""
+    if 0 < source.count("\n") == source.count("\r\n"):                       # tout en CRLF ; un fichier mélangé est traité tel quel, à l'octet près
+        return corriger(source.replace("\r\n", "\n"), correctif, retirer=retirer).replace("\n", "\r\n")
     for m in re.split(r"(?m)^@@.*@@.*\n", correctif.read_text(encoding="utf-8"))[1:]:
         lignes = m.splitlines(keepends=True)
-        avant, apres = ("".join(x[1:] for x in lignes if x[0] in s) for s in (" -", " +"))
+        avant, apres = ("".join(x[1:] for x in lignes if x[0] in s) for s in ((" +", " -") if retirer else (" -", " +")))
         if source.count(avant) != 1:
             raise ValueError("CORRECTIF_INAPPLICABLE")
         source = source.replace(avant, apres)
     return source
 
 
+def integre(essai: str) -> bool:
+    """Le correctif est-il déjà dans le runtime ? Constaté dans le fichier, pas déclaré."""
+    x = _essai(essai)
+    try:
+        corriger((x.get("paquet", RUNTIME) / x["module"]).read_bytes().decode("utf-8"), x["correctif"], retirer=True)
+        return True
+    except ValueError:
+        return False
+
+
 def executer(essai: str, version: str, base: Path, suites: tuple[str, ...] = ()) -> dict:
     """Une version, une copie du runtime. `suites` : tests natifs à lancer à la place de l'épreuve dédiée (non-régression)."""
-    x, d = ESSAIS[essai], base / f"{essai}_{version}{'_natif' if suites else ''}"
+    x, d = _essai(essai), base / f"{essai}_{version}{'_natif' if suites else ''}"
     rt, banc, lab = d / "runtime", d / "banc", d / "lab"
     if "paquet" in x:                                                       # module d'un autre dossier que le runtime : seul son paquet est copié
         shutil.copytree(x["paquet"], rt / x["paquet"].name, ignore=shutil.ignore_patterns("__pycache__"))
@@ -74,8 +91,8 @@ def executer(essai: str, version: str, base: Path, suites: tuple[str, ...] = ())
     (rt / "audit").mkdir(exist_ok=True)
     (d / "gitconfig").write_text("", encoding="utf-8")
     module = (rt / x["paquet"].name if "paquet" in x else rt) / x["module"]
-    if version == "candidat":
-        module.write_bytes(corriger(module.read_bytes().decode("utf-8"), x["correctif"]).encode("utf-8"))
+    if version == ("actuel" if integre(essai) else "candidat"):               # une fois intégré : « actuel » est la version d'AVANT, reconstituée ; « candidat » est le fichier présent
+        module.write_bytes(corriger(module.read_bytes().decode("utf-8"), x["correctif"], retirer=integre(essai)).encode("utf-8"))
     elif version in x["historiques"]:
         module.write_bytes(subprocess.run(["git", "show", f"{CODEX1}:{x['historiques'][version]}"], cwd=REPO, capture_output=True, check=True).stdout)
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("OBSIDIA_", "PYTEST_", "S34_", "S35_", "P1_LAB_", "GIT_"))}
@@ -92,7 +109,7 @@ def executer(essai: str, version: str, base: Path, suites: tuple[str, ...] = ())
 
 
 def eprouver(essai: str, *, historiques: bool = False, suites: tuple[str, ...] = ()) -> dict:
-    x = ESSAIS[essai]
+    x = _essai(essai)
     source = x.get("paquet", RUNTIME) / x["module"]
     canonique = hashlib.sha256(source.read_bytes()).hexdigest()
     base = Path(tempfile.mkdtemp(prefix="p1essai_"))
@@ -109,7 +126,7 @@ def eprouver(essai: str, *, historiques: bool = False, suites: tuple[str, ...] =
     a, c = r["actuel"]["cas"], r["candidat"]["cas"]
     out = {"schema": "P1_METADATA_04_CANDIDATE_TRIAL_V1", "essai": essai, "module": x["module"], "correctif_sha256": hashlib.sha256(x["correctif"].read_bytes().replace(b"\r\n", b"\n")).hexdigest(), "versions": r,
            "corriges_par_le_candidat": sorted(k for k in c if c[k] == "REUSSI" and a.get(k) != "REUSSI"), "regressions_du_candidat": sorted(k for k in a if a[k] == "REUSSI" and c.get(k) != "REUSSI"),
-           "candidat_conforme": bool(c) and all(v == "REUSSI" for v in c.values()), "canonique_inchange": True, "applique_au_canonique": False, "cle": "éphémère", "execution_authorized": False, "decision_authority": "KX108_ONLY"}
+           "candidat_conforme": bool(c) and all(v == "REUSSI" for v in c.values()), "canonique_inchange": True, "applique_au_canonique": integre(essai), "cle": "éphémère", "execution_authorized": False, "decision_authority": "KX108_ONLY"}
     if suites:
         na, nc = faits[n]["cas"], faits[n + 1]["cas"]
         out["suites_natives"] = {"suites": [Path(q).relative_to(RUNTIME.parents[1]).as_posix() if Path(q).is_absolute() else q for q in suites], "actuel": [faits[n]["reussis"], faits[n]["echecs"]], "candidat": [faits[n + 1]["reussis"], faits[n + 1]["echecs"]], "changements": {k: [na.get(k), nc.get(k)] for k in sorted({*na, *nc}) if (na.get(k) == "REUSSI") != (nc.get(k) == "REUSSI")}, "sortie": faits[n]["sortie"]}

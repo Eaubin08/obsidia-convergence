@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (103 commandes)
+## Zone `fonctions` (109 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -1007,6 +1007,90 @@ Vérifie les empreintes du catalogue, les commits de conservation et la présenc
 - **Preuves** : sha256 des fichiers ; objets Git
 - **Effet** : LECTURE
 - **Limites** : Prouve l'intégrité et la traçabilité, pas la qualité du contenu. Exige les références locales refs/conservation/metadata-01/*.
+
+### `fonctions service inscrire`
+
+Inscrire un acteur d'une organisation avec ses droits du service, ou retirer son inscription.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] service inscrire`
+- **Paramètres** : `--base-de-donnees`; `organisation` (obligatoire); `principal` (obligatoire); `acteur` (obligatoire); `--droits`; `--retirer`
+- **Fonctions natives réutilisées** : obsidia_p1_client_service_v1.Service.inscrire
+- **Résultat** : État et droits inscrits
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Droit inconnu ; code 2
+- **Preuves** : Inscription versionnée, entrée de journal
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Réservé à l'exploitant du poste : jamais exposé par l'API.
+
+### `fonctions service confiance`
+
+Enregistrer l'émetteur d'identités de laboratoire et la liste signée des révocations.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] service confiance`
+- **Paramètres** : `--base-de-donnees`; `--emetteur`; `--revocations` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_client_service_v1.Service.faire_confiance, obsidia_p1_client_service_v1.Service.actualiser_revocations
+- **Résultat** : Nombre de révocations et échéance
+- **Préconditions** : Fichiers JSON publics de l'émetteur
+- **Refus et erreurs** : Signature invalide, liste périmée ou en recul
+- **Preuves** : Confiance enregistrée
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Émetteur de laboratoire : pas un fournisseur d'identité réel.
+
+### `fonctions service quotas`
+
+Voir ou fixer les quotas d'une organisation.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] service quotas`
+- **Paramètres** : `--base-de-donnees`; `organisation` (obligatoire); `--valeur` (répétable)
+- **Fonctions natives réutilisées** : obsidia_p1_client_service_v1.Service.fixer_quotas
+- **Résultat** : Un quota par ligne
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Quota inconnu ou valeur invalide
+- **Preuves** : Quotas versionnés
+- **Effet** : LECTURE ; ÉCRIT dans --base (laboratoire) avec --valeur
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un client ne peut pas régler ses propres quotas.
+
+### `fonctions service operations`
+
+Lister les opérations communes à la CLI et à l'API, avec le droit exigé.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] service operations`
+- **Paramètres** : `--base-de-donnees`
+- **Fonctions natives réutilisées** : obsidia_p1_client_service_v1.OPERATIONS
+- **Résultat** : Une opération par ligne
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Aucun
+- **Preuves** : Table lue dans le code
+- **Effet** : LECTURE
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD.
+
+### `fonctions service appeler`
+
+Exécuter une opération : organisation, mission, approbation, plan ou preuves.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] service appeler`
+- **Paramètres** : `--base-de-donnees`; `operation` (obligatoire); `--organisation` (obligatoire); `--acteur` (obligatoire); `--entree`; `--champ` (répétable); `--sortie`
+- **Fonctions natives réutilisées** : obsidia_p1_client_service_v1.Service.appeler
+- **Résultat** : Résultat JSON et empreinte du journal
+- **Préconditions** : Acteur inscrit avec le droit requis
+- **Refus et erreurs** : Refus nommé, code 2 : droit absent, quota dépassé, demande expirée, mission en attente…
+- **Preuves** : Objet versionné, journal chaîné
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD.
+
+### `fonctions service modele`
+
+Écrire une organisation et un workflow fictifs pour essayer le service.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] service modele`
+- **Paramètres** : `--base-de-donnees`; `--organisation`; `--dossier` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_service_lab_v1.organisation, obsidia_p1_service_lab_v1.workflow_simple
+- **Résultat** : organisation.json et workflow.json
+- **Préconditions** : Dossier de sortie
+- **Refus et erreurs** : Fichier déjà présent : rien n'est écrasé
+- **Preuves** : Aucune
+- **Effet** : ÉCRITURE seulement dans le dossier nommé
+- **Limites** : Données fictives.
 
 ### `fonctions reunification gouverner`
 
