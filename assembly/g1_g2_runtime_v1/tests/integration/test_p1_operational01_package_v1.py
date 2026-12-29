@@ -90,3 +90,25 @@ def test_precondition_absente_nommee(depot, tmp_path, monkeypatch):
     PQ.construire(depot[0], tmp_path / "2.zip")
     with pytest.raises(PQ.PaquetRefuse, match="PRECONDITIONS_ABSENTES:module_absent"):
         PQ.installer(tmp_path / "2.zip", tmp_path / "P1")
+
+
+def test_documents_lus_embarques_et_traces_ecartees(depot, tmp_path):
+    """Un gros document n'entre que si le code le nomme ; les traces de sessions et le corpus de recherche n'entrent jamais, et le manifeste le dit."""
+    d, _ = depot
+    q = "P1_CONSOLIDATION/10_S19_F10_CLOSURE_COMPLEMENT/QUARANTAINE/data/native_memory/session.json"
+    for n, b in {"P1_CONSOLIDATION/07_VALIDATION/LOT/petit.json": b"{}", "P1_CONSOLIDATION/07_VALIDATION/LOT/gros_nomme.json": b"x" * (PQ.GROS + 1), "P1_CONSOLIDATION/07_VALIDATION/LOT/gros_ignore.json": b"x" * (PQ.GROS + 1), q: b"{}", next(iter(PQ.JAMAIS)) + "a.json": b"{}", "imports/noyau.py": b"x", PQ.RT + "/b.py": b"F = 'gros_nomme.json'"}.items():
+        (d / n).parent.mkdir(parents=True, exist_ok=True)
+        (d / n).write_bytes(b)
+    _git(d, "add", "."), _git(d, "commit", "-qm", "3"), PQ.construire(d, tmp_path / "1.zip")
+    m = PQ.lire_paquet(tmp_path / "1.zip")
+    assert {n.rsplit("/", 1)[1] for n in m["fichiers"] if not n.startswith(PQ.RT)} == {"petit.json", "gros_nomme.json"}
+    assert m["documents_non_embarques"]["nombre"] == 3 and [n.rsplit("/", 1)[1] for n in m["documents_non_embarques"]["autres"]] == ["gros_ignore.json"]
+
+
+def test_chemin_trop_long_refuse_avant_de_deplier(depot, tmp_path, monkeypatch):
+    PQ.construire(depot[0], tmp_path / "1.zip")
+    monkeypatch.setattr(PQ, "_chemins_longs", lambda: False)
+    r = tmp_path / ("x" * 200)
+    with pytest.raises(PQ.PaquetRefuse, match="CHEMIN_TROP_LONG"):
+        PQ.installer(tmp_path / "1.zip", r)
+    assert not list(r.glob("versions/*"))

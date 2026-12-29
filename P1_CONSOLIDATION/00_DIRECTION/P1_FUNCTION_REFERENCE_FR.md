@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (133 commandes)
+## Zone `fonctions` (147 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -461,6 +461,20 @@ Rejoue le test K1 avec la clé locale du Fondateur ; exige --confirmer.
 - **Preuves** : aucune écriture disque ; clé en mémoire seulement
 - **Effet** : LECTURE (clé déchiffrée en mémoire)
 - **Limites** : Rejeu à la seule initiative du Fondateur ; déjà réussi le 24/12/2026 (P1_FOUNDER_QUALIFICATIONS_V1.json). L'assistant ne la relance jamais.
+
+### `fonctions fondateur confiance`
+
+Montrer où K1 est cherché ; avec --confirmer, créer le dossier dédié, vide.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur confiance`
+- **Paramètres** : `--confirmer`
+- **Fonctions natives réutilisées** : obsidia_p1_trust_location_v1.verifier, obsidia_p1_trust_location_v1.preparer, obsidia_p1_trust_location_v1.permissions
+- **Résultat** : Emplacement, éléments présents, permissions
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Emplacement dans un dépôt, dans AppData ou redirigé ; dossier non vide ; code 2
+- **Preuves** : Présence des éléments, sans les lire
+- **Effet** : LECTURE ; crée un dossier vide avec --confirmer
+- **Limites** : Réservé au Fondateur. Aucune clé n'est lue, copiée ni créée.
 
 ### `fonctions fondateur finalite-qualifier`
 
@@ -1724,10 +1738,10 @@ Lister les témoins et la dernière ancre.
 
 ### `fonctions pilote observer`
 
-Relever les chantiers Git du poste sans rien modifier. Le relevé est confronté à l'historique Git et aux dossiers des campagnes, sauf --sans-acquis.
+Relever les chantiers Git du poste sans rien modifier. Le relevé est confronté à l'historique Git et aux dossiers des campagnes, sauf --sans-acquis. Avec --sans-contenu, aucun fichier n'est ouvert et aucune identité n'est affirmée ; --non-suivis compte aussi les fichiers hors Git.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] pilote observer`
-- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire); `--depot`; `--sans-sessions`; `--sans-acquis`
+- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire); `--depot`; `--sans-sessions`; `--sans-acquis`; `--sans-contenu`; `--non-suivis`; `--archive` (répétable)
 - **Fonctions natives réutilisées** : obsidia_p1_internal_pilot_v1.observer
 - **Résultat** : Relevé JSON : observé, déclaré, déduit, inconnu
 - **Préconditions** : Fichier de sortie neuf
@@ -1833,6 +1847,188 @@ Mener le parcours d'une organisation fictive (A à E) dans le service commun, ju
 - **Preuves** : Mission versionnée, journal chaîné
 - **Effet** : ÉCRIT dans --base (laboratoire)
 - **Limites** : Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Données et personnes fictives.
+
+### `fonctions accueil modele`
+
+Écrire une déclaration d'organisation fictive, à remplacer par la vôtre.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] accueil modele`
+- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire); `--cas` [COMMERCE|INDUSTRIE|ADMINISTRATION]
+- **Fonctions natives réutilisées** : obsidia_p1_operational01_data_v1.declaration
+- **Résultat** : Fichier JSON
+- **Préconditions** : Fichier de sortie neuf
+- **Refus et erreurs** : Fichier existant ; code 2
+- **Preuves** : Aucune
+- **Effet** : Écrit un fichier neuf
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Exemple fictif.
+
+### `fonctions accueil verifier`
+
+Contrôler une déclaration : chaque erreur est nommée, chaque manque signalé.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] accueil verifier`
+- **Paramètres** : `--base-de-donnees`; `declaration` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_operation_v1.verifier
+- **Résultat** : Recevable ou non, erreurs, signalements
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Référence inconnue, mandat sans fin, aucune personne pour approuver, donnée personnelle ; code 2
+- **Preuves** : Aucune
+- **Effet** : LECTURE seule
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Ne prouve pas l'exactitude de ce qui est déclaré.
+
+### `fonctions accueil accueillir`
+
+Créer l'organisation, ses acteurs, ses droits et son premier palier.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] accueil accueillir`
+- **Paramètres** : `--base-de-donnees`; `declaration` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_operation_v1.accueillir, obsidia_p1_operation_v1.compiler
+- **Résultat** : État ACCUEILLIE
+- **Préconditions** : Déclaration recevable
+- **Refus et erreurs** : Déclaration refusée ; organisation déjà accueillie autrement ; code 2
+- **Preuves** : Objets versionnés et journal
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Relancer la commande est sans danger. Aucune donnée personnelle : l'historique ne s'efface pas.
+
+### `fonctions maintenance etat`
+
+Lire la version de la base, son intégrité et son compteur.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] maintenance etat`
+- **Paramètres** : `--base-de-donnees`
+- **Fonctions natives réutilisées** : obsidia_p1_service_maintenance_v1.etat
+- **Résultat** : Schéma, intégrité, travailleurs, taille
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Base altérée ou plus récente que le programme ; code 2
+- **Preuves** : Toutes les chaînes relues
+- **Effet** : LECTURE seule
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD.
+
+### `fonctions maintenance migrer`
+
+Changer la version de la base, dans un sens ou dans l'autre.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] maintenance migrer`
+- **Paramètres** : `--base-de-donnees`; `--sauvegarde` (obligatoire); `--vers`
+- **Fonctions natives réutilisées** : obsidia_p1_service_maintenance_v1.migrer
+- **Résultat** : Versions de départ et d'arrivée, contenu comparé
+- **Préconditions** : Sauvegarde de l'état exact ; aucun travailleur actif
+- **Refus et erreurs** : Sauvegarde d'un autre état ; étape en cours ; contenu changé ; code 2
+- **Preuves** : Empreinte du contenu avant et après
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Interrompue, elle n'a pas eu lieu.
+
+### `fonctions maintenance revenir`
+
+Revenir à une sauvegarde dans un dossier neuf, sans rendre une autorité retirée depuis.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] maintenance revenir`
+- **Paramètres** : `--base-de-donnees`; `sauvegarde` (obligatoire); `nouveau_dossier` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_service_maintenance_v1.revenir, obsidia_p1_service_maintenance_v1.reporter_autorite, obsidia_p1_service_backup_v1.restaurer
+- **Résultat** : État à reconnaître, retraits reportés
+- **Préconditions** : Dossier neuf ; sauvegarde intègre
+- **Refus et erreurs** : Sauvegarde altérée ; dossier non vide ; code 2
+- **Preuves** : Report compté par genre
+- **Effet** : Écrit un dossier neuf
+- **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. L'état quitté reste intact. S'il est illisible, le report est dit non établi.
+
+### `fonctions paquet construire`
+
+Fabriquer le paquet d'exploitation depuis un commit : même commit, mêmes octets.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet construire`
+- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire); `--commit`
+- **Fonctions natives réutilisées** : obsidia_p1_package_v1.construire
+- **Résultat** : Fichier ZIP, empreinte, taille
+- **Préconditions** : Fichier de sortie neuf ; dépôt Git
+- **Refus et erreurs** : Commit inconnu ; fichier existant ; code 2
+- **Preuves** : Manifeste sha256 de chaque fichier
+- **Effet** : Écrit un fichier neuf ; Git en lecture seule
+- **Limites** : Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé.
+
+### `fonctions paquet verifier`
+
+Contrôler un paquet sans le déplier.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet verifier`
+- **Paramètres** : `--base-de-donnees`; `paquet` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_package_v1.lire_paquet
+- **Résultat** : Version, commit, dépendances, exclusions
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Fichier absent, ajouté ou changé ; chemin interdit ; code 2
+- **Preuves** : Manifeste recalculé
+- **Effet** : LECTURE seule
+- **Limites** : Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé.
+
+### `fonctions paquet installer`
+
+Installer dans un dossier choisi, sans réseau ni droit d'administrateur.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet installer`
+- **Paramètres** : `--base-de-donnees`; `paquet` (obligatoire); `racine` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_package_v1.installer
+- **Résultat** : Version installée, ce qui manque sur le poste
+- **Préconditions** : Dossier neuf ; Python 3.11 ou plus
+- **Refus et erreurs** : Paquet altéré ; dépendance absente ; dossier occupé ; chemin trop long ; code 2
+- **Preuves** : Fichiers comparés au manifeste
+- **Effet** : Écrit un dossier neuf
+- **Limites** : Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé. N'installe pas les dépendances Python.
+
+### `fonctions paquet mettre-a-jour`
+
+Passer à une version nouvelle ; la bascule est le dernier geste.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet mettre-a-jour`
+- **Paramètres** : `--base-de-donnees`; `paquet` (obligatoire); `racine` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_package_v1.mettre_a_jour, obsidia_p1_service_maintenance_v1.migrer, obsidia_p1_service_backup_v1.sauvegarder
+- **Résultat** : Étapes faites, sauvegarde, données conservées
+- **Préconditions** : Aucun travailleur actif
+- **Refus et erreurs** : Paquet altéré ; données non prêtes ou changées ; code 2
+- **Preuves** : Compteur et tête comparés
+- **Effet** : ÉCRITURE seulement dans le dossier nommé
+- **Limites** : Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé. Interrompue, la relancer.
+
+### `fonctions paquet revenir`
+
+Reprendre la version précédente sans toucher aux données.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet revenir`
+- **Paramètres** : `--base-de-donnees`; `racine` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_package_v1.revenir
+- **Résultat** : Version reprise
+- **Préconditions** : Version précédente intacte et capable de lire la base
+- **Refus et erreurs** : Base illisible par cette version ; aucune version précédente ; code 2
+- **Preuves** : Fichiers comparés au manifeste
+- **Effet** : ÉCRITURE seulement dans le dossier nommé
+- **Limites** : Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé.
+
+### `fonctions paquet etat`
+
+Dire si l'installation est conforme, modifiée ou en cours de mise à jour.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet etat`
+- **Paramètres** : `--base-de-donnees`; `racine` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_package_v1.etat
+- **Résultat** : État, version, écarts
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Non installé, modifié ou interrompu ; code 2
+- **Preuves** : Fichiers comparés au manifeste
+- **Effet** : LECTURE seule
+- **Limites** : Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé.
+
+### `fonctions paquet desinstaller`
+
+Retirer les fichiers du programme, en gardant les données.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet desinstaller`
+- **Paramètres** : `--base-de-donnees`; `racine` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_package_v1.desinstaller
+- **Résultat** : Nombre retiré, fichiers conservés
+- **Préconditions** : Installation présente
+- **Refus et erreurs** : Non installé ; code 2
+- **Preuves** : Seuls les fichiers identiques au manifeste sont retirés
+- **Effet** : ÉCRITURE seulement dans le dossier nommé
+- **Limites** : Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé. Les données et tout fichier modifié ou ajouté restent.
 
 ### `fonctions memoire creer`
 

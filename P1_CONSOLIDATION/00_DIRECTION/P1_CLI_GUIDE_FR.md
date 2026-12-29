@@ -219,3 +219,14 @@ Même service, mêmes missions. Organisations, personnes et logiciels de laborat
 - `fonctions metiers optimiser CONTRAT.json [--json]` : tables, indicateurs, contraintes et leviers d'un des quatorze domaines → propositions concurrentes ; rien n'est appliqué
 - `fonctions metiers inverser WORKFLOW.json|OUTIL.py` : revenir au besoin, pertes nommées
 - `fonctions metiers traduire BESOIN.json` accepte aussi les classes `APPLICATION`, `EVOLUER`, `OPTIMISER` et `COMPOSER`
+
+## Accueillir, maintenir, installer (P1-OPERATIONAL-01)
+
+Laboratoire : organisations fictives, KX108 répond HOLD. Guides : `P1_CONSOLIDATION/07_VALIDATION/P1_OPERATIONAL_01/15_GUIDE_EXPLOITANT.md`, `16_GUIDE_ADMINISTRATION.md`, `17_GUIDE_TRANSMISSION.md`.
+
+- `fonctions accueil modele --sortie D.json` · `verifier D.json` · `accueillir D.json` : entrée d'une organisation ; aucune donnée personnelle
+- `fonctions service appeler progression.lire|passer|revenir|suspendre|rouvrir …` : paliers ; `accueil.lire|identites|reviser|retirer`
+- `fonctions maintenance etat` · `migrer --sauvegarde S [--vers N]` · `revenir SAUVEGARDE DOSSIER_NEUF` : base du service
+- `fonctions paquet construire --sortie P1.zip` · `verifier` · `installer P1.zip DOSSIER` · `mettre-a-jour` · `revenir` · `etat` · `desinstaller` : ne pas publier le paquet, il contient des sources du noyau
+- `fonctions pilote observer … [--sans-contenu] [--non-suivis] [--archive INDEX.json]` : ce qui est conservé, où, et ce qui n'est pas établi
+- Réservé au Fondateur : `fonctions fondateur confiance [--confirmer]` montre ou crée, vide, le dossier de confiance

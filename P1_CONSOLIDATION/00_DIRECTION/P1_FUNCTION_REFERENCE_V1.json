@@ -71,6 +71,126 @@
  "schema": "P1_FUNCTION_REFERENCE_V1",
  "usage_pour_une_interface": "Une interface appelle ces commandes comme des fonctions non souveraines : elle transmet les paramètres, affiche les statuts et les refus (code 2) tels quels, n'invente aucune autorisation et ne contourne aucun HOLD. Elle ne décide rien (FRONTEND_AUTHORITY = NONE).",
  "zone_fonctions": {
+  "accueil accueillir": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] accueil accueillir",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_operation_v1.accueillir",
+    "obsidia_p1_operation_v1.compiler"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Relancer la commande est sans danger. Aucune donnée personnelle : l'historique ne s'efface pas.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "declaration",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Déclaration recevable",
+   "preuves": "Objets versionnés et journal",
+   "refus_et_erreurs": "Déclaration refusée ; organisation déjà accueillie autrement ; code 2",
+   "resume": "Créer l'organisation, ses acteurs, ses droits et son premier palier.",
+   "sortie": "État ACCUEILLIE"
+  },
+  "accueil modele": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] accueil modele",
+   "effet": "Écrit un fichier neuf",
+   "fonctions_natives": [
+    "obsidia_p1_operational01_data_v1.declaration"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Exemple fictif.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": [
+      "COMMERCE",
+      "INDUSTRIE",
+      "ADMINISTRATION"
+     ],
+     "defaut": "COMMERCE",
+     "drapeau": false,
+     "nom": "--cas",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier de sortie neuf",
+   "preuves": "Aucune",
+   "refus_et_erreurs": "Fichier existant ; code 2",
+   "resume": "Écrire une déclaration d'organisation fictive, à remplacer par la vôtre.",
+   "sortie": "Fichier JSON"
+  },
+  "accueil verifier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] accueil verifier",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_operation_v1.verifier"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Ne prouve pas l'exactitude de ce qui est déclaré.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "declaration",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "Aucune",
+   "refus_et_erreurs": "Référence inconnue, mandat sans fin, aucune personne pour approuver, donnée personnelle ; code 2",
+   "resume": "Contrôler une déclaration : chaque erreur est nommée, chaque manque signalé.",
+   "sortie": "Recevable ou non, erreurs, signalements"
+  },
   "ancrage contrat": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] ancrage contrat",
    "effet": "LECTURE",
@@ -437,6 +557,33 @@
    "resume": "Boucle du niveau 2 : observer, comprendre, diagnostiquer, proposer ; mesurer et réexaminer par comparaison ; décider/appliquer réservés.",
    "sortie": "constats (inconnus, preuves externes requises), propositions, comparaison au diagnostic précédent ; code 0"
   },
+  "fondateur confiance": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur confiance",
+   "effet": "LECTURE ; crée un dossier vide avec --confirmer",
+   "fonctions_natives": [
+    "obsidia_p1_trust_location_v1.verifier",
+    "obsidia_p1_trust_location_v1.preparer",
+    "obsidia_p1_trust_location_v1.permissions"
+   ],
+   "limites": "Réservé au Fondateur. Aucune clé n'est lue, copiée ni créée.",
+   "parametres": [
+    {
+     "aide": "créer le dossier dédié, vide et réservé à votre compte",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--confirmer",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "Présence des éléments, sans les lire",
+   "refus_et_erreurs": "Emplacement dans un dépôt, dans AppData ou redirigé ; dossier non vide ; code 2",
+   "resume": "Montrer où K1 est cherché ; avec --confirmer, créer le dossier dédié, vide.",
+   "sortie": "Emplacement, éléments présents, permissions"
+  },
   "fondateur finalite-qualifier": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] fondateur finalite-qualifier",
    "effet": "Écrit un reçu ; la clé n'est ni lue ni affichée par la CLI et ne signe rien",
@@ -560,6 +707,123 @@
    "refus_et_erreurs": "PRODUCT_REQUEST_FIELDS_INVALID ; _SCHEMA_UNSUPPORTED ; _<CHAMP>_INVALID",
    "resume": "Canonicalise une demande produit (candidat non autorisant) ; peut la sceller.",
    "sortie": "statut, raison, drapeaux ; fichier scellé avec --sortie"
+  },
+  "maintenance etat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] maintenance etat",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_service_maintenance_v1.etat"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "Toutes les chaînes relues",
+   "refus_et_erreurs": "Base altérée ou plus récente que le programme ; code 2",
+   "resume": "Lire la version de la base, son intégrité et son compteur.",
+   "sortie": "Schéma, intégrité, travailleurs, taille"
+  },
+  "maintenance migrer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] maintenance migrer",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_service_maintenance_v1.migrer"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Interrompue, elle n'a pas eu lieu.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "sauvegarde de l'état exact",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sauvegarde",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--vers",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Sauvegarde de l'état exact ; aucun travailleur actif",
+   "preuves": "Empreinte du contenu avant et après",
+   "refus_et_erreurs": "Sauvegarde d'un autre état ; étape en cours ; contenu changé ; code 2",
+   "resume": "Changer la version de la base, dans un sens ou dans l'autre.",
+   "sortie": "Versions de départ et d'arrivée, contenu comparé"
+  },
+  "maintenance revenir": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] maintenance revenir",
+   "effet": "Écrit un dossier neuf",
+   "fonctions_natives": [
+    "obsidia_p1_service_maintenance_v1.revenir",
+    "obsidia_p1_service_maintenance_v1.reporter_autorite",
+    "obsidia_p1_service_backup_v1.restaurer"
+   ],
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. L'état quitté reste intact. S'il est illisible, le report est dit non établi.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "sauvegarde",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "nouveau_dossier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Dossier neuf ; sauvegarde intègre",
+   "preuves": "Report compté par genre",
+   "refus_et_erreurs": "Sauvegarde altérée ; dossier non vide ; code 2",
+   "resume": "Revenir à une sauvegarde dans un dossier neuf, sans rendre une autorité retirée depuis.",
+   "sortie": "État à reconnaître, retraits reportés"
   },
   "memoire creer": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] memoire creer",
@@ -2747,6 +3011,283 @@
    "resume": "Révoque ou suspend (affectation) ou fait expirer plus tôt (délégation) un droit DÉCLARÉ ; permet aussi la levée d'une suspension.",
    "sortie": "nouvelle version ; l'état est visible par `organisation assignments --at` (REVOKED_DECLARED, SUSPENDED_DECLARED) ou `delegations --at` (EXPIRED_DECLARED) ; code 0"
   },
+  "paquet construire": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet construire",
+   "effet": "Écrit un fichier neuf ; Git en lecture seule",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.construire"
+   ],
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--sortie",
+     "obligatoire": true,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": "HEAD",
+     "drapeau": false,
+     "nom": "--commit",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Fichier de sortie neuf ; dépôt Git",
+   "preuves": "Manifeste sha256 de chaque fichier",
+   "refus_et_erreurs": "Commit inconnu ; fichier existant ; code 2",
+   "resume": "Fabriquer le paquet d'exploitation depuis un commit : même commit, mêmes octets.",
+   "sortie": "Fichier ZIP, empreinte, taille"
+  },
+  "paquet desinstaller": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet desinstaller",
+   "effet": "ÉCRITURE seulement dans le dossier nommé",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.desinstaller"
+   ],
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé. Les données et tout fichier modifié ou ajouté restent.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "racine",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Installation présente",
+   "preuves": "Seuls les fichiers identiques au manifeste sont retirés",
+   "refus_et_erreurs": "Non installé ; code 2",
+   "resume": "Retirer les fichiers du programme, en gardant les données.",
+   "sortie": "Nombre retiré, fichiers conservés"
+  },
+  "paquet etat": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet etat",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.etat"
+   ],
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "racine",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "Fichiers comparés au manifeste",
+   "refus_et_erreurs": "Non installé, modifié ou interrompu ; code 2",
+   "resume": "Dire si l'installation est conforme, modifiée ou en cours de mise à jour.",
+   "sortie": "État, version, écarts"
+  },
+  "paquet installer": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet installer",
+   "effet": "Écrit un dossier neuf",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.installer"
+   ],
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé. N'installe pas les dépendances Python.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "paquet",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "racine",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Dossier neuf ; Python 3.11 ou plus",
+   "preuves": "Fichiers comparés au manifeste",
+   "refus_et_erreurs": "Paquet altéré ; dépendance absente ; dossier occupé ; chemin trop long ; code 2",
+   "resume": "Installer dans un dossier choisi, sans réseau ni droit d'administrateur.",
+   "sortie": "Version installée, ce qui manque sur le poste"
+  },
+  "paquet mettre-a-jour": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet mettre-a-jour",
+   "effet": "ÉCRITURE seulement dans le dossier nommé",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.mettre_a_jour",
+    "obsidia_p1_service_maintenance_v1.migrer",
+    "obsidia_p1_service_backup_v1.sauvegarder"
+   ],
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé. Interrompue, la relancer.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "paquet",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "racine",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucun travailleur actif",
+   "preuves": "Compteur et tête comparés",
+   "refus_et_erreurs": "Paquet altéré ; données non prêtes ou changées ; code 2",
+   "resume": "Passer à une version nouvelle ; la bascule est le dernier geste.",
+   "sortie": "Étapes faites, sauvegarde, données conservées"
+  },
+  "paquet revenir": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet revenir",
+   "effet": "ÉCRITURE seulement dans le dossier nommé",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.revenir"
+   ],
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "racine",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Version précédente intacte et capable de lire la base",
+   "preuves": "Fichiers comparés au manifeste",
+   "refus_et_erreurs": "Base illisible par cette version ; aucune version précédente ; code 2",
+   "resume": "Reprendre la version précédente sans toucher aux données.",
+   "sortie": "Version reprise"
+  },
+  "paquet verifier": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] paquet verifier",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.lire_paquet"
+   ],
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "paquet",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "Manifeste recalculé",
+   "refus_et_erreurs": "Fichier absent, ajouté ou changé ; chemin interdit ; code 2",
+   "resume": "Contrôler un paquet sans le déplier.",
+   "sortie": "Version, commit, dépendances, exclusions"
+  },
   "parcours": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] parcours",
    "effet": "ÉCRIT dans --base (laboratoire)",
@@ -2900,12 +3441,42 @@
      "obligatoire": false,
      "positionnel": false,
      "repetable": false
+    },
+    {
+     "aide": "n'ouvrir aucun fichier de travail : noms et tailles seulement",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--sans-contenu",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "compter aussi les fichiers non suivis, sans les ouvrir",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--non-suivis",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "index d'archive JSON {nom, locale, distante, fichiers: [[chemin, taille]]}",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--archive",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": true
     }
    ],
    "preconditions": "Fichier de sortie neuf",
    "preuves": "Empreinte du dépôt avant et après",
    "refus_et_erreurs": "Fichier existant ; code 2",
-   "resume": "Relever les chantiers Git du poste sans rien modifier. Le relevé est confronté à l'historique Git et aux dossiers des campagnes, sauf --sans-acquis.",
+   "resume": "Relever les chantiers Git du poste sans rien modifier. Le relevé est confronté à l'historique Git et aux dossiers des campagnes, sauf --sans-acquis. Avec --sans-contenu, aucun fichier n'est ouvert et aucune identité n'est affirmée ; --non-suivis compte aussi les fichiers hors Git.",
    "sortie": "Relevé JSON : observé, déclaré, déduit, inconnu"
   },
   "projet affecter": {

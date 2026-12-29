@@ -1541,7 +1541,7 @@
    "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
   },
   "pilote observer": {
-   "resume": "Relever les chantiers Git du poste sans rien modifier. Le relevé est confronté à l'historique Git et aux dossiers des campagnes, sauf --sans-acquis.",
+   "resume": "Relever les chantiers Git du poste sans rien modifier. Le relevé est confronté à l'historique Git et aux dossiers des campagnes, sauf --sans-acquis. Avec --sans-contenu, aucun fichier n'est ouvert et aucune identité n'est affirmée ; --non-suivis compte aussi les fichiers hors Git.",
    "fonctions_natives": [
     "obsidia_p1_internal_pilot_v1.observer"
    ],
@@ -1651,6 +1651,181 @@
    "preuves": "Retour recompilé à l'identique pour un workflow",
    "effet": "LECTURE seule",
    "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Objectif, exemples et noms de rôles ne sont pas retrouvés."
+  },
+  "accueil modele": {
+   "resume": "Écrire une déclaration d'organisation fictive, à remplacer par la vôtre.",
+   "fonctions_natives": [
+    "obsidia_p1_operational01_data_v1.declaration"
+   ],
+   "sortie": "Fichier JSON",
+   "preconditions": "Fichier de sortie neuf",
+   "refus_et_erreurs": "Fichier existant ; code 2",
+   "preuves": "Aucune",
+   "effet": "Écrit un fichier neuf",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Exemple fictif."
+  },
+  "accueil verifier": {
+   "resume": "Contrôler une déclaration : chaque erreur est nommée, chaque manque signalé.",
+   "fonctions_natives": [
+    "obsidia_p1_operation_v1.verifier"
+   ],
+   "sortie": "Recevable ou non, erreurs, signalements",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Référence inconnue, mandat sans fin, aucune personne pour approuver, donnée personnelle ; code 2",
+   "preuves": "Aucune",
+   "effet": "LECTURE seule",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Ne prouve pas l'exactitude de ce qui est déclaré."
+  },
+  "accueil accueillir": {
+   "resume": "Créer l'organisation, ses acteurs, ses droits et son premier palier.",
+   "fonctions_natives": [
+    "obsidia_p1_operation_v1.accueillir",
+    "obsidia_p1_operation_v1.compiler"
+   ],
+   "sortie": "État ACCUEILLIE",
+   "preconditions": "Déclaration recevable",
+   "refus_et_erreurs": "Déclaration refusée ; organisation déjà accueillie autrement ; code 2",
+   "preuves": "Objets versionnés et journal",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Relancer la commande est sans danger. Aucune donnée personnelle : l'historique ne s'efface pas."
+  },
+  "maintenance etat": {
+   "resume": "Lire la version de la base, son intégrité et son compteur.",
+   "fonctions_natives": [
+    "obsidia_p1_service_maintenance_v1.etat"
+   ],
+   "sortie": "Schéma, intégrité, travailleurs, taille",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Base altérée ou plus récente que le programme ; code 2",
+   "preuves": "Toutes les chaînes relues",
+   "effet": "LECTURE seule",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD."
+  },
+  "maintenance migrer": {
+   "resume": "Changer la version de la base, dans un sens ou dans l'autre.",
+   "fonctions_natives": [
+    "obsidia_p1_service_maintenance_v1.migrer"
+   ],
+   "sortie": "Versions de départ et d'arrivée, contenu comparé",
+   "preconditions": "Sauvegarde de l'état exact ; aucun travailleur actif",
+   "refus_et_erreurs": "Sauvegarde d'un autre état ; étape en cours ; contenu changé ; code 2",
+   "preuves": "Empreinte du contenu avant et après",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Interrompue, elle n'a pas eu lieu."
+  },
+  "maintenance revenir": {
+   "resume": "Revenir à une sauvegarde dans un dossier neuf, sans rendre une autorité retirée depuis.",
+   "fonctions_natives": [
+    "obsidia_p1_service_maintenance_v1.revenir",
+    "obsidia_p1_service_maintenance_v1.reporter_autorite",
+    "obsidia_p1_service_backup_v1.restaurer"
+   ],
+   "sortie": "État à reconnaître, retraits reportés",
+   "preconditions": "Dossier neuf ; sauvegarde intègre",
+   "refus_et_erreurs": "Sauvegarde altérée ; dossier non vide ; code 2",
+   "preuves": "Report compté par genre",
+   "effet": "Écrit un dossier neuf",
+   "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. L'état quitté reste intact. S'il est illisible, le report est dit non établi."
+  },
+  "paquet construire": {
+   "resume": "Fabriquer le paquet d'exploitation depuis un commit : même commit, mêmes octets.",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.construire"
+   ],
+   "sortie": "Fichier ZIP, empreinte, taille",
+   "preconditions": "Fichier de sortie neuf ; dépôt Git",
+   "refus_et_erreurs": "Commit inconnu ; fichier existant ; code 2",
+   "preuves": "Manifeste sha256 de chaque fichier",
+   "effet": "Écrit un fichier neuf ; Git en lecture seule",
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé."
+  },
+  "paquet verifier": {
+   "resume": "Contrôler un paquet sans le déplier.",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.lire_paquet"
+   ],
+   "sortie": "Version, commit, dépendances, exclusions",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Fichier absent, ajouté ou changé ; chemin interdit ; code 2",
+   "preuves": "Manifeste recalculé",
+   "effet": "LECTURE seule",
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé."
+  },
+  "paquet installer": {
+   "resume": "Installer dans un dossier choisi, sans réseau ni droit d'administrateur.",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.installer"
+   ],
+   "sortie": "Version installée, ce qui manque sur le poste",
+   "preconditions": "Dossier neuf ; Python 3.11 ou plus",
+   "refus_et_erreurs": "Paquet altéré ; dépendance absente ; dossier occupé ; chemin trop long ; code 2",
+   "preuves": "Fichiers comparés au manifeste",
+   "effet": "Écrit un dossier neuf",
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé. N'installe pas les dépendances Python."
+  },
+  "paquet mettre-a-jour": {
+   "resume": "Passer à une version nouvelle ; la bascule est le dernier geste.",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.mettre_a_jour",
+    "obsidia_p1_service_maintenance_v1.migrer",
+    "obsidia_p1_service_backup_v1.sauvegarder"
+   ],
+   "sortie": "Étapes faites, sauvegarde, données conservées",
+   "preconditions": "Aucun travailleur actif",
+   "refus_et_erreurs": "Paquet altéré ; données non prêtes ou changées ; code 2",
+   "preuves": "Compteur et tête comparés",
+   "effet": "ÉCRITURE seulement dans le dossier nommé",
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé. Interrompue, la relancer."
+  },
+  "paquet revenir": {
+   "resume": "Reprendre la version précédente sans toucher aux données.",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.revenir"
+   ],
+   "sortie": "Version reprise",
+   "preconditions": "Version précédente intacte et capable de lire la base",
+   "refus_et_erreurs": "Base illisible par cette version ; aucune version précédente ; code 2",
+   "preuves": "Fichiers comparés au manifeste",
+   "effet": "ÉCRITURE seulement dans le dossier nommé",
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé."
+  },
+  "paquet etat": {
+   "resume": "Dire si l'installation est conforme, modifiée ou en cours de mise à jour.",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.etat"
+   ],
+   "sortie": "État, version, écarts",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Non installé, modifié ou interrompu ; code 2",
+   "preuves": "Fichiers comparés au manifeste",
+   "effet": "LECTURE seule",
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé."
+  },
+  "paquet desinstaller": {
+   "resume": "Retirer les fichiers du programme, en gardant les données.",
+   "fonctions_natives": [
+    "obsidia_p1_package_v1.desinstaller"
+   ],
+   "sortie": "Nombre retiré, fichiers conservés",
+   "preconditions": "Installation présente",
+   "refus_et_erreurs": "Non installé ; code 2",
+   "preuves": "Seuls les fichiers identiques au manifeste sont retirés",
+   "effet": "ÉCRITURE seulement dans le dossier nommé",
+   "limites": "Le paquet contient des sources du noyau : ne pas le publier. Essayé sur ce poste seulement, dans un dossier isolé. Les données et tout fichier modifié ou ajouté restent."
+  },
+  "fondateur confiance": {
+   "resume": "Montrer où K1 est cherché ; avec --confirmer, créer le dossier dédié, vide.",
+   "fonctions_natives": [
+    "obsidia_p1_trust_location_v1.verifier",
+    "obsidia_p1_trust_location_v1.preparer",
+    "obsidia_p1_trust_location_v1.permissions"
+   ],
+   "sortie": "Emplacement, éléments présents, permissions",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Emplacement dans un dépôt, dans AppData ou redirigé ; dossier non vide ; code 2",
+   "preuves": "Présence des éléments, sans les lire",
+   "effet": "LECTURE ; crée un dossier vide avec --confirmer",
+   "limites": "Réservé au Fondateur. Aucune clé n'est lue, copiée ni créée."
   }
  }
 }

@@ -186,12 +186,19 @@ def acquis(obs: dict, depot: str | None = None, *, declarations: list[dict] = ()
 
     def libres(n):
         """Fichiers non suivis : jamais ouverts. Nom et taille seulement."""
-        w, l = wts.get(n), []
-        for x in g(w["chemin"], "status", "--porcelain", "--untracked-files=all").splitlines() if w and w["present"] else []:
-            if x.startswith("?? ") and (p := Path(w["chemin"]) / x[3:].strip('"')).is_file():
-                l.append({"fichier": x[3:].strip('"'), "taille": p.stat().st_size, "objets": set()})
+        w, l, imbriques, illisibles = wts.get(n), [], 0, 0
+        for x in g(w["chemin"], "status", "--porcelain", "-z", "--untracked-files=all").split("\0") if w and w["present"] else []:
+            if not x.startswith("?? "):
+                continue
+            p = Path(w["chemin"]) / x[3:]
+            if p.is_file():
+                l.append({"fichier": x[3:], "taille": p.stat().st_size, "objets": set()})
+            elif x.endswith("/"):                                             # Git ne donne que le dossier : ce qu'il contient n'est pas compté, donc pas établi
+                imbriques += 1
+            else:
+                illisibles += 1
         r = conservation(g, depot, l, [y for y in toutes if y["conservation"]], archives=archives)
-        return {**resumer_conservation(r), "exemples_non_etablis": [y["fichier"] for y in r if y["correspondance"] == "NON_ETABLIE"][:5]}
+        return {**resumer_conservation(r), "depots_imbriques_non_examines": imbriques, "illisibles": illisibles, "exemples_non_etablis": [y["fichier"] for y in r if y["correspondance"] == "NON_ETABLIE"][:5]}
     anciens = [n for n, c in ch.items() if c["modifies_non_commites"]]
     noms, docs = [n for n, c in ch.items() if len(n) > 8], {}
     base = documents or Path(depot) / "P1_CONSOLIDATION" / "07_VALIDATION"

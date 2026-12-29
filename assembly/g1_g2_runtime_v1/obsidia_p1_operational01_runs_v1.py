@@ -258,12 +258,14 @@ def installation(ancien: str = "549f340", neuf: str = "HEAD") -> dict:
     import os
     import subprocess
 
+    from concurrent.futures import ThreadPoolExecutor
+
     import obsidia_p1_package_v1 as PQ
     t0, depot = time.time(), Path(__file__).resolve().parents[2]
     with tempfile.TemporaryDirectory(prefix="p1ins_", ignore_cleanup_errors=True) as t:
         t = Path(t)
-        a, b = PQ.construire(depot, t / "a.zip", commit=ancien), PQ.construire(depot, t / "b.zip", commit=neuf)
-        b2 = PQ.construire(depot, t / "b2.zip", commit=neuf)
+        with ThreadPoolExecutor(3) as ex:
+            a, b, b2 = ex.map(lambda x: PQ.construire(depot, t / x[0], commit=x[1]), (("a.zip", ancien), ("b.zip", neuf), ("b2.zip", neuf)))
         r = t / "un dossier avec espaces" / "P1"
         r.parent.mkdir()
         i = PQ.installer(t / "a.zip", r)
@@ -285,7 +287,7 @@ def installation(ancien: str = "549f340", neuf: str = "HEAD") -> dict:
         for e in PQ.ETAPES[:-1]:
             p = subprocess.run([sys.executable, "-c", tue, str(Path(__file__).resolve().parent), str(t / "b.zip"), str(r), e], env={**os.environ, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True, text=True)
             x = PQ.etat(r)
-            arrets[e] = {"processus_tue": p.returncode == 9, "etat": x["etat"], "version_servie_inchangee": x["version"] == i["version"], "donnees_lisibles": PQ._p1(r, x["version"], lire, str(base)).get("etat") == avant["etat"]}
+            arrets[e] = {"processus_tue": p.returncode == 9, "etat": x["etat"], "suite": x["suite"], "version_servie_inchangee": x["version"] == i["version"], "donnees_lisibles": PQ._p1(r, x["version"], lire, str(base)).get("etat") == avant["etat"]}
         maj = PQ.mettre_a_jour(t / "b.zip", r)
         apres = PQ._p1(r, maj["vers"], lire, str(base))
         cmds |= {"maintenance etat": p1("fonctions", "maintenance", "etat"), "accueil modele": p1("fonctions", "accueil", "modele", "--sortie", str(t / "acc.json")), "accueil verifier": p1("fonctions", "accueil", "verifier", str(t / "acc.json")), "accueil accueillir": p1("fonctions", "accueil", "accueillir", str(t / "acc.json")), "progression": p1("fonctions", "service", "appeler", "progression.lire", "--organisation", "org:o1-librairie", "--acteur", "actor:ada"),

@@ -135,6 +135,14 @@ def test_sans_lire_le_contenu_aucune_identite_n_est_affirmee(depot, monkeypatch)
     assert a["statut"] == "NON_ETABLI" and a["fait"] == 0
 
 
+def test_un_depot_imbrique_est_compte_et_non_passe_sous_silence(depot):
+    (depot / "dedans").mkdir()
+    _git(depot / "dedans", "init", "-q"), (depot / "dedans" / "f.txt").write_text("x"), _git(depot / "dedans", "add", "."), _git(depot / "dedans", "commit", "-qm", "0")
+    (depot / "été.txt").write_text("x")
+    n = _acquis(depot, lire_contenu=False, non_suivis=True)[1]["non_suivis"]["chantier-un"]
+    assert (n["fichiers"], n["depots_imbriques_non_examines"], n["illisibles"]) == (3, 1, 0)
+
+
 def test_archive_par_index_ne_vaut_jamais_preuve_de_contenu(depot):
     ar = [{"nom": "archive-fictive", "distante": True, "fichiers": [["b.txt", 12]]}]
     q = _acquis(depot, archives=ar)[1]

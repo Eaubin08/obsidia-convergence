@@ -7,14 +7,12 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
-import io
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-import tarfile
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,7 +20,14 @@ from pathlib import Path
 RT = "assembly/g1_g2_runtime_v1"
 SCHEMA = "P1_PAQUET_D_EXPLOITATION_V1"
 EXCLUS = (RT + "/tests/", RT + "/candidate_artifacts/", RT + "/apps/p1_governance_console/tests/")
-GARDES = (RT + "/tests/integration/test_p1_admin_cli_v1.py",)                 # le seul essai embarqué : le rejeu personnel K1
+GARDES = (RT + "/tests/integration/test_p1_admin_cli_v1.py",                  # le seul essai embarqué : le rejeu personnel K1
+          "candidate/codex2_tinygrad_reverse/references/kernel_native_action_search_index/c515_abi/agent_obsidure.py")      # comparé par l'état de réunification
+DOCUMENTS = ("P1_CONSOLIDATION/", "candidate/codex2_tinygrad_reverse/obsidia_codex2/")      # lus par le runtime : constitution, preuves des lots, quarantaine F10, analyseur de Codex 2
+V, Q = "P1_CONSOLIDATION/07_VALIDATION/", "P1_CONSOLIDATION/10_S19_F10_CLOSURE_COMPLEMENT/"
+JAMAIS = {V + "P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/": "corpus de recherche, lu par les seuls outils de campagne", V + "P1_FUNCTIONAL_CLOSURE_REQUAL_20261213/": "bancs d'essai anciens",
+          Q + "QUARANTAINE/data/native_memory/": "traces de sessions", Q + "DEMO_ENV/": "environnement de démonstration", Q + "SOURCE_B/": "copie de source"}
+NON_LUS = (".pyc", ".zip", ".log", ".png", ".whl", ".tgz")
+GROS = 1_000_000
 REQUIS = {"cryptography": "signatures et identités de laboratoire", "jsonschema": "contrats"}
 FACULTATIFS = {"fastapi": "API locale", "uvicorn": "API locale", "pydantic": "API locale", "httpx": "connecteurs", "mcp": "connecteurs MCP", "docx": "documents produits", "lxml": "traducteurs", "psutil": "mesures de charge", "pytest": "rejeu K1 personnel"}
 LANCEUR = '''"""Lanceur P1 : lit la version courante, garde toutes les données dans donnees/, n'ouvre aucun port."""
@@ -52,8 +57,27 @@ def _canon(v) -> bytes:
     return json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 
 
-def _garder(n: str) -> bool:
-    return n in GARDES or not (n.startswith(EXCLUS) or n.endswith((".pyc", ".zip")) or "/__pycache__/" in n)
+def _garder(n: str, taille: int, code: str) -> bool:
+    """Runtime sans ses essais, et documents qu'il lit. Un document de plus de 1 Mo n'entre que si le code le nomme, ou s'il appartient à une livraison BUILD vérifiée en bloc."""
+    if n in GARDES:
+        return True
+    if n.endswith(NON_LUS) or n.startswith((*EXCLUS, *JAMAIS)):
+        return False
+    if n.startswith(RT + "/"):
+        return True
+    if not n.startswith(DOCUMENTS) and not ("/" not in n and n.endswith(".md")):
+        return False
+    return taille <= GROS or "/P1_PRODUCT_BUILD" in n or n.rsplit("/", 1)[-1] in code
+
+
+def _objets(g, noms: list[str], ids: dict) -> dict:
+    """Octets exacts du commit : ni conversion de fins de ligne, ni filtre."""
+    b, out, i = g("cat-file", "--batch", entree="".join(ids[n] + "\n" for n in noms).encode()).stdout, {}, 0
+    for n in noms:
+        f = b.index(b"\n", i)
+        t = int(b[i:f].split()[2])
+        out[n], i = b[f + 1:f + 1 + t], f + 2 + t
+    return out
 
 
 # ───────────── construire ─────────────
@@ -62,20 +86,26 @@ def construire(depot: str | Path, sortie: str | Path, *, commit: str = "HEAD") -
     z = Path(sortie)
     if z.exists():
         raise PaquetRefuse("PAQUET_DEJA_PRESENT")
-    g = lambda *a: subprocess.run(["git", "--no-optional-locks", "-C", str(depot), *a], capture_output=True)  # noqa: E731
+    g = lambda *a, entree=None: subprocess.run(["git", "--no-optional-locks", "-C", str(depot), *a], input=entree, capture_output=True)  # noqa: E731
     p = g("rev-parse", "--verify", commit + "^{commit}")
     if p.returncode:
         raise PaquetRefuse("COMMIT_INCONNU")
-    c = p.stdout.decode().strip()
-    chemins = [x for x in (RT, "P1_CONSOLIDATION/00_DIRECTION", "P1_CONSOLIDATION/07_VALIDATION/P1_OPERATIONAL_01") if g("cat-file", "-e", f"{c}:{x}").returncode == 0]
-    t = subprocess.run(["git", "--no-optional-locks", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-C", str(depot), "archive", "--format=tar", c, *chemins], capture_output=True)
-    if t.returncode:
-        raise PaquetRefuse("ARCHIVE_IMPOSSIBLE")
-    with tarfile.open(fileobj=io.BytesIO(t.stdout)) as tar:
-        fs = {m.name: tar.extractfile(m).read() for m in tar.getmembers() if m.isfile() and _garder(m.name)}
+    c, ids, tailles = p.stdout.decode().strip(), {}, {}
+    for l in g("ls-tree", "-r", "-l", "-z", "--full-tree", c).stdout.decode("utf-8").split("\0"):
+        m = l.split("\t", 1)[0].split()
+        if l and m[1] == "blob" and m[0] != "120000":
+            ids[l.split("\t", 1)[1]], tailles[l.split("\t", 1)[1]] = m[2], int(m[3])
+    sources = [n for n in ids if n.startswith(RT + "/") and n.endswith(".py") and not n.startswith(EXCLUS)]
+    if not sources:
+        raise PaquetRefuse("RUNTIME_ABSENT_DU_COMMIT")
+    fs = _objets(g, sources, ids)
+    code = b"\n".join(fs.values()).decode("utf-8", "replace")
+    pris = [n for n in ids if _garder(n, tailles[n], code)]
+    fs |= _objets(g, [n for n in pris if n not in fs], ids)
+    ecartes = [n for n in ids if n.startswith(DOCUMENTS) and n not in fs]
     x = re.search(rb"^VERSION, LISIBLES = (\d+), \(([\d, ]+)\)", fs.get(RT + "/obsidia_p1_service_store_v1.py", b""), re.M)      # ce que CE commit sait lire ; avant la numérotation : schéma 1
     vs, lis = (int(x[1]), [int(y) for y in x[2].split(b",") if y.strip()]) if x else (1, [1])
-    corps = {"schema": SCHEMA, "commit": c, "schema_de_la_base": vs, "schemas_lisibles": lis, "python_minimum": [3, 11], "requis": REQUIS, "facultatifs": FACULTATIFS, "fichiers": {n: [len(b), _h(b)] for n, b in sorted(fs.items())}, "exclus": list(EXCLUS), "diffusion": "NE_PAS_PUBLIER : contient des sources du noyau", "autorisation_de_production": False}
+    corps = {"schema": SCHEMA, "commit": c, "schema_de_la_base": vs, "schemas_lisibles": lis, "python_minimum": [3, 11], "requis": REQUIS, "facultatifs": FACULTATIFS, "fichiers": {n: [len(b), _h(b)] for n, b in sorted(fs.items())}, "exclus": list(EXCLUS), "documents_non_embarques": {"nombre": len(ecartes), "octets": sum(tailles[n] for n in ecartes), "dossiers": JAMAIS, "autres": sorted(n for n in ecartes if not n.startswith(tuple(JAMAIS)))}, "diffusion": "NE_PAS_PUBLIER : contient des sources du noyau", "autorisation_de_production": False}
     m = {**corps, "version": f"p1-{c[:12]}", "sha256": _h(_canon(corps))}
     tmp = z.with_name(z.name + ".partiel")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as a:
@@ -123,7 +153,21 @@ def _lire(f: Path):
     return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else None
 
 
+def _chemins_longs() -> bool:
+    if os.name != "nt":
+        return True
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\FileSystem") as k:
+            return bool(winreg.QueryValueEx(k, "LongPathsEnabled")[0])
+    except OSError:
+        return False
+
+
 def _deplier(z: Path, m: dict, r: Path) -> Path:
+    n = len(str(r.absolute())) + len(m["version"]) + 20 + max(map(len, m["fichiers"]))
+    if n > 259 and not _chemins_longs():
+        raise PaquetRefuse(f"CHEMIN_TROP_LONG:{n} ; choisir un dossier plus court, par exemple C:\\P1")
     d, tmp = r / "versions" / m["version"], r / "versions" / (m["version"] + ".partiel")
     if d.exists():
         if ecarts(r, m["version"]):
@@ -262,7 +306,7 @@ def etat(racine: str | Path) -> dict:
     if c is None:
         return {"etat": "NON_INSTALLE"}
     x = ecarts(r)
-    return {"etat": "MISE_A_JOUR_INTERROMPUE" if i else "MODIFIE" if x else "CONFORME", "version": c["version"], "commit": c["commit"], "precedentes": [p["version"] for p in c["precedentes"]], "ecarts": x[:10], "interrompue": i, "suite": "relancer la mise à jour ; la version courante reste utilisable" if i else None}
+    return {"etat": "MISE_A_JOUR_INTERROMPUE" if i else "MODIFIE" if x else "CONFORME", "version": c["version"], "commit": c["commit"], "precedentes": [p["version"] for p in c["precedentes"]], "ecarts": x[:10], "interrompue": i, "suite": None if not i else "base déjà migrée : relancer la mise à jour avant tout autre usage" if "MIGRE" in i["faites"] else "relancer la mise à jour ; la version courante reste utilisable"}
 
 
 def desinstaller(racine: str | Path) -> dict:
