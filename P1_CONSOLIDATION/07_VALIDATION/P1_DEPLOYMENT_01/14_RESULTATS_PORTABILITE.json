@@ -1,15 +1,28 @@
 {
-  "schema": "P1_DEPLOYMENT_01_PORTABILITE_V1",
-  "installation_isolee_locale": {
-    "etat": "INSTALLE",
+  "schema": "P1_DEPLOYMENT_01_PORTABILITE_V2",
+  "installation_isolee_portable": {
+    "etat": "CONFORME",
     "version": "p1-b54acc7b2872",
     "ecarts": [],
-    "maintenance_etat_rc": 0,
-    "schema_base": 2,
     "integre": true
   },
-  "machine_cible_externe": {
-    "etat": "ATTENTE_MACHINE_EXTERNE",
-    "note": "Aucune machine externe disponible dans cette session ; aucun résultat externe inventé."
+  "installation_physique_fixe": {
+    "machine": "fixe (C:\\Users\\Aubin\\P1_DEPLOYMENT_01_RUNTIME)",
+    "kit": "C:\\Users\\Aubin\\Desktop\\P1_KIT_DEPLOYMENT_01",
+    "archive": "P1_runtime_b54acc7.zip",
+    "sha256": "0245c444db97816fd37455ea6d450baf169cb1875724f4c56cb314187caa3ae8",
+    "fichiers": 2764,
+    "version": "p1-b54acc7b2872",
+    "commit_source": "b54acc7b2872d4a8f3b91a8594b8f0a799e60fc7",
+    "verification_installation": "CONFORME"
+  },
+  "rejeu_portabilite_d03": {
+    "script": "13_REJEU_PORTABILITE.ps1",
+    "suites": [
+      "tests/integration/test_p1_reception_transition01_v1.py",
+      "tests/integration/test_p1_qualification02_transport_v1.py",
+      "tests/integration/test_p1_qualification02_restauration_v1.py"
+    ],
+    "regle_execution_fixe": "Ne pas injecter les tests dans C:\\Users\\Aubin\\P1_DEPLOYMENT_01_RUNTIME (invaliderait le manifeste). Exécuter depuis un espace de qualification isolé au commit b54acc7b2872d4a8f3b91a8594b8f0a799e60fc7 ; sans confinement WSL démontré sur le fixe, les essais WSL de test_p1_reception_transition01_v1.py sont ignorés (skip) sans modifier WSL ni les services système."
   }
 }

@@ -1,12 +1,28 @@
 {
-  "schema": "P1_DEPLOYMENT_01_RESULTATS_C26_V1",
-  "niveau_atteint": "C26_LOCAL_LABORATOIRE",
-  "separation_physique": "ATTENTE_MACHINE_EXTERNE",
-  "independance_administrative": "ATTENTE_INTERVENTION",
-  "reconnaissance_fondateur": "NON_EXECUTE",
-  "essais_physiques_machine_externe": {
-    "etat": "NON_EXECUTE",
-    "raison": "Seconde machine physique non connectée/fournie dans cette session."
+  "schema": "P1_DEPLOYMENT_01_RESULTATS_C26_V2",
+  "niveau_atteint": "C26_PHYSIQUEMENT_SEPARE",
+  "separation_physique": "DEMONTRÉE (portable + fixe, échanges de fichiers signés)",
+  "independance_administrative": "ATTENTE_INTERVENTION (les deux machines appartiennent au Fondateur)",
+  "reconnaissance_fondateur": "NON_EXECUTE (témoin successeur révoqué en fin d'exercice)",
+  "verdicts_observes": [
+    "TEMOIN_DEJA_ACTIF",
+    "TEMOIN_REMPLACE",
+    "COUNTER_NOT_INCREASING_ROLLBACK_SUSPECTED",
+    "TEMOIN_REVOQUE",
+    "INCONNU"
+  ],
+  "divergence_nomenclature_preuve_alteree": {
+    "verdict_reel": "INDETERMINE",
+    "motif": "attestation illisible ou signature fausse",
+    "admissible": false,
+    "libelle_initialement_prevu": "ETAT_DU_TEMOIN_ALTERE",
+    "analyse": "Refus sûr et conforme ; simple divergence de libellé, aucune régression fonctionnelle."
   },
-  "essais_laboratoire_locaux": "REUSSIS (repris de QUALIFICATION-02 G08, G09, G10, G36)"
+  "incidents_procedure_conserves": [
+    "Tentative de restauration dans un dossier non vide, refusée.",
+    "Exécution d'une commande de témoin sur le portable au lieu du fixe.",
+    "Tentative d'ancrage du successeur au compteur 2, refusée par le seuil historique (contre-épreuve supplémentaire de conservation du seuil après remplacement).",
+    "Correction par progression métier native au compteur 3."
+  ],
+  "manifeste_preuves": "PREUVES/MANIFESTE_PREUVES_C26_PHYSIQUES.json"
 }
