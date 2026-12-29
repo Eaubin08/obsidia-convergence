@@ -8,4 +8,4 @@ Rien n'est engagé sans décision du Fondateur.
 4. **Réunification par rôle.** Donner à P1 des cas d'essai communs à deux organes, pour comparer leur comportement et non leur texte.
 5. **Avis Sigma métier.** Étudier un avis dont les règles portent sur un dossier métier, toujours consultatif.
 6. **C26 et sécurité.** Essai sur une seconde machine, puis revue extérieure.
-7. **Référence des 105 dispositions.** Trancher DV-03 et aligner le CSV.
+7. **Référence des 105 dispositions.** Aligner l'inventaire interne du runtime sur l'état officiel S31 (DV-03).

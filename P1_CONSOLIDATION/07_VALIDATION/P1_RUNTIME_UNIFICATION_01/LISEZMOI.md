@@ -28,7 +28,7 @@ Les acquisitions de FUNCTIONAL et d'EXPLOITATION fonctionnent dans un seul runti
 | Non-régression, assertions adaptées | `NON_REGRESSION.json`, `ESSAIS.json` |
 | Métriques | `METRIQUES.json` |
 | 15 fonctions, 27 capacités | `MATRICE_15_27.json` |
-| 105 dispositions, garanties | `GARANTIES.json` |
+| 105 dispositions, garanties | `GARANTIES.json`, à lire avec `DV-03` : l'état officiel est S31 |
 | Commandes | `COMMANDES.md` |
 | Limites et points réservés au Fondateur | `LIMITES.md` |
 | Pilote Obsidia | `PILOTE_OBSIDIA.json`, `DECLARATIONS_FONDATEUR.json` |

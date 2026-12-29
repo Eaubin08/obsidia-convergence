@@ -11,6 +11,7 @@
 - **Sigma.** Son avis natif bloque tout dossier métier pour des motifs de construction logicielle ; seuls les signalements propres au dossier sont utiles ici.
 - **Optimisation.** Une famille mesurée, l'ordre des étapes. Aucun gain économique établi.
 - **Un essai a échoué une fois** pendant que les sources changeaient, sans cause établie : voir `incident` dans `NON_REGRESSION.json`.
+- **105 dispositions.** L'état officiel est S31 : 105 démontrées en laboratoire, 0 preuve formelle, non ratifiées. `GARANTIES.json` recopie un inventaire interne plus ancien (8 démontrées), à aligner (`DV-03`).
 - **Cinq échecs historiques** restent ouverts, inchangés depuis avant FUNCTIONAL-01.
 
 ## Réservé au Fondateur
@@ -20,6 +21,5 @@
 3. Revue de sécurité indépendante.
 4. Les propositions encore ouvertes du pilote : `PILOTE_OBSIDIA.json`.
 5. Le conflit de 54 fichiers entre canon et UI-R03 : relevé, non résolu.
-6. Les 105 dispositions : le CSV de référence les dit toutes démontrées, FUNCTIONAL-02 en compte 8 (`DV-03`).
 
 FREEZE, RELEASE, VOIE_B et ECOM restent en HOLD.
