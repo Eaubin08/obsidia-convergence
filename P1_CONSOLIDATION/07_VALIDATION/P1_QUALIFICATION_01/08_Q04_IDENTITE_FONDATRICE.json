@@ -1,0 +1,153 @@
+{
+ "schema": "P1_QUALIFICATION_01_Q04_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "lot": "Q04",
+ "nom": "Identité fondatrice",
+ "garanties": {
+  "G12": {
+   "lot": "Q04",
+   "affirmation": "Le module couvert par le reçu K1 est inchangé, octet pour octet.",
+   "implementation": [
+    "scripts/obsidia_governed_apply_v0.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_end_to_end_v1::test_recu_de_finalite_perime_des_que_le_module_change",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [],
+   "preuves": [
+    "P10"
+   ],
+   "hypotheses": [],
+   "limite": "le reçu est local et non signé ; le rejeu du 29/12/2026 est déclaré par le Fondateur, non observé ici",
+   "risque": "R07",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  },
+  "G13": {
+   "lot": "Q04",
+   "affirmation": "Un mandat C655, son ancrage C675 et sa résolution C875 suivent révocation, expiration et changement.",
+   "implementation": [
+    "scripts/obsidia_constitutional_jurisdiction_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P02",
+    "P19",
+    "P20"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent"
+   ],
+   "limite": "registrar candidat : aucune autorité reconnue",
+   "risque": "R08",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "voir PREUVES/ESSAIS_SOUVERAINS.json, liste des fichiers",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  },
+  "G14": {
+   "lot": "Q04",
+   "affirmation": "Posséder une clé n'ouvre aucune autorité souveraine.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_operational01_operation_v1::test_identite_declaree_authentifiee_et_autorite_ne_se_confondent_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_aucune_entree_ne_porte_une_autorisation",
+     "cas": 7,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P18",
+    "P27"
+   ],
+   "hypotheses": [],
+   "limite": "identité civile et reconnaissance fondatrice non établies",
+   "risque": "R08",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  }
+ },
+ "blocage": {
+  "cause_exacte": "identité civile et racine non reconnues",
+  "garanties_concernees": [
+   "G13",
+   "G14"
+  ],
+  "acquisition_existante": "possession de clé établie, K1 déclaré PASS, mandats éprouvés",
+  "action_necessaire": "décider des questions 4 à 6 du document 24",
+  "personne_ou_machine": "le Fondateur, un émetteur d'identité",
+  "critere_de_resolution": "acte personnel de reconnaissance conservé avec sa preuve"
+ },
+ "qualification_independante": "NON REALISEE",
+ "quatre_niveaux": {
+  "authentification_cryptographique": "ETABLIE : possession locale d'une clé",
+  "identification_civile": "NON ETABLIE",
+  "reconnaissance_fondatrice": "NON ETABLIE : root_recognized = false",
+  "reconnaissance_constitutionnelle": "NON ETABLIE : Constitution V0.3 candidate"
+ },
+ "k1": {
+  "declare_par_le_fondateur": "PASS, finalité 5/5, 172/172, CONFORME, 29/12/2026",
+  "constate_ici": "module inchangé ; pièces absentes de ce poste au moment du contrôle ; rejeu non observé",
+  "module_sha256": "f6c102aced68dfe696b73e75f0f9b27085bed33c5ae0a5e7baf4bebc4f32c93d",
+  "recu": "P1_FUNCTIONAL_02/RECU_K1_FINALITE.json, inchangé"
+ },
+ "correspondances": [
+  {
+   "objet": "reçu K1",
+   "porte_sur": "un module, une date, un essai",
+   "ne_porte_pas_sur": "une identité civile, une autorité"
+  },
+  {
+   "objet": "identité inscrite",
+   "porte_sur": "une clé et une organisation",
+   "ne_porte_pas_sur": "la personne civile"
+  },
+  {
+   "objet": "mandat C655",
+   "porte_sur": "un rôle, une portée, une durée",
+   "ne_porte_pas_sur": "l'autorisation d'une opération"
+  },
+  {
+   "objet": "décision d'une personne",
+   "porte_sur": "une étape de mission précise",
+   "ne_porte_pas_sur": "un effet réel : KX108 seul"
+  }
+ ],
+ "decisions_personnelles": "24_DECISIONS_FONDATEUR.md"
+}

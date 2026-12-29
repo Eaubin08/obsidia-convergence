@@ -1,0 +1,179 @@
+{
+ "schema": "P1_QUALIFICATION_01_Q02_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "lot": "Q02",
+ "nom": "C26, anti-retour-arrière",
+ "garanties": {
+  "G08": {
+   "lot": "Q02",
+   "affirmation": "Un témoin refuse seul un recul, une divergence ou une rupture d'historique.",
+   "implementation": [
+    "p1_temoin_portable_v1.py",
+    "obsidia_p1_witness_registry_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_trois_ancres_puis_continuite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_le_temoin_refuse_seul_recul_divergence_et_rupture",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_deux_demandes_simultanees_ne_font_pas_signer_deux_histoires",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_ecriture_du_temoin_interrompue",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03",
+    "P05"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent",
+    "l'état du témoin n'est pas restauré avec celui de P1"
+   ],
+   "limite": "les essais font tourner le témoin sur ce poste : aucune indépendance",
+   "risque": "R05",
+   "modification": "verrou entre processus",
+   "formel": "modèle : une_seule_histoire, toute_suite_croissante",
+   "defaut_constate": "trois histoires signées sous le même numéro",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle",
+    "formelle"
+   ]
+  },
+  "G09": {
+   "lot": "Q02",
+   "affirmation": "Une ancienne réponse du témoin, rejouée, ne prouve plus la fraîcheur.",
+   "implementation": [
+    "obsidia_p1_witness_registry_v1.py",
+    "p1_temoin_portable_v1.py",
+    "obsidia_p1_service_backup_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_sauvegarde_ancienne_refusee_par_le_temoin",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_une_vieille_declaration_rejouee_ne_legitime_pas_une_restauration_ancienne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_defi_sauvegarde_puis_restaure_ne_revaut_rien",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_defi_ne_sert_qu_une_fois_n_attend_pas_et_ne_se_transpose_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_temoin_revenu_en_arriere_est_vu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03",
+    "P05"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent"
+   ],
+   "limite": "une copie brute du dossier, faite hors de la commande `restaurer`, ramène ses défis en attente : en demander un neuf",
+   "risque": "R05",
+   "modification": "défi à usage unique signé par le témoin ; défis en attente effacés à la restauration",
+   "formel": "modèle : un_defi_ne_sert_qu_une_fois",
+   "defaut_constate": "une vieille déclaration légitimait une vieille sauvegarde",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle",
+    "formelle"
+   ]
+  },
+  "G10": {
+   "lot": "Q02",
+   "affirmation": "Un témoin se remplace, se révoque ou manque sans réactiver une autorité ni bloquer P1 en silence.",
+   "implementation": [
+    "obsidia_p1_witness_registry_v1.py",
+    "obsidia_p1_service_backup_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_remplacement_avec_et_sans_continuite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_temoin_revoque_ou_muet_puis_restauration",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [],
+   "limite": "passer outre un témoin reste possible à l'opérateur, et reste écrit",
+   "risque": "R05",
+   "modification": "témoins écartés inscrits au reçu",
+   "formel": "",
+   "defaut_constate": "l'écart n'était pas écrit",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  }
+ },
+ "blocage": {
+  "cause_exacte": "aucun témoin hors de ce poste",
+  "garanties_concernees": [
+   "G08",
+   "G09"
+  ],
+  "acquisition_existante": "programme témoin portable, protocole, verdicts de refus",
+  "action_necessaire": "suivre le document 18",
+  "personne_ou_machine": "une machine indépendante et la personne qui la tient",
+  "critere_de_resolution": "une restauration ancienne du poste entier est refusée grâce à une réponse venue de l'autre machine"
+ },
+ "qualification_independante": "NON REALISEE",
+ "etat_c26": "NON QUALIFIEE",
+ "c26_n_est_pas_c132": "C26 porte sur la fraîcheur de l'état de P1 ; C132 sur des mesures attestées par un tiers",
+ "aucune_machine_nommee": true,
+ "deux_processus_ne_sont_pas_deux_machines": "tous les essais font tourner P1 et le témoin sur ce poste ; `poste()` lit un nom de machine : WSL sur le même matériel paraîtrait être un autre poste, ce n'est jamais une preuve d'indépendance",
+ "protocole": "18_PROTOCOLE_MACHINE_EXTERNE.md",
+ "compteur_materiel": "TPM : possibilité rapportée le 12/12/2026 par le Fondateur, jamais employée"
+}

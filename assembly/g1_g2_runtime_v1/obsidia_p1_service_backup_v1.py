@@ -100,6 +100,7 @@ def restaurer(sauvegarde: str | Path, dossier: str | Path) -> dict:
     with mg.tx() as c:                                                        # baux et travailleurs appartiennent au processus disparu
         c.execute("DELETE FROM p1c_baux")
         c.execute("DELETE FROM p1c_travailleurs")
+        c.execute("DELETE FROM p1c_defis")                                    # un défi sauvegardé en attente rendrait sa valeur à une ancienne réponse du témoin
     mg.meta("restauration", {"etat": "A_RECONNAITRE", "sauvegarde_du": m["a"], "sha256": m["sha256"], "compteur": m["compteur"], "meme_emplacement": meme})
     return {"etat": "A_RECONNAITRE", "compteur": m["compteur"], "sauvegarde_du": m["a"], "meme_emplacement": meme, "limite": None if meme else "autre emplacement : les arrêts humains des missions natives, liés à leur dépôt d'origine, ne se lèvent que si ce dépôt existe encore"}
 

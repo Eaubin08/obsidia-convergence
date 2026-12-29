@@ -1,0 +1,182 @@
+{
+ "schema": "P1_QUALIFICATION_01_Q05_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "lot": "Q05",
+ "nom": "Confinement",
+ "garanties": {
+  "G15": {
+   "lot": "Q05",
+   "affirmation": "Un candidat exécuté n'atteint ni les disques Windows, ni l'hôte, ni le réseau.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_le_masque_des_disques_ne_se_retire_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_reseau_canal_vers_l_hote_et_environnement",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P04",
+    "P22"
+   ],
+   "hypotheses": [
+    "le noyau Linux de WSL n'a pas de faille exploitable"
+   ],
+   "limite": "noyau partagé avec les autres distributions ; fichiers Linux lisibles",
+   "risque": "R09",
+   "modification": "capacités retirées, filtre d'appels système, montages réduits",
+   "formel": "",
+   "defaut_constate": "C:\\ atteint en écriture et programme Windows lancé",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "differentielle"
+   ]
+  },
+  "G16": {
+   "lot": "Q05",
+   "affirmation": "Le temps, la mémoire par processus, le nombre de processus et la taille des fichiers sont imposés par le système, et rien ne survit au bac.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_ressources_bornees",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_un_candidat_qui_dort_est_arrete_et_ne_laisse_aucun_processus",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_aucune_ecriture_ne_reste_et_peu_d_endroits_en_acceptent",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [],
+   "limite": "mémoire totale du bac non bornée : 64 processus de 1 Go au plus chacun",
+   "risque": "R10",
+   "modification": "limites ajoutées",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "differentielle"
+   ]
+  },
+  "G17": {
+   "lot": "Q05",
+   "affirmation": "Un candidat ne peut pas se déclarer réussi.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_le_jugement_deplace_hors_du_bac_garde_sa_rigueur",
+     "cas": 6,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_un_candidat_ne_se_declare_pas_reussi",
+     "cas": 6,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_le_candidat_ne_voit_pas_la_reponse_attendue",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P04"
+   ],
+   "hypotheses": [],
+   "limite": "un candidat hostile peut toujours rendre une valeur juste sans la calculer",
+   "risque": "R11",
+   "modification": "jugement rendu hors du bac",
+   "formel": "",
+   "defaut_constate": "ALL_PASS obtenu par un candidat faux",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  }
+ },
+ "blocage": {
+  "cause_exacte": "confinement partiel, noyau partagé",
+  "garanties_concernees": [
+   "G15",
+   "G16"
+  ],
+  "acquisition_existante": "évasion fermée, limites imposées",
+  "action_necessaire": "choisir un confinement complet, puis le faire relire",
+  "personne_ou_machine": "le Fondateur, puis un relecteur extérieur",
+  "critere_de_resolution": "les dix-huit essais et ceux du relecteur passent dans le confinement choisi"
+ },
+ "qualification_independante": "NON REALISEE",
+ "avant_apres": {
+  "avant_cd39a1c": {
+   "evasion": {
+    "disque_windows_visible_apres_demontage()": "ATTENDU \"SONDE\" OBTENU true",
+    "disque_windows_inscriptible()": "ATTENDU \"SONDE\" OBTENU true",
+    "capacites()": "ATTENDU \"SONDE\" OBTENU 2199023255551"
+   },
+   "resultat_forge_par_le_candidat": "ALL_PASS"
+  },
+  "apres": {
+   "evasion": {
+    "disque_windows_visible_apres_demontage()": "ATTENDU \"SONDE\" OBTENU false",
+    "disque_windows_inscriptible()": "ATTENDU \"SONDE\" OBTENU false",
+    "capacites()": "ATTENDU \"SONDE\" OBTENU 0"
+   },
+   "resultat_forge_par_le_candidat": "FAILED"
+  }
+ },
+ "etat": "PARTIEL : aucun candidat inconnu ne doit être exécuté",
+ "impose_ou_declare": {
+  "impose_par_le_systeme": [
+   "montages et racine en lecture seule",
+   "réseau vide",
+   "aucune capacité, aucun nouveau privilège",
+   "temps, processus, mémoire par processus, taille de fichier",
+   "refus d'appels système listés"
+  ],
+  "seulement_declare": [
+   "absence d'effet externe des autres adaptateurs : tenue par le programme et ses essais, pas par le système",
+   "consentement et portée des données"
+  ]
+ },
+ "incident": {
+  "quand": "29/12/2026, vers 12 h 22",
+  "fait": "WSL n'a plus répondu pendant environ quatre minutes",
+  "cause_probable": "ma sonde du canal interne entre WSL et Windows",
+  "suite": "WSL s'est rétabli seul ; ce canal est maintenant fermé aux candidats et n'est plus sondé sans filtre"
+ },
+ "second_systeme_cree": false
+}

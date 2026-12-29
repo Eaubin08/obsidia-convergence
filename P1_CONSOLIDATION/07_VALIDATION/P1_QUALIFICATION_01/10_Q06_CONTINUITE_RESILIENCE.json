@@ -1,0 +1,219 @@
+{
+ "schema": "P1_QUALIFICATION_01_Q06_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "lot": "Q06",
+ "nom": "Continuité et résilience",
+ "garanties": {
+  "G18": {
+   "lot": "Q06",
+   "affirmation": "Après un arrêt brutal, la mission reprend sans supposer d'accord, et un seul résultat est retenu par étape.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py",
+    "obsidia_p1_scheduler_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_interruption_puis_recuperation_sans_supposer_l_accord",
+     "cas": 3,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_processus_tue_puis_repris_par_un_processus_de_fond",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_reprises_concurrentes_apres_un_arret_brutal",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_travailleur_ressuscite_ne_peut_plus_ecrire",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [],
+   "limite": "exécution au moins une fois, résultat retenu une seule fois : l'exécution unique n'est pas garantie",
+   "risque": "R12",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G19": {
+   "lot": "Q06",
+   "affirmation": "Restaurer un état ancien ne rend pas une autorité retirée.",
+   "implementation": [
+    "obsidia_p1_service_backup_v1.py",
+    "obsidia_p1_service_maintenance_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_revenir_ne_rend_pas_un_acces_retire",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_etat_quitte_illisible_ou_divergent_rien_n_est_suppose",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_retrait_d_autorite_survit_a_une_restauration_ancienne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [
+    "l'état quitté est encore lisible, ou la personne refait le report"
+   ],
+   "limite": "si l'état quitté est perdu, le report est NON_ETABLI et annoncé",
+   "risque": "R13",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G20": {
+   "lot": "Q06",
+   "affirmation": "Une base altérée ou une écriture refusée par le disque se voit, et ne laisse pas d'état partiel.",
+   "implementation": [
+    "obsidia_p1_service_store_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_alteration_du_stockage_est_detectee",
+     "cas": 4,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_corruption_jamais_silencieuse",
+     "cas": 4,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_ecriture_refusee_par_le_disque_ne_laisse_pas_un_etat_partiel",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [
+    "SQLite respecte ses garanties de transaction"
+   ],
+   "limite": "coupure de courant et panne de disque réelles non essayées",
+   "risque": "R12",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G21": {
+   "lot": "Q06",
+   "affirmation": "Une migration interrompue n'a pas eu lieu.",
+   "implementation": [
+    "obsidia_p1_service_maintenance_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_migration_puis_descente_conservent_missions_et_preuves",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_migration_tuee_en_plein_milieu_n_a_pas_eu_lieu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [],
+   "limite": "un seul saut de schéma existe",
+   "risque": "R12",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  }
+ },
+ "blocage": {
+  "cause_exacte": "aucune panne matérielle ni seconde machine",
+  "garanties_concernees": [
+   "G18",
+   "G20"
+  ],
+  "acquisition_existante": "arrêts, corruptions et restaurations éprouvés sur ce poste",
+  "action_necessaire": "rejouer sur une machine dédiée, avec coupure réelle",
+  "personne_ou_machine": "une machine que l'on peut couper",
+  "critere_de_resolution": "reprise sans perte ni autorité réactivée après coupure"
+ },
+ "qualification_independante": "NON REALISEE",
+ "garanties_d_autres_lots_utilisees": {
+  "G02": "Un droit, une inscription ou une identité retirés pendant une mission empêchent toute étape suivante.",
+  "G08": "Un témoin refuse seul un recul, une divergence ou une rupture d'historique.",
+  "G09": "Une ancienne réponse du témoin, rejouée, ne prouve plus la fraîcheur.",
+  "G10": "Un témoin se remplace, se révoque ou manque sans réactiver une autorité ni bloquer P1 en silence."
+ },
+ "execution": "AU MOINS UNE FOIS ; résultat retenu UNE SEULE FOIS ; exécution unique NON GARANTIE",
+ "scenarios": {
+  "arrêt brutal": "éprouvé (processus tué)",
+  "indisponibilité machine": "simulée par un témoin muet, non éprouvée avec une seconde machine",
+  "perte réseau": "sans objet pour le service local ; le témoin voyage par fichier",
+  "corruption contrôlée": "éprouvée",
+  "restauration ancienne": "éprouvée",
+  "perte du témoin": "éprouvée",
+  "révocation pendant une mission": "éprouvée",
+  "écriture interrompue": "éprouvée (témoin, base)",
+  "concurrence pendant la reprise": "éprouvée",
+  "interruption pendant migration": "éprouvée"
+ },
+ "non_essaye": [
+  "coupure de courant",
+  "panne de disque",
+  "longue durée",
+  "seconde machine"
+ ]
+}

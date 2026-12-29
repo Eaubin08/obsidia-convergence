@@ -1,0 +1,162 @@
+{
+ "schema": "P1_QUALIFICATION_01_Q08_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "lot": "Q08",
+ "nom": "Qualification souveraine",
+ "garanties": {
+  "G24": {
+   "lot": "Q08",
+   "affirmation": "Aucune opération du service ne rend une autorisation ; un effet réel reste à la porte, même approuvé par une personne.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_un_effet_reel_reste_a_la_porte_meme_approuve",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_toutes_les_operations_repondent_sans_autorite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_aucune_entree_ne_porte_une_autorisation",
+     "cas": 7,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [],
+   "limite": "vérifié sur les opérations du service, pas sur un programme tiers installé sur le poste",
+   "risque": "R08",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G25": {
+   "lot": "Q08",
+   "affirmation": "Les garde-fous existants de KX108, de Sigma et des mandats tiennent toujours ; aucune de leurs sources n'a changé.",
+   "implementation": [
+    "scripts/obsidia_governed_apply_v0.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P02"
+   ],
+   "hypotheses": [],
+   "limite": "dix essais historiques échouent, connus et classés : P1 refuse plus tôt, avant toute écriture, donc leur branche de retour après écriture n'est plus parcourue ici ; elle l'a été en conditions réelles le 23/12/2026, non rejouée",
+   "risque": "R15",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "voir PREUVES/ESSAIS_SOUVERAINS.json, liste des fichiers",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  }
+ },
+ "blocage": {
+  "cause_exacte": "Constitution non ratifiée, autorités non reconnues",
+  "garanties_concernees": [
+   "G24",
+   "G25"
+  ],
+  "acquisition_existante": "séparation des rôles éprouvée, HOLD tenu",
+  "action_necessaire": "suivre la procédure de ratification existante",
+  "personne_ou_machine": "le Fondateur et son conseil juridique",
+  "critere_de_resolution": "acte de ratification portant l'empreinte exacte du texte"
+ },
+ "qualification_independante": "NON REALISEE",
+ "separation": {
+  "construction": "agents et personnes, par propositions",
+  "qualification": "essais internes ; tiers à trouver",
+  "reconnaissance": "Fondateur, acte personnel : non fait",
+  "ratification": "Fondateur et conseil : non faite",
+  "activation": "HOLD",
+  "autorisation": "KX108 seul, par opération : HOLD",
+  "application": "aucun effet réel"
+ },
+ "organes": {
+  "P1": "sert et enregistre",
+  "Sigma": "avis consultatif",
+  "Brody": "revue sémantique, non souveraine",
+  "Obsidure": "propose",
+  "Resources": "mesure et propose, n'alloue rien",
+  "ordonnanceur": "enchaîne sous mandat, n'approuve rien",
+  "adaptateurs": "traduisent",
+  "CLI": "transmet",
+  "API": "transmet",
+  "interface": "aucune autorité",
+  "agents externes": "proposent"
+ },
+ "essais_souverains": {
+  "REUSSI": 219,
+  "ECHEC": 10,
+  "IGNORE": 12
+ },
+ "echecs_connus": [
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_disposition_exception_routes_rollback",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  },
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_disposition_malformed_return_routes_rollback",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  },
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_post_kernel_exception_routes_rollback",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  },
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_post_missing_record_id_routes_rollback",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  },
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_receipt_builder_exception_routes_rollback",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  },
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_receipt_store_exception_routes_rollback",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  },
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_rollback_exception_quarantines_unknown_target",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  },
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_rollback_invalid_result_forces_quarantine",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  },
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_translation_exception_routes_rollback",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  },
+  {
+   "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_translation_incomplete_result_routes_rollback",
+   "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+  }
+ ],
+ "ignores": {
+  "nombre": 12,
+  "motif": "l'enregistrement PRE authentique est HOLD : aucun ALLOW n'existe à éprouver ; déjà connu"
+ },
+ "constitution": "NON RATIFIEE",
+ "decision_fondatrice_prise": false
+}

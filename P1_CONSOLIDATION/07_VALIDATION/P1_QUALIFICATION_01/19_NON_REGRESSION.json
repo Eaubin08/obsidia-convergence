@@ -1,0 +1,168 @@
+{
+ "schema": "P1_QUALIFICATION_01_REGRESSION_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "avant": {
+  "REUSSI": 1462,
+  "ECHEC": 6,
+  "IGNORE": 23
+ },
+ "bilan": {
+  "REUSSI": 1521,
+  "ECHEC": 6,
+  "IGNORE": 23
+ },
+ "nouveaux": {
+  "REUSSI": 59
+ },
+ "resultats_differents": {},
+ "echecs": [
+  {
+   "essai": "r8_b3_fixture_upstream::test_missing_artifact_is_incomplete_not_tampered",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  },
+  {
+   "essai": "r8_b3_fixture_upstream::test_replays_success_noop_negative_and_uncertain_outcomes",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  },
+  {
+   "essai": "test_obsidure_r12_r8_canonical_stdlib_v1::test_real_r8_complete_fixture_with_binder_limits_stays_on_hold",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  },
+  {
+   "essai": "test_p1_admin_cli_v1::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval",
+   "nature": "ENVIRONNEMENT : pièces K1 absentes de ce poste"
+  },
+  {
+   "essai": "test_r12_r8_apply_patch_binder_stdlib_v1::test_real_binder_reconstructs_but_policy_coverage_stays_limited",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  },
+  {
+   "essai": "test_workflow_run_v16::test_capability_matrix_is_served_read_only_with_published_counts",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  }
+ ],
+ "relances": {
+  "test_translation_composition_v1::test_llvm_operation_route_uses_local_native_api_without_wsl_profile": [
+   "ECHEC",
+   "REUSSI"
+  ],
+  "test_application_model_discovery_v1::test_wsl_gobject_typelib_introspection_reads_gio_metadata_without_invocation": [
+   "ECHEC",
+   "REUSSI"
+  ],
+  "test_ir_candidate_grammar_v1::test_native_dbus_contract_roundtrips_through_grammar_then_native_reconstructor": [
+   "ECHEC",
+   "REUSSI"
+  ]
+ },
+ "essais_adaptes": [
+  {
+   "essai": "test_p1_functional02_continuity_v1",
+   "changement": "la reconnaissance passe par un défi signé",
+   "garantie": "renforcée : la déclaration nue est désormais refusée"
+  },
+  {
+   "essai": "test_p1_functional02_end_to_end_v1::test_cli_exploitation",
+   "changement": "la déclaration nue est attendue en refus, puis le défi signé est accepté",
+   "garantie": "renforcée"
+  },
+  {
+   "essai": "test_p1_reunification_v1",
+   "changement": "format simulé de la réponse du bac",
+   "garantie": "inchangée : le jugement a quitté le bac"
+  }
+ ],
+ "essais_souverains": {
+  "schema": "P1_QUALIFICATION_01_SOVEREIGN_TESTS_V1",
+  "bilan": {
+   "REUSSI": 219,
+   "ECHEC": 10,
+   "IGNORE": 12
+  },
+  "relances": {},
+  "temps_cumule_s": 21,
+  "fichiers": [
+   "tests/test_kx108_k1_ticket_decision_binding.py",
+   "tests/integration/test_kx108_g4_pre_post_closure_stdlib_v1.py",
+   "tests/integration/test_kx108_g4b_c2_receipts_stdlib_v1.py",
+   "tests/integration/test_kx108_g4c_k1_auth_consumer_stdlib_v1.py",
+   "tests/integration/test_kx108_g4d_signed_post_readonly_stdlib_v1.py",
+   "tests/integration/test_kx108_g4e_post_mutation_exception_stdlib_v1.py",
+   "tests/integration/test_kx108_g4f_crash_window_stdlib_v1.py",
+   "tests/integration/test_kx108_readonly_context_bridge_v1.py",
+   "tests/integration/test_kx108_world_action_additive_v0.py",
+   "tests/integration/test_obsidure_machine_identity_registry_stdlib_v1.py",
+   "tests/integration/test_p1_c2_k1_wal_bridge_v1.py",
+   "tests/integration/test_p1_c318_kx108_pre_authenticity_v1.py",
+   "tests/integration/test_p1_c346_kx108_consumers_authenticity_v1.py",
+   "tests/integration/test_p1_c357_kx108_post_authenticity_v1.py",
+   "tests/integration/test_p1_g4q_challenge_lifecycle.py",
+   "tests/integration/test_p1_g4q_policy_succession_consumers.py",
+   "tests/integration/test_p1_genesis_g4q_convergence_v1.py",
+   "tests/integration/test_p1_kx108_standalone_admissibility.py",
+   "tests/integration/test_p1_s11_native_mandate_lifecycle.py",
+   "tests/integration/test_p1_s12_authority_jurisdiction_convergence.py",
+   "tests/integration/test_p1_s22_c655_contextual_mandate_controls.py",
+   "tests/integration/test_p1_s4_authority_chain_v1.py",
+   "tests/integration/test_sigma_advisory_boundary_stdlib_v1.py",
+   "tests/integration/test_sigma_guard_independent_attestation_v1.py"
+  ],
+  "echecs": [
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_disposition_exception_routes_rollback",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   },
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_disposition_malformed_return_routes_rollback",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   },
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_post_kernel_exception_routes_rollback",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   },
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_post_missing_record_id_routes_rollback",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   },
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_receipt_builder_exception_routes_rollback",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   },
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_receipt_store_exception_routes_rollback",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   },
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_rollback_exception_quarantines_unknown_target",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   },
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_rollback_invalid_result_forces_quarantine",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   },
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_translation_exception_routes_rollback",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   },
+   {
+    "essai": "test_kx108_g4e_post_mutation_exception_stdlib_v1::test_translation_incomplete_result_routes_rollback",
+    "classement_existant": "RENFORCEMENT (refus plus tôt) + garantie d'origine non réexercée dans le monde simulé"
+   }
+  ],
+  "ignores": {
+   "nombre": 12,
+   "motif": "l'enregistrement PRE authentique est HOLD : aucun ALLOW n'existe à éprouver ; déjà connu"
+  },
+  "f06": {
+   "essais": 22,
+   "reussis": 22,
+   "fichier": "P1_METADATA_05/EPREUVE_F06/test_f06_conformite_au_modele.py"
+  }
+ },
+ "constats": [
+  "non-régression du 29/12, une part à la fois : llvm_operation_route, wsl_gobject_typelib et dbus_contract_roundtrips en échec sous charge (délais WSL dépassés, 5 s ou plus), réussis seuls ensuite",
+  "test_recu_de_finalite_perime_des_que_le_module_change : un échec pendant une série lancée en parallèle (« 1 error » dans le sous-processus), réussi seul ensuite ; cause non établie"
+ ],
+ "perimetre": "liste d'OPERATIONAL-01, trois fichiers nouveaux, et vingt-quatre fichiers natifs rejoués à part ; les autres essais historiques n'ont pas été relancés"
+}

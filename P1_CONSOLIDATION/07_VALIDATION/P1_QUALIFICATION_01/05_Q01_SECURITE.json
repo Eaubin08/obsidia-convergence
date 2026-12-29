@@ -1,0 +1,472 @@
+{
+ "schema": "P1_QUALIFICATION_01_Q01_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "lot": "Q01",
+ "nom": "Sécurité",
+ "garanties": {
+  "G01": {
+   "lot": "Q01",
+   "affirmation": "Une session ne s'ouvre qu'avec la preuve de possession d'une clé inscrite ; une preuve ne sert qu'une fois, même après un redémarrage.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_identite_verifiee_puis_rejeu_refuse_meme_apres_redemarrage",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_identites_refusees",
+     "cas": 11,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_le_serveur_ne_dit_pas_a_un_inconnu_qui_est_revoque",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent"
+   ],
+   "limite": "HTTP local sans TLS ; aucune identité civile",
+   "risque": "R01",
+   "modification": "la révocation n'est plus révélée à qui n'a pas prouvé sa clé",
+   "formel": "",
+   "defaut_constate": "un inconnu distinguait une identité révoquée d'une identité refusée",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G02": {
+   "lot": "Q01",
+   "affirmation": "Un droit, une inscription ou une identité retirés pendant une mission empêchent toute étape suivante.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py",
+    "obsidia_p1_service_store_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_session_tombe_des_que_le_droit_change",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional01_service_v1::test_delegation_expiree_retire_le_droit",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_un_droit_retire_pendant_une_mission_arrete_les_etapes_suivantes",
+     "cas": 3,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03",
+    "P05"
+   ],
+   "hypotheses": [
+    "l'étape déjà commencée se termine"
+   ],
+   "limite": "le contrôle a lieu entre deux étapes, pas au milieu d'une étape",
+   "risque": "R02",
+   "modification": "droit relu avant chaque étape",
+   "formel": "modèle : rien_apres_le_retrait",
+   "defaut_constate": "la mission continuait jusqu'à 40 étapes",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle",
+    "formelle"
+   ]
+  },
+  "G03": {
+   "lot": "Q01",
+   "affirmation": "L'accord d'une personne révoquée ne sert plus, et l'auteur d'une étape ne peut pas l'approuver.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_qui_ne_peut_pas_approuver",
+     "cas": 3,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional01_service_v1::test_demandeur_non_correspondance_expiration_et_avis",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_l_accord_d_une_personne_revoquee_ne_sert_plus",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_la_personne_qui_a_ecrit_l_etape_ne_l_approuve_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_l_auteur_du_workflow_modifie_est_retenu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [
+    "une personne n'a qu'une identité inscrite"
+   ],
+   "limite": "deux clés tenues par une même personne passent pour deux personnes",
+   "risque": "R03",
+   "modification": "approbateur rattaché à son identité ; auteurs d'étape retenus",
+   "formel": "",
+   "defaut_constate": "l'accord restait utilisable ; l'auteur pouvait s'approuver",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G04": {
+   "lot": "Q01",
+   "affirmation": "Une entrée que P1 ne sait pas représenter est refusée avant tout effet, et le refus est tracé.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_api_contournements",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee",
+     "cas": 5,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [],
+   "limite": "cas essayés : cinq familles d'entrées",
+   "risque": "R04",
+   "modification": "empreinte calculée avant l'action",
+   "formel": "",
+   "defaut_constate": "effet sans trace, ou erreur 500",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G05": {
+   "lot": "Q01",
+   "affirmation": "Une organisation ne voit ni ne modifie les données d'une autre.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py",
+    "obsidia_p1_service_store_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_deux_organisations_ne_se_voient_jamais",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_organisation_ne_depose_pas_les_donnees_d_une_autre",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_meme_identite_dans_deux_organisations_ne_delegue_rien",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [
+    "le compte Windows de l'opérateur n'est pas compromis"
+   ],
+   "limite": "base commune : l'opérateur du poste voit tout ; plafond de défis commun à tous",
+   "risque": "R01",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  },
+  "G06": {
+   "lot": "Q01",
+   "affirmation": "La console locale refuse les requêtes venant d'un site tiers.",
+   "implementation": [
+    "apps/p1_governance_console/backend/client_routes.py",
+    "apps/p1_governance_console/backend/server.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_hors_du_poste_la_console_non_authentifiee_est_refusee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_la_console_locale_refuse_un_site_tiers",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [
+    "navigateur respectant Host et Origin"
+   ],
+   "limite": "tout programme du poste peut encore appeler la console locale",
+   "risque": "R01",
+   "modification": "contrôle de l'origine ajouté",
+   "formel": "",
+   "defaut_constate": "aucun contrôle d'origine",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G07": {
+   "lot": "Q01",
+   "affirmation": "L'ordonnanceur n'approuve rien et n'agit plus sous l'identité d'un responsable révoqué.",
+   "implementation": [
+    "obsidia_p1_scheduler_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_l_ordonnanceur_n_approuve_rien_et_attend_une_personne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_mandat_retire_entre_le_choix_et_l_execution",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_l_ordonnanceur_s_arrete_quand_l_identite_du_responsable_est_revoquee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [],
+   "limite": "aucune au-delà de G02",
+   "risque": "R02",
+   "modification": "identités révoquées lues dans le cliché",
+   "formel": "",
+   "defaut_constate": "l'ordonnanceur continuait",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  }
+ },
+ "blocage": {
+  "cause_exacte": "aucun relecteur extérieur",
+  "garanties_concernees": [
+   "G01",
+   "G05",
+   "G06"
+  ],
+  "acquisition_existante": "sept garanties éprouvées, défauts corrigés, dossier rejouable",
+  "action_necessaire": "faire suivre le protocole Q01 du document 17",
+  "personne_ou_machine": "une personne compétente en sécurité, extérieure au projet",
+  "critere_de_resolution": "rapport daté et signé par cette personne, constats traités"
+ },
+ "qualification_independante": "NON REALISEE",
+ "defauts_demontres_puis_corriges": [
+  {
+   "defaut": "entrée non représentable : effet sans trace ou erreur 500",
+   "correction": "refus tracé avant tout effet",
+   "essais": [
+    "test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee"
+   ]
+  },
+  {
+   "defaut": "un inconnu distinguait une identité révoquée",
+   "correction": "même réponse pour tous",
+   "essais": [
+    "test_le_serveur_ne_dit_pas_a_un_inconnu_qui_est_revoque"
+   ]
+  },
+  {
+   "defaut": "droit ou identité retiré pendant une mission : ignoré jusqu'à 40 étapes",
+   "correction": "droit relu avant chaque étape",
+   "essais": [
+    "test_un_droit_retire_pendant_une_mission_arrete_les_etapes_suivantes"
+   ]
+  },
+  {
+   "defaut": "accord d'une personne révoquée utilisable",
+   "correction": "approbateur relu au moment de l'usage",
+   "essais": [
+    "test_l_accord_d_une_personne_revoquee_ne_sert_plus"
+   ]
+  },
+  {
+   "defaut": "ordonnanceur actif sous une identité révoquée",
+   "correction": "révocations lues dans le cliché",
+   "essais": [
+    "test_l_ordonnanceur_s_arrete_quand_l_identite_du_responsable_est_revoquee"
+   ]
+  },
+  {
+   "defaut": "auteur d'une étape pouvant l'approuver",
+   "correction": "auteurs retenus, approbation refusée",
+   "essais": [
+    "test_la_personne_qui_a_ecrit_l_etape_ne_l_approuve_pas"
+   ]
+  },
+  {
+   "defaut": "console locale sans contrôle d'origine",
+   "correction": "requêtes d'un site tiers refusées",
+   "essais": [
+    "test_la_console_locale_refuse_un_site_tiers"
+   ]
+  },
+  {
+   "defaut": "ancienne déclaration du témoin rejouable",
+   "correction": "défi à usage unique",
+   "essais": [
+    "test_une_vieille_declaration_rejouee_ne_legitime_pas_une_restauration_ancienne"
+   ]
+  },
+  {
+   "defaut": "deux demandes simultanées : trois histoires signées sous un même numéro",
+   "correction": "verrou entre processus",
+   "essais": [
+    "test_deux_demandes_simultanees_ne_font_pas_signer_deux_histoires"
+   ]
+  },
+  {
+   "defaut": "témoin écarté sans trace",
+   "correction": "témoins écartés inscrits au reçu",
+   "essais": [
+    "test_temoin_revoque_ou_muet_puis_restauration"
+   ]
+  },
+  {
+   "defaut": "défi en attente ramené par une restauration (défaut de ma première correction)",
+   "correction": "défis effacés à la restauration",
+   "essais": [
+    "test_un_defi_sauvegarde_puis_restaure_ne_revaut_rien"
+   ]
+  },
+  {
+   "defaut": "évasion du bac à sable : disque Windows accessible en écriture, programme Windows lancé",
+   "correction": "capacités retirées, filtre d'appels système",
+   "essais": [
+    "test_le_masque_des_disques_ne_se_retire_pas"
+   ]
+  },
+  {
+   "defaut": "résultat ALL_PASS forgé par le candidat",
+   "correction": "jugement rendu hors du bac",
+   "essais": [
+    "test_un_candidat_ne_se_declare_pas_reussi"
+   ]
+  }
+ ],
+ "limites": [
+  "analyse de vulnérabilité des dépendances non faite",
+  "aucun essai aléatoire massif",
+  "secrets : contrôle par motifs seulement"
+ ],
+ "dependances": {
+  "fastapi": "0.115.14",
+  "starlette": "0.41.3",
+  "uvicorn": "0.46.0",
+  "cryptography": "46.0.7",
+  "pydantic": "2.13.3",
+  "httpx": "0.28.1",
+  "pytest": "9.0.3"
+ },
+ "secrets": {
+  "commits": 19,
+  "arbres": 178,
+  "fichiers": 539,
+  "objets": 736,
+  "octets": 13947487,
+  "secrets_ou_cles_trouves": 0,
+  "motifs": [
+   "jetons",
+   "clés privées",
+   "blobs DPAPI",
+   "JWT",
+   "mots de passe",
+   "adresses",
+   "téléphones"
+  ],
+  "fausses_alertes_levees": [
+   "13 adresses : ligne de coautorat noreply",
+   "12 « téléphones » : chiffres d'empreintes",
+   "1 mot de passe : valeur synthétique d'essai"
+  ],
+  "limite": "contrôle par motifs"
+ },
+ "dossier_reproductible": [
+  "13",
+  "15",
+  "17",
+  "25"
+ ]
+}

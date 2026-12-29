@@ -1,0 +1,1047 @@
+{
+ "schema": "P1_QUALIFICATION_01_GUARANTEES_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "total": 26,
+ "tenues": 26,
+ "garanties": {
+  "G01": {
+   "lot": "Q01",
+   "affirmation": "Une session ne s'ouvre qu'avec la preuve de possession d'une clé inscrite ; une preuve ne sert qu'une fois, même après un redémarrage.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_identite_verifiee_puis_rejeu_refuse_meme_apres_redemarrage",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_identites_refusees",
+     "cas": 11,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_le_serveur_ne_dit_pas_a_un_inconnu_qui_est_revoque",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent"
+   ],
+   "limite": "HTTP local sans TLS ; aucune identité civile",
+   "risque": "R01",
+   "modification": "la révocation n'est plus révélée à qui n'a pas prouvé sa clé",
+   "formel": "",
+   "defaut_constate": "un inconnu distinguait une identité révoquée d'une identité refusée",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G02": {
+   "lot": "Q01",
+   "affirmation": "Un droit, une inscription ou une identité retirés pendant une mission empêchent toute étape suivante.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py",
+    "obsidia_p1_service_store_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_session_tombe_des_que_le_droit_change",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional01_service_v1::test_delegation_expiree_retire_le_droit",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_un_droit_retire_pendant_une_mission_arrete_les_etapes_suivantes",
+     "cas": 3,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03",
+    "P05"
+   ],
+   "hypotheses": [
+    "l'étape déjà commencée se termine"
+   ],
+   "limite": "le contrôle a lieu entre deux étapes, pas au milieu d'une étape",
+   "risque": "R02",
+   "modification": "droit relu avant chaque étape",
+   "formel": "modèle : rien_apres_le_retrait",
+   "defaut_constate": "la mission continuait jusqu'à 40 étapes",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle",
+    "formelle"
+   ]
+  },
+  "G03": {
+   "lot": "Q01",
+   "affirmation": "L'accord d'une personne révoquée ne sert plus, et l'auteur d'une étape ne peut pas l'approuver.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_qui_ne_peut_pas_approuver",
+     "cas": 3,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional01_service_v1::test_demandeur_non_correspondance_expiration_et_avis",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_l_accord_d_une_personne_revoquee_ne_sert_plus",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_la_personne_qui_a_ecrit_l_etape_ne_l_approuve_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_l_auteur_du_workflow_modifie_est_retenu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [
+    "une personne n'a qu'une identité inscrite"
+   ],
+   "limite": "deux clés tenues par une même personne passent pour deux personnes",
+   "risque": "R03",
+   "modification": "approbateur rattaché à son identité ; auteurs d'étape retenus",
+   "formel": "",
+   "defaut_constate": "l'accord restait utilisable ; l'auteur pouvait s'approuver",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G04": {
+   "lot": "Q01",
+   "affirmation": "Une entrée que P1 ne sait pas représenter est refusée avant tout effet, et le refus est tracé.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_api_contournements",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee",
+     "cas": 5,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [],
+   "limite": "cas essayés : cinq familles d'entrées",
+   "risque": "R04",
+   "modification": "empreinte calculée avant l'action",
+   "formel": "",
+   "defaut_constate": "effet sans trace, ou erreur 500",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G05": {
+   "lot": "Q01",
+   "affirmation": "Une organisation ne voit ni ne modifie les données d'une autre.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py",
+    "obsidia_p1_service_store_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_deux_organisations_ne_se_voient_jamais",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_organisation_ne_depose_pas_les_donnees_d_une_autre",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_meme_identite_dans_deux_organisations_ne_delegue_rien",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [
+    "le compte Windows de l'opérateur n'est pas compromis"
+   ],
+   "limite": "base commune : l'opérateur du poste voit tout ; plafond de défis commun à tous",
+   "risque": "R01",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  },
+  "G06": {
+   "lot": "Q01",
+   "affirmation": "La console locale refuse les requêtes venant d'un site tiers.",
+   "implementation": [
+    "apps/p1_governance_console/backend/client_routes.py",
+    "apps/p1_governance_console/backend/server.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_hors_du_poste_la_console_non_authentifiee_est_refusee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_la_console_locale_refuse_un_site_tiers",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [
+    "navigateur respectant Host et Origin"
+   ],
+   "limite": "tout programme du poste peut encore appeler la console locale",
+   "risque": "R01",
+   "modification": "contrôle de l'origine ajouté",
+   "formel": "",
+   "defaut_constate": "aucun contrôle d'origine",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G07": {
+   "lot": "Q01",
+   "affirmation": "L'ordonnanceur n'approuve rien et n'agit plus sous l'identité d'un responsable révoqué.",
+   "implementation": [
+    "obsidia_p1_scheduler_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_l_ordonnanceur_n_approuve_rien_et_attend_une_personne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_mandat_retire_entre_le_choix_et_l_execution",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_l_ordonnanceur_s_arrete_quand_l_identite_du_responsable_est_revoquee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [],
+   "limite": "aucune au-delà de G02",
+   "risque": "R02",
+   "modification": "identités révoquées lues dans le cliché",
+   "formel": "",
+   "defaut_constate": "l'ordonnanceur continuait",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G08": {
+   "lot": "Q02",
+   "affirmation": "Un témoin refuse seul un recul, une divergence ou une rupture d'historique.",
+   "implementation": [
+    "p1_temoin_portable_v1.py",
+    "obsidia_p1_witness_registry_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_trois_ancres_puis_continuite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_le_temoin_refuse_seul_recul_divergence_et_rupture",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_deux_demandes_simultanees_ne_font_pas_signer_deux_histoires",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_ecriture_du_temoin_interrompue",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03",
+    "P05"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent",
+    "l'état du témoin n'est pas restauré avec celui de P1"
+   ],
+   "limite": "les essais font tourner le témoin sur ce poste : aucune indépendance",
+   "risque": "R05",
+   "modification": "verrou entre processus",
+   "formel": "modèle : une_seule_histoire, toute_suite_croissante",
+   "defaut_constate": "trois histoires signées sous le même numéro",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle",
+    "formelle"
+   ]
+  },
+  "G09": {
+   "lot": "Q02",
+   "affirmation": "Une ancienne réponse du témoin, rejouée, ne prouve plus la fraîcheur.",
+   "implementation": [
+    "obsidia_p1_witness_registry_v1.py",
+    "p1_temoin_portable_v1.py",
+    "obsidia_p1_service_backup_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_sauvegarde_ancienne_refusee_par_le_temoin",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_une_vieille_declaration_rejouee_ne_legitime_pas_une_restauration_ancienne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_defi_sauvegarde_puis_restaure_ne_revaut_rien",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_defi_ne_sert_qu_une_fois_n_attend_pas_et_ne_se_transpose_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_temoin_revenu_en_arriere_est_vu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03",
+    "P05"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent"
+   ],
+   "limite": "une copie brute du dossier, faite hors de la commande `restaurer`, ramène ses défis en attente : en demander un neuf",
+   "risque": "R05",
+   "modification": "défi à usage unique signé par le témoin ; défis en attente effacés à la restauration",
+   "formel": "modèle : un_defi_ne_sert_qu_une_fois",
+   "defaut_constate": "une vieille déclaration légitimait une vieille sauvegarde",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle",
+    "formelle"
+   ]
+  },
+  "G10": {
+   "lot": "Q02",
+   "affirmation": "Un témoin se remplace, se révoque ou manque sans réactiver une autorité ni bloquer P1 en silence.",
+   "implementation": [
+    "obsidia_p1_witness_registry_v1.py",
+    "obsidia_p1_service_backup_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_remplacement_avec_et_sans_continuite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_temoin_revoque_ou_muet_puis_restauration",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P03"
+   ],
+   "hypotheses": [],
+   "limite": "passer outre un témoin reste possible à l'opérateur, et reste écrit",
+   "risque": "R05",
+   "modification": "témoins écartés inscrits au reçu",
+   "formel": "",
+   "defaut_constate": "l'écart n'était pas écrit",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G11": {
+   "lot": "Q03",
+   "affirmation": "Une attestation C132 est liée à sa demande, à son ancre C675 et à son registre ; absente ou non reconnue alors qu'elle est exigée, la réponse est HOLD.",
+   "implementation": [
+    "scripts/obsidia_constitutional_jurisdiction_v1.py",
+    "scripts/obsidia_governed_apply_v0.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P02",
+    "P15",
+    "P16",
+    "P17"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent"
+   ],
+   "limite": "aucune mesure indépendante reçue ; aucun vérificateur reconnu ; aucun ALLOW obtenu",
+   "risque": "R06",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "voir PREUVES/ESSAIS_SOUVERAINS.json, liste des fichiers",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  },
+  "G12": {
+   "lot": "Q04",
+   "affirmation": "Le module couvert par le reçu K1 est inchangé, octet pour octet.",
+   "implementation": [
+    "scripts/obsidia_governed_apply_v0.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional02_end_to_end_v1::test_recu_de_finalite_perime_des_que_le_module_change",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [],
+   "preuves": [
+    "P10"
+   ],
+   "hypotheses": [],
+   "limite": "le reçu est local et non signé ; le rejeu du 29/12/2026 est déclaré par le Fondateur, non observé ici",
+   "risque": "R07",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  },
+  "G13": {
+   "lot": "Q04",
+   "affirmation": "Un mandat C655, son ancrage C675 et sa résolution C875 suivent révocation, expiration et changement.",
+   "implementation": [
+    "scripts/obsidia_constitutional_jurisdiction_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P02",
+    "P19",
+    "P20"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent"
+   ],
+   "limite": "registrar candidat : aucune autorité reconnue",
+   "risque": "R08",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "voir PREUVES/ESSAIS_SOUVERAINS.json, liste des fichiers",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  },
+  "G14": {
+   "lot": "Q04",
+   "affirmation": "Posséder une clé n'ouvre aucune autorité souveraine.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_operational01_operation_v1::test_identite_declaree_authentifiee_et_autorite_ne_se_confondent_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_aucune_entree_ne_porte_une_autorisation",
+     "cas": 7,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P18",
+    "P27"
+   ],
+   "hypotheses": [],
+   "limite": "identité civile et reconnaissance fondatrice non établies",
+   "risque": "R08",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G15": {
+   "lot": "Q05",
+   "affirmation": "Un candidat exécuté n'atteint ni les disques Windows, ni l'hôte, ni le réseau.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_le_masque_des_disques_ne_se_retire_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_reseau_canal_vers_l_hote_et_environnement",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P04",
+    "P22"
+   ],
+   "hypotheses": [
+    "le noyau Linux de WSL n'a pas de faille exploitable"
+   ],
+   "limite": "noyau partagé avec les autres distributions ; fichiers Linux lisibles",
+   "risque": "R09",
+   "modification": "capacités retirées, filtre d'appels système, montages réduits",
+   "formel": "",
+   "defaut_constate": "C:\\ atteint en écriture et programme Windows lancé",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "differentielle"
+   ]
+  },
+  "G16": {
+   "lot": "Q05",
+   "affirmation": "Le temps, la mémoire par processus, le nombre de processus et la taille des fichiers sont imposés par le système, et rien ne survit au bac.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_ressources_bornees",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_un_candidat_qui_dort_est_arrete_et_ne_laisse_aucun_processus",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_aucune_ecriture_ne_reste_et_peu_d_endroits_en_acceptent",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [],
+   "limite": "mémoire totale du bac non bornée : 64 processus de 1 Go au plus chacun",
+   "risque": "R10",
+   "modification": "limites ajoutées",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "differentielle"
+   ]
+  },
+  "G17": {
+   "lot": "Q05",
+   "affirmation": "Un candidat ne peut pas se déclarer réussi.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_le_jugement_deplace_hors_du_bac_garde_sa_rigueur",
+     "cas": 6,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_un_candidat_ne_se_declare_pas_reussi",
+     "cas": 6,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_le_candidat_ne_voit_pas_la_reponse_attendue",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01",
+    "P04"
+   ],
+   "hypotheses": [],
+   "limite": "un candidat hostile peut toujours rendre une valeur juste sans la calculer",
+   "risque": "R11",
+   "modification": "jugement rendu hors du bac",
+   "formel": "",
+   "defaut_constate": "ALL_PASS obtenu par un candidat faux",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G18": {
+   "lot": "Q06",
+   "affirmation": "Après un arrêt brutal, la mission reprend sans supposer d'accord, et un seul résultat est retenu par étape.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py",
+    "obsidia_p1_scheduler_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_interruption_puis_recuperation_sans_supposer_l_accord",
+     "cas": 3,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_processus_tue_puis_repris_par_un_processus_de_fond",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_reprises_concurrentes_apres_un_arret_brutal",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_travailleur_ressuscite_ne_peut_plus_ecrire",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [],
+   "limite": "exécution au moins une fois, résultat retenu une seule fois : l'exécution unique n'est pas garantie",
+   "risque": "R12",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G19": {
+   "lot": "Q06",
+   "affirmation": "Restaurer un état ancien ne rend pas une autorité retirée.",
+   "implementation": [
+    "obsidia_p1_service_backup_v1.py",
+    "obsidia_p1_service_maintenance_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_revenir_ne_rend_pas_un_acces_retire",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_etat_quitte_illisible_ou_divergent_rien_n_est_suppose",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_retrait_d_autorite_survit_a_une_restauration_ancienne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [
+    "l'état quitté est encore lisible, ou la personne refait le report"
+   ],
+   "limite": "si l'état quitté est perdu, le report est NON_ETABLI et annoncé",
+   "risque": "R13",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G20": {
+   "lot": "Q06",
+   "affirmation": "Une base altérée ou une écriture refusée par le disque se voit, et ne laisse pas d'état partiel.",
+   "implementation": [
+    "obsidia_p1_service_store_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_alteration_du_stockage_est_detectee",
+     "cas": 4,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_corruption_jamais_silencieuse",
+     "cas": 4,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_ecriture_refusee_par_le_disque_ne_laisse_pas_un_etat_partiel",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [
+    "SQLite respecte ses garanties de transaction"
+   ],
+   "limite": "coupure de courant et panne de disque réelles non essayées",
+   "risque": "R12",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G21": {
+   "lot": "Q06",
+   "affirmation": "Une migration interrompue n'a pas eu lieu.",
+   "implementation": [
+    "obsidia_p1_service_maintenance_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_migration_puis_descente_conservent_missions_et_preuves",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_migration_tuee_en_plein_milieu_n_a_pas_eu_lieu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [],
+   "limite": "un seul saut de schéma existe",
+   "risque": "R12",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  },
+  "G22": {
+   "lot": "Q07",
+   "affirmation": "Le programme rend, pour les vingt cas statut × nature de F-06, le verdict du modèle Lean.",
+   "implementation": [
+    "obsidia_ir_candidate_grammar_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P23",
+    "P24",
+    "P25"
+   ],
+   "hypotheses": [
+    "la sortie Lean conservée est celle du modèle conservé"
+   ],
+   "limite": "conformité sur vingt cas, pas une preuve du programme ; modèle non recompilé dans cette campagne",
+   "risque": "R14",
+   "modification": "",
+   "formel": "modèle prouvé antérieurement (Lean 4.36.0)",
+   "defaut_constate": "",
+   "rejeu": "copier test_f06_conformite_au_modele.py et LEAN_SORTIE.txt dans un même dossier, puis pytest",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "formelle"
+   ]
+  },
+  "G23": {
+   "lot": "Q07",
+   "affirmation": "Dans le modèle, un témoin sous verrou ne signe qu'une histoire par numéro, un défi ne sert qu'une fois, et rien ne suit un retrait constaté.",
+   "implementation": [
+    "p1_temoin_portable_v1.py",
+    "obsidia_p1_witness_registry_v1.py",
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P05",
+    "P06"
+   ],
+   "hypotheses": [
+    "signature infalsifiable",
+    "défis sans collision",
+    "lecture puis écriture indivisible"
+   ],
+   "limite": "six théorèmes sur un modèle ; aucun ne porte sur le code Python",
+   "risque": "R14",
+   "modification": "",
+   "formel": "compilé ici, Lean 4.36.0, axiomes standards seulement",
+   "defaut_constate": "",
+   "rejeu": "lean +leanprover/lean4:v4.36.0 -DwarningAsError=true TEMOIN_ET_REVOCATION.lean",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "differentielle",
+    "formelle"
+   ]
+  },
+  "G24": {
+   "lot": "Q08",
+   "affirmation": "Aucune opération du service ne rend une autorisation ; un effet réel reste à la porte, même approuvé par une personne.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_un_effet_reel_reste_a_la_porte_meme_approuve",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_toutes_les_operations_repondent_sans_autorite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_aucune_entree_ne_porte_une_autorisation",
+     "cas": 7,
+     "resultat": "REUSSI"
+    }
+   ],
+   "preuves": [
+    "P01"
+   ],
+   "hypotheses": [],
+   "limite": "vérifié sur les opérations du service, pas sur un programme tiers installé sur le poste",
+   "risque": "R08",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "python -m pytest -q -p no:cacheprovider tests/integration/<fichier>.py, depuis assembly/g1_g2_runtime_v1",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "differentielle"
+   ]
+  },
+  "G25": {
+   "lot": "Q08",
+   "affirmation": "Les garde-fous existants de KX108, de Sigma et des mandats tiennent toujours ; aucune de leurs sources n'a changé.",
+   "implementation": [
+    "scripts/obsidia_governed_apply_v0.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P02"
+   ],
+   "hypotheses": [],
+   "limite": "dix essais historiques échouent, connus et classés : P1 refuse plus tôt, avant toute écriture, donc leur branche de retour après écriture n'est plus parcourue ici ; elle l'a été en conditions réelles le 23/12/2026, non rejouée",
+   "risque": "R15",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "voir PREUVES/ESSAIS_SOUVERAINS.json, liste des fichiers",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  },
+  "G26": {
+   "lot": "Q09",
+   "affirmation": "Les livrables d'OPERATIONAL-01 correspondent à leurs preuves et à leur manifeste.",
+   "implementation": [],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P09",
+    "P28"
+   ],
+   "hypotheses": [],
+   "limite": "contrôle fait par l'agent qui les a produits",
+   "risque": "R16",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "PREUVES/RECEPTION.json décrit chaque comparaison",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "differentielle"
+   ]
+  }
+ }
+}

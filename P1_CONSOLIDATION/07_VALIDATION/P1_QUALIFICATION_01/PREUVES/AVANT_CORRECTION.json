@@ -1,0 +1,139 @@
+{
+ "schema": "P1_QUALIFICATION_01_BEFORE_V1",
+ "code": "cd39a1c",
+ "lecture": "premier passage des nouveaux essais sur l'ancien code",
+ "defaut_demontre": [
+  "test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee[substitut-tronque]",
+  "test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee[nan]",
+  "test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee[entier-geant]",
+  "test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee[infini]",
+  "test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee[imbrication]",
+  "test_le_serveur_ne_dit_pas_a_un_inconnu_qui_est_revoque",
+  "test_un_droit_retire_pendant_une_mission_arrete_les_etapes_suivantes[inscription]",
+  "test_un_droit_retire_pendant_une_mission_arrete_les_etapes_suivantes[droit]",
+  "test_un_droit_retire_pendant_une_mission_arrete_les_etapes_suivantes[emetteur]",
+  "test_l_accord_d_une_personne_revoquee_ne_sert_plus",
+  "test_l_ordonnanceur_s_arrete_quand_l_identite_du_responsable_est_revoquee",
+  "test_la_personne_qui_a_ecrit_l_etape_ne_l_approuve_pas",
+  "test_une_vieille_declaration_rejouee_ne_legitime_pas_une_restauration_ancienne",
+  "test_deux_demandes_simultanees_ne_font_pas_signer_deux_histoires",
+  "test_temoin_revoque_ou_muet_puis_restauration"
+ ],
+ "fonction_absente_de_l_ancien_code": [
+  "test_l_auteur_du_workflow_modifie_est_retenu",
+  "test_la_console_locale_refuse_un_site_tiers",
+  "test_un_defi_ne_sert_qu_une_fois_n_attend_pas_et_ne_se_transpose_pas",
+  "test_le_temoin_ne_signe_pas_n_importe_quoi[None]",
+  "test_le_temoin_ne_signe_pas_n_importe_quoi[defi1]",
+  "test_le_temoin_ne_signe_pas_n_importe_quoi[defi2]",
+  "test_le_temoin_ne_signe_pas_n_importe_quoi[defi3]",
+  "test_le_temoin_ne_signe_pas_n_importe_quoi[defi4]",
+  "test_un_temoin_revenu_en_arriere_est_vu"
+ ],
+ "erreur_de_mes_essais_corrigee_ensuite": [
+  "test_un_retrait_d_autorite_survit_a_une_restauration_ancienne",
+  "test_corruption_jamais_silencieuse[journal]"
+ ],
+ "defauts": [
+  {
+   "defaut": "entrée non représentable : effet sans trace ou erreur 500",
+   "correction": "refus tracé avant tout effet",
+   "essais": [
+    "test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee"
+   ]
+  },
+  {
+   "defaut": "un inconnu distinguait une identité révoquée",
+   "correction": "même réponse pour tous",
+   "essais": [
+    "test_le_serveur_ne_dit_pas_a_un_inconnu_qui_est_revoque"
+   ]
+  },
+  {
+   "defaut": "droit ou identité retiré pendant une mission : ignoré jusqu'à 40 étapes",
+   "correction": "droit relu avant chaque étape",
+   "essais": [
+    "test_un_droit_retire_pendant_une_mission_arrete_les_etapes_suivantes"
+   ]
+  },
+  {
+   "defaut": "accord d'une personne révoquée utilisable",
+   "correction": "approbateur relu au moment de l'usage",
+   "essais": [
+    "test_l_accord_d_une_personne_revoquee_ne_sert_plus"
+   ]
+  },
+  {
+   "defaut": "ordonnanceur actif sous une identité révoquée",
+   "correction": "révocations lues dans le cliché",
+   "essais": [
+    "test_l_ordonnanceur_s_arrete_quand_l_identite_du_responsable_est_revoquee"
+   ]
+  },
+  {
+   "defaut": "auteur d'une étape pouvant l'approuver",
+   "correction": "auteurs retenus, approbation refusée",
+   "essais": [
+    "test_la_personne_qui_a_ecrit_l_etape_ne_l_approuve_pas"
+   ]
+  },
+  {
+   "defaut": "console locale sans contrôle d'origine",
+   "correction": "requêtes d'un site tiers refusées",
+   "essais": [
+    "test_la_console_locale_refuse_un_site_tiers"
+   ]
+  },
+  {
+   "defaut": "ancienne déclaration du témoin rejouable",
+   "correction": "défi à usage unique",
+   "essais": [
+    "test_une_vieille_declaration_rejouee_ne_legitime_pas_une_restauration_ancienne"
+   ]
+  },
+  {
+   "defaut": "deux demandes simultanées : trois histoires signées sous un même numéro",
+   "correction": "verrou entre processus",
+   "essais": [
+    "test_deux_demandes_simultanees_ne_font_pas_signer_deux_histoires"
+   ]
+  },
+  {
+   "defaut": "témoin écarté sans trace",
+   "correction": "témoins écartés inscrits au reçu",
+   "essais": [
+    "test_temoin_revoque_ou_muet_puis_restauration"
+   ]
+  },
+  {
+   "defaut": "défi en attente ramené par une restauration (défaut de ma première correction)",
+   "correction": "défis effacés à la restauration",
+   "essais": [
+    "test_un_defi_sauvegarde_puis_restaure_ne_revaut_rien"
+   ]
+  },
+  {
+   "defaut": "évasion du bac à sable : disque Windows accessible en écriture, programme Windows lancé",
+   "correction": "capacités retirées, filtre d'appels système",
+   "essais": [
+    "test_le_masque_des_disques_ne_se_retire_pas"
+   ]
+  },
+  {
+   "defaut": "résultat ALL_PASS forgé par le candidat",
+   "correction": "jugement rendu hors du bac",
+   "essais": [
+    "test_un_candidat_ne_se_declare_pas_reussi"
+   ]
+  }
+ ],
+ "dependances": {
+  "fastapi": "0.115.14",
+  "starlette": "0.41.3",
+  "uvicorn": "0.46.0",
+  "cryptography": "46.0.7",
+  "pydantic": "2.13.3",
+  "httpx": "0.28.1",
+  "pytest": "9.0.3"
+ }
+}

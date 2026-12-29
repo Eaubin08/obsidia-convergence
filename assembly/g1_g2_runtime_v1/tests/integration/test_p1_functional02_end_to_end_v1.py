@@ -237,7 +237,11 @@ def test_cli_exploitation(tmp_path, capsys):
     assert c("temoin", "enregistrer", r, "--demande", tmp_path / "d.json")[0] == 0 and c("temoin", "fraicheur", "--reponse", r)[0] == 0 and c("temoin", "fraicheur")[0] == 2
     assert c("sauvegarde", "creer", tmp_path / "sv")[0] == 0 and c("sauvegarde", "verifier", tmp_path / "sv")[0] == 0 and c("sauvegarde", "restaurer", tmp_path / "sv")[0] == 2
     n, x = _cli(capsys, tmp_path / "b2", "sauvegarde", "restaurer", tmp_path / "sv")
-    assert n == 0 and _cli(capsys, tmp_path / "b2", "sauvegarde", "reconnaitre", "--sans-temoin", "x")[0] == 2 and _cli(capsys, tmp_path / "b2", "sauvegarde", "reconnaitre", "--declaration", r)[0] == 0
+    assert n == 0 and _cli(capsys, tmp_path / "b2", "sauvegarde", "reconnaitre", "--sans-temoin", "x")[0] == 2 and _cli(capsys, tmp_path / "b2", "sauvegarde", "reconnaitre", "--declaration", r)[0] == 2
+    # P1-QUALIFICATION-01 : une déclaration ancienne ne suffit plus, le témoin signe un défi neuf
+    assert _cli(capsys, tmp_path / "b2", "temoin", "demande", "--controle", "--sortie", tmp_path / "c.json")[0] == 0
+    a = ecr("a.json", t.attester(json.loads((tmp_path / "c.json").read_text(encoding="utf-8"))))
+    assert _cli(capsys, tmp_path / "b2", "sauvegarde", "reconnaitre", "--declaration", a)[0] == 0
     assert c("pilote", "etat")[0] == 2 and c("fondateur", "finalite-qualifier")[0] == 2
 
 

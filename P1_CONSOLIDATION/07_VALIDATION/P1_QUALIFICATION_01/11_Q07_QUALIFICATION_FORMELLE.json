@@ -1,0 +1,559 @@
+{
+ "schema": "P1_QUALIFICATION_01_Q07_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "lot": "Q07",
+ "nom": "Qualification formelle",
+ "garanties": {
+  "G22": {
+   "lot": "Q07",
+   "affirmation": "Le programme rend, pour les vingt cas statut × nature de F-06, le verdict du modèle Lean.",
+   "implementation": [
+    "obsidia_ir_candidate_grammar_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P23",
+    "P24",
+    "P25"
+   ],
+   "hypotheses": [
+    "la sortie Lean conservée est celle du modèle conservé"
+   ],
+   "limite": "conformité sur vingt cas, pas une preuve du programme ; modèle non recompilé dans cette campagne",
+   "risque": "R14",
+   "modification": "",
+   "formel": "modèle prouvé antérieurement (Lean 4.36.0)",
+   "defaut_constate": "",
+   "rejeu": "copier test_f06_conformite_au_modele.py et LEAN_SORTIE.txt dans un même dossier, puis pytest",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative",
+    "formelle"
+   ]
+  },
+  "G23": {
+   "lot": "Q07",
+   "affirmation": "Dans le modèle, un témoin sous verrou ne signe qu'une histoire par numéro, un défi ne sert qu'une fois, et rien ne suit un retrait constaté.",
+   "implementation": [
+    "p1_temoin_portable_v1.py",
+    "obsidia_p1_witness_registry_v1.py",
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P05",
+    "P06"
+   ],
+   "hypotheses": [
+    "signature infalsifiable",
+    "défis sans collision",
+    "lecture puis écriture indivisible"
+   ],
+   "limite": "six théorèmes sur un modèle ; aucun ne porte sur le code Python",
+   "risque": "R14",
+   "modification": "",
+   "formel": "compilé ici, Lean 4.36.0, axiomes standards seulement",
+   "defaut_constate": "",
+   "rejeu": "lean +leanprover/lean4:v4.36.0 -DwarningAsError=true TEMOIN_ET_REVOCATION.lean",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "differentielle",
+    "formelle"
+   ]
+  }
+ },
+ "blocage": {
+  "cause_exacte": "aucune preuve ne relie un modèle au code",
+  "garanties_concernees": [
+   "G22",
+   "G23"
+  ],
+  "acquisition_existante": "modèles prouvés, conformité F-06 sur vingt cas",
+  "action_necessaire": "choisir les obligations prioritaires",
+  "personne_ou_machine": "un spécialiste des méthodes formelles",
+  "critere_de_resolution": "théorème de raffinement, ou relecture écrite des hypothèses"
+ },
+ "qualification_independante": "NON REALISEE",
+ "inventaire": {
+  "lean": [
+   {
+    "fichier": "P1_CONSOLIDATION/07_VALIDATION/P1_IR_GRAMMAR_CONVERGENCE_20261215/formal/IR_APPLICATION_GRAMMAR_CANDIDATE_V1.lean",
+    "sha256": "830cd4f477c0697b264a30998643c7b1ff5fac79b24cd71947c41d1b2c318ae0",
+    "theoremes": 8,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "0b75d91 2026-12-28",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "P1_CONSOLIDATION/07_VALIDATION/P1_METADATA_04/EPREUVE_F06/PHASES_ET_NATURES.lean",
+    "sha256": "fc2b2f4ba9b8d1505b23ed3cafc6f1a9d9f4fb2307e08cfd1bc32aa062b8a551",
+    "theoremes": 7,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "74b87fd 2026-12-28",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "P1_CONSOLIDATION/07_VALIDATION/P1_QUALIFICATION_01/PREUVES/TEMOIN_ET_REVOCATION.lean",
+    "sha256": "c657a306106998c5b66d7aab9fda59f785b692e691fba3575e27152905f2e5f2",
+    "theoremes": 7,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "368da36 2026-12-29",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": true
+   },
+   {
+    "fichier": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_ACTIVE_GRAMMAR_ACQUISITION_20261215/formal/IR_ACTIVE_RECURSIVE_FORMATION_OBLIGATIONS_V1.lean",
+    "sha256": "f10c510e5f08e95785d1c3764d5aeeb5dce97ec50e36b586b4331b74ecb04c07",
+    "theoremes": 3,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "0b75d91 2026-12-28",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_FORMATION_LAWS_20261215/formal/IR_CODEX1_CODEX2_FIN_BITLIST_BRIDGE_V1.lean",
+    "sha256": "f1a1d20f1775fa4ce33bfa754e2e20be0cd43d9c2d13c7c061e9a9e9a7282fc9",
+    "theoremes": 4,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "0b75d91 2026-12-28",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215/IR_RECURSIVE_RESIDUAL_AND_GRAMMAR_V1.lean",
+    "sha256": "16ecb9f46fbd88ff18575c99e20f0da1bdfaf35f5cd1c06747d3bd5839f1ae04",
+    "theoremes": 5,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "0b75d91 2026-12-28",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215/IR_STRUCTURAL_EDIT_RESIDUAL_LAWS_V1.lean",
+    "sha256": "d154595b80ecfb9d6a013c9c98f63af5f0a7d6ac7fffd3331536963cf4eb4d89",
+    "theoremes": 5,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "0b75d91 2026-12-28",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/IR_STRUCTURAL_LAWS_BOUNDED_20261216.lean",
+    "sha256": "0129c27fcf3b0d8c317afac986cc19528f1ff200bb03f9113d9f89c7c5b0afe1",
+    "theoremes": 8,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "be9a9ba 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/LEAN_COMBINATORIAL_FORMATION_OBLIGATIONS_20261216.lean",
+    "sha256": "ee78c79a0c0d8fbfe59e88002ba19aab921abdf197f981ed91005f85d3d720e1",
+    "theoremes": 5,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "be9a9ba 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "assembly/g1_g2_runtime_v1/contracts/ObsidiaKernelLanguageBoundaryV1_1.lean",
+    "sha256": "b16e526add8613253caa177f2ad9d91d52947fbb7997f194b4bb8aeee2ef2835",
+    "theoremes": 20,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "1eb0d49 2026-12-22",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "assembly/g1_g2_runtime_v1/contracts/P1_IR_KERNEL_LANGUAGE_HISTORICAL_BINDING_V1.lean",
+    "sha256": "eeae2e57dc598d5a378956ba846f7330e4d9f81015aaf82e864f65381c3fb2e7",
+    "theoremes": 6,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "1eb0d49 2026-12-22",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "assembly/g1_g2_runtime_v1/contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean",
+    "sha256": "94af58076d49e11660b310f11b263bbb6f1a52d5eb4b8b47c6b75a17c10307b3",
+    "theoremes": 4,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "1eb0d49 2026-12-22",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/codex1_structural_learning_20261215/IR_REPRESENTATION_AND_COMPOSITION_V1.lean",
+    "sha256": "da84f64664f55155d9cf4fb43223ab961d7a77f0666d57131ac9f8538cc72c23",
+    "theoremes": 6,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/GENERIC_LEAN_PROBE.lean",
+    "sha256": "1429ec2c18095bb7941de45f977a2c7552c89416c9fff1a39b0c6249b8e2851f",
+    "theoremes": 1,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/IR_ACTIVE_OR_IDEMPOTENCE_FROM_NATIVE_AST.lean",
+    "sha256": "f59924dadafb391a2724373be0991d0ba5229d1dfaccec07c28676473e99627f",
+    "theoremes": 1,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/IR_ACTIVE_TYPED_INT_EQUALITIES_V1.lean",
+    "sha256": "7fcae85096c24bb6c75145d78ab402d4283ada880dbbe1d89f9184254afffeeb",
+    "theoremes": 15,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/IR_AUTOMATIC_LAW_REUSE_GENERATED_V1.lean",
+    "sha256": "1e0a4e7b346b5df3768c9ae2944839c95ee4f3890aa0b10a6ccb1694704db8f2",
+    "theoremes": 3,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/IR_BINARY_INTERPRETATION_LAWS_V1.lean",
+    "sha256": "7e633c95116f620f213f3599fb20829bc3244f133a66020ba37efa4f410ae60f",
+    "theoremes": 7,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/IR_BITVECTOR_LAWS_V1.lean",
+    "sha256": "d0f384b720f7ede991404df78072debebe97df7e363c58a25c6bd0a87a64dadc",
+    "theoremes": 4,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/IR_BOUNDED_DISTINCTION_PROBE.lean",
+    "sha256": "3377b9c10c69d837ddb4e2fdcf9ae8c9eca74ca40d2b222703471cb09f8d0c1d",
+    "theoremes": 3,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/IR_MLIR_INTEGER_CANONICALIZATION_LAWS_V1.lean",
+    "sha256": "475ab2da301eb35f926b4e2c884d1d8da2e57d983ad7ca41442dfaa7d9e996cd",
+    "theoremes": 4,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/IR_STRUCTURED_GRAMMAR_MODEL_V2.lean",
+    "sha256": "59f6e96b23bcea4028625836554258b0fd4b9123441683d0f791b5281c4a6ff3",
+    "theoremes": 23,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/formal/IR_WIDTH_INTERPRETATION_LAWS_V1.lean",
+    "sha256": "1e76c114fb05da8ea5d61ee5fd519dbb2a6a210dfe53d9d03703bbc3014a89e7",
+    "theoremes": 7,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": null,
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/kernel_language/ObsidiaKernelLanguageBoundaryV1_1.lean",
+    "sha256": "b16e526add8613253caa177f2ad9d91d52947fbb7997f194b4bb8aeee2ef2835",
+    "theoremes": 20,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": "assembly/g1_g2_runtime_v1/contracts/ObsidiaKernelLanguageBoundaryV1_1.lean",
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/kernel_language/P1_IR_KERNEL_LANGUAGE_HISTORICAL_BINDING_V1.lean",
+    "sha256": "eeae2e57dc598d5a378956ba846f7330e4d9f81015aaf82e864f65381c3fb2e7",
+    "theoremes": 6,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": "assembly/g1_g2_runtime_v1/contracts/P1_IR_KERNEL_LANGUAGE_HISTORICAL_BINDING_V1.lean",
+    "recompile_dans_cette_campagne": false
+   },
+   {
+    "fichier": "candidate/codex2_tinygrad_reverse/references/kernel_language/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean",
+    "sha256": "94af58076d49e11660b310f11b263bbb6f1a52d5eb4b8b47c6b75a17c10307b3",
+    "theoremes": 4,
+    "axiomes_declares": 0,
+    "sorry_ou_admit": 0,
+    "dernier_commit": "b517f8b 2026-12-16",
+    "copie_de": "assembly/g1_g2_runtime_v1/contracts/P1_KERNEL_LANGUAGE_BINDING_CANDIDATE_V1.lean",
+    "recompile_dans_cette_campagne": false
+   }
+  ],
+  "distincts": 23,
+  "tla": "aucun fichier TLA+ suivi dans ce dépôt"
+ },
+ "obligations": {
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_BINARY_MATH_LEARNING_20261215/IR_SUFFICIENCY_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 2,
+   "statuts": {
+    "Finite test and corpus limits reported; no universal coverage inference.": 1,
+    "Codex 2 archive hash verified read-only; same conceptual probes run against actual A/B APIs; C remains unimplemented and unscored.": 1,
+    "Async and lifecycle terms remain partial; no runtime async producer profile qualified in this pass.": 1,
+    "Partial relation algebra tested; no order-to-cause inference; D-Bus relation/correlation limits preserved.": 1,
+    "Native JSON tree is decomposed into typed terms; opaque-only claims remain insufficient.": 1,
+    "Scoped identity, member-path consistency and duplicate identity countertests pass.": 1,
+    "Declaration, availability, invocation, observation and execution remain explicit phases; tests preserved.": 1,
+    "JSON-compatible tree, strict UTF-8 and bounded integer profiles roundtrip; D-Bus contract accepted by Gio in prior campaign; broader inversion open.": 1,
+    "Lean complete descriptor roundtrip plus runtime bounded tests; no proof of Python adapter conformance.": 1,
+    "Named fidelity classes and profile loss records added; a general information-theoretic loss calculus remains open.": 1,
+    "Scoped identity, recursive type formation and relation domains are implemented and covered by finite tests.": 1,
+    "12/12 historical tokens have candidate term-sort productions; 20 targeted grammar tests and 185 consolidated tests pass; grammar remains candidate, not canon.": 1
+   }
+  },
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_GRAMMAR_CONVERGENCE_20261215/IR_SUFFICIENCY_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 5,
+   "statuts": {
+    "FINITE_CATALOG_AND_FIXTURE_METHOD_REPORTED; no universal coverage inference": 1,
+    "READ_ONLY_PACK_VERIFIED; 26 variants grouped into 23 structural distinction classes": 1,
+    "CANDIDATE_ASYNC_START_COMPLETION_AND_LIFECYCLE_RELATION; runtime producer profile open": 1,
+    "DBUS_ASSOCIATION_TESTS_PRESERVED; typed relation candidate adds bounded cause rule": 1,
+    "NATIVE_TREE_DECOMPOSITION_ADDED; opaque-payload-only projection explicitly insufficient": 1,
+    "APPLICATION_VERIFIER_COUNTERTESTS_AND_EXISTING_DETERMINISTIC_PROJECTOR_TESTS": 1,
+    "CANDIDATE_ENUM_AND_COUNTERTESTS; Lean declaration/invocation distinction proved": 1,
+    "DBUS_STRUCTURAL_FIXTURE_AND_JSON_TREE_ROUNDTRIP_TESTED; general proof open": 1,
+    "PARTIAL; Lean proves candidate scoped identity/type distinction; runtime adapter proof open": 1,
+    "OPEN; structural fidelity classes identified, generic loss calculus absent": 1,
+    "QUALIFIED_SCOPE_KEYS_AND_TYPED_RELATION_RULES_IMPLEMENTED; finite profiles tested": 1,
+    "CANDIDATE_TYPED_GRAMMAR_IMPLEMENTED_AND_10_GRAMMAR_TESTS_PASS; formal completeness open": 1
+   }
+  },
+  "P1_CONSOLIDATION/07_VALIDATION/P1_IR_SUFFICIENCY_20261215/IR_SUFFICIENCY_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 9,
+   "statuts": {
+    "OPEN": 8,
+    "PENDING; no worktree accessed": 1,
+    "D-Bus harness-association tests targeted": 1,
+    "tested for current projector": 1,
+    "candidate implementation tested; proof open": 1
+   }
+  },
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_ACTIVE_GRAMMAR_ACQUISITION_20261215/IR_GENERATED_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 1,
+   "statuts": {
+    "OPEN_NOT_CLAIMED": 1,
+    "PROVED_IN_CANDIDATE_MODEL": 3
+   }
+  },
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_MATHEMATICAL_CONSTRAINT_LEARNING_20261215/IR_GENERATED_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 3,
+   "statuts": {
+    "NATIVE_PROFILE_TESTED": 1,
+    "TESTED_FINITE_RUNTIME_NOT_PROVED": 3
+   }
+  },
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_NATIVE_GRAMMAR_CAPITALIZATION_20261215/IR_GENERATED_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 1,
+   "statuts": {
+    "OPEN": 1,
+    "MODEL_PROVED": 4
+   }
+  },
+  "P1_CONSOLIDATION/07_VALIDATION/P1_TRANSLATOR_CODEX1_STRUCTURAL_TRANSFORMATION_ALGEBRA_AND_SHARED_COMPOSITION_20261216/IR_GENERATED_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 6,
+   "statuts": {
+    "PARTIAL_CONSTRUCTION": 1,
+    "PROVED_IN_BOUNDED_MODEL": 6,
+    "OPEN": 6
+   }
+  },
+  "candidate/codex2_tinygrad_reverse/IR_GENERATED_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 0,
+   "statuts": {
+    "LEAN_PROVED_CANDIDATE_INT_MODEL_EQUALITY": 15,
+    "BITVEC_MODEL_PROOF_AND_TINYGRAD_MAPPING_PASS": 1,
+    "LEAN_ACTIVE_INT_EQUALITIES_PASS": 1
+   }
+  },
+  "candidate/codex2_tinygrad_reverse/IR_GENERATED_FORMAL_OBLIGATIONS_V2_REPLAY.json": {
+   "explicitement_ouvertes": 15,
+   "statuts": {
+    "GENERATED_MODEL_EQUALITY_OBLIGATION_NOT_LEAN_PROVED": 15,
+    "LEAN_ACTIVE_INT_EQUALITIES_TIMEOUT": 1
+   }
+  },
+  "candidate/codex2_tinygrad_reverse/IR_GENERATED_TYPED_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 146,
+   "statuts": {
+    "FORMALIZATION_BLOCKED_BY_DOMAIN_OR_TYPE_CONTRACT": 128,
+    "MATHEMATICAL_CANDIDATE_OBLIGATION_NOT_LEAN_COMPILED": 18
+   }
+  },
+  "candidate/codex2_tinygrad_reverse/IR_SUFFICIENCY_FORMAL_OBLIGATIONS.json": {
+   "explicitement_ouvertes": 26,
+   "statuts": {
+    "BOTH_COMPILE_EXIT_0": 1,
+    "NO_INCREMENTAL_TAG_DISTINCTION_FOR_ADD_SUB_WITNESS; universal redundancy OPEN": 11,
+    "BOUNDED_RUNTIME_TESTS_TINYGRAD_AND_PYTHON; not formally proved": 8,
+    "PREDICATES_ADDED; global model theorem OPEN": 11,
+    "GADT_ADD_CONSTRUCTION_TYPE_PRESERVING_BY_LEAN_TYPECHECKING": 11,
+    "BOUNDED_CONSTRUCTOR_DISTINCTIONS_PROVED": 11,
+    "PROVED_FOR_LEAN_RECORD_MODEL; not runtime conformance": 11,
+    "BOUNDED_RUNTIME_TESTS_TINYGRAD_PYTHON_TYPESCRIPT; not formally proved": 3,
+    "NOT_CLAIMED; finite corpus cannot establish this": 1,
+    "NOT_WELL_FORMED_UNTIL_SYSTEM_FIXED": 1,
+    "OPEN": 3,
+    "PARTIAL_PROFILE_TESTS": 1,
+    "COUNTEREXAMPLE_FOUND_FOR_TOKEN_ONLY": 1,
+    "ALPHABET_CONSTANT_TESTED; MAPPER_CONFORMANCE_OPEN": 1
+   }
+  }
+ },
+ "dispositions_constitutionnelles": {
+  "total": 105,
+  "prouvees_formellement": 0
+ },
+ "f06": {
+  "modele": "F-06-M : prouvé antérieurement, non recompilé ici",
+  "implementation": "F-06-I : TESTEE_NON_PROUVEE, 22 essais rejoués ici",
+  "obligation_d_origine": "inchangée, ouverte"
+ },
+ "correspondance_du_nouveau_modele": [
+  {
+   "propriete": "une seule histoire par numéro",
+   "modele": "une_seule_histoire",
+   "implementation": "p1_temoin_portable_v1.py : recevoir, sous _seul()",
+   "hypotheses": "verrou respecté par tous les processus",
+   "perimetre": "un témoin, un service, un poste",
+   "version": "Lean 4.36.0",
+   "limite": "aucune preuve que le programme suit le modèle"
+  },
+  {
+   "propriete": "suite toujours croissante",
+   "modele": "toute_suite_croissante",
+   "implementation": "p1_temoin_portable_v1.py : recevoir",
+   "hypotheses": "écriture indivisible",
+   "perimetre": "un témoin, un service, un poste",
+   "version": "Lean 4.36.0",
+   "limite": "aucune preuve que le programme suit le modèle"
+  },
+  {
+   "propriete": "sans verrou, deux histoires",
+   "modele": "sans_verrou_deux_histoires",
+   "implementation": "ancien programme : défaut constaté",
+   "hypotheses": "aucune",
+   "perimetre": "un témoin, un service, un poste",
+   "version": "Lean 4.36.0",
+   "limite": "aucune preuve que le programme suit le modèle"
+  },
+  {
+   "propriete": "un défi ne sert qu'une fois",
+   "modele": "un_defi_ne_sert_qu_une_fois",
+   "implementation": "obsidia_p1_service_store_v1.py : consommer_defi",
+   "hypotheses": "transaction SQLite",
+   "perimetre": "un témoin, un service, un poste",
+   "version": "Lean 4.36.0",
+   "limite": "aucune preuve que le programme suit le modèle"
+  },
+  {
+   "propriete": "un défi non émis est refusé",
+   "modele": "un_defi_non_emis_est_refuse",
+   "implementation": "obsidia_p1_service_store_v1.py : consommer_defi",
+   "hypotheses": "tirages sans collision",
+   "perimetre": "un témoin, un service, un poste",
+   "version": "Lean 4.36.0",
+   "limite": "aucune preuve que le programme suit le modèle"
+  },
+  {
+   "propriete": "rien après un retrait constaté",
+   "modele": "rien_apres_le_retrait",
+   "implementation": "obsidia_p1_client_service_v1.py : mi_avancer",
+   "hypotheses": "le droit est relu avant chaque étape",
+   "perimetre": "un témoin, un service, un poste",
+   "version": "Lean 4.36.0",
+   "limite": "aucune preuve que le programme suit le modèle"
+  }
+ ],
+ "modifications_depuis_functional_03": {
+  "programmes_modifies": [
+   "assembly/g1_g2_runtime_v1/apps/p1_governance_console/backend/client_routes.py",
+   "assembly/g1_g2_runtime_v1/apps/p1_governance_console/backend/server.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_client_service_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_engineering_projects_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_functional03_state_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_internal_pilot_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_operation_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_operational01_data_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_operational01_runs_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_operational01_state_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_package_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_scheduler_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_service_backup_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_service_maintenance_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_service_store_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_trust_location_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_witness_registry_v1.py",
+   "assembly/g1_g2_runtime_v1/obsidia_p1_workflow_functions_v1.py",
+   "assembly/g1_g2_runtime_v1/p1_temoin_portable_v1.py",
+   "assembly/g1_g2_runtime_v1/scripts/obsidia_build_pre_approval_cli_v1.py",
+   "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_admin_cli_v1.py",
+   "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_exploitation_cli_v1.py",
+   "assembly/g1_g2_runtime_v1/scripts/obsidia_p1_functions_cli_v1.py"
+  ],
+  "programmes_lies_a_un_modele_touches": []
+ },
+ "axiomes_ajoutes": 0,
+ "kx108_reconstruit": false
+}

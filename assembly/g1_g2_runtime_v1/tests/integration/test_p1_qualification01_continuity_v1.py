@@ -36,6 +36,17 @@ def test_une_vieille_declaration_rejouee_ne_legitime_pas_une_restauration_ancien
     _refuse("RESTAURATION_NON_RECONNUE:ROLLBACK_SUSPECTE", SB.reconnaitre, s, par="operateur:essai", declaration=t.attester(d))      # le témoin interrogé MAINTENANT dit vrai
 
 
+def test_un_defi_sauvegarde_puis_restaure_ne_revaut_rien(b, tmp_path):
+    """Le défi attendait encore au moment de la sauvegarde : sa réponse, déjà présentée ensuite, ne doit pas resservir sur l'état restauré."""
+    t = b.temoin()
+    b.ancrer(t)
+    x = t.attester(b.r.defi())
+    SB.sauvegarder(b.s, tmp_path / "sv")
+    assert b.r.fraicheur(x)["rejeu_exclu"] is True
+    SB.restaurer(tmp_path / "sv", tmp_path / "r")
+    _refuse("RESTAURATION_NON_RECONNUE:REJEU_NON_EXCLU", SB.reconnaitre, S.Service(tmp_path / "r", horloge=b.h), par="operateur:essai", declaration=x)
+
+
 def test_un_defi_ne_sert_qu_une_fois_n_attend_pas_et_ne_se_transpose_pas(b):
     t = b.temoin()
     b.ancrer(t)

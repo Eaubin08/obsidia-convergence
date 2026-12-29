@@ -1,0 +1,71 @@
+{
+ "schema": "P1_QUALIFICATION_01_Q03_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "lot": "Q03",
+ "nom": "C132, attestation indépendante",
+ "garanties": {
+  "G11": {
+   "lot": "Q03",
+   "affirmation": "Une attestation C132 est liée à sa demande, à son ancre C675 et à son registre ; absente ou non reconnue alors qu'elle est exigée, la réponse est HOLD.",
+   "implementation": [
+    "scripts/obsidia_constitutional_jurisdiction_v1.py",
+    "scripts/obsidia_governed_apply_v0.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [],
+   "preuves": [
+    "P02",
+    "P15",
+    "P16",
+    "P17"
+   ],
+   "hypotheses": [
+    "la clé privée reste chez son titulaire ; Ed25519 et SHA-256 tiennent"
+   ],
+   "limite": "aucune mesure indépendante reçue ; aucun vérificateur reconnu ; aucun ALLOW obtenu",
+   "risque": "R06",
+   "modification": "",
+   "formel": "",
+   "defaut_constate": "",
+   "rejeu": "voir PREUVES/ESSAIS_SOUVERAINS.json, liste des fichiers",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "qualification": [
+    "interne",
+    "cumulative"
+   ]
+  }
+ },
+ "blocage": {
+  "cause_exacte": "aucune mesure attestée par un tiers reconnu",
+  "garanties_concernees": [
+   "G11"
+  ],
+  "acquisition_existante": "mécanismes locaux validés, HOLD en l'absence de preuve",
+  "action_necessaire": "choisir puis reconnaître un vérificateur, recevoir une mesure authentique",
+  "personne_ou_machine": "un vérificateur C132 tiers et le Fondateur",
+  "critere_de_resolution": "une attestation authentique franchit toutes les vérifications natives, sans précondition retirée"
+ },
+ "qualification_independante": "NON REALISEE",
+ "mecanisme": "PRESENT",
+ "qualification": "LABORATOIRE",
+ "conditions_authentiques": "ABSENTES",
+ "rapport_historique": {
+  "candidate_rules_or_measures": 9,
+  "independent_measures_received": 0,
+  "qualified_proofs": 0,
+  "status": "HOLD/RULELESS_VOTE_CANNOT_AUTHORIZE",
+  "requirements": [
+   "recognized issuer/verifier",
+   "authenticated identity",
+   "fresh revocation state",
+   "bound scope/context",
+   "independence evidence",
+   "provenance and hashes",
+   "durable nonce",
+   "native admissibility verification"
+  ]
+ },
+ "preconditions_modifiees": false,
+ "pre_allow_fabrique": false
+}
