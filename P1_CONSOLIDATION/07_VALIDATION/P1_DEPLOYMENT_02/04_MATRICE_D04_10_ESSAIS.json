@@ -1,0 +1,17 @@
+{
+  "schema": "P1_DEPLOYMENT_02_MATRICE_D04_V1",
+  "total": 10,
+  "reussis": 10,
+  "essais": [
+    {"id": 1, "objet": "Initialisation, déclaration, reconnaissance et ancrage compteur 0", "verdict": "REUSSI"},
+    {"id": 2, "objet": "Refus de réinitialiser/réactiver un témoin déjà actif", "verdict": "TEMOIN_DEJA_ACTIF"},
+    {"id": 3, "objet": "Progression métier au compteur 2 et nouvel ancrage", "verdict": "REUSSI"},
+    {"id": 4, "objet": "Détection de restauration ancienne au compteur 0 (base rollback)", "verdict": "COUNTER_NOT_INCREASING_ROLLBACK_SUSPECTED / ROLLBACK_SUSPECTE"},
+    {"id": 5, "objet": "Refus de preuve altérée", "verdict": "INDETERMINE", "admissible": false, "note": "Divergence de nomenclature avec ETAT_DU_TEMOIN_ALTERE"},
+    {"id": 6, "objet": "Remplacement du témoin par un successeur", "verdict": "TEMOIN_REMPLACE"},
+    {"id": 7, "objet": "Conservation du seuil historique après remplacement (refus compteur 2, ancrage compteur 3)", "verdict": "REUSSI"},
+    {"id": 8, "objet": "Révocation du témoin successeur", "verdict": "TEMOIN_REVOQUE"},
+    {"id": 9, "objet": "Témoin indisponible", "verdict": "INCONNU"},
+    {"id": 10, "objet": "Vérification finale en lecture seule des deux bases", "verdict": "CONFORME"}
+  ]
+}

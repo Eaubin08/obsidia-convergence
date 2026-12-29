@@ -1,0 +1,24 @@
+{
+  "schema": "P1_DEPLOYMENT_02_MATRICE_CUMULATIVE_V1",
+  "regle": "Séries historiques, différentielles et physiques conservées séparément sans additionner les suites qui se recouvrent. Les 11 niveaux ne sont jamais assimilés.",
+  "campagnes": {
+    "FUNCTIONAL-01": {"etat": "CLOTURE", "niveau": "DEMONSTRATION_FONCTIONNELLE"},
+    "FUNCTIONAL-02": {"etat": "CLOTURE", "niveau": "DEMONSTRATION_FONCTIONNELLE", "k1": "PASS 5/5 (Fondateur)"},
+    "FUNCTIONAL-03": {"etat": "CLOTURE", "niveau": "DEMONSTRATION_FONCTIONNELLE"},
+    "RUNTIME-UNIFICATION-01": {"etat": "CLOTURE", "niveau": "INTEGRATION", "runtime_unique": true},
+    "OPERATIONAL-01": {"etat": "CLOTURE_EN_LABO", "niveau": "CONSTRUCTION_ET_INTEGRATION", "lots": "O01-O09 préparés"},
+    "QUALIFICATION-01": {"etat": "CLOTURE", "niveau": "QUALIFICATION_INTERNE", "serie": {"reussis": 1521, "ignores": 23, "echecs_connus": 6}},
+    "QUALIFICATION-02": {"etat": "CLOTURE", "niveau": "QUALIFICATION_INTERNE", "serie": {"reussis": 1557, "ignores": 23, "echecs_connus": 6}, "garanties": 37, "matrice": "15/27/105"},
+    "RECEPTION-TRANSITION-01": {"etat": "CLOTURE", "niveau": "QUALIFICATION_INTERNE_CROISEE_AGY", "diff": {"q02": 35, "suites_adaptees": 62, "r02": 4}},
+    "DEPLOYMENT-01": {"etat": "CLOTURE_LOCALE", "niveau": "QUALIFICATION_PHYSIQUE_PARTIELLE", "paquet_reproductible": true, "demo_native": "PASS (5.79s)"},
+    "DEPLOYMENT-02": {"etat": "EN_COURS_CLOTURE", "niveau": "QUALIFICATION_PHYSIQUE_D04_10_SUR_10", "d04_separation_physique": "DEMONTREE", "d04_independance_admin": "NON_DEMONTREE", "d03_fixe": "PRET_ATTENTE_EXECUTION_FIXE"}
+  },
+  "niveaux_souverains_et_exploitation": {
+    "qualification_independante": "NON_EXECUTEE",
+    "reconnaissance": "NON_EXECUTEE (C26_QUALIFIEE=FALSE, ACTIVE_WITNESSES=0, C132=ATTENTE_TIERS)",
+    "ratification": "HOLD",
+    "activation": "HOLD",
+    "autorisation": "HOLD (KX108_ONLY=TRUE, RELEASE=HOLD, VOIE_B=HOLD, ECOM=HOLD)",
+    "exploitation": "NON_AUTORISEE (pilote préparé en READ_AND_PROPOSE uniquement)"
+  }
+}
