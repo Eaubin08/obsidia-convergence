@@ -1,0 +1,891 @@
+{
+ "schema": "P1_OPERATIONAL_01_JOURNEY_V1",
+ "nature": "données et organisations fictives, exécution réelle en laboratoire, décisions prises par une personne fictive",
+ "le": "2026-12-29T11:05:31Z",
+ "cas": "INDUSTRIE",
+ "paliers": [
+  {
+   "palier": "OBSERVER",
+   "mission": "observer",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 2,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 1.4,
+   "passage": "DIAGNOSTIQUER"
+  },
+  {
+   "palier": "DIAGNOSTIQUER",
+   "mission": "diagnostiquer",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 2,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 6.5,
+   "passage": "PROPOSER"
+  },
+  {
+   "palier": "PROPOSER",
+   "mission": "proposer",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 8,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 2.0,
+   "passage": "PREPARER"
+  },
+  {
+   "palier": "PREPARER",
+   "mission": "preparer",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 4,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 7.3,
+   "passage": "QUALIFIER_EN_LABORATOIRE"
+  },
+  {
+   "palier": "QUALIFIER_EN_LABORATOIRE",
+   "mission": "qualifier",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 5,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 7.4,
+   "passage": "PRESENTER_A_L_AUTORITE"
+  },
+  {
+   "palier": "PRESENTER_A_L_AUTORITE",
+   "mission": "presenter",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 9,
+   "palier_suivant_avant_preuve": null,
+   "duree_s": 6.8,
+   "passage": "ATTENDRE_LA_DECISION"
+  },
+  {
+   "palier": "ATTENDRE_LA_DECISION",
+   "mission": "attendre",
+   "etat": "BLOQUEE",
+   "arret": {
+    "etapes": {
+     "demander": [
+      "PORTE_KX108:HOLD:G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION"
+     ]
+    },
+    "motif": "ETAPE_REFUSEE"
+   },
+   "etapes_faites": 0,
+   "palier_suivant_avant_preuve": null,
+   "duree_s": 1.5
+  }
+ ],
+ "accueil": {
+  "verification": {
+   "recevable": true,
+   "erreurs": [],
+   "signalements": [
+    "responsabilité sans titulaire : responsibility:donnees"
+   ]
+  },
+  "organisation": "org:o1-fonderie",
+  "rejouable": "ACCUEILLIE"
+ },
+ "identites": {
+  "avant_preuve": "NON",
+  "apres_preuve": "CLE_DE_LABORATOIRE",
+  "sans_preuve": "NON",
+  "mandats_d_ada": [
+   "mandat:e02:crm_lecture"
+  ],
+  "souveraine": "AUCUNE",
+  "regle": "déclarée ≠ authentifiée ≠ autorité reconnue ; aucune ne vaut identité civile ni autorité souveraine"
+ },
+ "diagnostic": {
+  "a": "2026-12-29T11:04:59Z",
+  "capacites": {
+   "software:mesure": {
+    "charge_h_par_semaine": 10,
+    "unite": "licence",
+    "valeur": 1
+   },
+   "tool:four": {
+    "charge_h_par_semaine": 40,
+    "unite": "four",
+    "valeur": 1
+   },
+   "tool:poste": {
+    "charge_h_par_semaine": 15.0,
+    "unite": "poste",
+    "valeur": 2
+   }
+  },
+  "charge_des_personnes_h": {
+   "actor:lin": 15.0,
+   "actor:noe": 50
+  },
+  "classement": null,
+  "classement_motif": "les critères ne sont pas dans la même unité ; l'organisation choisit",
+  "constats": {
+   "RESPONSIBILITY_UNASSIGNED": 1
+  },
+  "decision_authority": "KX108_ONLY",
+  "domaines": {
+   "algorithmique": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "cognitif": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "commercial": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "energetique": {
+    "etat": "ETUDIE",
+    "initial": {
+     "cout": 36,
+     "plages_saturees": 0,
+     "pointe": 150
+    },
+    "processus": 0,
+    "propositions": 1,
+    "refusees": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "environnemental": {
+    "etat": "ETUDIE",
+    "initial": {
+     "delais_manques": 0,
+     "emissions": 360,
+     "jours_de_transport": 3
+    },
+    "processus": 0,
+    "propositions": 2,
+    "refusees": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "financier": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "humain": {
+    "etat": "ETUDIE",
+    "initial": {
+     "depassements_legaux": 1,
+     "ecart_d_heures": 36,
+     "nuits_non_souhaitees": 3
+    },
+    "processus": 0,
+    "propositions": 1,
+    "refusees": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "informatique": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "logistique": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "marketing": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "operationnel": {
+    "etat": "ETUDIE",
+    "initial": {
+     "fin_de_journee": 290,
+     "mises_en_route": 40
+    },
+    "processus": 1,
+    "propositions": 2,
+    "refusees": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "organisationnel": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "qualite": {
+    "etat": "ETUDIE",
+    "initial": {
+     "defauts_livres": 28.8,
+     "minutes_de_controle": 2150
+    },
+    "processus": 1,
+    "propositions": 4,
+    "refusees": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "strategique": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   }
+  },
+  "execution_authorized": false,
+  "exploitation_reelle": "NON_AUTORISEE",
+  "insuffisances": [
+   "organisationnel : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "commercial : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "marketing : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "financier : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "logistique : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "informatique : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "cognitif : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "algorithmique : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "strategique : NON_ETABLI, manque tables, indicateurs, contraintes, leviers"
+  ],
+  "modele_sha256": "9f6bab4a063514acd9c730e53684e5f3469a33d43c210a673b3ea51db016efa1",
+  "origine_des_donnees": "FICTIVE",
+  "processus": {
+   "controler": {
+    "domaine": "qualite",
+    "etapes": 2,
+    "heures_par_semaine": 15.0,
+    "personnes": 1
+   },
+   "couler": {
+    "domaine": "operationnel",
+    "etapes": 2,
+    "heures_par_semaine": 50,
+    "personnes": 1
+   }
+  },
+  "propositions": [
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 1,
+     "mesure": "responsibility_unassigned",
+     "sens": "min"
+    },
+    "finalite": "GOUVERNER",
+    "id": "gouverner-1",
+    "limites": [
+     "la correction appartient à l'organisation",
+     "le nombre de départ vient de la déclaration"
+    ],
+    "nature_du_gain": "A_MESURER",
+    "objectif": "donner un titulaire à chaque responsabilité",
+    "preuves": [
+     "risque-1"
+    ],
+    "sujets": [
+     "responsibility:donnees"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 2,
+     "mesure": "processus_porte_par_une_seule_personne",
+     "sens": "min"
+    },
+    "finalite": "GOUVERNER",
+    "id": "gouverner-2",
+    "limites": [
+     "la correction appartient à l'organisation",
+     "le nombre de départ vient de la déclaration"
+    ],
+    "nature_du_gain": "A_MESURER",
+    "objectif": "répartir ou documenter les processus d'une seule personne",
+    "preuves": [
+     "risque-2",
+     "risque-3"
+    ],
+    "sujets": [
+     "actor:lin",
+     "actor:noe",
+     "controler",
+     "couler"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 2,
+     "mesure": "responsabilite_sans_suppleant",
+     "sens": "min"
+    },
+    "finalite": "GOUVERNER",
+    "id": "gouverner-3",
+    "limites": [
+     "la correction appartient à l'organisation",
+     "le nombre de départ vient de la déclaration"
+    ],
+    "nature_du_gain": "A_MESURER",
+    "objectif": "prévoir une suppléance, avec son propre mandat",
+    "preuves": [
+     "risque-4",
+     "risque-5"
+    ],
+    "sujets": [
+     "actor:lin",
+     "actor:noe",
+     "responsibility:controle",
+     "responsibility:exploitation"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 1,
+     "mesure": "outil_sature",
+     "sens": "min"
+    },
+    "finalite": "GOUVERNER",
+    "id": "gouverner-4",
+    "limites": [
+     "la correction appartient à l'organisation",
+     "le nombre de départ vient de la déclaration"
+    ],
+    "nature_du_gain": "A_MESURER",
+    "objectif": "ramener la charge de l'outil sous sa capacité",
+    "preuves": [
+     "risque-6"
+    ],
+    "sujets": [
+     "tool:four"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 1,
+     "mesure": "incidents_declares",
+     "sens": "min"
+    },
+    "finalite": "GOUVERNER",
+    "id": "gouverner-5",
+    "limites": [
+     "la correction appartient à l'organisation",
+     "le nombre de départ vient de la déclaration"
+    ],
+    "nature_du_gain": "A_MESURER",
+    "objectif": "examiner la cause des incidents avant de changer le processus",
+    "preuves": [
+     "risque-7"
+    ],
+    "sujets": [
+     "couler"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 140,
+     "depart": 290,
+     "mesure": "operationnel:fin_de_journee",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-1",
+    "limites": [
+     "dégrade : mises_en_route",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "finir plus tôt la journée d'atelier sans ouvrir trop de postes",
+    "preuves": [
+     "calcul meilleure-fin_de_journee sur les tables fournies (CONFIRME_SUR_LE_CONTROLE)"
+    ],
+    "sujets": [
+     "poste-percage",
+     "poste-ponçage"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 185,
+     "depart": 290,
+     "mesure": "operationnel:fin_de_journee",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-2",
+    "limites": [
+     "aucun indicateur suivi ne se dégrade",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "finir plus tôt la journée d'atelier sans ouvrir trop de postes",
+    "preuves": [
+     "calcul meilleure-mises_en_route sur les tables fournies (CONFIRME_SUR_LE_CONTROLE)"
+    ],
+    "sujets": [
+     "poste-montage"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 1,
+     "mesure": "humain:depassements_legaux",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-3",
+    "limites": [
+     "aucun indicateur suivi ne se dégrade",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "répartir les gardes équitablement, repos et souhaits respectés",
+    "preuves": [
+     "calcul meilleure-depassements_legaux sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "personne-jeudi",
+     "personne-mardi",
+     "personne-samedi"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 27.45,
+     "depart": 36,
+     "mesure": "energetique:cout",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-4",
+    "limites": [
+     "aucun indicateur suivi ne se dégrade",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "déplacer les cycles vers les heures creuses sous la puissance souscrite",
+    "preuves": [
+     "calcul meilleure-cout sur les tables fournies (CONFIRME_SUR_LE_CONTROLE)"
+    ],
+    "sujets": [
+     "plage-charge",
+     "plage-compresseur",
+     "plage-four",
+     "plage-lavage"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 144,
+     "depart": 360,
+     "mesure": "environnemental:emissions",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-5",
+    "limites": [
+     "dégrade : jours_de_transport",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "réduire les émissions du transport en tenant les délais",
+    "preuves": [
+     "calcul meilleure-delais_manques sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "mode-anvers",
+     "mode-milan"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 240,
+     "depart": 360,
+     "mesure": "environnemental:emissions",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-6",
+    "limites": [
+     "dégrade : jours_de_transport",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "réduire les émissions du transport en tenant les délais",
+    "preuves": [
+     "calcul meilleure-jours_de_transport sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "mode-anvers"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 28.8,
+     "mesure": "qualite:defauts_livres",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-7",
+    "limites": [
+     "dégrade : minutes_de_controle",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "laisser passer moins de défauts sans tout contrôler",
+    "preuves": [
+     "calcul meilleure-defauts_livres sur les tables fournies (CONFIRME_SUR_LE_CONTROLE)"
+    ],
+    "sujets": [
+     "taux-assemblage",
+     "taux-reception"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 9.6,
+     "depart": 28.8,
+     "mesure": "qualite:defauts_livres",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-8",
+    "limites": [
+     "aucun indicateur suivi ne se dégrade",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "laisser passer moins de défauts sans tout contrôler",
+    "preuves": [
+     "calcul meilleure-minutes_de_controle sur les tables fournies (CONFIRME_SUR_LE_CONTROLE)"
+    ],
+    "sujets": [
+     "taux-assemblage",
+     "taux-expedition",
+     "taux-reception"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 3.6,
+     "depart": 28.8,
+     "mesure": "qualite:defauts_livres",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-9",
+    "limites": [
+     "aucun indicateur suivi ne se dégrade",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "laisser passer moins de défauts sans tout contrôler",
+    "preuves": [
+     "calcul equilibre-3 sur les tables fournies (CONFIRME_SUR_LE_CONTROLE)"
+    ],
+    "sujets": [
+     "taux-assemblage",
+     "taux-expedition",
+     "taux-reception"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 2,
+     "depart": 28.8,
+     "mesure": "qualite:defauts_livres",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-10",
+    "limites": [
+     "dégrade : minutes_de_controle",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "laisser passer moins de défauts sans tout contrôler",
+    "preuves": [
+     "calcul equilibre-4 sur les tables fournies (CONFIRME_SUR_LE_CONTROLE)"
+    ],
+    "sujets": [
+     "taux-assemblage",
+     "taux-expedition",
+     "taux-reception"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 27,
+     "depart": 0,
+     "mesure": "essais du contrat réussis",
+     "sens": "max"
+    },
+    "finalite": "CONSTRUIRE",
+    "id": "construire-1",
+    "limites": [
+     "outil à construire puis à essayer dans le bac à sable"
+    ],
+    "nature_du_gain": "A_QUALIFIER",
+    "objectif": "disposer d'un outil : maintenance-1",
+    "preuves": [
+     "voie CONSTRUIRE : None"
+    ],
+    "sujets": [
+     "besoin:maintenance-1"
+    ],
+    "voie": "CONSTRUIRE"
+   }
+  ],
+  "risques": [
+   {
+    "code": "RESPONSIBILITY_UNASSIGNED",
+    "id": "risque-1",
+    "nature": "DEDUIT",
+    "preuve": "analyse structurelle 9f6bab4a0635",
+    "sujets": [
+     "responsibility:donnees"
+    ]
+   },
+   {
+    "code": "PROCESSUS_PORTE_PAR_UNE_SEULE_PERSONNE",
+    "id": "risque-2",
+    "nature": "DECLARE",
+    "preuve": "étapes déclarées",
+    "sujets": [
+     "couler",
+     "actor:noe"
+    ]
+   },
+   {
+    "code": "PROCESSUS_PORTE_PAR_UNE_SEULE_PERSONNE",
+    "id": "risque-3",
+    "nature": "DECLARE",
+    "preuve": "étapes déclarées",
+    "sujets": [
+     "controler",
+     "actor:lin"
+    ]
+   },
+   {
+    "code": "RESPONSABILITE_SANS_SUPPLEANT",
+    "id": "risque-4",
+    "nature": "OBSERVE_DANS_LE_SERVICE",
+    "preuve": "affectations actives",
+    "sujets": [
+     "responsibility:controle",
+     "actor:lin"
+    ]
+   },
+   {
+    "code": "RESPONSABILITE_SANS_SUPPLEANT",
+    "id": "risque-5",
+    "nature": "OBSERVE_DANS_LE_SERVICE",
+    "preuve": "affectations actives",
+    "sujets": [
+     "responsibility:exploitation",
+     "actor:noe"
+    ]
+   },
+   {
+    "code": "OUTIL_SATURE",
+    "id": "risque-6",
+    "nature": "ESTIME",
+    "preuve": "40 h par semaine demandées pour 35 h disponibles (1 four, 35 h chacun, hypothèse)",
+    "sujets": [
+     "tool:four"
+    ]
+   },
+   {
+    "code": "INCIDENTS_DECLARES",
+    "id": "risque-7",
+    "nature": "DECLARE",
+    "preuve": "3 sur la période, cause déclarée : température instable",
+    "sujets": [
+     "couler"
+    ]
+   }
+  ],
+  "schema": "P1_DIAGNOSTIC_INITIAL_V1"
+ },
+ "dernier_palier": {
+  "passage": "DECISION_DU_FONDATEUR_REQUISE",
+  "exploitation_reelle": "NON_AUTORISEE"
+ },
+ "changements": {
+  "contrainte": {
+   "version": 2,
+   "refus": "DROITS_INSUFFISANTS",
+   "ancienne_lisible": 2
+  },
+  "depart_sans_reprise": {
+   "refus": "EVOLUTION_REFUSEE",
+   "raisons": [
+    "ARTICLE66_EXISTING_OBLIGATION_DROPPED",
+    "OBLIGATION_SANS_TITULAIRE:responsibility:exploitation"
+   ]
+  },
+  "responsabilite": {
+   "version": 2,
+   "acteurs_actifs": [
+    "actor:ada",
+    "actor:lin",
+    "actor:mia"
+   ],
+   "missions_a_revoir": [],
+   "ancienne_version_lisible": [
+    "actor:ada",
+    "actor:lin",
+    "actor:mia",
+    "actor:noe"
+   ]
+  },
+  "besoin": {
+   "resultats_gardes": [
+    "examiner"
+   ],
+   "abandonnes": [
+    "rendre"
+   ],
+   "etat": "EN_COURS"
+  },
+  "preuve_ancienne_refusee": [
+   "PALIER_NON_FRANCHI",
+   [
+    "PREUVE_ANTERIEURE_AU_PALIER_OU_A_LA_DERNIERE_REVISION",
+    "PREUVE_DEJA_UTILISEE"
+   ]
+  ],
+  "suspension": {
+   "creation_refusee": "DROITS_INSUFFISANTS",
+   "suspendeur_ne_rouvre_pas": "DROIT_ABSENT:APPROUVER",
+   "reouverture": "OUVERT"
+  }
+ },
+ "conservation": {
+  "missions_inchangees": [
+   "mission:attendre",
+   "mission:diagnostiquer",
+   "mission:preparer",
+   "mission:presenter",
+   "mission:proposer",
+   "mission:qualifier"
+  ],
+  "journal": [
+   117,
+   148
+  ],
+  "objets_verifies": [
+   151,
+   157
+  ],
+  "historique_des_paliers": [
+   "ACCUEIL",
+   "PASSAGE",
+   "PASSAGE",
+   "PASSAGE",
+   "PASSAGE",
+   "PASSAGE",
+   "PASSAGE",
+   "RETOUR",
+   "SUSPENSION",
+   "REPRISE"
+  ]
+ },
+ "retrait": {
+  "etat": "RETIREE",
+  "a_restituer": {
+   "conditions": {
+    "conditions": [
+     "demande écrite de l'organisation",
+     "fin de la période convenue"
+    ],
+    "restitution": "export des missions, du journal et des propositions"
+   },
+   "donnees_confiees": [
+    {
+     "ref": "donnee:exports",
+     "retrait": "suppression de la base de l'organisation"
+    }
+   ],
+   "missions": [
+    "mission:attendre",
+    "mission:diagnostiquer",
+    "mission:observer",
+    "mission:preparer",
+    "mission:presenter",
+    "mission:proposer",
+    "mission:qualifier"
+   ]
+  },
+  "acces_apres": "ACCES_REFUSE",
+  "limite": "l'historique du service est immuable : l'effacement demande de supprimer la base de cette organisation, geste de l'exploitant ; c'est pourquoi aucune donnée personnelle n'est admise"
+ },
+ "duree_s": 34.9,
+ "decision_authority": "KX108_ONLY"
+}

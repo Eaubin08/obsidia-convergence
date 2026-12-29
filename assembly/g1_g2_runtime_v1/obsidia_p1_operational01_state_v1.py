@@ -121,7 +121,7 @@ def matrices() -> dict:
 
 LOTS = {
     "O01": ("Offres C22", "trois niveaux et vérificateur d'offre", "matrice, quatre scénarios, modèles", "contrôle des offres par la commande", "Q01 selon l'offre", "segments, premier scénario, prix, conditions, support, dates, avis juridique", ("05", "06")),
-    "O02": ("Entrée d'une organisation", "modèle d'organisation, inscriptions, quotas", "parcours unique d'accueil", "trois organisations fictives, treize déclarations fautives refusées", "preuve d'identité réelle (Q04)", "accord sur les données confiées", ("07",)),
+    "O02": ("Entrée d'une organisation", "modèle d'organisation, inscriptions, quotas", "parcours unique d'accueil", "trois organisations fictives, quatorze déclarations fautives refusées", "preuve d'identité réelle (Q04)", "accord sur les données confiées", ("07",)),
     "O03": ("Diagnostic initial", "14 domaines, traduction du besoin", "état initial et propositions comparables", "trois diagnostics fictifs, sensibles à leurs entrées", "justesse sur une vraie organisation", "choix des propositions", ("08",)),
     "O04": ("Exploitation progressive", "missions, accords, ordonnanceur", "sept paliers avec passage, suspension, retour", "sept paliers parcourus trois fois ; dernier arrêté par KX108", "Q06 pour la durée réelle", "passage à un effet réel", ("09",)),
     "O05": ("Pilote externe", "parcours fictifs", "protocole et trois parcours", "rejeu sur trois organisations fictives", "le pilote lui-même : NON RÉALISÉ", "organisation, périmètre, durée, accord écrit", ("10",)),

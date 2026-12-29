@@ -1,0 +1,183 @@
+{
+ "schema": "P1_OPERATIONAL_01_ONBOARDING_V1",
+ "nature": "organisations et données fictives, exécutions réelles en laboratoire sur ce poste",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "parcours_unique": [
+  "accueil modele",
+  "accueil verifier",
+  "accueil accueillir",
+  "accueil.lire",
+  "accueil.reviser",
+  "accueil.retirer"
+ ],
+ "sections": [
+  "organisation et unités",
+  "acteurs et responsabilités",
+  "affectations, fonctions et mandats",
+  "délégations",
+  "objectifs",
+  "outils et infrastructures",
+  "données confiées",
+  "contraintes",
+  "ressources",
+  "autorisations et interdictions",
+  "conditions de retrait"
+ ],
+ "reutilise": "modèle d'organisation, affectations, cycle de vie et missions natifs ; inscriptions et quotas du service ; aucun système d'identité ajouté",
+ "organisations": {
+  "COMMERCE": {
+   "verification": {
+    "recevable": true,
+    "erreurs": [],
+    "signalements": [
+     "responsabilité sans titulaire : responsibility:donnees"
+    ]
+   },
+   "identites": {
+    "avant_preuve": "NON",
+    "apres_preuve": "CLE_DE_LABORATOIRE",
+    "sans_preuve": "NON",
+    "mandats_d_ada": [
+     "mandat:e02:crm_lecture"
+    ],
+    "souveraine": "AUCUNE",
+    "regle": "déclarée ≠ authentifiée ≠ autorité reconnue ; aucune ne vaut identité civile ni autorité souveraine"
+   },
+   "retrait": {
+    "etat": "RETIREE",
+    "a_restituer": {
+     "conditions": {
+      "conditions": [
+       "demande écrite de l'organisation",
+       "fin de la période convenue"
+      ],
+      "restitution": "export des missions, du journal et des propositions"
+     },
+     "donnees_confiees": [
+      {
+       "ref": "donnee:exports",
+       "retrait": "suppression de la base de l'organisation"
+      }
+     ],
+     "missions": [
+      "mission:attendre",
+      "mission:diagnostiquer",
+      "mission:observer",
+      "mission:preparer",
+      "mission:presenter",
+      "mission:proposer",
+      "mission:qualifier"
+     ]
+    },
+    "acces_apres": "ACCES_REFUSE",
+    "limite": "l'historique du service est immuable : l'effacement demande de supprimer la base de cette organisation, geste de l'exploitant ; c'est pourquoi aucune donnée personnelle n'est admise"
+   }
+  },
+  "INDUSTRIE": {
+   "verification": {
+    "recevable": true,
+    "erreurs": [],
+    "signalements": [
+     "responsabilité sans titulaire : responsibility:donnees"
+    ]
+   },
+   "identites": {
+    "avant_preuve": "NON",
+    "apres_preuve": "CLE_DE_LABORATOIRE",
+    "sans_preuve": "NON",
+    "mandats_d_ada": [
+     "mandat:e02:crm_lecture"
+    ],
+    "souveraine": "AUCUNE",
+    "regle": "déclarée ≠ authentifiée ≠ autorité reconnue ; aucune ne vaut identité civile ni autorité souveraine"
+   },
+   "retrait": {
+    "etat": "RETIREE",
+    "a_restituer": {
+     "conditions": {
+      "conditions": [
+       "demande écrite de l'organisation",
+       "fin de la période convenue"
+      ],
+      "restitution": "export des missions, du journal et des propositions"
+     },
+     "donnees_confiees": [
+      {
+       "ref": "donnee:exports",
+       "retrait": "suppression de la base de l'organisation"
+      }
+     ],
+     "missions": [
+      "mission:attendre",
+      "mission:diagnostiquer",
+      "mission:observer",
+      "mission:preparer",
+      "mission:presenter",
+      "mission:proposer",
+      "mission:qualifier"
+     ]
+    },
+    "acces_apres": "ACCES_REFUSE",
+    "limite": "l'historique du service est immuable : l'effacement demande de supprimer la base de cette organisation, geste de l'exploitant ; c'est pourquoi aucune donnée personnelle n'est admise"
+   }
+  },
+  "ADMINISTRATION": {
+   "verification": {
+    "recevable": true,
+    "erreurs": [],
+    "signalements": [
+     "responsabilité sans titulaire : responsibility:donnees"
+    ]
+   },
+   "identites": {
+    "avant_preuve": "NON",
+    "apres_preuve": "CLE_DE_LABORATOIRE",
+    "sans_preuve": "NON",
+    "mandats_d_ada": [
+     "mandat:e02:crm_lecture"
+    ],
+    "souveraine": "AUCUNE",
+    "regle": "déclarée ≠ authentifiée ≠ autorité reconnue ; aucune ne vaut identité civile ni autorité souveraine"
+   },
+   "retrait": {
+    "etat": "RETIREE",
+    "a_restituer": {
+     "conditions": {
+      "conditions": [
+       "demande écrite de l'organisation",
+       "fin de la période convenue"
+      ],
+      "restitution": "export des missions, du journal et des propositions"
+     },
+     "donnees_confiees": [
+      {
+       "ref": "donnee:exports",
+       "retrait": "suppression de la base de l'organisation"
+      }
+     ],
+     "missions": [
+      "mission:attendre",
+      "mission:diagnostiquer",
+      "mission:observer",
+      "mission:preparer",
+      "mission:presenter",
+      "mission:proposer",
+      "mission:qualifier"
+     ]
+    },
+    "acces_apres": "ACCES_REFUSE",
+    "limite": "l'historique du service est immuable : l'effacement demande de supprimer la base de cette organisation, geste de l'exploitant ; c'est pourquoi aucune donnée personnelle n'est admise"
+   }
+  }
+ },
+ "trois_notions": {
+  "declaree": "écrite dans la déclaration ; ne donne aucun droit à elle seule",
+  "authentifiee": "possession prouvée d'une clé de laboratoire ; ne prouve pas l'identité civile",
+  "autorite_reconnue": "mandat natif en cours, dans ce service seulement ; jamais souverain"
+ },
+ "essais": "test_p1_operational01_operation_v1.py",
+ "limites": [
+  "aucune donnée personnelle admise : l'historique est immuable",
+  "le retrait ferme les accès ; effacer demande de supprimer la base"
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "schema": "P1_OPERATIONAL_01_REGRESSION_V1",
+ "nature": "organisations et données fictives, exécutions réelles en laboratoire sur ce poste",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "perimetre": "les essais rejoués par FUNCTIONAL-03 et les quatre fichiers nouveaux ; les essais historiques du noyau hors de cette liste n'ont pas été relancés",
+ "bilan": {
+  "REUSSI": 1462,
+  "ECHEC": 6,
+  "IGNORE": 23
+ },
+ "avant": {
+  "REUSSI": 1403,
+  "ECHEC": 6,
+  "IGNORE": 23
+ },
+ "nouveaux": {
+  "REUSSI": 59
+ },
+ "resultats_differents": {},
+ "echecs": [
+  {
+   "essai": "r8_b3_fixture_upstream::test_missing_artifact_is_incomplete_not_tampered",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  },
+  {
+   "essai": "r8_b3_fixture_upstream::test_replays_success_noop_negative_and_uncertain_outcomes",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  },
+  {
+   "essai": "test_obsidure_r12_r8_canonical_stdlib_v1::test_real_r8_complete_fixture_with_binder_limits_stays_on_hold",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  },
+  {
+   "essai": "test_p1_admin_cli_v1::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval",
+   "nature": "ENVIRONNEMENT : pièces K1 absentes de ce poste ; ni restaurées, ni contournées"
+  },
+  {
+   "essai": "test_r12_r8_apply_patch_binder_stdlib_v1::test_real_binder_reconstructs_but_policy_coverage_stays_limited",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  },
+  {
+   "essai": "test_workflow_run_v16::test_capability_matrix_is_served_read_only_with_published_counts",
+   "nature": "HISTORIQUE : déjà en échec avant cette campagne"
+  }
+ ],
+ "ignores": 23,
+ "relances": {},
+ "quatre_adaptations_de_functional_03": {
+  "constat": "l'égalité stricte est devenue « rien de promis n'est retiré », seulement là où le code a grandi",
+  "garantie_supprimee": "aucune sur ce qui était promis",
+  "perte": "un ajout non annoncé ne fait plus échouer ces quatre essais",
+  "compense_ici": "les opérations sont comparées une à une avec FUNCTIONAL-03, droits compris ; leur nombre exact est vérifié"
+ },
+ "adaptations_de_cette_campagne": [
+  "le nombre d'opérations du service peut grandir, jamais baisser",
+  "l'essai K1 cherche les pièces à l'emplacement commun ; il échoue toujours en leur absence"
+ ]
+}

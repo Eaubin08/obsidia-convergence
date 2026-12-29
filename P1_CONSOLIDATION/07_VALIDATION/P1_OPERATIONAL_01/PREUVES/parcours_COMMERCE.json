@@ -1,0 +1,983 @@
+{
+ "schema": "P1_OPERATIONAL_01_JOURNEY_V1",
+ "nature": "données et organisations fictives, exécution réelle en laboratoire, décisions prises par une personne fictive",
+ "le": "2026-12-29T11:04:56Z",
+ "cas": "COMMERCE",
+ "paliers": [
+  {
+   "palier": "OBSERVER",
+   "mission": "observer",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 2,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 1.1,
+   "passage": "DIAGNOSTIQUER"
+  },
+  {
+   "palier": "DIAGNOSTIQUER",
+   "mission": "diagnostiquer",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 2,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 14.2,
+   "passage": "PROPOSER"
+  },
+  {
+   "palier": "PROPOSER",
+   "mission": "proposer",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 8,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 2.2,
+   "passage": "PREPARER"
+  },
+  {
+   "palier": "PREPARER",
+   "mission": "preparer",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 4,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 9.9,
+   "passage": "QUALIFIER_EN_LABORATOIRE"
+  },
+  {
+   "palier": "QUALIFIER_EN_LABORATOIRE",
+   "mission": "qualifier",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 5,
+   "palier_suivant_avant_preuve": "DROITS_INSUFFISANTS",
+   "duree_s": 9.8,
+   "passage": "PRESENTER_A_L_AUTORITE"
+  },
+  {
+   "palier": "PRESENTER_A_L_AUTORITE",
+   "mission": "presenter",
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes_faites": 9,
+   "palier_suivant_avant_preuve": null,
+   "duree_s": 7.0,
+   "passage": "ATTENDRE_LA_DECISION"
+  },
+  {
+   "palier": "ATTENDRE_LA_DECISION",
+   "mission": "attendre",
+   "etat": "BLOQUEE",
+   "arret": {
+    "etapes": {
+     "demander": [
+      "PORTE_KX108:HOLD:G1_G2_EXECUTION_NOT_RELEASED:WORLD_ACTION"
+     ]
+    },
+    "motif": "ETAPE_REFUSEE"
+   },
+   "etapes_faites": 0,
+   "palier_suivant_avant_preuve": null,
+   "duree_s": 1.5
+  }
+ ],
+ "accueil": {
+  "verification": {
+   "recevable": true,
+   "erreurs": [],
+   "signalements": [
+    "responsabilité sans titulaire : responsibility:donnees"
+   ]
+  },
+  "organisation": "org:o1-librairie",
+  "rejouable": "ACCUEILLIE"
+ },
+ "identites": {
+  "avant_preuve": "NON",
+  "apres_preuve": "CLE_DE_LABORATOIRE",
+  "sans_preuve": "NON",
+  "mandats_d_ada": [
+   "mandat:e02:crm_lecture"
+  ],
+  "souveraine": "AUCUNE",
+  "regle": "déclarée ≠ authentifiée ≠ autorité reconnue ; aucune ne vaut identité civile ni autorité souveraine"
+ },
+ "diagnostic": {
+  "a": "2026-12-29T11:04:11Z",
+  "capacites": {
+   "resource:stock": {
+    "charge_h_par_semaine": 0,
+    "unite": "article",
+    "valeur": 40
+   },
+   "software:caisse": {
+    "charge_h_par_semaine": 7,
+    "unite": "licence",
+    "valeur": 1
+   },
+   "tool:poste": {
+    "charge_h_par_semaine": 18.5,
+    "unite": "poste",
+    "valeur": 2
+   }
+  },
+  "charge_des_personnes_h": {
+   "actor:ada": 10,
+   "actor:lin": 2.5,
+   "actor:noe": 13
+  },
+  "classement": null,
+  "classement_motif": "les critères ne sont pas dans la même unité ; l'organisation choisit",
+  "constats": {
+   "RESPONSIBILITY_UNASSIGNED": 1
+  },
+  "decision_authority": "KX108_ONLY",
+  "domaines": {
+   "algorithmique": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "cognitif": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "commercial": {
+    "etat": "ETUDIE",
+    "initial": {
+     "marge": 19600,
+     "unites_vendues": 320
+    },
+    "processus": 1,
+    "propositions": 6,
+    "refusees": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "energetique": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "environnemental": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "financier": {
+    "etat": "ETUDIE",
+    "initial": {
+     "penalites": 50,
+     "sorties_avant_j15": 10500
+    },
+    "processus": 0,
+    "propositions": 1,
+    "refusees": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "humain": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "informatique": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "logistique": {
+    "etat": "ETUDIE",
+    "initial": {
+     "depots_satures": 0,
+     "ecart_entre_depots": 70,
+     "kilometres": 95
+    },
+    "processus": 1,
+    "propositions": 1,
+    "refusees": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "marketing": {
+    "etat": "ETUDIE",
+    "initial": {
+     "budget": 6000,
+     "prospects_qualifies": 70
+    },
+    "processus": 0,
+    "propositions": 2,
+    "refusees": 2,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "operationnel": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "organisationnel": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "qualite": {
+    "etat": "NON_ETABLI",
+    "manque": [
+     "tables",
+     "indicateurs",
+     "contraintes",
+     "leviers"
+    ],
+    "processus": 0
+   },
+   "strategique": {
+    "etat": "ETUDIE",
+    "initial": {
+     "budget": 160,
+     "obligations_abandonnees": 0,
+     "risque": 9,
+     "valeur_attendue": 190
+    },
+    "processus": 0,
+    "propositions": 6,
+    "refusees": 3,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   }
+  },
+  "execution_authorized": false,
+  "exploitation_reelle": "NON_AUTORISEE",
+  "insuffisances": [
+   "organisationnel : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "operationnel : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "humain : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "informatique : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "cognitif : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "algorithmique : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "energetique : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "environnemental : NON_ETABLI, manque tables, indicateurs, contraintes, leviers",
+   "qualite : NON_ETABLI, manque tables, indicateurs, contraintes, leviers"
+  ],
+  "modele_sha256": "6bc80c02997b19e2cf3ad98dd8f3c5db35d5f665069e7a61300d24dbb68d1312",
+  "origine_des_donnees": "FICTIVE",
+  "processus": {
+   "commander": {
+    "domaine": "commercial",
+    "etapes": 3,
+    "heures_par_semaine": 17.5,
+    "personnes": 3
+   },
+   "inventorier": {
+    "domaine": "logistique",
+    "etapes": 2,
+    "heures_par_semaine": 8,
+    "personnes": 1
+   }
+  },
+  "propositions": [
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 1,
+     "mesure": "responsibility_unassigned",
+     "sens": "min"
+    },
+    "finalite": "GOUVERNER",
+    "id": "gouverner-1",
+    "limites": [
+     "la correction appartient à l'organisation",
+     "le nombre de départ vient de la déclaration"
+    ],
+    "nature_du_gain": "A_MESURER",
+    "objectif": "donner un titulaire à chaque responsabilité",
+    "preuves": [
+     "risque-1"
+    ],
+    "sujets": [
+     "responsibility:donnees"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 1,
+     "mesure": "processus_porte_par_une_seule_personne",
+     "sens": "min"
+    },
+    "finalite": "GOUVERNER",
+    "id": "gouverner-2",
+    "limites": [
+     "la correction appartient à l'organisation",
+     "le nombre de départ vient de la déclaration"
+    ],
+    "nature_du_gain": "A_MESURER",
+    "objectif": "répartir ou documenter les processus d'une seule personne",
+    "preuves": [
+     "risque-2"
+    ],
+    "sujets": [
+     "actor:noe",
+     "inventorier"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 2,
+     "mesure": "responsabilite_sans_suppleant",
+     "sens": "min"
+    },
+    "finalite": "GOUVERNER",
+    "id": "gouverner-3",
+    "limites": [
+     "la correction appartient à l'organisation",
+     "le nombre de départ vient de la déclaration"
+    ],
+    "nature_du_gain": "A_MESURER",
+    "objectif": "prévoir une suppléance, avec son propre mandat",
+    "preuves": [
+     "risque-3",
+     "risque-4"
+    ],
+    "sujets": [
+     "actor:lin",
+     "actor:noe",
+     "responsibility:controle",
+     "responsibility:exploitation"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 1,
+     "mesure": "incidents_declares",
+     "sens": "min"
+    },
+    "finalite": "GOUVERNER",
+    "id": "gouverner-4",
+    "limites": [
+     "la correction appartient à l'organisation",
+     "le nombre de départ vient de la déclaration"
+    ],
+    "nature_du_gain": "A_MESURER",
+    "objectif": "examiner la cause des incidents avant de changer le processus",
+    "preuves": [
+     "risque-5"
+    ],
+    "sujets": [
+     "inventorier"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 19690,
+     "depart": 19600,
+     "mesure": "commercial:marge",
+     "sens": "max"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-1",
+    "limites": [
+     "dégrade : unites_vendues",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "vendre plus sans perdre la marge",
+    "preuves": [
+     "calcul meilleure-marge sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "remise-pro"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 376,
+     "depart": 320,
+     "mesure": "commercial:unites_vendues",
+     "sens": "max"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-2",
+    "limites": [
+     "dégrade : marge",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "vendre plus sans perdre la marge",
+    "preuves": [
+     "calcul meilleure-unites_vendues sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "remise-base",
+     "remise-premium",
+     "remise-pro"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 330,
+     "depart": 320,
+     "mesure": "commercial:unites_vendues",
+     "sens": "max"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-3",
+    "limites": [
+     "dégrade : marge",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "vendre plus sans perdre la marge",
+    "preuves": [
+     "calcul equilibre-3 sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "remise-pro"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 350,
+     "depart": 320,
+     "mesure": "commercial:unites_vendues",
+     "sens": "max"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-4",
+    "limites": [
+     "dégrade : marge",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "vendre plus sans perdre la marge",
+    "preuves": [
+     "calcul equilibre-4 sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "remise-base"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 365,
+     "depart": 320,
+     "mesure": "commercial:unites_vendues",
+     "sens": "max"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-5",
+    "limites": [
+     "dégrade : marge",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "vendre plus sans perdre la marge",
+    "preuves": [
+     "calcul equilibre-5 sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "remise-base"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 335,
+     "depart": 320,
+     "mesure": "commercial:unites_vendues",
+     "sens": "max"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-6",
+    "limites": [
+     "dégrade : marge",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "vendre plus sans perdre la marge",
+    "preuves": [
+     "calcul equilibre-6 sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "remise-base"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 5000,
+     "depart": 6000,
+     "mesure": "marketing:budget",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-7",
+    "limites": [
+     "aucun indicateur suivi ne se dégrade",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "toucher plus de prospects qualifiés à budget tenu",
+    "preuves": [
+     "calcul meilleure-budget sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "budget-partenaires",
+     "budget-salon"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 90,
+     "depart": 70,
+     "mesure": "marketing:prospects_qualifies",
+     "sens": "max"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-8",
+    "limites": [
+     "aucun indicateur suivi ne se dégrade",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "ESTIME",
+    "objectif": "toucher plus de prospects qualifiés à budget tenu",
+    "preuves": [
+     "calcul meilleure-prospects_qualifies sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "budget-courriel",
+     "budget-partenaires",
+     "budget-salon"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 0,
+     "depart": 50,
+     "mesure": "financier:penalites",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-9",
+    "limites": [
+     "aucun indicateur suivi ne se dégrade",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "payer sans pénalité en gardant la trésorerie",
+    "preuves": [
+     "calcul meilleure-penalites sur les tables fournies (CONFIRME_SUR_LE_CONTROLE)"
+    ],
+    "sujets": [
+     "paiement_j-conseil",
+     "paiement_j-energie",
+     "paiement_j-matieres"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 10,
+     "depart": 70,
+     "mesure": "logistique:ecart_entre_depots",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-10",
+    "limites": [
+     "aucun indicateur suivi ne se dégrade",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "raccourcir les tournées sans saturer un dépôt",
+    "preuves": [
+     "calcul meilleure-depots_satures sur les tables fournies (CONFIRME_SUR_LE_CONTROLE)"
+    ],
+    "sujets": [
+     "depot-l1"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 40,
+     "depart": 160,
+     "mesure": "strategique:budget",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-11",
+    "limites": [
+     "dégrade : valeur_attendue",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "choisir les projets de l'année sous budget, obligations comprises",
+    "preuves": [
+     "calcul meilleure-budget sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "retenu-export",
+     "retenu-refonte"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 130,
+     "depart": 160,
+     "mesure": "strategique:budget",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-12",
+    "limites": [
+     "dégrade : valeur_attendue",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "choisir les projets de l'année sous budget, obligations comprises",
+    "preuves": [
+     "calcul meilleure-valeur_attendue sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "retenu-formation",
+     "retenu-refonte"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 90,
+     "depart": 160,
+     "mesure": "strategique:budget",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-13",
+    "limites": [
+     "dégrade : valeur_attendue",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "choisir les projets de l'année sous budget, obligations comprises",
+    "preuves": [
+     "calcul equilibre-3 sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "retenu-export"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 110,
+     "depart": 160,
+     "mesure": "strategique:budget",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-14",
+    "limites": [
+     "dégrade : valeur_attendue",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "choisir les projets de l'année sous budget, obligations comprises",
+    "preuves": [
+     "calcul equilibre-4 sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "retenu-refonte"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 110,
+     "depart": 160,
+     "mesure": "strategique:budget",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-15",
+    "limites": [
+     "dégrade : valeur_attendue",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "choisir les projets de l'année sous budget, obligations comprises",
+    "preuves": [
+     "calcul equilibre-5 sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "retenu-export",
+     "retenu-formation"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 85,
+     "depart": 160,
+     "mesure": "strategique:budget",
+     "sens": "min"
+    },
+    "finalite": "OPTIMISER",
+    "id": "optimiser-16",
+    "limites": [
+     "dégrade : valeur_attendue",
+     "gain calculé, non observé dans l'organisation"
+    ],
+    "nature_du_gain": "SIMULE",
+    "objectif": "choisir les projets de l'année sous budget, obligations comprises",
+    "preuves": [
+     "calcul equilibre-6 sur les tables fournies (None)"
+    ],
+    "sujets": [
+     "retenu-export",
+     "retenu-recherche",
+     "retenu-refonte"
+    ]
+   },
+   {
+    "autorise": false,
+    "critere": {
+     "cible": 35,
+     "depart": 0,
+     "mesure": "essais du contrat réussis",
+     "sens": "max"
+    },
+    "finalite": "CONSTRUIRE",
+    "id": "construire-1",
+    "limites": [
+     "outil à construire puis à essayer dans le bac à sable"
+    ],
+    "nature_du_gain": "A_QUALIFIER",
+    "objectif": "disposer d'un outil : crm",
+    "preuves": [
+     "voie CONSTRUIRE : None"
+    ],
+    "sujets": [
+     "besoin:crm"
+    ],
+    "voie": "CONSTRUIRE"
+   }
+  ],
+  "risques": [
+   {
+    "code": "RESPONSIBILITY_UNASSIGNED",
+    "id": "risque-1",
+    "nature": "DEDUIT",
+    "preuve": "analyse structurelle 6bc80c02997b",
+    "sujets": [
+     "responsibility:donnees"
+    ]
+   },
+   {
+    "code": "PROCESSUS_PORTE_PAR_UNE_SEULE_PERSONNE",
+    "id": "risque-2",
+    "nature": "DECLARE",
+    "preuve": "étapes déclarées",
+    "sujets": [
+     "inventorier",
+     "actor:noe"
+    ]
+   },
+   {
+    "code": "RESPONSABILITE_SANS_SUPPLEANT",
+    "id": "risque-3",
+    "nature": "OBSERVE_DANS_LE_SERVICE",
+    "preuve": "affectations actives",
+    "sujets": [
+     "responsibility:controle",
+     "actor:lin"
+    ]
+   },
+   {
+    "code": "RESPONSABILITE_SANS_SUPPLEANT",
+    "id": "risque-4",
+    "nature": "OBSERVE_DANS_LE_SERVICE",
+    "preuve": "affectations actives",
+    "sujets": [
+     "responsibility:exploitation",
+     "actor:noe"
+    ]
+   },
+   {
+    "code": "INCIDENTS_DECLARES",
+    "id": "risque-5",
+    "nature": "DECLARE",
+    "preuve": "4 sur la période, cause inconnue",
+    "sujets": [
+     "inventorier"
+    ]
+   }
+  ],
+  "schema": "P1_DIAGNOSTIC_INITIAL_V1"
+ },
+ "dernier_palier": {
+  "passage": "DECISION_DU_FONDATEUR_REQUISE",
+  "exploitation_reelle": "NON_AUTORISEE"
+ },
+ "changements": {
+  "contrainte": {
+   "version": 2,
+   "refus": "DROITS_INSUFFISANTS",
+   "ancienne_lisible": 2
+  },
+  "depart_sans_reprise": {
+   "refus": "EVOLUTION_REFUSEE",
+   "raisons": [
+    "ARTICLE66_EXISTING_OBLIGATION_DROPPED",
+    "OBLIGATION_SANS_TITULAIRE:responsibility:exploitation"
+   ]
+  },
+  "responsabilite": {
+   "version": 2,
+   "acteurs_actifs": [
+    "actor:ada",
+    "actor:lin",
+    "actor:mia"
+   ],
+   "missions_a_revoir": [],
+   "ancienne_version_lisible": [
+    "actor:ada",
+    "actor:lin",
+    "actor:mia",
+    "actor:noe"
+   ]
+  },
+  "besoin": {
+   "resultats_gardes": [
+    "examiner"
+   ],
+   "abandonnes": [
+    "rendre"
+   ],
+   "etat": "EN_COURS"
+  },
+  "preuve_ancienne_refusee": [
+   "PALIER_NON_FRANCHI",
+   [
+    "PREUVE_ANTERIEURE_AU_PALIER_OU_A_LA_DERNIERE_REVISION",
+    "PREUVE_DEJA_UTILISEE"
+   ]
+  ],
+  "suspension": {
+   "creation_refusee": "DROITS_INSUFFISANTS",
+   "suspendeur_ne_rouvre_pas": "DROIT_ABSENT:APPROUVER",
+   "reouverture": "OUVERT"
+  }
+ },
+ "conservation": {
+  "missions_inchangees": [
+   "mission:attendre",
+   "mission:diagnostiquer",
+   "mission:preparer",
+   "mission:presenter",
+   "mission:proposer",
+   "mission:qualifier"
+  ],
+  "journal": [
+   117,
+   148
+  ],
+  "objets_verifies": [
+   151,
+   157
+  ],
+  "historique_des_paliers": [
+   "ACCUEIL",
+   "PASSAGE",
+   "PASSAGE",
+   "PASSAGE",
+   "PASSAGE",
+   "PASSAGE",
+   "PASSAGE",
+   "RETOUR",
+   "SUSPENSION",
+   "REPRISE"
+  ]
+ },
+ "retrait": {
+  "etat": "RETIREE",
+  "a_restituer": {
+   "conditions": {
+    "conditions": [
+     "demande écrite de l'organisation",
+     "fin de la période convenue"
+    ],
+    "restitution": "export des missions, du journal et des propositions"
+   },
+   "donnees_confiees": [
+    {
+     "ref": "donnee:exports",
+     "retrait": "suppression de la base de l'organisation"
+    }
+   ],
+   "missions": [
+    "mission:attendre",
+    "mission:diagnostiquer",
+    "mission:observer",
+    "mission:preparer",
+    "mission:presenter",
+    "mission:proposer",
+    "mission:qualifier"
+   ]
+  },
+  "acces_apres": "ACCES_REFUSE",
+  "limite": "l'historique du service est immuable : l'effacement demande de supprimer la base de cette organisation, geste de l'exploitant ; c'est pourquoi aucune donnée personnelle n'est admise"
+ },
+ "duree_s": 47.1,
+ "decision_authority": "KX108_ONLY"
+}

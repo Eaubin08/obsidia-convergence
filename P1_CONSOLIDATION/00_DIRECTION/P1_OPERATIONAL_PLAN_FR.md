@@ -1,6 +1,6 @@
 # P1-OPERATIONAL — plan directeur des neuf lots
 
-Liste fixée par le Fondateur le 29/12/2026. **Aucun lot n'est lancé.** Base : étiquette locale `p1-functional-03` (commit `549f340`).
+Liste fixée par le Fondateur le 29/12/2026. **P1-OPERATIONAL-01 a préparé les neuf lots en laboratoire ; aucun n'est qualifié par un tiers ni autorisé.** État par lot : `07_VALIDATION/P1_OPERATIONAL_01/21_MATRICE_O01_O09.json`. Décisions attendues : `23_DECISIONS_FONDATEUR.md`, même dossier. Le tableau ci-dessous est celui du départ. Base : étiquette locale `p1-functional-03` (commit `549f340`).
 
 ## Trois choses à ne pas confondre
 

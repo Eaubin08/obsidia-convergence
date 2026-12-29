@@ -1,0 +1,601 @@
+{
+ "schema": "P1_OPERATIONAL_01_OFFERS_V1",
+ "nature": "organisations et données fictives, exécutions réelles en laboratoire sur ce poste",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "definition": {
+  "offre": "un ensemble borné de fonctions de P1, pour une organisation, un périmètre et une durée écrits, sous l'autorité de KX108",
+  "ce_que_ce_n_est_pas": [
+   "une autorisation d'agir",
+   "une garantie de gain",
+   "une conformité juridique",
+   "un transfert de responsabilité vers P1"
+  ]
+ },
+ "finalites": {
+  "GOUVERNER": {
+   "niveau": 1,
+   "nom": "gouverner",
+   "fonctions": [
+    4,
+    5,
+    6,
+    11,
+    13,
+    15
+   ],
+   "capacite": null
+  },
+  "OPTIMISER": {
+   "niveau": 2,
+   "nom": "comprendre et optimiser (borné)",
+   "fonctions": [
+    8,
+    14
+   ],
+   "capacite": "C19 : fonctions diagnostic"
+  },
+  "CONSTRUIRE": {
+   "niveau": 3,
+   "nom": "construire, réparer, maintenir (borné)",
+   "fonctions": [
+    1,
+    2,
+    3,
+    9,
+    10
+   ],
+   "capacite": "C20 : fonctions construire / projet"
+  }
+ },
+ "matrice": [
+  {
+   "fonction": 1,
+   "nom": "Product Intake, IR L2, adaptateurs structurels",
+   "niveau_de_l_offre": [
+    3
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "aucun outil externe",
+   "dependances": "Codex 1",
+   "limites": "4096 nœuds par document (découpage vérifié au-delà)",
+   "garantie_observee": "entrée relue et représentée à l'identique par deux encodeurs",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 2,
+   "nom": "Traduction d'intentions/opérations en contrats canoniques",
+   "niveau_de_l_offre": [
+    3
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "un contrat de domaine par métier",
+   "dependances": "Codex 1, OS4",
+   "limites": "domaines déclarés seulement ; aucune compréhension libre du langage naturel",
+   "garantie_observee": "demande contradictoire refusée",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 3,
+   "nom": "Traducteurs industriels et transformations natives",
+   "niveau_de_l_offre": [
+    3
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "WSL pour les chemins LLVM, WebAssembly, GObject",
+   "dependances": "Codex 1, outils du poste",
+   "limites": "équivalence de sens non affirmée ; cinq passes LLVM refusées",
+   "garantie_observee": "aucun chemin inventé entre représentations",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 4,
+   "nom": "Administration des organisations",
+   "niveau_de_l_offre": [
+    1
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "stockage local",
+   "dependances": "Codex 3 (BUILD01-03)",
+   "limites": "déclarations, pas de preuve d'identité",
+   "garantie_observee": "aucun changement d'organisation sans transition déclarée",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 5,
+   "nom": "Utilisateurs, fonctions, responsabilités, permissions",
+   "niveau_de_l_offre": [
+    1
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "familles d'acteurs déclarées",
+   "dependances": "juridictions, article 33, article 53",
+   "limites": "ne donne aucun droit réel",
+   "garantie_observee": "un droit vient d'une affectation active et compétente",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 6,
+   "nom": "Délégation de tâches et missions",
+   "niveau_de_l_offre": [
+    1
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "organisation cohérente",
+   "dependances": "Codex 3 (BUILD04, BUILD07)",
+   "limites": "aucune délégation n'est accordée",
+   "garantie_observee": "une délégation suit ses parties et ne survit pas à leur départ",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 7,
+   "nom": "Automatisation gouvernée des workflows",
+   "niveau_de_l_offre": "SOCLE_COMMUN",
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER",
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "durées estimées et capacités observées",
+   "dependances": "Codex 3 (BUILD11), planification nouvelle",
+   "limites": "aucun déclenchement réel ; plan glouton",
+   "garantie_observee": "ordre respecté ; ressource jamais allouée",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 8,
+   "nom": "Évaluation des propositions par Sigma",
+   "niveau_de_l_offre": [
+    2
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "un dépôt de travail isolé",
+   "dependances": "Sigma",
+   "limites": "consultatif : n'arrête ni n'autorise",
+   "garantie_observee": "avis consultatif, sans autorisation",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 9,
+   "nom": "Construction/réparation via Obsidure",
+   "niveau_de_l_offre": [
+    3
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "WSL (refus sinon)",
+   "dependances": "Codex 1, 2, 3, Obsidure",
+   "limites": "jamais appliqué ; qualité bornée par les cas fournis",
+   "garantie_observee": "candidat confiné, jamais appliqué",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 10,
+   "nom": "Sélection des capacités et exécuteurs",
+   "niveau_de_l_offre": [
+    3
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "mandat en cours de validité",
+   "dependances": "Codex 3",
+   "limites": "sélection, pas d'appel d'exécuteur",
+   "garantie_observee": "capacité indisponible refusée",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 11,
+   "nom": "Binder et permissions d'exécution",
+   "niveau_de_l_offre": [
+    1
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "approbation humaine et ticket natif",
+   "dependances": "binder, C132, journal d'intention",
+   "limites": "s'arrête à APPROVAL_ID_ABSENT",
+   "garantie_observee": "cible, autorité et reçu liés ; aucune exécution sans ALLOW natif",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 12,
+   "nom": "CLI et API client",
+   "niveau_de_l_offre": "SOCLE_COMMUN",
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "Python 3.13",
+   "dependances": "toutes les zones",
+   "limites": "CLI seulement ; aucune API client",
+   "garantie_observee": "CLI seulement ; aucune API client",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 13,
+   "nom": "Attentes, refus et reprise",
+   "niveau_de_l_offre": [
+    1
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "point de reprise scellé",
+   "dependances": "BUILD07, missions bornées",
+   "limites": "la décision humaine n'est jamais supposée",
+   "garantie_observee": "reprise refusée si l'état a changé",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 14,
+   "nom": "Restitution des résultats",
+   "niveau_de_l_offre": [
+    2
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "au moins deux perspectives",
+   "dependances": "Brody (article 11)",
+   "limites": "neutralité, pas vérité",
+   "garantie_observee": "restitution neutre et parties entendues",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  },
+  {
+   "fonction": 15,
+   "nom": "Audit, preuves et replay",
+   "niveau_de_l_offre": [
+    1
+   ],
+   "finalites_ou_elle_est_raccordee": [
+    "GOUVERNER"
+   ],
+   "qualification_de_laboratoire": "APPROFONDIE",
+   "conditions": "témoin exploité hors du poste",
+   "dependances": "BUILD07, C26",
+   "limites": "témoin de laboratoire : aucune indépendance",
+   "garantie_observee": "aucune preuve connue ne disparaît, le passé ne se réécrit pas",
+   "promissible": "en laboratoire seulement ; aucune qualification commerciale"
+  }
+ ],
+ "domaines": [
+  {
+   "domaine": "CRM",
+   "niveau_1_gouverner": "Accès et opérations",
+   "niveau_2_optimiser": "Suivi commercial",
+   "niveau_3_construire": "CRM adapté"
+  },
+  {
+   "domaine": "ERP",
+   "niveau_1_gouverner": "Ressources et processus",
+   "niveau_2_optimiser": "Utilisation des ressources",
+   "niveau_3_construire": "ERP adapté"
+  },
+  {
+   "domaine": "Site internet",
+   "niveau_1_gouverner": "Modifications",
+   "niveau_2_optimiser": "Performances et maintenance",
+   "niveau_3_construire": "Site natif"
+  },
+  {
+   "domaine": "E-commerce",
+   "niveau_1_gouverner": "Transactions et flux",
+   "niveau_2_optimiser": "Coûts, ventes et qualité",
+   "niveau_3_construire": "Plateforme"
+  },
+  {
+   "domaine": "Marketing",
+   "niveau_1_gouverner": "Campagnes et missions",
+   "niveau_2_optimiser": "Résultats et dépenses",
+   "niveau_3_construire": "Outils marketing"
+  },
+  {
+   "domaine": "Comptabilité",
+   "niveau_1_gouverner": "Opérations et justificatifs",
+   "niveau_2_optimiser": "Incohérences et reprises",
+   "niveau_3_construire": "Outils adaptés"
+  },
+  {
+   "domaine": "RH",
+   "niveau_1_gouverner": "Fonctions et droits",
+   "niveau_2_optimiser": "Organisation et tâches",
+   "niveau_3_construire": "Applications RH"
+  },
+  {
+   "domaine": "Agents IA",
+   "niveau_1_gouverner": "Missions et restrictions",
+   "niveau_2_optimiser": "Coordination et sélection",
+   "niveau_3_construire": "Agents adaptés"
+  },
+  {
+   "domaine": "Automatisation",
+   "niveau_1_gouverner": "Workflows",
+   "niveau_2_optimiser": "Étapes et processus",
+   "niveau_3_construire": "Workflows natifs"
+  },
+  {
+   "domaine": "Développement",
+   "niveau_1_gouverner": "Modifications autorisées",
+   "niveau_2_optimiser": "Dépendances et qualité",
+   "niveau_3_construire": "Logiciels"
+  },
+  {
+   "domaine": "Maintenance",
+   "niveau_1_gouverner": "Interventions",
+   "niveau_2_optimiser": "Diagnostic",
+   "niveau_3_construire": "Réparation native"
+  },
+  {
+   "domaine": "Données",
+   "niveau_1_gouverner": "Accès et usages",
+   "niveau_2_optimiser": "Qualité et circulation",
+   "niveau_3_construire": "Structures et pipelines"
+  },
+  {
+   "domaine": "Logistique",
+   "niveau_1_gouverner": "Opérations et flux",
+   "niveau_2_optimiser": "Stocks et ressources",
+   "niveau_3_construire": "Outils métier"
+  },
+  {
+   "domaine": "Production",
+   "niveau_1_gouverner": "Opérations",
+   "niveau_2_optimiser": "Processus",
+   "niveau_3_construire": "Systèmes adaptés"
+  },
+  {
+   "domaine": "API / MCP",
+   "niveau_1_gouverner": "Capacités et accès",
+   "niveau_2_optimiser": "Interactions",
+   "niveau_3_construire": "Connecteurs"
+  },
+  {
+   "domaine": "Recherche",
+   "niveau_1_gouverner": "Expérimentations",
+   "niveau_2_optimiser": "Méthodes",
+   "niveau_3_construire": "Moteurs expérimentaux"
+  }
+ ],
+ "avertissements": [
+  "Les solutions de niveau 3 sont des CIBLES de construction possibles : aucune ligne ne signifie qu'un CRM, ERP ou système industriel est déjà constructible, raccordé et commercialisable.",
+  "Priorité commerciale envisagée : niveau 1 réellement exploitable, premiers diagnostics et optimisations de niveau 2, construction bornée de niveau 3.",
+  "Les segments B2B / B2C / B2G, les prix, les conditions et les dates de commercialisation ne figurent PAS dans les sources : ils restent à arbitrer par le Fondateur."
+ ],
+ "a_ne_pas_promettre": {
+  "capacites_non_approfondies": [
+   {
+    "capacite": "C24",
+    "nom": "Modèle formel candidat d'une frontière de langage",
+    "niveau": "EPROUVEE"
+   },
+   {
+    "capacite": "C27",
+    "nom": "Ratification constitutionnelle, validation juridique, autorisation de production",
+    "niveau": "NON_EXERCEE"
+   }
+  ],
+  "toujours": [
+   "effet réel chez un client",
+   "gain chiffré",
+   "système complet de type CRM ou ERP",
+   "sécurité ou conformité certifiée"
+  ]
+ },
+ "scenarios": {
+  "A": {
+   "nom": "Gouverner",
+   "niveaux": [
+    1
+   ],
+   "fonctions": [
+    4,
+    5,
+    6,
+    11,
+    13,
+    15
+   ],
+   "comparaison": "06_SCENARIOS_COMMERCIALISATION.md"
+  },
+  "B": {
+   "nom": "Diagnostic ponctuel",
+   "niveaux": [
+    1,
+    2
+   ],
+   "fonctions": [
+    4,
+    5,
+    6,
+    8,
+    11,
+    13,
+    14,
+    15
+   ],
+   "comparaison": "06_SCENARIOS_COMMERCIALISATION.md"
+  },
+  "C": {
+   "nom": "Gouverner puis optimiser",
+   "niveaux": [
+    1,
+    2
+   ],
+   "fonctions": [
+    4,
+    5,
+    6,
+    8,
+    11,
+    13,
+    14,
+    15
+   ],
+   "comparaison": "06_SCENARIOS_COMMERCIALISATION.md"
+  },
+  "D": {
+   "nom": "Construction bornée",
+   "niveaux": [
+    1,
+    2,
+    3
+   ],
+   "fonctions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    11,
+    13,
+    14,
+    15
+   ],
+   "comparaison": "06_SCENARIOS_COMMERCIALISATION.md"
+  }
+ },
+ "scenario_choisi": null,
+ "mesures_de_valeur": [
+  {
+   "dimension": "Temps",
+   "mesure": "Durée médiane d'un traitement ; distribution des délais",
+   "vigilance": "Comparer des tâches équivalentes"
+  },
+  {
+   "dimension": "Économie",
+   "mesure": "Coût total du processus ; dépenses évitées documentées",
+   "vigilance": "Inclure intégration et maintenance"
+  },
+  {
+   "dimension": "Qualité",
+   "mesure": "Erreurs, reprises, dossiers incomplets",
+   "vigilance": "Ne pas masquer les cas difficiles"
+  },
+  {
+   "dimension": "Ressources",
+   "mesure": "Utilisation des outils, machines et capacités",
+   "vigilance": "Identifier les dépendances"
+  },
+  {
+   "dimension": "Travail humain",
+   "mesure": "Temps consacré aux tâches répétitives",
+   "vigilance": "Ne pas réduire les personnes à un score"
+  },
+  {
+   "dimension": "Résilience",
+   "mesure": "Incidents, reprises, temps de récupération",
+   "vigilance": "Conserver les échecs et exclusions"
+  },
+  {
+   "dimension": "Énergie",
+   "mesure": "Consommation par opération mesurable",
+   "vigilance": "Préciser périmètre et méthode"
+  },
+  {
+   "dimension": "Environnement",
+   "mesure": "Gaspillages, flux ou effets mesurables pertinents",
+   "vigilance": "Éviter les équivalences non justifiées"
+  },
+  {
+   "dimension": "Gouvernance",
+   "mesure": "Refus attendus, actions conformes, preuves disponibles",
+   "vigilance": "Distinguer refus correct et erreur"
+  },
+  {
+   "dimension": "Causalité",
+   "mesure": "Relations documentées entre changement et résultat",
+   "vigilance": "Corrélation distincte de causalité"
+  }
+ ],
+ "modeles": {
+  "offre": {
+   "commande": "fonctions offres modele",
+   "controle": "fonctions offres verifier"
+  },
+  "perimetre_d_intervention": {
+   "organisation": null,
+   "flux_retenu": null,
+   "outils_inclus": [],
+   "exclusions": [],
+   "donnees_confiees": [],
+   "paliers_autorises": [],
+   "debut": null,
+   "fin": null,
+   "conditions_d_arret": []
+  },
+  "responsabilites": {
+   "organisation": [
+    "exactitude des données confiées",
+    "désignation de qui pilote, qui approuve et qui supplée",
+    "décision et effet dans ses propres outils"
+   ],
+   "fournisseur": [
+    "tenue du service dans le périmètre écrit",
+    "restitution et retrait",
+    "annonce des limites et des incidents"
+   ],
+   "p1": "propose et trace ; n'est responsable de rien et ne décide pas",
+   "kx108": "seul juge de l'admissibilité",
+   "partage_juridique": null
+  },
+  "restitution": {
+   "etat_initial": null,
+   "propositions": [],
+   "ecarts_mesures": [],
+   "refus_et_motifs": [],
+   "limites_constatees": [],
+   "donnees_rendues": [],
+   "acces_retires": null,
+   "base_supprimee": null
+  }
+ },
+ "champs_du_fondateur": [
+  "segments",
+  "prix",
+  "conditions",
+  "support",
+  "dates",
+  "partage juridique"
+ ]
+}
