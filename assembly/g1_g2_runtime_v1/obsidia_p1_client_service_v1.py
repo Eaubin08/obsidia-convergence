@@ -21,6 +21,7 @@ from pathlib import Path
 import obsidia_p1_business_domains_v1 as MD
 import obsidia_p1_governance_depth_v1 as D
 import obsidia_p1_native_organs_v1 as N
+import obsidia_p1_operation_v1 as EX
 import obsidia_p1_resource_holders_v1 as RH
 import obsidia_p1_resources_v1 as R
 import obsidia_p1_scheduler_v1 as OR
@@ -307,7 +308,7 @@ class Service:
             for r, b in t["ressources"].items():
                 if R._capacite(f.get(r, []), 0) < b["quantite"]:
                     out.append("RESSOURCE_INDISPONIBLE:" + r)
-        return out + MD.droits(org, at, t)
+        return out + MD.droits(org, at, t) + EX.droits(e, t)
 
     # ═════════ missions ═════════
     def _workflow(self, org, declaree, w) -> dict:
@@ -770,7 +771,7 @@ class Service:
     def pr_verifier(self, q, e):
         """Relit toutes les versions de tous les objets, la chaîne du journal et l'état natif des missions."""
         n = 0
-        for g in ("organisation", "mission", "demande", "client", "quotas", "plan", "mesure", "ordonnancement", "porteur", "plan_global"):
+        for g in ("organisation", "mission", "demande", "client", "quotas", "plan", "mesure", "ordonnancement", "porteur", "plan_global", "accueil", "progression"):
             for o in e.lister(g):
                 n += len(e.versions(g, o["ref"]))
         for o in e.lister("mission"):
@@ -853,3 +854,4 @@ OPERATIONS = {
 }
 OPERATIONS.update(OR.OPERATIONS)
 OPERATIONS.update(RH.OPERATIONS)
+OPERATIONS.update(EX.OPERATIONS)

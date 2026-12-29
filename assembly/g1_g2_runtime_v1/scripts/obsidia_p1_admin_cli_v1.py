@@ -1109,7 +1109,8 @@ def build_review(request_path: str | Path, execution_dir: str | Path) -> dict[st
     # The approved request may now be beyond its review expiry. Revalidate its
     # immutable bindings without issuing or renewing any approval.
     request, envelope, child = validate_request(request_path, execution_dir, enforce_expiry=False)
-    patch_path = Path(request["candidate_patch_path"])
+    from obsidia_p1_trust_location_v1 import relocaliser
+    patch_path = relocaliser(request["candidate_patch_path"])
     patch = patch_path.read_text(encoding="utf-8")
     stored = None
     stored_valid = False

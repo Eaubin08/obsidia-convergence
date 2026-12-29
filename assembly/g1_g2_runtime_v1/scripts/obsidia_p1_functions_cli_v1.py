@@ -722,7 +722,7 @@ def cmd_campagne_rejouer(a) -> int:
 
 
 # ───────────────────────── P1 appliqué à Obsidia : observation en LECTURE SEULE (aucun agent interrompu, aucune branche modifiée) ─────────────────────────
-_GIT_LECTURE_SEULE = {("worktree", "list"), ("rev-parse",), ("for-each-ref",), ("status",), ("log",)}
+_GIT_LECTURE_SEULE = {("worktree", "list"), ("rev-parse",), ("for-each-ref",), ("status",), ("log",), ("ls-tree",)}
 
 
 def _git_ro(depot: str, *args: str) -> str:
@@ -1366,8 +1366,6 @@ def cmd_mission_modifier(a) -> int:
     return 0
 
 # ───────────────────────── Qualification fondatrice K1 (le Fondateur seul la déclenche ; la clé n'est jamais lue ici) ─────────────────────────
-K1_PRE_ROOT = Path.home() / "AppData" / "Local" / "Obsidia" / "p1_native_pre" / "2cc400452cc04eb1b183cef2f50e9f9f"
-K1_RECORD = "kxpre-37ca3e8f8137f0d0ce3508f8f420c361"
 K1_TEST = "tests/integration/test_p1_admin_cli_v1.py::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval"
 
 
@@ -1380,17 +1378,15 @@ def cmd_fond_etat(a) -> int:
         k = json.loads(FOUNDER_QUALIF.read_text(encoding="utf-8"))["qualifications"][0]
         out(f"Qualification K1 du Fondateur : {k['resultat']} — exécution personnelle du Fondateur (déclaration conservée telle que rapportée : {k['pass']} PASS, {k['duree_secondes']} s, clé DPAPI locale non lue par la CLI).")
         out("  Elle établit l'authenticité cryptographique LOCALE de l'enregistrement PRE ; elle n'est NI une attestation externe de l'identité civile, NI une ratification constitutionnelle.\n")
-    local = os.environ.get("LOCALAPPDATA", "")
-    blob = Path(local) / "Obsidia" / "KX108" / "kernel-hmac-v1.dpapi" if local else None
-    rec = next(iter((K1_PRE_ROOT / "decisions").glob(K1_RECORD + ".json")), None) if (K1_PRE_ROOT / "decisions").is_dir() else None
-    rows = [("Clé K1 protégée (DPAPI) présente", bool(blob and os.path.lexists(str(blob)))),
-            ("Magasin PRE du Fondateur présent", K1_PRE_ROOT.is_dir()),
-            ("Enregistrement PRE " + K1_RECORD[:16] + "… présent", rec is not None),
-            ("Demande d'approbation de build présente", (K1_PRE_ROOT / "approval_request.json").is_file())]
+    import obsidia_p1_trust_location_v1 as TL
+    v = TL.verifier()
+    out(f"  Emplacement de confiance : {v['racine']} ({v['origine']})" + (" — REFUSÉ : " + ", ".join(v["ecarts"]) if v["ecarts"] else ""))
+    noms = {"cle_k1_protegee": "Clé K1 protégée (DPAPI) présente", "enregistrement_pre": "Enregistrement PRE présent", "demande_d_approbation": "Demande d'approbation de build présente", "approbation_de_build": "Approbation de build présente", "enveloppe_d_execution": "Enveloppe d'exécution présente", "correctif_candidat": "Correctif candidat présent", "proposition_de_lot": "Proposition de lot présente"}
+    rows = [(noms[k], ok) for k, ok in v["presents"].items()]
     for lab, ok in rows:
         out(f"  {'✔' if ok else '✘'} {lab}")
-    pret = all(ok for _, ok in rows)
-    out("\nPrêt pour la qualification K1 : " + ("oui" if pret else "non — ces éléments vivent sur la machine du Fondateur (fixe ou portable) ; lancez cette commande là-bas."))
+    pret = v["rejouable"]
+    out("\nPrêt pour la qualification K1 : " + ("oui" if pret else "non — ces éléments sont personnels au Fondateur ; procédure : P1_OPERATIONAL_01/04_PROCEDURE_RESTAURATION_FONDATEUR.md. Le reçu historique du Fondateur reste valide ; seul le rejeu actuel est indisponible."))
     out("Rejeu : `python obsidia_p1_cli_v1.py fonctions fondateur k1-rejouer --confirmer` (à lancer par vous ; la clé n'est jamais copiée ni affichée).")
     return 0 if pret else 2
 
@@ -1399,8 +1395,11 @@ def cmd_fond_rejouer(a) -> int:
     if not a.confirmer:
         out("Refus : cette commande utilise VOTRE clé K1 locale. Elle n'est lancée que par le Fondateur, avec --confirmer.")
         return 2
-    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("OBSIDIA_")}
-    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    import obsidia_p1_trust_location_v1 as TL
+    if TL.verifier()["ecarts"]:
+        out("Refus : emplacement de confiance invalide : " + ", ".join(TL.verifier()["ecarts"]))
+        return 2
+    env = TL.environnement()
     p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=line", K1_TEST], cwd=str(RUNTIME), env=env,
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     sortie = (p.stdout or "") + (p.stderr or "")

@@ -27,6 +27,20 @@ CREATE TABLE IF NOT EXISTS p1c_travailleurs(id TEXT PRIMARY KEY, corps TEXT NOT 
 CREATE TABLE IF NOT EXISTS p1c_meta(cle TEXT PRIMARY KEY, valeur TEXT NOT NULL);
 """ + "".join(f"CREATE TRIGGER IF NOT EXISTS {t}_{g} BEFORE {g} ON {t} BEGIN SELECT RAISE(ABORT,'HISTORIQUE_IMMUABLE'); END;" for t in ("p1c_objets", "p1c_journal") for g in ("UPDATE", "DELETE"))
 
+# ── versions du schéma (P1-OPERATIONAL-01). 1 : bases d'avant la numérotation. 2 : index de volume, sans changement de contenu.
+VERSION, LISIBLES = 2, (1, 2)
+MIGRATIONS = {2: ("CREATE INDEX IF NOT EXISTS p1c_objets_volume ON p1c_objets(org, LENGTH(CAST(corps AS BLOB)))", "DROP INDEX IF EXISTS p1c_objets_volume")}      # version : (monter, redescendre)
+TABLES = {"p1c_objets", "p1c_journal", "p1c_defis", "p1c_usage", "p1c_confiance", "p1c_baux", "p1c_travailleurs", "p1c_meta"}
+
+
+def version_de(con: sqlite3.Connection) -> int | None:
+    """None : base vide. Sans numéro, une base garnie est de version 1."""
+    t = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if not t:
+        return None
+    r = con.execute("SELECT valeur FROM p1c_meta WHERE cle='schema'").fetchone() if "p1c_meta" in t else None
+    return int(json.loads(r[0])["version"]) if r else 1
+
 
 class Refus(Exception):
     """Refus attendu : code stable, statut HTTP équivalent, détail sans donnée d'une autre organisation."""
@@ -54,7 +68,23 @@ class Magasin:
         self.chemin.parent.mkdir(parents=True, exist_ok=True)
         con = self._ouvrir()
         try:
+            v = version_de(con)
+            if v is not None and v not in LISIBLES:                           # avant toute écriture : une base plus récente n'est pas touchée
+                raise Refus("SCHEMA_INCOMPATIBLE", 409, {"base": v, "lisibles": list(LISIBLES)})
             con.executescript(_SCHEMA)
+            if v is None:                                                     # plusieurs processus peuvent créer la base ensemble : chaque geste est sans effet s'il est déjà fait
+                con.execute("BEGIN IMMEDIATE")
+                for n in sorted(MIGRATIONS):
+                    con.execute(MIGRATIONS[n][0])
+                con.execute("INSERT OR IGNORE INTO p1c_meta VALUES('schema',?)", (canon({"version": VERSION}),))
+                con.execute("COMMIT")
+        finally:
+            con.close()
+
+    def version(self) -> int:
+        con = self._ouvrir()
+        try:
+            return version_de(con) or 1
         finally:
             con.close()
 

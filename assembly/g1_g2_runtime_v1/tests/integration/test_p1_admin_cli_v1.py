@@ -468,7 +468,8 @@ def test_timestamp_request_cli_prepares_unsigned_query_without_network_or_regist
 
 
 def test_current_pre_status_revalidates_the_persisted_hold_and_build_approval():
-    root = Path.home() / "AppData" / "Local" / "Obsidia" / "p1_native_pre" / "2cc400452cc04eb1b183cef2f50e9f9f"
+    from obsidia_p1_trust_location_v1 import magasin_pre
+    root = magasin_pre()
     pre = _decision_status("PRE_EXECUTION")
     record = next(item for item in pre["records"] if item.get("decision_record_id") == "kxpre-37ca3e8f8137f0d0ce3508f8f420c361")
     assert record["structural_valid"] is True

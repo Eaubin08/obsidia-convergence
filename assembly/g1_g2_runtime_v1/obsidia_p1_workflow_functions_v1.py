@@ -160,7 +160,8 @@ def _metiers() -> None:
     from obsidia_p1_domain_optimization_v1 import FONCTIONS as O
     from obsidia_p1_governance_depth_v1 import examiner
     from obsidia_p1_interoperability_v1 import FONCTIONS as I
-    FONCTIONS.update({**M, **O, **A, **I, "incident.examiner": examiner})
+    from obsidia_p1_operation_v1 import FONCTIONS as E
+    FONCTIONS.update({**M, **O, **A, **I, **E, "incident.examiner": examiner})
 
 
 _metiers()

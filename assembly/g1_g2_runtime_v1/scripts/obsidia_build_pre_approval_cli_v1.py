@@ -57,7 +57,11 @@ def validate_request(
             raise ValueError(f"APPROVAL_REQUEST_FIELD_MISSING:{field}")
     for path_field, hash_field in (("candidate_patch_path", "candidate_patch_sha256"),
                                    ("proposal_path", "proposal_sha256")):
-        artifact = Path(request[path_field]).resolve(strict=True)
+        source = Path(request[path_field])
+        if not enforce_expiry:                                                # relecture seulement, jamais pour approuver ; l'empreinte exigée reste la même
+            from obsidia_p1_trust_location_v1 import relocaliser
+            source = relocaliser(source)
+        artifact = source.resolve(strict=True)
         if not artifact.is_file() or hashlib.sha256(artifact.read_bytes()).hexdigest() != request[hash_field]:
             raise ValueError(f"APPROVAL_REQUEST_ARTIFACT_HASH_MISMATCH:{path_field}")
 

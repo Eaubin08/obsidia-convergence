@@ -40,7 +40,7 @@ def inclus(ancien, neuf, chemin: str = "") -> list[str]:
         return [e for k, v in ancien.items() for e in (inclus(v, neuf[k], f"{chemin}.{k}") if k in neuf else [f"{chemin}.{k}:RETIRE"])]
     if isinstance(ancien, list) and isinstance(neuf, list):
         return [f"{chemin}:RETIRE:{str(x)[:80]}" for x in ancien if x not in neuf]
-    if chemin.endswith(".fonctions") and isinstance(ancien, int):              # nombre de fonctions d'un module : il peut grandir
+    if chemin.endswith((".fonctions", ".operations_du_service")) and isinstance(ancien, int):      # un nombre de fonctions ou d'opérations peut grandir, jamais baisser
         return [] if neuf >= ancien else [f"{chemin}:{ancien}->{neuf}"]
     return [] if ancien == neuf else [f"{chemin}:{str(ancien)[:60]}->{str(neuf)[:60]}"]
 

@@ -69,8 +69,73 @@ def _blobs(g, depot, h, fs) -> list:
 STATUTS = ("RESTANT", "PARTIELLEMENT_EFFECTUE", "DEJA_EFFECTUE", "NON_ETABLI", "OBSOLETE")
 
 
-def acquis(obs: dict, depot: str | None = None, *, declarations: list[dict] = (), documents: Path | None = None, courant: str = "HEAD") -> dict:
-    """Confronte le relevé à l'historique et aux dossiers des campagnes. Rend des FAITS par fichier et par chantier ; le statut des propositions s'en déduit plus loin."""
+LIEUX = ("BRANCHE_DE_TRAVAIL", "REFERENCE_DE_CONSERVATION", "ARCHIVE")
+CORRESPONDANCES = ("CONTENU_IDENTIQUE", "NOM_ET_TAILLE", "NON_ETABLIE")
+
+
+def arbre(g, depot: str, ref: str, fichiers: list[str] | None = None) -> dict:
+    """{chemin: (objet, taille)} d'une référence, sans rien extraire."""
+    if fichiers is not None and len(fichiers) > 300:                           # au-delà, une seule lecture de l'arbre entier coûte moins que des centaines d'appels
+        tout = _arbre_entier(g, depot, ref)
+        return {f: tout[f] for f in fichiers if f in tout}
+    lots = [[]] if fichiers is None else [fichiers[i:i + 60] for i in range(0, len(fichiers), 60)]
+    return {l.split("\t", 1)[1].strip('"'): (l.split()[2], int(l.split()[3]) if l.split()[3].isdigit() else None) for lot in lots for l in g(depot, "ls-tree", "-r", "-l", "--full-tree", ref, *(["--", *lot] if lot else [])).splitlines() if "\t" in l}
+
+
+_ARBRES: dict = {}
+
+
+def _arbre_entier(g, depot: str, ref: str) -> dict:
+    """Un commit ne change jamais : son arbre se relit une fois par processus."""
+    if (depot, ref) not in _ARBRES:
+        _ARBRES[(depot, ref)] = arbre(g, depot, ref)
+    return _ARBRES[(depot, ref)]
+
+
+def references(g, depot: str) -> list[dict]:
+    """Une ligne par position distincte : où elle est rangée (travail ou conservation), et si ce dépôt en connaît une copie distante (dernier état connu, sans contacter le réseau)."""
+    out = {}
+    for l in g(depot, "for-each-ref", "--format=%(refname) %(objectname) %(*objectname)").splitlines():
+        n, o, *p = l.split()
+        x = out.setdefault(p[0] if p else o, {"tete": (p[0] if p else o)[:12], "travail": [], "conservation": [], "locale": False, "distante": False})
+        x["conservation" if "conservation/" in n or n.startswith("refs/tags/") else "travail"].append(n)
+        x["distante" if n.startswith("refs/remotes/") else "locale"] = True
+    return list(out.values())
+
+
+def conservation(g, depot: str, fichiers: list[dict], refs: list[dict], *, archives: list[dict] = (), sauf: str | None = None) -> list[dict]:
+    """`fichiers` : {fichier, taille, objets} ; `objets` vide = contenu non lu, donc jamais d'identité affirmée. Une archive n'apporte que des noms et des tailles : elle ne prouve aucun contenu."""
+    noms, faits = [f["fichier"] for f in fichiers], {f["fichier"]: [] for f in fichiers}
+    for r in refs if noms else []:
+        if sauf and r["tete"] == sauf[:12]:
+            continue
+        a = arbre(g, depot, r["tete"], noms)
+        for f in fichiers:
+            if (x := a.get(f["fichier"])) and (x[0] in f["objets"] or (not f["objets"] and x[1] == f["taille"])):
+                for lieu, k in (("BRANCHE_DE_TRAVAIL", "travail"), ("REFERENCE_DE_CONSERVATION", "conservation")):
+                    if r[k]:
+                        faits[f["fichier"]].append({"lieu": lieu, "reference": r[k][0], "correspondance": "CONTENU_IDENTIQUE" if f["objets"] else "NOM_ET_TAILLE", "locale": any(not n.startswith("refs/remotes/") for n in r[k]), "distante": any(n.startswith("refs/remotes/") for n in r[k])})
+    for ar in archives:
+        idx = {str(n).replace("\\", "/"): t for n, t in ar["fichiers"]}
+        for f in fichiers:
+            if f["fichier"] in idx and idx[f["fichier"]] == f["taille"]:
+                faits[f["fichier"]].append({"lieu": "ARCHIVE", "reference": ar["nom"], "correspondance": "NOM_ET_TAILLE", "locale": bool(ar.get("locale")), "distante": bool(ar.get("distante"))})
+    out = []
+    for f in fichiers:
+        x = faits[f["fichier"]]
+        sur = [y for y in x if y["correspondance"] == "CONTENU_IDENTIQUE"]
+        base = sur or x
+        out.append({"fichier": f["fichier"], "correspondance": "CONTENU_IDENTIQUE" if sur else "NOM_ET_TAILLE" if x else "NON_ETABLIE", "contenu_lu": bool(f["objets"]), "lieux": [l for l in LIEUX if any(y["lieu"] == l for y in base)], "locale": any(y["locale"] for y in base), "distante": any(y["distante"] for y in base), "references": sorted({y["reference"] for y in base})[:4]})
+    return out
+
+
+def resumer_conservation(l: list[dict]) -> dict:
+    return {"fichiers": len(l), **{c.lower(): sum(x["correspondance"] == c for x in l) for c in CORRESPONDANCES}, "par_lieu": {k: sum(k in x["lieux"] for x in l) for k in LIEUX}, "locale": sum(x["locale"] for x in l), "distante": sum(x["distante"] for x in l), "contenu_lu": sum(x["contenu_lu"] for x in l)}
+
+
+def acquis(obs: dict, depot: str | None = None, *, declarations: list[dict] = (), documents: Path | None = None, courant: str = "HEAD", lire_contenu: bool = True, archives: list[dict] = (), non_suivis: bool = False) -> dict:
+    """Confronte le relevé à l'historique et aux dossiers des campagnes. Rend des FAITS par fichier et par chantier ; le statut des propositions s'en déduit plus loin.
+    `lire_contenu=False` : aucun fichier de travail n'est ouvert ; seules restent des correspondances par nom et par taille."""
     import hashlib
 
     from scripts import obsidia_p1_functions_cli_v1 as F
@@ -92,19 +157,41 @@ def acquis(obs: dict, depot: str | None = None, *, declarations: list[dict] = ()
         return {"fichier": f, "etat": "REMPLACE_PAR_L_AUTRE" if dans_a != dans_b else "NON_TRANCHE", "garde": (b if dans_b else a) if dans_a != dans_b else None}
     paires = [(f, c["a"], c["b"]) for c in comp["communs"] if c["a"] in tetes and c["b"] in tetes for f in c["contenus_differents"]]
 
+    toutes = references(g, depot)
+
     def suspendus(n):
-        w, out = wts.get(n), []
+        w, out, fiches = wts.get(n), [], []
         for l in g(w["chemin"], "status", "--porcelain", "--untracked-files=no").splitlines() if w and w["present"] else []:
             f, p = l[3:].split(" -> ")[-1].strip('"'), None
+            chemin = Path(w["chemin"]) / f
+            if not lire_contenu and chemin.is_file():
+                fiches.append({"fichier": f, "taille": chemin.stat().st_size, "objets": set()})
+                out.append({"fichier": f, "deja_garde": None})
+                continue
             try:
-                p = (Path(w["chemin"]) / f).read_bytes()
+                p = chemin.read_bytes()
             except OSError:
                 pass
             objets = {hashlib.sha1(b"blob %d\0" % len(v) + v).hexdigest() for v in (p, p.replace(b"\r\n", b"\n"))} if p is not None else set()      # identité d'objet Git, avec ou sans fins de ligne converties
             ici = g(depot, "rev-parse", "--verify", "--quiet", f"{w['tete']}:{f}").strip()
             lieu = "SUPPRESSION" if p is None else "MEME_CONTENU_QUE_SA_TETE" if ici in objets else next((m for m, c in {**{k: v["tete"] for k, v in ch.items() if k != n}, **refs}.items() if g(depot, "rev-parse", "--verify", "--quiet", f"{c}:{f}").strip() in objets), None)
             out.append({"fichier": f, "deja_garde": lieu})
-        return out
+            if p is not None:
+                fiches.append({"fichier": f, "taille": len(p), "objets": objets})
+        cons = {x["fichier"]: x for x in conservation(g, depot, fiches, toutes, archives=archives)}
+        for x in out:                                                         # aucune tête connue ne le contient, mais une référence le garde peut-être
+            if x["deja_garde"] is None and (c := cons.get(x["fichier"])) and c["correspondance"] == "CONTENU_IDENTIQUE":
+                x["deja_garde"] = c["references"][0]
+        return out, list(cons.values())
+
+    def libres(n):
+        """Fichiers non suivis : jamais ouverts. Nom et taille seulement."""
+        w, l = wts.get(n), []
+        for x in g(w["chemin"], "status", "--porcelain", "--untracked-files=all").splitlines() if w and w["present"] else []:
+            if x.startswith("?? ") and (p := Path(w["chemin"]) / x[3:].strip('"')).is_file():
+                l.append({"fichier": x[3:].strip('"'), "taille": p.stat().st_size, "objets": set()})
+        r = conservation(g, depot, l, [y for y in toutes if y["conservation"]], archives=archives)
+        return {**resumer_conservation(r), "exemples_non_etablis": [y["fichier"] for y in r if y["correspondance"] == "NON_ETABLIE"][:5]}
     anciens = [n for n, c in ch.items() if c["modifies_non_commites"]]
     noms, docs = [n for n, c in ch.items() if len(n) > 8], {}
     base = documents or Path(depot) / "P1_CONSOLIDATION" / "07_VALIDATION"
@@ -114,8 +201,10 @@ def acquis(obs: dict, depot: str | None = None, *, declarations: list[dict] = ()
         for n in cites if len(cites) < 5 else []:                             # un inventaire cite tout le monde (celui du pilote aussi) : il ne documente l'usage de personne
             docs.setdefault(n, []).append(f.relative_to(base).as_posix())
     with ThreadPoolExecutor(4) as ex:
-        dis, sus = list(ex.map(dispute, paires)), dict(zip(anciens, ex.map(suspendus, anciens)))
-    return {"schema": "P1_OBSIDIA_PILOT_ACQUIRED_V1", "references": {k: v[:12] for k, v in refs.items()}, "disputes": dis, "suspendus": sus, "documents": {n: {"nombre": len(v), "exemples": v[:3]} for n, v in docs.items()}, "declarations": list(declarations), "origines": {"OBSERVE": ["historique Git", "contenu des fichiers suivis modifiés"], "DOCUMENTE": ["dossiers de P1_CONSOLIDATION"], "DECLARE": ["consignes du Fondateur"]}}
+        dis, lus = list(ex.map(dispute, paires)), dict(zip(anciens, ex.map(suspendus, anciens)))
+        lib = dict(zip(ch, ex.map(libres, ch))) if non_suivis else None
+    sus = {n: x[0] for n, x in lus.items()}
+    return {"schema": "P1_OBSIDIA_PILOT_ACQUIRED_V1", "references": {k: v[:12] for k, v in refs.items()}, "disputes": dis, "suspendus": sus, "conservation": {n: x[1] for n, x in lus.items()}, "non_suivis": lib, "documents": {n: {"nombre": len(v), "exemples": v[:3]} for n, v in docs.items()}, "declarations": list(declarations), "origines": {"OBSERVE": ["historique Git", "contenu des fichiers suivis modifiés"], "DOCUMENTE": ["dossiers de P1_CONSOLIDATION"], "DECLARE": ["consignes du Fondateur"]}}
 
 
 def avancement(p: dict, acq: dict | None, ch: dict) -> dict:
@@ -133,7 +222,11 @@ def avancement(p: dict, acq: dict | None, ch: dict) -> dict:
         return {**bilan([x["fichier"] for x in d if x["etat"].startswith("TRANCHE")], [x["fichier"] for x in d if not x["etat"].startswith("TRANCHE")], [], "tranché : une version est déjà dans la référence ou le candidat courant ; une succession lue dans l'historique éclaire la relecture, elle ne décide pas de l'intégration"), "successions_lues": gardes, "sans_succession": sum(x["etat"] == "NON_TRANCHE" for x in d)}
     if p["id"] == "mettre-a-l-abri-le-travail-non-commite":
         l = [(n, x) for n in p["sujets"] for x in acq["suspendus"].get(n, [])]
-        return bilan([f"{n}:{x['fichier']}" for n, x in l if x["deja_garde"] not in (None, "SUPPRESSION")], [f"{n}:{x['fichier']}" for n, x in l if x["deja_garde"] is None], [n for n, x in l if x["deja_garde"] == "SUPPRESSION"], "un fichier est à l'abri si son contenu exact existe au même chemin dans une tête connue")
+        cons = {n: v for n, v in (acq.get("conservation") or {}).items() if n in p["sujets"]}
+        semble = {f"{n}:{x['fichier']}" for n, v in cons.items() for x in v if x["correspondance"] == "NOM_ET_TAILLE" or not x["contenu_lu"]}      # ni à l'abri, ni perdu : non établi
+        nus = [f"{n}:{x['fichier']}" for n, x in l if x["deja_garde"] is None]
+        r_ = bilan([f"{n}:{x['fichier']}" for n, x in l if x["deja_garde"] not in (None, "SUPPRESSION")], [x for x in nus if x not in semble], [n for n, x in l if x["deja_garde"] == "SUPPRESSION"] + [x for x in nus if x in semble], "un fichier est à l'abri si son contenu exact existe au même chemin dans une tête ou une référence de conservation connue ; même nom et même taille ne suffisent pas")
+        return {**r_, "conservation": resumer_conservation([x for v in cons.values() for x in v])} if cons else r_
     if p["id"] == "relire-les-chantiers-sans-apport":
         doc = [n for n in p["sujets"] if acq["documents"].get(n)]
         return r("PARTIELLEMENT_EFFECTUE", p["sujets"], [], [n for n in p["sujets"] if n not in doc], "conservation établie : chaque commit est déjà gardé par une référence ; `non_etabli` compte ceux dont aucun dossier de campagne ne décrit l'usage. La relecture reste à faire")
