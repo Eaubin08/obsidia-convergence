@@ -124,4 +124,5 @@ def reconnaitre(service, *, par: str, declaration: dict | None = None, sans_temo
         raise Refus("TEMOIN_OU_DECLARATION_REQUIS", 409)
     y = service.magasin.meta("restauration", {**x, "etat": "RECONNUE", "par": par, "a": iso(service.horloge()), **base})
     r._tracer("restauration.reconnaitre", x["sha256"][:32], base["verdict"])
+    service.magasin.marquer()                                                  # la personne a reconnu CET état : la marque repart de lui
     return y

@@ -238,3 +238,12 @@ Une ancienne réponse du témoin peut être rejouée avec une ancienne sauvegard
 - `fonctions temoin demande --controle --sortie defi.json` : défi à usage unique, valable sept jours
 - sur le témoin : `python p1_temoin_portable_v1.py attester --dossier D --demande defi.json --sortie r.json`
 - `fonctions temoin fraicheur --reponse r.json` : dit si le rejeu est exclu ; `fonctions sauvegarde reconnaitre --declaration r.json` l'exige dès qu'un témoin est reconnu
+
+## Essais de candidats, restauration, écoute réseau (P1-QUALIFICATION-02)
+
+Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_QUALIFICATION_02/18_TRANSMISSION_AUTONOME.md`.
+
+- Un essai de candidat exige `systemd` utilisateur dans WSL ; chaque résultat dit s'il a été observé hors du candidat (`SEPAREE`) ou non (`NON_SEPAREE`)
+- Une ancienne base recopiée ou un dossier déplacé passe le service en `A_RECONNAITRE` : `fonctions sauvegarde reconnaitre`
+- `fonctions service quotas ORG --valeur journal_entrees=N` : relever le plafond du journal ; rien n'est jamais effacé
+- Hors de ce poste : `server.py --clients-seulement --host ADRESSE --tls-cert C.pem --tls-cle K.pem`, sinon refus

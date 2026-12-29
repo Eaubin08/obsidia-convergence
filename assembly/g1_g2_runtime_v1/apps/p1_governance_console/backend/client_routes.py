@@ -6,7 +6,7 @@ import threading
 from pathlib import Path
 from typing import Any, Callable
 
-from fastapi import Body, FastAPI, Header
+from fastapi import Body, FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 
 _RUNTIME = Path(__file__).resolve().parents[3]
@@ -87,8 +87,8 @@ def enregistrer(app: FastAPI, fabrique: Callable[[], Any], *, clients_only: bool
     app.state.p1_client_service = service
 
     @app.post(PREFIXE + "/defi")
-    def p1_client_defi() -> JSONResponse:
-        return repondre(lambda: service().defi())
+    def p1_client_defi(request: Request) -> JSONResponse:
+        return repondre(lambda: service().defi(source=request.client.host if request.client else "inconnue"))
 
     @app.post(PREFIXE + "/session")
     def p1_client_session(preuve: dict[str, Any] = Body(...)) -> JSONResponse:

@@ -129,7 +129,9 @@ class Service:
         return Appelant(org, acteur, tuple(c["corps"]["droits"]), self._genre(e, acteur), "OPERATEUR_LOCAL", c["ref"])
 
     # ═════════ identité et sessions ═════════
-    def defi(self) -> dict:
+    def defi(self, source: str | None = None) -> dict:
+        if source is not None:
+            self.magasin.admettre_source(source, self.horloge().timestamp())
         d = secrets.token_urlsafe(32)
         self.magasin.emettre_defi(d, self.horloge().timestamp())
         return {"defi": d, "audience": AUDIENCE, "expire_dans_s": 120}
@@ -157,6 +159,8 @@ class Service:
         if v["identity_status"] != "VERIFIED_LAB_IDENTITY" or v["audience"] != AUDIENCE:
             raise Refus("IDENTITE_REFUSEE", 401, v.get("reason") or "AUDIENCE")
         self.magasin.consommer_defi(preuve["challenge"], maintenant.timestamp())
+        if (x := self.magasin.meta("restauration")) and x["etat"] != "RECONNUE":        # les révocations d'un état ancien ne font pas foi
+            raise Refus("ETAT_RESTAURE_NON_RECONNU", 409, "aucune session d'identité tant que cet état n'est pas reconnu")
         org, principal = v["organization_ref_in_proof"], v["principal_ref"]
         if org not in v["organization_refs"] or not _REF.match(org):
             raise Refus("ACCES_REFUSE", 403)
@@ -165,15 +169,19 @@ class Service:
         lie = c and any(b["organization_ref"] == org and b["actor_ref"] == c["corps"]["acteur"] for b in v["actor_bindings"])
         if not lie or c["corps"]["etat"] != "ACTIF":
             raise Refus("ACCES_REFUSE", 403)                                   # même réponse pour une organisation inexistante
+        e.compter("ouvertures_par_minute", 60, e.quotas()["ouvertures_par_minute"])      # chaque ouverture est journalisée : le rythme en est borné
         with self._verrou:
             for k in [k for k, s in self._sessions.items() if I._time(s["expire"]) <= maintenant]:
                 del self._sessions[k]
-            if sum(s["org"] == org for s in self._sessions.values()) >= e.quotas()["sessions"]:
-                raise Refus("QUOTA_DEPASSE:sessions", 429)
             s = self._natives.open_session(v, requested_organization_ref=org, snapshot_reference=c["sha"], reference_time_utc=iso(maintenant))
             if s["status"] != "SESSION_OPEN_LAB_ONLY":
                 raise Refus("SESSION_REFUSEE", 401, s.get("reason"))
             s = s["session"]
+            try:
+                e.occuper_session(s["session_ref"], I._time(s["expires_utc"]).timestamp(), maintenant.timestamp(), e.quotas()["sessions"])
+            except Refus:
+                self._natives.invalidate(s["session_ref"])
+                raise
             self._sessions[s["session_ref"]] = {"org": org, "principal": principal, "emetteur": cred["issuer_ref"], "genre": v["principal_kind"], "expire": s["expires_utc"]}
         e.journaliser({"authentification": "IDENTITE_DE_LABORATOIRE", "action": "session.ouvrir", "objet": principal, "resultat": "OK", "detail": sha(s["session_ref"])})
         return {"session": s["session_ref"], "expire": s["expires_utc"], "organisation": org, "acteur": c["corps"]["acteur"], "droits": c["corps"]["droits"], **AUTORITE}
@@ -202,7 +210,8 @@ class Service:
 
     def fermer_session(self, session: str) -> dict:
         self._natives.invalidate(session)
-        self._sessions.pop(session, None)
+        if s := self._sessions.pop(session, None):
+            self.espace(s["org"], s["principal"]).liberer_session(session)
         return {"session": "FERMEE"}
 
     # ═════════ entrée unique ═════════
@@ -212,7 +221,13 @@ class Service:
         empreinte = _empreinte(entree)
         trace = {"authentification": q.authentification, "action": _lisible(operation)[:60], "objet": _lisible((entree if isinstance(entree, dict) else {}).get("mission_ref") or (entree if isinstance(entree, dict) else {}).get("demande_ref") or "")[:121]}
         try:
-            e.compter("requetes_par_minute", 60, e.quotas()["requetes_par_minute"])      # compté avant tout contrôle : un refus consomme aussi
+            quotas = e.quotas()
+            if q.principal:                                                   # d'abord l'identité : son excès n'entame pas la part de l'organisation
+                try:
+                    e.compter("requetes_par_minute_par_identite:" + q.principal, 60, quotas["requetes_par_minute_par_identite"])
+                except Refus as exc:
+                    raise Refus("QUOTA_DEPASSE:requetes_par_minute_par_identite", exc.http) from None
+            e.compter("requetes_par_minute", 60, quotas["requetes_par_minute"])          # compté avant tout contrôle : un refus consomme aussi
         except Refus as exc:
             raise Refus(exc.code, exc.http)                                    # non journalisé : le dépassement ne doit pas remplir le journal
         try:
@@ -221,6 +236,13 @@ class Service:
             if operation not in OPERATIONS:
                 raise Refus("OPERATION_INCONNUE", 404)
             f, droit, requis, permis = OPERATIONS[operation]
+            if droit != "LIRE" and e.longueur_journal() >= quotas["journal_entrees"]:
+                try:                                                          # un refus tracé par heure, les autres comptés : rien n'est effacé
+                    e.compter("journal_plein", 3600, 1)
+                except Refus:
+                    raise Refus("QUOTA_DEPASSE:journal", 429) from None
+                e.journaliser({**trace, "resultat": "REFUS:QUOTA_DEPASSE:journal", "detail": empreinte})
+                raise Refus("QUOTA_DEPASSE:journal", 429)
             if not isinstance(entree, dict) or set(entree) - {*requis, *permis} or set(entree) & _INTERDITS:
                 raise Refus("ENTREE_INVALIDE", 400, sorted(set(entree) - {*requis, *permis}) if isinstance(entree, dict) else None)
             if manque := [k for k in requis if entree.get(k) in (None, "")]:
@@ -231,6 +253,8 @@ class Service:
                 raise Refus("DROIT_ABSENT:" + droit, 403)
             r = f(self, q, e, **copy.deepcopy(entree))
         except Refus as exc:
+            if exc.code == "QUOTA_DEPASSE:journal":
+                raise
             e.journaliser({**trace, "resultat": "REFUS:" + exc.code, "detail": empreinte if isinstance(entree, dict) else None})
             raise
         except (KeyError, TypeError, ValueError, AttributeError, OverflowError, RecursionError) as exc:       # déclaration malformée : refus propre, sans trace interne

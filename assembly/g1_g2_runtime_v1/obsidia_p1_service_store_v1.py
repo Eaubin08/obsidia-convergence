@@ -7,15 +7,19 @@ protège pas contre quelqu'un qui réécrirait tout le fichier (témoin externe 
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 import secrets
 import sqlite3
+import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-QUOTAS_DEFAUT = {"requetes_par_minute": 120, "objets": 5000, "octets": 50_000_000, "octets_par_objet": 4_000_000, "missions_ouvertes": 10, "sessions": 5, "executions_par_heure": 200}
+QUOTAS_DEFAUT = {"requetes_par_minute": 120, "objets": 5000, "octets": 50_000_000, "octets_par_objet": 4_000_000, "missions_ouvertes": 10, "sessions": 5, "executions_par_heure": 200,
+                "ouvertures_par_minute": 60, "requetes_par_minute_par_identite": 120, "journal_entrees": 200_000}
+DEFIS_PAR_SOURCE_ET_PAR_MINUTE = 120            # avant toute identité : rien à imputer à une organisation, on impute à la source
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS p1c_objets(org TEXT NOT NULL, genre TEXT NOT NULL, ref TEXT NOT NULL, version INTEGER NOT NULL, corps TEXT NOT NULL, auteur TEXT NOT NULL, a TEXT NOT NULL, precedent TEXT, sha TEXT NOT NULL, PRIMARY KEY(org,genre,ref,version));
 CREATE TABLE IF NOT EXISTS p1c_journal(org TEXT NOT NULL, seq INTEGER NOT NULL, corps TEXT NOT NULL, precedent TEXT, sha TEXT NOT NULL, PRIMARY KEY(org,seq));
@@ -80,6 +84,48 @@ class Magasin:
                 con.execute("COMMIT")
         finally:
             con.close()
+        self._confronter_a_la_marque()
+
+    # ── marque : la dernière entrée vue, gardée À CÔTÉ de la base. Elle voit une base ancienne recopiée ou un dossier déplacé ; PAS une image de tout le dossier (seul un témoin extérieur le peut) ──
+    def _marque(self) -> Path:
+        return self.chemin.with_name("marque-" + self.chemin.name + ".json")
+
+    def marquer(self, org: str | None = None, seq: int = 0, empreinte: str = "") -> None:
+        """Sans argument : repart de l'état présent (après une reconnaissance)."""
+        try:
+            m = json.loads(self._marque().read_text(encoding="utf-8")) if org and self._marque().exists() else {}
+            reperes = m.get("reperes", {})
+            if org is None:
+                with self.tx() as c:
+                    reperes = {r[0]: [r[1], r[2]] for r in c.execute("SELECT org,seq,sha FROM p1c_journal j WHERE seq=(SELECT MAX(seq) FROM p1c_journal WHERE org=j.org)")}
+            elif seq > reperes.get(org, [0])[0]:
+                reperes[org] = [seq, empreinte]
+            t = self._marque().with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+            t.write_text(canon({"emplacement": sha(str(self.chemin.resolve())), "reperes": reperes}), encoding="utf-8")
+            try:
+                os.replace(t, self._marque())
+            finally:
+                t.unlink(missing_ok=True)
+        except (OSError, ValueError):                                          # une marque en retard ne fait jamais refuser à tort
+            pass
+
+    def _confronter_a_la_marque(self) -> None:
+        try:
+            if not self._marque().exists():
+                return
+            brut = self._marque().read_text(encoding="utf-8")
+        except OSError:
+            return
+        try:
+            m = json.loads(brut)
+            with self.tx() as c:
+                recul = [o for o, (n, h) in m["reperes"].items() if (c.execute("SELECT sha FROM p1c_journal WHERE org=? AND seq=?", (o, n)).fetchone() or [None])[0] != h]
+            motif = "BASE_PLUS_ANCIENNE_QUE_LA_MARQUE" if recul else "DOSSIER_DEPLACE_OU_COPIE" if m["emplacement"] != sha(str(self.chemin.resolve())) else None
+        except (ValueError, KeyError, TypeError, AttributeError):
+            motif = "MARQUE_ILLISIBLE"
+        x = self.meta("restauration")
+        if motif and not (x and x["etat"] != "RECONNUE"):
+            self.meta("restauration", {"etat": "A_RECONNAITRE", "motif": motif, "sauvegarde_du": None, "sha256": sha(brut), "compteur": None, "meme_emplacement": motif != "DOSSIER_DEPLACE_OU_COPIE"})
 
     def version(self) -> int:
         con = self._ouvrir()
@@ -154,6 +200,16 @@ class Magasin:
         with self.tx() as c:
             if c.execute("UPDATE p1c_defis SET consomme=1 WHERE sha=? AND consomme=0 AND expire>?", (sha(defi), maintenant)).rowcount != 1:
                 raise Refus("DEFI_INCONNU_PERIME_OU_DEJA_UTILISE", 401)
+
+    def admettre_source(self, source: str, maintenant: float, limite: int = DEFIS_PAR_SOURCE_ET_PAR_MINUTE) -> None:
+        """Une source anonyme ne peut pas remplir à elle seule le plafond de défis, qui est commun à toutes les organisations."""
+        f, m = int(maintenant) // 60, "defi:" + sha(source)[:24]
+        with self.tx() as c:
+            c.execute("DELETE FROM p1c_usage WHERE org='*' AND fenetre<?", (f - 1,))
+            c.execute("INSERT INTO p1c_usage VALUES('*',?,?,1) ON CONFLICT(org,mesure,fenetre) DO UPDATE SET n=n+1", (m, f))
+            n = c.execute("SELECT n FROM p1c_usage WHERE org='*' AND mesure=? AND fenetre=?", (m, f)).fetchone()[0]
+        if n > limite:
+            raise Refus("QUOTA_DEPASSE:defis_par_source", 429)
 
     # ── confiance ──
     def confiance(self, emetteur: str) -> tuple[dict, dict | None] | None:
@@ -295,6 +351,22 @@ class Espace:
             raise Refus("QUOTA_DEPASSE:" + mesure, 429)
         return n
 
+    def occuper_session(self, ref: str, expire: float, maintenant: float, limite: int) -> None:
+        """Place prise dans le magasin : la limite vaut pour tous les processus, et survit à leur redémarrage jusqu'à l'échéance de la session."""
+        with self._m.tx() as c:
+            c.execute("DELETE FROM p1c_usage WHERE org=? AND mesure LIKE 'session:%' AND fenetre<=?", (self.org, int(maintenant)))
+            if c.execute("SELECT COUNT(*) FROM p1c_usage WHERE org=? AND mesure LIKE 'session:%'", (self.org,)).fetchone()[0] >= limite:
+                raise Refus("QUOTA_DEPASSE:sessions", 429)
+            c.execute("INSERT OR REPLACE INTO p1c_usage VALUES(?,?,?,1)", (self.org, "session:" + sha(ref), int(expire)))
+
+    def liberer_session(self, ref: str) -> None:
+        with self._m.tx() as c:
+            c.execute("DELETE FROM p1c_usage WHERE org=? AND mesure=?", (self.org, "session:" + sha(ref)))
+
+    def longueur_journal(self) -> int:
+        with self._m.tx() as c:
+            return c.execute("SELECT COALESCE(MAX(seq),0) FROM p1c_journal WHERE org=?", (self.org,)).fetchone()[0]
+
     def journaliser(self, entree: dict) -> str:
         with self._m.tx() as c:
             r = c.execute("SELECT seq,sha FROM p1c_journal WHERE org=? ORDER BY seq DESC LIMIT 1", (self.org,)).fetchone()
@@ -302,6 +374,7 @@ class Espace:
             corps = {"a": iso(self._h()), "acteur": self.auteur, **entree}
             h = sha({"org": self.org, "seq": seq, "corps": corps, "precedent": prec})
             c.execute("INSERT INTO p1c_journal VALUES(?,?,?,?,?)", (self.org, seq, canon(corps), prec, h))
+        self._m.marquer(self.org, seq, h)                                       # après validation : la marque ne devance jamais la base
         return h
 
     def journal(self) -> list[dict]:

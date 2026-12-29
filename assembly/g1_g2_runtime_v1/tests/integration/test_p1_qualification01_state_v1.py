@@ -1,5 +1,6 @@
 """P1-QUALIFICATION-01, Q09 : les livrables disent exactement ce que disent les preuves, et ne déclarent rien d'indépendant."""
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,7 +18,14 @@ VOLATILS = {"11_Q07_QUALIFICATION_FORMELLE"}      # lit l'historique Git, qui gr
 def test_les_livrables_sont_ceux_que_les_preuves_donnent():
     for n, v in E.construire().items():
         if n not in VOLATILS:
-            assert json.loads((E.DOSSIER / f"{n}.json").read_text(encoding="utf-8")) == json.loads(json.dumps(v)), n
+            fige, v = json.loads((E.DOSSIER / f"{n}.json").read_text(encoding="utf-8")), json.loads(json.dumps(v))
+            if n == "15_REGISTRE_DES_PREUVES":                                   # QUALIFICATION-02 : un guide cité a évolué ; la pièce figée se vérifie alors dans SON commit
+                for k, x in fige["pieces"].items():
+                    if x["sha256"] != v["pieces"][k]["sha256"]:
+                        alors = subprocess.run(["git", "show", "9f76e518cd879219e5b8049648736b1af48b04dd:" + x["chemin"]], cwd=E.RACINE, capture_output=True, check=True).stdout
+                        assert E._sha(alors) == x["sha256"], k
+                        v["pieces"][k]["sha256"] = x["sha256"]
+            assert fige == v, n
     assert (E.DOSSIER / "13_Q09_DOSSIER_CONTRADICTOIRE.md").read_text(encoding="utf-8") == E.dossier_md(E.garanties(), E.pieces())
 
 

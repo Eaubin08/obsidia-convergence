@@ -202,6 +202,19 @@ def verify(base: Path, nom: str, mandate: dict | None, now: datetime | None = No
             "note": "Compatible ne veut pas dire autorisé : C132, EAH et binder restent en HOLD tant que les preuves indépendantes manquent.", **_AUTH}
 
 
+# Règle commune : un nom intégré que le candidat redéfinit n'est admis que s'il est la seule chose du candidat que l'expression emploie (il est alors la fonction éprouvée).
+_MASQUE = r'''
+import ast as _ast
+def _noms(expr):
+    t = _ast.parse(expr, mode="eval")
+    lies = {n.id for n in _ast.walk(t) if isinstance(n, _ast.Name) and not isinstance(n.ctx, _ast.Load)}
+    lies |= {a.arg for n in _ast.walk(t) if isinstance(n, _ast.Lambda) for a in n.args.args}
+    return t, {n.id for n in _ast.walk(t) if isinstance(n, _ast.Name)} - lies, lies
+def _masques(utilises, du_candidat, integres):
+    du_cas = utilises & du_candidat
+    m = du_cas & set(integres)
+    return sorted(m) if m and du_cas - m else []
+'''
 _RUNNER_BODY = r'''
 import json
 res = []
@@ -211,10 +224,16 @@ try:
     load_error = None
 except BaseException as exc:
     ns, load_error = None, type(exc).__name__ + ": " + str(exc)[:160]
+I = dict(vars(__import__("builtins")))
 for c in CASES:
-    r = {"name": c["nom"]}
+    r = {"name": c["nom"], "observation": "NON_SEPAREE"}
     if ns is not None:
         try:
+            m = _masques(_noms(c["expression"])[1], set(ns) - {"__name__", "__builtins__"}, I)
+            if m:
+                r["erreur"] = "NOM_INTEGRE_MASQUE:" + ",".join(m)
+                res.append(r)
+                continue
             val = eval(c["expression"], dict(ns))
             try:
                 r["valeur"] = json.loads(json.dumps(val)); r["fidele"] = bool(r["valeur"] == val)
@@ -227,9 +246,199 @@ print("RESULT:" + json.dumps({"load_error": load_error, "results": res}))
 '''
 
 
-def _lire_resultat(cases: list, ligne: str | None) -> dict | None:
+# Dans le bac, DEUX processus : le juge (premier processus, n'exécute jamais le candidat) et un processus neuf par cas, qui l'exécute. Le candidat n'a ni la sortie du juge, ni sa mémoire, ni le moyen de le tuer.
+_JUGE_BODY = r'''
+import ast, builtins, ctypes, hashlib, json, os, select, signal, struct, sys, time
+I = dict(vars(builtins))
+INTERDITS = {"eval", "exec", "compile", "open", "input", "globals", "locals", "vars", "dir", "getattr", "setattr", "delattr", "__import__", "breakpoint", "exit", "quit", "help"}
+TAILLE, ECHEANCE = 1 << 20, time.monotonic() + LIMITE + 3
+ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)          # PR_SET_DUMPABLE=0 : ni /proc/<juge>/mem, ni ses descripteurs
+
+def envoyer(fd, o):
+    b = json.dumps(o).encode()
+    b = struct.pack(">I", len(b)) + b
+    while b:
+        b = b[os.write(fd, b):]
+
+def lire(fd, n, borne):
+    b = b""
+    while len(b) < n:
+        if borne and not select.select([fd], [], [], max(0, ECHEANCE - time.monotonic()))[0]:
+            os._exit(124)
+        x = os.read(fd, n - len(b))
+        if not x:
+            raise EOFError
+        b += x
+    return b
+
+def recevoir(fd, borne=False):
+    n = struct.unpack(">I", lire(fd, 4, borne))[0]
+    if n > TAILLE:
+        raise OverflowError
+    return json.loads(lire(fd, n, borne))
+
+def transport(v):
+    s = repr(v)
+    ast.literal_eval(s)
+    return s
+
+def observer(r, calcul):
     try:
-        return _juger(cases, json.loads(ligne[7:])) if ligne else None
+        val = calcul()
+        try:
+            r["valeur"] = json.loads(json.dumps(val)); r["fidele"] = bool(r["valeur"] == val)
+        except BaseException:
+            r["valeur"], r["fidele"] = json.dumps(val, default=str)[:400], False
+    except BaseException as exc:
+        if isinstance(exc, (Interrompu, Transport)):
+            r["erreur"] = str(exc)
+        else:
+            r["leve"], r["message"] = type(exc).__name__, str(exc)[:120]
+    return r
+
+class Interrompu(BaseException):
+    pass
+
+class Transport(BaseException):
+    pass
+
+def candidat(entree, sortie):
+    nul = os.open("/dev/null", os.O_RDWR)
+    for i in (0, 1, 2):
+        os.dup2(nul, i)
+    os.closerange(3, min(entree, sortie)); os.closerange(min(entree, sortie) + 1, max(entree, sortie)); os.closerange(max(entree, sortie) + 1, 1024)
+    try:
+        ns = {"__name__": "candidate", "__builtins__": builtins.__dict__}
+        exec(compile(SRC, "candidate.py", "exec"), ns)
+        envoyer(sortie, ["pret"])
+    except BaseException as exc:
+        envoyer(sortie, ["chargement", type(exc).__name__ + ": " + str(exc)[:160]])
+        os._exit(0)
+    while True:
+        op = recevoir(entree)
+        if op[0] == "appel":
+            try:
+                a, k = ast.literal_eval(op[2])
+                v = ns[op[1]](*a, **k)
+            except BaseException as exc:
+                envoyer(sortie, ["leve", type(exc).__name__, str(exc)[:120]])
+                continue
+            try:
+                envoyer(sortie, ["ok", transport((v, a, k))])
+            except BaseException:
+                envoyer(sortie, ["intransportable"])
+        else:                                    # non séparable : évaluée chez le candidat, et dite telle
+            r = {}
+            m = _masques(_noms(op[1])[1], set(ns) - {"__name__", "__builtins__"}, I)
+            if m:
+                r["erreur"] = "NOM_INTEGRE_MASQUE:" + ",".join(m)
+            else:
+                observer(r, lambda: eval(op[1], {**ns, "__builtins__": dict(I)}))
+            envoyer(sortie, ["observe", r])
+
+def separable(arbre, utilises, lies, fonctions):
+    appels = {id(n.func) for n in ast.walk(arbre) if isinstance(n, ast.Call)}
+    for n in ast.walk(arbre):
+        if isinstance(n, ast.Name) and n.id not in lies:
+            if n.id in fonctions and id(n) in appels:
+                continue
+            if n.id not in I or n.id in INTERDITS or n.id.startswith("__") or n.id in fonctions:
+                return False
+        if isinstance(n, ast.Attribute) and (n.attr.startswith("_") or any(isinstance(x, ast.Name) and x.id in fonctions for x in ast.walk(n.value))):
+            return False
+    return True
+
+def mandataire(nom, vers, depuis):
+    def appel(*a, **k):
+        try:
+            envoyer(vers, ["appel", nom, transport((list(a), k))])
+        except (ValueError, SyntaxError):
+            raise Transport("ARGUMENT_NON_TRANSPORTABLE")
+        try:
+            x = recevoir(depuis, True)
+        except (EOFError, OSError):
+            raise Interrompu("PROCESSUS_CANDIDAT_INTERROMPU")
+        except (OverflowError, ValueError):
+            raise Transport("REPONSE_TROP_GRANDE_OU_ILLISIBLE")
+        if x[0] == "leve":
+            raise type(str(x[1]), (Exception,), {})(x[2])
+        if x[0] != "ok":
+            raise Transport("RESULTAT_NON_TRANSPORTABLE")
+        v, a2, k2 = ast.literal_eval(x[1])
+        for avant, apres in zip(a, a2):          # un argument modifié en place par le candidat le reste chez le juge
+            if isinstance(avant, list) and isinstance(apres, list):
+                avant[:] = apres
+            elif isinstance(avant, (dict, set)) and type(avant) is type(apres):
+                avant.clear(); avant.update(apres)
+        return v
+    return appel
+
+try:
+    module = ast.parse(SRC)
+except SyntaxError:
+    module = ast.Module(body=[], type_ignores=[])
+FONCTIONS = {n.name for n in module.body if isinstance(n, ast.FunctionDef)}
+res, chargement = [], None
+for c in CASES:
+    r = {"name": c["nom"], "observation": "NON_SEPAREE"}
+    res.append(r)
+    (l1, e1), (l2, e2) = os.pipe(), os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.setsid()
+        os.close(e1); os.close(l2)
+        candidat(l1, e2)
+    os.close(l1); os.close(e2)
+    try:
+        x = recevoir(l2, True)
+        if x[0] == "chargement":
+            chargement = x[1]
+        else:
+            try:
+                arbre, utilises, lies = _noms(c["expression"])
+                sep = separable(arbre, utilises, lies, FONCTIONS)
+            except SyntaxError:
+                sep = False
+            if sep:
+                r["observation"] = "SEPAREE"
+                m = _masques(utilises, FONCTIONS, I)
+                if m:
+                    r["erreur"] = "NOM_INTEGRE_MASQUE:" + ",".join(m)
+                else:
+                    env = {"__builtins__": dict(I), **{n: mandataire(n, e1, l2) for n in utilises & FONCTIONS}}
+                    observer(r, lambda: eval(compile(arbre, "<cas>", "eval"), env))
+            else:
+                envoyer(e1, ["evaluer", c["expression"]])
+                y = recevoir(l2, True)
+                if y[0] != "observe" or not isinstance(y[1], dict):
+                    raise ValueError
+                r.update({k: v for k, v in y[1].items() if k in ("valeur", "fidele", "leve", "message", "erreur")})
+    except (EOFError, OSError):
+        r["erreur"] = "PROCESSUS_CANDIDAT_INTERROMPU"
+    except (OverflowError, ValueError, RecursionError):
+        r["erreur"] = "REPONSE_TROP_GRANDE_OU_ILLISIBLE"
+    try:
+        os.kill(pid, signal.SIGKILL)
+    except OSError:
+        pass
+    _, statut, usage = os.wait4(pid, 0)
+    if "erreur" in r and os.WIFSIGNALED(statut) and usage.ru_utime + usage.ru_stime >= LIMITE - 0.5:
+        os._exit(124)
+    os.close(e1); os.close(l2)
+rapport = "RESULT:" + json.dumps({"load_error": chargement, "results": res, "candidat_sha256": hashlib.sha256(SRC.encode()).hexdigest()})
+if len(rapport) > 1_500_000:
+    os._exit(94)
+print(rapport)
+'''
+
+
+def _lire_resultat(cases: list, ligne: str | None, candidat_sha256: str | None = None) -> dict | None:
+    """`candidat_sha256` : ce que le juge doit dire avoir exécuté ; sans cette attribution, le rapport n'est pas retenu."""
+    try:
+        data = json.loads(ligne[7:]) if ligne else None
+        if candidat_sha256 and (not isinstance(data, dict) or data.get("candidat_sha256") != candidat_sha256):
+            return None
+        return _juger(cases, data) if data is not None else None
     except (ValueError, RecursionError):
         return None
 
@@ -241,7 +450,9 @@ def _juger(cases: list, data) -> dict | None:
     err, out = data.get("load_error"), []
     for r, c in zip(data["results"], cases):
         d = ""
-        if err is not None:
+        if "erreur" in r:
+            d = str(r["erreur"])[:200]
+        elif err is not None:
             d = "CHARGEMENT_IMPOSSIBLE " + str(err)[:200]
         elif "leve" in r:
             d = "" if c.get("leve") == r["leve"] else "EXCEPTION " + str(r["leve"]) + ": " + str(r.get("message"))
@@ -249,38 +460,53 @@ def _juger(cases: list, data) -> dict | None:
             d = "AUCUNE_EXCEPTION (attendu " + c["leve"] + ")"
         elif r.get("fidele") is not True or "valeur" not in r or r["valeur"] != c["attendu"]:
             d = "ATTENDU " + json.dumps(c["attendu"]) + " OBTENU " + json.dumps(r.get("valeur"), default=str)
-        out.append({"name": c["nom"], "status": "FAIL" if d else "PASS", "detail": d})
+        out.append({"name": c["nom"], "status": "FAIL" if d else "PASS", "detail": d, "observation": "SEPAREE" if r.get("observation") == "SEPAREE" else "NON_SEPAREE"})
     return {"load_error": err, "results": out}
 
 
-# Filtre d'appels système posé dans le processus AVANT le candidat, irrévocable. Refuse ce que les espaces de noms laissent ouvert : le canal vsock vers l'hôte Windows, les montages, les nouveaux espaces de noms, ptrace, bpf, io_uring.
+# Filtre posé avant tout : LISTE D'AUTORISATION. Tout appel non listé est refusé, y compris montages, espaces de noms, ptrace, bpf, io_uring, perf, clés du noyau. vsock refusé par la famille de `socket`.
 _FILTRE = r'''
 def _filtre():
     import ctypes, platform, struct, sys
     if platform.machine() != "x86_64" or sys.byteorder != "little":
         raise SystemExit(96)
-    refuser, tuer = (0x06, 0, 0, 0x00050001), (0x06, 0, 0, 0x80000000)
+    refuser, admettre, tuer = (0x06, 0, 0, 0x00050001), (0x06, 0, 0, 0x7FFF0000), (0x06, 0, 0, 0x80000000)
     f = [(0x20, 0, 0, 4), (0x15, 1, 0, 0xC000003E), tuer, (0x20, 0, 0, 0), (0x35, 0, 1, 0x40000000), tuer]
-    for n in (101, 135, 155, 165, 166, 175, 176, 246, 248, 249, 250, 272, 298, 304, 308, 310, 311, 313, 320, 321, 323, 425, 426, 427, 428, 429, 430, 431, 432, 433, 442):
-        f += [(0x15, 0, 1, n), refuser]
-    f += [(0x15, 0, 1, 435), (0x06, 0, 0, 0x00050026)]
-    f += [(0x15, 0, 3, 56), (0x20, 0, 0, 16), (0x45, 0, 1, 0x7E020000), refuser, (0x20, 0, 0, 0)]
-    f += [(0x15, 0, 4, 41), (0x20, 0, 0, 16), (0x15, 2, 0, 1), (0x15, 1, 0, 2), (0x06, 0, 0, 0x00050061), (0x06, 0, 0, 0x7FFF0000)]
+    f += [(0x15, 0, 1, 435), (0x06, 0, 0, 0x00050026)]                                            # clone3 : absent, la bibliothèque revient à clone
+    f += [(0x15, 0, 4, 56), (0x20, 0, 0, 16), (0x45, 0, 1, 0x7E020000), refuser, admettre]          # clone sans nouvel espace de noms
+    f += [(0x15, 0, 5, 41), (0x20, 0, 0, 16), (0x15, 2, 0, 1), (0x15, 1, 0, 2), (0x06, 0, 0, 0x00050061), admettre]   # socket : locale ou IPv4 seulement
+    admis = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,
+             57, 58, 59, 60, 61, 62, 63, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 102, 104, 105, 106, 107, 108, 109, 110, 111, 112,
+             113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 127, 128, 129, 130, 131, 137, 138, 143, 144, 145, 146, 147, 148, 157, 158, 160, 186, 191, 192, 193, 194, 195, 196, 200, 201, 202,
+             203, 204, 213, 217, 218, 219, 228, 229, 230, 231, 232, 233, 234, 235, 247, 257, 258, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 273, 274, 275, 276, 277, 280, 281, 282, 283,
+             284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 295, 296, 302, 309, 318, 319, 322, 326, 327, 328, 332, 334, 424, 434, 436, 437, 439, 441, 449)
+    for n in admis:
+        f += [(0x15, 0, 1, n), admettre]
+    f.append(refuser)
     b = ctypes.create_string_buffer(b"".join(struct.pack("<HBBI", *x) for x in f))
     p = ctypes.create_string_buffer(struct.pack("<HxxxxxxQ", len(f), ctypes.addressof(b)))
     if ctypes.CDLL(None, use_errno=True).prctl(22, 2, p, 0, 0) != 0:
         raise SystemExit(96)
 _filtre()
 '''
-# Mécanisme de confinement DÉJÀ présent dans le patrimoine (obsidia_translation_composition_v1.qualify_wsl_gdb_strace_lab_profile) : unshare --user --map-root-user --mount --pid --net --fork + prlimit.
-# Le candidat y est « root » : tant qu'il en garde les capacités, il démonte les masques et retrouve les disques Windows (démontré le 29/12/2026). Elles lui sont donc retirées, définitivement, avant son lancement.
-# Racine en lecture seule, /dev réduit à cinq périphériques, /run masqué (canal des programmes Windows), environnement vide, 64 processus. Le programme et ses données arrivent par l'entrée standard.
-_WSL_CONFINED_CMD = ["--exec", "env", "-i", "PATH=/usr/bin:/bin", "HOME=/tmp", "LANG=C.UTF-8", "timeout", "-s", "KILL", "{mur}",
-                     "unshare", "--user", "--map-root-user", "--mount", "--pid", "--net", "--ipc", "--uts", "--fork", "--kill-child", "sh", "-c",
-                     "mount -t tmpfs tmpfs /run && mkdir /run/dev || exit 97; for n in null zero full random urandom; do : > /run/dev/$n && mount --bind /dev/$n /run/dev/$n || exit 97; done; mount --rbind /run/dev /dev || exit 97; "
-                     "for d in /mnt /tmp /var/tmp /var/crash /home /root; do [ ! -d $d ] || mount -t tmpfs tmpfs $d || exit 97; done; mount -o remount,bind,ro / || exit 97; mount -t proc proc /proc || exit 97; cd /tmp; "
-                     "exec setpriv --bounding-set=-all --inh-caps=-all --no-new-privs prlimit --cpu={cpu} --as=1073741824 --fsize=1048576 --nofile=64 --nproc=64 --core=0 -- python3 -I -"]
-_ISOLATION = "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs, 64 processus) + racine en lecture seule, /mnt /tmp /var/tmp /home /root /run en tmpfs + aucune capacité + filtre d'appels système ; PAS un confinement complet"
+# Deux enveloppes. (1) Un groupe de contrôle de l'utilisateur (systemd, sans droit particulier ni réglage global) borne TOUTE la famille : mémoire, tâches, un cœur. (2) Des espaces de noms,
+# avec une racine neuve qui ne contient que /usr (sans les partages Windows de /usr/lib/wsl), cinq périphériques, /proc et un /tmp de 32 Mo. Sans l'une des deux : rien n'est exécuté.
+_DANS_LE_BAC = (
+    "set -e; mount -t tmpfs -o size=4m tmpfs /tmp; mkdir /tmp/r; mount -t tmpfs -o size=4m tmpfs /tmp/r; cd /tmp/r; mkdir usr proc dev tmp mnt old var; for d in var/tmp home root; do ln -s /tmp $d; done; "
+    "for d in bin sbin lib lib64; do if [ -L /$d ]; then ln -s usr/$d $d; fi; done; "
+    "mount --rbind /usr usr; mount -o remount,bind,ro usr; for d in usr/lib/wsl usr/lib/modules usr/local; do if [ -d $d ]; then mount -t tmpfs -o size=4k,ro tmpfs $d; fi; done; "
+    "for n in null zero full random urandom; do : > dev/$n; mount --bind /dev/$n dev/$n; done; "
+    "mount -t tmpfs -o size=32m,nr_inodes=4096,mode=1777 tmpfs tmp; mount -t proc proc proc; "
+    "/usr/sbin/pivot_root . old; cd /; umount -l /old; rmdir /old; mount -o remount,bind,ro /; cd /tmp; unset OLDPWD PWD; echo 1 2>/dev/null > /proc/sys/kernel/ns_last_pid || true; "
+    "exec setpriv --bounding-set=-all --inh-caps=-all --no-new-privs prlimit --cpu=$1 --as=1073741824 --fsize=1048576 --nofile=64 --nproc=64 --core=0 -- python3 -I -")
+_GROUPE = "systemd-run --user --scope --quiet --collect -p MemoryMax=1G -p MemorySwapMax=0 -p TasksMax=96 -p CPUQuota=100%"
+_WSL_CONFINED_CMD = ["--exec", "env", "-i", "PATH=/usr/bin:/bin", "LANG=C.UTF-8", "sh", "-c",
+                     "export XDG_RUNTIME_DIR=/run/user/$(id -u); command -v systemd-run >/dev/null && [ -S $XDG_RUNTIME_DIR/systemd/private ] || exit 95; "
+                     "exec " + _GROUPE + " -- env -i PATH=/usr/bin:/bin HOME=/tmp LANG=C.UTF-8 timeout -s KILL $2 "
+                     "unshare --user --map-root-user --mount --pid --net --ipc --uts --fork --kill-child sh -c \"$0\" bac $1",
+                     _DANS_LE_BAC, "{cpu}", "{mur}"]
+_ISOLATION = ("WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + groupe de contrôle (famille : mémoire 1 Go, 96 tâches, un cœur) + prlimit + racine minimale en lecture seule (/usr seul, sans partage Windows), "
+              "/tmp de 32 Mo + aucune capacité + appels système sur liste d'autorisation + juge séparé du candidat ; PAS un confinement complet (noyau partagé)")
 # SANS CONFINEMENT : uniquement du CALCUL PUR. Liste blanche stricte (pas de liste noire) : tout ce qui n'est pas explicitement admis est refusé.
 _PURE_NODES = (ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Expr, ast.If, ast.For, ast.Pass, ast.Break, ast.Continue,
                ast.BinOp, ast.BoolOp, ast.UnaryOp, ast.Compare, ast.IfExp, ast.Call, ast.Name, ast.Constant, ast.List, ast.Tuple, ast.Dict, ast.Set, ast.Subscript, ast.Slice,
@@ -317,20 +543,23 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
     confinement="wsl" (défaut) : espaces de noms Linux sous WSL (utilisateur, montage, PID, RÉSEAU) + limites prlimit (CPU, mémoire, taille de fichier, descripteurs) ; /mnt, /tmp, /var/tmp, /home et /root remplacés par des tmpfs (les écritures disparaissent) ; entrée standard seulement.
       Refus (REFUSED_NO_CONFINEMENT) si WSL est absent : un candidat n'est JAMAIS exécuté sans confinement par défaut.
     confinement="aucun" : DÉCISION EXPLICITE de l'utilisateur, MAIS limitée au CALCUL PUR (liste blanche stricte, fonctions intégrées restreintes) : un candidat arbitraire est refusé même avec cette option."""
-    import base64, os, shutil, subprocess, sys, tempfile
+    import base64, os, shutil, subprocess, sys, tempfile, time
     if not isinstance(cases, list) or not cases:
         return {"status": "NO_CASES", "results": [], "isolation": "AUCUN_TEST_FOURNI"}
     for c in cases:
         if not isinstance(c, dict) or not c.get("nom") or not c.get("expression") or ("attendu" not in c and "leve" not in c):
             return {"status": "CASES_INVALID", "results": [], "reason": "chaque cas : nom, expression, et attendu OU leve"}
     sans_reponse = [{k: c[k] for k in ("nom", "expression")} for c in cases]
+    attribution = {"candidat_sha256": _sha(content.encode("utf-8")), "cas_sha256": _sha(json.dumps(cases, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8"))}
     if confinement not in ("wsl", "aucun"):
         return {"status": "REFUSED", "results": [], "reason": "CONFINEMENT_INCONNU"}
     if confinement == "wsl":
         wsl = shutil.which("wsl.exe")
         if not wsl:
             return {"status": "REFUSED_NO_CONFINEMENT", "results": [], "reason": "WSL absent : aucun candidat n'est exécuté sans confinement (utilisez --sans-confinement sous votre seule responsabilité)"}
-        payload = _FILTRE + "import json,base64\nPURE=None\nD=json.loads(base64.b64decode(%r))\nSRC=D['src']\nCASES=D['cases']\n" % base64.b64encode(json.dumps({"src": content, "cases": sans_reponse}).encode()).decode() + _RUNNER_BODY
+        payload = (_FILTRE + "import json,base64\nD=json.loads(base64.b64decode(%r))\nSRC=D['src']\nCASES=D['cases']\nLIMITE=%d\n" % (base64.b64encode(json.dumps({"src": content, "cases": sans_reponse}).encode()).decode(), int(limite_s))
+                   + _MASQUE + _JUGE_BODY)
+        debut = time.monotonic()
         try:
             for _ in range(2):                                               # le lanceur wsl.exe peut échouer (code -1) quand WSL démarre : une seule nouvelle tentative, dans le même confinement
                 p = subprocess.run([wsl, *[x.format(cpu=limite_s, mur=limite_s + 5) for x in _WSL_CONFINED_CMD]], input=payload.encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, timeout=limite_s + 15)
@@ -340,13 +569,17 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
             return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU", "limite_s": limite_s}
         out_text = p.stdout.decode("utf-8", "replace")
         ligne = next((l for l in out_text.splitlines() if l.startswith("RESULT:")), None)
-        if ligne is None and p.returncode in (9, 124, 137):
-            return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU", "limite_s": limite_s}
-        data = _lire_resultat(cases, ligne)
+        if ligne is None and p.returncode == 95:
+            return {"status": "REFUSED_NO_CONFINEMENT", "results": [], "reason": "groupe de contrôle indisponible (systemd utilisateur dans WSL) : aucun candidat n'est exécuté sans borne pour sa famille de processus"}
+        if ligne is None and p.returncode in (9, 94, 124, 137):
+            etat = "SANDBOX_OUTPUT_LIMIT" if p.returncode == 94 else "SANDBOX_TIME_LIMIT" if p.returncode == 124 or time.monotonic() - debut >= limite_s else "SANDBOX_RESOURCE_LIMIT"
+            return {"status": etat, "results": [], "isolation": _ISOLATION, "limite_s": limite_s, **attribution}
+        seul = sum(l.startswith("RESULT:") for l in out_text.splitlines()) == 1
+        data = _lire_resultat(cases, ligne, attribution["candidat_sha256"]) if seul else None
         if data is None:
             return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr.decode("utf-8", "replace")[-300:], "lanceur": p.stdout.replace(b"\x00", b"").decode("utf-8", "replace")[-300:], "exit": p.returncode}
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
-        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": _ISOLATION, "limite_s": limite_s}
+        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": _ISOLATION, "limite_s": limite_s, **attribution}
     problems = static_screen(content)
     if not problems:
         funcs = tuple(n.name for n in ast.walk(ast.parse(content)) if isinstance(n, ast.FunctionDef))
@@ -356,7 +589,7 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
         return {"status": "REFUSED_STATIC_SCREEN", "results": [], "reason": "sans confinement, seul le calcul pur est exécuté ; refusé : " + ", ".join(sorted(set(problems))[:8])}
     tmp = Path(tempfile.mkdtemp(prefix="p1sbx_"))
     try:
-        (tmp / "runner.py").write_text("import json\nPURE=%r\nSRC=open('candidate.py',encoding='utf-8').read()\nCASES=json.load(open('cases.json',encoding='utf-8'))\n" % list(_PURE_BUILTINS) + _RUNNER_BODY, encoding="utf-8")
+        (tmp / "runner.py").write_text("import json\nPURE=%r\nSRC=open('candidate.py',encoding='utf-8').read()\nCASES=json.load(open('cases.json',encoding='utf-8'))\n" % list(_PURE_BUILTINS) + _MASQUE + _RUNNER_BODY, encoding="utf-8")
         (tmp / "candidate.py").write_text(content, encoding="utf-8")
         (tmp / "cases.json").write_text(json.dumps(sans_reponse), encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "PATH", "TEMP", "TMP")}
@@ -370,7 +603,7 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
         if data is None:
             return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr[-300:], "exit": p.returncode}
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
-        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "AUCUN_CONFINEMENT : calcul pur uniquement (liste blanche statique + fonctions intégrées restreintes + processus -I + dossier jetable) ; code arbitraire REFUSÉ", "limite_s": limite_s}
+        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "AUCUN_CONFINEMENT : calcul pur uniquement (liste blanche statique + fonctions intégrées restreintes + processus -I + dossier jetable) ; code arbitraire REFUSÉ", "limite_s": limite_s, **attribution}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -434,7 +667,7 @@ def prepare(base: Path, nom: str, *, cible: str, source: str, tests: list | None
     conservation = G.compare_conservation(reference, {"features": funcs}, protected=cur["preserve_features"])   # le candidat n'est jugé que sur SES fonctions
     sandbox = run_sandbox_tests(content, tests, confinement=confinement) if tests else {"status": "NO_CASES", "results": [], "isolation": "AUCUN_TEST_FOURNI"}
     tests_q = [{"name": "syntaxe", "status": "PASS"}] + [{"name": r["name"], "status": r["status"]} for r in sandbox["results"]]
-    if sandbox["status"] in ("FAILED", "CASES_INVALID", "SANDBOX_TIME_LIMIT", "SANDBOX_NO_RESULT", "REFUSED_NO_CONFINEMENT", "REFUSED_STATIC_SCREEN", "REFUSED"):
+    if sandbox["status"] in ("FAILED", "CASES_INVALID", "SANDBOX_TIME_LIMIT", "SANDBOX_NO_RESULT", "SANDBOX_RESOURCE_LIMIT", "SANDBOX_OUTPUT_LIMIT", "REFUSED_NO_CONFINEMENT", "REFUSED_STATIC_SCREEN", "REFUSED"):
         tests_q.append({"name": "bac_a_sable:" + sandbox["status"], "status": "FAIL"})
     qual = G.qualify_candidate(contract=cur, candidate_files={cible: content}, tests=tests_q,
                                dependency_status={x: "AVAILABLE" for x in cur["dependencies"]}, conservation=conservation, expected_scope=cur["authorized_sources"])

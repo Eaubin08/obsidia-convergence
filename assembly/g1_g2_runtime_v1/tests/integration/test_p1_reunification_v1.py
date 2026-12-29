@@ -162,9 +162,13 @@ def test_a_failing_wsl_launcher_is_retried_once_and_never_becomes_a_success(monk
     monkeypatch.setattr(subprocess, "run", lancer([Sortie(0xFFFFFFFF), Sortie(0xFFFFFFFF), Sortie(0, b"RESULT:{}")]))
     assert EP.run_sandbox_tests("def f(x):\n    return x\n", cas)["status"] == "SANDBOX_NO_RESULT" and len(appels) == 2
     appels.clear()
-    bon = Sortie(0, b'RESULT:{"load_error": null, "results": [{"name": "a", "valeur": 1, "fidele": true}]}')
+    import hashlib                                                                        # QUALIFICATION-02 : le rapport nomme le candidat exécuté, sinon il n'est pas retenu
+    bon = Sortie(0, b'RESULT:{"load_error": null, "results": [{"name": "a", "valeur": 1, "fidele": true}], "candidat_sha256": "' + hashlib.sha256(b"def f(x):\n    return x\n").hexdigest().encode() + b'"}')
     monkeypatch.setattr(subprocess, "run", lancer([Sortie(0xFFFFFFFF), bon]))
     assert EP.run_sandbox_tests("def f(x):\n    return x\n", cas)["status"] == "ALL_PASS" and len(appels) == 2
+    monkeypatch.setattr(subprocess, "run", lancer([bon]))                                  # le même rapport pour un autre candidat
+    assert EP.run_sandbox_tests("def f(x):\n    return 0\n", cas)["status"] == "SANDBOX_NO_RESULT"
+    appels.pop()
     appels.clear()
     monkeypatch.setattr(subprocess, "run", lancer([Sortie(1), bon]))                                    # tout autre échec : aucune nouvelle tentative
     assert EP.run_sandbox_tests("def f(x):\n    return x\n", cas)["status"] == "SANDBOX_NO_RESULT" and len(appels) == 1

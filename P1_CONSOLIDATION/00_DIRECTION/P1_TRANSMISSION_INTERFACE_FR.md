@@ -65,9 +65,9 @@ Dossier UNIQUE de transmission au chantier interface : permet à un autre agent 
 
 | Fichier | Rôle | SHA-256 |
 |---|---|---|
-| `P1_CONSOLIDATION\00_DIRECTION\P1_FUNCTION_REFERENCE_FR.md` | Référence lisible : 62 commandes de la zone fonctions + 8 zones natives (110 commandes) | `36231c953874bf9b…` |
-| `P1_CONSOLIDATION\00_DIRECTION\P1_FUNCTION_REFERENCE_V1.json` | Même référence, exploitable par programme (paramètres, résultats, préconditions, erreurs, preuves, effets, limites) | `657eb0fa700f7a03…` |
-| `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_FUNCTION_METADATA_V1.json` | Métadonnées rédigées de la zone fonctions | `cea48a778eef115b…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_FUNCTION_REFERENCE_FR.md` | Référence lisible : 62 commandes de la zone fonctions + 8 zones natives (110 commandes) | `f9d2176d056086fc…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_FUNCTION_REFERENCE_V1.json` | Même référence, exploitable par programme (paramètres, résultats, préconditions, erreurs, preuves, effets, limites) | `e18101171eb0275f…` |
+| `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_FUNCTION_METADATA_V1.json` | Métadonnées rédigées de la zone fonctions | `690f11dbed0af0ba…` |
 | `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_ZONES_METADATA_V1.json` | Contrats rédigés des zones natives | `a0c9ea835ea7f3af…` |
 
 **C. Dossier de raccordement : fonctionnalités, fonctions, dispositions, routes, adaptateurs**
@@ -85,7 +85,7 @@ Dossier UNIQUE de transmission au chantier interface : permet à un autre agent 
 
 | Fichier | Rôle | SHA-256 |
 |---|---|---|
-| `P1_CONSOLIDATION\00_DIRECTION\P1_OBSIDURE_CONFINEMENT_FR.md` | Confinement des candidats : mécanismes, limites (PARTIEL) | `9790ca487aa51606…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_OBSIDURE_CONFINEMENT_FR.md` | Confinement des candidats : mécanismes, limites (PARTIEL) | `e83fb3ba17ea5e1a…` |
 | `P1_CONSOLIDATION\00_DIRECTION\P1_KERNEL_DEPENDENCIES_FR.md` | Noyau : travaux annoncés confrontés aux acquisitions, dépendances de P1 | `020ce5c900c57c54…` |
 | `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_GUARANTEE_BRIDGE_16_V1.json` | Pont des 16 garanties historiques | `061ffe4274fb1e66…` |
 | `assembly\g1_g2_runtime_v1\apps\p1_governance_console\reference\P1_HISTORICAL_QUALIFICATION_RECOVERY_V1.json` | PASS d'origine des 16 tests | `e76dd22498d2c33e…` |
@@ -109,7 +109,7 @@ Dossier UNIQUE de transmission au chantier interface : permet à un autre agent 
 | `P1_CONSOLIDATION\00_DIRECTION\P1_FINAL_QUALIFICATION_PROCEDURE_FR.md` | Procédure unique de qualification finale (non lancée) | `6069ccc598d59287…` |
 | `P1_CONSOLIDATION\00_DIRECTION\P1_FINAL_QUALIFICATION_PROCEDURE_V1.json` | Mêmes étapes, exploitables par programme | `fd8b613d8203c462…` |
 | `P1_CONSOLIDATION\00_DIRECTION\P1_FINAL_RECEIPT.json` | Reçu canonique (V13) | `e4ecd8ce3cb2cde5…` |
-| `P1_CONSOLIDATION\00_DIRECTION\P1_CLI_GUIDE_FR.md` | Guide d'usage de la porte unique | `28f1723930e795f3…` |
+| `P1_CONSOLIDATION\00_DIRECTION\P1_CLI_GUIDE_FR.md` | Guide d'usage de la porte unique | `4f48d756349976eb…` |
 | `P1_CONSOLIDATION\00_DIRECTION\P1_FOUNDER_REPLAY_COMMANDS.md` | Procédure K1 (réservée au Fondateur) | `35619867ef727859…` |
 
 **G. Phase d'achèvement opérationnel**

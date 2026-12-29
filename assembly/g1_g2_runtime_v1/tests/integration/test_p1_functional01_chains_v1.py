@@ -173,6 +173,9 @@ def test_l_etat_se_recalcule_depuis_les_preuves():
         if n == "CONTRAT_DU_RUNTIME.json":                                       # FUNCTIONAL-02 a AJOUTÉ des opérations : celles d'alors gardent leur droit et leurs champs requis, sans perdre un champ facultatif
             assert set(fige["fonctions_de_workflow"]) <= set(v["fonctions_de_workflow"]) and all((y := v["operations"][k])["droit"] == x["droit"] and y["requis"] == x["requis"] and set(x["facultatif"]) <= set(y["facultatif"]) for k, x in fige["operations"].items())
             v, fige = ({k: x for k, x in y.items() if k not in ("operations", "fonctions_de_workflow")} for y in (v, fige))
+            # QUALIFICATION-02 a AJOUTÉ des quotas : ceux d'alors gardent leur valeur ; la preuve figée ne change pas
+            assert set(fige["quotas_par_defaut"]) <= set(v["quotas_par_defaut"])
+            v["quotas_par_defaut"] = {k: v["quotas_par_defaut"][k] for k in fige["quotas_par_defaut"]}
         assert v == fige, n
     l = F.lots()
     assert (l["clotures"], len(l["en_attente_du_fondateur"]), l["techniquement_termines"]) == (169, 3, True)
