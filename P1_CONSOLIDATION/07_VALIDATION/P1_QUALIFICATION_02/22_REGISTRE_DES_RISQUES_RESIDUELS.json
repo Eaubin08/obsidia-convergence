@@ -1,0 +1,187 @@
+{
+ "schema": "P1_QUALIFICATION_02_RISQUES_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "risques": {
+  "R01": {
+   "risque": "Service local sans TLS, opérateur du poste tout-puissant, plafond de défis commun",
+   "gravite": "MOYENNE",
+   "ce_qui_le_reduit": "usage limité à ce poste",
+   "critere_de_levee": "relecture Q01 et choix d'un transport avant toute ouverture",
+   "garanties": [
+    "G01",
+    "G05",
+    "G06"
+   ],
+   "depuis_QUALIFICATION_02": "REDUIT : TLS exigé hors poste, quotas par source et identité ; l'opérateur du poste reste tout-puissant"
+  },
+  "R02": {
+   "risque": "Une étape longue déjà lancée va à son terme après un retrait",
+   "gravite": "FAIBLE",
+   "ce_qui_le_reduit": "aucun effet réel n'est possible",
+   "critere_de_levee": "borner la durée des étapes si un effet réel est un jour autorisé",
+   "garanties": [
+    "G02",
+    "G07"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R03": {
+   "risque": "Une personne tenant deux clés s'approuve elle-même",
+   "gravite": "MOYENNE",
+   "ce_qui_le_reduit": "l'inscription est un acte de l'opérateur",
+   "critere_de_levee": "identité civile vérifiée (Q04)",
+   "garanties": [
+    "G03"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R04": {
+   "risque": "Familles d'entrées non essayées",
+   "gravite": "FAIBLE",
+   "ce_qui_le_reduit": "refus par défaut",
+   "critere_de_levee": "essais aléatoires par un relecteur extérieur",
+   "garanties": [
+    "G04"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R05": {
+   "risque": "Aucun témoin indépendant : une restauration de tout le poste resterait invisible",
+   "gravite": "ÉLEVÉE",
+   "ce_qui_le_reduit": "protocole et programme portables prêts",
+   "critere_de_levee": "essai sur une machine et par une personne indépendantes",
+   "garanties": [
+    "G08",
+    "G09",
+    "G10"
+   ],
+   "depuis_QUALIFICATION_02": "REDUIT en partie : ancienne base et dossier déplacé vus ; image complète toujours invisible"
+  },
+  "R06": {
+   "risque": "Aucune attestation C132 indépendante",
+   "gravite": "ÉLEVÉE",
+   "ce_qui_le_reduit": "HOLD par construction",
+   "critere_de_levee": "vérificateur extérieur reconnu, mesure authentique",
+   "garanties": [
+    "G11"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R07": {
+   "risque": "Rejeu de K1 non constaté sur ce poste par l'agent",
+   "gravite": "FAIBLE",
+   "ce_qui_le_reduit": "déclaration du Fondateur conservée ; module inchangé",
+   "critere_de_levee": "joindre la sortie de k1-rejouer si une preuve locale est voulue",
+   "garanties": [
+    "G12"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R08": {
+   "risque": "Autorités, identité civile et Constitution non reconnues",
+   "gravite": "ÉLEVÉE",
+   "ce_qui_le_reduit": "HOLD",
+   "critere_de_levee": "actes personnels du Fondateur, avis juridique",
+   "garanties": [
+    "G13",
+    "G14",
+    "G24"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R09": {
+   "risque": "Faille du noyau WSL, ou appel système dangereux absent de la liste de refus",
+   "gravite": "MOYENNE",
+   "ce_qui_le_reduit": "aucun candidat inconnu n'est exécuté",
+   "critere_de_levee": "machine virtuelle jetable et relecture extérieure",
+   "garanties": [
+    "G15"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R10": {
+   "risque": "Pression mémoire causée par un candidat à plusieurs processus",
+   "gravite": "MOYENNE",
+   "ce_qui_le_reduit": "durée bornée",
+   "critere_de_levee": "limite commune (cgroup) à décider",
+   "garanties": [
+    "G16"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R11": {
+   "risque": "Un candidat devine les réponses attendues",
+   "gravite": "FAIBLE",
+   "ce_qui_le_reduit": "l'attendu n'entre pas dans le bac",
+   "critere_de_levee": "cas de test non communiqués, relecture humaine",
+   "garanties": [
+    "G17"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R12": {
+   "risque": "Panne matérielle réelle, longue durée et saut de schéma suivant non essayés",
+   "gravite": "MOYENNE",
+   "ce_qui_le_reduit": "arrêts brutaux de processus essayés",
+   "critere_de_levee": "essai sur une machine dédiée",
+   "garanties": [
+    "G18",
+    "G20",
+    "G21"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R13": {
+   "risque": "Retraits d'autorité perdus avec l'état quitté",
+   "gravite": "MOYENNE",
+   "ce_qui_le_reduit": "NON_ETABLI annoncé",
+   "critere_de_levee": "tenir la liste des retraits hors du poste",
+   "garanties": [
+    "G19"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE"
+  },
+  "R14": {
+   "risque": "Écart possible entre un modèle prouvé et le programme",
+   "gravite": "MOYENNE",
+   "ce_qui_le_reduit": "essais de conformité",
+   "critere_de_levee": "preuve de raffinement, ou relecture par un spécialiste",
+   "garanties": [
+    "G22",
+    "G23"
+   ],
+   "depuis_QUALIFICATION_02": "INCHANGE : aucun raffinement ; deux conformités sur domaine fini ajoutées"
+  },
+  "R15": {
+   "risque": "Cas NON_SEPAREE falsifiables par un candidat hostile",
+   "gravite": "MOYENNE",
+   "critere_de_levee": "n'admettre que des cas séparables pour un code inconnu",
+   "depuis_QUALIFICATION_02": "NOUVEAU ou précisé"
+  },
+  "R16": {
+   "risque": "Noyau WSL2 partagé avec Windows et les distributions",
+   "gravite": "ÉLEVÉE",
+   "critere_de_levee": "machine virtuelle jetable qualifiée par un tiers, ou refus durable",
+   "depuis_QUALIFICATION_02": "NOUVEAU ou précisé"
+  },
+  "R17": {
+   "risque": "Écoute chiffrée jamais essayée sur un réseau réel",
+   "gravite": "MOYENNE",
+   "critere_de_levee": "essai sur deux machines",
+   "depuis_QUALIFICATION_02": "NOUVEAU ou précisé"
+  },
+  "R18": {
+   "risque": "Un essai de finalité a échoué une fois sur trois passages en série, cause non identifiée",
+   "gravite": "FAIBLE",
+   "critere_de_levee": "reproduire avec la sortie interne conservée",
+   "depuis_QUALIFICATION_02": "NOUVEAU ou précisé"
+  },
+  "R19": {
+   "risque": "Mémoire libre du poste tombée sous 1 Go pendant les essais",
+   "gravite": "FAIBLE",
+   "critere_de_levee": "fermer les applications gourmandes avant un rejeu complet",
+   "depuis_QUALIFICATION_02": "NOUVEAU ou précisé"
+  }
+ }
+}

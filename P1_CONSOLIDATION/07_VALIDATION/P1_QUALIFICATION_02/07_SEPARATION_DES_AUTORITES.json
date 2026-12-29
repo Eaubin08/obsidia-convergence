@@ -1,0 +1,128 @@
+{
+ "schema": "P1_QUALIFICATION_02_AUTORITES_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "invariants": {
+  "KX108_ONLY": "TRUE",
+  "KX108_MUTATION": "FALSE",
+  "KX108_AUTHORITY": "UNCHANGED",
+  "CORE_FREEZE": "PRESERVED",
+  "FRONTEND_AUTHORITY": "NONE",
+  "BRODY_SOVEREIGN_AUTHORITY": "NONE",
+  "SIGMA_AUTHORITY": "CONSULTATIVE",
+  "OBSIDURE_SOVEREIGN_AUTHORITY": "NONE",
+  "RESOURCES_ALLOCATION_AUTHORITY": "NONE",
+  "SCHEDULER_SOVEREIGN_AUTHORITY": "NONE",
+  "CANDIDATE_SELF_QUALIFICATION": "FORBIDDEN",
+  "OBSIDIA_PILOT_MODE": "READ_AND_PROPOSE",
+  "ACTIVE_RUN_INTERRUPTION": "FALSE",
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD",
+  "VOIE_B": "HOLD",
+  "ECOM": "HOLD"
+ },
+ "sources_du_noyau_modifiees": [],
+ "module_du_recu_K1_sha256": "f6c102aced68dfe696b73e75f0f9b27085bed33c5ae0a5e7baf4bebc4f32c93d",
+ "matrice": [
+  {
+   "identifiant": "F02",
+   "enonce": "Séparation : ni le demandeur ni l'auteur n'approuvent",
+   "hypotheses": [
+    "identités distinctes"
+   ],
+   "theoreme": null,
+   "fonction": "approbation.decider",
+   "etat_d_entree": "demande en attente",
+   "transition": "décision",
+   "etat_de_sortie": "accord ou refus",
+   "invariant": "approbateur différent",
+   "condition_de_refus": "refus nommé",
+   "tests": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_qui_ne_peut_pas_approuver",
+     "cas": 3,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_la_personne_qui_a_ecrit_l_etape_ne_l_approuve_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "une personne à deux clés échappe au contrôle ; aucun modèle",
+   "niveaux": [
+    "TESTE_SUR_IMPLEMENTATION"
+   ]
+  },
+  {
+   "identifiant": "F09",
+   "enonce": "Qualification n'est pas autorisation",
+   "hypotheses": [
+    "aucun chemin d'écriture vers KX108"
+   ],
+   "theoreme": null,
+   "fonction": "toutes les opérations",
+   "etat_d_entree": "candidat qualifié",
+   "transition": "aucune",
+   "etat_de_sortie": "HOLD",
+   "invariant": "aucune autorisation produite",
+   "condition_de_refus": "HOLD",
+   "tests": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_aucune_entree_ne_porte_une_autorisation",
+     "cas": 7,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_toutes_les_operations_repondent_sans_autorite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [],
+   "limite": "constaté par essais, non démontré",
+   "niveaux": [
+    "TESTE_SUR_IMPLEMENTATION"
+   ]
+  },
+  {
+   "identifiant": "F10",
+   "enonce": "Un candidat ne se qualifie pas lui-même",
+   "hypotheses": [
+    "juge dans un processus distinct"
+   ],
+   "theoreme": null,
+   "fonction": "run_sandbox_tests",
+   "etat_d_entree": "candidat et cas",
+   "transition": "exécution",
+   "etat_de_sortie": "verdict extérieur",
+   "invariant": "le candidat ne produit que des valeurs",
+   "condition_de_refus": "FAIL ou refus",
+   "tests": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_les_essais_honnetes_restent_reussis_et_disent_leur_nature",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_un_candidat_ne_se_declare_pas_reussi",
+     "cas": 6,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_le_candidat_ne_reecrit_pas_la_question",
+     "cas": 5,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "cas NON_SEPAREE ; aucun modèle",
+   "niveaux": [
+    "TESTE_SUR_IMPLEMENTATION"
+   ]
+  }
+ ]
+}

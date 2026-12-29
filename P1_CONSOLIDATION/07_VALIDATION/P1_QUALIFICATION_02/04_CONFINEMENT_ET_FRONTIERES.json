@@ -1,0 +1,106 @@
+{
+ "schema": "P1_QUALIFICATION_02_CONFINEMENT_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "mecanisme": {
+  "commande": "wsl.exe --exec env -i … sh -c « systemd-run --user --scope -p MemoryMax=1G -p MemorySwapMax=0 -p TasksMax=96 -p CPUQuota=100% -- timeout -s KILL <limite + 5> unshare --user --map-root-user --mount --pid --net --ipc --uts --fork --kill-child sh -c (racine neuve : /usr seul en lecture seule, partages de /usr/lib/wsl masqués, cinq périphériques, /proc, /tmp de 32 Mo ; pivot_root ; setpriv sans aucune capacité ni nouveau privilège ; prlimit) -- python3 -I - » ; liste d'autorisation d'appels système posée avant ; un processus juge, et un processus neuf par cas pour le candidat",
+  "isole": [
+   "réseau (espace de noms réseau vide : tentative de connexion refusée, vérifié)",
+   "disques Windows et fichiers Linux : la racine ne contient que /usr, en lecture seule ; /etc, /var/log, /init, /sys et les partages de pilotes Windows sont absents (29/12/2026, vérifié)",
+   "écritures : un seul endroit, un /tmp de 32 Mo qui disparaît ; /var/tmp, /home et /root y renvoient",
+   "PID, IPC, nom d'hôte : espaces propres ; aucune capacité",
+   "verdict : le juge n'exécute pas le candidat ; chaque cas a son processus ; le rapport nomme l'empreinte du candidat, sinon il n'est pas retenu",
+   "entrée : programme et données par l'entrée standard, aucun fichier Windows lu ou écrit"
+  ],
+  "limite_de_ressources": [
+   "mémoire de TOUTE la famille : 1 Go, sans pagination disque (groupe de contrôle)",
+   "96 tâches pour la famille",
+   "un cœur au plus pour la famille (CPUQuota)",
+   "temps processeur par processus = limite demandée ; temps réel = limite + 5 s",
+   "écritures : 32 Mo et 4096 fichiers au total, 1 Mo par fichier",
+   "64 descripteurs par processus",
+   "rapport : 1,5 Mo au plus, un message du candidat 1 Mo au plus"
+  ]
+ },
+ "limites": [
+  "Ce n'est pas une isolation complète : le noyau Linux de WSL2 est partagé avec les autres distributions ; une faille du noyau ou des espaces de noms la casserait.",
+  "Une expression de cas n'est jugée hors du candidat (observation SEPAREE) que si elle n'emploie que des fonctions de premier niveau du candidat, des noms intégrés admis et des compréhensions. Sinon (objet, constante, attribut d'un résultat) elle est évaluée chez le candidat et marquée NON_SEPAREE : un candidat hostile peut alors falsifier la valeur observée.",
+  "Même SEPAREE, le verdict porte sur les valeurs rendues pour les cas posés : il ne démontre rien sur d'autres entrées, et un candidat peut reconnaître les entrées d'un cas.",
+  "/usr de la distribution reste lisible et ses programmes exécutables par le candidat.",
+  "Le filtre est une liste d'autorisation pour x86_64 ; les appels admis (dont clone sans nouvel espace de noms, execve, socket locale ou IPv4) restent une surface d'attaque du noyau.",
+  "Exige WSL2, systemd utilisateur actif (groupe de contrôle), unshare, pivot_root, setpriv, prlimit et python3 : absent, rien ne s'exécute (refus).",
+  "Uniquement du code Python ; aucun autre langage n'est exécuté. Aucun confinement Windows natif n'existe dans le patrimoine.",
+  "La qualification est celle d'un poste (ce portable) : elle n'a pas été rejouée sur le poste fixe.",
+  "Le mode sans confinement n'exécute que du calcul pur (liste blanche), dans un seul interpréteur : toutes ses observations sont NON_SEPAREE."
+ ],
+ "compare": {
+  "WSL renforcé": "retenu",
+  "cgroups par systemd utilisateur": "retenu, sans privilège ni réglage global",
+  "environnement minimal en lecture seule": "retenu (pivot_root)",
+  "machine virtuelle jetable": "non essayée : décision du Fondateur"
+ },
+ "isolation_complete": false,
+ "candidats_inconnus": "REFUSES",
+ "garanties": {
+  "G27": {
+   "lot": "Q02.01",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Toute la famille d'un candidat est bornée en mémoire, écritures et sortie rendue ; sans groupe de contrôle, rien n'est exécuté.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_la_memoire_de_toute_la_famille_est_bornee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_le_volume_total_des_ecritures_est_borne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_la_sortie_rendue_au_poste_est_bornee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_sans_groupe_de_controle_rien_n_est_execute",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "le nombre de tâches et le processeur sont bornés par configuration ; l'essai processeur passait déjà avant",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G28": {
+   "lot": "Q02.01",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Le candidat ne voit que /usr en lecture seule, sans partage Windows ni configuration Linux, sans descripteur ni variable hérités.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_ni_descripteur_ni_variable_herites",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_rien_du_disque_windows_ni_de_la_configuration_linux_n_est_visible",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "noyau partagé ; /usr lisible et exécutable",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  }
+ }
+}

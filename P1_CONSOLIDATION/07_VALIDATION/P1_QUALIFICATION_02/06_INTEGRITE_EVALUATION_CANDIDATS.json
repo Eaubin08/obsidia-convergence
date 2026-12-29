@@ -1,0 +1,79 @@
+{
+ "schema": "P1_QUALIFICATION_02_EVALUATION_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "garanties": {
+  "G29": {
+   "lot": "Q02.02",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Pour un cas séparable, le candidat ne change ni la question, ni le jugement, ni le cas suivant.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_les_essais_honnetes_restent_reussis_et_disent_leur_nature",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_le_candidat_ne_reecrit_pas_la_question",
+     "cas": 5,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_un_cas_n_arme_pas_le_suivant",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_le_candidat_n_atteint_pas_le_processus_qui_juge",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_un_cas_interrompu_est_refuse_sans_emporter_les_autres",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "un cas NON_SEPAREE reste falsifiable ; un candidat peut reconnaître les entrées d'un cas",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G30": {
+   "lot": "Q02.02",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Un verdict nomme le candidat et les cas ; un rapport non attribuable n'est pas retenu ; un nom intégré masqué est refusé.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_le_verdict_dit_quel_candidat_et_quel_contrat",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_un_nom_integre_masque_est_refuse_aussi_sans_confinement",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_reunification_v1::test_a_failing_wsl_launcher_is_retried_once_and_never_becomes_a_success",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "l'attribution n'est pas une signature",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  }
+ },
+ "regle": "SEPAREE : jugé hors du candidat ; NON_SEPAREE : dit, non prouvé",
+ "qualification_n_est_pas_autorisation": true
+}

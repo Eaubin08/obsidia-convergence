@@ -1,0 +1,334 @@
+{
+ "schema": "P1_QUALIFICATION_02_CORRESPONDANCE_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "matrice": [
+  {
+   "identifiant": "F01",
+   "enonce": "Aucune étape n'est lancée après le constat d'un retrait",
+   "hypotheses": [
+    "relecture avant chaque étape"
+   ],
+   "theoreme": "P1Q01.rien_apres_le_retrait · PREUVES/TEMOIN_ET_REVOCATION_REJEU.txt (modèle de QUALIFICATION-01)",
+   "fonction": "Service._encore_admis",
+   "etat_d_entree": "mission en cours",
+   "transition": "relecture du droit",
+   "etat_de_sortie": "étape lancée ou refus",
+   "invariant": "rien après le retrait",
+   "condition_de_refus": "DROIT_RETIRE_PENDANT_LA_MISSION",
+   "tests": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_un_droit_retire_pendant_une_mission_arrete_les_etapes_suivantes",
+     "cas": 3,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "l'étape commencée se termine",
+   "niveaux": [
+    "DEMONTRE_SUR_MODELE",
+    "TESTE_SUR_IMPLEMENTATION",
+    "CORRESPONDANCE_STRUCTURELLE"
+   ]
+  },
+  {
+   "identifiant": "F02",
+   "enonce": "Séparation : ni le demandeur ni l'auteur n'approuvent",
+   "hypotheses": [
+    "identités distinctes"
+   ],
+   "theoreme": null,
+   "fonction": "approbation.decider",
+   "etat_d_entree": "demande en attente",
+   "transition": "décision",
+   "etat_de_sortie": "accord ou refus",
+   "invariant": "approbateur différent",
+   "condition_de_refus": "refus nommé",
+   "tests": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_qui_ne_peut_pas_approuver",
+     "cas": 3,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_la_personne_qui_a_ecrit_l_etape_ne_l_approuve_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "une personne à deux clés échappe au contrôle ; aucun modèle",
+   "niveaux": [
+    "TESTE_SUR_IMPLEMENTATION"
+   ]
+  },
+  {
+   "identifiant": "F03",
+   "enonce": "Un défi ne sert qu'une fois",
+   "hypotheses": [
+    "tirage sans collision",
+    "transaction indivisible"
+   ],
+   "theoreme": "P1Q01.un_defi_ne_sert_qu_une_fois · PREUVES/TEMOIN_ET_REVOCATION_REJEU.txt (modèle de QUALIFICATION-01)",
+   "fonction": "Magasin.consommer_defi",
+   "etat_d_entree": "défi émis",
+   "transition": "consommation",
+   "etat_de_sortie": "consommé",
+   "invariant": "au plus une acceptation",
+   "condition_de_refus": "DEFI_INCONNU_PERIME_OU_DEJA_UTILISE",
+   "tests": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_defi_ne_sert_qu_une_fois_n_attend_pas_et_ne_se_transpose_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_defi_sauvegarde_puis_restaure_ne_revaut_rien",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "une image complète ramène les défis en attente",
+   "niveaux": [
+    "DEMONTRE_SUR_MODELE",
+    "TESTE_SUR_IMPLEMENTATION",
+    "CORRESPONDANCE_STRUCTURELLE"
+   ]
+  },
+  {
+   "identifiant": "F04",
+   "enonce": "Témoin monotone, une seule histoire par numéro",
+   "hypotheses": [
+    "verrou du témoin",
+    "signature infalsifiable"
+   ],
+   "theoreme": "P1Q01.toute_suite_croissante, une_seule_histoire · PREUVES/TEMOIN_ET_REVOCATION_REJEU.txt (modèle de QUALIFICATION-01)",
+   "fonction": "p1_temoin_portable_v1",
+   "etat_d_entree": "état signé",
+   "transition": "réception",
+   "etat_de_sortie": "signature ou refus",
+   "invariant": "numéros croissants",
+   "condition_de_refus": "refus du témoin",
+   "tests": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_temoin_revenu_en_arriere_est_vu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_deux_demandes_simultanees_ne_font_pas_signer_deux_histoires",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "témoin essayé sur le même poste seulement",
+   "niveaux": [
+    "DEMONTRE_SUR_MODELE",
+    "TESTE_SUR_IMPLEMENTATION",
+    "CORRESPONDANCE_STRUCTURELLE"
+   ]
+  },
+  {
+   "identifiant": "F05",
+   "enonce": "Une base plus courte que la marque est vue ; écrire davantage ne l'est pas",
+   "hypotheses": [
+    "marque conservée",
+    "empreintes sans collision"
+   ],
+   "theoreme": "P1Q02.base_plus_courte_detectee, ajout_jamais_signale · PREUVES/QUOTAS_ET_RETOUR.lean",
+   "fonction": "Magasin._confronter_a_la_marque",
+   "etat_d_entree": "base et marque",
+   "transition": "ouverture",
+   "etat_de_sortie": "reconnu ou A_RECONNAITRE",
+   "invariant": "pas de faux positif après ajout",
+   "condition_de_refus": "ETAT_RESTAURE_NON_RECONNU",
+   "tests": [
+    {
+     "essai": "test_p1_qualification02_correspondance_v1::test_la_marque_suit_le_modele",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_restauration_v1::test_une_vieille_base_recopiee_ne_rend_pas_ses_droits_a_une_identite_revoquee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "P1Q02.image_complete_indetectable : limite démontrée",
+   "niveaux": [
+    "DEMONTRE_SUR_MODELE",
+    "CONFORMITE_SUR_DOMAINE_FINI",
+    "TESTE_SUR_IMPLEMENTATION"
+   ]
+  },
+  {
+   "identifiant": "F06",
+   "enonce": "Les places de session ne dépassent jamais la limite",
+   "hypotheses": [
+    "transaction indivisible",
+    "horloge non reculée"
+   ],
+   "theoreme": "P1Q02.toute_suite_bornee · PREUVES/QUOTAS_ET_RETOUR.lean",
+   "fonction": "Espace.occuper_session",
+   "etat_d_entree": "places prises",
+   "transition": "demande",
+   "etat_de_sortie": "place ou refus",
+   "invariant": "nombre ≤ limite",
+   "condition_de_refus": "QUOTA_DEPASSE:sessions",
+   "tests": [
+    {
+     "essai": "test_p1_qualification02_correspondance_v1::test_les_places_de_session_suivent_le_modele",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_le_nombre_de_sessions_vaut_pour_tous_les_processus",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "limite modifiée en cours de route non modélisée",
+   "niveaux": [
+    "DEMONTRE_SUR_MODELE",
+    "CONFORMITE_SUR_DOMAINE_FINI",
+    "TESTE_SUR_IMPLEMENTATION"
+   ]
+  },
+  {
+   "identifiant": "F07",
+   "enonce": "Compteurs par source indépendants ; journal plein sans effacement",
+   "hypotheses": [
+    "compteurs persistants"
+   ],
+   "theoreme": "P1Q02.sources_independantes, rien_n_est_efface, journal_plein_aucune_action · PREUVES/QUOTAS_ET_RETOUR.lean",
+   "fonction": "Magasin.admettre_source, Service.appeler",
+   "etat_d_entree": "compteurs et journal",
+   "transition": "demande",
+   "etat_de_sortie": "admise ou refusée",
+   "invariant": "aucune trace retirée",
+   "condition_de_refus": "QUOTA_DEPASSE",
+   "tests": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_un_demandeur_anonyme_ne_prive_pas_les_autres_de_defis",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_un_journal_plein_arrete_les_actions_sans_rien_effacer",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "modèles très abstraits",
+   "niveaux": [
+    "DEMONTRE_SUR_MODELE",
+    "TESTE_SUR_IMPLEMENTATION",
+    "CORRESPONDANCE_STRUCTURELLE"
+   ]
+  },
+  {
+   "identifiant": "F08",
+   "enonce": "Un écrivain périmé n'écrase pas un état valide",
+   "hypotheses": [
+    "version lue puis écrite"
+   ],
+   "theoreme": null,
+   "fonction": "Espace.ecrire, baux",
+   "etat_d_entree": "objet versionné",
+   "transition": "écriture",
+   "etat_de_sortie": "nouvelle version ou refus",
+   "invariant": "versions jamais réécrites",
+   "condition_de_refus": "CONFLIT_DE_VERSION",
+   "tests": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_travailleur_ressuscite_ne_peut_plus_ecrire",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "aucun modèle",
+   "niveaux": [
+    "TESTE_SUR_IMPLEMENTATION"
+   ]
+  },
+  {
+   "identifiant": "F09",
+   "enonce": "Qualification n'est pas autorisation",
+   "hypotheses": [
+    "aucun chemin d'écriture vers KX108"
+   ],
+   "theoreme": null,
+   "fonction": "toutes les opérations",
+   "etat_d_entree": "candidat qualifié",
+   "transition": "aucune",
+   "etat_de_sortie": "HOLD",
+   "invariant": "aucune autorisation produite",
+   "condition_de_refus": "HOLD",
+   "tests": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_aucune_entree_ne_porte_une_autorisation",
+     "cas": 7,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_toutes_les_operations_repondent_sans_autorite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [],
+   "limite": "constaté par essais, non démontré",
+   "niveaux": [
+    "TESTE_SUR_IMPLEMENTATION"
+   ]
+  },
+  {
+   "identifiant": "F10",
+   "enonce": "Un candidat ne se qualifie pas lui-même",
+   "hypotheses": [
+    "juge dans un processus distinct"
+   ],
+   "theoreme": null,
+   "fonction": "run_sandbox_tests",
+   "etat_d_entree": "candidat et cas",
+   "transition": "exécution",
+   "etat_de_sortie": "verdict extérieur",
+   "invariant": "le candidat ne produit que des valeurs",
+   "condition_de_refus": "FAIL ou refus",
+   "tests": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_les_essais_honnetes_restent_reussis_et_disent_leur_nature",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_un_candidat_ne_se_declare_pas_reussi",
+     "cas": 6,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_le_candidat_ne_reecrit_pas_la_question",
+     "cas": 5,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "cas NON_SEPAREE ; aucun modèle",
+   "niveaux": [
+    "TESTE_SUR_IMPLEMENTATION"
+   ]
+  }
+ ]
+}

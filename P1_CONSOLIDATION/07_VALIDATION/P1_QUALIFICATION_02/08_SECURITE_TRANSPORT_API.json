@@ -1,0 +1,129 @@
+{
+ "schema": "P1_QUALIFICATION_02_TRANSPORT_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "usages": {
+  "local": "console liée à la boucle, inchangée",
+  "distant": "préparé, TLS exigé, non essayé sur un réseau",
+  "plusieurs organisations": "isolation éprouvée avec des organisations fictives",
+  "Internet": "NON PREPARE"
+ },
+ "port_public_ouvert": false,
+ "pare_feu_modifie": false,
+ "garanties": {
+  "G31": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Une source anonyme ne peut pas à elle seule priver les autres de défis de connexion.",
+   "implementation": [
+    "obsidia_p1_service_store_v1.py",
+    "client_routes.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_un_demandeur_anonyme_ne_prive_pas_les_autres_de_defis",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "environ cinq sources distinctes rempliraient encore le plafond commun",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G32": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "La limite de sessions vaut pour tous les processus ; fermer rend la place ; ouvrir en boucle est borné.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py",
+    "obsidia_p1_service_store_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_une_session_fermee_rend_sa_place",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_le_nombre_de_sessions_vaut_pour_tous_les_processus",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_ouvrir_et_fermer_en_boucle_est_borne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "après un redémarrage les places restent prises jusqu'à l'échéance (15 min au plus)",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G33": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Une identité qui dépasse son quota n'entame plus celui de son organisation.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_une_identite_ne_consomme_pas_tout_le_quota_de_l_organisation",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "par défaut la part d'une identité égale celle de l'organisation : à régler par l'exploitant",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G34": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Un journal au plafond arrête les actions sans effacer aucune trace.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_un_journal_plein_arrete_les_actions_sans_rien_effacer",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "les lectures restent tracées : ce n'est pas une borne dure de stockage",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G35": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Hors de ce poste, le serveur refuse de démarrer sans certificat valable ; une liaison chiffrée fonctionne sur la boucle locale.",
+   "implementation": [
+    "server.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_liaison_chiffree_reelle_sur_la_boucle_locale",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_hors_de_ce_poste_le_chiffrement_est_exige",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "aucune écoute réseau réelle essayée ; dates vérifiées au démarrage seulement",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  }
+ }
+}

@@ -1,0 +1,902 @@
+{
+ "schema": "P1_QUALIFICATION_02_GARANTIES_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "total": 37,
+ "tenues": 37,
+ "rejouees_par_essais": 31,
+ "note": "les garanties de QUALIFICATION-01 sans essai cité reposent sur leurs preuves d'alors",
+ "garanties": {
+  "G01": {
+   "lot": "Q01",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Une session ne s'ouvre qu'avec la preuve de possession d'une clé inscrite ; une preuve ne sert qu'une fois, même après un redémarrage.",
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_identite_verifiee_puis_rejeu_refuse_meme_apres_redemarrage",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_identites_refusees",
+     "cas": 11,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_le_serveur_ne_dit_pas_a_un_inconnu_qui_est_revoque",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "HTTP local sans TLS ; aucune identité civile",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G02": {
+   "lot": "Q01",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Un droit, une inscription ou une identité retirés pendant une mission empêchent toute étape suivante.",
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_session_tombe_des_que_le_droit_change",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional01_service_v1::test_delegation_expiree_retire_le_droit",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_un_droit_retire_pendant_une_mission_arrete_les_etapes_suivantes",
+     "cas": 3,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "le contrôle a lieu entre deux étapes, pas au milieu d'une étape",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G03": {
+   "lot": "Q01",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "L'accord d'une personne révoquée ne sert plus, et l'auteur d'une étape ne peut pas l'approuver.",
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_qui_ne_peut_pas_approuver",
+     "cas": 3,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional01_service_v1::test_demandeur_non_correspondance_expiration_et_avis",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_l_accord_d_une_personne_revoquee_ne_sert_plus",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_la_personne_qui_a_ecrit_l_etape_ne_l_approuve_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_l_auteur_du_workflow_modifie_est_retenu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "deux clés tenues par une même personne passent pour deux personnes",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G04": {
+   "lot": "Q01",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Une entrée que P1 ne sait pas représenter est refusée avant tout effet, et le refus est tracé.",
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_api_contournements",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_une_entree_non_representable_est_refusee_avant_tout_effet_et_tracee",
+     "cas": 5,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "cas essayés : cinq familles d'entrées",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G05": {
+   "lot": "Q01",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Une organisation ne voit ni ne modifie les données d'une autre.",
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_deux_organisations_ne_se_voient_jamais",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_organisation_ne_depose_pas_les_donnees_d_une_autre",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_meme_identite_dans_deux_organisations_ne_delegue_rien",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "base commune : l'opérateur du poste voit tout ; plafond de défis commun à tous",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G06": {
+   "lot": "Q01",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "La console locale refuse les requêtes venant d'un site tiers.",
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_hors_du_poste_la_console_non_authentifiee_est_refusee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_la_console_locale_refuse_un_site_tiers",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "tout programme du poste peut encore appeler la console locale",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G07": {
+   "lot": "Q01",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "L'ordonnanceur n'approuve rien et n'agit plus sous l'identité d'un responsable révoqué.",
+   "essais": [
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_l_ordonnanceur_n_approuve_rien_et_attend_une_personne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_mandat_retire_entre_le_choix_et_l_execution",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_l_ordonnanceur_s_arrete_quand_l_identite_du_responsable_est_revoquee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "aucune au-delà de G02",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G08": {
+   "lot": "Q02",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Un témoin refuse seul un recul, une divergence ou une rupture d'historique.",
+   "essais": [
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_trois_ancres_puis_continuite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_le_temoin_refuse_seul_recul_divergence_et_rupture",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_deux_demandes_simultanees_ne_font_pas_signer_deux_histoires",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_ecriture_du_temoin_interrompue",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "les essais font tourner le témoin sur ce poste : aucune indépendance",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G09": {
+   "lot": "Q02",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Une ancienne réponse du témoin, rejouée, ne prouve plus la fraîcheur.",
+   "essais": [
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_sauvegarde_ancienne_refusee_par_le_temoin",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_une_vieille_declaration_rejouee_ne_legitime_pas_une_restauration_ancienne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_defi_sauvegarde_puis_restaure_ne_revaut_rien",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_defi_ne_sert_qu_une_fois_n_attend_pas_et_ne_se_transpose_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_temoin_revenu_en_arriere_est_vu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "une copie brute du dossier, faite hors de la commande `restaurer`, ramène ses défis en attente : en demander un neuf",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G10": {
+   "lot": "Q02",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Un témoin se remplace, se révoque ou manque sans réactiver une autorité ni bloquer P1 en silence.",
+   "essais": [
+    {
+     "essai": "test_p1_functional02_continuity_v1::test_remplacement_avec_et_sans_continuite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_temoin_revoque_ou_muet_puis_restauration",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "passer outre un témoin reste possible à l'opérateur, et reste écrit",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G11": {
+   "lot": "Q03",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Une attestation C132 est liée à sa demande, à son ancre C675 et à son registre ; absente ou non reconnue alors qu'elle est exigée, la réponse est HOLD.",
+   "essais": [],
+   "contre_epreuves": [],
+   "limite": "aucune mesure indépendante reçue ; aucun vérificateur reconnu ; aucun ALLOW obtenu",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": false
+  },
+  "G12": {
+   "lot": "Q04",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Le module couvert par le reçu K1 est inchangé, octet pour octet.",
+   "essais": [
+    {
+     "essai": "test_p1_functional02_end_to_end_v1::test_recu_de_finalite_perime_des_que_le_module_change",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [],
+   "limite": "le reçu est local et non signé ; le rejeu du 29/12/2026 est déclaré par le Fondateur, non observé ici",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G13": {
+   "lot": "Q04",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Un mandat C655, son ancrage C675 et sa résolution C875 suivent révocation, expiration et changement.",
+   "essais": [],
+   "contre_epreuves": [],
+   "limite": "registrar candidat : aucune autorité reconnue",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": false
+  },
+  "G14": {
+   "lot": "Q04",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Posséder une clé n'ouvre aucune autorité souveraine.",
+   "essais": [
+    {
+     "essai": "test_p1_operational01_operation_v1::test_identite_declaree_authentifiee_et_autorite_ne_se_confondent_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_aucune_entree_ne_porte_une_autorisation",
+     "cas": 7,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "identité civile et reconnaissance fondatrice non établies",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G15": {
+   "lot": "Q05",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Un candidat exécuté n'atteint ni les disques Windows, ni l'hôte, ni le réseau.",
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_le_masque_des_disques_ne_se_retire_pas",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_reseau_canal_vers_l_hote_et_environnement",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "noyau partagé avec les autres distributions ; fichiers Linux lisibles",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G16": {
+   "lot": "Q05",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Le temps, la mémoire par processus, le nombre de processus et la taille des fichiers sont imposés par le système, et rien ne survit au bac.",
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_ressources_bornees",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_un_candidat_qui_dort_est_arrete_et_ne_laisse_aucun_processus",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_aucune_ecriture_ne_reste_et_peu_d_endroits_en_acceptent",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "mémoire totale du bac non bornée : 64 processus de 1 Go au plus chacun",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G17": {
+   "lot": "Q05",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Un candidat ne peut pas se déclarer réussi.",
+   "essais": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_le_jugement_deplace_hors_du_bac_garde_sa_rigueur",
+     "cas": 6,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_un_candidat_ne_se_declare_pas_reussi",
+     "cas": 6,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_confinement_v1::test_le_candidat_ne_voit_pas_la_reponse_attendue",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "un candidat hostile peut toujours rendre une valeur juste sans la calculer",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G18": {
+   "lot": "Q06",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Après un arrêt brutal, la mission reprend sans supposer d'accord, et un seul résultat est retenu par étape.",
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_interruption_puis_recuperation_sans_supposer_l_accord",
+     "cas": 3,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_processus_tue_puis_repris_par_un_processus_de_fond",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_reprises_concurrentes_apres_un_arret_brutal",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_functional02_scheduler_v1::test_travailleur_ressuscite_ne_peut_plus_ecrire",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "exécution au moins une fois, résultat retenu une seule fois : l'exécution unique n'est pas garantie",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G19": {
+   "lot": "Q06",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Restaurer un état ancien ne rend pas une autorité retirée.",
+   "essais": [
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_revenir_ne_rend_pas_un_acces_retire",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_etat_quitte_illisible_ou_divergent_rien_n_est_suppose",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_un_retrait_d_autorite_survit_a_une_restauration_ancienne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "si l'état quitté est perdu, le report est NON_ETABLI et annoncé",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G20": {
+   "lot": "Q06",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Une base altérée ou une écriture refusée par le disque se voit, et ne laisse pas d'état partiel.",
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_une_alteration_du_stockage_est_detectee",
+     "cas": 4,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_corruption_jamais_silencieuse",
+     "cas": 4,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_continuity_v1::test_ecriture_refusee_par_le_disque_ne_laisse_pas_un_etat_partiel",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "coupure de courant et panne de disque réelles non essayées",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G21": {
+   "lot": "Q06",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Une migration interrompue n'a pas eu lieu.",
+   "essais": [
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_migration_puis_descente_conservent_missions_et_preuves",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_operational01_maintenance_v1::test_migration_tuee_en_plein_milieu_n_a_pas_eu_lieu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "un seul saut de schéma existe",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G22": {
+   "lot": "Q07",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Le programme rend, pour les vingt cas statut × nature de F-06, le verdict du modèle Lean.",
+   "essais": [],
+   "contre_epreuves": [],
+   "limite": "conformité sur vingt cas, pas une preuve du programme ; modèle non recompilé dans cette campagne",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": false
+  },
+  "G23": {
+   "lot": "Q07",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Dans le modèle, un témoin sous verrou ne signe qu'une histoire par numéro, un défi ne sert qu'une fois, et rien ne suit un retrait constaté.",
+   "essais": [],
+   "contre_epreuves": [],
+   "limite": "six théorèmes sur un modèle ; aucun ne porte sur le code Python",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": false
+  },
+  "G24": {
+   "lot": "Q08",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Aucune opération du service ne rend une autorisation ; un effet réel reste à la porte, même approuvé par une personne.",
+   "essais": [
+    {
+     "essai": "test_p1_functional01_service_v1::test_un_effet_reel_reste_a_la_porte_meme_approuve",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification01_security_v1::test_toutes_les_operations_repondent_sans_autorite",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification01_security_v1::test_aucune_entree_ne_porte_une_autorisation",
+     "cas": 7,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "vérifié sur les opérations du service, pas sur un programme tiers installé sur le poste",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G25": {
+   "lot": "Q08",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Les garde-fous existants de KX108, de Sigma et des mandats tiennent toujours ; aucune de leurs sources n'a changé.",
+   "essais": [],
+   "contre_epreuves": [],
+   "limite": "dix essais historiques échouent, connus et classés : P1 refuse plus tôt, avant toute écriture, donc leur branche de retour après écriture n'est plus parcourue ici ; elle l'a été en conditions réelles le 23/12/2026, non rejouée",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": false
+  },
+  "G26": {
+   "lot": "Q09",
+   "origine": "QUALIFICATION-01",
+   "affirmation": "Les livrables d'OPERATIONAL-01 correspondent à leurs preuves et à leur manifeste.",
+   "essais": [],
+   "contre_epreuves": [],
+   "limite": "contrôle fait par l'agent qui les a produits",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": false
+  },
+  "G27": {
+   "lot": "Q02.01",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Toute la famille d'un candidat est bornée en mémoire, écritures et sortie rendue ; sans groupe de contrôle, rien n'est exécuté.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_la_memoire_de_toute_la_famille_est_bornee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_le_volume_total_des_ecritures_est_borne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_la_sortie_rendue_au_poste_est_bornee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_sans_groupe_de_controle_rien_n_est_execute",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "le nombre de tâches et le processeur sont bornés par configuration ; l'essai processeur passait déjà avant",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G28": {
+   "lot": "Q02.01",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Le candidat ne voit que /usr en lecture seule, sans partage Windows ni configuration Linux, sans descripteur ni variable hérités.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_ni_descripteur_ni_variable_herites",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_confinement_v1::test_rien_du_disque_windows_ni_de_la_configuration_linux_n_est_visible",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "noyau partagé ; /usr lisible et exécutable",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G29": {
+   "lot": "Q02.02",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Pour un cas séparable, le candidat ne change ni la question, ni le jugement, ni le cas suivant.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_les_essais_honnetes_restent_reussis_et_disent_leur_nature",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_le_candidat_ne_reecrit_pas_la_question",
+     "cas": 5,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_un_cas_n_arme_pas_le_suivant",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_le_candidat_n_atteint_pas_le_processus_qui_juge",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_un_cas_interrompu_est_refuse_sans_emporter_les_autres",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "un cas NON_SEPAREE reste falsifiable ; un candidat peut reconnaître les entrées d'un cas",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G30": {
+   "lot": "Q02.02",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Un verdict nomme le candidat et les cas ; un rapport non attribuable n'est pas retenu ; un nom intégré masqué est refusé.",
+   "implementation": [
+    "obsidia_p1_engineering_projects_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_le_verdict_dit_quel_candidat_et_quel_contrat",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_evaluation_v1::test_un_nom_integre_masque_est_refuse_aussi_sans_confinement",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_reunification_v1::test_a_failing_wsl_launcher_is_retried_once_and_never_becomes_a_success",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "l'attribution n'est pas une signature",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G31": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Une source anonyme ne peut pas à elle seule priver les autres de défis de connexion.",
+   "implementation": [
+    "obsidia_p1_service_store_v1.py",
+    "client_routes.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_un_demandeur_anonyme_ne_prive_pas_les_autres_de_defis",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "environ cinq sources distinctes rempliraient encore le plafond commun",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G32": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "La limite de sessions vaut pour tous les processus ; fermer rend la place ; ouvrir en boucle est borné.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py",
+    "obsidia_p1_service_store_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_une_session_fermee_rend_sa_place",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_le_nombre_de_sessions_vaut_pour_tous_les_processus",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_ouvrir_et_fermer_en_boucle_est_borne",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "après un redémarrage les places restent prises jusqu'à l'échéance (15 min au plus)",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G33": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Une identité qui dépasse son quota n'entame plus celui de son organisation.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_une_identite_ne_consomme_pas_tout_le_quota_de_l_organisation",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "par défaut la part d'une identité égale celle de l'organisation : à régler par l'exploitant",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G34": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Un journal au plafond arrête les actions sans effacer aucune trace.",
+   "implementation": [
+    "obsidia_p1_client_service_v1.py"
+   ],
+   "essais": [],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_un_journal_plein_arrete_les_actions_sans_rien_effacer",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "les lectures restent tracées : ce n'est pas une borne dure de stockage",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G35": {
+   "lot": "Q02.03",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Hors de ce poste, le serveur refuse de démarrer sans certificat valable ; une liaison chiffrée fonctionne sur la boucle locale.",
+   "implementation": [
+    "server.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_liaison_chiffree_reelle_sur_la_boucle_locale",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_transport_v1::test_hors_de_ce_poste_le_chiffrement_est_exige",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "aucune écoute réseau réelle essayée ; dates vérifiées au démarrage seulement",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G36": {
+   "lot": "Q02.04",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Une ancienne base recopiée ou un dossier déplacé n'est pas reconnu : ni écriture ni session d'identité.",
+   "implementation": [
+    "obsidia_p1_service_store_v1.py",
+    "obsidia_p1_service_backup_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_restauration_v1::test_un_redemarrage_ordinaire_n_est_pas_pris_pour_un_retour_en_arriere",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_restauration_v1::test_une_vieille_base_recopiee_ne_rend_pas_ses_droits_a_une_identite_revoquee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_restauration_v1::test_un_dossier_copie_ailleurs_est_dit_non_reconnu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_restauration_v1::test_limite_image_complete",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "une image de tout le dossier reste invisible sans témoin",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  },
+  "G37": {
+   "lot": "Q02.05",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Le programme reproduit les tables calculées par Lean pour les places de session et la marque.",
+   "implementation": [
+    "obsidia_p1_service_store_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_correspondance_v1::test_les_places_de_session_suivent_le_modele",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_correspondance_v1::test_la_marque_suit_le_modele",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [],
+   "limite": "domaine fini : 243 suites et 64 cas ; aucun raffinement",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  }
+ }
+}

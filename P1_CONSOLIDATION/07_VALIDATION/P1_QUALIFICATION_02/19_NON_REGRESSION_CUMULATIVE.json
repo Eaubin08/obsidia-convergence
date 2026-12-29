@@ -1,0 +1,82 @@
+{
+ "schema": "P1_QUALIFICATION_02_REGRESSION_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "base_de_comparaison": {
+  "REUSSI": 1521,
+  "ECHEC": 6,
+  "IGNORE": 23
+ },
+ "serie_principale": {
+  "REUSSI": 1557,
+  "ECHEC": 6,
+  "IGNORE": 23
+ },
+ "total": 1586,
+ "nouveaux": {
+  "REUSSI": 32,
+  "ECHEC": 0,
+  "IGNORE": 0
+ },
+ "ajoutes_depuis_la_base": 36,
+ "dont_essais_des_livrables_Q01": 4,
+ "essais_de_la_base_disparus": 0,
+ "controle_des_disparus": "comparaison essai par essai des fichiers XML des deux campagnes : aucun",
+ "echecs": {
+  "test_workflow_run_v16::test_capability_matrix_is_served_read_only_with_published_counts": "HISTORIQUE",
+  "test_r12_r8_apply_patch_binder_stdlib_v1.R12R8ApplyPatchBinderTest::test_real_binder_reconstructs_but_policy_coverage_stays_limited": "HISTORIQUE",
+  "test_obsidure_r12_r8_canonical_stdlib_v1.ObsidureR12R8ReadOnly::test_real_r8_complete_fixture_with_binder_limits_stays_on_hold": "HISTORIQUE",
+  "test_p1_admin_cli_v1::test_current_pre_status_revalidates_the_persisted_hold_and_build_approval": "ENVIRONNEMENT : pièces K1 absentes de ce poste",
+  "tests.r8_b3_fixture_upstream::test_replays_success_noop_negative_and_uncertain_outcomes": "HISTORIQUE",
+  "tests.r8_b3_fixture_upstream::test_missing_artifact_is_incomplete_not_tampered": "HISTORIQUE"
+ },
+ "souverains": {
+  "REUSSI": 219,
+  "ECHEC": 10,
+  "IGNORE": 12,
+  "recouvrement_avec_la_serie_principale": 85,
+  "note": "à ne pas additionner"
+ },
+ "hors_serie": {
+  "REUSSI": 184,
+  "ECHEC": 1,
+  "IGNORE": 0,
+  "note": "fichiers P1 qui n'ont jamais fait partie de la série cumulative, rejoués pour la première fois dans le décompte ; l'échec n'importe aucun module modifié ici",
+  "echecs": [
+   "test_p1_binder_current_contract_v1::test_reconstructible_pre_without_c132_measurements_is_hold_and_receipt_is_pre_dispatch_failure"
+  ]
+ },
+ "relances": {
+  "test_p1_functional02_end_to_end_v1::test_recu_de_finalite_perime_des_que_le_module_change": {
+   "passages_de_la_tranche_en_serie": [
+    "REUSSI",
+    "ECHEC",
+    "REUSSI"
+   ],
+   "seul_trois_fois": [
+    "REUSSI",
+    "REUSSI",
+    "REUSSI"
+   ],
+   "cause": "NON IDENTIFIEE"
+  }
+ },
+ "essais_adaptes": [
+  {
+   "essai": "test_p1_reunification_v1",
+   "changement": "le rapport simulé nomme le candidat",
+   "garantie": "renforcée : le même rapport pour un autre candidat est refusé"
+  },
+  {
+   "essai": "test_p1_functional01_chains_v1::test_l_etat_se_recalcule_depuis_les_preuves",
+   "changement": "les quotas ajoutés sont admis, les anciens gardent leur valeur",
+   "garantie": "inchangée pour les anciens"
+  },
+  {
+   "essai": "test_p1_qualification01_state_v1::test_les_livrables_sont_ceux_que_les_preuves_donnent",
+   "changement": "une pièce dont le fichier a évolué est vérifiée dans le commit de QUALIFICATION-01",
+   "garantie": "inchangée : la pièce figée reste vérifiable"
+  }
+ ],
+ "interruption": "la première série en arrière-plan a été arrêtée par l'outil faute de mémoire libre sur le poste ; reprise en tranches, aucune tranche n'a été comptée deux fois"
+}

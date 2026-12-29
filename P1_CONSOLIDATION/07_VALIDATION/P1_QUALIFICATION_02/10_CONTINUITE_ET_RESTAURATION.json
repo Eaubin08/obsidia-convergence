@@ -1,0 +1,44 @@
+{
+ "schema": "P1_QUALIFICATION_02_CONTINUITE_V1",
+ "nature": "qualification INTERNE, menée sur ce poste par l'agent qui a écrit le code ; elle ne vaut pas relecture indépendante",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "garanties": {
+  "G36": {
+   "lot": "Q02.04",
+   "origine": "QUALIFICATION-02",
+   "affirmation": "Une ancienne base recopiée ou un dossier déplacé n'est pas reconnu : ni écriture ni session d'identité.",
+   "implementation": [
+    "obsidia_p1_service_store_v1.py",
+    "obsidia_p1_service_backup_v1.py"
+   ],
+   "essais": [
+    {
+     "essai": "test_p1_qualification02_restauration_v1::test_un_redemarrage_ordinaire_n_est_pas_pris_pour_un_retour_en_arriere",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "contre_epreuves": [
+    {
+     "essai": "test_p1_qualification02_restauration_v1::test_une_vieille_base_recopiee_ne_rend_pas_ses_droits_a_une_identite_revoquee",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_restauration_v1::test_un_dossier_copie_ailleurs_est_dit_non_reconnu",
+     "cas": 1,
+     "resultat": "REUSSI"
+    },
+    {
+     "essai": "test_p1_qualification02_restauration_v1::test_limite_image_complete",
+     "cas": 1,
+     "resultat": "REUSSI"
+    }
+   ],
+   "limite": "une image de tout le dossier reste invisible sans témoin",
+   "resultat": "TENUE_EN_LABORATOIRE",
+   "rejouee_cette_campagne": true
+  }
+ },
+ "essais_de_QUALIFICATION_01": "rejoués dans la série principale"
+}
