@@ -161,6 +161,11 @@ class Magasin:
             r = c.execute("SELECT contexte,revocations FROM p1c_confiance WHERE emetteur=?", (emetteur,)).fetchone()
         return (json.loads(r[0]), json.loads(r[1]) if r[1] else None) if r else None
 
+    def revoques(self) -> set[str]:
+        """Identités révoquées par leur émetteur, toutes listes confondues. Une liste périmée continue de révoquer."""
+        with self.tx() as c:
+            return {p for r in c.execute("SELECT revocations FROM p1c_confiance WHERE revocations IS NOT NULL") for p in json.loads(r[0])["revoked_principal_refs"]}
+
     def enregistrer_confiance(self, contexte: dict) -> None:
         with self.tx() as c:
             r = c.execute("SELECT contexte FROM p1c_confiance WHERE emetteur=?", (contexte["issuer_ref"],)).fetchone()

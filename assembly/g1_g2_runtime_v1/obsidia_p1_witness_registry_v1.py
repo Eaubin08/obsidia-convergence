@@ -7,12 +7,14 @@ Un autre poste n'est qu'une déclaration : C26 n'est qualifiée qu'après un ess
 from __future__ import annotations
 
 import base64
+import secrets
 
 from obsidia_p1_resource_holders_v1 import poste
-from obsidia_p1_service_store_v1 import Espace, Magasin, Refus, iso, sha
+from obsidia_p1_service_store_v1 import Espace, Magasin, Refus, canon, iso, sha
 
 ESPACE = "poste:local"
 DEMANDE = "P1_C26_WITNESS_REQUEST_V1"
+DEFI, ATTESTATION, DEFI_JOURS = "P1_C26_FRESHNESS_CHALLENGE_V1", "P1_C26_FRESHNESS_ATTESTATION_V1", 7      # le défi peut voyager sur une clé USB
 ETATS = ("DECLARE", "RECONNU", "RETIRE", "REMPLACE", "REVOQUE")
 
 
@@ -122,11 +124,37 @@ class Registre:
             raise Refus("ETAT_CHANGE_DEPUIS_LA_DEMANDE", 409, "refaire une demande")
         return self._changer(o, "enregistrer", ancres=[*o["corps"]["ancres"], {"counter": n, "state_head_sha256": t, "reperes": rep, "a": iso(self.h()), "declaration": decl}])
 
+    def defi(self) -> dict:
+        """À porter au témoin (`attester`). Usage unique."""
+        d = secrets.token_hex(32)
+        self.m.emettre_defi("temoin:" + d, self.h().timestamp(), duree=DEFI_JOURS * 86400)
+        return {"schema": DEFI, "defi": d}
+
+    def _attestation(self, a: dict, cle: str) -> str | None:
+        """None : signée par ce témoin, pour un défi émis ici, jamais présenté, encore valable."""
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        try:
+            if set(a) != {"schema", "defi", "declaration", "attestee_a", "signature_b64"}:
+                return "INDETERMINE"
+            Ed25519PublicKey.from_public_bytes(base64.b64decode(cle)).verify(base64.b64decode(a["signature_b64"]), canon({k: v for k, v in a.items() if k != "signature_b64"}).encode())
+            self.m.consommer_defi("temoin:" + a["defi"], self.h().timestamp())
+        except Refus:
+            return "REJEU_NON_EXCLU"
+        except (InvalidSignature, ValueError, TypeError):
+            return "INDETERMINE"
+        return None
+
     def fraicheur(self, decl: dict | None) -> dict:
-        """État local confronté à la dernière déclaration du témoin. Témoin muet : INCONNU, jamais « cohérent »."""
+        """État local confronté à la dernière déclaration du témoin. Témoin muet : INCONNU, jamais « cohérent ».
+        Une déclaration nue peut être ancienne et rejouée ; seule une attestation liée à un défi (`defi`) l'exclut."""
         if decl is None:
             return {"verdict": "INCONNU", "motif": "témoin injoignable", "admissible": False}
+        att = decl if isinstance(decl, dict) and decl.get("schema") == ATTESTATION else None
+        decl = att.get("declaration") if att else decl
         o = self._signataire(decl)
+        if att and (x := self._attestation(att, o["corps"]["cle_publique_b64"])):
+            return {"verdict": x, "motif": "défi inconnu, périmé ou déjà présenté" if x == "REJEU_NON_EXCLU" else "attestation illisible ou signature fausse", "admissible": False, "rejeu_exclu": False, "independance": self._vue(o)["independance"]}
         n, t = tete(reperes(self.m))
         v, why = _F().freshness(decl, public_key_b64=o["corps"]["cle_publique_b64"], local_head=t, local_hwm=n)
         if v == "TEMOIN_EN_RETARD":                                          # l'état local est plus avancé : contient-il bien ce que le témoin a vu ?
@@ -137,7 +165,10 @@ class Registre:
                 v, why = "FORK_SUSPECT", "l'historique déjà attesté a changé"
             else:
                 v, why = "CONTINU", f"tout ce que le témoin a vu est encore là ; {n - decl['counter']} entrée(s) plus récentes, non attestées"
-        return {"verdict": v, "motif": why, "admissible": v in ("A_JOUR", "CONTINU"), "independance": self._vue(o)["independance"]}
+        d = o["corps"]["ancres"][-1] if o["corps"]["ancres"] else None
+        if v in ("A_JOUR", "CONTINU") and d and decl["counter"] < d["counter"]:   # ce poste détient une déclaration plus récente du même témoin
+            v, why = "TEMOIN_EN_RECUL", f"le témoin s'arrête à {decl['counter']} alors qu'il avait déjà signé {d['counter']} : réponse ancienne, ou témoin restauré"
+        return {"verdict": v, "motif": why, "admissible": v in ("A_JOUR", "CONTINU"), "rejeu_exclu": att is not None, "independance": self._vue(o)["independance"]}
 
     def remplacer(self, ancien: str, nouveau: str, decl: dict | None) -> dict:
         """Le nouveau reprend APRÈS le compteur de l'ancien. Dernière déclaration de l'ancien exigée ; perdu, le remplacement est possible mais la rupture reste écrite."""

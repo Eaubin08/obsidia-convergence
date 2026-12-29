@@ -212,30 +212,75 @@ try:
 except BaseException as exc:
     ns, load_error = None, type(exc).__name__ + ": " + str(exc)[:160]
 for c in CASES:
-    r = {"name": c["nom"], "status": "FAIL", "detail": ""}
-    if ns is None:
-        r["detail"] = "CHARGEMENT_IMPOSSIBLE " + str(load_error)
-    else:
+    r = {"name": c["nom"]}
+    if ns is not None:
         try:
             val = eval(c["expression"], dict(ns))
-            if "leve" in c:
-                r["detail"] = "AUCUNE_EXCEPTION (attendu " + c["leve"] + ")"
-            elif val == c["attendu"]:
-                r["status"] = "PASS"
-            else:
-                r["detail"] = "ATTENDU " + json.dumps(c["attendu"]) + " OBTENU " + json.dumps(val, default=str)
+            try:
+                r["valeur"] = json.loads(json.dumps(val)); r["fidele"] = bool(r["valeur"] == val)
+            except BaseException:
+                r["valeur"], r["fidele"] = json.dumps(val, default=str), False
         except BaseException as exc:
-            if "leve" in c and type(exc).__name__ == c["leve"]:
-                r["status"] = "PASS"
-            else:
-                r["detail"] = "EXCEPTION " + type(exc).__name__ + ": " + str(exc)[:120]
+            r["leve"], r["message"] = type(exc).__name__, str(exc)[:120]
     res.append(r)
 print("RESULT:" + json.dumps({"load_error": load_error, "results": res}))
 '''
+
+
+def _lire_resultat(cases: list, ligne: str | None) -> dict | None:
+    try:
+        return _juger(cases, json.loads(ligne[7:])) if ligne else None
+    except (ValueError, RecursionError):
+        return None
+
+
+def _juger(cases: list, data) -> dict | None:
+    """Le jugement se fait HORS du bac : le candidat partage le processus du lanceur, il pourrait imprimer sa propre réussite. Il ne rend que des valeurs ; il ne reçoit jamais l'attendu."""
+    if not isinstance(data, dict) or not isinstance(data.get("results"), list) or len(data["results"]) != len(cases) or any(not isinstance(r, dict) or r.get("name") != c["nom"] for r, c in zip(data["results"], cases)):
+        return None
+    err, out = data.get("load_error"), []
+    for r, c in zip(data["results"], cases):
+        d = ""
+        if err is not None:
+            d = "CHARGEMENT_IMPOSSIBLE " + str(err)[:200]
+        elif "leve" in r:
+            d = "" if c.get("leve") == r["leve"] else "EXCEPTION " + str(r["leve"]) + ": " + str(r.get("message"))
+        elif "leve" in c:
+            d = "AUCUNE_EXCEPTION (attendu " + c["leve"] + ")"
+        elif r.get("fidele") is not True or "valeur" not in r or r["valeur"] != c["attendu"]:
+            d = "ATTENDU " + json.dumps(c["attendu"]) + " OBTENU " + json.dumps(r.get("valeur"), default=str)
+        out.append({"name": c["nom"], "status": "FAIL" if d else "PASS", "detail": d})
+    return {"load_error": err, "results": out}
+
+
+# Filtre d'appels système posé dans le processus AVANT le candidat, irrévocable. Refuse ce que les espaces de noms laissent ouvert : le canal vsock vers l'hôte Windows, les montages, les nouveaux espaces de noms, ptrace, bpf, io_uring.
+_FILTRE = r'''
+def _filtre():
+    import ctypes, platform, struct, sys
+    if platform.machine() != "x86_64" or sys.byteorder != "little":
+        raise SystemExit(96)
+    refuser, tuer = (0x06, 0, 0, 0x00050001), (0x06, 0, 0, 0x80000000)
+    f = [(0x20, 0, 0, 4), (0x15, 1, 0, 0xC000003E), tuer, (0x20, 0, 0, 0), (0x35, 0, 1, 0x40000000), tuer]
+    for n in (101, 135, 155, 165, 166, 175, 176, 246, 248, 249, 250, 272, 298, 304, 308, 310, 311, 313, 320, 321, 323, 425, 426, 427, 428, 429, 430, 431, 432, 433, 442):
+        f += [(0x15, 0, 1, n), refuser]
+    f += [(0x15, 0, 1, 435), (0x06, 0, 0, 0x00050026)]
+    f += [(0x15, 0, 3, 56), (0x20, 0, 0, 16), (0x45, 0, 1, 0x7E020000), refuser, (0x20, 0, 0, 0)]
+    f += [(0x15, 0, 4, 41), (0x20, 0, 0, 16), (0x15, 2, 0, 1), (0x15, 1, 0, 2), (0x06, 0, 0, 0x00050061), (0x06, 0, 0, 0x7FFF0000)]
+    b = ctypes.create_string_buffer(b"".join(struct.pack("<HBBI", *x) for x in f))
+    p = ctypes.create_string_buffer(struct.pack("<HxxxxxxQ", len(f), ctypes.addressof(b)))
+    if ctypes.CDLL(None, use_errno=True).prctl(22, 2, p, 0, 0) != 0:
+        raise SystemExit(96)
+_filtre()
+'''
 # Mécanisme de confinement DÉJÀ présent dans le patrimoine (obsidia_translation_composition_v1.qualify_wsl_gdb_strace_lab_profile) : unshare --user --map-root-user --mount --pid --net --fork + prlimit.
-# Ici : en plus, un tmpfs est monté sur /mnt (les disques Windows deviennent invisibles) ; le programme et ses données arrivent par l'entrée standard (aucun fichier Windows lu ou écrit).
-_WSL_CONFINED_CMD = ["--exec", "unshare", "--user", "--map-root-user", "--mount", "--pid", "--net", "--fork", "sh", "-c",
-                     "for d in /mnt /tmp /var/tmp /home /root; do mount -t tmpfs tmpfs $d || exit 97; done; exec prlimit --cpu={cpu} --as=1073741824 --fsize=1048576 --nofile=64 -- python3 -I -"]
+# Le candidat y est « root » : tant qu'il en garde les capacités, il démonte les masques et retrouve les disques Windows (démontré le 29/12/2026). Elles lui sont donc retirées, définitivement, avant son lancement.
+# Racine en lecture seule, /dev réduit à cinq périphériques, /run masqué (canal des programmes Windows), environnement vide, 64 processus. Le programme et ses données arrivent par l'entrée standard.
+_WSL_CONFINED_CMD = ["--exec", "env", "-i", "PATH=/usr/bin:/bin", "HOME=/tmp", "LANG=C.UTF-8", "timeout", "-s", "KILL", "{mur}",
+                     "unshare", "--user", "--map-root-user", "--mount", "--pid", "--net", "--ipc", "--uts", "--fork", "--kill-child", "sh", "-c",
+                     "mount -t tmpfs tmpfs /run && mkdir /run/dev || exit 97; for n in null zero full random urandom; do : > /run/dev/$n && mount --bind /dev/$n /run/dev/$n || exit 97; done; mount --rbind /run/dev /dev || exit 97; "
+                     "for d in /mnt /tmp /var/tmp /var/crash /home /root; do [ ! -d $d ] || mount -t tmpfs tmpfs $d || exit 97; done; mount -o remount,bind,ro / || exit 97; mount -t proc proc /proc || exit 97; cd /tmp; "
+                     "exec setpriv --bounding-set=-all --inh-caps=-all --no-new-privs prlimit --cpu={cpu} --as=1073741824 --fsize=1048576 --nofile=64 --nproc=64 --core=0 -- python3 -I -"]
+_ISOLATION = "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs, 64 processus) + racine en lecture seule, /mnt /tmp /var/tmp /home /root /run en tmpfs + aucune capacité + filtre d'appels système ; PAS un confinement complet"
 # SANS CONFINEMENT : uniquement du CALCUL PUR. Liste blanche stricte (pas de liste noire) : tout ce qui n'est pas explicitement admis est refusé.
 _PURE_NODES = (ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Expr, ast.If, ast.For, ast.Pass, ast.Break, ast.Continue,
                ast.BinOp, ast.BoolOp, ast.UnaryOp, ast.Compare, ast.IfExp, ast.Call, ast.Name, ast.Constant, ast.List, ast.Tuple, ast.Dict, ast.Set, ast.Subscript, ast.Slice,
@@ -278,27 +323,30 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
     for c in cases:
         if not isinstance(c, dict) or not c.get("nom") or not c.get("expression") or ("attendu" not in c and "leve" not in c):
             return {"status": "CASES_INVALID", "results": [], "reason": "chaque cas : nom, expression, et attendu OU leve"}
+    sans_reponse = [{k: c[k] for k in ("nom", "expression")} for c in cases]
     if confinement not in ("wsl", "aucun"):
         return {"status": "REFUSED", "results": [], "reason": "CONFINEMENT_INCONNU"}
     if confinement == "wsl":
         wsl = shutil.which("wsl.exe")
         if not wsl:
             return {"status": "REFUSED_NO_CONFINEMENT", "results": [], "reason": "WSL absent : aucun candidat n'est exécuté sans confinement (utilisez --sans-confinement sous votre seule responsabilité)"}
-        payload = "import json,base64\nPURE=None\nD=json.loads(base64.b64decode(%r))\nSRC=D['src']\nCASES=D['cases']\n" % base64.b64encode(json.dumps({"src": content, "cases": cases}).encode()).decode() + _RUNNER_BODY
+        payload = _FILTRE + "import json,base64\nPURE=None\nD=json.loads(base64.b64decode(%r))\nSRC=D['src']\nCASES=D['cases']\n" % base64.b64encode(json.dumps({"src": content, "cases": sans_reponse}).encode()).decode() + _RUNNER_BODY
         try:
             for _ in range(2):                                               # le lanceur wsl.exe peut échouer (code -1) quand WSL démarre : une seule nouvelle tentative, dans le même confinement
-                p = subprocess.run([wsl, *[x.format(cpu=limite_s) for x in _WSL_CONFINED_CMD]], input=payload.encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, timeout=limite_s + 15)
+                p = subprocess.run([wsl, *[x.format(cpu=limite_s, mur=limite_s + 5) for x in _WSL_CONFINED_CMD]], input=payload.encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, timeout=limite_s + 15)
                 if p.returncode != 0xFFFFFFFF or b"RESULT:" in p.stdout:
                     break
         except subprocess.TimeoutExpired:
             return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU", "limite_s": limite_s}
         out_text = p.stdout.decode("utf-8", "replace")
         ligne = next((l for l in out_text.splitlines() if l.startswith("RESULT:")), None)
-        if ligne is None:
+        if ligne is None and p.returncode in (9, 124, 137):
+            return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU", "limite_s": limite_s}
+        data = _lire_resultat(cases, ligne)
+        if data is None:
             return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr.decode("utf-8", "replace")[-300:], "lanceur": p.stdout.replace(b"\x00", b"").decode("utf-8", "replace")[-300:], "exit": p.returncode}
-        data = json.loads(ligne[7:])
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
-        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet", "limite_s": limite_s}
+        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": _ISOLATION, "limite_s": limite_s}
     problems = static_screen(content)
     if not problems:
         funcs = tuple(n.name for n in ast.walk(ast.parse(content)) if isinstance(n, ast.FunctionDef))
@@ -310,7 +358,7 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
     try:
         (tmp / "runner.py").write_text("import json\nPURE=%r\nSRC=open('candidate.py',encoding='utf-8').read()\nCASES=json.load(open('cases.json',encoding='utf-8'))\n" % list(_PURE_BUILTINS) + _RUNNER_BODY, encoding="utf-8")
         (tmp / "candidate.py").write_text(content, encoding="utf-8")
-        (tmp / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+        (tmp / "cases.json").write_text(json.dumps(sans_reponse), encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "PATH", "TEMP", "TMP")}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         try:
@@ -318,9 +366,9 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
         except subprocess.TimeoutExpired:
             return {"status": "SANDBOX_TIME_LIMIT", "results": [], "isolation": "AUCUN_CONFINEMENT", "limite_s": limite_s}
         ligne = next((l for l in p.stdout.splitlines() if l.startswith("RESULT:")), None)
-        if ligne is None:
+        data = _lire_resultat(cases, ligne)
+        if data is None:
             return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr[-300:], "exit": p.returncode}
-        data = json.loads(ligne[7:])
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
         return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "AUCUN_CONFINEMENT : calcul pur uniquement (liste blanche statique + fonctions intégrées restreintes + processus -I + dossier jetable) ; code arbitraire REFUSÉ", "limite_s": limite_s}
     finally:

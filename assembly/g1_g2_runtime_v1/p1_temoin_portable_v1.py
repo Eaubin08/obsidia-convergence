@@ -6,6 +6,7 @@ Exige Python 3.10+ et `cryptography`. Aucun port n'est ouvert : les échanges so
   python p1_temoin_portable_v1.py initialiser --dossier D --id temoin:NOM     crée la clé ICI et affiche la fiche publique
   python p1_temoin_portable_v1.py recevoir    --dossier D --demande d.json --sortie r.json
   python p1_temoin_portable_v1.py derniere    --dossier D --sortie r.json     rend la dernière déclaration
+  python p1_temoin_portable_v1.py attester    --dossier D --demande c.json --sortie r.json     la même, liée à un défi de P1 : prouve qu'elle est donnée maintenant
 """
 from __future__ import annotations
 
@@ -16,10 +17,12 @@ import json
 import os
 import platform
 import re
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
 SCHEMA, DEMANDE = "P1_C26_MONOTONIC_WITNESS_V1", "P1_C26_WITNESS_REQUEST_V1"
+DEFI, ATTESTATION = "P1_C26_FRESHNESS_CHALLENGE_V1", "P1_C26_FRESHNESS_ATTESTATION_V1"
 
 
 def canon(v) -> bytes:
@@ -62,6 +65,30 @@ class Temoin:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         return Ed25519PrivateKey.from_private_bytes((self.d / "cle-privee").read_bytes())
 
+    @contextmanager
+    def _seul(self):
+        """Un seul processus lit puis signe à la fois : sans cela, deux demandes simultanées feraient signer deux histoires sous le même numéro. Le système rend le verrou si le processus meurt."""
+        with open(self.d / "verrou", "a+b") as f:
+            if os.name == "nt":
+                import msvcrt
+                import time
+                while True:
+                    try:
+                        f.seek(0)
+                        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                        break
+                    except OSError:
+                        time.sleep(0.02)
+                try:
+                    yield
+                finally:
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(f, fcntl.LOCK_EX)
+                yield
+
     def _ecrire(self, e: dict) -> None:
         tmp = self.d / "etat.tmp"
         with open(tmp, "wb") as f:
@@ -90,6 +117,10 @@ class Temoin:
     def recevoir(self, demande: dict) -> dict:
         if not isinstance(demande, dict) or set(demande) != {"schema", "counter", "state_head_sha256", "precedent"} or demande["schema"] != DEMANDE or type(demande["counter"]) is not int or demande["counter"] < 0 or not re.fullmatch(r"[0-9a-f]{64}", str(demande["state_head_sha256"])):
             raise RefusTemoin("DEMANDE_ILLISIBLE")
+        with self._seul():
+            return self._signer(demande)
+
+    def _signer(self, demande: dict) -> dict:
         e = self._lire()
         d = e["suite"][-1]["declaration"] if e["suite"] else None
         if d and demande["counter"] < d["counter"]:
@@ -113,15 +144,22 @@ class Temoin:
             raise RefusTemoin("AUCUN_ETAT_RECU")
         return e["suite"][-1]["declaration"]
 
+    def attester(self, defi: dict) -> dict:
+        """La dernière déclaration, signée avec le défi tiré par P1 : une ancienne réponse rejouée ne le porte pas."""
+        if not isinstance(defi, dict) or set(defi) != {"schema", "defi"} or defi["schema"] != DEFI or not re.fullmatch(r"[0-9a-f]{64}", str(defi["defi"])):
+            raise RefusTemoin("DEFI_ILLISIBLE")
+        corps = {"schema": ATTESTATION, "defi": defi["defi"], "declaration": self.derniere(), "attestee_a": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        return {**corps, "signature_b64": base64.b64encode(self._cle().sign(canon(corps))).decode()}
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["initialiser", "fiche", "recevoir", "derniere"])
+    ap.add_argument("action", choices=["initialiser", "fiche", "recevoir", "derniere", "attester"])
     ap.add_argument("--dossier", required=True), ap.add_argument("--id"), ap.add_argument("--demande"), ap.add_argument("--sortie")
     a = ap.parse_args()
     try:
         t = Temoin.initialiser(a.dossier, a.id or "") if a.action == "initialiser" else Temoin(a.dossier)
-        r = t.recevoir(json.loads(Path(a.demande or "").read_text(encoding="utf-8"))) if a.action == "recevoir" else t.derniere() if a.action == "derniere" else t.fiche()
+        r = (t.recevoir if a.action == "recevoir" else t.attester)(json.loads(Path(a.demande or "").read_text(encoding="utf-8"))) if a.action in ("recevoir", "attester") else t.derniere() if a.action == "derniere" else t.fiche()
     except (RefusTemoin, OSError, ValueError) as exc:
         print(f"Refus : {exc}")
         return 2

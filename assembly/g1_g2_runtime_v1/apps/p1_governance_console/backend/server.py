@@ -29,8 +29,10 @@ def main() -> None:
         uvicorn.run(create_app(clients_only=True), host=args.host, port=args.port, log_level="info")
         return
 
+    from p1_governance_console.backend.api import app
+    from p1_governance_console.backend.client_routes import PosteLocal
     uvicorn.run(
-        "p1_governance_console.backend.api:app",
+        PosteLocal(app),
         host=args.host,
         port=args.port,
         reload=False,

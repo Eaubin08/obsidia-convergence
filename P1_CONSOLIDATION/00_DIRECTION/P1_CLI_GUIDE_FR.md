@@ -230,3 +230,11 @@ Laboratoire : organisations fictives, KX108 répond HOLD. Guides : `P1_CONSOLIDA
 - `fonctions paquet construire --sortie P1.zip` · `verifier` · `installer P1.zip DOSSIER` · `mettre-a-jour` · `revenir` · `etat` · `desinstaller` : ne pas publier le paquet, il contient des sources du noyau
 - `fonctions pilote observer … [--sans-contenu] [--non-suivis] [--archive INDEX.json]` : ce qui est conservé, où, et ce qui n'est pas établi
 - Réservé au Fondateur : `fonctions fondateur confiance [--confirmer]` montre ou crée, vide, le dossier de confiance
+
+## Contrôler la fraîcheur sans rejeu possible (P1-QUALIFICATION-01)
+
+Une ancienne réponse du témoin peut être rejouée avec une ancienne sauvegarde. Pour l'exclure, P1 tire un défi que le témoin signe. Protocole : `P1_CONSOLIDATION/07_VALIDATION/P1_QUALIFICATION_01/18_PROTOCOLE_MACHINE_EXTERNE.md`.
+
+- `fonctions temoin demande --controle --sortie defi.json` : défi à usage unique, valable sept jours
+- sur le témoin : `python p1_temoin_portable_v1.py attester --dossier D --demande defi.json --sortie r.json`
+- `fonctions temoin fraicheur --reponse r.json` : dit si le rejeu est exclu ; `fonctions sauvegarde reconnaitre --declaration r.json` l'exige dès qu'un témoin est reconnu

@@ -51,7 +51,7 @@ def _cliche(s, e) -> dict:
     """Une lecture de l'organisation pour tout un tour de CHOIX. Au moment d'agir, le droit est relu (`mission.avancer`)."""
     oo = s._org(e)
     org = oo["corps"]["organisation"]
-    return {"oo": oo, "org": org, "actifs": s._actifs(org), "clients": e.lister("client")}
+    return {"oo": oo, "org": org, "actifs": s._actifs(org), "clients": e.lister("client"), "revoques": s.magasin.revoques()}
 
 
 def mandat(s, e, ref: str, o: dict | None = None, vue: dict | None = None) -> list[str]:
@@ -74,8 +74,11 @@ def mandat(s, e, ref: str, o: dict | None = None, vue: dict | None = None) -> li
     d = next((x for x in org["mission_extension"]["missions"] if x["mission_ref"] == ref), None)
     if d is None or d.get("lead_actor_ref") != c["pilote"] or c["pilote"] not in vue["actifs"]:
         out.append("RESPONSABLE_MODIFIE")
-    if not any(x["corps"]["acteur"] == c["pilote"] and x["corps"]["etat"] == "ACTIF" and "PILOTER" in x["corps"]["droits"] for x in vue["clients"]):
+    tenants = [x["ref"] for x in vue["clients"] if x["corps"]["acteur"] == c["pilote"] and x["corps"]["etat"] == "ACTIF" and "PILOTER" in x["corps"]["droits"]]
+    if not tenants:
         out.append("DROIT_DU_RESPONSABLE_RETIRE")
+    elif set(tenants) <= vue["revoques"]:
+        out.append("IDENTITE_DU_RESPONSABLE_REVOQUEE")
     return out
 
 

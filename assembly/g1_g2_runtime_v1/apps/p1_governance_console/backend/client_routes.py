@@ -39,6 +39,34 @@ class Frontiere:
         await self.inner(scope, receive, send)
 
 
+class PosteLocal:
+    """Console locale, non authentifiée : seul ce poste l'atteint. Une page d'un site tiers ouverte dans le navigateur ne doit pas pouvoir lui parler,
+    ni par un nom de domaine redirigé vers la boucle locale (Host), ni par une requête intersites (Origin, Sec-Fetch-Site)."""
+
+    LOCAUX = {"localhost", "127.0.0.1", "::1", "tauri.localhost"}
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    def _local(self, url: str) -> bool:
+        from urllib.parse import urlsplit
+        try:
+            return (urlsplit(url).hostname or "").lower() in self.LOCAUX
+        except ValueError:
+            return False
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] in ("http", "websocket"):
+            h = {k: v.decode("latin-1") for k, v in scope["headers"]}
+            origine = h.get(b"origin")
+            admis = self._local("//" + h.get(b"host", "")) and (self._local(origine) if origine is not None else h.get(b"sec-fetch-site") != "cross-site")
+            if not admis:
+                if scope["type"] == "websocket":
+                    return await send({"type": "websocket.close", "code": 1008})
+                return await JSONResponse({"statut": "REFUS", "raison": "ORIGINE_ETRANGERE_AU_POSTE"}, 403)(scope, receive, send)
+        await self.inner(scope, receive, send)
+
+
 def enregistrer(app: FastAPI, fabrique: Callable[[], Any], *, clients_only: bool = False) -> None:
     from obsidia_p1_service_store_v1 import Refus
     verrou, garde = threading.Lock(), {}

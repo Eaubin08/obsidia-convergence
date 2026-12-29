@@ -114,9 +114,11 @@ def reconnaitre(service, *, par: str, declaration: dict | None = None, sans_temo
         v = r.fraicheur(declaration)
         if not v["admissible"]:
             raise Refus("RESTAURATION_NON_RECONNUE:" + v["verdict"], 409, v["motif"])
+        if not v["rejeu_exclu"]:                                              # une vieille déclaration, gardée avec la vieille sauvegarde, s'accorderait parfaitement avec elle
+            raise Refus("RESTAURATION_NON_RECONNUE:REJEU_NON_EXCLU", 409, "porter un défi au témoin : `temoin demande --controle`, puis `attester`")
         base = {"verdict": v["verdict"], "legitimite": "CONFIRMEE_JUSQU_A_LA_DERNIERE_ANCRE"}
     elif sans_temoin:
-        base = {"verdict": "SANS_TEMOIN", "legitimite": "DECLAREE_NON_DEMONTREE", "motif": str(sans_temoin)[:300]}
+        base = {"verdict": "SANS_TEMOIN", "legitimite": "DECLAREE_NON_DEMONTREE", "motif": str(sans_temoin)[:300], "temoins_ecartes": [o["ref"] for o in r.e.lister("temoin") if o["corps"]["ancres"]]}
     else:
         raise Refus("TEMOIN_OU_DECLARATION_REQUIS", 409)
     y = service.magasin.meta("restauration", {**x, "etat": "RECONNUE", "par": par, "a": iso(service.horloge()), **base})

@@ -162,7 +162,7 @@ def test_a_failing_wsl_launcher_is_retried_once_and_never_becomes_a_success(monk
     monkeypatch.setattr(subprocess, "run", lancer([Sortie(0xFFFFFFFF), Sortie(0xFFFFFFFF), Sortie(0, b"RESULT:{}")]))
     assert EP.run_sandbox_tests("def f(x):\n    return x\n", cas)["status"] == "SANDBOX_NO_RESULT" and len(appels) == 2
     appels.clear()
-    bon = Sortie(0, b'RESULT:{"load_error": null, "results": [{"name": "a", "status": "PASS", "detail": ""}]}')
+    bon = Sortie(0, b'RESULT:{"load_error": null, "results": [{"name": "a", "valeur": 1, "fidele": true}]}')
     monkeypatch.setattr(subprocess, "run", lancer([Sortie(0xFFFFFFFF), bon]))
     assert EP.run_sandbox_tests("def f(x):\n    return x\n", cas)["status"] == "ALL_PASS" and len(appels) == 2
     appels.clear()

@@ -49,6 +49,19 @@ class Appelant:
     principal: str | None = None
     bail: str | None = None                                                   # renseignés par l'ordonnanceur seulement
     travailleur: str | None = None
+    emetteur: str | None = None                                               # émetteur de l'identité, pour la revérifier pendant une mission longue
+
+
+def _empreinte(v) -> str | None:
+    """None : cette valeur n'a pas d'écriture canonique (nombre non fini, caractère isolé, imbrication excessive)."""
+    try:
+        return sha(v if not isinstance(v, str) else [v])
+    except (ValueError, TypeError, RecursionError):
+        return None
+
+
+def _lisible(v) -> str:
+    return str(v).encode("utf-8", "replace").decode("utf-8")
 
 
 def _bm():
@@ -106,9 +119,13 @@ class Service:
     def operateur(self, org: str, acteur: str) -> Appelant:
         """CLI : la personne qui tient le poste. Elle agit au nom d'un acteur INSCRIT, avec ses droits ; ce n'est pas une authentification, et le journal le dit."""
         e = self.espace(org, acteur)
-        c = next((x for x in e.lister("client") if x["corps"]["acteur"] == acteur and x["corps"]["etat"] == "ACTIF"), None)
-        if c is None:
+        cs = [x for x in e.lister("client") if x["corps"]["acteur"] == acteur and x["corps"]["etat"] == "ACTIF"]
+        if not cs:
             raise Refus("ACCES_REFUSE", 403)
+        rev = self.magasin.revoques()
+        c = next((x for x in cs if x["ref"] not in rev), None)
+        if c is None:                                                         # une identité révoquée par son émetteur ne sert pas davantage depuis le poste
+            raise Refus("IDENTITE_REVOQUEE", 401)
         return Appelant(org, acteur, tuple(c["corps"]["droits"]), self._genre(e, acteur), "OPERATEUR_LOCAL", c["ref"])
 
     # ═════════ identité et sessions ═════════
@@ -117,7 +134,7 @@ class Service:
         self.magasin.emettre_defi(d, self.horloge().timestamp())
         return {"defi": d, "audience": AUDIENCE, "expire_dans_s": 120}
 
-    def _confiance_courante(self, emetteur: str, principal: str) -> tuple[dict, dict]:
+    def _confiance_courante(self, emetteur: str, principal: str | None) -> tuple[dict, dict]:
         c = self.magasin.confiance(emetteur)
         if c is None or c[1] is None:
             raise Refus("IDENTITE_REFUSEE", 401)
@@ -130,11 +147,13 @@ class Service:
 
     def ouvrir_session(self, preuve: dict) -> dict:
         cred = preuve.get("credential") if isinstance(preuve, dict) else None
-        if not isinstance(cred, dict):
+        if not isinstance(cred, dict) or _empreinte(preuve) is None:
             raise Refus("IDENTITE_REFUSEE", 401)
-        ctx, rev = self._confiance_courante(str(cred.get("issuer_ref")), str(cred.get("principal_ref")))
+        ctx, rev = self._confiance_courante(str(cred.get("issuer_ref")), None)
         maintenant = self.horloge()
         v = I.verify_lab_identity(preuve, ctx, rev, reference_time_utc=iso(maintenant), qualification_mode=True)
+        if v["identity_status"] == "REVOKED_IDENTITY":                        # dit seulement à qui vient de prouver sa clé : un inconnu n'apprend pas qui est révoqué
+            raise Refus("IDENTITE_REVOQUEE", 401)
         if v["identity_status"] != "VERIFIED_LAB_IDENTITY" or v["audience"] != AUDIENCE:
             raise Refus("IDENTITE_REFUSEE", 401, v.get("reason") or "AUDIENCE")
         self.magasin.consommer_defi(preuve["challenge"], maintenant.timestamp())
@@ -169,7 +188,17 @@ class Service:
         r = self._natives.inspect_session(session, organization_ref=s["org"], snapshot_reference=c["sha"] if c else "", reference_time_utc=iso(self.horloge()))
         if r["status"] != "SESSION_ACTIVE_LAB_ONLY" or c["corps"]["etat"] != "ACTIF":
             raise Refus(r["status"] if r["status"] != "SESSION_ACTIVE_LAB_ONLY" else "SESSION_INVALID", 401)
-        return Appelant(s["org"], c["corps"]["acteur"], tuple(c["corps"]["droits"]), s["genre"], "IDENTITE_DE_LABORATOIRE", s["principal"])
+        return Appelant(s["org"], c["corps"]["acteur"], tuple(c["corps"]["droits"]), s["genre"], "IDENTITE_DE_LABORATOIRE", s["principal"], emetteur=s["emetteur"])
+
+    def _encore_admis(self, q: Appelant, e: Espace) -> None:
+        """Relu avant chaque étape d'une mission longue : un retrait décidé pendant l'exécution compte pour la suivante."""
+        if q.emetteur:
+            self._confiance_courante(q.emetteur, q.principal)
+        elif q.principal in self.magasin.revoques():
+            raise Refus("IDENTITE_REVOQUEE", 401)
+        c = e.trouver("client", q.principal) if q.principal else None
+        if c is None or c["corps"]["etat"] != "ACTIF" or c["corps"]["acteur"] != q.acteur or "PILOTER" not in c["corps"]["droits"]:
+            raise Refus("DROIT_RETIRE_PENDANT_LA_MISSION", 403)
 
     def fermer_session(self, session: str) -> dict:
         self._natives.invalidate(session)
@@ -180,12 +209,15 @@ class Service:
     def appeler(self, q: Appelant, operation: str, entree: dict | None = None) -> dict:
         entree = {} if entree is None else entree
         e = self.espace(q.org, q.acteur)
-        trace = {"authentification": q.authentification, "action": str(operation)[:60], "objet": str((entree if isinstance(entree, dict) else {}).get("mission_ref") or (entree if isinstance(entree, dict) else {}).get("demande_ref") or "")[:121]}
+        empreinte = _empreinte(entree)
+        trace = {"authentification": q.authentification, "action": _lisible(operation)[:60], "objet": _lisible((entree if isinstance(entree, dict) else {}).get("mission_ref") or (entree if isinstance(entree, dict) else {}).get("demande_ref") or "")[:121]}
         try:
             e.compter("requetes_par_minute", 60, e.quotas()["requetes_par_minute"])      # compté avant tout contrôle : un refus consomme aussi
         except Refus as exc:
             raise Refus(exc.code, exc.http)                                    # non journalisé : le dépassement ne doit pas remplir le journal
         try:
+            if empreinte is None:                                             # avant toute action : ce qui ne peut pas être tracé n'est pas exécuté
+                raise Refus("ENTREE_NON_REPRESENTABLE", 400)
             if operation not in OPERATIONS:
                 raise Refus("OPERATION_INCONNUE", 404)
             f, droit, requis, permis = OPERATIONS[operation]
@@ -199,12 +231,12 @@ class Service:
                 raise Refus("DROIT_ABSENT:" + droit, 403)
             r = f(self, q, e, **copy.deepcopy(entree))
         except Refus as exc:
-            e.journaliser({**trace, "resultat": "REFUS:" + exc.code, "detail": sha(entree) if isinstance(entree, dict) else None})
+            e.journaliser({**trace, "resultat": "REFUS:" + exc.code, "detail": empreinte if isinstance(entree, dict) else None})
             raise
-        except (KeyError, TypeError, ValueError, AttributeError) as exc:       # déclaration malformée : refus propre, sans trace interne
-            e.journaliser({**trace, "resultat": "REFUS:DECLARATION_INVALIDE", "detail": sha(entree)})
-            raise Refus("DECLARATION_INVALIDE", 400, f"{type(exc).__name__}:{str(exc)[:160]}") from exc
-        h = e.journaliser({**trace, "resultat": "OK", "detail": sha(entree)})
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError, RecursionError) as exc:       # déclaration malformée : refus propre, sans trace interne
+            e.journaliser({**trace, "resultat": "REFUS:DECLARATION_INVALIDE", "detail": empreinte})
+            raise Refus("DECLARATION_INVALIDE", 400, _lisible(f"{type(exc).__name__}:{str(exc)[:160]}")) from exc
+        h = e.journaliser({**trace, "resultat": "OK", "detail": empreinte})
         return {"statut": "OK", "operation": operation, "resultat": r, "journal": h, **AUTORITE}
 
     # ═════════ organisations ═════════
@@ -443,6 +475,8 @@ class Service:
             self._coherente(m)
             if q.bail and (x := OR.mandat(self, e, mission_ref)):              # le mandat donné à l'ordonnanceur est relu avant chaque opération
                 raise Refus("MANDAT_ORDONNANCEUR:" + x[0], 403, x)
+            if not q.bail:
+                self._encore_admis(q, e)
             oo = self._org(e)                                                 # relu à chaque tour : un changement de mandat pendant la mission compte aussitôt
             org = oo["corps"]["organisation"]
             par_id = {t["id"]: t for t in m["workflow"]["etapes"]}
@@ -533,7 +567,8 @@ class Service:
             return False
         c = d["corps"]
         a = c["decision"]["approbateur"]
-        inscrit = any(x["corps"]["acteur"] == a and x["corps"]["etat"] == "ACTIF" and "APPROUVER" in x["corps"]["droits"] for x in e.lister("client"))
+        rev, p = self.magasin.revoques(), c["decision"].get("principal")
+        inscrit = any(x["ref"] not in rev and p in (None, x["ref"]) and x["corps"]["acteur"] == a and x["corps"]["etat"] == "ACTIF" and "APPROUVER" in x["corps"]["droits"] for x in e.lister("client"))
         return c["liaison_sha256"] == self._liaison(m, t, oo)["liaison_sha256"] and I._time(c["expire"]) > self.horloge() and inscrit and a in self._actifs(oo["corps"]["organisation"])
 
     def ap_lister(self, q, e):
@@ -563,7 +598,7 @@ class Service:
             raise Refus("DEMANDE_DEJA_TRAITEE", 409)
         if q.acteur not in self._actifs(org):
             raise Refus("APPROBATEUR_INACTIF", 403)
-        if q.acteur in (c["demandeur"], c["executant"], m["initiateur"]):
+        if q.acteur in (c["demandeur"], c["executant"], m["initiateur"], m.get("auteurs", {}).get(c["etape"])):
             raise Refus("SEPARATION_DES_ROLES", 403)
         if I._time(c["expire"]) <= self.horloge():
             raise Refus("DEMANDE_EXPIREE", 409)
@@ -571,7 +606,7 @@ class Service:
         if liaison_sha256 != c["liaison_sha256"] or self._liaison(m, t, oo)["liaison_sha256"] != c["liaison_sha256"]:
             raise Refus("DEMANDE_NON_CORRESPONDANTE", 409)
         self._coherente(m)
-        d = {"nature": "DECISION_HUMAINE", "choix": choix, "approbateur": q.acteur, "authentification": q.authentification, "motif": str(motif)[:500], "a": self._at(), "liaison_sha256": liaison_sha256}
+        d = {"nature": "DECISION_HUMAINE", "choix": choix, "approbateur": q.acteur, "principal": q.principal, "authentification": q.authentification, "motif": str(motif)[:500], "a": self._at(), "liaison_sha256": liaison_sha256}
         d["native"] = self._decision_native(m, choix, "decision:" + sha(d))
         c.update(etat="APPROUVEE" if choix == "APPROUVER" else "REFUSEE", decision=d)
         e.ecrire("demande", demande_ref, c, attendu=o["version"])
@@ -618,6 +653,8 @@ class Service:
         self._perimer(e, m)
         self._lever(q, m)
         abandonnes = sorted(set(m["resultats"]) - set(gardes))                 # avant la mise à jour : `m` et l'état lu sont le même objet
+        anciennes = {t["id"]: sha(t) for t in m["workflow"]["etapes"]}
+        m["auteurs"] = {t["id"]: a for t in w["etapes"] if (a := m.get("auteurs", {}).get(t["id"]) if anciennes.get(t["id"]) == sha(t) else q.acteur)}      # qui a écrit une étape ne l'approuve pas
         m.update(workflow=w, version_workflow=m["version_workflow"] + 1, resultats=gardes, etat="EN_COURS", arret=None)
         return {**self._rendre(e.ecrire("mission", mission_ref, m, attendu=o["version"])), "resultats_abandonnes": abandonnes}
 

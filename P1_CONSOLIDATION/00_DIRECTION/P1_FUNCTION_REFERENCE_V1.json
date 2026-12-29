@@ -5186,7 +5186,7 @@
      "repetable": false
     },
     {
-     "aide": "dernière déclaration du témoin",
+     "aide": "attestation du témoin en réponse à `temoin demande --controle`",
      "choix": null,
      "defaut": null,
      "drapeau": false,
@@ -5701,12 +5701,22 @@
      "obligatoire": true,
      "positionnel": false,
      "repetable": false
+    },
+    {
+     "aide": "un défi à usage unique, pour un contrôle de fraîcheur qui exclut le rejeu",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--controle",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
     }
    ],
    "preconditions": "Fichier de sortie neuf",
    "preuves": "Têtes des journaux revérifiées",
    "refus_et_erreurs": "Fichier existant ; code 2",
-   "resume": "Écrire la demande à porter au témoin : un numéro et une empreinte.",
+   "resume": "Écrire la demande à porter au témoin : un numéro et une empreinte ; avec --controle, un défi à usage unique.",
    "sortie": "Fichier JSON"
   },
   "temoin enregistrer": {
@@ -5813,7 +5823,7 @@
    "preconditions": "Témoin reconnu",
    "preuves": "Signature vérifiée",
    "refus_et_erreurs": "Verdict non admissible ; code 2",
-   "resume": "Confronter l'état local à la dernière déclaration du témoin.",
+   "resume": "Confronter l'état local à la dernière déclaration du témoin ; dit si une réponse ancienne rejouée est exclue.",
    "sortie": "A_JOUR, CONTINU, ROLLBACK_SUSPECTE, FORK_SUSPECT, INDETERMINE ou INCONNU"
   },
   "temoin reconnaitre": {

@@ -182,7 +182,7 @@ def test_sauvegarde_ancienne_refusee_par_le_temoin(b, tmp_path):
         if verdict:
             _refuse("RESTAURATION_NON_RECONNUE:" + verdict, SB.reconnaitre, s, par="operateur:essai", declaration=t.derniere())
         else:
-            assert SB.reconnaitre(s, par="operateur:essai", declaration=t.derniere())["verdict"] == "CONTINU"
+            assert SB.reconnaitre(s, par="operateur:essai", declaration=t.attester(W.Registre(s.magasin, b.h).defi()))["verdict"] == "CONTINU"      # QUALIFICATION-01 : une déclaration nue peut être rejouée
 
 
 @pytest.mark.parametrize("cas,code", [("octet", "SAUVEGARDE_ALTEREE"), ("absent", "SAUVEGARDE_INCOMPLETE"), ("ajoute", "SAUVEGARDE_AVEC_FICHIER_AJOUTE"), ("manifeste", "MANIFESTE_ALTERE"), ("sans-manifeste", "SAUVEGARDE_INCOMPLETE")])

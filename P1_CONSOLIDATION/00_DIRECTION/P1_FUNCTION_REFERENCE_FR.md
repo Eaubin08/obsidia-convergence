@@ -1654,10 +1654,10 @@ Reconnaître un témoin déclaré : acte de la personne qui répond de l'install
 
 ### `fonctions temoin demande`
 
-Écrire la demande à porter au témoin : un numéro et une empreinte.
+Écrire la demande à porter au témoin : un numéro et une empreinte ; avec --controle, un défi à usage unique.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin demande`
-- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire)
+- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire); `--controle`
 - **Fonctions natives réutilisées** : obsidia_p1_witness_registry_v1.Registre.demande
 - **Résultat** : Fichier JSON
 - **Préconditions** : Fichier de sortie neuf
@@ -1682,7 +1682,7 @@ Ranger la réponse signée du témoin comme ancre.
 
 ### `fonctions temoin fraicheur`
 
-Confronter l'état local à la dernière déclaration du témoin.
+Confronter l'état local à la dernière déclaration du témoin ; dit si une réponse ancienne rejouée est exclue.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] temoin fraicheur`
 - **Paramètres** : `--base-de-donnees`; `--reponse`
