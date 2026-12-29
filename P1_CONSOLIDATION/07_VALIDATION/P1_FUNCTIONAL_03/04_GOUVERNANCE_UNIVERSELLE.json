@@ -1,0 +1,228 @@
+{
+ "schema": "P1_FUNCTIONAL_03_GOVERNANCE_V1",
+ "nature": "organisations, personnes, données et logiciels fictifs ; exécutions réelles sur ce poste",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "organisations": [
+  "ADMINISTRATION",
+  "ENTREPRISE",
+  "INDUSTRIE",
+  "OBSIDIA (lecture et propositions)"
+ ],
+ "volets": {
+  "organisation, unités, acteurs, responsabilités": {
+   "INDUSTRIE": [
+    {
+     "mission_ref": "mission:lot-2",
+     "etape": "planifier",
+     "raisons": [
+      "MANDAT_METIER_ABSENT:actor:noe:mandat:e04:reservation_equipement"
+     ]
+    }
+   ],
+   "ADMINISTRATION": {
+    "etape_transmise_a": "actor:noe"
+   }
+  },
+  "missions, objectifs, affectations, dépendances": {
+   "ENTREPRISE": {
+    "FAITE": 27,
+    "IGNOREE": 4
+   },
+   "ADMINISTRATION": {
+    "FAITE": 24,
+    "IGNOREE": 4
+   },
+   "INDUSTRIE": {
+    "FAITE": 27,
+    "IGNOREE": 4
+   }
+  },
+  "mandats, délégations, juridictions, révocations": {
+   "INDUSTRIE": {
+    "apres_retrait": {
+     "situation": "ATTENTE_DROIT",
+     "motif": {
+      "etapes": {
+       "planifier": [
+        "MANDAT_METIER_ABSENT:actor:noe:mandat:e04:reservation_equipement"
+       ]
+      },
+      "motif": "DROITS_DEVENUS_INVALIDES"
+     }
+    },
+    "heritage_refuse": {
+     "refus": "DECLARATION_INVALIDE",
+     "detail": "ValueError:PROJECTION_REFUSEE:MANDATE_MUST_NOT_BE_INHERITED"
+    }
+   },
+   "ADMINISTRATION": {
+    "dossier_instruit_sous_delegation": true
+   }
+  },
+  "ressources, planification consultative": {
+   "INDUSTRIE": {
+    "sans": {
+     "situation": "ATTENTE_RESSOURCE",
+     "motif": {
+      "etapes": {
+       "planifier": [
+        "RESSOURCE_INDISPONIBLE:porteur:atelier:presse"
+       ]
+      },
+      "motif": "DROITS_DEVENUS_INVALIDES"
+     }
+    },
+    "rendue": {
+     "par": "porteur:atelier-2",
+     "gardees": [
+      "approvisionner",
+      "lire-capteurs",
+      "lire-pieces",
+      "mesurer"
+     ],
+     "refaites": []
+    }
+   },
+   "allocation": "NONE"
+  },
+  "propositions, approbations, refus, décisions": {
+   "ENTREPRISE": {
+    "candidat_refuse": "41f2e9d35eb6024b15118e3f6ab31c049e9b812d613629e61178efbed9ac7b58",
+    "reprise_sans_revision": "REFUS_HUMAIN_EN_VIGUEUR"
+   },
+   "ADMINISTRATION": {
+    "decision_tardive": "DEMANDE_EXPIREE"
+   },
+   "INDUSTRIE": {
+    "demandes_caduques": {
+     "mission:lot-1": {
+      "decision": "DEMANDE_NON_CORRESPONDANTE",
+      "suite": "demande renouvelée"
+     }
+    }
+   },
+   "OBSIDIA": {
+    "decision_prise": false
+   }
+  },
+  "incidents et examen contradictoire": {
+   "INDUSTRIE": {
+    "etat": [
+     [
+      "INCIDENT",
+      "UNKNOWN_PENDING_EVIDENCE"
+     ],
+     [
+      "EXAMEN CONTRADICTOIRE",
+      "PREPARE, sans décision"
+     ]
+    ],
+    "cause": "INCONNUE",
+    "faute_attribuee": false,
+    "versions_entendues": [
+     "actor:ada",
+     "actor:noe"
+    ],
+    "preuves": {
+     "arret-apres": "evidence:arret-apres-863d9c8d7663",
+     "arret-avant": "evidence:arret-avant-affae1aa4f7e"
+    }
+   }
+  },
+  "suspension, reprise, transmission": {
+   "ADMINISTRATION": {
+    "etapes_pendant_l_arret": 0,
+    "gardees": 2,
+    "faites_avant": 2,
+    "etat_final": "TERMINEE",
+    "qualifie_par": "actor:noe"
+   },
+   "INDUSTRIE": {
+    "transmission": "étape réaffectée à la suppléance, qui tient son propre mandat",
+    "gardees": [
+     4,
+     4
+    ]
+   }
+  },
+  "conformité, preuves, audit, rejeu": {
+   "journaux": {
+    "org:f3-entreprise": {
+     "objets_verifies": 212,
+     "journal": 325,
+     "tete": "ce06cabe11e9ca60f591a13772e63c70a0dc1011306360c83225c2404b7cca94",
+     "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+    },
+    "org:f3-administration": {
+     "objets_verifies": 124,
+     "journal": 266,
+     "tete": "e4250c794a7929e20701ed81014c919ae48e3ce7f2cee6b1defd90ac52bb5cd7",
+     "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+    },
+    "org:f3-industrie": {
+     "objets_verifies": 163,
+     "journal": 309,
+     "tete": "66fe78dcb1e906b6e6b1bfa0eacddba7014f118c2577787fea7d61beda31d83b",
+     "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+    },
+    "org:obsidia": {
+     "objets_verifies": 54,
+     "journal": 209,
+     "tete": "1443570546e305363e333a596f422691e5eda8ccbae4915303575c9eaf9def0b",
+     "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+    }
+   },
+   "recus": {
+    "ENTREPRISE": "a1e9ef95453b57d597808528a1270ccc81958625ce58bdec3035ba62eed54b33",
+    "ADMINISTRATION": "fcf2c2efd58fe0c708f31f4c77df49c66dd122e38e38787afc1e233369711b0c",
+    "INDUSTRIE": "7991e31e8fd51cfd58611a76f0f4ed14563e2ef9e6b83641e40bb8f2a71bbcab"
+   }
+  }
+ },
+ "propagation": {
+  "mandat retiré": {
+   "signalees": [
+    {
+     "mission_ref": "mission:lot-2",
+     "etape": "planifier",
+     "raisons": [
+      "MANDAT_METIER_ABSENT:actor:noe:mandat:e04:reservation_equipement"
+     ]
+    }
+   ],
+   "resultats_conserves": [
+    4,
+    4
+   ]
+  },
+  "disponibilité perdue": {
+   "par": "porteur:atelier-2",
+   "gardees": [
+    "approvisionner",
+    "lire-capteurs",
+    "lire-pieces",
+    "mesurer"
+   ],
+   "refaites": []
+  },
+  "contrainte changée": {
+   "proposition": "IGNOREE",
+   "constat": "FAITE",
+   "ecarts": [
+    "E05:plafond-de-commande:NON_SATISFAITE"
+   ]
+  },
+  "responsable changé": {
+   "etapes_pendant_l_arret": 0,
+   "gardees": 2,
+   "faites_avant": 2,
+   "etat_final": "TERMINEE",
+   "qualifie_par": "actor:noe"
+  }
+ },
+ "moteur": "registre, service et ordonnanceur existants ; aucun second système",
+ "limites": [
+  "personnes fictives : aucune identité réelle éprouvée",
+  "versions de l'incident rédigées à la main, comme des témoignages"
+ ]
+}

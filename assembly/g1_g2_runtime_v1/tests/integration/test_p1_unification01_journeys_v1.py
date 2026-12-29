@@ -274,9 +274,11 @@ def test_acquis_lus_dans_git_sans_rien_modifier(tmp_path):
 
 # ═════════ état et ligne de commande ═════════
 def test_l_etat_se_recalcule_depuis_les_preuves():
+    import obsidia_p1_functional03_state_v1 as E3
     import obsidia_p1_unification01_state_v1 as U
     for n, v in json.loads(json.dumps(U.construire())).items():
-        assert v == json.loads((U.DOSSIER / n).read_text(encoding="utf-8")), n
+        fige = json.loads((U.DOSSIER / n).read_text(encoding="utf-8"))
+        assert (E3.inclus(fige, v) == []) if n in ("CONTRATS.json", "ORGANES.json") else v == fige, (n, E3.inclus(fige, v))     # le code a grandi depuis : rien de promis n'est retiré
     assert all(x["tenue"] for x in U.garanties()["garanties"].values())
     m = U.matrice()
     assert m["bilan"] == m["avant"] and all(x["runtime_commun"].get("reussis", True) for c in ("fonctions", "capacites") for x in m[c])

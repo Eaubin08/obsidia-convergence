@@ -1,0 +1,572 @@
+{
+ "schema": "P1_FUNCTIONAL_03_JOURNEY_ENTREPRISE_V1",
+ "nature": "organisations, personnes, données et logiciels fictifs ; exécutions réelles sur ce poste",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "traduction": {
+  "ir_sha256": "f79f4aca2302bf6f49b8a230bb1d7a7e9649cb2b548752e55c6d64c84018b4f8",
+  "analyse": {
+   "etapes": 31,
+   "paralleles": 6,
+   "conditionnelles": 5,
+   "approbations": [
+    "plan-restitution",
+    "vente-proposition",
+    "outil-retenir",
+    "outil-retenir-existant"
+   ],
+   "acteurs": [
+    "actor:ada",
+    "actor:lin"
+   ],
+   "finales_non_livrees": [
+    "outil-refuser",
+    "outil-retenir-existant",
+    "vente-constat"
+   ],
+   "contraintes_verifiees": 8,
+   "operations_metier": {
+    "vente-prospects": "E02_commercial_enterprise:ANALYSER_PROSPECTS",
+    "vente-reserver": "E02_commercial_enterprise:RESERVER_RESSOURCE"
+   },
+   "domaines": [
+    "E02_commercial_enterprise"
+   ],
+   "contrat_sha256": "f79ce12fe2c64bf3e73041107f3989d7137cb7f7bef9d105bc61248d07580970",
+   "valide": true,
+   "autorise": false
+  },
+  "conservation": {
+   "conserve": true,
+   "ecarts": [],
+   "contraintes": [
+    8,
+    8
+   ],
+   "identites": [
+    "actor:ada",
+    "actor:lin"
+   ],
+   "responsabilites": 31,
+   "operations_metier": 2,
+   "pertes": []
+  },
+  "trace": [
+   [
+    "BESOIN",
+    "suivre, planifier, commander et outiller"
+   ],
+   [
+    "DOMAINE",
+    "plusieurs besoins réunis en une mission"
+   ],
+   [
+    "CONTEXTE ET CONTRAT CANONIQUE",
+    "PRODUCT_REQUEST_CANDIDATE"
+   ],
+   [
+    "REPRESENTATION INTERMEDIAIRE",
+    "658 termes"
+   ],
+   [
+    "DOMAINES METIERS",
+    "E02_commercial_enterprise"
+   ],
+   [
+    "CONTRAT TECHNIQUE",
+    "31 étapes"
+   ],
+   [
+    "COMPOSITION",
+    "besoin → workflow natif → mission.creer → ordonnanceur"
+   ],
+   [
+    "CONSERVATION",
+    "contraintes, personnes et opérations retrouvées"
+   ]
+  ]
+ },
+ "etat": "CLOTUREE",
+ "arret": {
+  "motif": "CLOTURE_DOCUMENTAIRE",
+  "natif": "aucune action gouvernée exécutée : la clôture native, réservée à une action autorisée, ne s'applique pas"
+ },
+ "etapes": {
+  "FAITE": 27,
+  "IGNOREE": 4
+ },
+ "contrat": {
+  "reussite": true,
+  "conditions": [
+   {
+    "etape": "veille-evenements",
+    "champ": "changement",
+    "egal": true,
+    "tenue": true
+   },
+   {
+    "etape": "veille-droits",
+    "tenue": true
+   },
+   {
+    "etape": "plan-qualification",
+    "champ": "verdict",
+    "egal": "QUALIFIEES_EN_LABORATOIRE",
+    "tenue": true
+   },
+   {
+    "etape": "plan-restitution",
+    "champ": "nature",
+    "egal": "PROPOSITIONS",
+    "tenue": true
+   },
+   {
+    "etape": "vente-composition",
+    "champ": "valide",
+    "egal": true,
+    "tenue": true
+   },
+   {
+    "etape": "vente-proposition",
+    "champ": "nature",
+    "egal": "PROPOSITION",
+    "tenue": true
+   },
+   {
+    "etape": "outil-choisir",
+    "champ": "voie",
+    "egal": "CONSTRUIRE",
+    "tenue": true
+   },
+   {
+    "etape": "outil-retenir",
+    "tenue": true
+   }
+  ],
+  "livrables": {
+   "veille-evenements": "35d841ddc5f5a8d813081409649d9be88adac43a65d5a30aad85a1bf36686674",
+   "veille-droits": "a41fd1a28a9ea886c45b797f27919eef3e7956d16be5db6421fecc2b101a0035",
+   "plan-restitution": "21d1a4f633224cf6d2a59f260d05c01ec01383962b9ddee40c8a3c9f0cd44e89",
+   "vente-proposition": "9dea3f8e0d86e3fab948c939f275d3568e93a5f69dc7edbb5b3a34ab4f598790",
+   "outil-retenir": "609147a41f89ccb57995cbfc361c3409435fd52fe0691cf58ed5ba3e35e08c6f"
+  }
+ },
+ "durees_s": {
+  "outil-choisir": 0.0022,
+  "outil-construire": 51.7789,
+  "outil-contrat": 0.1711,
+  "outil-essayer": 2.096,
+  "outil-retenir": 0.0148,
+  "plan-comparaison": 0.0098,
+  "plan-contraintes": 0.0021,
+  "plan-diagnostic": 2.3899,
+  "plan-mesure": 0.0089,
+  "plan-observation": 1.2613,
+  "plan-propositions": 0.005,
+  "plan-qualification": 1.658,
+  "plan-restitution": 0.013,
+  "veille-apres": 9.2063,
+  "veille-avant": 4.3225,
+  "veille-comptes": 4.3328,
+  "veille-droits": 0.0237,
+  "veille-evenements": 0.0038,
+  "vente-avis": 0.0336,
+  "vente-composition": 0.5309,
+  "vente-contraintes": 0.1781,
+  "vente-lire-prospects": 5.1575,
+  "vente-lire-stock": 1.1485,
+  "vente-organiser": 11.0368,
+  "vente-proposition": 0.0084,
+  "vente-prospects": 0.7984,
+  "vente-reserver": 0.9876
+ },
+ "resultats_sha256": {
+  "outil-choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+  "outil-construire": "7526ec6babd42a2666e337c2fd3ba39ef897a1ec73514b78514c998637877d94",
+  "outil-contrat": "ddc5d457c6270f3014522fec3a02613727d21f914cc3a24d198151a40887a667",
+  "outil-essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+  "outil-refuser": null,
+  "outil-reprendre": null,
+  "outil-retenir": "609147a41f89ccb57995cbfc361c3409435fd52fe0691cf58ed5ba3e35e08c6f",
+  "outil-retenir-existant": null,
+  "plan-comparaison": "adcb47c49066136d04bf8342aba4647a20c97eadada200107ddba28e83ebceed",
+  "plan-contraintes": "f730d33760c458a6a03224a8503537de302536e90cdd680912b093d62018d9aa",
+  "plan-diagnostic": "57d66bd664272d5b04c44722752c8d0b0bb553f5cddc5a3b662878394fbbbddd",
+  "plan-mesure": "73e97c2b6d217fbe9ef2f60deb1368964bc0a581e96693e18cf9ca8c94c16bc4",
+  "plan-observation": "b96717bb59c8917c954d5230499eb607c3ff8998c94744d7d8ead13d9fde2ce9",
+  "plan-propositions": "d40cf84da5fe3c48608c14083fca533cac0dcb34bc75c69e463b90dc4a089c2c",
+  "plan-qualification": "574b11e2a1b475314cc5bac919316bf28173c95141d70e3f8d8d79198730faf0",
+  "plan-restitution": "21d1a4f633224cf6d2a59f260d05c01ec01383962b9ddee40c8a3c9f0cd44e89",
+  "veille-apres": "d5a4c8ac10d17c0742a33b75c1e21c1bb571162777e8eea947e0274d70282f9f",
+  "veille-avant": "e59ef8330a9e5a170b970c494dc25deaf2a44cdb38b3fcf26e2740791da6ae35",
+  "veille-comptes": "7bd2bac8c6d5716184b7a075df757bf0b68e96bab4a0da30eb497d717b59ae7f",
+  "veille-droits": "a41fd1a28a9ea886c45b797f27919eef3e7956d16be5db6421fecc2b101a0035",
+  "veille-evenements": "35d841ddc5f5a8d813081409649d9be88adac43a65d5a30aad85a1bf36686674",
+  "vente-avis": "8ad81533341a9ecfbb98a470b9381c11a228fce8251d4d5f33b436e35d819c59",
+  "vente-composition": "c9c9e370bf1f3c9baecf6417a7cc7a16578097cee251e8afabb8e5033322fd74",
+  "vente-constat": null,
+  "vente-contraintes": "7479047c19c65fe57a09fe25a736e3c364788c7a5da1569ef5f6e80a6cd91c3d",
+  "vente-lire-prospects": "1f5b60ff68db9f1f44935d5424ac32db9cdeba1fd1016dee51292f513c91d12f",
+  "vente-lire-stock": "436d286fa5ec5f4cb65e3ac3d756c6c8c4ada2f88b78128ea5ab9b29709cd665",
+  "vente-organiser": "c822c9bead5e8d97a350f96cfcd8cbdd967d97f9a061310e110889ec1000901f",
+  "vente-proposition": "9dea3f8e0d86e3fab948c939f275d3568e93a5f69dc7edbb5b3a34ab4f598790",
+  "vente-prospects": "4a09b13c285050553798ae40fcea66c939b647bd4bddf9b7eced46992384e8ee",
+  "vente-reserver": "6186b9baa3ea581275fbc14f675b37a9d68572bacc5c44424e851e8fc4683bda"
+ },
+ "sorties": {
+  "outil-choisir": {
+   "construire": true,
+   "ecartees": [
+    {
+     "manque": [
+      "aucun outil disponible n'est contenu dans le besoin"
+     ],
+     "outil": null,
+     "voie": "EVOLUER"
+    }
+   ],
+   "outils": [],
+   "voie": "CONSTRUIRE"
+  },
+  "outil-essayer": {
+   "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet",
+   "valeurs": {},
+   "verifies": 2
+  },
+  "plan-contraintes": {
+   "contradictions": [],
+   "contrat_sha256": "265934a72ea775baca076ea983d0ef687fdb7cea8c19c59ad02ecbad2793627b",
+   "initiales": [],
+   "proteges": [
+    "commandes.montant",
+    "commandes.etat"
+   ],
+   "tenables": true
+  },
+  "plan-mesure": {
+   "contrat_sha256": "265934a72ea775baca076ea983d0ef687fdb7cea8c19c59ad02ecbad2793627b",
+   "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+   "executions_reelles": "AUCUNE",
+   "nature_des_gains": {
+    "executions": "AUCUNE",
+    "propositions": "SIMULE_OU_ESTIME"
+   }
+  },
+  "plan-qualification": {
+   "contrat_sha256": "265934a72ea775baca076ea983d0ef687fdb7cea8c19c59ad02ecbad2793627b",
+   "ecarts": [],
+   "verdict": "QUALIFIEES_EN_LABORATOIRE",
+   "verifiees": 2
+  },
+  "plan-restitution": {
+   "a_relire": {
+    "meilleure-attente_ponderee": {
+     "ameliore": [
+      "attente_ponderee"
+     ],
+     "choix": {
+      "jour-cmd-4": 1
+     },
+     "controle": null,
+     "degrade": [
+      "journee_la_plus_longue"
+     ],
+     "effets": {
+      "attente_ponderee": {
+       "apres": 790,
+       "avant": 2190,
+       "ecart": -1400,
+       "effet": "AMELIORE",
+       "nature": "SIMULE",
+       "unite": "€·j"
+      },
+      "journee_la_plus_longue": {
+       "apres": 150,
+       "avant": 90,
+       "ecart": 60,
+       "effet": "DEGRADE",
+       "nature": "SIMULE",
+       "unite": "min"
+      }
+     },
+     "origine": "TROUVEE"
+    },
+    "meilleure-journee_la_plus_longue": {
+     "ameliore": [
+      "attente_ponderee"
+     ],
+     "choix": {
+      "jour-cmd-2": 2,
+      "jour-cmd-4": 1
+     },
+     "controle": null,
+     "degrade": [],
+     "effets": {
+      "attente_ponderee": {
+       "apres": 880,
+       "avant": 2190,
+       "ecart": -1310,
+       "effet": "AMELIORE",
+       "nature": "SIMULE",
+       "unite": "€·j"
+      },
+      "journee_la_plus_longue": {
+       "apres": 90,
+       "avant": 90,
+       "ecart": 0,
+       "effet": "IDENTIQUE",
+       "nature": "SIMULE",
+       "unite": "min"
+      }
+     },
+     "origine": "TROUVEE"
+    }
+   },
+   "applique": false,
+   "arbitrages": [
+    {
+     "de": "meilleure-attente_ponderee",
+     "ecarts": {
+      "attente_ponderee": 90,
+      "journee_la_plus_longue": -60
+     },
+     "objectifs": [
+      "attente_ponderee",
+      "journee_la_plus_longue"
+     ],
+     "vers": "meilleure-journee_la_plus_longue"
+    }
+   ],
+   "decision": "une personne choisit ; rien n'est appliqué",
+   "decision_authority": "KX108_ONLY",
+   "domaine": "commercial",
+   "executions_reelles": "AUCUNE",
+   "gains_reels_hors_laboratoire": "NON_MESURES",
+   "initial": {
+    "attente_ponderee": 2190,
+    "journee_la_plus_longue": 90
+   },
+   "insuffisances": [],
+   "nature": "PROPOSITIONS",
+   "nature_des_gains": {
+    "executions": "AUCUNE",
+    "propositions": "SIMULE_OU_ESTIME"
+   },
+   "objectif": "livrer d'abord ce qui pèse le plus, sans surcharger une journée",
+   "refusees": {},
+   "selon_preferences": null,
+   "verdict": "PROPOSITIONS_A_RELIRE"
+  },
+  "veille-droits": {
+   "concordances": [
+    {
+     "acteur": "actor:ada",
+     "compte": "a.martin",
+     "mandat": "mandat:e02:crm_lecture",
+     "permission": "commandes.lire"
+    }
+   ],
+   "droit_accorde": false,
+   "droit_retire": false,
+   "ecarts": [
+    {
+     "acteur": "actor:ada",
+     "compte": "a.martin",
+     "ecart": "PERMISSION_SANS_MANDAT",
+     "mandat": "mandat:e02:reservation_stock",
+     "permission": "commandes.ecrire"
+    },
+    {
+     "acteur": "actor:lin",
+     "compte": "l.durand",
+     "ecart": "PERMISSION_SANS_MANDAT",
+     "mandat": "mandat:e02:crm_lecture",
+     "permission": "commandes.lire"
+    },
+    {
+     "acteur": "actor:lin",
+     "compte": "l.durand",
+     "ecart": "MANDAT_SANS_PERMISSION",
+     "mandat": "mandat:e02:reservation_stock",
+     "permission": "commandes.ecrire"
+    },
+    {
+     "actif": true,
+     "compte": "ancien.prestataire",
+     "ecart": "COMPTE_SANS_PERSONNE_CONNUE"
+    }
+   ],
+   "valide": false
+  },
+  "veille-evenements": {
+   "changement": true,
+   "concernes": [
+    "CMD-1",
+    "CMD-3",
+    "CMD-4"
+   ],
+   "evenements": [
+    {
+     "champs": {
+      "etat": [
+       "ouverte",
+       "livree"
+      ]
+     },
+     "cle": "CMD-1",
+     "genre": "CHANGE"
+    },
+    {
+     "champs": {},
+     "cle": "CMD-3",
+     "genre": "DISPARU"
+    },
+    {
+     "champs": {
+      "client": [
+       null,
+       "Alba"
+      ],
+      "etat": [
+       null,
+       "ouverte"
+      ],
+      "montant": [
+       null,
+       700
+      ],
+      "ref": [
+       null,
+       "CMD-4"
+      ]
+     },
+     "cle": "CMD-4",
+     "genre": "APPARU"
+    }
+   ],
+   "inchanges": 1,
+   "nombre": 3
+  },
+  "vente-composition": {
+   "domaines": {
+    "E02_commercial_enterprise": "1.0.0"
+   },
+   "ecarts": [],
+   "effets_attendus": [
+    "aucun_envoi_email_reel",
+    "stock_bloque_en_labo_sans_paiement"
+   ],
+   "erreurs": [],
+   "execution_autorisee": false,
+   "inconnues": [],
+   "operations": {
+    "vente-prospects": "4a09b13c285050553798ae40fcea66c939b647bd4bddf9b7eced46992384e8ee",
+    "vente-reserver": "6186b9baa3ea581275fbc14f675b37a9d68572bacc5c44424e851e8fc4683bda"
+   },
+   "palier": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "relations": [],
+   "valide": true
+  },
+  "vente-contraintes": {
+   "autorite": false,
+   "compatible": [
+    {
+     "domain": "E02",
+     "id": "stock-suffisant",
+     "satisfied": true,
+     "scope": null,
+     "unit": "boites",
+     "value": [
+      "au_plus",
+      12
+     ]
+    },
+    {
+     "domain": "E02",
+     "id": "prospects-lus",
+     "satisfied": true,
+     "scope": null,
+     "unit": null,
+     "value": [
+      "au_moins",
+      1
+     ]
+    },
+    {
+     "domain": "E05",
+     "id": "plafond-de-commande",
+     "satisfied": true,
+     "scope": null,
+     "unit": "boites",
+     "value": [
+      "au_plus",
+      20
+     ]
+    }
+   ],
+   "complementaire": [],
+   "contradictoire": [],
+   "domaines": [
+    "E02",
+    "E05"
+   ],
+   "ecarts": [],
+   "evaluations": [
+    {
+     "attendu": 12,
+     "domaine": "E02",
+     "id": "stock-suffisant",
+     "regle": "au_plus",
+     "satisfaite": true,
+     "unite": "boites",
+     "valeur": 5
+    },
+    {
+     "attendu": 20,
+     "domaine": "E05",
+     "id": "plafond-de-commande",
+     "regle": "au_plus",
+     "satisfaite": true,
+     "unite": "boites",
+     "valeur": 5
+    },
+    {
+     "attendu": 1,
+     "domaine": "E02",
+     "id": "prospects-lus",
+     "regle": "au_moins",
+     "satisfaite": true,
+     "unite": null,
+     "valeur": 4
+    }
+   ],
+   "incomparable": [],
+   "insatisfaites": [],
+   "non_demontree": [],
+   "redondante": [],
+   "valide": true
+  },
+  "vente-proposition": {
+   "alternatives": [
+    "en-parallele"
+   ],
+   "applique": false,
+   "avis": "BUILD_BLOCK",
+   "decision_authority": "KX108_ONLY",
+   "effets_attendus": [
+    "aucun_envoi_email_reel",
+    "stock_bloque_en_labo_sans_paiement"
+   ],
+   "execution_autorisee": false,
+   "fondee_sur": {
+    "vente-prospects": "4a09b13c285050553798ae40fcea66c939b647bd4bddf9b7eced46992384e8ee",
+    "vente-reserver": "6186b9baa3ea581275fbc14f675b37a9d68572bacc5c44424e851e8fc4683bda"
+   },
+   "nature": "PROPOSITION",
+   "objet": "réserver le stock et relancer les prospects sans suivi",
+   "palier": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "porte": "HOLD",
+   "reserves": [],
+   "signalements": []
+  }
+ }
+}

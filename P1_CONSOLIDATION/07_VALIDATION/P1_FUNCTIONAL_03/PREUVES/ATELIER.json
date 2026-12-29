@@ -1,0 +1,5658 @@
+{
+ "schema": "P1_FUNCTIONAL_03_WORKSHOP_RUN_V1",
+ "le": "2026-12-29T06:00:48Z",
+ "nature": "données fictives, exécution réelle en laboratoire",
+ "missions": {
+  "domaine/organisationnel": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "079430ac42ebc6ac47788288dadd16b44535a01ee668692a4fa22a292c48340e"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.018,
+    "contraintes": 0.0344,
+    "diagnostic": 2.3824,
+    "lire-missions": 26.0155,
+    "mesure": 0.0124,
+    "observation": 2.098,
+    "propositions": 0.0068,
+    "qualification": 0.006,
+    "restitution": 0.0034
+   },
+   "resultats_sha256": {
+    "comparaison": "72996fb29c32cab66553f8b1425bdaa005edce520d8de1486560d4a8d9229b7c",
+    "contraintes": "c120b2ba32881f0c269b317664b251d4b963d9f5038e999e644062eba004163c",
+    "diagnostic": "b3780e34483fdb44d6a13594a7d32d5b900fb9dcfcf7aab3840b0107fdc42023",
+    "lire-missions": "4e8cc009ce77782119d75aceba9afd946c74baec60841c6cfc6c397b026b0dd2",
+    "mesure": "96af659d603453acb99440171f7c821958293f236743a3a4b2efea7cbbfb6f68",
+    "observation": "0557f92473c97f400797c13019e6a2a328ad2d6a8606062d10e6354c6e063d3a",
+    "propositions": "be73decb1c012a7ffdf52655b3c278dfc1aecf9b938651eaff1d65194e7cef8d",
+    "qualification": "cd4ce2133ec9351a3975e77247edb5736199ade1f85d7e3ff4a6d5499e74eecd",
+    "restitution": "079430ac42ebc6ac47788288dadd16b44535a01ee668692a4fa22a292c48340e"
+   },
+   "sorties": {
+    "insuffisances": [
+     {
+      "attendu": 0,
+      "contrainte": "aucun-depassement",
+      "indicateur": "unites_en_depassement",
+      "origine": "DECLARE",
+      "regle": "au_plus",
+      "valeur": 1
+     }
+    ],
+    "leviers_sans_effet": [],
+    "origine": {
+     "ecart_de_charge": "DECLARE",
+     "missions_deplacees": "OBSERVE",
+     "unites_en_depassement": "DECLARE"
+    },
+    "nature_du_calcul": {
+     "ecart_de_charge": "SIMULE",
+     "missions_deplacees": "SIMULE",
+     "unites_en_depassement": "SIMULE"
+    },
+    "initial": {
+     "ecart_de_charge": 95,
+     "missions_deplacees": 0,
+     "unites_en_depassement": 1
+    },
+    "combinaisons": 27,
+    "explorees": 27,
+    "exploration": "COMPLETE",
+    "admissibles": 2,
+    "refus_par_contrainte": {
+     "aucun-depassement": 25
+    },
+    "propositions": {
+     "meilleure-ecart_de_charge": {
+      "choix": {
+       "unite-audit": "sud"
+      },
+      "effets": {
+       "ecart_de_charge": {
+        "apres": 50,
+        "avant": 95,
+        "ecart": -45,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "h"
+       },
+       "missions_deplacees": {
+        "apres": 1,
+        "avant": 0,
+        "ecart": 1,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "missions"
+       },
+       "unites_en_depassement": {
+        "apres": 0,
+        "avant": 1,
+        "ecart": -1,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "unités"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "ecart_de_charge",
+       "unites_en_depassement"
+      ],
+      "degrade": [
+       "missions_deplacees"
+      ],
+      "dominee_par": []
+     },
+     "refusee-ecart_de_charge": {
+      "choix": {
+       "unite-accueil": "sud",
+       "unite-achats": "est"
+      },
+      "effets": {
+       "ecart_de_charge": {
+        "apres": 5,
+        "avant": 95,
+        "ecart": -90,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "h"
+       },
+       "missions_deplacees": {
+        "apres": 2,
+        "avant": 0,
+        "ecart": 2,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "missions"
+       },
+       "unites_en_depassement": {
+        "apres": 1,
+        "avant": 1,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "unités"
+       }
+      },
+      "refus": [
+       "aucun-depassement"
+      ],
+      "ameliore": [
+       "ecart_de_charge"
+      ],
+      "degrade": [
+       "missions_deplacees"
+      ],
+      "dominee_par": []
+     },
+     "refusee-missions_deplacees": {
+      "choix": {},
+      "effets": {
+       "ecart_de_charge": {
+        "apres": 95,
+        "avant": 95,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "h"
+       },
+       "missions_deplacees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "missions"
+       },
+       "unites_en_depassement": {
+        "apres": 1,
+        "avant": 1,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "unités"
+       }
+      },
+      "refus": [
+       "aucun-depassement"
+      ],
+      "ameliore": [],
+      "degrade": [],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-ecart_de_charge"
+    ],
+    "arbitrages": [],
+    "arbitrages_total": 0,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "159fe8f4e178ed2c0d03659d15bbfce2a71c986e3291a842120cd0ab0e3615aa",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 1
+    },
+    "controle": {
+     "meilleure-ecart_de_charge": {
+      "apres": {
+       "ecart_de_charge": 55,
+       "missions_deplacees": 1,
+       "unites_en_depassement": 0
+      },
+      "avant": {
+       "ecart_de_charge": 99,
+       "missions_deplacees": 0,
+       "unites_en_depassement": 1
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     }
+    },
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_ET_CONFIRME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/operationnel": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "a471c85db3900ef4cc0ff0d3a988d46f516002551ec3d59a187b1d391c7889c6"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0097,
+    "contraintes": 0.0914,
+    "diagnostic": 0.0084,
+    "lire-taches": 25.5003,
+    "mesure": 1.8377,
+    "observation": 1.468,
+    "propositions": 0.0128,
+    "qualification": 1.8651,
+    "restitution": 0.0017
+   },
+   "resultats_sha256": {
+    "comparaison": "6ebfeac2595f0e8f8cc315353f51ea1f7a87c5d3a6d93c00c60d005901636742",
+    "contraintes": "f1ddf8b7abf98054b9ecd984135d7dfe3ecd2b43ee32f46434923da269862a5c",
+    "diagnostic": "42264fdb44d1146ab64089d15c33ed802412b3005a98fd1f04a7fbc3a8ee6f61",
+    "lire-taches": "3fa186d435f393bcbfdb8dc3d4c7c510bbd0ba3fd22f4b6ea8d61be824e02981",
+    "mesure": "22d628cf9c2979afc1e519c8d2a3047d2dbe7ff9ba18316d2514a567f73c5ba0",
+    "observation": "9cbb24180be89d4e09a7605bb3c8f6f04453e7a6feb6526c4b411b7335e5e509",
+    "propositions": "7c0fecc8cdb503125e5de5609d9ea4bd4be9501916bd61a09528c86f7eb68b5e",
+    "qualification": "f6c103ff989c8860ee2f236ecc6daffd90bbdf856ceb32c3570cacdad9268d92",
+    "restitution": "a471c85db3900ef4cc0ff0d3a988d46f516002551ec3d59a187b1d391c7889c6"
+   },
+   "sorties": {
+    "insuffisances": [
+     {
+      "attendu": 260,
+      "contrainte": "journee-tenue",
+      "indicateur": "fin_de_journee",
+      "origine": "DECLARE",
+      "regle": "au_plus",
+      "valeur": 290
+     }
+    ],
+    "leviers_sans_effet": [],
+    "origine": {
+     "fin_de_journee": "DECLARE",
+     "mises_en_route": "DECLARE"
+    },
+    "nature_du_calcul": {
+     "fin_de_journee": "SIMULE",
+     "mises_en_route": "SIMULE"
+    },
+    "initial": {
+     "fin_de_journee": 290,
+     "mises_en_route": 40
+    },
+    "combinaisons": 27,
+    "explorees": 27,
+    "exploration": "COMPLETE",
+    "admissibles": 22,
+    "refus_par_contrainte": {
+     "journee-tenue": 5
+    },
+    "propositions": {
+     "meilleure-fin_de_journee": {
+      "choix": {
+       "poste-percage": "p3",
+       "poste-ponçage": "p2"
+      },
+      "effets": {
+       "fin_de_journee": {
+        "apres": 140,
+        "avant": 290,
+        "ecart": -150,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "min"
+       },
+       "mises_en_route": {
+        "apres": 90,
+        "avant": 40,
+        "ecart": 50,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "fin_de_journee"
+      ],
+      "degrade": [
+       "mises_en_route"
+      ],
+      "dominee_par": []
+     },
+     "meilleure-mises_en_route": {
+      "choix": {
+       "poste-montage": "p2"
+      },
+      "effets": {
+       "fin_de_journee": {
+        "apres": 185,
+        "avant": 290,
+        "ecart": -105,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "min"
+       },
+       "mises_en_route": {
+        "apres": 40,
+        "avant": 40,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "fin_de_journee"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "refusee-mises_en_route": {
+      "choix": {
+       "poste-montage": "p2",
+       "poste-percage": "p2",
+       "poste-ponçage": "p2"
+      },
+      "effets": {
+       "fin_de_journee": {
+        "apres": 335,
+        "avant": 290,
+        "ecart": 45,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "min"
+       },
+       "mises_en_route": {
+        "apres": 20,
+        "avant": 40,
+        "ecart": -20,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [
+       "journee-tenue"
+      ],
+      "ameliore": [
+       "mises_en_route"
+      ],
+      "degrade": [
+       "fin_de_journee"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-fin_de_journee",
+     "meilleure-mises_en_route"
+    ],
+    "arbitrages": [
+     {
+      "de": "meilleure-fin_de_journee",
+      "ecarts": {
+       "fin_de_journee": 45,
+       "mises_en_route": -50
+      },
+      "objectifs": [
+       "fin_de_journee",
+       "mises_en_route"
+      ],
+      "vers": "meilleure-mises_en_route"
+     }
+    ],
+    "arbitrages_total": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "480ae352038631af67f304b7ca3df3566e5e064e7717cb76dc7a65a0a4778af1",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 2
+    },
+    "controle": {
+     "meilleure-fin_de_journee": {
+      "apres": {
+       "fin_de_journee": 145,
+       "mises_en_route": 95
+      },
+      "avant": {
+       "fin_de_journee": 280,
+       "mises_en_route": 45
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     },
+     "meilleure-mises_en_route": {
+      "apres": {
+       "fin_de_journee": 185,
+       "mises_en_route": 45
+      },
+      "avant": {
+       "fin_de_journee": 280,
+       "mises_en_route": 45
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     }
+    },
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_ET_CONFIRME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/commercial": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "4d28aba6a347dc6781ecd0f8536da2adc76301edbcc60621223c10e02b2bb411"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0048,
+    "contraintes": 0.0295,
+    "diagnostic": 0.0104,
+    "lire-offres": 24.7929,
+    "mesure": 0.0031,
+    "observation": 1.4413,
+    "propositions": 0.0067,
+    "qualification": 0.009,
+    "restitution": 0.0077
+   },
+   "resultats_sha256": {
+    "comparaison": "af0cc1fd91cd739b1e47ec50f95bd921d86769b9414fcc52c3ded0329b1ee5fe",
+    "contraintes": "bfcd42cb2c750bb99f67de0a55052ef2942d537adaa3ba394dc16e7e153d4fdd",
+    "diagnostic": "74b6eb1f5d42f0ea994d2bc0aba9172a1ad16a72a780e4f1c24b2dfeb12be3b1",
+    "lire-offres": "ee06db352cab2cb8f4c44adc39292489f68ebada1f23823cf4c42191d9a0525c",
+    "mesure": "07236e2ffd2a4d545e03dd8c887f221f8869dd011f1da10a08723272675a0e38",
+    "observation": "32a324caa7bbc9d0278252887ffd8ba8dbf19c079090aab9c83f452eb987e314",
+    "propositions": "443a86afce8a1d9e8c5aa35658b081bca1808738141a6f3bc40a465729f078d7",
+    "qualification": "5af041c75ecb8941c0151b03ee57a6b62bd091551bd933c75482fd4db1891d15",
+    "restitution": "4d28aba6a347dc6781ecd0f8536da2adc76301edbcc60621223c10e02b2bb411"
+   },
+   "sorties": {
+    "insuffisances": [],
+    "leviers_sans_effet": [],
+    "origine": {
+     "marge": "HYPOTHESE",
+     "unites_vendues": "HYPOTHESE"
+    },
+    "nature_du_calcul": {
+     "marge": "ESTIME",
+     "unites_vendues": "ESTIME"
+    },
+    "initial": {
+     "marge": 19600,
+     "unites_vendues": 320
+    },
+    "combinaisons": 64,
+    "explorees": 64,
+    "exploration": "COMPLETE",
+    "admissibles": 62,
+    "refus_par_contrainte": {
+     "marge-plancher": 1
+    },
+    "propositions": {
+     "equilibre-3": {
+      "choix": {
+       "remise-pro": 15
+      },
+      "effets": {
+       "marge": {
+        "apres": 19330,
+        "avant": 19600,
+        "ecart": -270,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "€"
+       },
+       "unites_vendues": {
+        "apres": 330,
+        "avant": 320,
+        "ecart": 10,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "unités"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "unites_vendues"
+      ],
+      "degrade": [
+       "marge"
+      ],
+      "dominee_par": []
+     },
+     "equilibre-4": {
+      "choix": {
+       "remise-base": 10
+      },
+      "effets": {
+       "marge": {
+        "apres": 18500,
+        "avant": 19600,
+        "ecart": -1100,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "€"
+       },
+       "unites_vendues": {
+        "apres": 350,
+        "avant": 320,
+        "ecart": 30,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "unités"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "unites_vendues"
+      ],
+      "degrade": [
+       "marge"
+      ],
+      "dominee_par": []
+     },
+     "equilibre-5": {
+      "choix": {
+       "remise-base": 15
+      },
+      "effets": {
+       "marge": {
+        "apres": 17725,
+        "avant": 19600,
+        "ecart": -1875,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "€"
+       },
+       "unites_vendues": {
+        "apres": 365,
+        "avant": 320,
+        "ecart": 45,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "unités"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "unites_vendues"
+      ],
+      "degrade": [
+       "marge"
+      ],
+      "dominee_par": []
+     },
+     "equilibre-6": {
+      "choix": {
+       "remise-base": 5
+      },
+      "effets": {
+       "marge": {
+        "apres": 19125,
+        "avant": 19600,
+        "ecart": -475,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "€"
+       },
+       "unites_vendues": {
+        "apres": 335,
+        "avant": 320,
+        "ecart": 15,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "unités"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "unites_vendues"
+      ],
+      "degrade": [
+       "marge"
+      ],
+      "dominee_par": []
+     },
+     "meilleure-marge": {
+      "choix": {
+       "remise-pro": 5
+      },
+      "effets": {
+       "marge": {
+        "apres": 19690,
+        "avant": 19600,
+        "ecart": 90,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "€"
+       },
+       "unites_vendues": {
+        "apres": 310,
+        "avant": 320,
+        "ecart": -10,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "unités"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "marge"
+      ],
+      "degrade": [
+       "unites_vendues"
+      ],
+      "dominee_par": []
+     },
+     "meilleure-unites_vendues": {
+      "choix": {
+       "remise-base": 15,
+       "remise-premium": 10,
+       "remise-pro": 15
+      },
+      "effets": {
+       "marge": {
+        "apres": 16835,
+        "avant": 19600,
+        "ecart": -2765,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "€"
+       },
+       "unites_vendues": {
+        "apres": 376,
+        "avant": 320,
+        "ecart": 56,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "unités"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "unites_vendues"
+      ],
+      "degrade": [
+       "marge"
+      ],
+      "dominee_par": []
+     },
+     "refusee-unites_vendues": {
+      "choix": {
+       "remise-base": 15,
+       "remise-premium": 15,
+       "remise-pro": 15
+      },
+      "effets": {
+       "marge": {
+        "apres": 16495,
+        "avant": 19600,
+        "ecart": -3105,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "€"
+       },
+       "unites_vendues": {
+        "apres": 376.5,
+        "avant": 320,
+        "ecart": 56.5,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "unités"
+       }
+      },
+      "refus": [
+       "marge-plancher"
+      ],
+      "ameliore": [
+       "unites_vendues"
+      ],
+      "degrade": [
+       "marge"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "equilibre-3",
+     "equilibre-4",
+     "equilibre-5",
+     "equilibre-6",
+     "meilleure-marge",
+     "meilleure-unites_vendues"
+    ],
+    "arbitrages": [
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "marge": -830,
+       "unites_vendues": 20
+      },
+      "objectifs": [
+       "marge",
+       "unites_vendues"
+      ],
+      "vers": "equilibre-4"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "marge": -1605,
+       "unites_vendues": 35
+      },
+      "objectifs": [
+       "marge",
+       "unites_vendues"
+      ],
+      "vers": "equilibre-5"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "marge": -205,
+       "unites_vendues": 5
+      },
+      "objectifs": [
+       "marge",
+       "unites_vendues"
+      ],
+      "vers": "equilibre-6"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "marge": 360,
+       "unites_vendues": -20
+      },
+      "objectifs": [
+       "marge",
+       "unites_vendues"
+      ],
+      "vers": "meilleure-marge"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "marge": -2495,
+       "unites_vendues": 46
+      },
+      "objectifs": [
+       "marge",
+       "unites_vendues"
+      ],
+      "vers": "meilleure-unites_vendues"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "marge": -775,
+       "unites_vendues": 15
+      },
+      "objectifs": [
+       "marge",
+       "unites_vendues"
+      ],
+      "vers": "equilibre-5"
+     }
+    ],
+    "arbitrages_total": 15,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "f5f5df5c9a8b52e269f73de3ef24d918a96a178ed524ce46f1c459bd0a5c5744",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 6
+    },
+    "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_OU_ESTIME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/marketing": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "b37b501daa460a4ae58d66632934a86b35ee23d3a447087fce436939f138b0f5"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0142,
+    "contraintes": 0.0019,
+    "diagnostic": 0.0328,
+    "lire-canaux": 0.9158,
+    "mesure": 0.0017,
+    "observation": 2.3263,
+    "propositions": 0.0186,
+    "qualification": 0.0127,
+    "restitution": 0.0086
+   },
+   "resultats_sha256": {
+    "comparaison": "d155f3a033016fd67bb243a8e8dbf04f35021b2fd059c028640bd04244675fe5",
+    "contraintes": "64b113bfc017c6f39ee2bf0678c1917fb8d68370825d3a9ed21a9e6115921cdd",
+    "diagnostic": "f4a6dff1fd10607c10cfa6c81955507563ca86c2271afaac3fa33e9725e3abde",
+    "lire-canaux": "890e0ade7cd6be81e96005405746a6498080d031ddaf1a6d40af4d27cf587733",
+    "mesure": "076539d6a96a5975be0f697602e993db10fb583790aac096eb919ac4bb982f1e",
+    "observation": "991e31d90d5f287e1b9de8d7edb4ea9c6d9af76121416c49e8428c10572b10ce",
+    "propositions": "81a31acb83429c45a0ec8e54a21dd7c140686ee95b08b56c9a76bbb4191fd614",
+    "qualification": "f9783b49f3fa05151c21c1aa2a8677e0fa9b41f54c9471d16475aba4177fdd91",
+    "restitution": "b37b501daa460a4ae58d66632934a86b35ee23d3a447087fce436939f138b0f5"
+   },
+   "sorties": {
+    "insuffisances": [],
+    "leviers_sans_effet": [],
+    "origine": {
+     "budget": "OBSERVE",
+     "prospects_qualifies": "HYPOTHESE"
+    },
+    "nature_du_calcul": {
+     "budget": "SIMULE",
+     "prospects_qualifies": "ESTIME"
+    },
+    "initial": {
+     "budget": 6000,
+     "prospects_qualifies": 70
+    },
+    "combinaisons": 125,
+    "explorees": 125,
+    "exploration": "COMPLETE",
+    "admissibles": 27,
+    "refus_par_contrainte": {
+     "budget-tenu": 53,
+     "prospects-conserves": 44
+    },
+    "propositions": {
+     "meilleure-budget": {
+      "choix": {
+       "budget-partenaires": 4000,
+       "budget-salon": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 5000,
+        "avant": 6000,
+        "ecart": -1000,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "€"
+       },
+       "prospects_qualifies": {
+        "apres": 75,
+        "avant": 70,
+        "ecart": 5,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "prospects"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "budget",
+       "prospects_qualifies"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "meilleure-prospects_qualifies": {
+      "choix": {
+       "budget-courriel": 2000,
+       "budget-partenaires": 4000,
+       "budget-salon": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 6000,
+        "avant": 6000,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "€"
+       },
+       "prospects_qualifies": {
+        "apres": 90,
+        "avant": 70,
+        "ecart": 20,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "prospects"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "prospects_qualifies"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "refusee-budget": {
+      "choix": {
+       "budget-courriel": 0,
+       "budget-partenaires": 0,
+       "budget-salon": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 0,
+        "avant": 6000,
+        "ecart": -6000,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "€"
+       },
+       "prospects_qualifies": {
+        "apres": 0,
+        "avant": 70,
+        "ecart": -70,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "prospects"
+       }
+      },
+      "refus": [
+       "prospects-conserves"
+      ],
+      "ameliore": [
+       "budget"
+      ],
+      "degrade": [
+       "prospects_qualifies"
+      ],
+      "dominee_par": []
+     },
+     "refusee-prospects_qualifies": {
+      "choix": {
+       "budget-courriel": 4000,
+       "budget-partenaires": 4000
+      },
+      "effets": {
+       "budget": {
+        "apres": 12000,
+        "avant": 6000,
+        "ecart": 6000,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "€"
+       },
+       "prospects_qualifies": {
+        "apres": 160,
+        "avant": 70,
+        "ecart": 90,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "prospects"
+       }
+      },
+      "refus": [
+       "budget-tenu"
+      ],
+      "ameliore": [
+       "prospects_qualifies"
+      ],
+      "degrade": [
+       "budget"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-budget",
+     "meilleure-prospects_qualifies"
+    ],
+    "arbitrages": [
+     {
+      "de": "meilleure-budget",
+      "ecarts": {
+       "budget": 1000,
+       "prospects_qualifies": 15
+      },
+      "objectifs": [
+       "budget",
+       "prospects_qualifies"
+      ],
+      "vers": "meilleure-prospects_qualifies"
+     }
+    ],
+    "arbitrages_total": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "8185e4fe419af5611ee9c7212666848b9bb05fd69c72b31b8070b6a65270ffc4",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 2
+    },
+    "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_OU_ESTIME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/financier": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "fb03ac8859fc6b7e64c8a4b00ab5481142a01b796e0fb9af9d1c3c484677cd58"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0359,
+    "contraintes": 0.0203,
+    "diagnostic": 0.0186,
+    "lire-factures": 1.3081,
+    "mesure": 0.0056,
+    "observation": 1.8298,
+    "propositions": 0.028,
+    "qualification": 0.0083,
+    "restitution": 0.0021
+   },
+   "resultats_sha256": {
+    "comparaison": "92780796df313a0d30ec1013f34fa05dbfd495746541940db552b28ebb840fbf",
+    "contraintes": "a3209ac31947d2e09dfcc06d5506814c38e1aae2c87daa1ac8a34f4d112ddb65",
+    "diagnostic": "46d3a59fdf80facd77d7399f7801ad150c312b21439c008b4a5d71afbc2f5598",
+    "lire-factures": "00cbca2b248cd8cd73cd7d7800b0b6dceec78421b8555e0336b142b58a723c9f",
+    "mesure": "0118e3da771e283842051e776923739bc0e3165e88948df7fbcf84e430e83ed6",
+    "observation": "0b154c926ab0ff931561fbdc1ad3c41e0f6b259e4f67cff871f80e335a340ab7",
+    "propositions": "62c5d741f724a93a3e869c2fccd053b2396cef76b7048b52ec30a67b6801f938",
+    "qualification": "2ab4a4ca57b2c5d5be03c9997a3bb8a01e9660c99f94583a8c10e36ccfbd5427",
+    "restitution": "fb03ac8859fc6b7e64c8a4b00ab5481142a01b796e0fb9af9d1c3c484677cd58"
+   },
+   "sorties": {
+    "insuffisances": [
+     {
+      "attendu": 0,
+      "contrainte": "aucune-penalite",
+      "indicateur": "penalites",
+      "origine": "OBSERVE",
+      "regle": "au_plus",
+      "valeur": 50
+     }
+    ],
+    "leviers_sans_effet": [],
+    "origine": {
+     "penalites": "OBSERVE",
+     "sorties_avant_j15": "OBSERVE"
+    },
+    "nature_du_calcul": {
+     "penalites": "SIMULE",
+     "sorties_avant_j15": "SIMULE"
+    },
+    "initial": {
+     "penalites": 50,
+     "sorties_avant_j15": 10500
+    },
+    "combinaisons": 320,
+    "explorees": 320,
+    "exploration": "COMPLETE",
+    "admissibles": 24,
+    "refus_par_contrainte": {
+     "aucune-penalite": 296
+    },
+    "propositions": {
+     "meilleure-penalites": {
+      "choix": {
+       "paiement_j-conseil": 30,
+       "paiement_j-energie": 15,
+       "paiement_j-matieres": 30
+      },
+      "effets": {
+       "penalites": {
+        "apres": 0,
+        "avant": 50,
+        "ecart": -50,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "€"
+       },
+       "sorties_avant_j15": {
+        "apres": 4200,
+        "avant": 10500,
+        "ecart": -6300,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "€"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "penalites",
+       "sorties_avant_j15"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "refusee-sorties_avant_j15": {
+      "choix": {
+       "paiement_j-conseil": 30,
+       "paiement_j-loyer": 30,
+       "paiement_j-matieres": 30
+      },
+      "effets": {
+       "penalites": {
+        "apres": 800,
+        "avant": 50,
+        "ecart": 750,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "€"
+       },
+       "sorties_avant_j15": {
+        "apres": 0,
+        "avant": 10500,
+        "ecart": -10500,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "€"
+       }
+      },
+      "refus": [
+       "aucune-penalite"
+      ],
+      "ameliore": [
+       "sorties_avant_j15"
+      ],
+      "degrade": [
+       "penalites"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-penalites"
+    ],
+    "arbitrages": [],
+    "arbitrages_total": 0,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "6efbbc88e0fdc15c9f1252056cae91688b5e47966983dc235e5a70bb65b7687a",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 1
+    },
+    "controle": {
+     "meilleure-penalites": {
+      "apres": {
+       "penalites": 0,
+       "sorties_avant_j15": 4500
+      },
+      "avant": {
+       "penalites": 60,
+       "sorties_avant_j15": 11000
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     }
+    },
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_ET_CONFIRME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/humain": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 10
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "41c21b77525a7d1d871aa6f757fb2c26de937d8e7645d00a027f203395727ab3"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0101,
+    "contraintes": 0.0073,
+    "diagnostic": 0.0305,
+    "lire-gardes": 1.2304,
+    "lire-personnes": 1.2309,
+    "mesure": 0.002,
+    "observation": 4.0176,
+    "propositions": 0.0152,
+    "qualification": 0.0366,
+    "restitution": 0.002
+   },
+   "resultats_sha256": {
+    "comparaison": "8140e4c70cbc6cb77b0b23be416e8d741127abeeaaff8126b1e7bdf9d471c884",
+    "contraintes": "b767b6e574893ad439d3fdb958e8044aaeb8ac9ba3615a0018da659772ea6250",
+    "diagnostic": "d1cb9fdbd822e4317c04f7d7d5889bc97ce5b3ba928bf358a1859f9941084a71",
+    "lire-gardes": "ba19d2086bca68fc6f3f9232be62c193df61b63473247fc44e34168add2912cb",
+    "lire-personnes": "22239d75551882b9ef9cd15e455f499513b58afbe853ba545cf7564c1a57f03e",
+    "mesure": "d1b79221f6a60c39e1e44f79c9e942789bd9806bf83b7ac4075645cad0b6cbe3",
+    "observation": "c3d103f401c4f0d8cd658a807806bfc9c7aa9c234122d6fd63b4dff2b676de8b",
+    "propositions": "1f6dcdac12377d49d2a7650d38a17c724b95c2cd436d7bb273d4cc8dab249662",
+    "qualification": "f8db829fefd7ae139509bc044b26fc54f3eb0c9f20eb4fcb6e46939ab6c47133",
+    "restitution": "41c21b77525a7d1d871aa6f757fb2c26de937d8e7645d00a027f203395727ab3"
+   },
+   "sorties": {
+    "insuffisances": [
+     {
+      "attendu": 0,
+      "contrainte": "temps-legal",
+      "indicateur": "depassements_legaux",
+      "origine": "OBSERVE",
+      "regle": "au_plus",
+      "valeur": 1
+     }
+    ],
+    "leviers_sans_effet": [],
+    "origine": {
+     "depassements_legaux": "OBSERVE",
+     "ecart_d_heures": "OBSERVE",
+     "nuits_non_souhaitees": "OBSERVE"
+    },
+    "nature_du_calcul": {
+     "depassements_legaux": "SIMULE",
+     "ecart_d_heures": "SIMULE",
+     "nuits_non_souhaitees": "SIMULE"
+    },
+    "initial": {
+     "depassements_legaux": 1,
+     "ecart_d_heures": 36,
+     "nuits_non_souhaitees": 3
+    },
+    "combinaisons": 81,
+    "explorees": 81,
+    "exploration": "COMPLETE",
+    "admissibles": 54,
+    "refus_par_contrainte": {
+     "temps-legal": 27
+    },
+    "propositions": {
+     "meilleure-depassements_legaux": {
+      "choix": {
+       "personne-jeudi": "noe",
+       "personne-mardi": "lin",
+       "personne-samedi": "lin"
+      },
+      "effets": {
+       "depassements_legaux": {
+        "apres": 0,
+        "avant": 1,
+        "ecart": -1,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "personnes"
+       },
+       "ecart_d_heures": {
+        "apres": 12,
+        "avant": 36,
+        "ecart": -24,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "h"
+       },
+       "nuits_non_souhaitees": {
+        "apres": 1,
+        "avant": 3,
+        "ecart": -2,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "nuits"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "depassements_legaux",
+       "ecart_d_heures",
+       "nuits_non_souhaitees"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "refusee-nuits_non_souhaitees": {
+      "choix": {
+       "personne-jeudi": "ada",
+       "personne-lundi": "lin",
+       "personne-mardi": "lin",
+       "personne-samedi": "lin"
+      },
+      "effets": {
+       "depassements_legaux": {
+        "apres": 1,
+        "avant": 1,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "personnes"
+       },
+       "ecart_d_heures": {
+        "apres": 36,
+        "avant": 36,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "h"
+       },
+       "nuits_non_souhaitees": {
+        "apres": 0,
+        "avant": 3,
+        "ecart": -3,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "nuits"
+       }
+      },
+      "refus": [
+       "temps-legal"
+      ],
+      "ameliore": [
+       "nuits_non_souhaitees"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-depassements_legaux"
+    ],
+    "arbitrages": [],
+    "arbitrages_total": 0,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "9677a125661c5805abb9cda638508103e635dd2960ee5b0d74e44b767f2f98d6",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 1
+    },
+    "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_OU_ESTIME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 10,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/logistique": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 10
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "328db96a90894d5eea9a13bf03c0ba769884f0bfe81231dbb4d3a220500f264f"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0036,
+    "contraintes": 0.0017,
+    "diagnostic": 0.0064,
+    "lire-distances": 1.3695,
+    "lire-livraisons": 1.1819,
+    "mesure": 0.0044,
+    "observation": 7.0508,
+    "propositions": 0.0342,
+    "qualification": 0.0169,
+    "restitution": 0.0022
+   },
+   "resultats_sha256": {
+    "comparaison": "7972e2ba5ca853dba8ad9a1e95b1c8b8cd0c307cf75fe13aefe88935893c4695",
+    "contraintes": "6c22430e8328520ac53da68d0753a0a3df40ed2c9a72d040a5f688fd66ccbb6e",
+    "diagnostic": "19ad8ef389f48454eabc964f78c10a09c834a25659bbc2bb457dd11a733a980f",
+    "lire-distances": "7998d7aa1970cf1d1f203aac20f70acaec1ae843134cb099e4296d088a4e7aad",
+    "lire-livraisons": "da6ba37408d4faf9c54952373c8731141471263f29b143e19354757e1229d2fa",
+    "mesure": "6cc8a69d7d15ce8a36ad7e32b040dd20df4339db30fb4102087e71320d4e5ef7",
+    "observation": "a1fa25352fef56b19d37e7bdc33315525ee7b9c10c5f17babef2281d54d09bb1",
+    "propositions": "56bd0f953fe7433f04f9bbf724a2ec951c54f65d623559bfaccf1bb79c972a9b",
+    "qualification": "2775e67d164b67f02b904b4a641d4402ecedc8f1ab1d90baafa5234d0d72c93c",
+    "restitution": "328db96a90894d5eea9a13bf03c0ba769884f0bfe81231dbb4d3a220500f264f"
+   },
+   "sorties": {
+    "insuffisances": [],
+    "leviers_sans_effet": [],
+    "origine": {
+     "depots_satures": "DECLARE",
+     "ecart_entre_depots": "DECLARE",
+     "kilometres": "OBSERVE"
+    },
+    "nature_du_calcul": {
+     "depots_satures": "SIMULE",
+     "ecart_entre_depots": "SIMULE",
+     "kilometres": "SIMULE"
+    },
+    "initial": {
+     "depots_satures": 0,
+     "ecart_entre_depots": 70,
+     "kilometres": 95
+    },
+    "combinaisons": 16,
+    "explorees": 16,
+    "exploration": "COMPLETE",
+    "admissibles": 6,
+    "refus_par_contrainte": {
+     "aucun-depot-sature": 9
+    },
+    "propositions": {
+     "meilleure-depots_satures": {
+      "choix": {
+       "depot-l1": "est"
+      },
+      "effets": {
+       "depots_satures": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "dépôts"
+       },
+       "ecart_entre_depots": {
+        "apres": 10,
+        "avant": 70,
+        "ecart": -60,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "colis"
+       },
+       "kilometres": {
+        "apres": 70,
+        "avant": 95,
+        "ecart": -25,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "km"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "ecart_entre_depots",
+       "kilometres"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "refusee-kilometres": {
+      "choix": {
+       "depot-l1": "est",
+       "depot-l2": "est"
+      },
+      "effets": {
+       "depots_satures": {
+        "apres": 1,
+        "avant": 0,
+        "ecart": 1,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "dépôts"
+       },
+       "ecart_entre_depots": {
+        "apres": 80,
+        "avant": 70,
+        "ecart": 10,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "colis"
+       },
+       "kilometres": {
+        "apres": 67,
+        "avant": 95,
+        "ecart": -28,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "km"
+       }
+      },
+      "refus": [
+       "aucun-depot-sature"
+      ],
+      "ameliore": [
+       "kilometres"
+      ],
+      "degrade": [
+       "depots_satures",
+       "ecart_entre_depots"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-depots_satures"
+    ],
+    "arbitrages": [],
+    "arbitrages_total": 0,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "fe435a286dd465c0d03cdd881399b8fa2072467b82c0b89b5f11137efa8efddb",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 1
+    },
+    "controle": {
+     "meilleure-depots_satures": {
+      "apres": {
+       "depots_satures": 0,
+       "ecart_entre_depots": 20,
+       "kilometres": 70
+      },
+      "avant": {
+       "depots_satures": 0,
+       "ecart_entre_depots": 72,
+       "kilometres": 95
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     }
+    },
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_ET_CONFIRME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 10,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/informatique": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "c01ff9febac107c17e782c9a89f5345e788e6086eace20ea2ebfed4578b58b0c"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0026,
+    "contraintes": 0.0232,
+    "diagnostic": 0.0532,
+    "executer-les-deux": 25.3874,
+    "mesure": 0.0021,
+    "observation": 5.5172,
+    "propositions": 0.0174,
+    "qualification": 0.0045,
+    "restitution": 0.0024
+   },
+   "resultats_sha256": {
+    "comparaison": "d8d671c05e064099cb0077ae8e9756644819a0cb0621ba2b9237e2d0b6bd6c95",
+    "contraintes": "ca46f7b6280ddf34bb99b98b4bc8f9a8cbbcbb05c981068fbf7927bf12258b86",
+    "diagnostic": "822814348e06604abf7e045e7f214836fef71fe1c871dc04de13acb118be8f8f",
+    "executer-les-deux": "a0afa1162686b1574825637b5438cf31576e1d110cb7fbc413fe140601f57293",
+    "mesure": "84df8c94702599be0cf1b0beea645ba75d76a0597c48e0227a98fb55a6eda0d0",
+    "observation": "3d67636605343147ba5fbbc457a53a4f21adb46b4193f0bb938dc2583fc76342",
+    "propositions": "ede003a404bbc8c0f931e506c727c32706576a7b62c0ddbcb02ef495c8519c91",
+    "qualification": "7ff228cd2b13de0ec99b6e3846a47aa72eeb56c7a5eba1fc0d5d7ca6dc3f349a",
+    "restitution": "c01ff9febac107c17e782c9a89f5345e788e6086eace20ea2ebfed4578b58b0c"
+   },
+   "sorties": {
+    "insuffisances": [],
+    "leviers_sans_effet": [],
+    "origine": {
+     "machines_allumees": "OBSERVE",
+     "marge_memoire_min": "OBSERVE"
+    },
+    "nature_du_calcul": {
+     "machines_allumees": "SIMULE",
+     "marge_memoire_min": "SIMULE"
+    },
+    "initial": {
+     "machines_allumees": 3,
+     "marge_memoire_min": 0
+    },
+    "combinaisons": 81,
+    "explorees": 81,
+    "exploration": "COMPLETE",
+    "admissibles": 25,
+    "refus_par_contrainte": {
+     "memoire-suffisante": 55
+    },
+    "propositions": {
+     "meilleure-machines_allumees": {
+      "choix": {
+       "machine-file": "m1",
+       "machine-rapports": "m1"
+      },
+      "effets": {
+       "machines_allumees": {
+        "apres": 2,
+        "avant": 3,
+        "ecart": -1,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "machines"
+       },
+       "marge_memoire_min": {
+        "apres": 4,
+        "avant": 0,
+        "ecart": 4,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "Go"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "machines_allumees",
+       "marge_memoire_min"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "refusee-machines_allumees": {
+      "choix": {
+       "machine-base": "m1",
+       "machine-file": "m1",
+       "machine-rapports": "m1"
+      },
+      "effets": {
+       "machines_allumees": {
+        "apres": 1,
+        "avant": 3,
+        "ecart": -2,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "machines"
+       },
+       "marge_memoire_min": {
+        "apres": -8,
+        "avant": 0,
+        "ecart": -8,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "Go"
+       }
+      },
+      "refus": [
+       "memoire-suffisante"
+      ],
+      "ameliore": [
+       "machines_allumees"
+      ],
+      "degrade": [
+       "marge_memoire_min"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-machines_allumees"
+    ],
+    "arbitrages": [],
+    "arbitrages_total": 0,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "4b321ff1ddaa26a31a431d16e5d6fbe5fc07d4b6c8b65bc4c813d5dfc073d56a",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 1
+    },
+    "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+    "executions_reelles": {
+     "parallele": {
+      "apres": 2.2685,
+      "avant": 4.1151,
+      "etape": "executer-les-deux",
+      "nature": "DEMONTRE",
+      "sortie_sha256": "a0afa1162686b1574825637b5438cf31576e1d110cb7fbc413fe140601f57293",
+      "unite": "s"
+     }
+    },
+    "nature_des_gains": {
+     "executions": {
+      "parallele": "DEMONTRE"
+     },
+     "propositions": "SIMULE_OU_ESTIME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/cognitif": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 10
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "3eef67a6a7a44133d2eb0f186cb91fbebf24773c70bab28de0340a91518cd158"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0042,
+    "contraintes": 0.0034,
+    "diagnostic": 0.029,
+    "lire-demandes": 2.004,
+    "lire-modes": 1.7536,
+    "mesure": 0.0023,
+    "observation": 4.6571,
+    "propositions": 0.0067,
+    "qualification": 0.0214,
+    "restitution": 0.002
+   },
+   "resultats_sha256": {
+    "comparaison": "3866a580d27c6d6dbbda58e2790e7154a2c5a482358cbfdff1beae6beac5a191",
+    "contraintes": "ab4c1b80cf8a0b5c2db06c9b1b7980bec142453d120e6ee42eed51259aff2709",
+    "diagnostic": "5e9262ab1a714989523c49d19d4148687540507c4ebb3b2c2e981ab17874ce19",
+    "lire-demandes": "501a46ddd6f7ca6e11d200373d39da7d48e71d2f7743e07471ebfda52a515a97",
+    "lire-modes": "ffcbd42c522b995192f366d8a80e995d52f888671c9476994bf80841718beb0b",
+    "mesure": "e5dbda3bd65d67b56ce1f074fc9d4e64a229c4a013d417fad9990cd1054fd47e",
+    "observation": "164d638f5bebdd5b5066656ebab3fea5cd146dadf1b5a83a5b763c9caa276222",
+    "propositions": "5337eeab8df21c16e4e1da93335b17e37c70fbec051718012a05f2b697fd77c9",
+    "qualification": "673b1a3ca1725d7540b0aa1f022271e498aff4c17ff4749376d8ed28aa8edb55",
+    "restitution": "3eef67a6a7a44133d2eb0f186cb91fbebf24773c70bab28de0340a91518cd158"
+   },
+   "sorties": {
+    "insuffisances": [],
+    "leviers_sans_effet": [],
+    "origine": {
+     "erreurs_attendues": "HYPOTHESE",
+     "minutes_humaines": "OBSERVE"
+    },
+    "nature_du_calcul": {
+     "erreurs_attendues": "ESTIME",
+     "minutes_humaines": "SIMULE"
+    },
+    "initial": {
+     "erreurs_attendues": 1.4,
+     "minutes_humaines": 2280
+    },
+    "combinaisons": 27,
+    "explorees": 27,
+    "exploration": "COMPLETE",
+    "admissibles": 6,
+    "refus_par_contrainte": {
+     "erreurs-tolerees": 20
+    },
+    "propositions": {
+     "meilleure-erreurs_attendues": {
+      "choix": {
+       "mode-routine": "assiste"
+      },
+      "effets": {
+       "erreurs_attendues": {
+        "apres": 1.6,
+        "avant": 1.4,
+        "ecart": 0.2,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "erreurs"
+       },
+       "minutes_humaines": {
+        "apres": 1480,
+        "avant": 2280,
+        "ecart": -800,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "minutes_humaines"
+      ],
+      "degrade": [
+       "erreurs_attendues"
+      ],
+      "dominee_par": []
+     },
+     "meilleure-minutes_humaines": {
+      "choix": {
+       "mode-reclamation": "assiste",
+       "mode-routine": "assiste"
+      },
+      "effets": {
+       "erreurs_attendues": {
+        "apres": 1.92,
+        "avant": 1.4,
+        "ecart": 0.52,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "erreurs"
+       },
+       "minutes_humaines": {
+        "apres": 1120,
+        "avant": 2280,
+        "ecart": -1160,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "minutes_humaines"
+      ],
+      "degrade": [
+       "erreurs_attendues"
+      ],
+      "dominee_par": []
+     },
+     "refusee-minutes_humaines": {
+      "choix": {
+       "mode-litige": "auto",
+       "mode-reclamation": "auto",
+       "mode-routine": "auto"
+      },
+      "effets": {
+       "erreurs_attendues": {
+        "apres": 8.4,
+        "avant": 1.4,
+        "ecart": 7,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "erreurs"
+       },
+       "minutes_humaines": {
+        "apres": 68,
+        "avant": 2280,
+        "ecart": -2212,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [
+       "erreurs-tolerees"
+      ],
+      "ameliore": [
+       "minutes_humaines"
+      ],
+      "degrade": [
+       "erreurs_attendues"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-erreurs_attendues",
+     "meilleure-minutes_humaines"
+    ],
+    "arbitrages": [
+     {
+      "de": "meilleure-erreurs_attendues",
+      "ecarts": {
+       "erreurs_attendues": 0.32,
+       "minutes_humaines": -360
+      },
+      "objectifs": [
+       "erreurs_attendues",
+       "minutes_humaines"
+      ],
+      "vers": "meilleure-minutes_humaines"
+     }
+    ],
+    "arbitrages_total": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "22624321efb7810b5464459e906a9d10755754b2b78a08fd07d2352c64eef5a2",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 2
+    },
+    "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_OU_ESTIME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 10,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/algorithmique": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "639c54d4ebbe30f871ba519d269bae73b6fd79ce63087517e775041d2fb79c69"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0141,
+    "contraintes": 0.0016,
+    "diagnostic": 5.9575,
+    "mesure": 0.0021,
+    "mesurer-versions": 18.33,
+    "observation": 4.2919,
+    "propositions": 0.0032,
+    "qualification": 0.0078,
+    "restitution": 0.0031
+   },
+   "resultats_sha256": {
+    "comparaison": "9ed783b983d3497c0bcb104ad1270f1beb08ae1056f6449f95c0187fc2342df6",
+    "contraintes": "3cc8ef4feb5d1c98346178f02f1cf1db9a69d34b7f09dd705d6b39032f6734b9",
+    "diagnostic": "def6da78cd70792117898d094eff80cec38e9c57907423cc0a177a66841487a5",
+    "mesure": "0cc58fe867d8a6c43b27f44d412daddb9ec0ae6727a98b76f5b7db3af75999b6",
+    "mesurer-versions": "fcc8c96c0e8be3ab41aa4254d39321e205f83e6908bec8476514da275aa88186",
+    "observation": "a8d8a1d9211d3c66c644da5d2f5e7b066cee0591664fed1801975d6c50cdab92",
+    "propositions": "0c05ef4707d8b2a8746f4da8ab7575cc70513178d97cdd06b54352496550fbfe",
+    "qualification": "70aec5f9f6690756b8818f6b466c71e7be5857615ca4f5d8f990f8e81c5673ef",
+    "restitution": "639c54d4ebbe30f871ba519d269bae73b6fd79ce63087517e775041d2fb79c69"
+   },
+   "sorties": {
+    "insuffisances": [],
+    "leviers_sans_effet": [],
+    "origine": {
+     "duree": "DECLARE",
+     "memoire": "DECLARE"
+    },
+    "nature_du_calcul": {
+     "duree": "SIMULE",
+     "memoire": "SIMULE"
+    },
+    "initial": {
+     "duree": 162025,
+     "memoire": 3240
+    },
+    "combinaisons": 3,
+    "explorees": 3,
+    "exploration": "COMPLETE",
+    "admissibles": 2,
+    "refus_par_contrainte": {},
+    "propositions": {
+     "meilleure-duree": {
+      "choix": {
+       "version-detection": "ensemble"
+      },
+      "effets": {
+       "duree": {
+        "apres": 19693,
+        "avant": 162025,
+        "ecart": -142332,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "ns"
+       },
+       "memoire": {
+        "apres": 12296,
+        "avant": 3240,
+        "ecart": 9056,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "o"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "duree"
+      ],
+      "degrade": [
+       "memoire"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-duree"
+    ],
+    "arbitrages": [],
+    "arbitrages_total": 0,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "c4040b4edf9d7355a3e256f4e1679984b6aa76d4b867a58aae04bb1d84d35b95",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 1
+    },
+    "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+    "executions_reelles": {
+     "ensemble": {
+      "apres": 19693,
+      "avant": 162025,
+      "etape": "mesurer-versions",
+      "nature": "DEMONTRE",
+      "sortie_sha256": "fcc8c96c0e8be3ab41aa4254d39321e205f83e6908bec8476514da275aa88186",
+      "unite": "ns"
+     }
+    },
+    "nature_des_gains": {
+     "executions": {
+      "ensemble": "DEMONTRE"
+     },
+     "propositions": "SIMULE_OU_ESTIME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/energetique": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "47d37c47d976ff6e845ed8a8c2b4195d789eaab67668e970df47f4f6bddc3ff1"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0083,
+    "contraintes": 0.022,
+    "diagnostic": 5.2888,
+    "lire-cycles": 2.0936,
+    "mesure": 0.0086,
+    "observation": 6.3591,
+    "propositions": 0.0336,
+    "qualification": 0.0155,
+    "restitution": 0.0024
+   },
+   "resultats_sha256": {
+    "comparaison": "590bc1d9cfd447ca5d236debe2ccfc5898eed6aa011af0049f3b70941564349e",
+    "contraintes": "0766d0a1cb82584d459ae3bec471f054341930dce67a6ca9ef5ee6b1ceb2b29b",
+    "diagnostic": "63eb7d7c9622ed096dc6d8013c0112a71ba6f00657fc0f09b4f7f66f925fd98c",
+    "lire-cycles": "b5a752e603c1126a72414385db02a00ee8810dd735d39b373da3c5521ca1f733",
+    "mesure": "f67575f6ac8c8192c101e4aa87a7fa45904bdec798be9bcefcd6dba1eff0d65a",
+    "observation": "436236aca73212b0f5840a9e03d53e918e99f11dff0374976d7c5cad148e489d",
+    "propositions": "8dc08d4f8f4a0ef80d60d7de601efac5b9d21b88061087065f0f7db0abd631ae",
+    "qualification": "ae031956b090b354de00c34180d3f4143fb8a6ff7fd42480afa2798ec60222e0",
+    "restitution": "47d37c47d976ff6e845ed8a8c2b4195d789eaab67668e970df47f4f6bddc3ff1"
+   },
+   "sorties": {
+    "insuffisances": [],
+    "leviers_sans_effet": [],
+    "origine": {
+     "cout": "HYPOTHESE",
+     "plages_saturees": "DECLARE",
+     "pointe": "OBSERVE"
+    },
+    "nature_du_calcul": {
+     "cout": "ESTIME",
+     "plages_saturees": "SIMULE",
+     "pointe": "SIMULE"
+    },
+    "initial": {
+     "cout": 36,
+     "plages_saturees": 0,
+     "pointe": 150
+    },
+    "combinaisons": 81,
+    "explorees": 81,
+    "exploration": "COMPLETE",
+    "admissibles": 37,
+    "refus_par_contrainte": {
+     "puissance-souscrite": 43
+    },
+    "propositions": {
+     "meilleure-cout": {
+      "choix": {
+       "plage-charge": "jour",
+       "plage-compresseur": "soir",
+       "plage-four": "nuit",
+       "plage-lavage": "soir"
+      },
+      "effets": {
+       "cout": {
+        "apres": 27.45,
+        "avant": 36,
+        "ecart": -8.55,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "€"
+       },
+       "plages_saturees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "plages"
+       },
+       "pointe": {
+        "apres": 80,
+        "avant": 150,
+        "ecart": -70,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "kWh"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "cout",
+       "pointe"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "refusee-cout": {
+      "choix": {
+       "plage-charge": "nuit",
+       "plage-compresseur": "nuit",
+       "plage-four": "nuit",
+       "plage-lavage": "nuit"
+      },
+      "effets": {
+       "cout": {
+        "apres": 21,
+        "avant": 36,
+        "ecart": -15,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "€"
+       },
+       "plages_saturees": {
+        "apres": 1,
+        "avant": 0,
+        "ecart": 1,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "plages"
+       },
+       "pointe": {
+        "apres": 175,
+        "avant": 150,
+        "ecart": 25,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "kWh"
+       }
+      },
+      "refus": [
+       "puissance-souscrite"
+      ],
+      "ameliore": [
+       "cout"
+      ],
+      "degrade": [
+       "plages_saturees",
+       "pointe"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-cout"
+    ],
+    "arbitrages": [],
+    "arbitrages_total": 0,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "95e09d2de9c6fb6f4978ee3fa00f2648e2526e9e591405f3509706f53365d7ac",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 1
+    },
+    "controle": {
+     "meilleure-cout": {
+      "apres": {
+       "cout": 28.5,
+       "plages_saturees": 0,
+       "pointe": 74
+      },
+      "avant": {
+       "cout": 36.48,
+       "plages_saturees": 0,
+       "pointe": 148
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     }
+    },
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_ET_CONFIRME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/environnemental": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "b077def111b2750030910703b6b74529ea2f7c3ed0b7f6e52df583164d19f377"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0061,
+    "contraintes": 0.0019,
+    "diagnostic": 0.0509,
+    "lire-trajets": 1.7982,
+    "mesure": 0.0058,
+    "observation": 9.1826,
+    "propositions": 0.0156,
+    "qualification": 6.5713,
+    "restitution": 0.009
+   },
+   "resultats_sha256": {
+    "comparaison": "28241fa44064c02cc3741366a24f39cbbc189f70086dff05911fd66793ec80c6",
+    "contraintes": "9c6b755dee988a261e2d625298a5de904c5ce61e733a3ed7c2ba1e1267601e81",
+    "diagnostic": "cb875b88e818fa363542d547e5949f286d4c97db39e551985ad767ce7c26cca2",
+    "lire-trajets": "d0203e36ef9be84904b43b07e749c781ae05c597abbba7262e2df3f4f4accedc",
+    "mesure": "4a11faa7c3a0a6c7c60483813a6797d0204a2c747179bd390138997a23495468",
+    "observation": "7c8fa82e7e856664112de108cae557981ac4df1326a26fcd06570c734e29c1bd",
+    "propositions": "4a99d9c703e160549216f2658d82f28e4eea7a3b470adb61f69842cf6630afdc",
+    "qualification": "ab211bfb19ef0cbe8a01d541d1d074c95b98c1cd4d677399f13514528a34f25d",
+    "restitution": "b077def111b2750030910703b6b74529ea2f7c3ed0b7f6e52df583164d19f377"
+   },
+   "sorties": {
+    "insuffisances": [],
+    "leviers_sans_effet": [],
+    "origine": {
+     "delais_manques": "DECLARE",
+     "emissions": "HYPOTHESE",
+     "jours_de_transport": "DECLARE"
+    },
+    "nature_du_calcul": {
+     "delais_manques": "SIMULE",
+     "emissions": "ESTIME",
+     "jours_de_transport": "SIMULE"
+    },
+    "initial": {
+     "delais_manques": 0,
+     "emissions": 360,
+     "jours_de_transport": 3
+    },
+    "combinaisons": 27,
+    "explorees": 27,
+    "exploration": "COMPLETE",
+    "admissibles": 5,
+    "refus_par_contrainte": {
+     "delais-tenus": 21
+    },
+    "propositions": {
+     "meilleure-delais_manques": {
+      "choix": {
+       "mode-anvers": "train",
+       "mode-milan": "train"
+      },
+      "effets": {
+       "delais_manques": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "trajets"
+       },
+       "emissions": {
+        "apres": 144,
+        "avant": 360,
+        "ecart": -216,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "kgCO2e"
+       },
+       "jours_de_transport": {
+        "apres": 7,
+        "avant": 3,
+        "ecart": 4,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "j"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "emissions"
+      ],
+      "degrade": [
+       "jours_de_transport"
+      ],
+      "dominee_par": []
+     },
+     "meilleure-jours_de_transport": {
+      "choix": {
+       "mode-anvers": "train"
+      },
+      "effets": {
+       "delais_manques": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "trajets"
+       },
+       "emissions": {
+        "apres": 240,
+        "avant": 360,
+        "ecart": -120,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "kgCO2e"
+       },
+       "jours_de_transport": {
+        "apres": 5,
+        "avant": 3,
+        "ecart": 2,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "j"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "emissions"
+      ],
+      "degrade": [
+       "jours_de_transport"
+      ],
+      "dominee_par": []
+     },
+     "refusee-emissions": {
+      "choix": {
+       "mode-anvers": "train",
+       "mode-lyon": "train",
+       "mode-milan": "train"
+      },
+      "effets": {
+       "delais_manques": {
+        "apres": 1,
+        "avant": 0,
+        "ecart": 1,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "trajets"
+       },
+       "emissions": {
+        "apres": 72,
+        "avant": 360,
+        "ecart": -288,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "kgCO2e"
+       },
+       "jours_de_transport": {
+        "apres": 9,
+        "avant": 3,
+        "ecart": 6,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "j"
+       }
+      },
+      "refus": [
+       "delais-tenus"
+      ],
+      "ameliore": [
+       "emissions"
+      ],
+      "degrade": [
+       "delais_manques",
+       "jours_de_transport"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "meilleure-delais_manques",
+     "meilleure-jours_de_transport"
+    ],
+    "arbitrages": [
+     {
+      "de": "meilleure-delais_manques",
+      "ecarts": {
+       "emissions": 96,
+       "jours_de_transport": -2
+      },
+      "objectifs": [
+       "emissions",
+       "jours_de_transport"
+      ],
+      "vers": "meilleure-jours_de_transport"
+     }
+    ],
+    "arbitrages_total": 1,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "f93d41b2bff689a70ccf7f542fc0de55b2f73822a346dd58b75069baefb9f117",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 2
+    },
+    "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_OU_ESTIME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/strategique": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "2da1b29a0f86f8da162f689e383c8f48b9f66a7ec5224561eb66d2e4c7bf7fee"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0294,
+    "contraintes": 0.0016,
+    "diagnostic": 0.0042,
+    "lire-projets": 3.9294,
+    "mesure": 0.0025,
+    "observation": 7.8795,
+    "propositions": 0.0226,
+    "qualification": 0.0331,
+    "restitution": 0.0082
+   },
+   "resultats_sha256": {
+    "comparaison": "40a8cf81be92e368f98542422c7e9fe4c38432892d048eae3f2a63bfa8616073",
+    "contraintes": "c40fcb08096f8e2b64053d147da42ca1d59c5dd765586787bc0f994d3ad1fa32",
+    "diagnostic": "fb4cdb642d55ca6e93fdab23f15d93126823c88b2b6697c158565961f0ede518",
+    "lire-projets": "508568dea5c60080b085361fe134f6f3179df828c74df9b2c9652bd3fea7bc7a",
+    "mesure": "df51808856a398065ad120719a7f172a8d50f727dd6ae9f9f45b62e95b6a326c",
+    "observation": "6816421a09f1cda65748488c29d9f6277ff10796c6f0f4fe96e4c767124e48bb",
+    "propositions": "f125e0b119dc9409ec3501f42918736453e2ecbe1157d48e650ae5c499bdbd5d",
+    "qualification": "fb35bab6dde04a2851a8ad9223ded2e2d0a86720ae944dc74652ff262ba4b434",
+    "restitution": "2da1b29a0f86f8da162f689e383c8f48b9f66a7ec5224561eb66d2e4c7bf7fee"
+   },
+   "sorties": {
+    "insuffisances": [
+     {
+      "attendu": 150,
+      "contrainte": "budget-annuel",
+      "indicateur": "budget",
+      "origine": "OBSERVE",
+      "regle": "au_plus",
+      "valeur": 160
+     }
+    ],
+    "leviers_sans_effet": [],
+    "origine": {
+     "budget": "OBSERVE",
+     "obligations_abandonnees": "OBSERVE",
+     "risque": "HYPOTHESE",
+     "valeur_attendue": "HYPOTHESE"
+    },
+    "nature_du_calcul": {
+     "budget": "SIMULE",
+     "obligations_abandonnees": "SIMULE",
+     "risque": "ESTIME",
+     "valeur_attendue": "ESTIME"
+    },
+    "initial": {
+     "budget": 160,
+     "obligations_abandonnees": 0,
+     "risque": 9,
+     "valeur_attendue": 190
+    },
+    "combinaisons": 32,
+    "explorees": 32,
+    "exploration": "COMPLETE",
+    "admissibles": 9,
+    "refus_par_contrainte": {
+     "budget-annuel": 9,
+     "obligations-tenues": 16
+    },
+    "propositions": {
+     "equilibre-3": {
+      "choix": {
+       "retenu-export": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 90,
+        "avant": 160,
+        "ecart": -70,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "k€"
+       },
+       "obligations_abandonnees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "projets"
+       },
+       "risque": {
+        "apres": 4,
+        "avant": 9,
+        "ecart": -5,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "points"
+       },
+       "valeur_attendue": {
+        "apres": 70,
+        "avant": 190,
+        "ecart": -120,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "k€"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "budget",
+       "risque"
+      ],
+      "degrade": [
+       "valeur_attendue"
+      ],
+      "dominee_par": []
+     },
+     "equilibre-4": {
+      "choix": {
+       "retenu-refonte": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 110,
+        "avant": 160,
+        "ecart": -50,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "k€"
+       },
+       "obligations_abandonnees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "projets"
+       },
+       "risque": {
+        "apres": 6,
+        "avant": 9,
+        "ecart": -3,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "points"
+       },
+       "valeur_attendue": {
+        "apres": 130,
+        "avant": 190,
+        "ecart": -60,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "k€"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "budget",
+       "risque"
+      ],
+      "degrade": [
+       "valeur_attendue"
+      ],
+      "dominee_par": []
+     },
+     "equilibre-5": {
+      "choix": {
+       "retenu-export": 0,
+       "retenu-formation": 1
+      },
+      "effets": {
+       "budget": {
+        "apres": 110,
+        "avant": 160,
+        "ecart": -50,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "k€"
+       },
+       "obligations_abandonnees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "projets"
+       },
+       "risque": {
+        "apres": 5,
+        "avant": 9,
+        "ecart": -4,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "points"
+       },
+       "valeur_attendue": {
+        "apres": 100,
+        "avant": 190,
+        "ecart": -90,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "k€"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "budget",
+       "risque"
+      ],
+      "degrade": [
+       "valeur_attendue"
+      ],
+      "dominee_par": []
+     },
+     "equilibre-6": {
+      "choix": {
+       "retenu-export": 0,
+       "retenu-recherche": 1,
+       "retenu-refonte": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 85,
+        "avant": 160,
+        "ecart": -75,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "k€"
+       },
+       "obligations_abandonnees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "projets"
+       },
+       "risque": {
+        "apres": 7,
+        "avant": 9,
+        "ecart": -2,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "points"
+       },
+       "valeur_attendue": {
+        "apres": 100,
+        "avant": 190,
+        "ecart": -90,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "k€"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "budget",
+       "risque"
+      ],
+      "degrade": [
+       "valeur_attendue"
+      ],
+      "dominee_par": []
+     },
+     "meilleure-budget": {
+      "choix": {
+       "retenu-export": 0,
+       "retenu-refonte": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 40,
+        "avant": 160,
+        "ecart": -120,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "k€"
+       },
+       "obligations_abandonnees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "projets"
+       },
+       "risque": {
+        "apres": 1,
+        "avant": 9,
+        "ecart": -8,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "points"
+       },
+       "valeur_attendue": {
+        "apres": 10,
+        "avant": 190,
+        "ecart": -180,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "k€"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "budget",
+       "risque"
+      ],
+      "degrade": [
+       "valeur_attendue"
+      ],
+      "dominee_par": []
+     },
+     "meilleure-valeur_attendue": {
+      "choix": {
+       "retenu-formation": 1,
+       "retenu-refonte": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 130,
+        "avant": 160,
+        "ecart": -30,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "k€"
+       },
+       "obligations_abandonnees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "projets"
+       },
+       "risque": {
+        "apres": 7,
+        "avant": 9,
+        "ecart": -2,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "points"
+       },
+       "valeur_attendue": {
+        "apres": 160,
+        "avant": 190,
+        "ecart": -30,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "k€"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "budget",
+       "risque"
+      ],
+      "degrade": [
+       "valeur_attendue"
+      ],
+      "dominee_par": []
+     },
+     "refusee-budget": {
+      "choix": {
+       "retenu-conformite": 0,
+       "retenu-export": 0,
+       "retenu-refonte": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 0,
+        "avant": 160,
+        "ecart": -160,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "k€"
+       },
+       "obligations_abandonnees": {
+        "apres": 1,
+        "avant": 0,
+        "ecart": 1,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "projets"
+       },
+       "risque": {
+        "apres": 0,
+        "avant": 9,
+        "ecart": -9,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "points"
+       },
+       "valeur_attendue": {
+        "apres": 0,
+        "avant": 190,
+        "ecart": -190,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "k€"
+       }
+      },
+      "refus": [
+       "obligations-tenues"
+      ],
+      "ameliore": [
+       "budget",
+       "risque"
+      ],
+      "degrade": [
+       "obligations_abandonnees",
+       "valeur_attendue"
+      ],
+      "dominee_par": []
+     },
+     "refusee-risque": {
+      "choix": {
+       "retenu-conformite": 0,
+       "retenu-export": 0,
+       "retenu-refonte": 0
+      },
+      "effets": {
+       "budget": {
+        "apres": 0,
+        "avant": 160,
+        "ecart": -160,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "k€"
+       },
+       "obligations_abandonnees": {
+        "apres": 1,
+        "avant": 0,
+        "ecart": 1,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "projets"
+       },
+       "risque": {
+        "apres": 0,
+        "avant": 9,
+        "ecart": -9,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "points"
+       },
+       "valeur_attendue": {
+        "apres": 0,
+        "avant": 190,
+        "ecart": -190,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "k€"
+       }
+      },
+      "refus": [
+       "obligations-tenues"
+      ],
+      "ameliore": [
+       "budget",
+       "risque"
+      ],
+      "degrade": [
+       "obligations_abandonnees",
+       "valeur_attendue"
+      ],
+      "dominee_par": []
+     },
+     "refusee-valeur_attendue": {
+      "choix": {
+       "retenu-formation": 1,
+       "retenu-recherche": 1
+      },
+      "effets": {
+       "budget": {
+        "apres": 225,
+        "avant": 160,
+        "ecart": 65,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "k€"
+       },
+       "obligations_abandonnees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "projets"
+       },
+       "risque": {
+        "apres": 16,
+        "avant": 9,
+        "ecart": 7,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "points"
+       },
+       "valeur_attendue": {
+        "apres": 310,
+        "avant": 190,
+        "ecart": 120,
+        "effet": "AMELIORE",
+        "nature": "ESTIME",
+        "unite": "k€"
+       }
+      },
+      "refus": [
+       "budget-annuel"
+      ],
+      "ameliore": [
+       "valeur_attendue"
+      ],
+      "degrade": [
+       "budget",
+       "risque"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "equilibre-3",
+     "equilibre-4",
+     "equilibre-5",
+     "equilibre-6",
+     "meilleure-budget",
+     "meilleure-valeur_attendue"
+    ],
+    "arbitrages": [
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "budget": -5,
+       "risque": 3
+      },
+      "objectifs": [
+       "budget",
+       "risque"
+      ],
+      "vers": "equilibre-6"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "budget": -25,
+       "risque": 1
+      },
+      "objectifs": [
+       "budget",
+       "risque"
+      ],
+      "vers": "equilibre-6"
+     },
+     {
+      "de": "equilibre-5",
+      "ecarts": {
+       "budget": -25,
+       "risque": 2
+      },
+      "objectifs": [
+       "budget",
+       "risque"
+      ],
+      "vers": "equilibre-6"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "budget": 20,
+       "valeur_attendue": 60
+      },
+      "objectifs": [
+       "budget",
+       "valeur_attendue"
+      ],
+      "vers": "equilibre-4"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "budget": 20,
+       "valeur_attendue": 30
+      },
+      "objectifs": [
+       "budget",
+       "valeur_attendue"
+      ],
+      "vers": "equilibre-5"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "budget": -50,
+       "valeur_attendue": -60
+      },
+      "objectifs": [
+       "budget",
+       "valeur_attendue"
+      ],
+      "vers": "meilleure-budget"
+     }
+    ],
+    "arbitrages_total": 27,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "05673b0c7648227d2daee4ad72996619845792756c15db8412b1ff88d48de9d0",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 6
+    },
+    "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_OU_ESTIME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "domaine/qualite": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 9
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "restitution": "af3e917d1a0022db1307ce85f6633b0b5e01f4ec1019f7a0862e9af3768d76fc"
+    }
+   },
+   "durees_s": {
+    "comparaison": 0.0052,
+    "contraintes": 0.0038,
+    "diagnostic": 0.0403,
+    "lire-controles": 2.5646,
+    "mesure": 0.0069,
+    "observation": 3.1383,
+    "propositions": 0.0125,
+    "qualification": 0.0152,
+    "restitution": 0.003
+   },
+   "resultats_sha256": {
+    "comparaison": "593370e5a762083e3ac82e25fe97f010d50ccc4f227333786775f58b96bd2e74",
+    "contraintes": "e14e890a951268e379a833493aa0cb17df97abf6eed4dd450a0bbfb1d41d49b7",
+    "diagnostic": "2cc8ff90079c7c47c49505bead3afc1eb1207a14e18adf820f2b29e19a573cab",
+    "lire-controles": "7a9434a3448c01a9daa27aa57430ca0c3468fab256432951e16bda41fe2bf448",
+    "mesure": "897526f9a75f4f357e642abbba38d8c2d3898a4ddc66cd4a3daca4dd54ffb53e",
+    "observation": "1f11c396b7ae4376b997ba89c752c40ac7f517319a826b1cf1a0238fe3988862",
+    "propositions": "6490fe26baa5be1a1cad229a96fd6a317aab5f8f86969f62e74747939221ca7a",
+    "qualification": "f435ec015f200c6913ffb35c225d78cb7a97a7ffb10a209f4f149c7d4c42cfdb",
+    "restitution": "af3e917d1a0022db1307ce85f6633b0b5e01f4ec1019f7a0862e9af3768d76fc"
+   },
+   "sorties": {
+    "insuffisances": [
+     {
+      "attendu": 12,
+      "contrainte": "defauts-toleres",
+      "indicateur": "defauts_livres",
+      "origine": "OBSERVE",
+      "regle": "au_plus",
+      "valeur": 28.8
+     }
+    ],
+    "leviers_sans_effet": [],
+    "origine": {
+     "defauts_livres": "OBSERVE",
+     "minutes_de_controle": "OBSERVE"
+    },
+    "nature_du_calcul": {
+     "defauts_livres": "SIMULE",
+     "minutes_de_controle": "SIMULE"
+    },
+    "initial": {
+     "defauts_livres": 28.8,
+     "minutes_de_controle": 2150
+    },
+    "combinaisons": 27,
+    "explorees": 27,
+    "exploration": "COMPLETE",
+    "admissibles": 9,
+    "refus_par_contrainte": {
+     "defauts-toleres": 18
+    },
+    "propositions": {
+     "equilibre-3": {
+      "choix": {
+       "taux-assemblage": 100,
+       "taux-expedition": 10,
+       "taux-reception": 100
+      },
+      "effets": {
+       "defauts_livres": {
+        "apres": 3.6,
+        "avant": 28.8,
+        "ecart": -25.2,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "défauts"
+       },
+       "minutes_de_controle": {
+        "apres": 1700,
+        "avant": 2150,
+        "ecart": -450,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "defauts_livres",
+       "minutes_de_controle"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "equilibre-4": {
+      "choix": {
+       "taux-assemblage": 100,
+       "taux-expedition": 50,
+       "taux-reception": 100
+      },
+      "effets": {
+       "defauts_livres": {
+        "apres": 2,
+        "avant": 28.8,
+        "ecart": -26.8,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "défauts"
+       },
+       "minutes_de_controle": {
+        "apres": 2500,
+        "avant": 2150,
+        "ecart": 350,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "defauts_livres"
+      ],
+      "degrade": [
+       "minutes_de_controle"
+      ],
+      "dominee_par": []
+     },
+     "meilleure-defauts_livres": {
+      "choix": {
+       "taux-assemblage": 100,
+       "taux-reception": 100
+      },
+      "effets": {
+       "defauts_livres": {
+        "apres": 0,
+        "avant": 28.8,
+        "ecart": -28.8,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "défauts"
+       },
+       "minutes_de_controle": {
+        "apres": 3500,
+        "avant": 2150,
+        "ecart": 1350,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "defauts_livres"
+      ],
+      "degrade": [
+       "minutes_de_controle"
+      ],
+      "dominee_par": []
+     },
+     "meilleure-minutes_de_controle": {
+      "choix": {
+       "taux-assemblage": 100,
+       "taux-expedition": 10,
+       "taux-reception": 50
+      },
+      "effets": {
+       "defauts_livres": {
+        "apres": 9.6,
+        "avant": 28.8,
+        "ecart": -19.2,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "défauts"
+       },
+       "minutes_de_controle": {
+        "apres": 1450,
+        "avant": 2150,
+        "ecart": -700,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [],
+      "ameliore": [
+       "defauts_livres",
+       "minutes_de_controle"
+      ],
+      "degrade": [],
+      "dominee_par": []
+     },
+     "refusee-minutes_de_controle": {
+      "choix": {
+       "taux-expedition": 10
+      },
+      "effets": {
+       "defauts_livres": {
+        "apres": 32.4,
+        "avant": 28.8,
+        "ecart": 3.6,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "défauts"
+       },
+       "minutes_de_controle": {
+        "apres": 350,
+        "avant": 2150,
+        "ecart": -1800,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "min"
+       }
+      },
+      "refus": [
+       "defauts-toleres"
+      ],
+      "ameliore": [
+       "minutes_de_controle"
+      ],
+      "degrade": [
+       "defauts_livres"
+      ],
+      "dominee_par": []
+     }
+    },
+    "utiles": [
+     "equilibre-3",
+     "equilibre-4",
+     "meilleure-defauts_livres",
+     "meilleure-minutes_de_controle"
+    ],
+    "arbitrages": [
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "defauts_livres": -1.6,
+       "minutes_de_controle": 800
+      },
+      "objectifs": [
+       "defauts_livres",
+       "minutes_de_controle"
+      ],
+      "vers": "equilibre-4"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "defauts_livres": -3.6,
+       "minutes_de_controle": 1800
+      },
+      "objectifs": [
+       "defauts_livres",
+       "minutes_de_controle"
+      ],
+      "vers": "meilleure-defauts_livres"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "defauts_livres": 6,
+       "minutes_de_controle": -250
+      },
+      "objectifs": [
+       "defauts_livres",
+       "minutes_de_controle"
+      ],
+      "vers": "meilleure-minutes_de_controle"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "defauts_livres": -2,
+       "minutes_de_controle": 1000
+      },
+      "objectifs": [
+       "defauts_livres",
+       "minutes_de_controle"
+      ],
+      "vers": "meilleure-defauts_livres"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "defauts_livres": 7.6,
+       "minutes_de_controle": -1050
+      },
+      "objectifs": [
+       "defauts_livres",
+       "minutes_de_controle"
+      ],
+      "vers": "meilleure-minutes_de_controle"
+     },
+     {
+      "de": "meilleure-defauts_livres",
+      "ecarts": {
+       "defauts_livres": 9.6,
+       "minutes_de_controle": -2050
+      },
+      "objectifs": [
+       "defauts_livres",
+       "minutes_de_controle"
+      ],
+      "vers": "meilleure-minutes_de_controle"
+     }
+    ],
+    "arbitrages_total": 6,
+    "verdict": "PROPOSITIONS_A_RELIRE",
+    "qualification": {
+     "contrat_sha256": "3ce7b05dba0f585df22c6c76b7467819de9cf5d01f113376a54bd7d8cc284d53",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 4
+    },
+    "controle": {
+     "equilibre-3": {
+      "apres": {
+       "defauts_livres": 4.95,
+       "minutes_de_controle": 1870
+      },
+      "avant": {
+       "defauts_livres": 33.66,
+       "minutes_de_controle": 2365
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     },
+     "equilibre-4": {
+      "apres": {
+       "defauts_livres": 2.75,
+       "minutes_de_controle": 2750
+      },
+      "avant": {
+       "defauts_livres": 33.66,
+       "minutes_de_controle": 2365
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     },
+     "meilleure-defauts_livres": {
+      "apres": {
+       "defauts_livres": 0,
+       "minutes_de_controle": 3850
+      },
+      "avant": {
+       "defauts_livres": 33.66,
+       "minutes_de_controle": 2365
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     },
+     "meilleure-minutes_de_controle": {
+      "apres": {
+       "defauts_livres": 10.45,
+       "minutes_de_controle": 1595
+      },
+      "avant": {
+       "defauts_livres": 33.66,
+       "minutes_de_controle": 2365
+      },
+      "contraintes_non_tenues": [],
+      "etat": "CONFIRME_SUR_LE_CONTROLE"
+     }
+    },
+    "executions_reelles": "AUCUNE",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_ET_CONFIRME"
+    }
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     3,
+     3
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 9,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/gestion/crm": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "609147a41f89ccb57995cbfc361c3409435fd52fe0691cf58ed5ba3e35e08c6f"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0048,
+    "construire": 22.9323,
+    "contrat": 0.2468,
+    "essayer": 1.0536,
+    "retenir": 0.005
+   },
+   "resultats_sha256": {
+    "choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+    "construire": "68df1439f2b2f3bc03e1b4f21a0d18eeacc1e6bea053267974b1ff6da69b20b6",
+    "contrat": "ddc5d457c6270f3014522fec3a02613727d21f914cc3a24d198151a40887a667",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "609147a41f89ccb57995cbfc361c3409435fd52fe0691cf58ed5ba3e35e08c6f",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "CONSTRUIRE",
+    "outils": [],
+    "ecartees": [
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 35,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "41f2e9d35eb6024b15118e3f6ab31c049e9b812d613629e61178efbed9ac7b58",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/gestion/projet": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "6b7c23763f00bfdbb0c0dc13703aab180091a4308b01db7d829066296ad25673"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0024,
+    "construire": 22.2002,
+    "contrat": 0.2338,
+    "essayer": 0.9323,
+    "retenir": 0.0096
+   },
+   "resultats_sha256": {
+    "choisir": "1ef14022ac730664f195b8ed86bd00bcdab10f644fb12687e9a77c3c97213402",
+    "construire": "084ebf0aa0b8986106cdd2af6ce236d6e8f7b4ef104fc092b673a79478128a0a",
+    "contrat": "d7e8da49560ffe59c8a5bd03999dcba079611eb4f96bc1302700d91b8349741a",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "6b7c23763f00bfdbb0c0dc13703aab180091a4308b01db7d829066296ad25673",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "CONSTRUIRE",
+    "outils": [],
+    "ecartees": [
+     {
+      "manque": [
+       "ENTITE:projet",
+       "ENTITE:tache",
+       "INDICATEUR:heures_faites",
+       "INDICATEUR:taches_par_personne"
+      ],
+      "outil": "crm",
+      "voie": "REUTILISER"
+     },
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 35,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "d1ad14ff99b54cbb5f6786b8868b463f2eda212005aa84a1907c5bcf3fc4084b",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/gestion/erp": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "COMPOSER",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "985b32c686c303709f1f66b475b51da725c005516f7417bc5ef17cc8ffa70bfd"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0159,
+    "construire": 22.8929,
+    "contrat": 0.5293,
+    "essayer": 1.1331,
+    "retenir": 0.01
+   },
+   "resultats_sha256": {
+    "choisir": "99d1507af9f6769b0f2e1734e56ba62ae71de2b3e674076468e8c341ba1386b9",
+    "construire": "aab2e98b283b2c4288f00d931610b8dd75f19cfd3b38cc1bb22862e0e82c0b77",
+    "contrat": "70c195c31f428bd01c7cbfe5c88b4cfd3ad32d1b79c7abfd91ef6d27087181cd",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "985b32c686c303709f1f66b475b51da725c005516f7417bc5ef17cc8ffa70bfd",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "COMPOSER",
+    "outils": [
+     "crm",
+     "stock"
+    ],
+    "ecartees": [],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 62,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "d2be39fa697f4befecbeba0972b321220ed99bcf16da6f8593fbbe2debf954f5",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/commerce/boutique": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "25f56e8a8683b790d3fb616b0a66628a0de9018bb625b95f2f9f1c12efc3ed76"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0024,
+    "construire": 18.2686,
+    "contrat": 0.0747,
+    "essayer": 0.5542,
+    "retenir": 0.0051
+   },
+   "resultats_sha256": {
+    "choisir": "88b75880fb3464f3655d584cd5e4e5923e20469cb1d3ddffd1f0372add57d385",
+    "construire": "05fe22c6b29cdd555857e315e91b88edb7fe7f7f21c926e305499cbeea55c0f5",
+    "contrat": "b5650a2bd8c211e7ae0c09dc1095bd852eb0f7d45aba39a60cb1e1dcbccbb105",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "25f56e8a8683b790d3fb616b0a66628a0de9018bb625b95f2f9f1c12efc3ed76",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "CONSTRUIRE",
+    "outils": [],
+    "ecartees": [
+     {
+      "manque": [
+       "ENTITE:panier",
+       "ENTITE:produit",
+       "INDICATEUR:panier_moyen",
+       "INDICATEUR:ventes"
+      ],
+      "outil": "crm",
+      "voie": "REUTILISER"
+     },
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 36,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "915b8fa81a1dc1677560289faa0414dc30c8853ea756f5058eee643c2e7fb6d2",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/finance/budget": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "32210a30a8376ca2ebd42d4294ec4218b2eaa31097ce3648adfa1345a78285a7"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0062,
+    "construire": 18.8452,
+    "contrat": 0.0944,
+    "essayer": 1.5304,
+    "retenir": 0.005
+   },
+   "resultats_sha256": {
+    "choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+    "construire": "c931b89f910b358b05e13caada017fc20ded032abe993d7a8719d550fc531b02",
+    "contrat": "4fb872c77042a68831fb493de8d47bac5906c48af9bc7c877a014a35890b24e0",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "32210a30a8376ca2ebd42d4294ec4218b2eaa31097ce3648adfa1345a78285a7",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "CONSTRUIRE",
+    "outils": [],
+    "ecartees": [
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 30,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "f577ed9cd7e54e175818e0e9b1c2960c92fd22ac4ac126d6f3f232f07dba2f07",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/rh/absences": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "a6134869a6409edc107a672f373d0d4a244474e26cf99b408e3c76d34687c8ca"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0066,
+    "construire": 18.703,
+    "contrat": 0.0651,
+    "essayer": 1.7392,
+    "retenir": 0.0098
+   },
+   "resultats_sha256": {
+    "choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+    "construire": "6339f6fb731f68600dfd0937be75b81d608cf91c7b4c2c6ecfec60128787d4fd",
+    "contrat": "380c2d73e009f77ffd91973fda4ba119defc30b0c519702bb1babd3e8da0fb5e",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "a6134869a6409edc107a672f373d0d4a244474e26cf99b408e3c76d34687c8ca",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "CONSTRUIRE",
+    "outils": [],
+    "ecartees": [
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 35,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "84c4012d5201c8ddc17a8e1828505247c62081c5b88d68a291b33ce649db5af6",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/logistique/stock": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "083a58f79ebf97e00af924fe85bfe2fa0c91be7a0de78544c4bdd980bbd01c5b"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0018,
+    "construire": 15.5149,
+    "contrat": 0.0577,
+    "essayer": 1.5113,
+    "retenir": 0.0195
+   },
+   "resultats_sha256": {
+    "choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+    "construire": "810e3da52afe18a4f57066853e95e5408b27131fcb0da3827308c9e654bc2c9b",
+    "contrat": "361c28c2052e0876331c07ceae2a41c86456ef15b6c5905e254f58f8d8aff87c",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "083a58f79ebf97e00af924fe85bfe2fa0c91be7a0de78544c4bdd980bbd01c5b",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "CONSTRUIRE",
+    "outils": [],
+    "ecartees": [
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 33,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "a4f9d395e5d89095c94bb9ee2deeddc862e80988fba7a0f4a46fb498b86be8b8",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/logistique/entrepot": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "ADAPTER",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "2dfc28395611756523362c8e87ffa6bd3fa6bf96dbe9ffe1c0af874ba8dac0bd"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0027,
+    "construire": 18.5767,
+    "contrat": 0.1856,
+    "essayer": 1.1786,
+    "retenir": 0.0125
+   },
+   "resultats_sha256": {
+    "choisir": "597946a212d544742a987dbef905afa02d836d9ce8ec864fae7e37767c2d26a9",
+    "construire": "2d834a23bda14e862c0dd9d8be4ef8b1e21e37e53cd463407233007f91b96014",
+    "contrat": "bc8b65c69c87a69a06a9dc720947d8c7d09d926abb67dfd24f90f2310257d977",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "2dfc28395611756523362c8e87ffa6bd3fa6bf96dbe9ffe1c0af874ba8dac0bd",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "ADAPTER",
+    "outils": [
+     "stock"
+    ],
+    "ecartees": [
+     {
+      "manque": [
+       "ENTITE:emplacement",
+       "ENTITE:prelevement",
+       "INDICATEUR_REDEFINI:sorties_servies",
+       "INDICATEUR_REDEFINI:unites_en_stock"
+      ],
+      "outil": "stock",
+      "voie": "REUTILISER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 34,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "b65e2a2699c10e5b8b68c221ef18f13b0b8e986a3890d0406b9e7ce8a0bf5a78",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/communication/messages": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "ed738407096f17e1778c222d6dec03d7aa17af27a1ec730bfad29252198ba386"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0055,
+    "construire": 16.7272,
+    "contrat": 0.0459,
+    "essayer": 0.8271,
+    "retenir": 0.0066
+   },
+   "resultats_sha256": {
+    "choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+    "construire": "77c4a1a6455893f2669ddffa1c70b08eafdeb9b8bd467a4fd931b55445e4521a",
+    "contrat": "aa5bc74a730c06315aea0c1f228f8d431892d1cd67f406224c846da0e9ecc62a",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "ed738407096f17e1778c222d6dec03d7aa17af27a1ec730bfad29252198ba386",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "CONSTRUIRE",
+    "outils": [],
+    "ecartees": [
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 33,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "b75b3c66ae6f2c58857d1f2d81aa3376b7c930165cde148df8ac7940f76cf4f4",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/communication/envoi": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 2,
+    "IGNOREE": 6
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "IMPOSSIBLE",
+      "tenue": true
+     },
+     {
+      "etape": "refuser",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "refuser": "9d4729eefee936fb7037520cffd405d5fcf68e4e9856fcc72491ecad7ba13ad4"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0062,
+    "refuser": 0.0059
+   },
+   "resultats_sha256": {
+    "choisir": "0616e506f423c5adcaae2a1992444188ac046f2e459f3f4fd605518563043cfd",
+    "construire": null,
+    "contrat": null,
+    "essayer": null,
+    "refuser": "9d4729eefee936fb7037520cffd405d5fcf68e4e9856fcc72491ecad7ba13ad4",
+    "reprendre": null,
+    "retenir": null,
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "IMPOSSIBLE",
+    "outils": [],
+    "ecartees": [],
+    "motif": "IMPOSSIBLE_EN_LABORATOIRE:envoyer un message : exige un effet réel, réservé à KX108",
+    "classe": null,
+    "cas_tires_du_contrat": 0,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": null,
+    "chaine": [],
+    "essais_d_usage": null,
+    "isolation": null
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/ia/agents": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "1fb67953f8782f47988febe3c0f6bff5d979bdcc5226a80c5f7c5ca34572a4ca"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.015,
+    "construire": 14.7388,
+    "contrat": 0.0714,
+    "essayer": 0.9391,
+    "retenir": 0.0106
+   },
+   "resultats_sha256": {
+    "choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+    "construire": "05cec24b53892e17416700f553500c8cac0bc6aaad5798befb3afeefd9cce16b",
+    "contrat": "a17c62ba710a01f069e9cb36e471d8534d98d9c0a78101b441aa106a5c08719b",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "1fb67953f8782f47988febe3c0f6bff5d979bdcc5226a80c5f7c5ca34572a4ca",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "CONSTRUIRE",
+    "outils": [],
+    "ecartees": [
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 34,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "9a1f165aa4d11424d8380cd4d18d7a41bf341ed7f4eb52cf7dec08c7c0678bba",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/maintenance/maintenance-1": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "a67fff5bef2c2d21b54e6c70ca3be9bece79327afff1d37b8711180054599f8d"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.0016,
+    "construire": 15.7237,
+    "contrat": 0.0343,
+    "essayer": 0.5569,
+    "retenir": 0.0166
+   },
+   "resultats_sha256": {
+    "choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+    "construire": "a109756ab868c81a03e4adad1b643f47bcaa72199f259c6a08e0fd84d239d0f4",
+    "contrat": "5274a7aa0567226da47c9f21e99c5bee93361c93314c639c28d39546a92a01c9",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "a67fff5bef2c2d21b54e6c70ca3be9bece79327afff1d37b8711180054599f8d",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "CONSTRUIRE",
+    "outils": [],
+    "ecartees": [
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 27,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "5532bab6f903625a0d09caf35663406348bb6f4b9df7492301883b3a4da9c33d",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/maintenance/maintenance-2": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 5,
+    "IGNOREE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "EVOLUER",
+      "tenue": true
+     },
+     {
+      "etape": "retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir": "90850f9f422a9e156979c9000da2c94a52c6daffbdc69a6491af38ee7bf2e36d"
+    }
+   },
+   "durees_s": {
+    "choisir": 0.002,
+    "construire": 15.4564,
+    "contrat": 0.1142,
+    "essayer": 0.6592,
+    "retenir": 0.0057
+   },
+   "resultats_sha256": {
+    "choisir": "7cb34820af8e701c70b298d1a444fbbeb864508a0176d405f19cc624947c24ab",
+    "construire": "44507867041d60a511e873f4d2add33e42dee75d1b8da9ab7d7effd96162d1d5",
+    "contrat": "30c1e34c6bcd756e35c5fb56e09e5b4122f657d20816d7683d3c36998aeb8f41",
+    "essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "refuser": null,
+    "reprendre": null,
+    "retenir": "90850f9f422a9e156979c9000da2c94a52c6daffbdc69a6491af38ee7bf2e36d",
+    "retenir-existant": null
+   },
+   "sorties": {
+    "voie": "EVOLUER",
+    "outils": [
+     "maintenance-1"
+    ],
+    "ecartees": [
+     {
+      "manque": [
+       "CHAMP:equipement.criticite",
+       "CHAMP:intervention.piece",
+       "ETAT:intervention.reportee",
+       "INDICATEUR:par_criticite"
+      ],
+      "outil": "maintenance-1",
+      "voie": "REUTILISER"
+     }
+    ],
+    "motif": null,
+    "classe": "APPLICATION",
+    "cas_tires_du_contrat": 37,
+    "difference": {
+     "ajouts": [
+      "CHAMP:equipement.criticite",
+      "CHAMP:intervention.piece",
+      "ETAT:intervention.reportee",
+      "INDICATEUR:par_criticite",
+      "PASSAGE:intervention:prevue->reportee",
+      "PASSAGE:intervention:reportee->faite"
+     ],
+     "conflits": [],
+     "defauts": {
+      "equipement": {
+       "criticite": "normale"
+      }
+     },
+     "pertes": [],
+     "pertes_acceptees": []
+    },
+    "reparation": null,
+    "candidat_sha256": "9ce067fe4f731e2b383d323c6d634a68da9d5ed92f9d7b5847c8e0b103241281",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/maintenance/maintenance-bis": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 3,
+    "IGNOREE": 5
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "choisir",
+      "champ": "voie",
+      "egal": "REUTILISER",
+      "tenue": true
+     },
+     {
+      "etape": "retenir-existant",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "retenir-existant": "3bb8ed8bce48c1a0037318cb50799be6570b296faa4760b8aa11791fa8361d3d"
+    }
+   },
+   "durees_s": {
+    "choisir": 1.0169,
+    "reprendre": 0.8641,
+    "retenir-existant": 0.0046
+   },
+   "resultats_sha256": {
+    "choisir": "60d9f87dd2042682cdfa596691a33403fb6c8f6379653e695f93dc1af2f468b0",
+    "construire": null,
+    "contrat": null,
+    "essayer": null,
+    "refuser": null,
+    "reprendre": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "retenir": null,
+    "retenir-existant": "3bb8ed8bce48c1a0037318cb50799be6570b296faa4760b8aa11791fa8361d3d"
+   },
+   "sorties": {
+    "voie": "REUTILISER",
+    "outils": [
+     "maintenance-1"
+    ],
+    "ecartees": [],
+    "motif": null,
+    "classe": null,
+    "cas_tires_du_contrat": 0,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": null,
+    "chaine": [],
+    "essais_d_usage": 2,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     2,
+     2
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 8,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/developpement/reparation-decouverte": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "construire",
+      "tenue": true
+     },
+     {
+      "etape": "essayer",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "construire": "6139060d731effb77dfba7dc45c7addde292a4459d7445f4f74da24646d1e812"
+    }
+   },
+   "durees_s": {
+    "construire": 11.1704,
+    "contrat": 1.2045,
+    "essayer": 0.7053
+   },
+   "resultats_sha256": {
+    "construire": "6139060d731effb77dfba7dc45c7addde292a4459d7445f4f74da24646d1e812",
+    "contrat": "6f44c784923d8df55af004a3d9540b836954484926013ba68c53c01c07e26047",
+    "essayer": "ddb39c23c46c9911b8acfd02e913135bf178c5a607dc91dd4b99d97e15da6c93"
+   },
+   "sorties": {
+    "voie": null,
+    "outils": null,
+    "ecartees": null,
+    "motif": null,
+    "classe": "REPARER",
+    "cas_tires_du_contrat": 3,
+    "difference": null,
+    "reparation": {
+     "essayees": 4,
+     "etat": "REPARATION_CANDIDATE",
+     "limite": "correcte sur les cas fournis ; au-delà, rien n'est démontré",
+     "modification": "operateur@8",
+     "origine_de_la_reparation": "DECOUVERTE",
+     "raisons": []
+    },
+    "candidat_sha256": "03047c002b3760fe6c14e97ff8620d8c43dfb1fad3842a0925387f84b496f78a",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 3,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     1,
+     1
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 3,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/developpement/reparation-fournie": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "construire",
+      "tenue": true
+     },
+     {
+      "etape": "essayer",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "construire": "335ddade82e1fc1ba251805d9aaf39e34cbb27f133472ff906dd3cb6958d5376"
+    }
+   },
+   "durees_s": {
+    "construire": 11.6847,
+    "contrat": 1.1485,
+    "essayer": 0.3815
+   },
+   "resultats_sha256": {
+    "construire": "335ddade82e1fc1ba251805d9aaf39e34cbb27f133472ff906dd3cb6958d5376",
+    "contrat": "151b86d623412c3e6358943ddaf663d1049b932a16a00586afd4337cfafbbf4d",
+    "essayer": "ddb39c23c46c9911b8acfd02e913135bf178c5a607dc91dd4b99d97e15da6c93"
+   },
+   "sorties": {
+    "voie": null,
+    "outils": null,
+    "ecartees": null,
+    "motif": null,
+    "classe": "REPARER",
+    "cas_tires_du_contrat": 3,
+    "difference": null,
+    "reparation": {
+     "essayees": 1,
+     "etat": "REPARATION_CANDIDATE",
+     "limite": "correcte sur les cas fournis ; au-delà, rien n'est démontré",
+     "modification": "proposition",
+     "origine_de_la_reparation": "FOURNIE",
+     "raisons": [],
+     "trouvees_par_p1": []
+    },
+    "candidat_sha256": "87aa5b41198a56149dc96d94d289b2239cf2bd224a236bd88289da0476008ffe",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 3,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     1,
+     1
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 3,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/analyse/lecture-de-mesures": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "construire",
+      "tenue": true
+     },
+     {
+      "etape": "essayer",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "construire": "93385afcfb27d35acefa9b47baa3bf99afcbef7e5d87ab5c80e3368cedd86f6a"
+    }
+   },
+   "durees_s": {
+    "construire": 10.9577,
+    "contrat": 0.0174,
+    "essayer": 0.6058
+   },
+   "resultats_sha256": {
+    "construire": "93385afcfb27d35acefa9b47baa3bf99afcbef7e5d87ab5c80e3368cedd86f6a",
+    "contrat": "d379f6884c6acda30ebdafb67ae545c4e5bff986f80fbe003dcf86ec20efcd17",
+    "essayer": "634217d73c8aee652aa951142b309148bf4b9d47387a9552753604880481719e"
+   },
+   "sorties": {
+    "voie": null,
+    "outils": null,
+    "ecartees": null,
+    "motif": null,
+    "classe": "ADAPTER_DONNEES",
+    "cas_tires_du_contrat": 14,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "080d48e8982f97e8c92188fe9159362f840de2f0c32eebd29766a2570f270f77",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 1,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     1,
+     1
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 3,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  },
+  "famille/automatisation/enchainement": {
+   "etat": "TERMINEE",
+   "arret": null,
+   "etapes": {
+    "FAITE": 3
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "construire",
+      "tenue": true
+     },
+     {
+      "etape": "essayer",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "construire": "64a3efb2739c5ef26e18422cc505622fa2f02cd6109dbf551202ca3ad5595362"
+    }
+   },
+   "durees_s": {
+    "construire": 9.2889,
+    "contrat": 0.0175,
+    "essayer": 0.3639
+   },
+   "resultats_sha256": {
+    "construire": "64a3efb2739c5ef26e18422cc505622fa2f02cd6109dbf551202ca3ad5595362",
+    "contrat": "7d41aa5bb461e7c3efb602083d5543f91112609cc0b4bda13e313b88e87219f2",
+    "essayer": "634217d73c8aee652aa951142b309148bf4b9d47387a9552753604880481719e"
+   },
+   "sorties": {
+    "voie": null,
+    "outils": null,
+    "ecartees": null,
+    "motif": null,
+    "classe": "PLANIFIER",
+    "cas_tires_du_contrat": 10,
+    "difference": null,
+    "reparation": null,
+    "candidat_sha256": "eb8c19082f4d2eed1d3f6bbf09e82cc0c0d6480baec07850c4b7d92c5073ef86",
+    "chaine": [
+     "EXPRIMER ET TRADUIRE",
+     "COMPOSER LES CAPACITES",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION",
+     "WORKFLOW",
+     "CONTRATS DE MISSION",
+     "RESSOURCES",
+     "CONSTITUTION",
+     "ANALYSER LE CANDIDAT",
+     "CONTRACTUALISER",
+     "GOUVERNER LE MANDAT",
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU",
+     "SEPARATION PRE / ACT / POST",
+     "RESPONSABILITES CAUSALES",
+     "AVIS SIGMA",
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)",
+     "MEMOIRE FRACTALE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ],
+    "essais_d_usage": 1,
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet"
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     1,
+     1
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 3,
+    "operations_metier": 0,
+    "pertes": []
+   }
+  }
+ },
+ "decisions_fictives": 27,
+ "travailleurs": 3,
+ "duree_s": 312.9,
+ "preuves": {
+  "objets_verifies": 824,
+  "journal": 689,
+  "tete": "5f4ed87b2f67e45da948a4594c04777cbbe273a81abb1f83b4c0e0b5cc41cad8",
+  "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+ },
+ "taille_base_o": 11252150
+}

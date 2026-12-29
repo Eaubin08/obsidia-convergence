@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import json
 import sqlite3
+from contextlib import contextmanager
 
 import obsidia_p1_governance_depth_v1 as D
 import obsidia_p1_native_organs_v1 as N
@@ -83,6 +84,9 @@ def mandat(org: dict, at: str, requis: str, acteur: str, delegation: str | None 
 
 def droits(org: dict, at: str, t: dict) -> list[str]:
     """Appelé par le service pour chaque étape, à la création, avant l'exécution et par l'ordonnanceur : une révocation arrête la mission avant l'opération."""
+    if t.get("fonction") == "connecteur.appeler":                              # un connecteur se tient, comme une opération métier, d'un mandat natif
+        import obsidia_p1_interoperability_v1 as IO
+        return IO.droits(org, at, t)
     if t.get("fonction") != "metier.operer":
         return []
     e = t.get("entree") or {}
@@ -132,29 +136,54 @@ def operer(e, ctx):
         "preuves": pr, "constats": co, "preuves_manquantes": sorted(set(o["preuves_necessaires"]) - set(pr)), "pertes": r["information_losses"], "effets_attendus": o["effets_attendus"], "execution_autorisee": False}}
 
 
-def _lire_sql(c: dict, requete: str) -> tuple[list, str]:
-    """Tables FOURNIES par le contrat, montées en mémoire. Le plan vient de l'adaptateur natif ; seules des lectures sont autorisées par SQLite."""
-    import obsidia_product_structural_router_v1 as SR
-    ts = c.get("tables") or {}
+_LECTURES = (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION)
+
+
+@contextmanager
+def tables_en_memoire(ts: dict):
+    """Tables FOURNIES, montées dans une base jetable. Rend (base, schéma) ; après `lecture_seule`, SQLite refuse tout sauf lire."""
     if not ts or len(ts) > APPUI["tables"] or any(not n.isidentifier() or not ls or len(ls) > APPUI["lignes"] or any(set(x) != set(ls[0]) for x in ls) or not all(k.isidentifier() for k in ls[0]) for n, ls in ts.items()):
         raise MetierRefuse("TABLES_ILLISIBLES")
     typ = lambda v: "INTEGER" if type(v) is int else "REAL" if type(v) is float else "TEXT"  # noqa: E731
     schema = [f"CREATE TABLE {n} ({', '.join(f'{k} {typ(v)}' for k, v in ls[0].items())})" for n, ls in ts.items()]
-    r = SR.translate_product_input(source_format="SQL_SELECT", source=requete, source_ref="p1:donnees", translation_context={"schema": schema})
-    if r["status"] != "STRUCTURAL_TRANSLATION_CANDIDATE":
-        raise MetierRefuse("REQUETE_REFUSEE:" + str(r["reason"])[:160])
     b = sqlite3.connect(":memory:")
     try:
         for s, (n, ls) in zip(schema, ts.items()):
             b.execute(s)
             b.executemany(f"INSERT INTO {n} VALUES ({', '.join('?' * len(ls[0]))})", [tuple(x[k] for k in ls[0]) for x in ls])
-        b.set_authorizer(lambda a, *_: sqlite3.SQLITE_OK if a in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION) else sqlite3.SQLITE_DENY)
-        q = b.execute(requete)
-        return [dict(zip([d[0] for d in q.description], x)) for x in q.fetchmany(APPUI["lignes"])], r["structural_ir"]
-    except sqlite3.Error as exc:
-        raise MetierRefuse("REQUETE_REFUSEE:" + str(exc)[:160]) from exc
+        yield b, schema
     finally:
         b.close()
+
+
+def lecture_seule(b, lues: set | None = None) -> None:
+    """`lues` reçoit les colonnes réellement lues par chaque requête : on sait ainsi de quelles données dépend un chiffre."""
+    def juge(a, x, y, *_):
+        if lues is not None and a == sqlite3.SQLITE_READ and y:
+            lues.add(f"{x}.{y}")
+        return sqlite3.SQLITE_OK if a in _LECTURES else sqlite3.SQLITE_DENY
+    b.set_authorizer(juge)
+
+
+def plan_sql(requete: str, schema: list[str]) -> str:
+    """Contrôle de la requête par l'adaptateur natif, qui en rend la structure."""
+    import obsidia_product_structural_router_v1 as SR
+    r = SR.translate_product_input(source_format="SQL_SELECT", source=requete, source_ref="p1:donnees", translation_context={"schema": schema})
+    if r["status"] != "STRUCTURAL_TRANSLATION_CANDIDATE":
+        raise MetierRefuse("REQUETE_REFUSEE:" + str(r["reason"])[:160])
+    return r["structural_ir"]
+
+
+def _lire_sql(c: dict, requete: str) -> tuple[list, str]:
+    """Le plan vient de l'adaptateur natif ; seules des lectures sont autorisées par SQLite."""
+    with tables_en_memoire(c.get("tables") or {}) as (b, schema):
+        ir = plan_sql(requete, schema)
+        lecture_seule(b)
+        try:
+            q = b.execute(requete)
+            return [dict(zip([d[0] for d in q.description], x)) for x in q.fetchmany(APPUI["lignes"])], ir
+        except sqlite3.Error as exc:
+            raise MetierRefuse("REQUETE_REFUSEE:" + str(exc)[:160]) from exc
 
 
 def lire(e, ctx):

@@ -199,7 +199,7 @@ def test_outil_metier_construit_execute_puis_adapte(tmp_path):
 
 
 def test_cinq_classes_et_refus_des_autres():
-    assert set(T.CLASSES) == {"ADAPTER_DONNEES", "PLANIFIER", "REPARER", "REUNIFIER", "WORKFLOW"}
+    assert {"ADAPTER_DONNEES", "PLANIFIER", "REPARER", "REUNIFIER", "WORKFLOW"} <= set(T.CLASSES)               # FUNCTIONAL-03 en ajoute quatre, n'en retire aucune
     with pytest.raises(T.BesoinRefuse, match="CLASSE_NON_COUVERTE"):
         T.traduire({"classe": "PREVOIR_LES_VENTES", "objectif": "x", "contrat": {}}, mandat=MANDAT)
     assert json.dumps(sorted(T.CLASSES))

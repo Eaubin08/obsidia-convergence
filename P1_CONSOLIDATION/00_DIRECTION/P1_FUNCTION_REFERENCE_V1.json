@@ -1046,6 +1046,86 @@
    "resume": "Lister les domaines métiers et leurs opérations : mandat exigé, entrées, contraintes, dépendances, preuves.",
    "sortie": "Domaines et opérations"
   },
+  "metiers inverser": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers inverser",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_need_translation_v1.inverser"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Objectif, exemples et noms de rôles ne sont pas retrouvés.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "fichier",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Workflow JSON ou outil produit (.py)",
+   "preuves": "Retour recompilé à l'identique pour un workflow",
+   "refus_et_erreurs": "NON_INVERSIBLE ; code 2",
+   "resume": "Ramener un workflow ou un outil de gestion au besoin, en nommant ce qui ne revient pas.",
+   "sortie": "Besoin et liste des pertes"
+  },
+  "metiers optimiser": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers optimiser",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_domain_optimization_v1.derouler"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Gains simulés ou estimés tant qu'aucune exécution ne les a mesurés.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "contrat",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--json",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Contrat JSON : domaine, tables, indicateurs, contraintes, leviers",
+   "preuves": "Chaque chiffre refait par un second chemin",
+   "refus_et_erreurs": "Contrat illisible, requête refusée, levier sur une donnée protégée ; code 2",
+   "resume": "Optimiser les données d'une organisation dans un des quatorze domaines : diagnostic, propositions concurrentes, arbitrages, second calcul.",
+   "sortie": "Insuffisances, propositions à relire, refus motivés, nature des gains"
+  },
   "metiers parcours": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers parcours",
    "effet": "ÉCRIT dans --base (laboratoire)",
@@ -1152,7 +1232,7 @@
      "repetable": false
     }
    ],
-   "preconditions": "Besoin JSON d'une des cinq classes",
+   "preconditions": "Besoin JSON d'une des neuf classes",
    "preuves": "IR natif, contrat haché",
    "refus_et_erreurs": "Domaine, opération, entrée ou constat manquant, nommé ; code 2",
    "resume": "Traduire un besoin métier structuré en workflow, sans ouvrir de mission.",

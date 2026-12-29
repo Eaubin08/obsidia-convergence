@@ -167,6 +167,34 @@ def incidents(ctx: dict) -> list[dict]:
     return et
 
 
+def examiner(e: dict, ctx: dict) -> dict:
+    """Étape `incident.examiner` : le même examen, confié à une mission. Chaque preuve NOMME une étape amont faite ; chaque version est liée mot pour mot à la restitution."""
+    from obsidia_p1_workflow_functions_v1 import _champs
+    _champs(e, ("incident", "sujet", "classe", "juridiction", "autorite", "politique", "preuves", "contributions", "versions"), ("correction",))
+    ref, amont = "incident:" + e["incident"], ctx.get("amont") or {}
+    if x := [i for i in e["preuves"] if (amont.get(i) or {}).get("etat") != "FAITE"]:
+        raise ValueError("PREUVE_SANS_RESULTAT_AMONT:" + ",".join(x))
+    connus = {a["actor_ref"] for a in ctx["org"]["actor_assignment_extension"]["actors"]}
+    if x := sorted(({c["acteur"] for c in e["contributions"]} | set(e["versions"])) - connus):
+        raise ValueError("PARTIE_INCONNUE:" + ",".join(x))
+    pr = {i: "evidence:" + i + "-" + amont[i]["sortie_sha256"][:12] for i in e["preuves"]}
+    noms, rec, base, texte = {}, [], [], []
+    for n, (a, v) in enumerate(e["versions"].items()):
+        noms[a], r = f"perspective:partie-{n}", {k: f"{k}:partie-{n}" for k in ("claim", "support", "counter", "uncertainty")}
+        rec.append({"perspective_ref": noms[a], "claim_refs": [r["claim"]], "support_refs": [r["support"]], "counterargument_refs": [r["counter"]], "uncertainty_refs": [r["uncertainty"]]})
+        base.append({"perspective_ref": noms[a], "ideological_label": f"label:partie-{n}", "claims": [{"claim_ref": r["claim"], "text": v["fait"], "epistemic_class": "FACT", "materiality": "CORE"}], "supports": [{"support_ref": r["support"], "text": v["appui"], "strength": "MODERATE_SYNTHETIC", "materiality": "CORE"}],
+                     "counterarguments": [{"counterargument_ref": r["counter"], "text": v["objection"], "materiality": "CORE"}], "uncertainties": [{"uncertainty_ref": r["uncertainty"], "text": v["incertitude"]}]})
+        texte += [f"Fait rapporté par la source {chr(65 + n)}.", v["fait"], "Élément d'appui, force déclarée en laboratoire modérée : " + v["appui"], "Contre-argument pertinent : " + v["objection"], "Incertitude explicite : " + v["incertitude"]]
+    texte.append("Les rapports divergent; cette revue conserve les versions sans conclure laquelle est vraie.")
+    i = {"incident_ref": ref, "classe_signalee": e["classe"], "etat_des_preuves": "PARTIAL", "revue_competente": "NOT_REVIEWED", "sujet_ref": e["sujet"], "preuves": sorted(pr.values()), "correction_ref": "correction:" + (e.get("correction") or "a-definir"),
+         "contributions": [{"actor_ref": c["acteur"], "causal_role": c["role"], "evidence_refs": [pr[x] for x in c["preuves"]]} for c in e["contributions"]],
+         "examen": {"axes": ["juridiction", "acteurs", "circonstances", "causalite"], "referents": {"juridiction": [e["juridiction"]], "acteurs": sorted({c["acteur"] for c in e["contributions"]}), "circonstances": [ref], "causalite": ["cause:inconnue"]}, "juridiction": e["juridiction"], "autorite": e["autorite"], "politique": e["politique"],
+                    "perspectives": {"analysis_ref": "analysis:" + e["incident"], "purpose_ref": "purpose:compare-evidence", "scope_ref": "scope:" + e["incident"], "perspective_records": rec, "semantic_basis": base, "restitution": texte}, "versions": noms}}
+    et = N._muet(incidents, {"incidents": [i]})
+    ko = [x for y in et for x in y["raisons"]]
+    return {"conforme": not ko, "raisons": ko, "sortie": {"incident": ref, "etat": [[x["etape"], x["statut"]] for x in et], "preuves": pr, "versions_entendues": sorted(noms), "restitution": texte, "cause": "INCONNUE", "faute_attribuee": False, "sanction": None, "decision_rendue": False, "suite": "une autorité compétente examine ; rien n'est tranché ici"}}
+
+
 def _preuves(v) -> set[str]:
     if isinstance(v, dict):
         return {r for k, x in v.items() for r in (x if k == "evidence_refs" and isinstance(x, list) else _preuves(x))}

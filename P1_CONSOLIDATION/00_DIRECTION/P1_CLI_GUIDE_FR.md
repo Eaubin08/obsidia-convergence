@@ -211,3 +211,11 @@ Une opération métier est une étape de mission ordinaire : mêmes identités, 
 - `fonctions pilote observer --sortie R.json [--sans-acquis]` : relevé confronté à l'historique Git et aux dossiers ; chaque proposition dit ce qui reste, ce qui est fait, et ce qui n'est pas établi
 
 Un mandat métier est tenu par une affectation native active qui porte cette référence (`mandate_ref`), ou transmis par une délégation native. Le retirer se fait par `organisation.evoluer`.
+
+## Optimiser, construire, relire un besoin (P1-FUNCTIONAL-03)
+
+Même service, mêmes missions. Organisations, personnes et logiciels de laboratoire fictifs ; KX108 répond HOLD. Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_FUNCTIONAL_03/23_DOSSIER_FONDATEUR.md`.
+
+- `fonctions metiers optimiser CONTRAT.json [--json]` : tables, indicateurs, contraintes et leviers d'un des quatorze domaines → propositions concurrentes ; rien n'est appliqué
+- `fonctions metiers inverser WORKFLOW.json|OUTIL.py` : revenir au besoin, pertes nommées
+- `fonctions metiers traduire BESOIN.json` accepte aussi les classes `APPLICATION`, `EVOLUER`, `OPTIMISER` et `COMPOSER`

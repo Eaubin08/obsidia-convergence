@@ -159,13 +159,13 @@ def avancer(s: S.Service, orgs: list[str], *, limite: int = 200, ident: str = "t
     return n
 
 
-def decider(s: S.Service, org: str, choix: str = "APPROUVER", acteur: str = "actor:mia") -> list[str]:
+def decider(s: S.Service, org: str, choix: str = "APPROUVER", acteur: str = "actor:mia", *, laboratoires: tuple = (), mission: str | None = None) -> list[str]:
     """Personne FICTIVE du laboratoire, distincte du pilote et des exécutants. Jamais employé pour l'organisation du Fondateur."""
-    if org not in {o["org"] for o in ORGANISATIONS.values()}:
+    if org == "org:obsidia" or org not in {*(o["org"] for o in ORGANISATIONS.values()), *laboratoires}:
         raise PermissionError("DECISION_HORS_LABORATOIRE")
     q, out = s.operateur(org, acteur), []
     for d in s.appeler(q, "approbation.lister")["resultat"]:
-        if d["etat"] == "EN_ATTENTE":
+        if d["etat"] == "EN_ATTENTE" and mission in (None, d["mission_ref"]):
             s.appeler(q, "approbation.decider", {"demande_ref": d["demande_ref"], "liaison_sha256": d["liaison_sha256"], "choix": choix, "motif": "relecture de laboratoire"})
             out.append(d["etape"])
     return out

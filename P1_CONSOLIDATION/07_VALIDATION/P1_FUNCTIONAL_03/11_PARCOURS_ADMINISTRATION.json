@@ -1,0 +1,488 @@
+{
+ "schema": "P1_FUNCTIONAL_03_JOURNEY_ADMINISTRATION_V1",
+ "nature": "organisations, personnes, données et logiciels fictifs ; exécutions réelles sur ce poste",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "traduction": {
+  "ir_sha256": "0db17fbedf645282be27840aaebdb14af0121061afbba24f75294f299fed821e",
+  "analyse": {
+   "etapes": 28,
+   "paralleles": 5,
+   "conditionnelles": 5,
+   "approbations": [
+    "dossier-proposition",
+    "gardes-restitution",
+    "outil-retenir",
+    "outil-retenir-existant"
+   ],
+   "acteurs": [
+    "actor:ada",
+    "actor:lin"
+   ],
+   "finales_non_livrees": [
+    "dossier-constat",
+    "outil-refuser",
+    "outil-retenir-existant"
+   ],
+   "contraintes_verifiees": 8,
+   "operations_metier": {
+    "dossier-completude": "E05_administrative_org:CONTROLER_COMPLETUDE",
+    "dossier-commission": "E05_administrative_org:RESERVER_RESSOURCE"
+   },
+   "domaines": [
+    "E05_administrative_org"
+   ],
+   "contrat_sha256": "3420896686c7bd02a9834fefa4315265636e59d38bce7043079cc7f495db9f7d",
+   "valide": true,
+   "autorise": false
+  },
+  "conservation": {
+   "conserve": true,
+   "ecarts": [],
+   "contraintes": [
+    8,
+    8
+   ],
+   "identites": [
+    "actor:ada",
+    "actor:lin"
+   ],
+   "responsabilites": 28,
+   "operations_metier": 2,
+   "pertes": []
+  },
+  "trace": [
+   [
+    "BESOIN",
+    "instruire, organiser les gardes et outiller les absences"
+   ],
+   [
+    "DOMAINE",
+    "plusieurs besoins réunis en une mission"
+   ],
+   [
+    "CONTEXTE ET CONTRAT CANONIQUE",
+    "PRODUCT_REQUEST_CANDIDATE"
+   ],
+   [
+    "REPRESENTATION INTERMEDIAIRE",
+    "559 termes"
+   ],
+   [
+    "DOMAINES METIERS",
+    "E05_administrative_org"
+   ],
+   [
+    "CONTRAT TECHNIQUE",
+    "28 étapes"
+   ],
+   [
+    "COMPOSITION",
+    "besoin → workflow natif → mission.creer → ordonnanceur"
+   ],
+   [
+    "CONSERVATION",
+    "contraintes, personnes et opérations retrouvées"
+   ]
+  ]
+ },
+ "etat": "CLOTUREE",
+ "arret": {
+  "motif": "CLOTURE_DOCUMENTAIRE",
+  "natif": "aucune action gouvernée exécutée : la clôture native, réservée à une action autorisée, ne s'applique pas"
+ },
+ "etapes": {
+  "FAITE": 24,
+  "IGNOREE": 4
+ },
+ "contrat": {
+  "reussite": true,
+  "conditions": [
+   {
+    "etape": "droits-droits",
+    "tenue": true
+   },
+   {
+    "etape": "dossier-composition",
+    "champ": "valide",
+    "egal": true,
+    "tenue": true
+   },
+   {
+    "etape": "dossier-proposition",
+    "champ": "nature",
+    "egal": "PROPOSITION",
+    "tenue": true
+   },
+   {
+    "etape": "gardes-qualification",
+    "champ": "verdict",
+    "egal": "QUALIFIEES_EN_LABORATOIRE",
+    "tenue": true
+   },
+   {
+    "etape": "gardes-restitution",
+    "champ": "nature",
+    "egal": "PROPOSITIONS",
+    "tenue": true
+   },
+   {
+    "etape": "outil-choisir",
+    "champ": "voie",
+    "egal": "CONSTRUIRE",
+    "tenue": true
+   },
+   {
+    "etape": "outil-retenir",
+    "tenue": true
+   }
+  ],
+  "livrables": {
+   "droits-droits": "fe34f389e46faafc8cf971b48d08214834af8cc573f50ef00d4cb0cbcf593a77",
+   "dossier-proposition": "8ddf9dffbecff1d8b2308def3f0fbc73a6e245ee4125670f5021bf058a50c8da",
+   "gardes-restitution": "41c21b77525a7d1d871aa6f757fb2c26de937d8e7645d00a027f203395727ab3",
+   "outil-retenir": "a6134869a6409edc107a672f373d0d4a244474e26cf99b408e3c76d34687c8ca"
+  }
+ },
+ "durees_s": {
+  "dossier-avis": 1.4346,
+  "dossier-commission": 1.305,
+  "dossier-completude": 1.129,
+  "dossier-composition": 0.0679,
+  "dossier-contraintes": 0.0928,
+  "dossier-lire-dossier": 23.9583,
+  "dossier-proposition": 1.4354,
+  "droits-comptes": 6.1855,
+  "droits-droits": 0.047,
+  "gardes-comparaison": 0.0019,
+  "gardes-contraintes": 0.0031,
+  "gardes-diagnostic": 0.0316,
+  "gardes-lire-gardes": 0.7496,
+  "gardes-lire-personnes": 1.0904,
+  "gardes-mesure": 0.0054,
+  "gardes-observation": 3.9557,
+  "gardes-propositions": 0.0353,
+  "gardes-qualification": 25.5014,
+  "gardes-restitution": 0.002,
+  "outil-choisir": 0.002,
+  "outil-construire": 36.5591,
+  "outil-contrat": 0.0916,
+  "outil-essayer": 1.2145,
+  "outil-retenir": 0.0096
+ },
+ "resultats_sha256": {
+  "dossier-avis": "8ad81533341a9ecfbb98a470b9381c11a228fce8251d4d5f33b436e35d819c59",
+  "dossier-commission": "89613595480f4ff0908a7044fade6c73781bdcf704d7c1cc4911ee78cb610239",
+  "dossier-completude": "2d7c21e212e48c9416f4ca8eab441aecc9f277c940604dabfbd47d77ceab45d9",
+  "dossier-composition": "a80a105dee32ec51cd402cd1b1fbe2a084f66b3aed985e9c1775d665b26d5ecf",
+  "dossier-constat": null,
+  "dossier-contraintes": "b94f75973d082bb17ac876a2e883e5aa4aed0e0c0768402ded9debb76aa70fa1",
+  "dossier-lire-dossier": "8bd6b199e1ad4fe790341c70af01ad4272f41d1bd01eeb196e33511f870ee451",
+  "dossier-proposition": "8ddf9dffbecff1d8b2308def3f0fbc73a6e245ee4125670f5021bf058a50c8da",
+  "droits-comptes": "c0c4713005095840a430881c49fc017c8a60818571a5df64ed5715d56c54e6d1",
+  "droits-droits": "fe34f389e46faafc8cf971b48d08214834af8cc573f50ef00d4cb0cbcf593a77",
+  "gardes-comparaison": "8140e4c70cbc6cb77b0b23be416e8d741127abeeaaff8126b1e7bdf9d471c884",
+  "gardes-contraintes": "b767b6e574893ad439d3fdb958e8044aaeb8ac9ba3615a0018da659772ea6250",
+  "gardes-diagnostic": "d1cb9fdbd822e4317c04f7d7d5889bc97ce5b3ba928bf358a1859f9941084a71",
+  "gardes-lire-gardes": "ba19d2086bca68fc6f3f9232be62c193df61b63473247fc44e34168add2912cb",
+  "gardes-lire-personnes": "22239d75551882b9ef9cd15e455f499513b58afbe853ba545cf7564c1a57f03e",
+  "gardes-mesure": "d1b79221f6a60c39e1e44f79c9e942789bd9806bf83b7ac4075645cad0b6cbe3",
+  "gardes-observation": "c3d103f401c4f0d8cd658a807806bfc9c7aa9c234122d6fd63b4dff2b676de8b",
+  "gardes-propositions": "1f6dcdac12377d49d2a7650d38a17c724b95c2cd436d7bb273d4cc8dab249662",
+  "gardes-qualification": "f8db829fefd7ae139509bc044b26fc54f3eb0c9f20eb4fcb6e46939ab6c47133",
+  "gardes-restitution": "41c21b77525a7d1d871aa6f757fb2c26de937d8e7645d00a027f203395727ab3",
+  "outil-choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+  "outil-construire": "11dab68eb490496d44587891c72aa0f143161b657463f0b230695a67f869aea1",
+  "outil-contrat": "380c2d73e009f77ffd91973fda4ba119defc30b0c519702bb1babd3e8da0fb5e",
+  "outil-essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+  "outil-refuser": null,
+  "outil-reprendre": null,
+  "outil-retenir": "a6134869a6409edc107a672f373d0d4a244474e26cf99b408e3c76d34687c8ca",
+  "outil-retenir-existant": null
+ },
+ "sorties": {
+  "dossier-composition": {
+   "domaines": {
+    "E05_administrative_org": "1.0.0"
+   },
+   "ecarts": [],
+   "effets_attendus": [
+    "aucune_decision_administrative_reelle",
+    "creneau_propose_sans_convocation_reelle"
+   ],
+   "erreurs": [],
+   "execution_autorisee": false,
+   "inconnues": [],
+   "operations": {
+    "dossier-commission": "89613595480f4ff0908a7044fade6c73781bdcf704d7c1cc4911ee78cb610239",
+    "dossier-completude": "2d7c21e212e48c9416f4ca8eab441aecc9f277c940604dabfbd47d77ceab45d9"
+   },
+   "palier": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "relations": [
+    [
+     "dossier-completude",
+     "dossier-commission"
+    ]
+   ],
+   "valide": true
+  },
+  "dossier-contraintes": {
+   "autorite": false,
+   "compatible": [
+    {
+     "domain": "E05",
+     "id": "delai-legal",
+     "satisfied": true,
+     "scope": null,
+     "unit": "j",
+     "value": [
+      "au_plus",
+      60
+     ]
+    },
+    {
+     "domain": "E05",
+     "id": "piece-identite",
+     "satisfied": true,
+     "scope": null,
+     "unit": null,
+     "value": [
+      "egal",
+      true
+     ]
+    },
+    {
+     "domain": "E05",
+     "id": "piece-justificatif",
+     "satisfied": true,
+     "scope": null,
+     "unit": null,
+     "value": [
+      "egal",
+      true
+     ]
+    }
+   ],
+   "complementaire": [],
+   "contradictoire": [],
+   "domaines": [
+    "E05"
+   ],
+   "ecarts": [],
+   "evaluations": [
+    {
+     "attendu": 60,
+     "domaine": "E05",
+     "id": "delai-legal",
+     "regle": "au_plus",
+     "satisfaite": true,
+     "unite": "j",
+     "valeur": 20
+    },
+    {
+     "attendu": true,
+     "domaine": "E05",
+     "id": "piece-identite",
+     "regle": "egal",
+     "satisfaite": true,
+     "unite": null,
+     "valeur": true
+    },
+    {
+     "attendu": true,
+     "domaine": "E05",
+     "id": "piece-justificatif",
+     "regle": "egal",
+     "satisfaite": true,
+     "unite": null,
+     "valeur": true
+    }
+   ],
+   "incomparable": [],
+   "insatisfaites": [],
+   "non_demontree": [],
+   "redondante": [],
+   "valide": true
+  },
+  "dossier-proposition": {
+   "alternatives": [],
+   "applique": false,
+   "avis": "BUILD_BLOCK",
+   "decision_authority": "KX108_ONLY",
+   "effets_attendus": [
+    "aucune_decision_administrative_reelle",
+    "creneau_propose_sans_convocation_reelle"
+   ],
+   "execution_autorisee": false,
+   "fondee_sur": {
+    "dossier-commission": "89613595480f4ff0908a7044fade6c73781bdcf704d7c1cc4911ee78cb610239",
+    "dossier-completude": "2d7c21e212e48c9416f4ca8eab441aecc9f277c940604dabfbd47d77ceab45d9"
+   },
+   "nature": "PROPOSITION",
+   "objet": "inscrire le dossier en commission",
+   "palier": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "porte": "HOLD",
+   "reserves": [],
+   "signalements": []
+  },
+  "droits-droits": {
+   "concordances": [],
+   "droit_accorde": false,
+   "droit_retire": false,
+   "ecarts": [
+    {
+     "acteur": "actor:ada",
+     "compte": "a.martin",
+     "ecart": "PERMISSION_SANS_MANDAT",
+     "mandat": "mandat:e02:crm_lecture",
+     "permission": "commandes.lire"
+    },
+    {
+     "acteur": "actor:ada",
+     "compte": "a.martin",
+     "ecart": "PERMISSION_SANS_MANDAT",
+     "mandat": "mandat:e02:reservation_stock",
+     "permission": "commandes.ecrire"
+    },
+    {
+     "acteur": "actor:lin",
+     "compte": "l.durand",
+     "ecart": "PERMISSION_SANS_MANDAT",
+     "mandat": "mandat:e02:crm_lecture",
+     "permission": "commandes.lire"
+    },
+    {
+     "actif": true,
+     "compte": "ancien.prestataire",
+     "ecart": "COMPTE_SANS_PERSONNE_CONNUE"
+    }
+   ],
+   "valide": false
+  },
+  "gardes-contraintes": {
+   "contradictions": [],
+   "contrat_sha256": "9677a125661c5805abb9cda638508103e635dd2960ee5b0d74e44b767f2f98d6",
+   "initiales": [
+    "humain:temps-legal:NON_SATISFAITE"
+   ],
+   "proteges": [
+    "personnes.heures_max",
+    "gardes.heures"
+   ],
+   "tenables": true
+  },
+  "gardes-mesure": {
+   "contrat_sha256": "9677a125661c5805abb9cda638508103e635dd2960ee5b0d74e44b767f2f98d6",
+   "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+   "executions_reelles": "AUCUNE",
+   "nature_des_gains": {
+    "executions": "AUCUNE",
+    "propositions": "SIMULE_OU_ESTIME"
+   }
+  },
+  "gardes-qualification": {
+   "contrat_sha256": "9677a125661c5805abb9cda638508103e635dd2960ee5b0d74e44b767f2f98d6",
+   "ecarts": [],
+   "verdict": "QUALIFIEES_EN_LABORATOIRE",
+   "verifiees": 1
+  },
+  "gardes-restitution": {
+   "a_relire": {
+    "meilleure-depassements_legaux": {
+     "ameliore": [
+      "depassements_legaux",
+      "ecart_d_heures",
+      "nuits_non_souhaitees"
+     ],
+     "choix": {
+      "personne-jeudi": "noe",
+      "personne-mardi": "lin",
+      "personne-samedi": "lin"
+     },
+     "controle": null,
+     "degrade": [],
+     "effets": {
+      "depassements_legaux": {
+       "apres": 0,
+       "avant": 1,
+       "ecart": -1,
+       "effet": "AMELIORE",
+       "nature": "SIMULE",
+       "unite": "personnes"
+      },
+      "ecart_d_heures": {
+       "apres": 12,
+       "avant": 36,
+       "ecart": -24,
+       "effet": "AMELIORE",
+       "nature": "SIMULE",
+       "unite": "h"
+      },
+      "nuits_non_souhaitees": {
+       "apres": 1,
+       "avant": 3,
+       "ecart": -2,
+       "effet": "AMELIORE",
+       "nature": "SIMULE",
+       "unite": "nuits"
+      }
+     },
+     "origine": "TROUVEE"
+    }
+   },
+   "applique": false,
+   "arbitrages": [],
+   "decision": "une personne choisit ; rien n'est appliqué",
+   "decision_authority": "KX108_ONLY",
+   "domaine": "humain",
+   "executions_reelles": "AUCUNE",
+   "gains_reels_hors_laboratoire": "NON_MESURES",
+   "initial": {
+    "depassements_legaux": 1,
+    "ecart_d_heures": 36,
+    "nuits_non_souhaitees": 3
+   },
+   "insuffisances": [
+    {
+     "attendu": 0,
+     "contrainte": "temps-legal",
+     "indicateur": "depassements_legaux",
+     "origine": "OBSERVE",
+     "regle": "au_plus",
+     "valeur": 1
+    }
+   ],
+   "nature": "PROPOSITIONS",
+   "nature_des_gains": {
+    "executions": "AUCUNE",
+    "propositions": "SIMULE_OU_ESTIME"
+   },
+   "objectif": "répartir les gardes équitablement, repos et souhaits respectés",
+   "refusees": {
+    "refusee-nuits_non_souhaitees": [
+     "temps-legal"
+    ]
+   },
+   "selon_preferences": null,
+   "verdict": "PROPOSITIONS_A_RELIRE"
+  },
+  "outil-choisir": {
+   "construire": true,
+   "ecartees": [
+    {
+     "manque": [
+      "aucun outil disponible n'est contenu dans le besoin"
+     ],
+     "outil": null,
+     "voie": "EVOLUER"
+    }
+   ],
+   "outils": [],
+   "voie": "CONSTRUIRE"
+  },
+  "outil-essayer": {
+   "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet",
+   "valeurs": {},
+   "verifies": 2
+  }
+ }
+}

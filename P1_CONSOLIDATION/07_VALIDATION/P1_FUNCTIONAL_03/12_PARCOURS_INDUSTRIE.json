@@ -1,0 +1,654 @@
+{
+ "schema": "P1_FUNCTIONAL_03_JOURNEY_INDUSTRIE_V1",
+ "nature": "organisations, personnes, données et logiciels fictifs ; exécutions réelles sur ce poste",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "traduction": {
+  "ir_sha256": "1df27163c6de1ee2901a33dd07f41ecd1f26a49fdef2ab67d53e0de94bbe3903",
+  "analyse": {
+   "etapes": 31,
+   "paralleles": 5,
+   "conditionnelles": 5,
+   "approbations": [
+    "soin-proposition",
+    "energie-restitution",
+    "outil-retenir",
+    "outil-retenir-existant"
+   ],
+   "acteurs": [
+    "actor:ada",
+    "actor:lin",
+    "actor:noe"
+   ],
+   "finales_non_livrees": [
+    "outil-refuser",
+    "outil-retenir-existant",
+    "soin-constat"
+   ],
+   "contraintes_verifiees": 9,
+   "operations_metier": {
+    "soin-mesurer": "E04_industrial_org:INGERER_MESURE_CAPTEUR",
+    "soin-approvisionner": "E02_commercial_enterprise:RESERVER_RESSOURCE",
+    "soin-planifier": "E04_industrial_org:RESERVER_RESSOURCE"
+   },
+   "domaines": [
+    "E02_commercial_enterprise",
+    "E04_industrial_org"
+   ],
+   "contrat_sha256": "58d457714f3f03cc00236d75f6f027d32c7b605c4255a26ed72219700b20e56b",
+   "valide": true,
+   "autorise": false
+  },
+  "conservation": {
+   "conserve": true,
+   "ecarts": [],
+   "contraintes": [
+    9,
+    9
+   ],
+   "identites": [
+    "actor:ada",
+    "actor:lin",
+    "actor:noe"
+   ],
+   "responsabilites": 31,
+   "operations_metier": 3,
+   "pertes": []
+  },
+  "trace": [
+   [
+    "BESOIN",
+    "comprendre l'arrêt, réparer, dépenser moins, faire évoluer l'outil"
+   ],
+   [
+    "DOMAINE",
+    "plusieurs besoins réunis en une mission"
+   ],
+   [
+    "CONTEXTE ET CONTRAT CANONIQUE",
+    "PRODUCT_REQUEST_CANDIDATE"
+   ],
+   [
+    "REPRESENTATION INTERMEDIAIRE",
+    "745 termes"
+   ],
+   [
+    "DOMAINES METIERS",
+    "E02_commercial_enterprise, E04_industrial_org"
+   ],
+   [
+    "CONTRAT TECHNIQUE",
+    "31 étapes"
+   ],
+   [
+    "COMPOSITION",
+    "besoin → workflow natif → mission.creer → ordonnanceur"
+   ],
+   [
+    "CONSERVATION",
+    "contraintes, personnes et opérations retrouvées"
+   ]
+  ]
+ },
+ "etat": "CLOTUREE",
+ "arret": {
+  "motif": "CLOTURE_DOCUMENTAIRE",
+  "natif": "aucune action gouvernée exécutée : la clôture native, réservée à une action autorisée, ne s'applique pas"
+ },
+ "etapes": {
+  "FAITE": 27,
+  "IGNOREE": 4
+ },
+ "contrat": {
+  "reussite": true,
+  "conditions": [
+   {
+    "etape": "arret-evenements",
+    "champ": "changement",
+    "egal": true,
+    "tenue": true
+   },
+   {
+    "etape": "arret-incident",
+    "champ": "faute_attribuee",
+    "egal": false,
+    "tenue": true
+   },
+   {
+    "etape": "soin-composition",
+    "champ": "valide",
+    "egal": true,
+    "tenue": true
+   },
+   {
+    "etape": "soin-proposition",
+    "champ": "nature",
+    "egal": "PROPOSITION",
+    "tenue": true
+   },
+   {
+    "etape": "energie-qualification",
+    "champ": "verdict",
+    "egal": "QUALIFIEES_EN_LABORATOIRE",
+    "tenue": true
+   },
+   {
+    "etape": "energie-restitution",
+    "champ": "nature",
+    "egal": "PROPOSITIONS",
+    "tenue": true
+   },
+   {
+    "etape": "outil-choisir",
+    "champ": "voie",
+    "egal": "EVOLUER",
+    "tenue": true
+   },
+   {
+    "etape": "outil-retenir",
+    "tenue": true
+   }
+  ],
+  "livrables": {
+   "arret-incident": "748058b18b46643af953c73e5138ef9bc954550277b9810ba5607530bc7e81b8",
+   "soin-proposition": "ba888af37d44db87bd1470dc82ff63fd128db70dbeb7ecdaec2501ee06442687",
+   "energie-restitution": "47d37c47d976ff6e845ed8a8c2b4195d789eaab67668e970df47f4f6bddc3ff1",
+   "outil-retenir": "90850f9f422a9e156979c9000da2c94a52c6daffbdc69a6491af38ee7bf2e36d"
+  }
+ },
+ "durees_s": {
+  "arret-apres": 4.5188,
+  "arret-avant": 1.6305,
+  "arret-evenements": 0.002,
+  "arret-incident": 1.1861,
+  "energie-comparaison": 0.0219,
+  "energie-contraintes": 0.0035,
+  "energie-diagnostic": 27.5629,
+  "energie-lire-cycles": 1.1734,
+  "energie-mesure": 6.2405,
+  "energie-observation": 4.4894,
+  "energie-propositions": 0.0295,
+  "energie-qualification": 5.75,
+  "energie-restitution": 0.0032,
+  "outil-choisir": 0.0029,
+  "outil-construire": 30.7145,
+  "outil-contrat": 0.2203,
+  "outil-essayer": 1.1079,
+  "outil-retenir": 0.0046,
+  "soin-approvisionner": 1.7447,
+  "soin-avis": 1.1773,
+  "soin-composition": 0.0047,
+  "soin-contraintes": 0.0016,
+  "soin-lire-capteurs": 30.3211,
+  "soin-lire-pieces": 0.9885,
+  "soin-mesurer": 1.5985,
+  "soin-planifier": 2.8215,
+  "soin-proposition": 0.0014
+ },
+ "resultats_sha256": {
+  "arret-apres": "863d9c8d76630f67ece33a7bdb8a548202afb11d8d2a611a4231a580e0c79016",
+  "arret-avant": "affae1aa4f7e1efe091debd3d11b898d4b140413bb9b5d9c5cdb963cec06f3ea",
+  "arret-evenements": "d9ffdb1035c6adc4923a00c49d74a83a2a95e9a0134c1b7c997c45132e545f98",
+  "arret-incident": "748058b18b46643af953c73e5138ef9bc954550277b9810ba5607530bc7e81b8",
+  "energie-comparaison": "590bc1d9cfd447ca5d236debe2ccfc5898eed6aa011af0049f3b70941564349e",
+  "energie-contraintes": "0766d0a1cb82584d459ae3bec471f054341930dce67a6ca9ef5ee6b1ceb2b29b",
+  "energie-diagnostic": "63eb7d7c9622ed096dc6d8013c0112a71ba6f00657fc0f09b4f7f66f925fd98c",
+  "energie-lire-cycles": "b5a752e603c1126a72414385db02a00ee8810dd735d39b373da3c5521ca1f733",
+  "energie-mesure": "f67575f6ac8c8192c101e4aa87a7fa45904bdec798be9bcefcd6dba1eff0d65a",
+  "energie-observation": "436236aca73212b0f5840a9e03d53e918e99f11dff0374976d7c5cad148e489d",
+  "energie-propositions": "8dc08d4f8f4a0ef80d60d7de601efac5b9d21b88061087065f0f7db0abd631ae",
+  "energie-qualification": "ae031956b090b354de00c34180d3f4143fb8a6ff7fd42480afa2798ec60222e0",
+  "energie-restitution": "47d37c47d976ff6e845ed8a8c2b4195d789eaab67668e970df47f4f6bddc3ff1",
+  "outil-choisir": "7cb34820af8e701c70b298d1a444fbbeb864508a0176d405f19cc624947c24ab",
+  "outil-construire": "4a4f7a3e4008e7f662c0e2cb83147eebc3c64a58d5a0fc58db1df059bf7bf7e7",
+  "outil-contrat": "30c1e34c6bcd756e35c5fb56e09e5b4122f657d20816d7683d3c36998aeb8f41",
+  "outil-essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+  "outil-refuser": null,
+  "outil-reprendre": null,
+  "outil-retenir": "90850f9f422a9e156979c9000da2c94a52c6daffbdc69a6491af38ee7bf2e36d",
+  "outil-retenir-existant": null,
+  "soin-approvisionner": "1df94276567e1a3495dfbc4b221e0bbe87361f82adbd0ac9668980fc25c06730",
+  "soin-avis": "83f0538d9553833c4ca989cc8e0686c3e6d931e3958810fe0aac17a70384f3c2",
+  "soin-composition": "49ef516d221a2c050d5abc328312ea3dd145a2f05d5f52f846d0801a4d6f382e",
+  "soin-constat": null,
+  "soin-contraintes": "77f889bb6dd872438c5b246d587e43d087f14ed9200ab29898931a697bc87180",
+  "soin-lire-capteurs": "0f7add5ffcfa29ab3f3c17ab18600ba740141b549ab8b46d98f823cf766bb75e",
+  "soin-lire-pieces": "4534309ca71d450bf7bc80f3be49c0c47325490d4cb05d018880757bad6093d0",
+  "soin-mesurer": "57be91cb2f66db0f5041f909f4f4096adc0f4ffedd3efcf8bca87e8ff029a6b8",
+  "soin-planifier": "a6dc1a59a9c598c372e98010f6de358523f1831ded778274d895cf2af785a411",
+  "soin-proposition": "ba888af37d44db87bd1470dc82ff63fd128db70dbeb7ecdaec2501ee06442687"
+ },
+ "sorties": {
+  "arret-evenements": {
+   "changement": true,
+   "concernes": [
+    "PRESSE-03"
+   ],
+   "evenements": [
+    {
+     "champs": {
+      "etat": [
+       "marche",
+       "arret"
+      ],
+      "temperature": [
+       71.5,
+       96.0
+      ]
+     },
+     "cle": "PRESSE-03",
+     "genre": "CHANGE"
+    }
+   ],
+   "inchanges": 1,
+   "nombre": 1
+  },
+  "arret-incident": {
+   "cause": "INCONNUE",
+   "decision_rendue": false,
+   "etat": [
+    [
+     "INCIDENT",
+     "UNKNOWN_PENDING_EVIDENCE"
+    ],
+    [
+     "EXAMEN CONTRADICTOIRE",
+     "PREPARE, sans décision"
+    ]
+   ],
+   "faute_attribuee": false,
+   "incident": "incident:presse-arretee",
+   "preuves": {
+    "arret-apres": "evidence:arret-apres-863d9c8d7663",
+    "arret-avant": "evidence:arret-avant-affae1aa4f7e"
+   },
+   "restitution": [
+    "Fait rapporté par la source A.",
+    "La température de la presse est de 71 degrés.",
+    "Élément d'appui, force déclarée en laboratoire modérée : Relevé HTTP de la presse : 71 degrés.",
+    "Contre-argument pertinent : Le second logiciel indique 96 degrés.",
+    "Incertitude explicite : La cause de l'écart reste inconnue.",
+    "Fait rapporté par la source B.",
+    "La température de la presse est de 96 degrés.",
+    "Élément d'appui, force déclarée en laboratoire modérée : Relevé MCP de la presse : 96 degrés.",
+    "Contre-argument pertinent : Le premier logiciel indique 71 degrés.",
+    "Incertitude explicite : Le second relevé n'est pas étalonné.",
+    "Les rapports divergent; cette revue conserve les versions sans conclure laquelle est vraie."
+   ],
+   "sanction": null,
+   "suite": "une autorité compétente examine ; rien n'est tranché ici",
+   "versions_entendues": [
+    "actor:ada",
+    "actor:noe"
+   ]
+  },
+  "energie-contraintes": {
+   "contradictions": [],
+   "contrat_sha256": "95e09d2de9c6fb6f4978ee3fa00f2648e2526e9e591405f3509706f53365d7ac",
+   "initiales": [],
+   "proteges": [
+    "cycles.kwh"
+   ],
+   "tenables": true
+  },
+  "energie-mesure": {
+   "contrat_sha256": "95e09d2de9c6fb6f4978ee3fa00f2648e2526e9e591405f3509706f53365d7ac",
+   "controle": {
+    "meilleure-cout": {
+     "apres": {
+      "cout": 28.5,
+      "plages_saturees": 0,
+      "pointe": 74
+     },
+     "avant": {
+      "cout": 36.48,
+      "plages_saturees": 0,
+      "pointe": 148
+     },
+     "contraintes_non_tenues": [],
+     "etat": "CONFIRME_SUR_LE_CONTROLE"
+    }
+   },
+   "executions_reelles": "AUCUNE",
+   "nature_des_gains": {
+    "executions": "AUCUNE",
+    "propositions": "SIMULE_ET_CONFIRME"
+   }
+  },
+  "energie-qualification": {
+   "contrat_sha256": "95e09d2de9c6fb6f4978ee3fa00f2648e2526e9e591405f3509706f53365d7ac",
+   "ecarts": [],
+   "verdict": "QUALIFIEES_EN_LABORATOIRE",
+   "verifiees": 1
+  },
+  "energie-restitution": {
+   "a_relire": {
+    "meilleure-cout": {
+     "ameliore": [
+      "cout",
+      "pointe"
+     ],
+     "choix": {
+      "plage-charge": "jour",
+      "plage-compresseur": "soir",
+      "plage-four": "nuit",
+      "plage-lavage": "soir"
+     },
+     "controle": "CONFIRME_SUR_LE_CONTROLE",
+     "degrade": [],
+     "effets": {
+      "cout": {
+       "apres": 27.45,
+       "avant": 36,
+       "ecart": -8.55,
+       "effet": "AMELIORE",
+       "nature": "ESTIME",
+       "unite": "€"
+      },
+      "plages_saturees": {
+       "apres": 0,
+       "avant": 0,
+       "ecart": 0,
+       "effet": "IDENTIQUE",
+       "nature": "SIMULE",
+       "unite": "plages"
+      },
+      "pointe": {
+       "apres": 80,
+       "avant": 150,
+       "ecart": -70,
+       "effet": "AMELIORE",
+       "nature": "SIMULE",
+       "unite": "kWh"
+      }
+     },
+     "origine": "TROUVEE"
+    }
+   },
+   "applique": false,
+   "arbitrages": [],
+   "decision": "une personne choisit ; rien n'est appliqué",
+   "decision_authority": "KX108_ONLY",
+   "domaine": "energetique",
+   "executions_reelles": "AUCUNE",
+   "gains_reels_hors_laboratoire": "NON_MESURES",
+   "initial": {
+    "cout": 36,
+    "plages_saturees": 0,
+    "pointe": 150
+   },
+   "insuffisances": [],
+   "nature": "PROPOSITIONS",
+   "nature_des_gains": {
+    "executions": "AUCUNE",
+    "propositions": "SIMULE_ET_CONFIRME"
+   },
+   "objectif": "déplacer les cycles vers les heures creuses sous la puissance souscrite",
+   "refusees": {
+    "refusee-cout": [
+     "puissance-souscrite"
+    ]
+   },
+   "selon_preferences": null,
+   "verdict": "PROPOSITIONS_A_RELIRE"
+  },
+  "outil-choisir": {
+   "ajouts": [
+    "CHAMP:equipement.criticite",
+    "CHAMP:intervention.piece",
+    "ETAT:intervention.reportee",
+    "INDICATEUR:par_criticite",
+    "PASSAGE:intervention:prevue->reportee",
+    "PASSAGE:intervention:reportee->faite"
+   ],
+   "construire": true,
+   "ecartees": [
+    {
+     "manque": [
+      "CHAMP:equipement.criticite",
+      "CHAMP:intervention.piece",
+      "ETAT:intervention.reportee",
+      "INDICATEUR:par_criticite"
+     ],
+     "outil": "maintenance-1",
+     "voie": "REUTILISER"
+    }
+   ],
+   "modele": {
+    "entites": {
+     "equipement": {
+      "champs": {
+       "heures": {
+        "min": 0,
+        "type": "nombre"
+       },
+       "nom": {
+        "type": "texte"
+       },
+       "ref": {
+        "type": "texte"
+       }
+      },
+      "cle": "ref"
+     },
+     "intervention": {
+      "champs": {
+       "duree_h": {
+        "min": 0.1,
+        "type": "nombre"
+       },
+       "equipement": {
+        "type": "texte",
+        "vers": "equipement"
+       },
+       "ref": {
+        "type": "texte"
+       }
+      },
+      "cle": "ref",
+      "etats": [
+       "prevue",
+       "faite"
+      ],
+      "passages": [
+       {
+        "de": "prevue",
+        "vers": "faite"
+       }
+      ]
+     }
+    },
+    "exemples": {
+     "equipement": {
+      "heures": 1200.0,
+      "nom": "presse",
+      "ref": "PRESSE-03"
+     },
+     "intervention": {
+      "duree_h": 2.0,
+      "equipement": "PRESSE-03",
+      "ref": "I1"
+     }
+    },
+    "indicateurs": {
+     "heures_d_intervention": {
+      "champ": "duree_h",
+      "entite": "intervention",
+      "mesure": "somme",
+      "si": {
+       "etat": "faite"
+      }
+     }
+    }
+   },
+   "outils": [
+    "maintenance-1"
+   ],
+   "voie": "EVOLUER"
+  },
+  "outil-essayer": {
+   "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet",
+   "valeurs": {},
+   "verifies": 2
+  },
+  "soin-composition": {
+   "domaines": {
+    "E02_commercial_enterprise": "1.0.0",
+    "E04_industrial_org": "1.0.0"
+   },
+   "ecarts": [],
+   "effets_attendus": [
+    "equipement_planifie_sans_arret_physique_auto",
+    "observation_enregistree_sans_commande_machine",
+    "stock_bloque_en_labo_sans_paiement"
+   ],
+   "erreurs": [],
+   "execution_autorisee": false,
+   "inconnues": [
+    "PREUVE_NON_RESOLUE:soin-planifier:habilitation_hse"
+   ],
+   "operations": {
+    "soin-approvisionner": "1df94276567e1a3495dfbc4b221e0bbe87361f82adbd0ac9668980fc25c06730",
+    "soin-mesurer": "57be91cb2f66db0f5041f909f4f4096adc0f4ffedd3efcf8bca87e8ff029a6b8",
+    "soin-planifier": "a6dc1a59a9c598c372e98010f6de358523f1831ded778274d895cf2af785a411"
+   },
+   "palier": "GRAPHE_QUALIFIE",
+   "relations": [
+    [
+     "soin-approvisionner",
+     "soin-planifier"
+    ],
+    [
+     "soin-mesurer",
+     "soin-planifier"
+    ]
+   ],
+   "valide": true
+  },
+  "soin-contraintes": {
+   "autorite": false,
+   "compatible": [
+    {
+     "domain": "E04",
+     "id": "temperature-d-intervention",
+     "satisfied": true,
+     "scope": null,
+     "unit": "celsius",
+     "value": [
+      "au_plus",
+      80
+     ]
+    },
+    {
+     "domain": "E04",
+     "id": "duree-necessaire",
+     "satisfied": true,
+     "scope": null,
+     "unit": "h",
+     "value": [
+      "au_moins",
+      1.5
+     ]
+    },
+    {
+     "domain": "E02",
+     "id": "arret-tolere",
+     "satisfied": true,
+     "scope": null,
+     "unit": "h",
+     "value": [
+      "au_plus",
+      3
+     ]
+    },
+    {
+     "domain": "E02",
+     "id": "pieces-disponibles",
+     "satisfied": true,
+     "scope": null,
+     "unit": "pieces",
+     "value": [
+      "au_moins",
+      2
+     ]
+    }
+   ],
+   "complementaire": [],
+   "contradictoire": [],
+   "domaines": [
+    "E02",
+    "E04"
+   ],
+   "ecarts": [],
+   "evaluations": [
+    {
+     "attendu": 80,
+     "domaine": "E04",
+     "id": "temperature-d-intervention",
+     "regle": "au_plus",
+     "satisfaite": true,
+     "unite": "celsius",
+     "valeur": 72.5
+    },
+    {
+     "attendu": 1.5,
+     "domaine": "E04",
+     "id": "duree-necessaire",
+     "regle": "au_moins",
+     "satisfaite": true,
+     "unite": "h",
+     "valeur": 2
+    },
+    {
+     "attendu": 180,
+     "domaine": "E02",
+     "id": "arret-tolere",
+     "regle": "au_plus",
+     "satisfaite": true,
+     "unite": "min",
+     "valeur": 120
+    },
+    {
+     "attendu": 2,
+     "domaine": "E02",
+     "id": "pieces-disponibles",
+     "regle": "au_moins",
+     "satisfaite": true,
+     "unite": "pieces",
+     "valeur": 4
+    }
+   ],
+   "incomparable": [],
+   "insatisfaites": [],
+   "non_demontree": [],
+   "redondante": [],
+   "valide": true
+  },
+  "soin-proposition": {
+   "alternatives": [],
+   "applique": false,
+   "avis": "BUILD_BLOCK",
+   "decision_authority": "KX108_ONLY",
+   "effets_attendus": [
+    "equipement_planifie_sans_arret_physique_auto",
+    "observation_enregistree_sans_commande_machine",
+    "stock_bloque_en_labo_sans_paiement"
+   ],
+   "execution_autorisee": false,
+   "fondee_sur": {
+    "soin-approvisionner": "1df94276567e1a3495dfbc4b221e0bbe87361f82adbd0ac9668980fc25c06730",
+    "soin-mesurer": "57be91cb2f66db0f5041f909f4f4096adc0f4ffedd3efcf8bca87e8ff029a6b8",
+    "soin-planifier": "a6dc1a59a9c598c372e98010f6de358523f1831ded778274d895cf2af785a411"
+   },
+   "nature": "PROPOSITION",
+   "objet": "intervenir sur la presse",
+   "palier": "GRAPHE_QUALIFIE",
+   "porte": "HOLD",
+   "reserves": [
+    "PREUVE_NON_RESOLUE:soin-planifier:habilitation_hse"
+   ],
+   "signalements": [
+    "PREUVE_NON_RESOLUE:soin-planifier:habilitation_hse"
+   ]
+  }
+ }
+}

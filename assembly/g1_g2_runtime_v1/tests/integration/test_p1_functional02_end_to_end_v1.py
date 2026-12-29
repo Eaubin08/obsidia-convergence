@@ -261,8 +261,11 @@ def test_recu_de_finalite_perime_des_que_le_module_change(tmp_path):
 
 def test_l_etat_se_recalcule_et_ne_clot_rien_sans_recu(tmp_path, monkeypatch):
     import obsidia_p1_functional02_state_v1 as E
+    import obsidia_p1_functional03_state_v1 as E3
     for n, v in E.construire().items():
-        if n != "ETAT_DES_LOTS.json":
+        if n == "CONTRATS.json":                                               # le code a grandi depuis : rien de promis n'est retiré
+            assert E3.inclus(json.loads((E.DOSSIER / n).read_text(encoding="utf-8")), json.loads(json.dumps(v))) == []
+        elif n != "ETAT_DES_LOTS.json":
             assert json.loads(json.dumps(v)) == json.loads((E.DOSSIER / n).read_text(encoding="utf-8")), n
     assert all(x["tenue"] for x in E.garanties()["garanties"].values())
     # sans reçu, ou avec un reçu forgé à la main : 169

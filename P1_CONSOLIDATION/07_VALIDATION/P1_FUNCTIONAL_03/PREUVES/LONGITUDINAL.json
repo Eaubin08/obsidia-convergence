@@ -1,0 +1,3980 @@
+{
+ "schema": "P1_FUNCTIONAL_03_LONGITUDINAL_RUN_V1",
+ "le": "2026-12-29T06:00:53Z",
+ "periodes": [
+  {
+   "periode": "1 — ouverture, arrêt réel, reprise",
+   "heure": "2026-12-29T05:58:33Z",
+   "horloge": "poste",
+   "processus_tues": 2,
+   "etapes_coupees": {
+    "org:f3-industrie": {
+     "etapes": [
+      "soin-composition",
+      "energie-diagnostic",
+      "energie-contraintes"
+     ],
+     "travailleur": "travailleur:d8d1a3dd",
+     "depuis": "2026-12-29T05:56:49Z"
+    },
+    "org:obsidia": {
+     "etapes": [
+      "gouv-comparaison",
+      "ordre-propositions",
+      "outil-construire"
+     ],
+     "travailleur": "travailleur:d93f7347",
+     "depuis": "2026-12-29T05:56:49Z"
+    }
+   },
+   "resultats_avant_arret": {
+    "org:f3-entreprise": 21,
+    "org:f3-administration": 16,
+    "org:f3-industrie": 13,
+    "org:obsidia": 12
+   },
+   "resultats_refaits_a_tort": [],
+   "delai_de_reprise_s": 103.6,
+   "interruptions": {
+    "org:f3-entreprise": 0,
+    "org:f3-administration": 0,
+    "org:f3-industrie": 1,
+    "org:obsidia": 1
+   },
+   "situations": {
+    "org:f3-entreprise": "ATTENTE_APPROBATION",
+    "org:f3-administration": "ATTENTE_APPROBATION",
+    "org:f3-industrie": "ATTENTE_APPROBATION",
+    "org:obsidia": "ATTENTE_APPROBATION"
+   }
+  },
+  {
+   "periode": "2 — décisions, une demande laissée en attente",
+   "heure": "2026-12-29T05:58:47Z",
+   "horloge": "poste",
+   "decisions": {
+    "org:f3-entreprise": [
+     "plan-restitution",
+     "vente-proposition",
+     "outil-retenir"
+    ],
+    "org:f3-industrie": [
+     "soin-proposition",
+     "energie-restitution",
+     "outil-retenir"
+    ]
+   },
+   "etats": {
+    "ENTREPRISE": "TERMINEE",
+    "ADMINISTRATION": "EN_ATTENTE",
+    "INDUSTRIE": "TERMINEE"
+   },
+   "pilote": "EN_ATTENTE"
+  },
+  {
+   "periode": "3 — demande expirée, besoin modifié, contrainte contradictoire",
+   "heure": "2026-12-31T05:58:47Z",
+   "horloge": "laboratoire, décalée",
+   "decision_tardive": "DEMANDE_EXPIREE",
+   "administration": "TERMINEE",
+   "resultats_conserves_apres_attente": 25,
+   "resultats_avant_attente": 25,
+   "besoin_modifie": {
+    "faites_avant": 9,
+    "gardees": [
+     "lire-prospects",
+     "lire-stock",
+     "organiser",
+     "prospects"
+    ],
+    "refaites": [
+     "avis",
+     "composition",
+     "constat",
+     "contraintes",
+     "reserver"
+    ],
+    "identiques": true
+   },
+   "contrainte_contradictoire": {
+    "proposition": "IGNOREE",
+    "constat": "FAITE",
+    "ecarts": [
+     "E05:plafond-de-commande:NON_SATISFAITE"
+    ]
+   }
+  },
+  {
+   "periode": "4 — mandat retiré, disponibilité perdue, transmission",
+   "heure": "2027-01-30T07:58:47Z",
+   "horloge": "laboratoire, décalée",
+   "sans_disponibilite": {
+    "situation": "ATTENTE_RESSOURCE",
+    "motif": {
+     "etapes": {
+      "planifier": [
+       "RESSOURCE_INDISPONIBLE:porteur:atelier:presse"
+      ]
+     },
+     "motif": "DROITS_DEVENUS_INVALIDES"
+    }
+   },
+   "disponibilite_rendue": {
+    "par": "porteur:atelier-2",
+    "gardees": [
+     "approvisionner",
+     "lire-capteurs",
+     "lire-pieces",
+     "mesurer"
+    ],
+    "refaites": []
+   },
+   "missions_a_revoir": [
+    {
+     "mission_ref": "mission:lot-2",
+     "etape": "planifier",
+     "raisons": [
+      "MANDAT_METIER_ABSENT:actor:noe:mandat:e04:reservation_equipement"
+     ]
+    }
+   ],
+   "apres_retrait": {
+    "situation": "ATTENTE_DROIT",
+    "motif": {
+     "etapes": {
+      "planifier": [
+       "MANDAT_METIER_ABSENT:actor:noe:mandat:e04:reservation_equipement"
+      ]
+     },
+     "motif": "DROITS_DEVENUS_INVALIDES"
+    }
+   },
+   "demandes_d_accord_caduques": {
+    "mission:lot-1": {
+     "decision": "DEMANDE_NON_CORRESPONDANTE",
+     "suite": "demande renouvelée"
+    }
+   },
+   "heritage_du_mandat": {
+    "refus": "DECLARATION_INVALIDE",
+    "detail": "ValueError:PROJECTION_REFUSEE:MANDATE_MUST_NOT_BE_INHERITED"
+   },
+   "transmission": "étape réaffectée à la suppléance, qui tient son propre mandat",
+   "nouvel_executant": "FAITE",
+   "gardes": 4,
+   "faites_avant": 4,
+   "etats": {
+    "mission:lot-1": "TERMINEE",
+    "mission:lot-2": "TERMINEE"
+   }
+  },
+  {
+   "periode": "5 — candidat refusé puis révisé, dépendance, suspension, clôture",
+   "heure": "2027-03-16T07:58:47Z",
+   "horloge": "laboratoire, décalée",
+   "attente_de_l_amont": "ATTENTE_DEPENDANCE",
+   "candidat_refuse": "41f2e9d35eb6024b15118e3f6ab31c049e9b812d613629e61178efbed9ac7b58",
+   "reprise_directe_refusee": "REFUS_HUMAIN_EN_VIGUEUR",
+   "abandonnes": [
+    "choisir",
+    "construire",
+    "contrat",
+    "essayer",
+    "refuser",
+    "reprendre",
+    "retenir-existant"
+   ],
+   "voie_revisee": "EVOLUER",
+   "candidat_revise": "d7ad95ffe3c3c5899ec53503aba9af4e18a9d029d5ba93510c4050044e44a2aa",
+   "mission_revisee": "TERMINEE",
+   "mission_dependante": "CLOTUREE",
+   "suspension": {
+    "etapes_pendant_l_arret": 0,
+    "gardees": 2,
+    "faites_avant": 2,
+    "etat_final": "TERMINEE",
+    "qualifie_par": "actor:noe"
+   },
+   "cloturees": {
+    "org:f3-entreprise/mission:lot-0": "CLOTUREE",
+    "org:f3-entreprise/mission:lot-1": "CLOTUREE",
+    "org:f3-entreprise/mission:lot-2": "CLOTUREE",
+    "org:f3-entreprise/mission:lot-3": "CLOTUREE",
+    "org:f3-administration/mission:lot-0": "CLOTUREE",
+    "org:f3-administration/mission:lot-1": "CLOTUREE",
+    "org:f3-industrie/mission:lot-0": "CLOTUREE",
+    "org:f3-industrie/mission:lot-1": "CLOTUREE",
+    "org:f3-industrie/mission:lot-2": "CLOTUREE"
+   }
+  }
+ ],
+ "traductions": {
+  "ENTREPRISE": {
+   "ir_sha256": "f79f4aca2302bf6f49b8a230bb1d7a7e9649cb2b548752e55c6d64c84018b4f8",
+   "analyse": {
+    "etapes": 31,
+    "paralleles": 6,
+    "conditionnelles": 5,
+    "approbations": [
+     "plan-restitution",
+     "vente-proposition",
+     "outil-retenir",
+     "outil-retenir-existant"
+    ],
+    "acteurs": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "finales_non_livrees": [
+     "outil-refuser",
+     "outil-retenir-existant",
+     "vente-constat"
+    ],
+    "contraintes_verifiees": 8,
+    "operations_metier": {
+     "vente-prospects": "E02_commercial_enterprise:ANALYSER_PROSPECTS",
+     "vente-reserver": "E02_commercial_enterprise:RESERVER_RESSOURCE"
+    },
+    "domaines": [
+     "E02_commercial_enterprise"
+    ],
+    "contrat_sha256": "f79ce12fe2c64bf3e73041107f3989d7137cb7f7bef9d105bc61248d07580970",
+    "valide": true,
+    "autorise": false
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     8,
+     8
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 31,
+    "operations_metier": 2,
+    "pertes": []
+   },
+   "trace": [
+    [
+     "BESOIN",
+     "suivre, planifier, commander et outiller"
+    ],
+    [
+     "DOMAINE",
+     "plusieurs besoins réunis en une mission"
+    ],
+    [
+     "CONTEXTE ET CONTRAT CANONIQUE",
+     "PRODUCT_REQUEST_CANDIDATE"
+    ],
+    [
+     "REPRESENTATION INTERMEDIAIRE",
+     "658 termes"
+    ],
+    [
+     "DOMAINES METIERS",
+     "E02_commercial_enterprise"
+    ],
+    [
+     "CONTRAT TECHNIQUE",
+     "31 étapes"
+    ],
+    [
+     "COMPOSITION",
+     "besoin → workflow natif → mission.creer → ordonnanceur"
+    ],
+    [
+     "CONSERVATION",
+     "contraintes, personnes et opérations retrouvées"
+    ]
+   ]
+  },
+  "ADMINISTRATION": {
+   "ir_sha256": "0db17fbedf645282be27840aaebdb14af0121061afbba24f75294f299fed821e",
+   "analyse": {
+    "etapes": 28,
+    "paralleles": 5,
+    "conditionnelles": 5,
+    "approbations": [
+     "dossier-proposition",
+     "gardes-restitution",
+     "outil-retenir",
+     "outil-retenir-existant"
+    ],
+    "acteurs": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "finales_non_livrees": [
+     "dossier-constat",
+     "outil-refuser",
+     "outil-retenir-existant"
+    ],
+    "contraintes_verifiees": 8,
+    "operations_metier": {
+     "dossier-completude": "E05_administrative_org:CONTROLER_COMPLETUDE",
+     "dossier-commission": "E05_administrative_org:RESERVER_RESSOURCE"
+    },
+    "domaines": [
+     "E05_administrative_org"
+    ],
+    "contrat_sha256": "3420896686c7bd02a9834fefa4315265636e59d38bce7043079cc7f495db9f7d",
+    "valide": true,
+    "autorise": false
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     8,
+     8
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin"
+    ],
+    "responsabilites": 28,
+    "operations_metier": 2,
+    "pertes": []
+   },
+   "trace": [
+    [
+     "BESOIN",
+     "instruire, organiser les gardes et outiller les absences"
+    ],
+    [
+     "DOMAINE",
+     "plusieurs besoins réunis en une mission"
+    ],
+    [
+     "CONTEXTE ET CONTRAT CANONIQUE",
+     "PRODUCT_REQUEST_CANDIDATE"
+    ],
+    [
+     "REPRESENTATION INTERMEDIAIRE",
+     "559 termes"
+    ],
+    [
+     "DOMAINES METIERS",
+     "E05_administrative_org"
+    ],
+    [
+     "CONTRAT TECHNIQUE",
+     "28 étapes"
+    ],
+    [
+     "COMPOSITION",
+     "besoin → workflow natif → mission.creer → ordonnanceur"
+    ],
+    [
+     "CONSERVATION",
+     "contraintes, personnes et opérations retrouvées"
+    ]
+   ]
+  },
+  "INDUSTRIE": {
+   "ir_sha256": "1df27163c6de1ee2901a33dd07f41ecd1f26a49fdef2ab67d53e0de94bbe3903",
+   "analyse": {
+    "etapes": 31,
+    "paralleles": 5,
+    "conditionnelles": 5,
+    "approbations": [
+     "soin-proposition",
+     "energie-restitution",
+     "outil-retenir",
+     "outil-retenir-existant"
+    ],
+    "acteurs": [
+     "actor:ada",
+     "actor:lin",
+     "actor:noe"
+    ],
+    "finales_non_livrees": [
+     "outil-refuser",
+     "outil-retenir-existant",
+     "soin-constat"
+    ],
+    "contraintes_verifiees": 9,
+    "operations_metier": {
+     "soin-mesurer": "E04_industrial_org:INGERER_MESURE_CAPTEUR",
+     "soin-approvisionner": "E02_commercial_enterprise:RESERVER_RESSOURCE",
+     "soin-planifier": "E04_industrial_org:RESERVER_RESSOURCE"
+    },
+    "domaines": [
+     "E02_commercial_enterprise",
+     "E04_industrial_org"
+    ],
+    "contrat_sha256": "58d457714f3f03cc00236d75f6f027d32c7b605c4255a26ed72219700b20e56b",
+    "valide": true,
+    "autorise": false
+   },
+   "conservation": {
+    "conserve": true,
+    "ecarts": [],
+    "contraintes": [
+     9,
+     9
+    ],
+    "identites": [
+     "actor:ada",
+     "actor:lin",
+     "actor:noe"
+    ],
+    "responsabilites": 31,
+    "operations_metier": 3,
+    "pertes": []
+   },
+   "trace": [
+    [
+     "BESOIN",
+     "comprendre l'arrêt, réparer, dépenser moins, faire évoluer l'outil"
+    ],
+    [
+     "DOMAINE",
+     "plusieurs besoins réunis en une mission"
+    ],
+    [
+     "CONTEXTE ET CONTRAT CANONIQUE",
+     "PRODUCT_REQUEST_CANDIDATE"
+    ],
+    [
+     "REPRESENTATION INTERMEDIAIRE",
+     "745 termes"
+    ],
+    [
+     "DOMAINES METIERS",
+     "E02_commercial_enterprise, E04_industrial_org"
+    ],
+    [
+     "CONTRAT TECHNIQUE",
+     "31 étapes"
+    ],
+    [
+     "COMPOSITION",
+     "besoin → workflow natif → mission.creer → ordonnanceur"
+    ],
+    [
+     "CONSERVATION",
+     "contraintes, personnes et opérations retrouvées"
+    ]
+   ]
+  }
+ },
+ "missions": {
+  "ENTREPRISE": {
+   "etat": "CLOTUREE",
+   "arret": {
+    "motif": "CLOTURE_DOCUMENTAIRE",
+    "natif": "aucune action gouvernée exécutée : la clôture native, réservée à une action autorisée, ne s'applique pas"
+   },
+   "etapes": {
+    "FAITE": 27,
+    "IGNOREE": 4
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "veille-evenements",
+      "champ": "changement",
+      "egal": true,
+      "tenue": true
+     },
+     {
+      "etape": "veille-droits",
+      "tenue": true
+     },
+     {
+      "etape": "plan-qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "plan-restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     },
+     {
+      "etape": "vente-composition",
+      "champ": "valide",
+      "egal": true,
+      "tenue": true
+     },
+     {
+      "etape": "vente-proposition",
+      "champ": "nature",
+      "egal": "PROPOSITION",
+      "tenue": true
+     },
+     {
+      "etape": "outil-choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "outil-retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "veille-evenements": "35d841ddc5f5a8d813081409649d9be88adac43a65d5a30aad85a1bf36686674",
+     "veille-droits": "a41fd1a28a9ea886c45b797f27919eef3e7956d16be5db6421fecc2b101a0035",
+     "plan-restitution": "21d1a4f633224cf6d2a59f260d05c01ec01383962b9ddee40c8a3c9f0cd44e89",
+     "vente-proposition": "9dea3f8e0d86e3fab948c939f275d3568e93a5f69dc7edbb5b3a34ab4f598790",
+     "outil-retenir": "609147a41f89ccb57995cbfc361c3409435fd52fe0691cf58ed5ba3e35e08c6f"
+    }
+   },
+   "durees_s": {
+    "outil-choisir": 0.0022,
+    "outil-construire": 51.7789,
+    "outil-contrat": 0.1711,
+    "outil-essayer": 2.096,
+    "outil-retenir": 0.0148,
+    "plan-comparaison": 0.0098,
+    "plan-contraintes": 0.0021,
+    "plan-diagnostic": 2.3899,
+    "plan-mesure": 0.0089,
+    "plan-observation": 1.2613,
+    "plan-propositions": 0.005,
+    "plan-qualification": 1.658,
+    "plan-restitution": 0.013,
+    "veille-apres": 9.2063,
+    "veille-avant": 4.3225,
+    "veille-comptes": 4.3328,
+    "veille-droits": 0.0237,
+    "veille-evenements": 0.0038,
+    "vente-avis": 0.0336,
+    "vente-composition": 0.5309,
+    "vente-contraintes": 0.1781,
+    "vente-lire-prospects": 5.1575,
+    "vente-lire-stock": 1.1485,
+    "vente-organiser": 11.0368,
+    "vente-proposition": 0.0084,
+    "vente-prospects": 0.7984,
+    "vente-reserver": 0.9876
+   },
+   "resultats_sha256": {
+    "outil-choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+    "outil-construire": "7526ec6babd42a2666e337c2fd3ba39ef897a1ec73514b78514c998637877d94",
+    "outil-contrat": "ddc5d457c6270f3014522fec3a02613727d21f914cc3a24d198151a40887a667",
+    "outil-essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "outil-refuser": null,
+    "outil-reprendre": null,
+    "outil-retenir": "609147a41f89ccb57995cbfc361c3409435fd52fe0691cf58ed5ba3e35e08c6f",
+    "outil-retenir-existant": null,
+    "plan-comparaison": "adcb47c49066136d04bf8342aba4647a20c97eadada200107ddba28e83ebceed",
+    "plan-contraintes": "f730d33760c458a6a03224a8503537de302536e90cdd680912b093d62018d9aa",
+    "plan-diagnostic": "57d66bd664272d5b04c44722752c8d0b0bb553f5cddc5a3b662878394fbbbddd",
+    "plan-mesure": "73e97c2b6d217fbe9ef2f60deb1368964bc0a581e96693e18cf9ca8c94c16bc4",
+    "plan-observation": "b96717bb59c8917c954d5230499eb607c3ff8998c94744d7d8ead13d9fde2ce9",
+    "plan-propositions": "d40cf84da5fe3c48608c14083fca533cac0dcb34bc75c69e463b90dc4a089c2c",
+    "plan-qualification": "574b11e2a1b475314cc5bac919316bf28173c95141d70e3f8d8d79198730faf0",
+    "plan-restitution": "21d1a4f633224cf6d2a59f260d05c01ec01383962b9ddee40c8a3c9f0cd44e89",
+    "veille-apres": "d5a4c8ac10d17c0742a33b75c1e21c1bb571162777e8eea947e0274d70282f9f",
+    "veille-avant": "e59ef8330a9e5a170b970c494dc25deaf2a44cdb38b3fcf26e2740791da6ae35",
+    "veille-comptes": "7bd2bac8c6d5716184b7a075df757bf0b68e96bab4a0da30eb497d717b59ae7f",
+    "veille-droits": "a41fd1a28a9ea886c45b797f27919eef3e7956d16be5db6421fecc2b101a0035",
+    "veille-evenements": "35d841ddc5f5a8d813081409649d9be88adac43a65d5a30aad85a1bf36686674",
+    "vente-avis": "8ad81533341a9ecfbb98a470b9381c11a228fce8251d4d5f33b436e35d819c59",
+    "vente-composition": "c9c9e370bf1f3c9baecf6417a7cc7a16578097cee251e8afabb8e5033322fd74",
+    "vente-constat": null,
+    "vente-contraintes": "7479047c19c65fe57a09fe25a736e3c364788c7a5da1569ef5f6e80a6cd91c3d",
+    "vente-lire-prospects": "1f5b60ff68db9f1f44935d5424ac32db9cdeba1fd1016dee51292f513c91d12f",
+    "vente-lire-stock": "436d286fa5ec5f4cb65e3ac3d756c6c8c4ada2f88b78128ea5ab9b29709cd665",
+    "vente-organiser": "c822c9bead5e8d97a350f96cfcd8cbdd967d97f9a061310e110889ec1000901f",
+    "vente-proposition": "9dea3f8e0d86e3fab948c939f275d3568e93a5f69dc7edbb5b3a34ab4f598790",
+    "vente-prospects": "4a09b13c285050553798ae40fcea66c939b647bd4bddf9b7eced46992384e8ee",
+    "vente-reserver": "6186b9baa3ea581275fbc14f675b37a9d68572bacc5c44424e851e8fc4683bda"
+   },
+   "sorties": {
+    "outil-choisir": {
+     "construire": true,
+     "ecartees": [
+      {
+       "manque": [
+        "aucun outil disponible n'est contenu dans le besoin"
+       ],
+       "outil": null,
+       "voie": "EVOLUER"
+      }
+     ],
+     "outils": [],
+     "voie": "CONSTRUIRE"
+    },
+    "outil-essayer": {
+     "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet",
+     "valeurs": {},
+     "verifies": 2
+    },
+    "plan-contraintes": {
+     "contradictions": [],
+     "contrat_sha256": "265934a72ea775baca076ea983d0ef687fdb7cea8c19c59ad02ecbad2793627b",
+     "initiales": [],
+     "proteges": [
+      "commandes.montant",
+      "commandes.etat"
+     ],
+     "tenables": true
+    },
+    "plan-mesure": {
+     "contrat_sha256": "265934a72ea775baca076ea983d0ef687fdb7cea8c19c59ad02ecbad2793627b",
+     "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+     "executions_reelles": "AUCUNE",
+     "nature_des_gains": {
+      "executions": "AUCUNE",
+      "propositions": "SIMULE_OU_ESTIME"
+     }
+    },
+    "plan-qualification": {
+     "contrat_sha256": "265934a72ea775baca076ea983d0ef687fdb7cea8c19c59ad02ecbad2793627b",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 2
+    },
+    "plan-restitution": {
+     "a_relire": {
+      "meilleure-attente_ponderee": {
+       "ameliore": [
+        "attente_ponderee"
+       ],
+       "choix": {
+        "jour-cmd-4": 1
+       },
+       "controle": null,
+       "degrade": [
+        "journee_la_plus_longue"
+       ],
+       "effets": {
+        "attente_ponderee": {
+         "apres": 790,
+         "avant": 2190,
+         "ecart": -1400,
+         "effet": "AMELIORE",
+         "nature": "SIMULE",
+         "unite": "€·j"
+        },
+        "journee_la_plus_longue": {
+         "apres": 150,
+         "avant": 90,
+         "ecart": 60,
+         "effet": "DEGRADE",
+         "nature": "SIMULE",
+         "unite": "min"
+        }
+       },
+       "origine": "TROUVEE"
+      },
+      "meilleure-journee_la_plus_longue": {
+       "ameliore": [
+        "attente_ponderee"
+       ],
+       "choix": {
+        "jour-cmd-2": 2,
+        "jour-cmd-4": 1
+       },
+       "controle": null,
+       "degrade": [],
+       "effets": {
+        "attente_ponderee": {
+         "apres": 880,
+         "avant": 2190,
+         "ecart": -1310,
+         "effet": "AMELIORE",
+         "nature": "SIMULE",
+         "unite": "€·j"
+        },
+        "journee_la_plus_longue": {
+         "apres": 90,
+         "avant": 90,
+         "ecart": 0,
+         "effet": "IDENTIQUE",
+         "nature": "SIMULE",
+         "unite": "min"
+        }
+       },
+       "origine": "TROUVEE"
+      }
+     },
+     "applique": false,
+     "arbitrages": [
+      {
+       "de": "meilleure-attente_ponderee",
+       "ecarts": {
+        "attente_ponderee": 90,
+        "journee_la_plus_longue": -60
+       },
+       "objectifs": [
+        "attente_ponderee",
+        "journee_la_plus_longue"
+       ],
+       "vers": "meilleure-journee_la_plus_longue"
+      }
+     ],
+     "decision": "une personne choisit ; rien n'est appliqué",
+     "decision_authority": "KX108_ONLY",
+     "domaine": "commercial",
+     "executions_reelles": "AUCUNE",
+     "gains_reels_hors_laboratoire": "NON_MESURES",
+     "initial": {
+      "attente_ponderee": 2190,
+      "journee_la_plus_longue": 90
+     },
+     "insuffisances": [],
+     "nature": "PROPOSITIONS",
+     "nature_des_gains": {
+      "executions": "AUCUNE",
+      "propositions": "SIMULE_OU_ESTIME"
+     },
+     "objectif": "livrer d'abord ce qui pèse le plus, sans surcharger une journée",
+     "refusees": {},
+     "selon_preferences": null,
+     "verdict": "PROPOSITIONS_A_RELIRE"
+    },
+    "veille-droits": {
+     "concordances": [
+      {
+       "acteur": "actor:ada",
+       "compte": "a.martin",
+       "mandat": "mandat:e02:crm_lecture",
+       "permission": "commandes.lire"
+      }
+     ],
+     "droit_accorde": false,
+     "droit_retire": false,
+     "ecarts": [
+      {
+       "acteur": "actor:ada",
+       "compte": "a.martin",
+       "ecart": "PERMISSION_SANS_MANDAT",
+       "mandat": "mandat:e02:reservation_stock",
+       "permission": "commandes.ecrire"
+      },
+      {
+       "acteur": "actor:lin",
+       "compte": "l.durand",
+       "ecart": "PERMISSION_SANS_MANDAT",
+       "mandat": "mandat:e02:crm_lecture",
+       "permission": "commandes.lire"
+      },
+      {
+       "acteur": "actor:lin",
+       "compte": "l.durand",
+       "ecart": "MANDAT_SANS_PERMISSION",
+       "mandat": "mandat:e02:reservation_stock",
+       "permission": "commandes.ecrire"
+      },
+      {
+       "actif": true,
+       "compte": "ancien.prestataire",
+       "ecart": "COMPTE_SANS_PERSONNE_CONNUE"
+      }
+     ],
+     "valide": false
+    },
+    "veille-evenements": {
+     "changement": true,
+     "concernes": [
+      "CMD-1",
+      "CMD-3",
+      "CMD-4"
+     ],
+     "evenements": [
+      {
+       "champs": {
+        "etat": [
+         "ouverte",
+         "livree"
+        ]
+       },
+       "cle": "CMD-1",
+       "genre": "CHANGE"
+      },
+      {
+       "champs": {},
+       "cle": "CMD-3",
+       "genre": "DISPARU"
+      },
+      {
+       "champs": {
+        "client": [
+         null,
+         "Alba"
+        ],
+        "etat": [
+         null,
+         "ouverte"
+        ],
+        "montant": [
+         null,
+         700
+        ],
+        "ref": [
+         null,
+         "CMD-4"
+        ]
+       },
+       "cle": "CMD-4",
+       "genre": "APPARU"
+      }
+     ],
+     "inchanges": 1,
+     "nombre": 3
+    },
+    "vente-composition": {
+     "domaines": {
+      "E02_commercial_enterprise": "1.0.0"
+     },
+     "ecarts": [],
+     "effets_attendus": [
+      "aucun_envoi_email_reel",
+      "stock_bloque_en_labo_sans_paiement"
+     ],
+     "erreurs": [],
+     "execution_autorisee": false,
+     "inconnues": [],
+     "operations": {
+      "vente-prospects": "4a09b13c285050553798ae40fcea66c939b647bd4bddf9b7eced46992384e8ee",
+      "vente-reserver": "6186b9baa3ea581275fbc14f675b37a9d68572bacc5c44424e851e8fc4683bda"
+     },
+     "palier": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+     "relations": [],
+     "valide": true
+    },
+    "vente-contraintes": {
+     "autorite": false,
+     "compatible": [
+      {
+       "domain": "E02",
+       "id": "stock-suffisant",
+       "satisfied": true,
+       "scope": null,
+       "unit": "boites",
+       "value": [
+        "au_plus",
+        12
+       ]
+      },
+      {
+       "domain": "E02",
+       "id": "prospects-lus",
+       "satisfied": true,
+       "scope": null,
+       "unit": null,
+       "value": [
+        "au_moins",
+        1
+       ]
+      },
+      {
+       "domain": "E05",
+       "id": "plafond-de-commande",
+       "satisfied": true,
+       "scope": null,
+       "unit": "boites",
+       "value": [
+        "au_plus",
+        20
+       ]
+      }
+     ],
+     "complementaire": [],
+     "contradictoire": [],
+     "domaines": [
+      "E02",
+      "E05"
+     ],
+     "ecarts": [],
+     "evaluations": [
+      {
+       "attendu": 12,
+       "domaine": "E02",
+       "id": "stock-suffisant",
+       "regle": "au_plus",
+       "satisfaite": true,
+       "unite": "boites",
+       "valeur": 5
+      },
+      {
+       "attendu": 20,
+       "domaine": "E05",
+       "id": "plafond-de-commande",
+       "regle": "au_plus",
+       "satisfaite": true,
+       "unite": "boites",
+       "valeur": 5
+      },
+      {
+       "attendu": 1,
+       "domaine": "E02",
+       "id": "prospects-lus",
+       "regle": "au_moins",
+       "satisfaite": true,
+       "unite": null,
+       "valeur": 4
+      }
+     ],
+     "incomparable": [],
+     "insatisfaites": [],
+     "non_demontree": [],
+     "redondante": [],
+     "valide": true
+    },
+    "vente-proposition": {
+     "alternatives": [
+      "en-parallele"
+     ],
+     "applique": false,
+     "avis": "BUILD_BLOCK",
+     "decision_authority": "KX108_ONLY",
+     "effets_attendus": [
+      "aucun_envoi_email_reel",
+      "stock_bloque_en_labo_sans_paiement"
+     ],
+     "execution_autorisee": false,
+     "fondee_sur": {
+      "vente-prospects": "4a09b13c285050553798ae40fcea66c939b647bd4bddf9b7eced46992384e8ee",
+      "vente-reserver": "6186b9baa3ea581275fbc14f675b37a9d68572bacc5c44424e851e8fc4683bda"
+     },
+     "nature": "PROPOSITION",
+     "objet": "réserver le stock et relancer les prospects sans suivi",
+     "palier": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+     "porte": "HOLD",
+     "reserves": [],
+     "signalements": []
+    }
+   }
+  },
+  "ADMINISTRATION": {
+   "etat": "CLOTUREE",
+   "arret": {
+    "motif": "CLOTURE_DOCUMENTAIRE",
+    "natif": "aucune action gouvernée exécutée : la clôture native, réservée à une action autorisée, ne s'applique pas"
+   },
+   "etapes": {
+    "FAITE": 24,
+    "IGNOREE": 4
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "droits-droits",
+      "tenue": true
+     },
+     {
+      "etape": "dossier-composition",
+      "champ": "valide",
+      "egal": true,
+      "tenue": true
+     },
+     {
+      "etape": "dossier-proposition",
+      "champ": "nature",
+      "egal": "PROPOSITION",
+      "tenue": true
+     },
+     {
+      "etape": "gardes-qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "gardes-restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     },
+     {
+      "etape": "outil-choisir",
+      "champ": "voie",
+      "egal": "CONSTRUIRE",
+      "tenue": true
+     },
+     {
+      "etape": "outil-retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "droits-droits": "fe34f389e46faafc8cf971b48d08214834af8cc573f50ef00d4cb0cbcf593a77",
+     "dossier-proposition": "8ddf9dffbecff1d8b2308def3f0fbc73a6e245ee4125670f5021bf058a50c8da",
+     "gardes-restitution": "41c21b77525a7d1d871aa6f757fb2c26de937d8e7645d00a027f203395727ab3",
+     "outil-retenir": "a6134869a6409edc107a672f373d0d4a244474e26cf99b408e3c76d34687c8ca"
+    }
+   },
+   "durees_s": {
+    "dossier-avis": 1.4346,
+    "dossier-commission": 1.305,
+    "dossier-completude": 1.129,
+    "dossier-composition": 0.0679,
+    "dossier-contraintes": 0.0928,
+    "dossier-lire-dossier": 23.9583,
+    "dossier-proposition": 1.4354,
+    "droits-comptes": 6.1855,
+    "droits-droits": 0.047,
+    "gardes-comparaison": 0.0019,
+    "gardes-contraintes": 0.0031,
+    "gardes-diagnostic": 0.0316,
+    "gardes-lire-gardes": 0.7496,
+    "gardes-lire-personnes": 1.0904,
+    "gardes-mesure": 0.0054,
+    "gardes-observation": 3.9557,
+    "gardes-propositions": 0.0353,
+    "gardes-qualification": 25.5014,
+    "gardes-restitution": 0.002,
+    "outil-choisir": 0.002,
+    "outil-construire": 36.5591,
+    "outil-contrat": 0.0916,
+    "outil-essayer": 1.2145,
+    "outil-retenir": 0.0096
+   },
+   "resultats_sha256": {
+    "dossier-avis": "8ad81533341a9ecfbb98a470b9381c11a228fce8251d4d5f33b436e35d819c59",
+    "dossier-commission": "89613595480f4ff0908a7044fade6c73781bdcf704d7c1cc4911ee78cb610239",
+    "dossier-completude": "2d7c21e212e48c9416f4ca8eab441aecc9f277c940604dabfbd47d77ceab45d9",
+    "dossier-composition": "a80a105dee32ec51cd402cd1b1fbe2a084f66b3aed985e9c1775d665b26d5ecf",
+    "dossier-constat": null,
+    "dossier-contraintes": "b94f75973d082bb17ac876a2e883e5aa4aed0e0c0768402ded9debb76aa70fa1",
+    "dossier-lire-dossier": "8bd6b199e1ad4fe790341c70af01ad4272f41d1bd01eeb196e33511f870ee451",
+    "dossier-proposition": "8ddf9dffbecff1d8b2308def3f0fbc73a6e245ee4125670f5021bf058a50c8da",
+    "droits-comptes": "c0c4713005095840a430881c49fc017c8a60818571a5df64ed5715d56c54e6d1",
+    "droits-droits": "fe34f389e46faafc8cf971b48d08214834af8cc573f50ef00d4cb0cbcf593a77",
+    "gardes-comparaison": "8140e4c70cbc6cb77b0b23be416e8d741127abeeaaff8126b1e7bdf9d471c884",
+    "gardes-contraintes": "b767b6e574893ad439d3fdb958e8044aaeb8ac9ba3615a0018da659772ea6250",
+    "gardes-diagnostic": "d1cb9fdbd822e4317c04f7d7d5889bc97ce5b3ba928bf358a1859f9941084a71",
+    "gardes-lire-gardes": "ba19d2086bca68fc6f3f9232be62c193df61b63473247fc44e34168add2912cb",
+    "gardes-lire-personnes": "22239d75551882b9ef9cd15e455f499513b58afbe853ba545cf7564c1a57f03e",
+    "gardes-mesure": "d1b79221f6a60c39e1e44f79c9e942789bd9806bf83b7ac4075645cad0b6cbe3",
+    "gardes-observation": "c3d103f401c4f0d8cd658a807806bfc9c7aa9c234122d6fd63b4dff2b676de8b",
+    "gardes-propositions": "1f6dcdac12377d49d2a7650d38a17c724b95c2cd436d7bb273d4cc8dab249662",
+    "gardes-qualification": "f8db829fefd7ae139509bc044b26fc54f3eb0c9f20eb4fcb6e46939ab6c47133",
+    "gardes-restitution": "41c21b77525a7d1d871aa6f757fb2c26de937d8e7645d00a027f203395727ab3",
+    "outil-choisir": "c1846e286808b4c4a021bc52fab2d0ca1796eb6503cde04b6db34b1f97809dbb",
+    "outil-construire": "11dab68eb490496d44587891c72aa0f143161b657463f0b230695a67f869aea1",
+    "outil-contrat": "380c2d73e009f77ffd91973fda4ba119defc30b0c519702bb1babd3e8da0fb5e",
+    "outil-essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "outil-refuser": null,
+    "outil-reprendre": null,
+    "outil-retenir": "a6134869a6409edc107a672f373d0d4a244474e26cf99b408e3c76d34687c8ca",
+    "outil-retenir-existant": null
+   },
+   "sorties": {
+    "dossier-composition": {
+     "domaines": {
+      "E05_administrative_org": "1.0.0"
+     },
+     "ecarts": [],
+     "effets_attendus": [
+      "aucune_decision_administrative_reelle",
+      "creneau_propose_sans_convocation_reelle"
+     ],
+     "erreurs": [],
+     "execution_autorisee": false,
+     "inconnues": [],
+     "operations": {
+      "dossier-commission": "89613595480f4ff0908a7044fade6c73781bdcf704d7c1cc4911ee78cb610239",
+      "dossier-completude": "2d7c21e212e48c9416f4ca8eab441aecc9f277c940604dabfbd47d77ceab45d9"
+     },
+     "palier": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+     "relations": [
+      [
+       "dossier-completude",
+       "dossier-commission"
+      ]
+     ],
+     "valide": true
+    },
+    "dossier-contraintes": {
+     "autorite": false,
+     "compatible": [
+      {
+       "domain": "E05",
+       "id": "delai-legal",
+       "satisfied": true,
+       "scope": null,
+       "unit": "j",
+       "value": [
+        "au_plus",
+        60
+       ]
+      },
+      {
+       "domain": "E05",
+       "id": "piece-identite",
+       "satisfied": true,
+       "scope": null,
+       "unit": null,
+       "value": [
+        "egal",
+        true
+       ]
+      },
+      {
+       "domain": "E05",
+       "id": "piece-justificatif",
+       "satisfied": true,
+       "scope": null,
+       "unit": null,
+       "value": [
+        "egal",
+        true
+       ]
+      }
+     ],
+     "complementaire": [],
+     "contradictoire": [],
+     "domaines": [
+      "E05"
+     ],
+     "ecarts": [],
+     "evaluations": [
+      {
+       "attendu": 60,
+       "domaine": "E05",
+       "id": "delai-legal",
+       "regle": "au_plus",
+       "satisfaite": true,
+       "unite": "j",
+       "valeur": 20
+      },
+      {
+       "attendu": true,
+       "domaine": "E05",
+       "id": "piece-identite",
+       "regle": "egal",
+       "satisfaite": true,
+       "unite": null,
+       "valeur": true
+      },
+      {
+       "attendu": true,
+       "domaine": "E05",
+       "id": "piece-justificatif",
+       "regle": "egal",
+       "satisfaite": true,
+       "unite": null,
+       "valeur": true
+      }
+     ],
+     "incomparable": [],
+     "insatisfaites": [],
+     "non_demontree": [],
+     "redondante": [],
+     "valide": true
+    },
+    "dossier-proposition": {
+     "alternatives": [],
+     "applique": false,
+     "avis": "BUILD_BLOCK",
+     "decision_authority": "KX108_ONLY",
+     "effets_attendus": [
+      "aucune_decision_administrative_reelle",
+      "creneau_propose_sans_convocation_reelle"
+     ],
+     "execution_autorisee": false,
+     "fondee_sur": {
+      "dossier-commission": "89613595480f4ff0908a7044fade6c73781bdcf704d7c1cc4911ee78cb610239",
+      "dossier-completude": "2d7c21e212e48c9416f4ca8eab441aecc9f277c940604dabfbd47d77ceab45d9"
+     },
+     "nature": "PROPOSITION",
+     "objet": "inscrire le dossier en commission",
+     "palier": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+     "porte": "HOLD",
+     "reserves": [],
+     "signalements": []
+    },
+    "droits-droits": {
+     "concordances": [],
+     "droit_accorde": false,
+     "droit_retire": false,
+     "ecarts": [
+      {
+       "acteur": "actor:ada",
+       "compte": "a.martin",
+       "ecart": "PERMISSION_SANS_MANDAT",
+       "mandat": "mandat:e02:crm_lecture",
+       "permission": "commandes.lire"
+      },
+      {
+       "acteur": "actor:ada",
+       "compte": "a.martin",
+       "ecart": "PERMISSION_SANS_MANDAT",
+       "mandat": "mandat:e02:reservation_stock",
+       "permission": "commandes.ecrire"
+      },
+      {
+       "acteur": "actor:lin",
+       "compte": "l.durand",
+       "ecart": "PERMISSION_SANS_MANDAT",
+       "mandat": "mandat:e02:crm_lecture",
+       "permission": "commandes.lire"
+      },
+      {
+       "actif": true,
+       "compte": "ancien.prestataire",
+       "ecart": "COMPTE_SANS_PERSONNE_CONNUE"
+      }
+     ],
+     "valide": false
+    },
+    "gardes-contraintes": {
+     "contradictions": [],
+     "contrat_sha256": "9677a125661c5805abb9cda638508103e635dd2960ee5b0d74e44b767f2f98d6",
+     "initiales": [
+      "humain:temps-legal:NON_SATISFAITE"
+     ],
+     "proteges": [
+      "personnes.heures_max",
+      "gardes.heures"
+     ],
+     "tenables": true
+    },
+    "gardes-mesure": {
+     "contrat_sha256": "9677a125661c5805abb9cda638508103e635dd2960ee5b0d74e44b767f2f98d6",
+     "controle": "AUCUNE_DONNEE_DE_CONTROLE",
+     "executions_reelles": "AUCUNE",
+     "nature_des_gains": {
+      "executions": "AUCUNE",
+      "propositions": "SIMULE_OU_ESTIME"
+     }
+    },
+    "gardes-qualification": {
+     "contrat_sha256": "9677a125661c5805abb9cda638508103e635dd2960ee5b0d74e44b767f2f98d6",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 1
+    },
+    "gardes-restitution": {
+     "a_relire": {
+      "meilleure-depassements_legaux": {
+       "ameliore": [
+        "depassements_legaux",
+        "ecart_d_heures",
+        "nuits_non_souhaitees"
+       ],
+       "choix": {
+        "personne-jeudi": "noe",
+        "personne-mardi": "lin",
+        "personne-samedi": "lin"
+       },
+       "controle": null,
+       "degrade": [],
+       "effets": {
+        "depassements_legaux": {
+         "apres": 0,
+         "avant": 1,
+         "ecart": -1,
+         "effet": "AMELIORE",
+         "nature": "SIMULE",
+         "unite": "personnes"
+        },
+        "ecart_d_heures": {
+         "apres": 12,
+         "avant": 36,
+         "ecart": -24,
+         "effet": "AMELIORE",
+         "nature": "SIMULE",
+         "unite": "h"
+        },
+        "nuits_non_souhaitees": {
+         "apres": 1,
+         "avant": 3,
+         "ecart": -2,
+         "effet": "AMELIORE",
+         "nature": "SIMULE",
+         "unite": "nuits"
+        }
+       },
+       "origine": "TROUVEE"
+      }
+     },
+     "applique": false,
+     "arbitrages": [],
+     "decision": "une personne choisit ; rien n'est appliqué",
+     "decision_authority": "KX108_ONLY",
+     "domaine": "humain",
+     "executions_reelles": "AUCUNE",
+     "gains_reels_hors_laboratoire": "NON_MESURES",
+     "initial": {
+      "depassements_legaux": 1,
+      "ecart_d_heures": 36,
+      "nuits_non_souhaitees": 3
+     },
+     "insuffisances": [
+      {
+       "attendu": 0,
+       "contrainte": "temps-legal",
+       "indicateur": "depassements_legaux",
+       "origine": "OBSERVE",
+       "regle": "au_plus",
+       "valeur": 1
+      }
+     ],
+     "nature": "PROPOSITIONS",
+     "nature_des_gains": {
+      "executions": "AUCUNE",
+      "propositions": "SIMULE_OU_ESTIME"
+     },
+     "objectif": "répartir les gardes équitablement, repos et souhaits respectés",
+     "refusees": {
+      "refusee-nuits_non_souhaitees": [
+       "temps-legal"
+      ]
+     },
+     "selon_preferences": null,
+     "verdict": "PROPOSITIONS_A_RELIRE"
+    },
+    "outil-choisir": {
+     "construire": true,
+     "ecartees": [
+      {
+       "manque": [
+        "aucun outil disponible n'est contenu dans le besoin"
+       ],
+       "outil": null,
+       "voie": "EVOLUER"
+      }
+     ],
+     "outils": [],
+     "voie": "CONSTRUIRE"
+    },
+    "outil-essayer": {
+     "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet",
+     "valeurs": {},
+     "verifies": 2
+    }
+   }
+  },
+  "INDUSTRIE": {
+   "etat": "CLOTUREE",
+   "arret": {
+    "motif": "CLOTURE_DOCUMENTAIRE",
+    "natif": "aucune action gouvernée exécutée : la clôture native, réservée à une action autorisée, ne s'applique pas"
+   },
+   "etapes": {
+    "FAITE": 27,
+    "IGNOREE": 4
+   },
+   "contrat": {
+    "reussite": true,
+    "conditions": [
+     {
+      "etape": "arret-evenements",
+      "champ": "changement",
+      "egal": true,
+      "tenue": true
+     },
+     {
+      "etape": "arret-incident",
+      "champ": "faute_attribuee",
+      "egal": false,
+      "tenue": true
+     },
+     {
+      "etape": "soin-composition",
+      "champ": "valide",
+      "egal": true,
+      "tenue": true
+     },
+     {
+      "etape": "soin-proposition",
+      "champ": "nature",
+      "egal": "PROPOSITION",
+      "tenue": true
+     },
+     {
+      "etape": "energie-qualification",
+      "champ": "verdict",
+      "egal": "QUALIFIEES_EN_LABORATOIRE",
+      "tenue": true
+     },
+     {
+      "etape": "energie-restitution",
+      "champ": "nature",
+      "egal": "PROPOSITIONS",
+      "tenue": true
+     },
+     {
+      "etape": "outil-choisir",
+      "champ": "voie",
+      "egal": "EVOLUER",
+      "tenue": true
+     },
+     {
+      "etape": "outil-retenir",
+      "tenue": true
+     }
+    ],
+    "livrables": {
+     "arret-incident": "748058b18b46643af953c73e5138ef9bc954550277b9810ba5607530bc7e81b8",
+     "soin-proposition": "ba888af37d44db87bd1470dc82ff63fd128db70dbeb7ecdaec2501ee06442687",
+     "energie-restitution": "47d37c47d976ff6e845ed8a8c2b4195d789eaab67668e970df47f4f6bddc3ff1",
+     "outil-retenir": "90850f9f422a9e156979c9000da2c94a52c6daffbdc69a6491af38ee7bf2e36d"
+    }
+   },
+   "durees_s": {
+    "arret-apres": 4.5188,
+    "arret-avant": 1.6305,
+    "arret-evenements": 0.002,
+    "arret-incident": 1.1861,
+    "energie-comparaison": 0.0219,
+    "energie-contraintes": 0.0035,
+    "energie-diagnostic": 27.5629,
+    "energie-lire-cycles": 1.1734,
+    "energie-mesure": 6.2405,
+    "energie-observation": 4.4894,
+    "energie-propositions": 0.0295,
+    "energie-qualification": 5.75,
+    "energie-restitution": 0.0032,
+    "outil-choisir": 0.0029,
+    "outil-construire": 30.7145,
+    "outil-contrat": 0.2203,
+    "outil-essayer": 1.1079,
+    "outil-retenir": 0.0046,
+    "soin-approvisionner": 1.7447,
+    "soin-avis": 1.1773,
+    "soin-composition": 0.0047,
+    "soin-contraintes": 0.0016,
+    "soin-lire-capteurs": 30.3211,
+    "soin-lire-pieces": 0.9885,
+    "soin-mesurer": 1.5985,
+    "soin-planifier": 2.8215,
+    "soin-proposition": 0.0014
+   },
+   "resultats_sha256": {
+    "arret-apres": "863d9c8d76630f67ece33a7bdb8a548202afb11d8d2a611a4231a580e0c79016",
+    "arret-avant": "affae1aa4f7e1efe091debd3d11b898d4b140413bb9b5d9c5cdb963cec06f3ea",
+    "arret-evenements": "d9ffdb1035c6adc4923a00c49d74a83a2a95e9a0134c1b7c997c45132e545f98",
+    "arret-incident": "748058b18b46643af953c73e5138ef9bc954550277b9810ba5607530bc7e81b8",
+    "energie-comparaison": "590bc1d9cfd447ca5d236debe2ccfc5898eed6aa011af0049f3b70941564349e",
+    "energie-contraintes": "0766d0a1cb82584d459ae3bec471f054341930dce67a6ca9ef5ee6b1ceb2b29b",
+    "energie-diagnostic": "63eb7d7c9622ed096dc6d8013c0112a71ba6f00657fc0f09b4f7f66f925fd98c",
+    "energie-lire-cycles": "b5a752e603c1126a72414385db02a00ee8810dd735d39b373da3c5521ca1f733",
+    "energie-mesure": "f67575f6ac8c8192c101e4aa87a7fa45904bdec798be9bcefcd6dba1eff0d65a",
+    "energie-observation": "436236aca73212b0f5840a9e03d53e918e99f11dff0374976d7c5cad148e489d",
+    "energie-propositions": "8dc08d4f8f4a0ef80d60d7de601efac5b9d21b88061087065f0f7db0abd631ae",
+    "energie-qualification": "ae031956b090b354de00c34180d3f4143fb8a6ff7fd42480afa2798ec60222e0",
+    "energie-restitution": "47d37c47d976ff6e845ed8a8c2b4195d789eaab67668e970df47f4f6bddc3ff1",
+    "outil-choisir": "7cb34820af8e701c70b298d1a444fbbeb864508a0176d405f19cc624947c24ab",
+    "outil-construire": "4a4f7a3e4008e7f662c0e2cb83147eebc3c64a58d5a0fc58db1df059bf7bf7e7",
+    "outil-contrat": "30c1e34c6bcd756e35c5fb56e09e5b4122f657d20816d7683d3c36998aeb8f41",
+    "outil-essayer": "a680999bbc30ca58032c70435c193762efba2b862f45e8170097f094b83adde4",
+    "outil-refuser": null,
+    "outil-reprendre": null,
+    "outil-retenir": "90850f9f422a9e156979c9000da2c94a52c6daffbdc69a6491af38ee7bf2e36d",
+    "outil-retenir-existant": null,
+    "soin-approvisionner": "1df94276567e1a3495dfbc4b221e0bbe87361f82adbd0ac9668980fc25c06730",
+    "soin-avis": "83f0538d9553833c4ca989cc8e0686c3e6d931e3958810fe0aac17a70384f3c2",
+    "soin-composition": "49ef516d221a2c050d5abc328312ea3dd145a2f05d5f52f846d0801a4d6f382e",
+    "soin-constat": null,
+    "soin-contraintes": "77f889bb6dd872438c5b246d587e43d087f14ed9200ab29898931a697bc87180",
+    "soin-lire-capteurs": "0f7add5ffcfa29ab3f3c17ab18600ba740141b549ab8b46d98f823cf766bb75e",
+    "soin-lire-pieces": "4534309ca71d450bf7bc80f3be49c0c47325490d4cb05d018880757bad6093d0",
+    "soin-mesurer": "57be91cb2f66db0f5041f909f4f4096adc0f4ffedd3efcf8bca87e8ff029a6b8",
+    "soin-planifier": "a6dc1a59a9c598c372e98010f6de358523f1831ded778274d895cf2af785a411",
+    "soin-proposition": "ba888af37d44db87bd1470dc82ff63fd128db70dbeb7ecdaec2501ee06442687"
+   },
+   "sorties": {
+    "arret-evenements": {
+     "changement": true,
+     "concernes": [
+      "PRESSE-03"
+     ],
+     "evenements": [
+      {
+       "champs": {
+        "etat": [
+         "marche",
+         "arret"
+        ],
+        "temperature": [
+         71.5,
+         96.0
+        ]
+       },
+       "cle": "PRESSE-03",
+       "genre": "CHANGE"
+      }
+     ],
+     "inchanges": 1,
+     "nombre": 1
+    },
+    "arret-incident": {
+     "cause": "INCONNUE",
+     "decision_rendue": false,
+     "etat": [
+      [
+       "INCIDENT",
+       "UNKNOWN_PENDING_EVIDENCE"
+      ],
+      [
+       "EXAMEN CONTRADICTOIRE",
+       "PREPARE, sans décision"
+      ]
+     ],
+     "faute_attribuee": false,
+     "incident": "incident:presse-arretee",
+     "preuves": {
+      "arret-apres": "evidence:arret-apres-863d9c8d7663",
+      "arret-avant": "evidence:arret-avant-affae1aa4f7e"
+     },
+     "restitution": [
+      "Fait rapporté par la source A.",
+      "La température de la presse est de 71 degrés.",
+      "Élément d'appui, force déclarée en laboratoire modérée : Relevé HTTP de la presse : 71 degrés.",
+      "Contre-argument pertinent : Le second logiciel indique 96 degrés.",
+      "Incertitude explicite : La cause de l'écart reste inconnue.",
+      "Fait rapporté par la source B.",
+      "La température de la presse est de 96 degrés.",
+      "Élément d'appui, force déclarée en laboratoire modérée : Relevé MCP de la presse : 96 degrés.",
+      "Contre-argument pertinent : Le premier logiciel indique 71 degrés.",
+      "Incertitude explicite : Le second relevé n'est pas étalonné.",
+      "Les rapports divergent; cette revue conserve les versions sans conclure laquelle est vraie."
+     ],
+     "sanction": null,
+     "suite": "une autorité compétente examine ; rien n'est tranché ici",
+     "versions_entendues": [
+      "actor:ada",
+      "actor:noe"
+     ]
+    },
+    "energie-contraintes": {
+     "contradictions": [],
+     "contrat_sha256": "95e09d2de9c6fb6f4978ee3fa00f2648e2526e9e591405f3509706f53365d7ac",
+     "initiales": [],
+     "proteges": [
+      "cycles.kwh"
+     ],
+     "tenables": true
+    },
+    "energie-mesure": {
+     "contrat_sha256": "95e09d2de9c6fb6f4978ee3fa00f2648e2526e9e591405f3509706f53365d7ac",
+     "controle": {
+      "meilleure-cout": {
+       "apres": {
+        "cout": 28.5,
+        "plages_saturees": 0,
+        "pointe": 74
+       },
+       "avant": {
+        "cout": 36.48,
+        "plages_saturees": 0,
+        "pointe": 148
+       },
+       "contraintes_non_tenues": [],
+       "etat": "CONFIRME_SUR_LE_CONTROLE"
+      }
+     },
+     "executions_reelles": "AUCUNE",
+     "nature_des_gains": {
+      "executions": "AUCUNE",
+      "propositions": "SIMULE_ET_CONFIRME"
+     }
+    },
+    "energie-qualification": {
+     "contrat_sha256": "95e09d2de9c6fb6f4978ee3fa00f2648e2526e9e591405f3509706f53365d7ac",
+     "ecarts": [],
+     "verdict": "QUALIFIEES_EN_LABORATOIRE",
+     "verifiees": 1
+    },
+    "energie-restitution": {
+     "a_relire": {
+      "meilleure-cout": {
+       "ameliore": [
+        "cout",
+        "pointe"
+       ],
+       "choix": {
+        "plage-charge": "jour",
+        "plage-compresseur": "soir",
+        "plage-four": "nuit",
+        "plage-lavage": "soir"
+       },
+       "controle": "CONFIRME_SUR_LE_CONTROLE",
+       "degrade": [],
+       "effets": {
+        "cout": {
+         "apres": 27.45,
+         "avant": 36,
+         "ecart": -8.55,
+         "effet": "AMELIORE",
+         "nature": "ESTIME",
+         "unite": "€"
+        },
+        "plages_saturees": {
+         "apres": 0,
+         "avant": 0,
+         "ecart": 0,
+         "effet": "IDENTIQUE",
+         "nature": "SIMULE",
+         "unite": "plages"
+        },
+        "pointe": {
+         "apres": 80,
+         "avant": 150,
+         "ecart": -70,
+         "effet": "AMELIORE",
+         "nature": "SIMULE",
+         "unite": "kWh"
+        }
+       },
+       "origine": "TROUVEE"
+      }
+     },
+     "applique": false,
+     "arbitrages": [],
+     "decision": "une personne choisit ; rien n'est appliqué",
+     "decision_authority": "KX108_ONLY",
+     "domaine": "energetique",
+     "executions_reelles": "AUCUNE",
+     "gains_reels_hors_laboratoire": "NON_MESURES",
+     "initial": {
+      "cout": 36,
+      "plages_saturees": 0,
+      "pointe": 150
+     },
+     "insuffisances": [],
+     "nature": "PROPOSITIONS",
+     "nature_des_gains": {
+      "executions": "AUCUNE",
+      "propositions": "SIMULE_ET_CONFIRME"
+     },
+     "objectif": "déplacer les cycles vers les heures creuses sous la puissance souscrite",
+     "refusees": {
+      "refusee-cout": [
+       "puissance-souscrite"
+      ]
+     },
+     "selon_preferences": null,
+     "verdict": "PROPOSITIONS_A_RELIRE"
+    },
+    "outil-choisir": {
+     "ajouts": [
+      "CHAMP:equipement.criticite",
+      "CHAMP:intervention.piece",
+      "ETAT:intervention.reportee",
+      "INDICATEUR:par_criticite",
+      "PASSAGE:intervention:prevue->reportee",
+      "PASSAGE:intervention:reportee->faite"
+     ],
+     "construire": true,
+     "ecartees": [
+      {
+       "manque": [
+        "CHAMP:equipement.criticite",
+        "CHAMP:intervention.piece",
+        "ETAT:intervention.reportee",
+        "INDICATEUR:par_criticite"
+       ],
+       "outil": "maintenance-1",
+       "voie": "REUTILISER"
+      }
+     ],
+     "modele": {
+      "entites": {
+       "equipement": {
+        "champs": {
+         "heures": {
+          "min": 0,
+          "type": "nombre"
+         },
+         "nom": {
+          "type": "texte"
+         },
+         "ref": {
+          "type": "texte"
+         }
+        },
+        "cle": "ref"
+       },
+       "intervention": {
+        "champs": {
+         "duree_h": {
+          "min": 0.1,
+          "type": "nombre"
+         },
+         "equipement": {
+          "type": "texte",
+          "vers": "equipement"
+         },
+         "ref": {
+          "type": "texte"
+         }
+        },
+        "cle": "ref",
+        "etats": [
+         "prevue",
+         "faite"
+        ],
+        "passages": [
+         {
+          "de": "prevue",
+          "vers": "faite"
+         }
+        ]
+       }
+      },
+      "exemples": {
+       "equipement": {
+        "heures": 1200.0,
+        "nom": "presse",
+        "ref": "PRESSE-03"
+       },
+       "intervention": {
+        "duree_h": 2.0,
+        "equipement": "PRESSE-03",
+        "ref": "I1"
+       }
+      },
+      "indicateurs": {
+       "heures_d_intervention": {
+        "champ": "duree_h",
+        "entite": "intervention",
+        "mesure": "somme",
+        "si": {
+         "etat": "faite"
+        }
+       }
+      }
+     },
+     "outils": [
+      "maintenance-1"
+     ],
+     "voie": "EVOLUER"
+    },
+    "outil-essayer": {
+     "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet",
+     "valeurs": {},
+     "verifies": 2
+    },
+    "soin-composition": {
+     "domaines": {
+      "E02_commercial_enterprise": "1.0.0",
+      "E04_industrial_org": "1.0.0"
+     },
+     "ecarts": [],
+     "effets_attendus": [
+      "equipement_planifie_sans_arret_physique_auto",
+      "observation_enregistree_sans_commande_machine",
+      "stock_bloque_en_labo_sans_paiement"
+     ],
+     "erreurs": [],
+     "execution_autorisee": false,
+     "inconnues": [
+      "PREUVE_NON_RESOLUE:soin-planifier:habilitation_hse"
+     ],
+     "operations": {
+      "soin-approvisionner": "1df94276567e1a3495dfbc4b221e0bbe87361f82adbd0ac9668980fc25c06730",
+      "soin-mesurer": "57be91cb2f66db0f5041f909f4f4096adc0f4ffedd3efcf8bca87e8ff029a6b8",
+      "soin-planifier": "a6dc1a59a9c598c372e98010f6de358523f1831ded778274d895cf2af785a411"
+     },
+     "palier": "GRAPHE_QUALIFIE",
+     "relations": [
+      [
+       "soin-approvisionner",
+       "soin-planifier"
+      ],
+      [
+       "soin-mesurer",
+       "soin-planifier"
+      ]
+     ],
+     "valide": true
+    },
+    "soin-contraintes": {
+     "autorite": false,
+     "compatible": [
+      {
+       "domain": "E04",
+       "id": "temperature-d-intervention",
+       "satisfied": true,
+       "scope": null,
+       "unit": "celsius",
+       "value": [
+        "au_plus",
+        80
+       ]
+      },
+      {
+       "domain": "E04",
+       "id": "duree-necessaire",
+       "satisfied": true,
+       "scope": null,
+       "unit": "h",
+       "value": [
+        "au_moins",
+        1.5
+       ]
+      },
+      {
+       "domain": "E02",
+       "id": "arret-tolere",
+       "satisfied": true,
+       "scope": null,
+       "unit": "h",
+       "value": [
+        "au_plus",
+        3
+       ]
+      },
+      {
+       "domain": "E02",
+       "id": "pieces-disponibles",
+       "satisfied": true,
+       "scope": null,
+       "unit": "pieces",
+       "value": [
+        "au_moins",
+        2
+       ]
+      }
+     ],
+     "complementaire": [],
+     "contradictoire": [],
+     "domaines": [
+      "E02",
+      "E04"
+     ],
+     "ecarts": [],
+     "evaluations": [
+      {
+       "attendu": 80,
+       "domaine": "E04",
+       "id": "temperature-d-intervention",
+       "regle": "au_plus",
+       "satisfaite": true,
+       "unite": "celsius",
+       "valeur": 72.5
+      },
+      {
+       "attendu": 1.5,
+       "domaine": "E04",
+       "id": "duree-necessaire",
+       "regle": "au_moins",
+       "satisfaite": true,
+       "unite": "h",
+       "valeur": 2
+      },
+      {
+       "attendu": 180,
+       "domaine": "E02",
+       "id": "arret-tolere",
+       "regle": "au_plus",
+       "satisfaite": true,
+       "unite": "min",
+       "valeur": 120
+      },
+      {
+       "attendu": 2,
+       "domaine": "E02",
+       "id": "pieces-disponibles",
+       "regle": "au_moins",
+       "satisfaite": true,
+       "unite": "pieces",
+       "valeur": 4
+      }
+     ],
+     "incomparable": [],
+     "insatisfaites": [],
+     "non_demontree": [],
+     "redondante": [],
+     "valide": true
+    },
+    "soin-proposition": {
+     "alternatives": [],
+     "applique": false,
+     "avis": "BUILD_BLOCK",
+     "decision_authority": "KX108_ONLY",
+     "effets_attendus": [
+      "equipement_planifie_sans_arret_physique_auto",
+      "observation_enregistree_sans_commande_machine",
+      "stock_bloque_en_labo_sans_paiement"
+     ],
+     "execution_autorisee": false,
+     "fondee_sur": {
+      "soin-approvisionner": "1df94276567e1a3495dfbc4b221e0bbe87361f82adbd0ac9668980fc25c06730",
+      "soin-mesurer": "57be91cb2f66db0f5041f909f4f4096adc0f4ffedd3efcf8bca87e8ff029a6b8",
+      "soin-planifier": "a6dc1a59a9c598c372e98010f6de358523f1831ded778274d895cf2af785a411"
+     },
+     "nature": "PROPOSITION",
+     "objet": "intervenir sur la presse",
+     "palier": "GRAPHE_QUALIFIE",
+     "porte": "HOLD",
+     "reserves": [
+      "PREUVE_NON_RESOLUE:soin-planifier:habilitation_hse"
+     ],
+     "signalements": [
+      "PREUVE_NON_RESOLUE:soin-planifier:habilitation_hse"
+     ]
+    }
+   }
+  }
+ },
+ "pilote": {
+  "etat": "EN_ATTENTE",
+  "arret": {
+   "etape": "presentation",
+   "motif": "APPROBATION_HUMAINE_REQUISE"
+  },
+  "sorties": {
+   "gouv-comparaison": {
+    "admissibles": [
+     "equilibre-3",
+     "equilibre-4",
+     "equilibre-5",
+     "meilleure-decisions_demandees",
+     "meilleure-points_ouverts"
+    ],
+    "arbitrages": [
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "decisions_demandees": -6,
+       "lectures": 44
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "vers": "equilibre-5"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "decisions_demandees": 7,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "equilibre-4"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "decisions_demandees": 1,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "equilibre-5"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "decisions_demandees": -1,
+       "points_ouverts": 1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "decisions_demandees": 8,
+       "points_ouverts": -2
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "decisions_demandees": -8,
+       "points_ouverts": 2
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "decisions_demandees": 1,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-5",
+      "ecarts": {
+       "decisions_demandees": -2,
+       "points_ouverts": 2
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-5",
+      "ecarts": {
+       "decisions_demandees": 7,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "meilleure-decisions_demandees",
+      "ecarts": {
+       "decisions_demandees": 9,
+       "points_ouverts": -3
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "lectures": 7,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "equilibre-4"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "lectures": 51,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "equilibre-5"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "lectures": -1,
+       "points_ouverts": 1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "lectures": 58,
+       "points_ouverts": -2
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "lectures": -8,
+       "points_ouverts": 2
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "lectures": 51,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-5",
+      "ecarts": {
+       "lectures": -52,
+       "points_ouverts": 2
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-5",
+      "ecarts": {
+       "lectures": 7,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "meilleure-decisions_demandees",
+      "ecarts": {
+       "lectures": 59,
+       "points_ouverts": -3
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     }
+    ],
+    "arbitrages_total": 19,
+    "classement": null,
+    "classement_motif": "aucune pondération universelle : le choix appartient à une personne",
+    "contrat_sha256": "2caced777e287face511fbcc996014c6d23586f40b04d47d6eb86842d42a102e",
+    "non_dominees": [
+     "equilibre-3",
+     "equilibre-4",
+     "equilibre-5",
+     "meilleure-decisions_demandees",
+     "meilleure-points_ouverts"
+    ],
+    "propositions": {
+     "equilibre-3": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference"
+      },
+      "degrade": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "dominee_par": [],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 4,
+        "avant": 0,
+        "ecart": 4,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 1,
+        "avant": 0,
+        "ecart": 1,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 2,
+        "avant": 6,
+        "ecart": -4,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE",
+      "refus": []
+     },
+     "equilibre-4": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference",
+       "mode-usages-non-documentes": "documenter"
+      },
+      "degrade": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "dominee_par": [],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 11,
+        "avant": 0,
+        "ecart": 11,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 8,
+        "avant": 0,
+        "ecart": 8,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 1,
+        "avant": 6,
+        "ecart": -5,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE",
+      "refus": []
+     },
+     "equilibre-5": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-dispute-obsidia-convergence-canon": "confirmer-la-succession",
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference"
+      },
+      "degrade": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "dominee_par": [],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 5,
+        "avant": 0,
+        "ecart": 5,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 52,
+        "avant": 0,
+        "ecart": 52,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 1,
+        "avant": 6,
+        "ecart": -5,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE",
+      "refus": []
+     },
+     "meilleure-decisions_demandees": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference"
+      },
+      "degrade": [
+       "decisions_demandees"
+      ],
+      "dominee_par": [],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 3,
+        "avant": 0,
+        "ecart": 3,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 3,
+        "avant": 6,
+        "ecart": -3,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE",
+      "refus": []
+     },
+     "meilleure-points_ouverts": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-dispute-obsidia-convergence-canon": "confirmer-la-succession",
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference",
+       "mode-usages-non-documentes": "documenter"
+      },
+      "degrade": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "dominee_par": [],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 12,
+        "avant": 0,
+        "ecart": 12,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 59,
+        "avant": 0,
+        "ecart": 59,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 0,
+        "avant": 6,
+        "ecart": -6,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE",
+      "refus": []
+     },
+     "refusee-decisions_demandees": {
+      "ameliore": [],
+      "choix": {},
+      "degrade": [],
+      "dominee_par": [],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 18,
+        "avant": 18,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 6,
+        "avant": 6,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE",
+      "refus": [
+       "rien-d-expose"
+      ]
+     },
+     "refusee-lectures": {
+      "ameliore": [],
+      "choix": {},
+      "degrade": [],
+      "dominee_par": [],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 18,
+        "avant": 18,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 6,
+        "avant": 6,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE",
+      "refus": [
+       "rien-d-expose"
+      ]
+     }
+    },
+    "selon_preferences": null,
+    "utiles": [
+     "equilibre-3",
+     "equilibre-4",
+     "equilibre-5",
+     "meilleure-decisions_demandees",
+     "meilleure-points_ouverts"
+    ],
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "gouv-observation": {
+    "colonnes_lues": {
+     "decisions_demandees": [
+      "modes.decisions_par_fichier",
+      "modes.decisions_par_point",
+      "modes.genre",
+      "modes.mode",
+      "points.fichiers",
+      "points.genre",
+      "points.mode"
+     ],
+     "elements_non_gardes": [
+      "modes.genre",
+      "modes.mode",
+      "modes.restant",
+      "points.fichiers",
+      "points.genre",
+      "points.mode"
+     ],
+     "lectures": [
+      "modes.genre",
+      "modes.lectures_par_fichier",
+      "modes.mode",
+      "points.fichiers",
+      "points.genre",
+      "points.mode"
+     ],
+     "points_ouverts": [
+      "modes.genre",
+      "modes.mode",
+      "modes.restant",
+      "points.genre",
+      "points.mode"
+     ]
+    },
+    "contrat": {
+     "contraintes": [
+      {
+       "attendu": 0,
+       "id": "rien-d-expose",
+       "indicateur": "elements_non_gardes",
+       "regle": "au_plus"
+      }
+     ],
+     "domaine": "organisationnel",
+     "hypotheses": [
+      "modes.decisions_par_point",
+      "modes.decisions_par_fichier",
+      "modes.lectures_par_fichier"
+     ],
+     "indicateurs": {
+      "decisions_demandees": {
+       "requete": "SELECT SUM(m.decisions_par_point + m.decisions_par_fichier * p.fichiers) FROM points p JOIN modes m ON m.genre = p.genre AND m.mode = p.mode",
+       "sens": "min",
+       "unite": "décisions"
+      },
+      "elements_non_gardes": {
+       "requete": "SELECT SUM(p.fichiers * m.restant) FROM points p JOIN modes m ON m.genre = p.genre AND m.mode = p.mode WHERE p.genre IN ('suspendu', 'tete')",
+       "sens": "min",
+       "unite": "éléments"
+      },
+      "lectures": {
+       "requete": "SELECT SUM(p.fichiers * m.lectures_par_fichier) FROM points p JOIN modes m ON m.genre = p.genre AND m.mode = p.mode",
+       "sens": "min",
+       "unite": "lectures"
+      },
+      "points_ouverts": {
+       "requete": "SELECT SUM(m.restant) FROM points p JOIN modes m ON m.genre = p.genre AND m.mode = p.mode",
+       "sens": "min",
+       "unite": "points"
+      }
+     },
+     "leviers": [
+      {
+       "colonne": "mode",
+       "id": "mode-dispute-obsidia-convergence-canon",
+       "ou": {
+        "point": "dispute-obsidia-convergence-canon"
+       },
+       "table": "points",
+       "valeurs": [
+        "attendre",
+        "fichier-par-fichier",
+        "ensemble",
+        "confirmer-la-succession"
+       ]
+      },
+      {
+       "colonne": "mode",
+       "id": "mode-dispute-obsidia-ui-r03-rust",
+       "ou": {
+        "point": "dispute-obsidia-ui-r03-rust"
+       },
+       "table": "points",
+       "valeurs": [
+        "attendre",
+        "fichier-par-fichier",
+        "ensemble",
+        "confirmer-la-succession"
+       ]
+      },
+      {
+       "colonne": "mode",
+       "id": "mode-suspendu-obsidia-convergence",
+       "ou": {
+        "point": "suspendu-obsidia-convergence"
+       },
+       "table": "points",
+       "valeurs": [
+        "attendre",
+        "garder-puis-relire",
+        "garder"
+       ]
+      },
+      {
+       "colonne": "mode",
+       "id": "mode-suspendu-obsidia-convergence-p1-build-repair",
+       "ou": {
+        "point": "suspendu-obsidia-convergence-p1-build-repair"
+       },
+       "table": "points",
+       "valeurs": [
+        "attendre",
+        "garder-puis-relire",
+        "garder"
+       ]
+      },
+      {
+       "colonne": "mode",
+       "id": "mode-tete-obsidia-consolidation-p1-tmp",
+       "ou": {
+        "point": "tete-OBSIDIA_CONSOLIDATION_P1_TMP"
+       },
+       "table": "points",
+       "valeurs": [
+        "attendre",
+        "poser-une-reference"
+       ]
+      },
+      {
+       "colonne": "mode",
+       "id": "mode-usages-non-documentes",
+       "ou": {
+        "point": "usages-non-documentes"
+       },
+       "table": "points",
+       "valeurs": [
+        "attendre",
+        "documenter"
+       ]
+      }
+     ],
+     "objectif": "décider une fois, en peu de lectures, ce qui reste ouvert entre chantiers",
+     "observees": [
+      "points"
+     ],
+     "proteges": [
+      "points.fichiers",
+      "points.genre"
+     ],
+     "tables": {
+      "modes": [
+       {
+        "decisions_par_fichier": 0,
+        "decisions_par_point": 0,
+        "genre": "dispute",
+        "lectures_par_fichier": 0,
+        "mode": "attendre",
+        "restant": 1
+       },
+       {
+        "decisions_par_fichier": 1,
+        "decisions_par_point": 0,
+        "genre": "dispute",
+        "lectures_par_fichier": 2,
+        "mode": "fichier-par-fichier",
+        "restant": 0
+       },
+       {
+        "decisions_par_fichier": 0,
+        "decisions_par_point": 1,
+        "genre": "dispute",
+        "lectures_par_fichier": 2,
+        "mode": "ensemble",
+        "restant": 0
+       },
+       {
+        "decisions_par_fichier": 0,
+        "decisions_par_point": 1,
+        "genre": "dispute",
+        "lectures_par_fichier": 1,
+        "mode": "confirmer-la-succession",
+        "restant": 0
+       },
+       {
+        "decisions_par_fichier": 0,
+        "decisions_par_point": 0,
+        "genre": "suspendu",
+        "lectures_par_fichier": 0,
+        "mode": "attendre",
+        "restant": 1
+       },
+       {
+        "decisions_par_fichier": 0,
+        "decisions_par_point": 1,
+        "genre": "suspendu",
+        "lectures_par_fichier": 1,
+        "mode": "garder-puis-relire",
+        "restant": 0
+       },
+       {
+        "decisions_par_fichier": 0,
+        "decisions_par_point": 1,
+        "genre": "suspendu",
+        "lectures_par_fichier": 0,
+        "mode": "garder",
+        "restant": 0
+       },
+       {
+        "decisions_par_fichier": 0,
+        "decisions_par_point": 0,
+        "genre": "tete",
+        "lectures_par_fichier": 0,
+        "mode": "attendre",
+        "restant": 1
+       },
+       {
+        "decisions_par_fichier": 0,
+        "decisions_par_point": 1,
+        "genre": "tete",
+        "lectures_par_fichier": 0,
+        "mode": "poser-une-reference",
+        "restant": 0
+       },
+       {
+        "decisions_par_fichier": 0,
+        "decisions_par_point": 0,
+        "genre": "usage",
+        "lectures_par_fichier": 0,
+        "mode": "attendre",
+        "restant": 1
+       },
+       {
+        "decisions_par_fichier": 1,
+        "decisions_par_point": 0,
+        "genre": "usage",
+        "lectures_par_fichier": 1,
+        "mode": "documenter",
+        "restant": 0
+       }
+      ],
+      "points": [
+       {
+        "fichiers": 51,
+        "genre": "dispute",
+        "mode": "attendre",
+        "point": "dispute-obsidia-convergence-canon"
+       },
+       {
+        "fichiers": 1,
+        "genre": "dispute",
+        "mode": "attendre",
+        "point": "dispute-obsidia-ui-r03-rust"
+       },
+       {
+        "fichiers": 3,
+        "genre": "suspendu",
+        "mode": "attendre",
+        "point": "suspendu-obsidia-convergence"
+       },
+       {
+        "fichiers": 14,
+        "genre": "suspendu",
+        "mode": "attendre",
+        "point": "suspendu-obsidia-convergence-p1-build-repair"
+       },
+       {
+        "fichiers": 1,
+        "genre": "tete",
+        "mode": "attendre",
+        "point": "tete-OBSIDIA_CONSOLIDATION_P1_TMP"
+       },
+       {
+        "fichiers": 7,
+        "genre": "usage",
+        "mode": "attendre",
+        "point": "usages-non-documentes"
+       }
+      ]
+     }
+    },
+    "contrat_sha256": "2caced777e287face511fbcc996014c6d23586f40b04d47d6eb86842d42a102e",
+    "initial": {
+     "decisions_demandees": 0,
+     "elements_non_gardes": 18,
+     "lectures": 0,
+     "points_ouverts": 6
+    },
+    "lignes": {
+     "modes": 11,
+     "points": 6
+    },
+    "nature_du_calcul": {
+     "decisions_demandees": "ESTIME",
+     "elements_non_gardes": "SIMULE",
+     "lectures": "ESTIME",
+     "points_ouverts": "SIMULE"
+    },
+    "origine": {
+     "decisions_demandees": "HYPOTHESE",
+     "elements_non_gardes": "DECLARE",
+     "lectures": "HYPOTHESE",
+     "points_ouverts": "DECLARE"
+    }
+   },
+   "gouv-propositions": {
+    "admissibles": 128,
+    "combinaisons": 576,
+    "contrat_sha256": "2caced777e287face511fbcc996014c6d23586f40b04d47d6eb86842d42a102e",
+    "exploration": "COMPLETE",
+    "explorees": 576,
+    "motif": null,
+    "non_dominees_en_tout": 5,
+    "propositions": {
+     "equilibre-3": {
+      "choix": {
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference"
+      },
+      "ecarts": [],
+      "indicateurs": {
+       "decisions_demandees": 4,
+       "elements_non_gardes": 0,
+       "lectures": 1,
+       "points_ouverts": 2
+      },
+      "origine": "TROUVEE"
+     },
+     "equilibre-4": {
+      "choix": {
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference",
+       "mode-usages-non-documentes": "documenter"
+      },
+      "ecarts": [],
+      "indicateurs": {
+       "decisions_demandees": 11,
+       "elements_non_gardes": 0,
+       "lectures": 8,
+       "points_ouverts": 1
+      },
+      "origine": "TROUVEE"
+     },
+     "equilibre-5": {
+      "choix": {
+       "mode-dispute-obsidia-convergence-canon": "confirmer-la-succession",
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference"
+      },
+      "ecarts": [],
+      "indicateurs": {
+       "decisions_demandees": 5,
+       "elements_non_gardes": 0,
+       "lectures": 52,
+       "points_ouverts": 1
+      },
+      "origine": "TROUVEE"
+     },
+     "meilleure-decisions_demandees": {
+      "choix": {
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference"
+      },
+      "ecarts": [],
+      "indicateurs": {
+       "decisions_demandees": 3,
+       "elements_non_gardes": 0,
+       "lectures": 0,
+       "points_ouverts": 3
+      },
+      "origine": "TROUVEE"
+     },
+     "meilleure-points_ouverts": {
+      "choix": {
+       "mode-dispute-obsidia-convergence-canon": "confirmer-la-succession",
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference",
+       "mode-usages-non-documentes": "documenter"
+      },
+      "ecarts": [],
+      "indicateurs": {
+       "decisions_demandees": 12,
+       "elements_non_gardes": 0,
+       "lectures": 59,
+       "points_ouverts": 0
+      },
+      "origine": "TROUVEE"
+     },
+     "refusee-decisions_demandees": {
+      "choix": {},
+      "ecarts": [
+       "rien-d-expose"
+      ],
+      "indicateurs": {
+       "decisions_demandees": 0,
+       "elements_non_gardes": 18,
+       "lectures": 0,
+       "points_ouverts": 6
+      },
+      "origine": "TROUVEE"
+     },
+     "refusee-lectures": {
+      "choix": {},
+      "ecarts": [
+       "rien-d-expose"
+      ],
+      "indicateurs": {
+       "decisions_demandees": 0,
+       "elements_non_gardes": 18,
+       "lectures": 0,
+       "points_ouverts": 6
+      },
+      "origine": "TROUVEE"
+     }
+    },
+    "refus_par_contrainte": {
+     "rien-d-expose": 448
+    }
+   },
+   "gouv-qualification": {
+    "contrat_sha256": "2caced777e287face511fbcc996014c6d23586f40b04d47d6eb86842d42a102e",
+    "ecarts": [],
+    "verdict": "QUALIFIEES_EN_LABORATOIRE",
+    "verifiees": 5
+   },
+   "gouv-restitution": {
+    "a_relire": {
+     "equilibre-3": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference"
+      },
+      "controle": null,
+      "degrade": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 4,
+        "avant": 0,
+        "ecart": 4,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 1,
+        "avant": 0,
+        "ecart": 1,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 2,
+        "avant": 6,
+        "ecart": -4,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE"
+     },
+     "equilibre-4": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference",
+       "mode-usages-non-documentes": "documenter"
+      },
+      "controle": null,
+      "degrade": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 11,
+        "avant": 0,
+        "ecart": 11,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 8,
+        "avant": 0,
+        "ecart": 8,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 1,
+        "avant": 6,
+        "ecart": -5,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE"
+     },
+     "equilibre-5": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-dispute-obsidia-convergence-canon": "confirmer-la-succession",
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference"
+      },
+      "controle": null,
+      "degrade": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 5,
+        "avant": 0,
+        "ecart": 5,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 52,
+        "avant": 0,
+        "ecart": 52,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 1,
+        "avant": 6,
+        "ecart": -5,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE"
+     },
+     "meilleure-decisions_demandees": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference"
+      },
+      "controle": null,
+      "degrade": [
+       "decisions_demandees"
+      ],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 3,
+        "avant": 0,
+        "ecart": 3,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 0,
+        "avant": 0,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 3,
+        "avant": 6,
+        "ecart": -3,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE"
+     },
+     "meilleure-points_ouverts": {
+      "ameliore": [
+       "elements_non_gardes",
+       "points_ouverts"
+      ],
+      "choix": {
+       "mode-dispute-obsidia-convergence-canon": "confirmer-la-succession",
+       "mode-dispute-obsidia-ui-r03-rust": "confirmer-la-succession",
+       "mode-suspendu-obsidia-convergence": "garder",
+       "mode-suspendu-obsidia-convergence-p1-build-repair": "garder",
+       "mode-tete-obsidia-consolidation-p1-tmp": "poser-une-reference",
+       "mode-usages-non-documentes": "documenter"
+      },
+      "controle": null,
+      "degrade": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "effets": {
+       "decisions_demandees": {
+        "apres": 12,
+        "avant": 0,
+        "ecart": 12,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "décisions"
+       },
+       "elements_non_gardes": {
+        "apres": 0,
+        "avant": 18,
+        "ecart": -18,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "éléments"
+       },
+       "lectures": {
+        "apres": 59,
+        "avant": 0,
+        "ecart": 59,
+        "effet": "DEGRADE",
+        "nature": "ESTIME",
+        "unite": "lectures"
+       },
+       "points_ouverts": {
+        "apres": 0,
+        "avant": 6,
+        "ecart": -6,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "points"
+       }
+      },
+      "origine": "TROUVEE"
+     }
+    },
+    "applique": false,
+    "arbitrages": [
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "decisions_demandees": -6,
+       "lectures": 44
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "lectures"
+      ],
+      "vers": "equilibre-5"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "decisions_demandees": 7,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "equilibre-4"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "decisions_demandees": 1,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "equilibre-5"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "decisions_demandees": -1,
+       "points_ouverts": 1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "decisions_demandees": 8,
+       "points_ouverts": -2
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "decisions_demandees": -8,
+       "points_ouverts": 2
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "decisions_demandees": 1,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-5",
+      "ecarts": {
+       "decisions_demandees": -2,
+       "points_ouverts": 2
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-5",
+      "ecarts": {
+       "decisions_demandees": 7,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "meilleure-decisions_demandees",
+      "ecarts": {
+       "decisions_demandees": 9,
+       "points_ouverts": -3
+      },
+      "objectifs": [
+       "decisions_demandees",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "lectures": 7,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "equilibre-4"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "lectures": 51,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "equilibre-5"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "lectures": -1,
+       "points_ouverts": 1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-3",
+      "ecarts": {
+       "lectures": 58,
+       "points_ouverts": -2
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "lectures": -8,
+       "points_ouverts": 2
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-4",
+      "ecarts": {
+       "lectures": 51,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "equilibre-5",
+      "ecarts": {
+       "lectures": -52,
+       "points_ouverts": 2
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-decisions_demandees"
+     },
+     {
+      "de": "equilibre-5",
+      "ecarts": {
+       "lectures": 7,
+       "points_ouverts": -1
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     },
+     {
+      "de": "meilleure-decisions_demandees",
+      "ecarts": {
+       "lectures": 59,
+       "points_ouverts": -3
+      },
+      "objectifs": [
+       "lectures",
+       "points_ouverts"
+      ],
+      "vers": "meilleure-points_ouverts"
+     }
+    ],
+    "decision": "une personne choisit ; rien n'est appliqué",
+    "decision_authority": "KX108_ONLY",
+    "domaine": "organisationnel",
+    "executions_reelles": "AUCUNE",
+    "gains_reels_hors_laboratoire": "NON_MESURES",
+    "initial": {
+     "decisions_demandees": 0,
+     "elements_non_gardes": 18,
+     "lectures": 0,
+     "points_ouverts": 6
+    },
+    "insuffisances": [
+     {
+      "attendu": 0,
+      "contrainte": "rien-d-expose",
+      "indicateur": "elements_non_gardes",
+      "origine": "DECLARE",
+      "regle": "au_plus",
+      "valeur": 18
+     }
+    ],
+    "nature": "PROPOSITIONS",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_OU_ESTIME"
+    },
+    "objectif": "décider une fois, en peu de lectures, ce qui reste ouvert entre chantiers",
+    "refusees": {
+     "refusee-decisions_demandees": [
+      "rien-d-expose"
+     ],
+     "refusee-lectures": [
+      "rien-d-expose"
+     ]
+    },
+    "selon_preferences": null,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "ordre-comparaison": {
+    "admissibles": [
+     "meilleure-plus_longue_seance"
+    ],
+    "arbitrages": [],
+    "arbitrages_total": 0,
+    "classement": null,
+    "classement_motif": "aucune pondération universelle : le choix appartient à une personne",
+    "contrat_sha256": "9ecdc186166fffcd369ab4a67a1bb44539cb6408e48ad1a8db7f90b414f41ca4",
+    "non_dominees": [
+     "meilleure-plus_longue_seance"
+    ],
+    "propositions": {
+     "meilleure-plus_longue_seance": {
+      "ameliore": [
+       "plus_longue_seance"
+      ],
+      "choix": {
+       "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/components": 2,
+       "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/features": 2,
+       "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/shell": 3,
+       "seance-autres": 3
+      },
+      "degrade": [
+       "seances"
+      ],
+      "dominee_par": [],
+      "effets": {
+       "plus_longue_seance": {
+        "apres": 18,
+        "avant": 52,
+        "ecart": -34,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "fichiers"
+       },
+       "seances": {
+        "apres": 3,
+        "avant": 1,
+        "ecart": 2,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "séances"
+       }
+      },
+      "origine": "TROUVEE",
+      "refus": []
+     },
+     "refusee-seances": {
+      "ameliore": [],
+      "choix": {},
+      "degrade": [],
+      "dominee_par": [],
+      "effets": {
+       "plus_longue_seance": {
+        "apres": 52,
+        "avant": 52,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "fichiers"
+       },
+       "seances": {
+        "apres": 1,
+        "avant": 1,
+        "ecart": 0,
+        "effet": "IDENTIQUE",
+        "nature": "SIMULE",
+        "unite": "séances"
+       }
+      },
+      "origine": "TROUVEE",
+      "refus": [
+       "seance-tenable"
+      ]
+     }
+    },
+    "selon_preferences": null,
+    "utiles": [
+     "meilleure-plus_longue_seance"
+    ],
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "ordre-observation": {
+    "colonnes_lues": {
+     "plus_longue_seance": [
+      "lots.fichiers",
+      "lots.seance"
+     ],
+     "seances": [
+      "lots.seance"
+     ]
+    },
+    "contrat": {
+     "contraintes": [
+      {
+       "attendu": 25,
+       "id": "seance-tenable",
+       "indicateur": "plus_longue_seance",
+       "regle": "au_plus"
+      }
+     ],
+     "domaine": "cognitif",
+     "indicateurs": {
+      "plus_longue_seance": {
+       "requete": "SELECT MAX(f) FROM (SELECT seance, SUM(fichiers) AS f FROM lots GROUP BY seance)",
+       "sens": "min",
+       "unite": "fichiers"
+      },
+      "seances": {
+       "requete": "SELECT COUNT(DISTINCT seance) FROM lots",
+       "sens": "min",
+       "unite": "séances"
+      }
+     },
+     "leviers": [
+      {
+       "colonne": "seance",
+       "id": "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/features",
+       "ou": {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/features"
+       },
+       "table": "lots",
+       "valeurs": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "colonne": "seance",
+       "id": "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/desktop_rust/host/src",
+       "ou": {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/desktop_rust/host/src"
+       },
+       "table": "lots",
+       "valeurs": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "colonne": "seance",
+       "id": "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/desktop_rust/package",
+       "ou": {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/desktop_rust/package"
+       },
+       "table": "lots",
+       "valeurs": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "colonne": "seance",
+       "id": "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/shell",
+       "ou": {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/shell"
+       },
+       "table": "lots",
+       "valeurs": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "colonne": "seance",
+       "id": "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/adapters",
+       "ou": {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/adapters"
+       },
+       "table": "lots",
+       "valeurs": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "colonne": "seance",
+       "id": "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/components",
+       "ou": {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/components"
+       },
+       "table": "lots",
+       "valeurs": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "colonne": "seance",
+       "id": "seance-autres",
+       "ou": {
+        "dossier": "autres"
+       },
+       "table": "lots",
+       "valeurs": [
+        1,
+        2,
+        3
+       ]
+      }
+     ],
+     "objectif": "relire les fichiers disputés par séances courtes, sans éparpiller un même dossier",
+     "observees": [
+      "lots"
+     ],
+     "proteges": [
+      "lots.fichiers"
+     ],
+     "tables": {
+      "lots": [
+       {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/features",
+        "fichiers": 15,
+        "seance": 1
+       },
+       {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/desktop_rust/host/src",
+        "fichiers": 9,
+        "seance": 1
+       },
+       {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/desktop_rust/package",
+        "fichiers": 6,
+        "seance": 1
+       },
+       {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/shell",
+        "fichiers": 6,
+        "seance": 1
+       },
+       {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/adapters",
+        "fichiers": 2,
+        "seance": 1
+       },
+       {
+        "dossier": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/components",
+        "fichiers": 2,
+        "seance": 1
+       },
+       {
+        "dossier": "autres",
+        "fichiers": 12,
+        "seance": 1
+       }
+      ]
+     }
+    },
+    "contrat_sha256": "9ecdc186166fffcd369ab4a67a1bb44539cb6408e48ad1a8db7f90b414f41ca4",
+    "initial": {
+     "plus_longue_seance": 52,
+     "seances": 1
+    },
+    "lignes": {
+     "lots": 7
+    },
+    "nature_du_calcul": {
+     "plus_longue_seance": "SIMULE",
+     "seances": "SIMULE"
+    },
+    "origine": {
+     "plus_longue_seance": "OBSERVE",
+     "seances": "OBSERVE"
+    }
+   },
+   "ordre-propositions": {
+    "admissibles": 642,
+    "combinaisons": 2187,
+    "contrat_sha256": "9ecdc186166fffcd369ab4a67a1bb44539cb6408e48ad1a8db7f90b414f41ca4",
+    "exploration": "COMPLETE",
+    "explorees": 2187,
+    "motif": null,
+    "non_dominees_en_tout": 1,
+    "propositions": {
+     "meilleure-plus_longue_seance": {
+      "choix": {
+       "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/components": 2,
+       "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/features": 2,
+       "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/shell": 3,
+       "seance-autres": 3
+      },
+      "ecarts": [],
+      "indicateurs": {
+       "plus_longue_seance": 18,
+       "seances": 3
+      },
+      "origine": "TROUVEE"
+     },
+     "refusee-seances": {
+      "choix": {},
+      "ecarts": [
+       "seance-tenable"
+      ],
+      "indicateurs": {
+       "plus_longue_seance": 52,
+       "seances": 1
+      },
+      "origine": "TROUVEE"
+     }
+    },
+    "refus_par_contrainte": {
+     "seance-tenable": 1545
+    }
+   },
+   "ordre-qualification": {
+    "contrat_sha256": "9ecdc186166fffcd369ab4a67a1bb44539cb6408e48ad1a8db7f90b414f41ca4",
+    "ecarts": [],
+    "verdict": "QUALIFIEES_EN_LABORATOIRE",
+    "verifiees": 1
+   },
+   "ordre-restitution": {
+    "a_relire": {
+     "meilleure-plus_longue_seance": {
+      "ameliore": [
+       "plus_longue_seance"
+      ],
+      "choix": {
+       "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/components": 2,
+       "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/features": 2,
+       "seance-assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/shell": 3,
+       "seance-autres": 3
+      },
+      "controle": null,
+      "degrade": [
+       "seances"
+      ],
+      "effets": {
+       "plus_longue_seance": {
+        "apres": 18,
+        "avant": 52,
+        "ecart": -34,
+        "effet": "AMELIORE",
+        "nature": "SIMULE",
+        "unite": "fichiers"
+       },
+       "seances": {
+        "apres": 3,
+        "avant": 1,
+        "ecart": 2,
+        "effet": "DEGRADE",
+        "nature": "SIMULE",
+        "unite": "séances"
+       }
+      },
+      "origine": "TROUVEE"
+     }
+    },
+    "applique": false,
+    "arbitrages": [],
+    "decision": "une personne choisit ; rien n'est appliqué",
+    "decision_authority": "KX108_ONLY",
+    "domaine": "cognitif",
+    "executions_reelles": "AUCUNE",
+    "gains_reels_hors_laboratoire": "NON_MESURES",
+    "initial": {
+     "plus_longue_seance": 52,
+     "seances": 1
+    },
+    "insuffisances": [
+     {
+      "attendu": 25,
+      "contrainte": "seance-tenable",
+      "indicateur": "plus_longue_seance",
+      "origine": "OBSERVE",
+      "regle": "au_plus",
+      "valeur": 52
+     }
+    ],
+    "nature": "PROPOSITIONS",
+    "nature_des_gains": {
+     "executions": "AUCUNE",
+     "propositions": "SIMULE_OU_ESTIME"
+    },
+    "objectif": "relire les fichiers disputés par séances courtes, sans éparpiller un même dossier",
+    "refusees": {
+     "refusee-seances": [
+      "seance-tenable"
+     ]
+    },
+    "selon_preferences": null,
+    "verdict": "PROPOSITIONS_A_RELIRE"
+   },
+   "outil-choisir": {
+    "construire": true,
+    "ecartees": [
+     {
+      "manque": [
+       "ENTITE:point",
+       "INDICATEUR:fichiers_ouverts",
+       "INDICATEUR:par_genre"
+      ],
+      "outil": "projet",
+      "voie": "REUTILISER"
+     },
+     {
+      "manque": [
+       "aucun outil disponible n'est contenu dans le besoin"
+      ],
+      "outil": null,
+      "voie": "EVOLUER"
+     }
+    ],
+    "outils": [],
+    "voie": "CONSTRUIRE"
+   },
+   "outil-essayer": {
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + prlimit (cpu, mémoire 1 Go, fichier 1 Mo, 64 descripteurs) + /mnt /tmp /var/tmp /home /root en tmpfs ; PAS un confinement complet",
+    "valeurs": {},
+    "verifies": 2
+   }
+  },
+  "demandes": [
+   {
+    "etat": "EN_ATTENTE",
+    "etape": "presentation"
+   }
+  ],
+  "decision_prise": false
+ },
+ "preuves": {
+  "org:f3-entreprise": {
+   "objets_verifies": 212,
+   "journal": 325,
+   "tete": "ce06cabe11e9ca60f591a13772e63c70a0dc1011306360c83225c2404b7cca94",
+   "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+  },
+  "org:f3-administration": {
+   "objets_verifies": 124,
+   "journal": 266,
+   "tete": "e4250c794a7929e20701ed81014c919ae48e3ce7f2cee6b1defd90ac52bb5cd7",
+   "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+  },
+  "org:f3-industrie": {
+   "objets_verifies": 163,
+   "journal": 309,
+   "tete": "66fe78dcb1e906b6e6b1bfa0eacddba7014f118c2577787fea7d61beda31d83b",
+   "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+  },
+  "org:obsidia": {
+   "objets_verifies": 54,
+   "journal": 209,
+   "tete": "1443570546e305363e333a596f422691e5eda8ccbae4915303575c9eaf9def0b",
+   "limite": "une réécriture complète du fichier exige un témoin extérieur (F4)"
+  }
+ },
+ "recus": {
+  "ENTREPRISE": "a1e9ef95453b57d597808528a1270ccc81958625ce58bdec3035ba62eed54b33",
+  "ADMINISTRATION": "fcf2c2efd58fe0c708f31f4c77df49c66dd122e38e38787afc1e233369711b0c",
+  "INDUSTRIE": "7991e31e8fd51cfd58611a76f0f4ed14563e2ef9e6b83641e40bb8f2a71bbcab"
+ },
+ "duree_s": 319.6,
+ "taille_base_o": 22573053
+}

@@ -175,7 +175,7 @@ def test_sigma_eclaire_sans_decider(org):
 
 # ═════════ traduction : cinq classes conservées, langue du métier ajoutée ═════════
 def test_cinq_classes_conservees_et_langue_du_metier(org):
-    assert set(T.CLASSES) == {"ADAPTER_DONNEES", "PLANIFIER", "REPARER", "REUNIFIER", "WORKFLOW"}
+    assert {"ADAPTER_DONNEES", "PLANIFIER", "REPARER", "REUNIFIER", "WORKFLOW"} <= set(T.CLASSES)               # FUNCTIONAL-03 en ajoute quatre, n'en retire aucune
     r = T.traduire(J.commerciale(), org=org)
     assert r["analyse"]["domaines"] == ["E02_commercial_enterprise"] and r["analyse"]["autorise"] is False and ["DOMAINES METIERS", "E02_commercial_enterprise"] in r["trace"]
     e = {t["id"]: t for t in r["workflow"]["etapes"]}

@@ -1,0 +1,429 @@
+{
+ "schema": "P1_FUNCTIONAL_03_DIFFERENTIAL_V1",
+ "base": "649a38045eab87beec070793884f99253ea48c92",
+ "etabli_sur": "le contenu du commit de base, relu par Git ; aucun fichier modifié depuis n'est pris en compte",
+ "ordre_reel": "Le classement a été fait à la lecture, avant tout code. Le fichier, lui, a été écrit après deux modules neufs (optimisation sur données, outils de gestion) et une première retouche de obsidia_p1_business_domains_v1.py : la consigne demandait l'écrit d'abord. Il ne décrit que le commit de base.",
+ "decompte": {
+  "ACQUIS_QUALIFIE": 22,
+  "ACQUIS_A_APPROFONDIR": 6,
+  "ACQUIS_A_RACCORDER": 4,
+  "NON_DEMONTRE": 9,
+  "HORS_PERIMETRE": 4
+ },
+ "lignes": [
+  {
+   "lot": "F03.01",
+   "capacite": "Relevé des chantiers en lecture seule",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "28 chantiers relevés par UNIFICATION",
+   "suite": "réutiliser, nouveau relevé",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_internal_pilot_v1.py",
+   "symbole": "def observer",
+   "sha256_au_depart": "47a5d5ce2f46310f"
+  },
+  {
+   "lot": "F03.01",
+   "capacite": "Avancement des propositions confronté à Git",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "statuts calculés",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_internal_pilot_v1.py",
+   "symbole": "def avancement",
+   "sha256_au_depart": "47a5d5ce2f46310f"
+  },
+  {
+   "lot": "F03.01",
+   "capacite": "Propositions concurrentes de gouvernance, optimisation et construction",
+   "classe": "ACQUIS_A_APPROFONDIR",
+   "constat_au_depart": "une proposition par problème, effets hypothétiques, aucune variante concurrente ni écart recalculé",
+   "suite": "contrat d'optimisation bâti sur le relevé",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_internal_pilot_v1.py",
+   "symbole": "def comparer",
+   "sha256_au_depart": "47a5d5ce2f46310f"
+  },
+  {
+   "lot": "F03.02",
+   "capacite": "Organisation, unités, acteurs, responsabilités",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "registre natif versionné",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_product_organization_assignments_v1.py",
+   "symbole": "def build_organization_actor_assignment_extension",
+   "sha256_au_depart": "9b12f9092a45606f"
+  },
+  {
+   "lot": "F03.02",
+   "capacite": "Missions, objectifs, affectations, dépendances",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "persistantes",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_client_service_v1.py",
+   "symbole": "def mi_creer",
+   "sha256_au_depart": "3d1af7473f42c45a"
+  },
+  {
+   "lot": "F03.02",
+   "capacite": "Mandats, délégations, juridictions, révocations",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "mandat métier = affectation native datée",
+   "suite": "exercer ensemble dans plusieurs organisations",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_business_domains_v1.py",
+   "symbole": "def mandat",
+   "sha256_au_depart": "ac0b899728d3a5a6"
+  },
+  {
+   "lot": "F03.02",
+   "capacite": "Ressources et planification consultative",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "aucune allocation",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_resources_v1.py",
+   "symbole": "def placer",
+   "sha256_au_depart": "306b837aa2435f41"
+  },
+  {
+   "lot": "F03.02",
+   "capacite": "Approbations, refus, décisions",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "liées à une empreinte, personne distincte",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_client_service_v1.py",
+   "symbole": "def ap_decider",
+   "sha256_au_depart": "3d1af7473f42c45a"
+  },
+  {
+   "lot": "F03.02",
+   "capacite": "Incident et examen contradictoire",
+   "classe": "ACQUIS_A_RACCORDER",
+   "constat_au_depart": "organe présent et éprouvé en campagne METADATA, appelé par aucune étape du service",
+   "suite": "étape incident.examiner",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_governance_depth_v1.py",
+   "symbole": "def incidents",
+   "sha256_au_depart": "b9e842fc1f989084"
+  },
+  {
+   "lot": "F03.02",
+   "capacite": "Suspension, reprise, transmission",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "natif",
+   "suite": "exercer dans la durée",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_client_service_v1.py",
+   "symbole": "def mi_reprendre",
+   "sha256_au_depart": "3d1af7473f42c45a"
+  },
+  {
+   "lot": "F03.02",
+   "capacite": "Propagation d'un changement aux missions",
+   "classe": "ACQUIS_A_APPROFONDIR",
+   "constat_au_depart": "signale les étapes touchées ; le mélange responsabilité + mandat + disponibilité + contrainte dans plusieurs organisations n'est pas démontré",
+   "suite": "campagne conjointe",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_client_service_v1.py",
+   "symbole": "def _missions_a_revoir",
+   "sha256_au_depart": "3d1af7473f42c45a"
+  },
+  {
+   "lot": "F03.02",
+   "capacite": "Conformité, preuves, audit, rejeu",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "journal chaîné",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_client_service_v1.py",
+   "symbole": "def pr_verifier",
+   "sha256_au_depart": "3d1af7473f42c45a"
+  },
+  {
+   "lot": "F03.03",
+   "capacite": "Optimisation d'un programme, mesurée",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "durée, mémoire, instructions, croissance",
+   "suite": "voir ligne suivante",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_optimization_depth_v1.py",
+   "symbole": "def comparer_propositions",
+   "sha256_au_depart": "6505a90f40368763"
+  },
+  {
+   "lot": "F03.03",
+   "capacite": "Comparaison de programmes depuis une mission",
+   "classe": "ACQUIS_A_RACCORDER",
+   "constat_au_depart": "organe non appelable par une étape du service",
+   "suite": "étape outil.comparer",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_optimization_depth_v1.py",
+   "symbole": "def comparer_propositions",
+   "sha256_au_depart": "6505a90f40368763"
+  },
+  {
+   "lot": "F03.03",
+   "capacite": "Optimisation d'un processus, mesurée",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "temps réels, garanties conservées",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_process_optimization_v1.py",
+   "symbole": "def comparer",
+   "sha256_au_depart": "a82e12f3ae4f1be8"
+  },
+  {
+   "lot": "F03.03",
+   "capacite": "Candidats comparés sans classement",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "organe natif BUILD08",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_product_structural_optimization_v1.py",
+   "symbole": "def compare_candidates",
+   "sha256_au_depart": "619d6ab4af7aec2c"
+  },
+  {
+   "lot": "F03.03",
+   "capacite": "Optimisation des données d'une organisation dans 14 domaines",
+   "classe": "NON_DEMONTRE",
+   "constat_au_depart": "aucune chaîne n'accepte tables + indicateurs + contraintes + leviers ; P1 ne cherchait pas lui-même les propositions",
+   "suite": "module d'optimisation sur données"
+  },
+  {
+   "lot": "F03.03",
+   "capacite": "Arbitrage entre objectifs contradictoires",
+   "classe": "NON_DEMONTRE",
+   "constat_au_depart": "les critères étaient affichés, les oppositions n'étaient pas calculées",
+   "suite": "non dominées, arbitrages, préférences déclarées"
+  },
+  {
+   "lot": "F03.04",
+   "capacite": "Chaîne CONSTRUIRE confinée",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "Codex 1/2/3, Obsidure, bac à sable",
+   "suite": "réutiliser sans modification",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_reunification_v1.py",
+   "symbole": "def chaine_construire",
+   "sha256_au_depart": "dbf743c874b200af"
+  },
+  {
+   "lot": "F03.04",
+   "capacite": "Adaptateur de données, planificateur",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "deux familles d'outils",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_need_translation_v1.py",
+   "symbole": "def _adaptateur",
+   "sha256_au_depart": "9611d0d702e7297f"
+  },
+  {
+   "lot": "F03.04",
+   "capacite": "Outils de gestion (CRM, ERP, finance, RH, stock, commerce…)",
+   "classe": "NON_DEMONTRE",
+   "constat_au_depart": "aucun générateur d'outil à entités, états et indicateurs",
+   "suite": "une capacité commune, un modèle par famille"
+  },
+  {
+   "lot": "F03.04",
+   "capacite": "Évolution d'un outil existant avec migration des données",
+   "classe": "NON_DEMONTRE",
+   "constat_au_depart": "aucune",
+   "suite": "classe EVOLUER"
+  },
+  {
+   "lot": "F03.04",
+   "capacite": "Choix réutiliser / adapter / composer / construire",
+   "classe": "ACQUIS_A_APPROFONDIR",
+   "constat_au_depart": "réutilisation éprouvée par exécution, pour un format de données seulement",
+   "suite": "construction.choisir",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_business_domains_v1.py",
+   "symbole": "def rechercher",
+   "sha256_au_depart": "ac0b899728d3a5a6"
+  },
+  {
+   "lot": "F03.04",
+   "capacite": "Réparation découverte par P1",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "une modification élémentaire, ambiguïté rendue à une personne",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_need_translation_v1.py",
+   "symbole": "def reparer",
+   "sha256_au_depart": "9611d0d702e7297f"
+  },
+  {
+   "lot": "F03.04",
+   "capacite": "Réparation fournie, distinguée de la découverte",
+   "classe": "NON_DEMONTRE",
+   "constat_au_depart": "non distinguées dans le résultat",
+   "suite": "étiquette DECOUVERTE / FOURNIE"
+  },
+  {
+   "lot": "F03.05",
+   "capacite": "Cinq classes de besoins",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "ADAPTER_DONNEES, PLANIFIER, REPARER, REUNIFIER, WORKFLOW",
+   "suite": "conservées",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_need_translation_v1.py",
+   "symbole": "CLASSES",
+   "sha256_au_depart": "9611d0d702e7297f"
+  },
+  {
+   "lot": "F03.05",
+   "capacite": "Représentation L2, OS Trad, UDIP",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "contrats de domaine",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_udip_contract_v1.py",
+   "symbole": "def translate_udip_operation",
+   "sha256_au_depart": "0b0034dbc0ec0cd0"
+  },
+  {
+   "lot": "F03.05",
+   "capacite": "Composition de plusieurs besoins",
+   "classe": "NON_DEMONTRE",
+   "constat_au_depart": "un besoin = une mission",
+   "suite": "classe COMPOSER"
+  },
+  {
+   "lot": "F03.05",
+   "capacite": "Traduction inverse et conservation",
+   "classe": "NON_DEMONTRE",
+   "constat_au_depart": "aucun retour du workflow vers le besoin",
+   "suite": "fonction inverser et contrôle par exécution"
+  },
+  {
+   "lot": "F03.05",
+   "capacite": "Opérations sur l'espace inverse L2",
+   "classe": "HORS_PERIMETRE",
+   "constat_au_depart": "traduction inverse de L2 vers une langue naturelle : hors de portée d'un besoin structuré",
+   "suite": "ne pas prétendre",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_domain_translator_v0.py",
+   "symbole": "def canonicalize_product_request",
+   "sha256_au_depart": "84a6c85b217b2b90"
+  },
+  {
+   "lot": "F03.06",
+   "capacite": "Lecteurs de documents, tableurs, bases, code",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "adaptateurs structurels",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_business_domains_v1.py",
+   "symbole": "def lire",
+   "sha256_au_depart": "ac0b899728d3a5a6"
+  },
+  {
+   "lot": "F03.06",
+   "capacite": "Client MCP réel",
+   "classe": "ACQUIS_A_RACCORDER",
+   "constat_au_depart": "négociation réelle, appelée par la console seulement",
+   "suite": "étape connecteur.appeler",
+   "implementation": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/adapters/mcp_client_v15.py",
+   "symbole": "def connect_and_discover_mcp",
+   "sha256_au_depart": "1c758f1a822f60a4"
+  },
+  {
+   "lot": "F03.06",
+   "capacite": "Client HTTP réel",
+   "classe": "ACQUIS_A_RACCORDER",
+   "constat_au_depart": "idem",
+   "suite": "étape connecteur.appeler, boucle locale, lecture",
+   "implementation": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/adapters/api_client_v15.py",
+   "symbole": "def execute_real_http_request",
+   "sha256_au_depart": "0de72044957be7e7"
+  },
+  {
+   "lot": "F03.06",
+   "capacite": "Catalogue de connecteurs",
+   "classe": "ACQUIS_A_APPROFONDIR",
+   "constat_au_depart": "présence documentée, invocation non établie pour la plupart",
+   "suite": "tableau présence / disponibilité / invocation / résultat / consommation",
+   "implementation": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/adapters/universal_connector_v13.py",
+   "symbole": null,
+   "sha256_au_depart": "61fa462b1e4323ff"
+  },
+  {
+   "lot": "F03.06",
+   "capacite": "Événements et changements d'état",
+   "classe": "NON_DEMONTRE",
+   "constat_au_depart": "aucune étape ne compare deux états externes",
+   "suite": "evenements.comparer"
+  },
+  {
+   "lot": "F03.06",
+   "capacite": "Correspondance identités / permissions externes",
+   "classe": "NON_DEMONTRE",
+   "constat_au_depart": "aucune",
+   "suite": "identite.rapprocher, sans rien accorder"
+  },
+  {
+   "lot": "F03.07",
+   "capacite": "Ordonnanceur persistant et baux",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "reprise après arrêt brutal démontrée sur missions d'essai",
+   "suite": "réutiliser",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_scheduler_v1.py",
+   "symbole": "class Travailleur",
+   "sha256_au_depart": "4cbde25b725890d8"
+  },
+  {
+   "lot": "F03.07",
+   "capacite": "Longue période, missions métier composées, arrêt réel",
+   "classe": "ACQUIS_A_APPROFONDIR",
+   "constat_au_depart": "parcours courts ; pas de suite de périodes sur missions métier",
+   "suite": "campagne longitudinale",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_scheduler_v1.py",
+   "symbole": "def demarrer",
+   "sha256_au_depart": "4cbde25b725890d8"
+  },
+  {
+   "lot": "F03.07",
+   "capacite": "Transitions d'organisation sur 48 mois",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "organisation seule, sans mission composée",
+   "suite": "réutiliser les transitions",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_organization_campaign_v1.py",
+   "symbole": "def contexte_de",
+   "sha256_au_depart": "db021a77bed94d08"
+  },
+  {
+   "lot": "F03.08",
+   "capacite": "15 fonctions, 27 capacités",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "états recalculés",
+   "suite": "actualiser sans rétrograder",
+   "implementation": "assembly/g1_g2_runtime_v1/obsidia_p1_unification01_state_v1.py",
+   "symbole": null,
+   "sha256_au_depart": "5e29403138d6bd93"
+  },
+  {
+   "lot": "F03.08",
+   "capacite": "105 dispositions",
+   "classe": "ACQUIS_QUALIFIE",
+   "constat_au_depart": "démontrées en laboratoire, 0 preuve formelle, non ratifiées",
+   "suite": "reprendre l'état officiel S31",
+   "implementation": "P1_CONSOLIDATION/07_VALIDATION/P1_DISPOSITION_RECONCILIATION_S31_20261212.json",
+   "symbole": null,
+   "sha256_au_depart": "0dc88ce2f4faba72"
+  },
+  {
+   "lot": "F03.08",
+   "capacite": "Parité CLI/API sur opérations métier",
+   "classe": "ACQUIS_A_APPROFONDIR",
+   "constat_au_depart": "même service ; parité montrée sur quelques opérations",
+   "suite": "même mission métier par les deux entrées, empreintes comparées",
+   "implementation": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/backend/client_routes.py",
+   "symbole": null,
+   "sha256_au_depart": "e30399dc53299198"
+  },
+  {
+   "lot": "§4",
+   "capacite": "P1-QUALIFICATION (neuf lots)",
+   "classe": "HORS_PERIMETRE",
+   "constat_au_depart": "réservé à la phase suivante",
+   "suite": "préparer, ne pas lancer"
+  },
+  {
+   "lot": "§4",
+   "capacite": "P1-OPERATIONAL (neuf lots)",
+   "classe": "HORS_PERIMETRE",
+   "constat_au_depart": "liste détaillée absente du dépôt",
+   "suite": "conserver, ne pas anticiper"
+  },
+  {
+   "lot": "§5",
+   "capacite": "KX108, interface, chantiers externes",
+   "classe": "HORS_PERIMETRE",
+   "constat_au_depart": "interdits par la consigne",
+   "suite": "aucune action"
+  }
+ ]
+}

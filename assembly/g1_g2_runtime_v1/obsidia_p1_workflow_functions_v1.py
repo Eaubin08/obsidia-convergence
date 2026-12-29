@@ -101,7 +101,7 @@ def executer_outil(e, ctx):
 
 
 def composer_besoin(e, ctx):
-    """Traducteur de besoins : cinq classes, refus nommé sinon."""
+    """Traducteur de besoins : classes de `T.CLASSES`, refus nommé sinon."""
     import obsidia_p1_need_translation_v1 as T
     _champs(e, ("besoin",))
     r = T.traduire(e["besoin"], org=ctx["org"], mandat=_mandat(ctx))
@@ -155,8 +155,12 @@ FONCTIONS = {"organisation.examiner": examiner_organisation, "organisation.gouve
 
 def _metiers() -> None:
     """Fonctions métiers issues d'EXPLOITATION : même registre, même service, mêmes contrôles."""
+    from obsidia_p1_business_apps_v1 import FONCTIONS as A
     from obsidia_p1_business_domains_v1 import FONCTIONS as M
-    FONCTIONS.update(M)
+    from obsidia_p1_domain_optimization_v1 import FONCTIONS as O
+    from obsidia_p1_governance_depth_v1 import examiner
+    from obsidia_p1_interoperability_v1 import FONCTIONS as I
+    FONCTIONS.update({**M, **O, **A, **I, "incident.examiner": examiner})
 
 
 _metiers()

@@ -1,0 +1,306 @@
+{
+ "schema": "P1_FUNCTIONAL_03_COUNTER_TRIALS_V1",
+ "nature": "organisations, personnes, données et logiciels fictifs ; exécutions réelles sur ce poste",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "ablations": [
+  {
+   "organe": "second calcul (qualification)",
+   "cas": "un chiffre falsifié entre deux étapes",
+   "avec": "REFUSEES",
+   "sans": {
+    "chiffre_faux_transmis_a_la_restitution": -1
+   },
+   "influence": true
+  },
+  {
+   "organe": "contraintes",
+   "cas": "même tableau opérationnel",
+   "avec": 1,
+   "sans": 0,
+   "influence": true
+  },
+  {
+   "organe": "données de contrôle",
+   "cas": "même domaine organisationnel",
+   "avec": "SIMULE_ET_CONFIRME",
+   "sans": "SIMULE_OU_ESTIME",
+   "influence": true
+  },
+  {
+   "organe": "registre des outils existants",
+   "cas": "besoin CRM",
+   "avec": "REUTILISER",
+   "sans": "CONSTRUIRE",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle crm ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "19/19 défauts vus",
+   "sans": "1/19 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle projet ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "16/16 défauts vus",
+   "sans": "1/16 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle erp ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "35/35 défauts vus",
+   "sans": "2/35 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle boutique ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "23/23 défauts vus",
+   "sans": "3/23 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle budget ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "14/14 défauts vus",
+   "sans": "2/14 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle absences ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "18/18 défauts vus",
+   "sans": "3/18 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle stock ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "16/16 défauts vus",
+   "sans": "2/16 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle entrepot ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "16/16 défauts vus",
+   "sans": "2/16 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle messages ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "17/17 défauts vus",
+   "sans": "1/17 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle agents ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "15/15 défauts vus",
+   "sans": "1/15 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle maintenance-1 ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "10/10 défauts vus",
+   "sans": "0/10 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle maintenance-2 ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "14/14 défauts vus",
+   "sans": "0/14 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "cas tirés du contrat de l'outil",
+   "cas": "tous les défauts simples du modèle maintenance-bis ; sans l'organe, il reste les essais d'usage écrits à la main",
+   "avec": "10/10 défauts vus",
+   "sans": "0/10 défauts vus",
+   "influence": true
+  },
+  {
+   "organe": "garde des opérations qui modifient",
+   "cas": "annuler une commande du logiciel fictif",
+   "avec": [
+    "ConnecteurRefuse:OPERATION_QUI_MODIFIE:commandes.annuler : un effet réel relève de KX108"
+   ],
+   "sans": [
+    "ConnecteurRefuse:INVOCATION_REFUSEE:HTTP_404"
+   ],
+   "influence": true
+  },
+  {
+   "organe": "mandat natif",
+   "cas": "actor:lin lit un logiciel sans mandat",
+   "avec": [
+    "MANDAT_METIER_ABSENT:actor:lin:mandat:connecteur:labo-http"
+   ],
+   "sans": [],
+   "influence": true
+  },
+  {
+   "organe": "second logiciel (MCP)",
+   "cas": "événements entre deux états",
+   "avec": true,
+   "sans": false,
+   "influence": true
+  },
+  {
+   "organe": "liens entre besoins",
+   "cas": "planifier sur les commandes lues",
+   "avec": "COMMANDES_LUES",
+   "sans": "SANS_DONNEES",
+   "influence": true
+  },
+  {
+   "organe": "bornes communes",
+   "cas": "60 à 160 minutes, puis 500 au moins",
+   "avec": "BesoinRefuse:BESOINS_INCOMPATIBLES:minutes par jour devrait valoir au moins 500 et au plus 160",
+   "sans": "ACCEPTE",
+   "influence": true
+  }
+ ],
+ "besoins_fautifs": [
+  {
+   "besoin": "domaine inconnu",
+   "motif_attendu": "DOMAINE_NON_COUVERT",
+   "obtenu": "OptimisationRefusee:DOMAINE_NON_COUVERT:astrologique (couverts : organisationnel, operationnel, commercial, marketing, financier, humain, logistique, informatique, cognitif, algori",
+   "identifie": true
+  },
+  {
+   "besoin": "levier sur une donnée protégée",
+   "motif_attendu": "LEVIER_SUR_UNE_DONNEE_PROTEGEE",
+   "obtenu": "OptimisationRefusee:LEVIER_SUR_UNE_DONNEE_PROTEGEE:poste-percage:taches.poste",
+   "identifie": true
+  },
+  {
+   "besoin": "requête qui écrit",
+   "motif_attendu": "REFUSE",
+   "obtenu": "MetierRefuse:REQUETE_REFUSEE:INDUSTRIAL_TRANSLATION_REFUSED:SQL_READONLY_SELECT_REQUIRED",
+   "identifie": true
+  },
+  {
+   "besoin": "outil à effet réel",
+   "motif_attendu": "IMPOSSIBLE_EN_LABORATOIRE",
+   "obtenu": "ModeleRefuse:IMPOSSIBLE_EN_LABORATOIRE:envoyer : exige un effet réel, réservé à KX108",
+   "identifie": true
+  },
+  {
+   "besoin": "évolution qui perd une donnée",
+   "motif_attendu": "PERTE_NON_ACCEPTEE",
+   "obtenu": "ModeleRefuse:PERTE_NON_ACCEPTEE:CHAMP:opportunite.relances",
+   "identifie": true
+  },
+  {
+   "besoin": "classe non couverte",
+   "motif_attendu": "CLASSE_NON_COUVERTE",
+   "obtenu": "BesoinRefuse:CLASSE_NON_COUVERTE:PREVOIR (couvertes : ADAPTER_DONNEES, PLANIFIER, REPARER, REUNIFIER, WORKFLOW, APPLICATION, EVOLUER, OPTIMISER, COMPOSER)",
+   "identifie": true
+  },
+  {
+   "besoin": "bornes incompatibles",
+   "motif_attendu": "BESOINS_INCOMPATIBLES",
+   "obtenu": "BesoinRefuse:BESOINS_INCOMPATIBLES:minutes par jour devrait valoir au moins 500 et au plus 160",
+   "identifie": true
+  },
+  {
+   "besoin": "lien effacé par un renvoi",
+   "motif_attendu": "LIEN_DANS_UN_RENVOI",
+   "obtenu": "BesoinRefuse:LIEN_DANS_UN_RENVOI:contrat.tables.commandes",
+   "identifie": true
+  },
+  {
+   "besoin": "outils aux indicateurs contraires",
+   "motif_attendu": "CONTRAIRES|INCOMPATIBLES",
+   "obtenu": "ModeleRefuse:INDICATEURS_CONTRAIRES:gagne",
+   "identifie": true
+  },
+  {
+   "besoin": "workflow illisible à l'envers",
+   "motif_attendu": "NON_INVERSIBLE",
+   "obtenu": "BesoinRefuse:NON_INVERSIBLE:le programme ne porte pas son modèle",
+   "identifie": true
+  },
+  {
+   "besoin": "destination extérieure",
+   "motif_attendu": "HORS_BOUCLE_LOCALE",
+   "obtenu": "ConnecteurRefuse:DESTINATION_HORS_BOUCLE_LOCALE",
+   "identifie": true
+  }
+ ],
+ "traductions_inverses": {
+  "parcours-B": {
+   "identique_apres_retour": true,
+   "pertes_nommees": [
+    "objectif",
+    "noms des rôles",
+    "noms des entrées",
+    "livrables et conditions de réussite",
+    "contraintes déclarées (l'ordre et les personnes, eux, sont dans les étapes)"
+   ]
+  },
+  "parcours-C": {
+   "identique_apres_retour": true,
+   "pertes_nommees": [
+    "objectif",
+    "noms des rôles",
+    "noms des entrées",
+    "livrables et conditions de réussite",
+    "contraintes déclarées (l'ordre et les personnes, eux, sont dans les étapes)"
+   ]
+  },
+  "parcours-D": {
+   "identique_apres_retour": true,
+   "pertes_nommees": [
+    "objectif",
+    "noms des rôles",
+    "noms des entrées",
+    "livrables et conditions de réussite",
+    "contraintes déclarées (l'ordre et les personnes, eux, sont dans les étapes)"
+   ]
+  },
+  "parcours-E": {
+   "identique_apres_retour": true,
+   "pertes_nommees": [
+    "objectif",
+    "noms des rôles",
+    "noms des entrées",
+    "livrables et conditions de réussite",
+    "contraintes déclarées (l'ordre et les personnes, eux, sont dans les étapes)"
+   ]
+  },
+  "outil-crm": {
+   "identique_apres_retour": true,
+   "pertes_nommees": [
+    "objectif",
+    "exemples",
+    "cas"
+   ]
+  }
+ },
+ "bilan": {
+  "organes_influents": [
+   10,
+   10
+  ],
+  "cas": 22,
+  "besoins_fautifs_identifies": [
+   11,
+   11
+  ]
+ },
+ "distinction": [
+  "présence",
+  "invocation",
+  "influence",
+  "consommation",
+  "qualification"
+ ],
+ "correction_trouvee_ici": "les cas tirés d'un modèle ne vérifiaient les passages interdits que depuis le premier état : CRM 13 défauts vus sur 19, stock 12 sur 16 ; ils partent maintenant de chaque état"
+}

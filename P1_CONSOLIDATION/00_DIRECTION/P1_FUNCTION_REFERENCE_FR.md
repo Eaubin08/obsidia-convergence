@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (131 commandes)
+## Zone `fonctions` (133 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -1786,11 +1786,39 @@ Traduire un besoin métier structuré en workflow, sans ouvrir de mission.
 - **Paramètres** : `--base-de-donnees`; `besoin` (obligatoire); `--json`
 - **Fonctions natives réutilisées** : obsidia_p1_need_translation_v1.traduire, obsidia_p1_business_workflow_v1.composer
 - **Résultat** : Trace de chaque niveau, analyse, empreinte de l'IR
-- **Préconditions** : Besoin JSON d'une des cinq classes
+- **Préconditions** : Besoin JSON d'une des neuf classes
 - **Refus et erreurs** : Domaine, opération, entrée ou constat manquant, nommé ; code 2
 - **Preuves** : IR natif, contrat haché
 - **Effet** : LECTURE seule
 - **Limites** : Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Besoin structuré : aucune compréhension libre du langage.
+
+### `fonctions metiers optimiser`
+
+Optimiser les données d'une organisation dans un des quatorze domaines : diagnostic, propositions concurrentes, arbitrages, second calcul.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers optimiser`
+- **Paramètres** : `--base-de-donnees`; `contrat` (obligatoire); `--json`
+- **Fonctions natives réutilisées** : obsidia_p1_domain_optimization_v1.derouler
+- **Résultat** : Insuffisances, propositions à relire, refus motivés, nature des gains
+- **Préconditions** : Contrat JSON : domaine, tables, indicateurs, contraintes, leviers
+- **Refus et erreurs** : Contrat illisible, requête refusée, levier sur une donnée protégée ; code 2
+- **Preuves** : Chaque chiffre refait par un second chemin
+- **Effet** : LECTURE seule
+- **Limites** : Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Gains simulés ou estimés tant qu'aucune exécution ne les a mesurés.
+
+### `fonctions metiers inverser`
+
+Ramener un workflow ou un outil de gestion au besoin, en nommant ce qui ne revient pas.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers inverser`
+- **Paramètres** : `--base-de-donnees`; `fichier` (obligatoire)
+- **Fonctions natives réutilisées** : obsidia_p1_need_translation_v1.inverser
+- **Résultat** : Besoin et liste des pertes
+- **Préconditions** : Workflow JSON ou outil produit (.py)
+- **Refus et erreurs** : NON_INVERSIBLE ; code 2
+- **Preuves** : Retour recompilé à l'identique pour un workflow
+- **Effet** : LECTURE seule
+- **Limites** : Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Objectif, exemples et noms de rôles ne sont pas retrouvés.
 
 ### `fonctions metiers parcours`
 

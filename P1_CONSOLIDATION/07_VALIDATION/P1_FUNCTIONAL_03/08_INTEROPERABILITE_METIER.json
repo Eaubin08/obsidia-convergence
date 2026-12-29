@@ -1,0 +1,206 @@
+{
+ "schema": "P1_FUNCTIONAL_03_INTEROPERABILITY_V1",
+ "nature": "organisations, personnes, données et logiciels fictifs ; exécutions réelles sur ce poste",
+ "autorisation": "AUCUNE (KX108 : HOLD)",
+ "axes": {
+  "API": {
+   "presence": true,
+   "disponibilite": true,
+   "invocation_reelle": true,
+   "resultat": true,
+   "par": "labo-http",
+   "consommation": "veille-evenements → plan-observation, vente"
+  },
+  "MCP": {
+   "presence": true,
+   "disponibilite": true,
+   "invocation_reelle": true,
+   "resultat": true,
+   "par": "labo-mcp",
+   "consommation": "plan-observation (commandes lues) → vente-contraintes"
+  },
+  "adaptateurs": {
+   "presence": true,
+   "disponibilite": true,
+   "invocation_reelle": true,
+   "resultat": true,
+   "par": "lecteurs structurels natifs (SQL)",
+   "consommation": "lire-* → observation, dans quatorze domaines"
+  },
+  "données": {
+   "presence": true,
+   "disponibilite": true,
+   "invocation_reelle": true,
+   "resultat": true,
+   "par": "tables lues puis optimisées",
+   "consommation": "observation → propositions"
+  },
+  "événements": {
+   "presence": true,
+   "disponibilite": true,
+   "invocation_reelle": true,
+   "resultat": true,
+   "par": "deux états comparés",
+   "consommation": {
+    "ENTREPRISE": {
+     "nombre": 3,
+     "concernes": [
+      "CMD-1",
+      "CMD-3",
+      "CMD-4"
+     ]
+    },
+    "INDUSTRIE": {
+     "nombre": 1,
+     "concernes": [
+      "PRESSE-03"
+     ]
+    }
+   }
+  },
+  "workflows": {
+   "presence": true,
+   "disponibilite": true,
+   "invocation_reelle": true,
+   "resultat": true,
+   "par": "trois missions composées",
+   "consommation": "liens relus par la traduction"
+  },
+  "identités": {
+   "presence": true,
+   "disponibilite": true,
+   "invocation_reelle": true,
+   "resultat": true,
+   "par": "comptes externes rapprochés des personnes",
+   "consommation": {
+    "concordances": [
+     {
+      "acteur": "actor:ada",
+      "compte": "a.martin",
+      "mandat": "mandat:e02:crm_lecture",
+      "permission": "commandes.lire"
+     }
+    ],
+    "droit_accorde": false,
+    "droit_retire": false,
+    "ecarts": [
+     {
+      "acteur": "actor:ada",
+      "compte": "a.martin",
+      "ecart": "PERMISSION_SANS_MANDAT",
+      "mandat": "mandat:e02:reservation_stock",
+      "permission": "commandes.ecrire"
+     },
+     {
+      "acteur": "actor:lin",
+      "compte": "l.durand",
+      "ecart": "PERMISSION_SANS_MANDAT",
+      "mandat": "mandat:e02:crm_lecture",
+      "permission": "commandes.lire"
+     },
+     {
+      "acteur": "actor:lin",
+      "compte": "l.durand",
+      "ecart": "MANDAT_SANS_PERMISSION",
+      "mandat": "mandat:e02:reservation_stock",
+      "permission": "commandes.ecrire"
+     },
+     {
+      "actif": true,
+      "compte": "ancien.prestataire",
+      "ecart": "COMPTE_SANS_PERSONNE_CONNUE"
+     }
+    ],
+    "valide": false
+   }
+  },
+  "permissions": {
+   "presence": true,
+   "disponibilite": true,
+   "invocation_reelle": true,
+   "resultat": true,
+   "par": "mandat natif exigé par connecteur ; permission externe ↔ mandat",
+   "consommation": "un écart est signalé, aucun droit n'est accordé"
+  }
+ },
+ "qualifications": {
+  "documentaire": {
+   "etat": "ACQUIS",
+   "preuve": "lecteurs éprouvés par RUNTIME-UNIFICATION-01, non rejoués dans une mission de cette campagne"
+  },
+  "données structurées": {
+   "etat": "EXERCE",
+   "preuve": "SQL lu dans les missions d'optimisation"
+  },
+  "bases de laboratoire": {
+   "etat": "EXERCE",
+   "preuve": "tables montées par le lecteur natif"
+  },
+  "API de laboratoire": {
+   "etat": "EXERCE",
+   "preuve": "serveur HTTP séparé"
+  },
+  "outils de développement": {
+   "etat": "EXERCE",
+   "preuve": "bac à sable, mesure de programmes"
+  },
+  "métadonnées logicielles": {
+   "etat": "PARTIEL",
+   "preuve": "description OpenAPI et liste MCP lues à chaque appel ; composants du logiciel fictif non consommés"
+  },
+  "événements et changements d'état": {
+   "etat": "EXERCE",
+   "preuve": "deux états comparés"
+  },
+  "correspondances identités-permissions": {
+   "etat": "EXERCE",
+   "preuve": "écarts signalés"
+  }
+ },
+ "connecteurs": {
+  "labo-http": {
+   "genre": "HTTP",
+   "nature": "SYNTHETIQUE"
+  },
+  "labo-mcp": {
+   "genre": "MCP",
+   "nature": "SYNTHETIQUE"
+  },
+  "ancien-mcp": {
+   "genre": "MCP",
+   "nature": "SYNTHETIQUE"
+  }
+ },
+ "fixtures_synthetiques": [
+  "labo-http",
+  "labo-mcp",
+  "ancien-mcp",
+  "clé d'essai publique P1-LAB-ONLY",
+  "comptes a.martin, l.durand et autres"
+ ],
+ "refus": [
+  {
+   "organe": "garde des opérations qui modifient",
+   "cas": "annuler une commande du logiciel fictif",
+   "avec": [
+    "ConnecteurRefuse:OPERATION_QUI_MODIFIE:commandes.annuler : un effet réel relève de KX108"
+   ],
+   "sans": [
+    "ConnecteurRefuse:INVOCATION_REFUSEE:HTTP_404"
+   ],
+   "influence": true
+  },
+  {
+   "organe": "mandat natif",
+   "cas": "actor:lin lit un logiciel sans mandat",
+   "avec": [
+    "MANDAT_METIER_ABSENT:actor:lin:mandat:connecteur:labo-http"
+   ],
+   "sans": [],
+   "influence": true
+  }
+ ],
+ "recenses_non_invoques": "les autres connecteurs du catalogue de la console sont documentés ; aucun n'est déclaré utilisable ici",
+ "reseau_exterieur": "AUCUN",
+ "ecriture": "AUCUNE : une opération qui modifie est refusée"
+}

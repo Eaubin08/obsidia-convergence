@@ -1609,7 +1609,7 @@
     "obsidia_p1_business_workflow_v1.composer"
    ],
    "sortie": "Trace de chaque niveau, analyse, empreinte de l'IR",
-   "preconditions": "Besoin JSON d'une des cinq classes",
+   "preconditions": "Besoin JSON d'une des neuf classes",
    "refus_et_erreurs": "Domaine, opération, entrée ou constat manquant, nommé ; code 2",
    "preuves": "IR natif, contrat haché",
    "effet": "LECTURE seule",
@@ -1627,6 +1627,30 @@
    "preuves": "Mission versionnée, journal chaîné",
    "effet": "ÉCRIT dans --base (laboratoire)",
    "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Données et personnes fictives."
+  },
+  "metiers optimiser": {
+   "resume": "Optimiser les données d'une organisation dans un des quatorze domaines : diagnostic, propositions concurrentes, arbitrages, second calcul.",
+   "fonctions_natives": [
+    "obsidia_p1_domain_optimization_v1.derouler"
+   ],
+   "sortie": "Insuffisances, propositions à relire, refus motivés, nature des gains",
+   "preconditions": "Contrat JSON : domaine, tables, indicateurs, contraintes, leviers",
+   "refus_et_erreurs": "Contrat illisible, requête refusée, levier sur une donnée protégée ; code 2",
+   "preuves": "Chaque chiffre refait par un second chemin",
+   "effet": "LECTURE seule",
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Gains simulés ou estimés tant qu'aucune exécution ne les a mesurés."
+  },
+  "metiers inverser": {
+   "resume": "Ramener un workflow ou un outil de gestion au besoin, en nommant ce qui ne revient pas.",
+   "fonctions_natives": [
+    "obsidia_p1_need_translation_v1.inverser"
+   ],
+   "sortie": "Besoin et liste des pertes",
+   "preconditions": "Workflow JSON ou outil produit (.py)",
+   "refus_et_erreurs": "NON_INVERSIBLE ; code 2",
+   "preuves": "Retour recompilé à l'identique pour un workflow",
+   "effet": "LECTURE seule",
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Objectif, exemples et noms de rôles ne sont pas retrouvés."
   }
  }
 }
