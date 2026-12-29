@@ -1,0 +1,41 @@
+{
+  "schema": "P1_DEPLOYMENT_01_INVENTAIRE_PAQUETS_V1",
+  "commit_source": "b54acc7b2872d4a8f3b91a8594b8f0a799e60fc7",
+  "regle": "Cinq artefacts correspondant à cinq usages du même patrimoine fonctionnel, sans créer de runtime concurrent ni publier les sources protégées du noyau.",
+  "artefacts": [
+    {
+      "id": "1_paquet_runtime_p1",
+      "nom": "P1_runtime_b54acc7.zip",
+      "diffusion": "PRIVEE_UNIQUEMENT (contient des sources du noyau)",
+      "fichiers": 2764,
+      "octets": 26263690,
+      "octets_deplies": 69173985,
+      "sha256": "0245c444db97816fd37455ea6d450baf169cb1875724f4c56cb314187caa3ae8",
+      "manifeste_sha256": "7acc92ce1d84b60eca57bdc3ce3cfc93af8a2704d7e2aecc602a1994a35ae77d",
+      "reproductible_octet_pour_octet": true
+    },
+    {
+      "id": "2_paquet_temoin_c26",
+      "nom": "p1_temoin_portable_v1.py + 11_INSTALLATION_TEMOIN.ps1",
+      "diffusion": "PORTABLE_SANS_SECRET",
+      "octets": 8446,
+      "sha256": "e13ae86d915b1c0ab9419b85cab57b32d1aba64db7a1ea36854fc1531434045b"
+    },
+    {
+      "id": "3_dossier_verificateur_c132",
+      "nom": "17_PROTOCOLE_C132.md + contrats natifs du dépôt public",
+      "diffusion": "PUBLIC_SANS_SECRET",
+      "commit_reference": "b54acc7b2872d4a8f3b91a8594b8f0a799e60fc7"
+    },
+    {
+      "id": "4_dossier_examinateur_exterieur",
+      "nom": "P1_QUALIFICATION_02/25_DOSSIER_EXAMINATEUR_INDEPENDANT.md + P1_RECEPTION_TRANSITION_01/16_DOSSIER_RECEPTION_EXTERIEURE.md",
+      "diffusion": "PUBLIC_SANS_SECRET"
+    },
+    {
+      "id": "5_kit_demonstration_metier",
+      "nom": "19_DEMONSTRATION_NATIVE.md + 20_LANCER_DEMONSTRATION.ps1",
+      "diffusion": "PUBLIC_SANS_SECRET"
+    }
+  ]
+}

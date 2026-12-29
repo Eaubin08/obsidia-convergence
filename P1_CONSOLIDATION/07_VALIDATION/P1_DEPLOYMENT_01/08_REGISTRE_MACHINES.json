@@ -1,0 +1,32 @@
+{
+  "schema": "P1_DEPLOYMENT_01_REGISTRE_MACHINES_V1",
+  "regle": "Aucune machine (PC1/PC2) n'est figée dans l'architecture. Chaque machine est déclarée dynamiquement par ses capacités observées et son rôle configurable.",
+  "autorite_souveraine": "AUCUNE (KX108_ONLY = TRUE, RESOURCES_ALLOCATION_AUTHORITY = NONE)",
+  "machines": [
+    {
+      "id": "DESKTOP-Q5MD7J7",
+      "statut": "DECLAREE_LOCALEMENT",
+      "roles": ["developpement", "qualification_locale"],
+      "os": "Microsoft Windows 11 Professionnel",
+      "python": "3.13.3",
+      "capacites": {
+        "runtime_base": true,
+        "bac_a_sable_wsl": true,
+        "temoin_c26_technique": true
+      },
+      "limite": "Ne peut pas servir simultanément de machine O et de témoin C26 physiquement indépendant."
+    },
+    {
+      "id": "MACHINE_EXTERNE_TEMOIN_C26",
+      "statut": "ATTENTE_MACHINE_EXTERNE",
+      "roles": ["temoin_c26"],
+      "note": "À déclarer par le Fondateur via 09_DIAGNOSTIC_MACHINE.ps1 sur la seconde machine."
+    },
+    {
+      "id": "MACHINE_VERIFICATEUR_C132",
+      "statut": "ATTENTE_INTERVENTION",
+      "roles": ["verification_c132"],
+      "note": "Tiers indépendant à désigner et reconnaître par le Fondateur."
+    }
+  ]
+}
