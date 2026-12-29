@@ -1,0 +1,48 @@
+{
+  "schema": "P1_RECEPTION_TRANSITION_01_INSUFFISANCES_V1",
+  "source": "P1_QUALIFICATION_02",
+  "insuffisances": [
+    {
+      "id": "IR-01",
+      "description": "Évaluations NON_SEPAREE falsifiables par un candidat hostile",
+      "traitement": "R02.A : ajout de exiger_separee=True dans run_sandbox_tests (statut QUALIFICATION_LIMITEE_NON_SEPAREE), exposition systématique de cas_non_separes et observation_separee_uniquement",
+      "etat": "FERME_POUR_CANDIDATS_INCONNUS"
+    },
+    {
+      "id": "IR-02",
+      "description": "Noyau WSL2 partagé avec Windows et les distributions",
+      "traitement": "R02.B : confinement Q02 conservé, aucun nouvel hyperviseur installé, refus durable des candidats inconnus hors environnement isolé qualifié",
+      "etat": "LIMITE_STRUCTURELLE_CONSERVEE"
+    },
+    {
+      "id": "IR-03",
+      "description": "Restauration complète du disque indétectable sans témoin extérieur",
+      "traitement": "R02.E : limite conservée explicitement, traitement préparé par C26 sur machine extérieure (LOT R03)",
+      "etat": "DEPENDANCE_EXTERIEURE_C26"
+    },
+    {
+      "id": "IR-04",
+      "description": "Places de session conservées jusqu'à 15 minutes après redémarrage",
+      "traitement": "R02.C : ajout de Service.fermer() et du hook shutdown dans client_routes.py pour libérer à l'arrêt propre les sessions en mémoire de l'instance ; en cas d'arrêt brutal (SIGKILL), l'échéance de 15 min reste la borne sûre sans toucher aux autres processus",
+      "etat": "FERME_POUR_ARRET_PROPRE"
+    },
+    {
+      "id": "IR-05",
+      "description": "Limites CPU et tâches configurées mais insuffisamment éprouvées",
+      "traitement": "R02.C : ajout d'une sonde différentielle bornée à faible charge pour TasksMax=96 (test_limite_taches_cgroup_est_eprouvee_avec_charge_faible) en complément de la sonde CPUQuota=100%",
+      "etat": "EPROUVE_EN_LABORATOIRE"
+    },
+    {
+      "id": "IR-06",
+      "description": "Essai intermittent test_recu_de_finalite_perime_des_que_le_module_change",
+      "traitement": "R02.C : analyse ciblée de qualifier_finalite (sous-processus pytest imbriqué + essai interruptions en mémoire sous pression RAM < 1 Go lors de la série complète Q02) ; rejoué isolément",
+      "etat": "CAUSE_IDENTIFIEE_PRESSION_MEMOIRE_SOUS_PROCESSUS"
+    },
+    {
+      "id": "IR-07",
+      "description": "Absence de raffinement formel entre modèles et programme",
+      "traitement": "R02.D : obligations exactes de Q02 conservées (aucun raffinement complet ; deux conformités finies Lean). Aucun chantier scientifique ouvert sans décision du Fondateur",
+      "etat": "CHANTIER_SCIENTIFIQUE_HORS_PERIMETRE"
+    }
+  ]
+}

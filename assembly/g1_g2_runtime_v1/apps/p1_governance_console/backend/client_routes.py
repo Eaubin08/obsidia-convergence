@@ -86,6 +86,14 @@ def enregistrer(app: FastAPI, fabrique: Callable[[], Any], *, clients_only: bool
     app.add_middleware(Frontiere, clients_only=clients_only)
     app.state.p1_client_service = service
 
+    def _fermer_service() -> None:
+        with verrou:
+            s = garde.pop("s", None)
+        if s is not None and hasattr(s, "fermer"):
+            s.fermer()
+
+    app.router.on_shutdown.append(_fermer_service)
+
     @app.post(PREFIXE + "/defi")
     def p1_client_defi(request: Request) -> JSONResponse:
         return repondre(lambda: service().defi(source=request.client.host if request.client else "inconnue"))

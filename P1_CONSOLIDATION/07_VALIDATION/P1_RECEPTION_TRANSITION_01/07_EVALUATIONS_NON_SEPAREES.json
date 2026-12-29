@@ -1,0 +1,28 @@
+{
+  "schema": "P1_RECEPTION_TRANSITION_01_NON_SEPAREE_V1",
+  "mecanisme": "separable(arbre, utilises, lies, FONCTIONS) dans obsidia_p1_engineering_projects_v1.py",
+  "categories_non_separees": [
+    {
+      "categorie": "acces_constante_globale",
+      "exemple": "LIMITE",
+      "raison": "mandataire ne relaie que FONCTIONS (ast.FunctionDef), pas les variables globales du module candidat",
+      "separable_sans_reconstruction": false,
+      "conduite": "réécrire en fonction accesseur (def limite(): ...) ou maintenir QUALIFICATION_LIMITEE_NON_SEPAREE"
+    },
+    {
+      "categorie": "instanciation_ou_methode_objet_candidat",
+      "exemple": "Boite().v",
+      "raison": "attribut ou classe définie dans le candidat ; non transportable par ast.literal_eval",
+      "separable_sans_reconstruction": false,
+      "conduite": "interdire comme preuve suffisante pour un candidat inconnu (exiger_separee=True)"
+    },
+    {
+      "categorie": "attribut_prive_ou_identifiant_interdit",
+      "exemple": "x._secret, eval(...), __import__(...)",
+      "raison": "bloqué ou renvoyé en NON_SEPAREE par separable()",
+      "separable_sans_reconstruction": false,
+      "conduite": "refus pour candidat inconnu"
+    }
+  ],
+  "regle_appliquee": "Avec exiger_separee=True, run_sandbox_tests refuse ALL_PASS dès qu'au moins un cas est NON_SEPAREE (statut QUALIFICATION_LIMITEE_NON_SEPAREE)."
+}

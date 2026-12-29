@@ -214,6 +214,18 @@ class Service:
             self.espace(s["org"], s["principal"]).liberer_session(session)
         return {"session": "FERMEE"}
 
+    def fermer(self) -> int:
+        """Libère à l'arrêt propre les places des sessions en mémoire de cette instance, sans toucher aux autres processus ni aux journaux."""
+        n = 0
+        with self._verrou:
+            sessions = list(self._sessions.items())
+            self._sessions.clear()
+        for sid, s in sessions:
+            self._natives.invalidate(sid)
+            self.espace(s["org"], s["principal"]).liberer_session(sid)
+            n += 1
+        return n
+
     # ═════════ entrée unique ═════════
     def appeler(self, q: Appelant, operation: str, entree: dict | None = None) -> dict:
         entree = {} if entree is None else entree

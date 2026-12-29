@@ -1,0 +1,22 @@
+{
+  "schema": "P1_RECEPTION_TRANSITION_01_CONTINUITE_V1",
+  "sessions_apres_redemarrage": {
+    "constat_q02": "Les places de session dans p1c_usage restaient occupées jusqu'à 15 minutes après redémarrage car self._sessions était en mémoire.",
+    "correction": "Service.fermer() libère à l'arrêt propre les seules sessions en mémoire de l'instance arrêtée, sans toucher aux autres instances ni au journal d'audit ; raccordé à app.router.on_shutdown.",
+    "invariants_respectes": [
+      "aucune session expirée réactivée",
+      "aucun quota contourné",
+      "aucune identité révoquée réintroduite",
+      "aucune trace d'audit perdue"
+    ],
+    "limite_arre_brutal": "En cas de SIGKILL sans appel à fermer(), les places expirent à leur échéance (15 min max) afin de ne jamais supprimer les sessions d'un autre processus actif."
+  },
+  "limites_cpu_et_taches": {
+    "cpu": "CPUQuota=100% vérifié par test_le_temps_processeur_cumule_reste_celui_d_un_coeur",
+    "taches": "TasksMax=96 éprouvé avec charge faible et bornée par test_limite_taches_cgroup_est_eprouvee_avec_charge_faible"
+  },
+  "essai_intermittent": {
+    "essai": "test_p1_functional02_end_to_end_v1::test_recu_de_finalite_perime_des_que_le_module_change",
+    "analyse": "qualifier_finalite() lance un sous-processus pytest complet + CT.executer('interruptions') en répertoire temporaire. Lors de la série complète Q02, la mémoire physique libre est tombée sous 1 Go (R19), provoquant l'échec ponctuel du sous-processus imbriqué. Isolément, l'essai réussit 3/3."
+  }
+}

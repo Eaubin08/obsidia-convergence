@@ -1,0 +1,23 @@
+{
+  "schema": "P1_RECEPTION_TRANSITION_01_NON_REGRESSION_V1",
+  "base_q02": {
+    "serie_principale": {"reussi": 1557, "echec": 6, "ignore": 23},
+    "souverains": {"reussi": 219, "echec": 10, "ignore": 12, "recouvrement": 85},
+    "hors_serie": {"reussi": 184, "echec": 1, "ignore": 0}
+  },
+  "rejeu_differentiel_agy": {
+    "lot_r01_q02": {
+      "commande": "pytest -q -p no:cacheprovider tests/integration/test_p1_qualification02_*.py",
+      "resultat": "35 passed in 81.92s"
+    },
+    "lot_r01_adaptes": {
+      "commande": "pytest -q -p no:cacheprovider test_p1_reunification_v1.py test_p1_functional01_chains_v1.py test_p1_qualification01_state_v1.py",
+      "resultat": "62 passed in 234.19s"
+    },
+    "lot_r02_nouveaux_et_intermittent": {
+      "commande": "pytest -q -p no:cacheprovider test_p1_reception_transition01_v1.py + test_recu_de_finalite_perime_des_que_le_module_change",
+      "resultat": "4 passed in 59.20s"
+    }
+  },
+  "note": "Sélection différentielle conforme au mandat (pas de rejeu aveugle des 1 557 tests)."
+}

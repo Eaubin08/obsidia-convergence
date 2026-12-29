@@ -538,7 +538,7 @@ def static_screen(content: str, *, is_expression: bool = False, known: tuple = (
     return sorted(set(problems))
 
 
-def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confinement: str = "wsl") -> dict:
+def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confinement: str = "wsl", exiger_separee: bool = False) -> dict:
     """Exécute des cas de test sur un candidat.
     confinement="wsl" (défaut) : espaces de noms Linux sous WSL (utilisateur, montage, PID, RÉSEAU) + limites prlimit (CPU, mémoire, taille de fichier, descripteurs) ; /mnt, /tmp, /var/tmp, /home et /root remplacés par des tmpfs (les écritures disparaissent) ; entrée standard seulement.
       Refus (REFUSED_NO_CONFINEMENT) si WSL est absent : un candidat n'est JAMAIS exécuté sans confinement par défaut.
@@ -579,7 +579,9 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
         if data is None:
             return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr.decode("utf-8", "replace")[-300:], "lanceur": p.stdout.replace(b"\x00", b"").decode("utf-8", "replace")[-300:], "exit": p.returncode}
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
-        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": _ISOLATION, "limite_s": limite_s, **attribution}
+        non_sep = [r["name"] for r in data["results"] if r.get("observation") != "SEPAREE"]
+        statut = "QUALIFICATION_LIMITEE_NON_SEPAREE" if (ok and exiger_separee and non_sep) else ("ALL_PASS" if ok else "FAILED")
+        return {"status": statut, **data, "observation_separee_uniquement": not non_sep, "cas_non_separes": non_sep, "isolation": _ISOLATION, "limite_s": limite_s, **attribution}
     problems = static_screen(content)
     if not problems:
         funcs = tuple(n.name for n in ast.walk(ast.parse(content)) if isinstance(n, ast.FunctionDef))
@@ -603,7 +605,9 @@ def run_sandbox_tests(content: str, cases: list, *, limite_s: int = 120, confine
         if data is None:
             return {"status": "SANDBOX_NO_RESULT", "results": [], "stderr": p.stderr[-300:], "exit": p.returncode}
         ok = data["load_error"] is None and all(r["status"] == "PASS" for r in data["results"])
-        return {"status": "ALL_PASS" if ok else "FAILED", **data, "isolation": "AUCUN_CONFINEMENT : calcul pur uniquement (liste blanche statique + fonctions intégrées restreintes + processus -I + dossier jetable) ; code arbitraire REFUSÉ", "limite_s": limite_s, **attribution}
+        non_sep = [r["name"] for r in data["results"] if r.get("observation") != "SEPAREE"]
+        statut = "QUALIFICATION_LIMITEE_NON_SEPAREE" if (ok and exiger_separee and non_sep) else ("ALL_PASS" if ok else "FAILED")
+        return {"status": statut, **data, "observation_separee_uniquement": not non_sep, "cas_non_separes": non_sep, "isolation": "AUCUN_CONFINEMENT : calcul pur uniquement (liste blanche statique + fonctions intégrées restreintes + processus -I + dossier jetable) ; code arbitraire REFUSÉ", "limite_s": limite_s, **attribution}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

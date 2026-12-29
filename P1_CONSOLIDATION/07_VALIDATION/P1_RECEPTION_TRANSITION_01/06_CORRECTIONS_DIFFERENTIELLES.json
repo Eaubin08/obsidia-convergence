@@ -1,0 +1,16 @@
+{
+  "schema": "P1_RECEPTION_TRANSITION_01_CORRECTIONS_V1",
+  "fichiers_modifies": [
+    "assembly/g1_g2_runtime_v1/obsidia_p1_engineering_projects_v1.py",
+    "assembly/g1_g2_runtime_v1/obsidia_p1_client_service_v1.py",
+    "assembly/g1_g2_runtime_v1/apps/p1_governance_console/backend/client_routes.py"
+  ],
+  "fichiers_ajoutes": [
+    "assembly/g1_g2_runtime_v1/tests/integration/test_p1_reception_transition01_v1.py"
+  ],
+  "resume": {
+    "R02.A": "run_sandbox_tests expose cas_non_separes et observation_separee_uniquement ; avec exiger_separee=True, retourne QUALIFICATION_LIMITEE_NON_SEPAREE au lieu de ALL_PASS si un cas NON_SEPAREE est présent.",
+    "R02.C_sessions": "Service.fermer() libère les places de session de l'instance arrêtée proprement dans p1c_usage sans toucher aux autres instances ni au journal d'audit ; raccordé à app.router.on_shutdown.",
+    "R02.C_taches": "Sonde différentielle bornée test_limite_taches_cgroup_est_eprouvee_avec_charge_faible vérifiant TasksMax=96."
+  }
+}
