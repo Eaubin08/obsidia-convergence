@@ -24,3 +24,4 @@ Les manifestes pointent vers les sources natives; ce dossier ne remplace ni mote
 
 
 - **Cl?ture D10?D12 (addendum S22)** : `P1_CONSOLIDATION/14_D10_D12_SIGNATURE_CLOSURE/D10_D12_SIGNATURE_CLOSURE.md` et `ARTEFACTS_SHA256.json`. Signature personnelle enregistr?e selon le re?u cryptographiquement valide; qualification de l'autorit? et ratification inchang?es/non ?tablies.
+- **P1-OPERATIONAL (neuf lots, non lancés)** : `P1_OPERATIONAL_PLAN_FR.md` ; conservation et K1 : `P1_CONSERVATION_ET_K1_20261229_FR.md`

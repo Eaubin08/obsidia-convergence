@@ -85,3 +85,9 @@ Aucun critere de livrable original S1-S6 ne reste a construire. Les HOLD operati
 **Preuves externes indispensables:** attestation C132 independante reconnue, chaine emetteur/certificats et preuve de revocation valides pour un PRE admissible; puis preuve d'un temoin monotone independant ou d'un materiel qualifie conforme au modele choisi.
 
 Ces gates ne modifient pas le statut de qualification locale. KX108_ONLY; FREEZE=HOLD; RELEASE=HOLD.
+
+## P1-OPERATIONAL (plan fixé par le Fondateur le 29/12/2026, non lancé)
+
+O01 Définition des offres C22 ; O02 Entrée d'une organisation ; O03 Diagnostic initial ; O04 Exploitation progressive ; O05 Organisation pilote externe ; O06 Exploitation multi-organisations ; O07 Maintenance et évolution ; O08 Transmission et autonomie d'exploitation ; O09 Décision fondatrice de mise en exploitation.
+
+Détail : [P1_OPERATIONAL_PLAN_FR.md](P1_OPERATIONAL_PLAN_FR.md). Conservation et incident K1 : [P1_CONSERVATION_ET_K1_20261229_FR.md](P1_CONSERVATION_ET_K1_20261229_FR.md).
