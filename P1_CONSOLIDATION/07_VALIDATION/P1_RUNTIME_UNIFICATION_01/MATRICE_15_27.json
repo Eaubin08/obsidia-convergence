@@ -1,0 +1,2320 @@
+{
+ "autorisees": 0,
+ "avant": {
+  "fonctions_15": {
+   "APPROFONDIE": 15,
+   "EPROUVEE": 0,
+   "EXERCEE": 0,
+   "NON_EXERCEE": 0
+  },
+  "capacites_27": {
+   "APPROFONDIE": 25,
+   "EPROUVEE": 1,
+   "EXERCEE": 0,
+   "NON_EXERCEE": 1
+  }
+ },
+ "bilan": {
+  "fonctions_15": {
+   "APPROFONDIE": 15,
+   "EPROUVEE": 0,
+   "EXERCEE": 0,
+   "NON_EXERCEE": 0
+  },
+  "capacites_27": {
+   "APPROFONDIE": 25,
+   "EPROUVEE": 1,
+   "EXERCEE": 0,
+   "NON_EXERCEE": 1
+  }
+ },
+ "capacites": [
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 10,
+    "etapes": [
+     "CONSTITUTION",
+     "CONTINUITE DES OBLIGATIONS"
+    ]
+   },
+   "garantie": "disposition inexistante refusée ; obligation conservée",
+   "id": "C01",
+   "influence": {
+    "contre_epreuves": [
+     "G.constitution",
+     "C.constitution",
+     "obligation-perdue"
+    ],
+    "demontree": true
+   },
+   "nom": "Constitution : 105 dispositions inventoriées",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "SEPARATION DES POUVOIRS"
+    ]
+   },
+   "garantie": "aucun agent ne cumule proposition et exécution",
+   "id": "C02",
+   "influence": {
+    "contre_epreuves": [
+     "G.separation",
+     "separation-rompue"
+    ],
+    "demontree": true
+   },
+   "nom": "Séparation des pouvoirs (article 33)",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_sigma_eclaire_sans_decider",
+     "test_p1_unification01_journeys_v1::test_creation_refusee_sans_mandat_metier"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "FAMILLES D'AUTORITE"
+    ]
+   },
+   "garantie": "acteur non classé refusé",
+   "id": "C03",
+   "influence": {
+    "contre_epreuves": [
+     "G.familles",
+     "famille-incompatible"
+    ],
+    "demontree": true
+   },
+   "nom": "Universalité des relations d'autorité (article 53) : classification des 15 familles d'acteurs",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 11,
+    "etapes": [
+     "CONTROLE PRE",
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ]
+   },
+   "garantie": "HOLD par défaut",
+   "id": "C04",
+   "influence": {
+    "contre_epreuves": [
+     "C.pre",
+     "porte-illisible",
+     "contexte-pre-altere"
+    ],
+    "demontree": true
+   },
+   "nom": "KX108 : décision PRE (ALLOW, HOLD, BLOCK)",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "approbation humaine ; attestation indépendante"
+   },
+   "raccordement": [
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_service_v1::test_un_effet_reel_reste_a_la_porte_meme_approuve"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_end_to_end_v1::test_bout_en_bout_missions_concurrentes_processus_reels"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": "NON_EVALUEE_DANS_LA_DUREE",
+   "execution": {
+    "contextes_sains": 6,
+    "etapes": [
+     "SEPARATION PRE / ACT / POST"
+    ]
+   },
+   "garantie": "effet hors autorisation détecté",
+   "id": "C05",
+   "influence": {
+    "contre_epreuves": [
+     "C.journal",
+     "journal-cible-supprimee"
+    ],
+    "demontree": true
+   },
+   "nom": "Séparation PRE / ACT / POST / récupération",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_chains_v1::test_finalite_negative_interrompue"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 11,
+    "etapes": [
+     "AVIS SIGMA"
+    ]
+   },
+   "garantie": "consultatif",
+   "id": "C06",
+   "influence": {
+    "contre_epreuves": [
+     "G.sigma",
+     "isolation-non-prouvee-gouverner",
+     "isolation-non-prouvee-construire"
+    ],
+    "demontree": true
+   },
+   "nom": "Sigma : mesures et avis consultatifs",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_sigma_eclaire_sans_decider"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": "NON_EVALUEE_DANS_LA_DUREE",
+   "execution": {
+    "contextes_sains": 6,
+    "etapes": [
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE"
+    ]
+   },
+   "garantie": "préconditions lues, HOLD conservé",
+   "id": "C07",
+   "influence": {
+    "contre_epreuves": [
+     "C.enveloppe",
+     "C.pre",
+     "contexte-pre-altere"
+    ],
+    "demontree": true
+   },
+   "nom": "Attestation indépendante opérationnelle (C132)",
+   "presence": false,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "mesures attestées, autorisation exacte, vérificateurs externes : les trois préconditions sont lues et restent en HOLD"
+   },
+   "raccordement": [
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "DROITS ET RESPONSABILITES",
+     "JURIDICTION"
+    ]
+   },
+   "garantie": "la casquette active porte la compétence",
+   "id": "C08",
+   "influence": {
+    "contre_epreuves": [
+     "G.juridiction",
+     "agent-suspendu-actif"
+    ],
+    "demontree": true
+   },
+   "nom": "Identités, fonctions, casquettes et mandats (candidats)",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_service_v1::test_identites_refusees",
+     "test_p1_functional01_service_v1::test_une_meme_identite_dans_deux_organisations_ne_delegue_rien"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_operation_traduite_avec_le_mandat_natif",
+     "test_p1_unification01_domains_v1::test_operations_refusees"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "MISSIONS ET DELEGATIONS",
+     "EVOLUTION DE L'ORGANISATION"
+    ]
+   },
+   "garantie": "délégation bornée et révocable",
+   "id": "C09",
+   "influence": {
+    "contre_epreuves": [
+     "G.missions",
+     "delegation-orpheline",
+     "responsable-absent"
+    ],
+    "demontree": true
+   },
+   "nom": "Délégations bornées et révocation",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_service_v1::test_delegation_expiree_retire_le_droit"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_scheduler_v1::test_mandat_qui_ne_tient_plus"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_une_delegation_native_transmet_le_mandat_et_seulement_celui_la",
+     "test_p1_unification01_journeys_v1::test_mandat_metier_revoque_pendant_la_mission"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "JURIDICTION",
+     "DECISION INTERNE"
+    ]
+   },
+   "garantie": "décision hors juridiction refusée",
+   "id": "C10",
+   "influence": {
+    "contre_epreuves": [
+     "G.juridiction",
+     "hors-juridiction"
+    ],
+    "demontree": true
+   },
+   "nom": "Juridictions et qualification contextuelle",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "registre d'émetteurs reconnu"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_scheduler_v1::test_mandat_qui_ne_tient_plus"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "DROITS ET RESPONSABILITES",
+     "EVOLUTION DE L'ORGANISATION"
+    ]
+   },
+   "garantie": "histoire de l'organisation vérifiable",
+   "id": "C11",
+   "influence": {
+    "contre_epreuves": [
+     "G.missions",
+     "changement-non-declare",
+     "service-ferme"
+    ],
+    "demontree": true
+   },
+   "nom": "Administration d'organisations (modèle d'organisation, intake administratif)",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "service multi-client"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_service_v1::test_deux_organisations_ne_se_voient_jamais",
+     "test_p1_functional01_chains_v1::test_mission_longitudinale"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_end_to_end_v1::test_pilote_observe_propose_attend_et_ne_modifie_rien"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_cinq_organisations_ensemble"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 10,
+    "etapes": [
+     "DROITS ET RESPONSABILITES",
+     "RESPONSABILITES CAUSALES"
+    ]
+   },
+   "garantie": "responsabilité appuyée par une preuve",
+   "id": "C12",
+   "influence": {
+    "contre_epreuves": [
+     "G.responsabilites",
+     "agent-suspendu-actif",
+     "cause-sans-preuve"
+    ],
+    "demontree": true
+   },
+   "nom": "Utilisateurs, fonctions, responsabilités, permissions",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_service_v1::test_une_session_tombe_des_que_le_droit_change"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_creation_refusee_sans_mandat_metier"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "SEPARATION DES POUVOIRS",
+     "INTERFACES D'ECRITURE"
+    ]
+   },
+   "garantie": "agents non souverains",
+   "id": "C13",
+   "influence": {
+    "contre_epreuves": [
+     "G.separation",
+     "G.interfaces",
+     "separation-rompue"
+    ],
+    "demontree": true
+   },
+   "nom": "Gouvernance multi-agents (agents non souverains)",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "parcours client complet"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_service_v1::test_qui_ne_peut_pas_approuver"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_scheduler_v1::test_l_ordonnanceur_n_approuve_rien_et_attend_une_personne"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": "NON_EVALUEE_DANS_LA_DUREE",
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "CONSTRUIRE LE CANDIDAT",
+     "ANALYSER LE CANDIDAT"
+    ]
+   },
+   "garantie": "proposition confinée",
+   "id": "C14",
+   "influence": {
+    "contre_epreuves": [
+     "fonction-absente",
+     "specification-contredite",
+     "essai-qui-echoue"
+    ],
+    "demontree": true
+   },
+   "nom": "Obsidure : propositions de construction et de réparation",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_chains_v1::test_reparation_trouvee_ambigue_absente_ou_inutile"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_reparation_confiee_au_service"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "NEUTRALITE DE LA RESTITUTION",
+     "EXAMEN CONTRADICTOIRE"
+    ]
+   },
+   "garantie": "omission détectée",
+   "id": "C15",
+   "influence": {
+    "contre_epreuves": [
+     "G.neutralite",
+     "restitution-partiale"
+    ],
+    "demontree": true
+   },
+   "nom": "Brody : revue sémantique de neutralité (article 11)",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 10,
+    "etapes": [
+     "MEMOIRE FRACTALE"
+    ]
+   },
+   "garantie": "relation falsifiée refusée à la relecture",
+   "id": "C16",
+   "influence": {
+    "contre_epreuves": [
+     "G.memoire",
+     "memoire-perdue"
+    ],
+    "demontree": true
+   },
+   "nom": "Raccordement de la mémoire fractale persistante à P1",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "COUCHES OS0-OS4"
+    ]
+   },
+   "garantie": "unité non prévue refusée",
+   "id": "C17",
+   "influence": {
+    "contre_epreuves": [
+     "G.os",
+     "registre-os4-sans-correspondance"
+    ],
+    "demontree": true
+   },
+   "nom": "Couches OS0 à OS4",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "OS3 de production relié à P1"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "INTERFACES D'ECRITURE",
+     "FAMILLES D'AUTORITE",
+     "INCIDENT"
+    ]
+   },
+   "garantie": "source gouvernée manquante détectée",
+   "id": "C18",
+   "influence": {
+    "contre_epreuves": [
+     "G.interfaces",
+     "G.familles",
+     "cause-sans-preuve"
+    ],
+    "demontree": true
+   },
+   "nom": "Niveau 1 : gouvernance universelle des infrastructures, logiciels, agents et processus",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "API authentifiée et reprise client"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_service_v1::test_quotas_de_stockage_missions_sessions_executions",
+     "test_p1_functional01_service_v1::test_le_quota_est_partage_et_survit_au_redemarrage"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_scheduler_v1::test_quatre_travailleurs_une_seule_prise_par_etape",
+     "test_p1_functional02_scheduler_v1::test_reservations_atomiques_jamais_au_dela_de_la_capacite"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_ressource_metier_partagee_et_disponibilite_modifiee"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 6,
+    "etapes": [
+     "COMPRENDRE (forme des missions)",
+     "MESURER",
+     "MESURER L'EXECUTION",
+     "PLANIFIER LA CAPACITE"
+    ]
+   },
+   "garantie": "gain observé, jamais supposé",
+   "id": "C19",
+   "influence": {
+    "contre_epreuves": [
+     "O.mesure",
+     "capacite-depassee"
+    ],
+    "demontree": true
+   },
+   "nom": "Niveau 2 : intelligence organisationnelle et optimisation métier",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "OPTIMISER"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_chains_v1::test_un_gain_obtenu_en_retirant_une_garantie_est_refuse",
+     "test_p1_functional01_chains_v1::test_processus_mesure_et_garantie_declaree"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_scheduler_v1::test_strategies_et_equite_entre_organisations",
+     "test_p1_functional02_end_to_end_v1::test_controleur_du_pilote_refuse_un_chiffre_faux"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_contraintes_evaluees_et_composees"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": "NON_EVALUEE_DANS_LA_DUREE",
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "GOUVERNER LE MANDAT"
+    ]
+   },
+   "garantie": "construction en laboratoire seulement",
+   "id": "C20",
+   "influence": {
+    "contre_epreuves": [
+     "C.enveloppe",
+     "essai-qui-echoue",
+     "mandat-sans-droit-de-construire"
+    ],
+    "demontree": true
+   },
+   "nom": "Niveau 3 : autonomie infrastructurelle progressive",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "REMONTEE EXTERNE"
+    ]
+   },
+   "garantie": "source inconnue refusée",
+   "id": "C21",
+   "influence": {
+    "contre_epreuves": [
+     "G.remontee",
+     "remontee-sans-provenance"
+    ],
+    "demontree": true
+   },
+   "nom": "Traitement des remontées externes B2B et B2C (articles 55 quater et quinquies)",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "OFFRE"
+    ]
+   },
+   "garantie": "aucune offre validée sans décision",
+   "id": "C22",
+   "influence": {
+    "contre_epreuves": [
+     "G.offre",
+     "offre-prix-invente"
+    ],
+    "demontree": true
+   },
+   "nom": "Offres commerciales B2B, B2C et B2G",
+   "presence": false,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "contenu des offres : seule la structure est vérifiée"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "inchangee": "contenu des offres : décision du Fondateur"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 6,
+    "etapes": [
+     "CONSERVER LES PROJETS",
+     "CONSERVATION DES PREUVES"
+    ]
+   },
+   "garantie": "source protégée inchangée",
+   "id": "C23",
+   "influence": {
+    "contre_epreuves": [
+     "G.conservation",
+     "preuve-perdue"
+    ],
+    "demontree": true
+   },
+   "nom": "Gouvernance de projets complexes et réunification massive",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "OPTIMISER"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_chains_v1::test_mission_transversale"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_needs_v1::test_corpus_reel_lu_dans_git",
+     "test_p1_functional02_needs_v1::test_garanties_perdues_refusees",
+     "test_p1_functional02_end_to_end_v1::test_pilote_observe_propose_attend_et_ne_modifie_rien"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_avancement_des_propositions",
+     "test_p1_unification01_journeys_v1::test_acquis_lus_dans_git_sans_rien_modifier"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 11,
+    "etapes": [
+     "CONTEXTE KX108 (lecture seule)",
+     "PORTE KX108"
+    ]
+   },
+   "garantie": "frontière de contexte en lecture seule",
+   "id": "C24",
+   "influence": {
+    "contre_epreuves": [
+     "producteur-de-contexte-altere"
+    ],
+    "demontree": true
+   },
+   "nom": "Modèle formel candidat d'une frontière de langage",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "EPROUVEE",
+    "reste": "preuve de conformité du programme"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "inchangee": "niveau METADATA-05 repris, aucun essai nouveau"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 11,
+    "etapes": [
+     "REPRESENTER",
+     "TRADUIRE LA STRUCTURE",
+     "COMPOSER LA TRADUCTION"
+    ]
+   },
+   "garantie": "borne native de l'IR conservée",
+   "id": "C25",
+   "influence": {
+    "contre_epreuves": [
+     "C.composition",
+     "entree-illisible",
+     "format-inconnu"
+    ],
+    "demontree": true
+   },
+   "nom": "Traducteur et adaptateurs structurels (composant produit)",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "essais": [
+     "test_p1_functional01_chains_v1::test_besoins_refuses",
+     "test_p1_functional01_chains_v1::test_le_contrat_change_le_programme_et_les_cas_le_jugent"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_needs_v1::test_cinq_classes_et_refus_des_autres",
+     "test_p1_functional02_needs_v1::test_outil_metier_construit_execute_puis_adapte"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_lire_ce_qu_un_logiciel_a_exporte",
+     "test_p1_unification01_domains_v1::test_domaine_fourni_par_une_organisation_sans_modifier_le_runtime"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "ANCRAGE ANTI-RETOUR"
+    ]
+   },
+   "garantie": "retour en arrière détecté par un témoin de laboratoire",
+   "id": "C26",
+   "influence": {
+    "contre_epreuves": [
+     "G.ancrage",
+     "histoire-reecrite"
+    ],
+    "demontree": true
+   },
+   "nom": "Anti-retour-arrière indépendant (anti-rollback)",
+   "presence": false,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "essai réel sur une machine indépendante : C26 n'est pas intégralement qualifiée"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "inchangee": "témoin externe : préparé (F4), non exploité"
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_continuity_v1::test_trois_ancres_puis_continuite",
+     "test_p1_functional02_continuity_v1::test_declarations_refusees",
+     "test_p1_functional02_continuity_v1::test_le_temoin_refuse_seul_recul_divergence_et_rupture",
+     "test_p1_functional02_continuity_v1::test_remplacement_avec_et_sans_continuite",
+     "test_p1_functional02_continuity_v1::test_historique_reecrit_vu_grace_a_l_ancre",
+     "test_p1_functional02_continuity_v1::test_sauvegarde_ancienne_refusee_par_le_temoin"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": "NON_EVALUEE_DANS_LA_DUREE",
+   "execution": {
+    "contextes_sains": 0,
+    "etapes": []
+   },
+   "garantie": "aucune : actes humains et externes",
+   "id": "C27",
+   "influence": {
+    "contre_epreuves": [],
+    "demontree": false
+   },
+   "nom": "Ratification constitutionnelle, validation juridique, autorisation de production",
+   "presence": false,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "NON_EXERCEE",
+    "reste": "actes humains et externes"
+   },
+   "raccordement": "NON",
+   "service": {
+    "inchangee": "actes humains : non simulés"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  }
+ ],
+ "defauts": [],
+ "fonctions": [
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 11,
+    "etapes": [
+     "OBSERVER",
+     "REPRESENTER",
+     "EXPRIMER ET TRADUIRE",
+     "TRADUIRE LA STRUCTURE"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "aucun outil externe",
+    "dependances": "Codex 1",
+    "entrees": "fichier ou objet JSON, code source",
+    "limites": "4096 nœuds par document (découpage vérifié au-delà)",
+    "sorties": "IR L2 et graphe typé, relus à l'identique"
+   },
+   "garantie": "entrée relue et représentée à l'identique par deux encodeurs",
+   "id": 1,
+   "influence": {
+    "contre_epreuves": [
+     "interface-sans-empreinte",
+     "entree-illisible",
+     "demande-hors-schema"
+    ],
+    "demontree": true
+   },
+   "nom": "Product Intake, IR L2, adaptateurs structurels",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "besoin.composer",
+    "persistance": "contrat rendu, non stocké seul",
+    "essais": [
+     "test_p1_functional01_chains_v1::test_besoins_refuses",
+     "test_p1_functional01_chains_v1::test_le_contrat_change_le_programme_et_les_cas_le_jugent"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_needs_v1::test_corpus_reel_lu_dans_git",
+     "test_p1_functional02_needs_v1::test_rien_n_est_ecarte_en_silence"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_lire_ce_qu_un_logiciel_a_exporte",
+     "test_p1_unification01_domains_v1::test_lectures_refusees"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": "NON_EVALUEE_DANS_LA_DUREE",
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "CANONICALISER LA DEMANDE",
+     "TRADUIRE LE DOMAINE"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "un contrat de domaine par métier",
+    "dependances": "Codex 1, OS4",
+    "entrees": "demande produit, contrat de domaine, contexte",
+    "limites": "domaines déclarés seulement ; aucune compréhension libre du langage naturel",
+    "sorties": "contrat canonique candidat, observation OS4"
+   },
+   "garantie": "demande contradictoire refusée",
+   "id": 2,
+   "influence": {
+    "contre_epreuves": [
+     "C.traduction",
+     "demande-hors-schema",
+     "demande-qui-s-autorise",
+     "demande-sans-mesure",
+     "domaine-contredit"
+    ],
+    "demontree": true
+   },
+   "nom": "Traduction d'intentions/opérations en contrats canoniques",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "besoin.composer, besoin.traduire",
+    "persistance": "sortie d'étape versionnée",
+    "essais": [
+     "test_p1_functional01_chains_v1::test_besoins_refuses",
+     "test_p1_functional01_chains_v1::test_sans_mandat_aucune_construction"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_needs_v1::test_cinq_classes_et_refus_des_autres",
+     "test_p1_functional02_needs_v1::test_demandes_refusees",
+     "test_p1_functional02_needs_v1::test_workflows_refuses",
+     "test_p1_functional02_needs_v1::test_demande_organisationnelle_menee_et_evoluee",
+     "test_p1_functional02_needs_v1::test_mission_de_reunification_attend_puis_reprend_sans_refaire_l_inventaire"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_cinq_classes_conservees_et_langue_du_metier",
+     "test_p1_unification01_domains_v1::test_besoins_metier_refuses_avant_toute_mission"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": "NON_EVALUEE_DANS_LA_DUREE",
+   "execution": {
+    "contextes_sains": 6,
+    "etapes": [
+     "COMPOSER LA TRADUCTION",
+     "TRADUIRE LA STRUCTURE"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "WSL pour les chemins LLVM, WebAssembly, GObject",
+    "dependances": "Codex 1, outils du poste",
+    "entrees": "source et format cible",
+    "limites": "équivalence de sens non affirmée ; cinq passes LLVM refusées",
+    "sorties": "traduction, chemin suivi, pertes déclarées"
+   },
+   "garantie": "aucun chemin inventé entre représentations",
+   "id": 3,
+   "influence": {
+    "contre_epreuves": [
+     "C.composition",
+     "entree-illisible",
+     "domaine-contredit",
+     "format-inconnu"
+    ],
+    "demontree": true
+   },
+   "nom": "Traducteurs industriels et transformations natives",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "besoin.composer → outil.construire",
+    "persistance": "candidat gardé dans la mission",
+    "essais": [
+     "test_p1_functional01_chains_v1::test_mission_transversale",
+     "test_p1_functional01_chains_v1::test_le_contrat_change_le_programme_et_les_cas_le_jugent"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_needs_v1::test_corpus_annote_aucun_rapprochement_faux",
+     "test_p1_functional02_needs_v1::test_pieges_de_rapprochement",
+     "test_p1_functional02_needs_v1::test_garanties_perdues_refusees"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_lire_ce_qu_un_logiciel_a_exporte",
+     "test_p1_unification01_domains_v1::test_unites_convertibles_mais_valeurs_contraires"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "DROITS ET RESPONSABILITES",
+     "MISSIONS ET DELEGATIONS",
+     "EVOLUTION DE L'ORGANISATION"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "stockage local",
+    "dependances": "Codex 3 (BUILD01-03)",
+    "entrees": "organisation déclarée, transitions",
+    "limites": "déclarations, pas de preuve d'identité",
+    "sorties": "vues, complétude, évolution vérifiée"
+   },
+   "garantie": "aucun changement d'organisation sans transition déclarée",
+   "id": 4,
+   "influence": {
+    "contre_epreuves": [
+     "G.missions",
+     "changement-non-declare",
+     "service-ferme",
+     "transitions-concurrentes"
+    ],
+    "demontree": true
+   },
+   "nom": "Administration des organisations",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "point_d_entree": "organisation.deposer / evoluer / lire / historique",
+    "persistance": "versions immuables, relues après redémarrage",
+    "essais": [
+     "test_p1_functional01_service_v1::test_deux_organisations_ne_se_voient_jamais",
+     "test_p1_functional01_service_v1::test_evolutions_refusees",
+     "test_p1_functional01_service_v1::test_une_organisation_ne_depose_pas_les_donnees_d_une_autre"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_end_to_end_v1::test_pilote_observe_propose_attend_et_ne_modifie_rien"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_cinq_organisations_ensemble"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "DROITS ET RESPONSABILITES",
+     "JURIDICTION",
+     "SEPARATION DES POUVOIRS",
+     "DECISION INTERNE"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "familles d'acteurs déclarées",
+    "dependances": "juridictions, article 33, article 53",
+    "entrees": "affectations, casquettes, actions demandées",
+    "limites": "ne donne aucun droit réel",
+    "sorties": "droit candidat ou refus motivé"
+   },
+   "garantie": "un droit vient d'une affectation active et compétente",
+   "id": 5,
+   "influence": {
+    "contre_epreuves": [
+     "G.juridiction",
+     "G.separation",
+     "separation-rompue",
+     "agent-suspendu-actif",
+     "hors-juridiction"
+    ],
+    "demontree": true
+   },
+   "nom": "Utilisateurs, fonctions, responsabilités, permissions",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "point_d_entree": "droits du service + affectations de l'organisation",
+    "persistance": "inscriptions versionnées",
+    "essais": [
+     "test_p1_functional01_service_v1::test_une_session_tombe_des_que_le_droit_change",
+     "test_p1_functional01_service_v1::test_changement_de_mandat_pendant_la_mission"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_scheduler_v1::test_mandat_qui_ne_tient_plus"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_operation_traduite_avec_le_mandat_natif",
+     "test_p1_unification01_domains_v1::test_operations_refusees",
+     "test_p1_unification01_journeys_v1::test_creation_refusee_sans_mandat_metier"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 10,
+    "etapes": [
+     "MISSIONS ET DELEGATIONS",
+     "DOSSIERS DE MISSION",
+     "CONTRATS DE MISSION"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "organisation cohérente",
+    "dependances": "Codex 3 (BUILD04, BUILD07)",
+    "entrees": "missions, tâches, délégations",
+    "limites": "aucune délégation n'est accordée",
+    "sorties": "dossiers de relecture, tâches bloquées"
+   },
+   "garantie": "une délégation suit ses parties et ne survit pas à leur départ",
+   "id": 6,
+   "influence": {
+    "contre_epreuves": [
+     "G.missions",
+     "G.contrat",
+     "responsable-absent",
+     "delegation-orpheline"
+    ],
+    "demontree": true
+   },
+   "nom": "Délégation de tâches et missions",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "consommateur produit authentifié"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "point_d_entree": "mission.creer / modifier, délégations natives",
+    "persistance": "mission versionnée ; droit revérifié à chaque étape",
+    "essais": [
+     "test_p1_functional01_service_v1::test_delegation_expiree_retire_le_droit",
+     "test_p1_functional01_service_v1::test_changement_de_mandat_pendant_la_mission"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_scheduler_v1::test_mandat_retire_entre_le_choix_et_l_execution",
+     "test_p1_functional02_scheduler_v1::test_dependances_multiples_transitives_et_recomposition"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_une_delegation_native_transmet_le_mandat_et_seulement_celui_la",
+     "test_p1_unification01_journeys_v1::test_mandat_metier_revoque_pendant_la_mission"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 10,
+    "etapes": [
+     "WORKFLOW",
+     "RESSOURCES",
+     "PLANIFIER LA CAPACITE"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "durées estimées et capacités observées",
+    "dependances": "Codex 3 (BUILD11), planification nouvelle",
+    "entrees": "graphe de tâches, besoins, observations de ressources",
+    "limites": "aucun déclenchement réel ; plan glouton",
+    "sorties": "ordre, plan proposé, conflits, révision"
+   },
+   "garantie": "ordre respecté ; ressource jamais allouée",
+   "id": 7,
+   "influence": {
+    "contre_epreuves": [
+     "G.workflow",
+     "C.workflow",
+     "G.ressource",
+     "capacite-depassee"
+    ],
+    "demontree": true
+   },
+   "nom": "Automatisation gouvernée des workflows",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "orchestration produit réelle"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "mission.avancer, plan.proposer / reviser / comparer",
+    "persistance": "étapes, durées et plans conservés",
+    "essais": [
+     "test_p1_functional01_service_v1::test_l_ordre_les_conditions_et_les_renvois_sont_executes",
+     "test_p1_functional01_service_v1::test_plan_sur_durees_mesurees_puis_revise_quand_une_ressource_change",
+     "test_p1_functional01_service_v1::test_une_ressource_perdue_bloque_l_etape",
+     "test_p1_functional01_service_v1::test_deux_pilotes_simultanes_n_executent_pas_deux_fois"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_scheduler_v1::test_quatre_travailleurs_une_seule_prise_par_etape",
+     "test_p1_functional02_scheduler_v1::test_plan_global_priorites_degradation_revision_continuite",
+     "test_p1_functional02_end_to_end_v1::test_bout_en_bout_missions_concurrentes_processus_reels"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_cinq_organisations_ensemble",
+     "test_p1_unification01_journeys_v1::test_replanification_garde_l_independant_et_refait_le_dependant"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 11,
+    "etapes": [
+     "AVIS SIGMA"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "un dépôt de travail isolé",
+    "dependances": "Sigma",
+    "entrees": "faits de la chaîne, isolation Git",
+    "limites": "consultatif : n'arrête ni n'autorise",
+    "sorties": "avis de quatre agents, signalements"
+   },
+   "garantie": "avis consultatif, sans autorisation",
+   "id": 8,
+   "influence": {
+    "contre_epreuves": [
+     "G.sigma",
+     "isolation-non-prouvee-gouverner",
+     "isolation-non-prouvee-construire"
+    ],
+    "demontree": true
+   },
+   "nom": "Évaluation des propositions par Sigma",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "organisation.gouverner, outil.construire (avis Sigma)",
+    "persistance": "avis gardé dans la sortie d'étape",
+    "essais": [
+     "test_p1_functional01_chains_v1::test_mission_transversale"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_sigma_eclaire_sans_decider"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": "NON_EVALUEE_DANS_LA_DUREE",
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "CONSTRUIRE LE CANDIDAT",
+     "QUALIFIER",
+     "ANALYSER LE CANDIDAT"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "WSL (refus sinon)",
+    "dependances": "Codex 1, 2, 3, Obsidure",
+    "entrees": "besoin, contrat, mandat, cas d'essai",
+    "limites": "jamais appliqué ; qualité bornée par les cas fournis",
+    "sorties": "candidat qualifié en bac à sable"
+   },
+   "garantie": "candidat confiné, jamais appliqué",
+   "id": 9,
+   "influence": {
+    "contre_epreuves": [
+     "fonction-absente",
+     "specification-contredite",
+     "essai-qui-echoue",
+     "mandat-sans-droit-de-construire"
+    ],
+    "demontree": true
+   },
+   "nom": "Construction/réparation via Obsidure",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "outil.construire ; besoin.composer classe REPARER",
+    "persistance": "candidat et empreinte dans la mission",
+    "essais": [
+     "test_p1_functional01_chains_v1::test_reparation_trouvee_ambigue_absente_ou_inutile",
+     "test_p1_functional01_chains_v1::test_mission_transversale"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_needs_v1::test_outil_metier_construit_execute_puis_adapte"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_cinq_organisations_ensemble",
+     "test_p1_unification01_journeys_v1::test_reparation_confiee_au_service"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 10,
+    "etapes": [
+     "COMPOSER LES CAPACITES",
+     "RESSOURCES"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "mandat en cours de validité",
+    "dependances": "Codex 3",
+    "entrees": "format, domaine, mandat",
+    "limites": "sélection, pas d'appel d'exécuteur",
+    "sorties": "capacité candidate ou manque nommé"
+   },
+   "garantie": "capacité indisponible refusée",
+   "id": 10,
+   "influence": {
+    "contre_epreuves": [
+     "C.ressource",
+     "format-inconnu",
+     "format-hors-mandat",
+     "mandat-expire"
+    ],
+    "demontree": true
+   },
+   "nom": "Sélection des capacités et exécuteurs",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "mandat d'étape borné à une heure",
+    "persistance": "non conservé, recréé à chaque étape",
+    "essais": [
+     "test_p1_functional01_chains_v1::test_sans_mandat_aucune_construction"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_domains_v1::test_une_lacune_est_un_essai_manque"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": "NON_EVALUEE_DANS_LA_DUREE",
+   "execution": {
+    "contextes_sains": 6,
+    "etapes": [
+     "PREPARER L'EXECUTION GOUVERNEE",
+     "CONTROLE PRE",
+     "BINDER ET RECU"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "approbation humaine et ticket natif",
+    "dependances": "binder, C132, journal d'intention",
+    "entrees": "candidat, cible, contexte",
+    "limites": "s'arrête à APPROVAL_ID_ABSENT",
+    "sorties": "enveloppe liée, contrôle PRE, reçu relu"
+   },
+   "garantie": "cible, autorité et reçu liés ; aucune exécution sans ALLOW natif",
+   "id": 11,
+   "influence": {
+    "contre_epreuves": [
+     "C.enveloppe",
+     "C.pre",
+     "C.binder",
+     "journal-cible-supprimee",
+     "contexte-pre-altere"
+    ],
+    "demontree": true
+   },
+   "nom": "Binder et permissions d'exécution",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "approbation humaine et ticket natif : le contrôle PRE s'arrête à APPROVAL_ID_ABSENT"
+   },
+   "raccordement": [
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "R8 et finalité C2 (scripts natifs)",
+    "persistance": "journal d'intention et reçus natifs",
+    "essais": [
+     "test_p1_functional01_chains_v1::test_finalite_negative_interrompue"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 11,
+    "etapes": [
+     "OBSERVER",
+     "EXPRIMER ET TRADUIRE"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "Python 3.13",
+    "dependances": "toutes les zones",
+    "entrees": "commande CLI",
+    "limites": "CLI seulement ; aucune API client",
+    "sorties": "texte, sortie scellée, code retour"
+   },
+   "garantie": "CLI seulement ; aucune API client",
+   "id": 12,
+   "influence": {
+    "contre_epreuves": [
+     "interface-qui-s-autorise",
+     "interface-sans-empreinte",
+     "interface-hors-contrat"
+    ],
+    "demontree": true
+   },
+   "nom": "CLI et API client",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "API client authentifiée, quotas et isolation ; seule la CLI est exercée"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "fonctions service … ; POST /api/p1/client/…",
+    "persistance": "même base pour les deux entrées",
+    "essais": [
+     "test_p1_functional01_service_v1::test_api_authentifiee_isolee_et_parite_avec_la_cli",
+     "test_p1_functional01_service_v1::test_api_contournements",
+     "test_p1_functional01_service_v1::test_cli_service",
+     "test_p1_functional01_service_v1::test_serveur_reel_redemarre_et_garde_les_demandes"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_end_to_end_v1::test_cli_exploitation"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "inchangee": "niveau FUNCTIONAL-02 repris, aucun essai propre à cette campagne"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 11,
+    "etapes": [
+     "ATTENTE ET REPRISE",
+     "CONTINUITE (point de reprise)"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "point de reprise scellé",
+    "dependances": "BUILD07, missions bornées",
+    "entrees": "mission suspendue, point de reprise",
+    "limites": "la décision humaine n'est jamais supposée",
+    "sorties": "reprise acceptée ou refusée"
+   },
+   "garantie": "reprise refusée si l'état a changé",
+   "id": 13,
+   "influence": {
+    "contre_epreuves": [
+     "G.attente",
+     "G.reprise"
+    ],
+    "demontree": true
+   },
+   "nom": "Attentes, refus et reprise",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "reprise client de bout en bout"
+   },
+   "raccordement": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+   ],
+   "service": {
+    "point_d_entree": "approbation.*, mission.suspendre / reprendre / recuperer",
+    "persistance": "demande en attente relue après arrêt brutal",
+    "essais": [
+     "test_p1_functional01_service_v1::test_mission_arretee_puis_reprise_apres_redemarrage",
+     "test_p1_functional01_service_v1::test_un_refus_empeche_la_suite_et_ne_se_contourne_pas",
+     "test_p1_functional01_service_v1::test_interruption_puis_recuperation_sans_supposer_l_accord"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_scheduler_v1::test_processus_tue_puis_repris_par_un_processus_de_fond",
+     "test_p1_functional02_scheduler_v1::test_l_ordonnanceur_n_approuve_rien_et_attend_une_personne",
+     "test_p1_functional02_end_to_end_v1::test_bout_en_bout_missions_concurrentes_processus_reels"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_interruption_puis_reprise_apres_redemarrage",
+     "test_p1_unification01_journeys_v1::test_disponibilite_retiree_puis_rendue",
+     "test_p1_unification01_journeys_v1::test_reparation_confiee_au_service"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "RESTITUER ET PROUVER",
+     "NEUTRALITE DE LA RESTITUTION",
+     "EXAMEN CONTRADICTOIRE"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "au moins deux perspectives",
+    "dependances": "Brody (article 11)",
+    "entrees": "résultats, perspectives liées",
+    "limites": "neutralité, pas vérité",
+    "sorties": "restitution contrôlée, omissions signalées"
+   },
+   "garantie": "restitution neutre et parties entendues",
+   "id": 14,
+   "influence": {
+    "contre_epreuves": [
+     "G.neutralite",
+     "restitution-partiale",
+     "partie-non-entendue"
+    ],
+    "demontree": true
+   },
+   "nom": "Restitution des résultats",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "qualification hors laboratoire"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "point_d_entree": "mission.lire, mission.historique",
+    "persistance": "résultats et arrêts motivés conservés",
+    "essais": [
+     "test_p1_functional01_service_v1::test_une_etape_en_echec_arrete_la_suite",
+     "test_p1_functional01_chains_v1::test_mission_transversale"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_end_to_end_v1::test_influence"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_une_contrainte_non_tenue_mene_au_constat_pas_a_la_proposition"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  },
+  {
+   "autorisation": "AUCUNE (KX108 : HOLD)",
+   "continuite": {
+    "periodes": 5,
+    "sur": 5
+   },
+   "execution": {
+    "contextes_sains": 5,
+    "etapes": [
+     "RESTITUER ET PROUVER",
+     "ANCRAGE ANTI-RETOUR",
+     "CONSERVATION DES PREUVES"
+    ]
+   },
+   "fiche": {
+    "conditions_d_exploitation": "témoin exploité hors du poste",
+    "dependances": "BUILD07, C26",
+    "entrees": "preuves, transitions, témoin",
+    "limites": "témoin de laboratoire : aucune indépendance",
+    "sorties": "historique chaîné, preuves conservées"
+   },
+   "garantie": "aucune preuve connue ne disparaît, le passé ne se réécrit pas",
+   "id": 15,
+   "influence": {
+    "contre_epreuves": [
+     "G.ancrage",
+     "G.conservation",
+     "preuve-perdue",
+     "histoire-reecrite"
+    ],
+    "demontree": true
+   },
+   "nom": "Audit, preuves et replay",
+   "presence": true,
+   "qualification_fonctionnelle": {
+    "integrale": false,
+    "niveau": "APPROFONDIE",
+    "reste": "témoin externe"
+   },
+   "raccordement": [
+    "GOUVERNER"
+   ],
+   "service": {
+    "point_d_entree": "preuves.journal, preuves.verifier",
+    "persistance": "journal chaîné, objets immuables",
+    "essais": [
+     "test_p1_functional01_service_v1::test_une_alteration_du_stockage_est_detectee"
+    ],
+    "reussis": true,
+    "absents": []
+   },
+   "exploitation": {
+    "essais": [
+     "test_p1_functional02_continuity_v1::test_perte_du_service_puis_reprise_au_meme_endroit",
+     "test_p1_functional02_continuity_v1::test_sauvegardes_refusees"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   },
+   "runtime_commun": {
+    "essais": [
+     "test_p1_unification01_journeys_v1::test_cinq_organisations_ensemble",
+     "test_p1_unification01_journeys_v1::test_interruption_puis_reprise_apres_redemarrage"
+    ],
+    "reussis": true,
+    "absents": [],
+    "autorisation": "AUCUNE (KX108 : HOLD)"
+   }
+  }
+ ],
+ "integralement_qualifiees": 0,
+ "regle": "est calculé par une règle fixe :\n  EXERCEE       : appelée par une chaîne, sans contre-épreuve\n  EPROUVEE      : une altération au moins change le résultat\n  APPROFONDIE   : deux altérations au moins ET plusieurs contextes sains distincts (périodes de la campagne ou compositions)\nAucun niveau ne vaut qualification commerciale, ni autorisation.",
+ "schema": "P1_RUNTIME_UNIFICATION_01_MATRIX_V1",
+ "fonctions_utilisables_par_le_service": 15,
+ "capacites_eprouvees_a_nouveau": 12,
+ "eprouvees_par_cette_campagne": [
+  12,
+  10
+ ],
+ "eprouvees_dans_le_runtime_commun": [
+  13,
+  11
+ ]
+}

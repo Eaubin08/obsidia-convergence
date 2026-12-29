@@ -1,0 +1,99 @@
+{
+ "schema": "P1_UNIFICATION01_SELF_V1",
+ "organe": "obsidia_p1_functional_reunification_v1",
+ "campagnes": [
+  {
+   "nom": "FUNCTIONAL métier / EXPLOITATION",
+   "modules": [
+    [
+     "obsidia_p1_workflow_functions_v1.py",
+     "obsidia_p1_business_workflow_v1.py",
+     "obsidia_p1_need_translation_v1.py",
+     "obsidia_p1_process_optimization_v1.py",
+     "obsidia_p1_resources_v1.py",
+     "obsidia_p1_resource_holders_v1.py"
+    ],
+    [
+     "obsidia_udip_contract_v1.py",
+     "obsidia_udip_composition_v1.py",
+     "obsidia_udip_packs_v1.py",
+     "obsidia_p1_exploitation_05_v1.py",
+     "obsidia_p1_exploitation_06_v1.py",
+     "obsidia_udip_a04_a09_runner_v1.py",
+     "obsidia_udip_b04_b09_runner_v1.py"
+    ]
+   ],
+   "unites": 170,
+   "illisibles": 0,
+   "relations": {},
+   "groupes": 170,
+   "essais_necessaires": 114,
+   "garanties_affectees": [],
+   "duree_s": 3.9
+  },
+  {
+   "nom": "FUNCTIONAL service / EXPLOITATION",
+   "modules": [
+    [
+     "obsidia_p1_client_service_v1.py",
+     "obsidia_p1_scheduler_v1.py",
+     "obsidia_p1_service_store_v1.py"
+    ],
+    [
+     "obsidia_udip_contract_v1.py",
+     "obsidia_udip_composition_v1.py",
+     "obsidia_udip_packs_v1.py",
+     "obsidia_p1_exploitation_05_v1.py",
+     "obsidia_p1_exploitation_06_v1.py",
+     "obsidia_udip_a04_a09_runner_v1.py",
+     "obsidia_udip_b04_b09_runner_v1.py"
+    ]
+   ],
+   "unites": 135,
+   "illisibles": 0,
+   "relations": {},
+   "groupes": 135,
+   "essais_necessaires": 75,
+   "garanties_affectees": [
+    "refus si not 1 <= nombre <= 4 or strategie not in STRATEGIES or (not 0 < duree_max_s <= 24 * 3600)"
+   ],
+   "duree_s": 3.7
+  },
+  {
+   "nom": "EXP-05 / EXP-06",
+   "modules": [
+    [
+     "obsidia_p1_exploitation_05_v1.py"
+    ],
+    [
+     "obsidia_p1_exploitation_06_v1.py"
+    ]
+   ],
+   "unites": 20,
+   "illisibles": 0,
+   "relations": {
+    "EMPREINTE_IDENTIQUE": 3
+   },
+   "groupes": 17,
+   "essais_necessaires": 15,
+   "garanties_affectees": [],
+   "duree_s": 0.5
+  }
+ ],
+ "attention": "les deux premières campagnes partagent les modules d'EXPLOITATION : ne pas additionner leurs unités",
+ "p1_a_su": [
+  "lire les deux versions dans Git sans rien écrire",
+  "établir qu'aucune définition n'est commune entre FUNCTIONAL et EXPLOITATION",
+  "retrouver les trois doublons entre EXP-05 et EXP-06",
+  "signaler une garantie touchée et les essais à fournir",
+  "ne rien appliquer"
+ ],
+ "intervention_technique": [
+  "reconnaître que mandat déclaré et affectation native parlent du même sujet",
+  "choisir quel organe fait foi",
+  "écrire les sept étapes de raccordement",
+  "trouver les deux contradictions sur les contraintes",
+  "rompre une dépendance circulaire entre le service et la composition EXP-04"
+ ],
+ "conclusion": "P1 inventorie, compare et protège ; il ne reconnaît pas encore deux organes de même rôle écrits différemment"
+}

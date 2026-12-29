@@ -1541,7 +1541,7 @@
    "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Un témoin sur ce poste n'est jamais indépendant ; C26 n'est pas qualifiée."
   },
   "pilote observer": {
-   "resume": "Relever les chantiers Git du poste sans rien modifier.",
+   "resume": "Relever les chantiers Git du poste sans rien modifier. Le relevé est confronté à l'historique Git et aux dossiers des campagnes, sauf --sans-acquis.",
    "fonctions_natives": [
     "obsidia_p1_internal_pilot_v1.observer"
    ],
@@ -1553,7 +1553,7 @@
    "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié."
   },
   "pilote lancer": {
-   "resume": "Ouvrir ou réviser la mission du pilote Obsidia et mener l'analyse jusqu'à votre décision.",
+   "resume": "Ouvrir ou réviser la mission du pilote Obsidia et mener l'analyse jusqu'à votre décision. Chaque proposition porte son avancement : restant, partiel, déjà effectué, non établi ou obsolète.",
    "fonctions_natives": [
     "obsidia_p1_internal_pilot_v1.lancer",
     "obsidia_p1_internal_pilot_v1.workflow"
@@ -1589,6 +1589,44 @@
    "preuves": "Reçu lié à l'empreinte du module",
    "effet": "Écrit un reçu ; la clé n'est ni lue ni affichée par la CLI et ne signe rien",
    "limites": "Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Réservé au Fondateur."
+  },
+  "metiers catalogue": {
+   "resume": "Lister les domaines métiers et leurs opérations : mandat exigé, entrées, contraintes, dépendances, preuves.",
+   "fonctions_natives": [
+    "obsidia_p1_business_domains_v1.catalogue"
+   ],
+   "sortie": "Domaines et opérations",
+   "preconditions": "Aucune",
+   "refus_et_erreurs": "Aucun ; code 2",
+   "preuves": "Packs UDIP V1 validés",
+   "effet": "LECTURE seule",
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Une organisation peut fournir son propre domaine dans son besoin."
+  },
+  "metiers traduire": {
+   "resume": "Traduire un besoin métier structuré en workflow, sans ouvrir de mission.",
+   "fonctions_natives": [
+    "obsidia_p1_need_translation_v1.traduire",
+    "obsidia_p1_business_workflow_v1.composer"
+   ],
+   "sortie": "Trace de chaque niveau, analyse, empreinte de l'IR",
+   "preconditions": "Besoin JSON d'une des cinq classes",
+   "refus_et_erreurs": "Domaine, opération, entrée ou constat manquant, nommé ; code 2",
+   "preuves": "IR natif, contrat haché",
+   "effet": "LECTURE seule",
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Besoin structuré : aucune compréhension libre du langage."
+  },
+  "metiers parcours": {
+   "resume": "Mener le parcours d'une organisation fictive (A à E) dans le service commun, jusqu'à la décision d'une personne.",
+   "fonctions_natives": [
+    "obsidia_p1_integrated_journeys_v1.ouvrir",
+    "obsidia_p1_scheduler_v1.Travailleur.tour"
+   ],
+   "sortie": "État de la mission, étapes, proposition",
+   "preconditions": "--base de laboratoire où ce parcours n'est pas déjà ouvert",
+   "refus_et_erreurs": "Organisation inconnue ; mission déjà ouverte ; code 2",
+   "preuves": "Mission versionnée, journal chaîné",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Données et personnes fictives."
   }
  }
 }

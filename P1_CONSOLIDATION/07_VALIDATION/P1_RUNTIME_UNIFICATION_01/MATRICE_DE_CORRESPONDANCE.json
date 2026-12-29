@@ -1,0 +1,150 @@
+{
+ "schema": "P1_UNIFICATION01_MATCH_V1",
+ "relations": [
+  "IDENTITE",
+  "EQUIVALENCE_DEMONTREE",
+  "COMPLEMENTARITE",
+  "VARIANTE",
+  "CONTRADICTION",
+  "ACQUISITION_NOUVELLE"
+ ],
+ "regle": "une correspondance de structure n'est pas une équivalence de comportement ; EQUIVALENCE_DEMONTREE n'est employée que sur preuve d'exécution : aucune ligne n'y prétend",
+ "lignes": [
+  {
+   "sujet": "fichiers hérités de fab305c",
+   "functional": "inchangés ou enrichis",
+   "exploitation": "inchangés",
+   "relation": "IDENTITE",
+   "preuve": "0 fichier commun modifié par EXPLOITATION",
+   "dans_le_runtime_commun": "version FUNCTIONAL"
+  },
+  {
+   "sujet": "contrat d'opération métier",
+   "functional": "aucun",
+   "exploitation": "obsidia_udip_contract_v1",
+   "relation": "ACQUISITION_NOUVELLE",
+   "preuve": "test_p1_unification01_domains_v1::test_operation_traduite_avec_le_mandat_natif",
+   "dans_le_runtime_commun": "appelé par metier.operer"
+  },
+  {
+   "sujet": "domaines E01 à E07",
+   "functional": "aucun",
+   "exploitation": "obsidia_udip_packs_v1",
+   "relation": "ACQUISITION_NOUVELLE",
+   "preuve": "test_p1_unification01_domains_v1::test_domaine_fourni_par_une_organisation_sans_modifier_le_runtime",
+   "dans_le_runtime_commun": "registre, extensible par le besoin"
+  },
+  {
+   "sujet": "mandat",
+   "functional": "affectations et délégations natives, datées, révocables",
+   "exploitation": "référence déclarée dans l'enveloppe UDIP",
+   "relation": "VARIANTE",
+   "preuve": "test_p1_unification01_domains_v1::test_operations_refusees",
+   "dans_le_runtime_commun": "le registre natif fait foi ; l'enveloppe est construite par le service"
+  },
+  {
+   "sujet": "preuves et constats",
+   "functional": "sorties d'étapes hachées",
+   "exploitation": "empreintes fournies par l'appelant",
+   "relation": "VARIANTE",
+   "preuve": "test_p1_unification01_domains_v1::test_operation_traduite_avec_le_mandat_natif",
+   "dans_le_runtime_commun": "empreinte réelle d'une étape amont, ou refus"
+  },
+  {
+   "sujet": "contraintes",
+   "functional": "règles metier.controler, un domaine",
+   "exploitation": "compose_constraints, plusieurs domaines",
+   "relation": "COMPLEMENTARITE",
+   "preuve": "test_p1_unification01_domains_v1::test_contraintes_evaluees_et_composees",
+   "dans_le_runtime_commun": "évaluation native, algèbre EXP-04"
+  },
+  {
+   "sujet": "satisfaction d'une contrainte",
+   "functional": "calculée",
+   "exploitation": "booléen déclaré",
+   "relation": "CONTRADICTION",
+   "preuve": "test_p1_unification01_domains_v1::test_contrainte_declaree_satisfaite_ou_illisible",
+   "dans_le_runtime_commun": "toujours calculée"
+  },
+  {
+   "sujet": "unités convertibles",
+   "functional": "sans objet",
+   "exploitation": "deux valeurs différentes classées compatibles",
+   "relation": "CONTRADICTION",
+   "preuve": "test_p1_unification01_domains_v1::test_unites_convertibles_mais_valeurs_contraires",
+   "dans_le_runtime_commun": "converties avant comparaison ; code EXP-04 laissé tel quel"
+  },
+  {
+   "sujet": "graphe de composition",
+   "functional": "workflow natif : dépendances, conditions, accords",
+   "exploitation": "contrat de graphe et paliers",
+   "relation": "COMPLEMENTARITE",
+   "preuve": "test_p1_unification01_domains_v1::test_composition_qualifiee_sur_les_resultats_reels",
+   "dans_le_runtime_commun": "le workflow exécute, le contrat qualifie"
+  },
+  {
+   "sujet": "ordonnancement et reprise",
+   "functional": "ordonnanceur persistant, baux",
+   "exploitation": "boucles de campagne, réouverture d'une base",
+   "relation": "VARIANTE",
+   "preuve": "test_p1_unification01_journeys_v1::test_interruption_puis_reprise_apres_redemarrage",
+   "dans_le_runtime_commun": "ordonnanceur natif seul"
+  },
+  {
+   "sujet": "persistance",
+   "functional": "magasin versionné, journal chaîné",
+   "exploitation": "même service ; bases jetables de campagne",
+   "relation": "IDENTITE",
+   "preuve": "ORGANES.json",
+   "dans_le_runtime_commun": "magasin natif seul"
+  },
+  {
+   "sujet": "traduction de besoins",
+   "functional": "cinq classes",
+   "exploitation": "opérations UDIP",
+   "relation": "COMPLEMENTARITE",
+   "preuve": "test_p1_unification01_domains_v1::test_cinq_classes_conservees_et_langue_du_metier",
+   "dans_le_runtime_commun": "étapes `operation` dans la classe WORKFLOW ; toujours cinq classes"
+  },
+  {
+   "sujet": "lecture de logiciels",
+   "functional": "routeur structurel",
+   "exploitation": "mêmes adaptateurs, invoqués sur des cas",
+   "relation": "COMPLEMENTARITE",
+   "preuve": "test_p1_unification01_domains_v1::test_lire_ce_qu_un_logiciel_a_exporte",
+   "dans_le_runtime_commun": "étape logiciel.lire"
+  },
+  {
+   "sujet": "Sigma",
+   "functional": "avis natif",
+   "exploitation": "influence mesurée",
+   "relation": "IDENTITE",
+   "preuve": "test_p1_unification01_domains_v1::test_sigma_eclaire_sans_decider",
+   "dans_le_runtime_commun": "avis consultatif, sans effet sur la suite"
+  },
+  {
+   "sujet": "Obsidure",
+   "functional": "construction et réparation natives",
+   "exploitation": "mêmes organes, réparation fournie",
+   "relation": "IDENTITE",
+   "preuve": "test_p1_unification01_journeys_v1::test_reparation_confiee_au_service",
+   "dans_le_runtime_commun": "organes natifs"
+  },
+  {
+   "sujet": "ressources",
+   "functional": "porteurs, réservations, propositions",
+   "exploitation": "stock et équipement comme contraintes",
+   "relation": "COMPLEMENTARITE",
+   "preuve": "test_p1_unification01_journeys_v1::test_disponibilite_retiree_puis_rendue",
+   "dans_le_runtime_commun": "réservation native, contrainte métier"
+  },
+  {
+   "sujet": "parcours d'organisations",
+   "functional": "demande organisationnelle générique",
+   "exploitation": "commerciale, administrative, industrielle",
+   "relation": "COMPLEMENTARITE",
+   "preuve": "test_p1_unification01_journeys_v1::test_cinq_organisations_ensemble",
+   "dans_le_runtime_commun": "parcours EXP repris en missions ; Obsidia et technique ajoutés"
+  }
+ ]
+}

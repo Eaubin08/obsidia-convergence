@@ -64,8 +64,8 @@ def executer(w: dict, ctx: dict) -> dict:
 
     def un(t):
         d = time.perf_counter()
-        r = WF.executer(t["fonction"], S._resoudre(t.get("entree", {}), faits), ctx)
-        return {"etat": "FAITE" if r["conforme"] else "REFUSEE", "sortie": r["sortie"], "raisons": r["raisons"], "duree_s": time.perf_counter() - d}
+        r = WF.executer(t["fonction"], S._resoudre(t.get("entree", {}), faits), {**ctx, **S.contexte_etape(w["etapes"], t, faits)})
+        return {"etat": "FAITE" if r["conforme"] else "REFUSEE", "sortie": r["sortie"], "sortie_sha256": S.sha(r["sortie"]), "raisons": r["raisons"], "duree_s": time.perf_counter() - d}
     with ThreadPoolExecutor(3) as ex:
         while len(faits) < len(ts):
             prets = [t for i, t in ts.items() if i not in faits and all(x in faits for x in t.get("depend_de", []))]

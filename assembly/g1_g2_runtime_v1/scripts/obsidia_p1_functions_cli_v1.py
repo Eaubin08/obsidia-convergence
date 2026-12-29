@@ -31,7 +31,8 @@ Les données de laboratoire vivent dans --base (par défaut ~/.obsidia_p1_lab) :
   ordonnanceur demarrer [--nombre N --heures H --strategie S] | arreter | etat [--organisation O --acteur A]   travailleurs de fond bornés, missions confiées seulement
   sauvegarde  creer D | verifier D | restaurer D | reconnaitre [--declaration r.json | --sans-temoin MOTIF]   état du service ; restaurer n'est pas légitimer
   temoin      declarer f.json | reconnaitre T | demande --sortie d.json | enregistrer r.json --demande d.json | fraicheur | revoquer | remplacer | etat   témoin externe (C26, non qualifiée)
-  pilote      observer --sortie r.json | lancer | etat [--json]   chantiers Obsidia : lecture et propositions seulement
+  pilote      observer --sortie r.json [--sans-acquis] | lancer | etat [--json]   chantiers Obsidia : lecture et propositions seulement
+  metiers     catalogue | traduire besoin.json | parcours A|B|C|D|E [--relecture-fictive]   opérations métiers, besoins composés, organisations fictives
   memoire     creer --session S --relation src,cible,TYPE,FORCE,preuve | lister | voir ID | reprendre ID --session S
 """
 from __future__ import annotations

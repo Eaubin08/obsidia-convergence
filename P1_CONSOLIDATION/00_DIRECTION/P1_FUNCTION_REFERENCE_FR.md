@@ -40,7 +40,7 @@ Une interface appelle ces commandes comme des fonctions non souveraines : elle t
 - *demande produit (intake)* : OBSIDIA_PRODUCT_REQUEST_V1 : schema, request_id, domain, intent, operation + champs optionnels (actor_ref, organization_ref, mandate_ref, …)
 - *offre (offres verifier)* : P1_COMMERCIAL_OFFER_DECLARATION_V1 (modèle fourni par `offres modele`)
 
-## Zone `fonctions` (128 commandes)
+## Zone `fonctions` (131 commandes)
 
 ### `fonctions traducteurs catalogue`
 
@@ -1724,10 +1724,10 @@ Lister les témoins et la dernière ancre.
 
 ### `fonctions pilote observer`
 
-Relever les chantiers Git du poste sans rien modifier.
+Relever les chantiers Git du poste sans rien modifier. Le relevé est confronté à l'historique Git et aux dossiers des campagnes, sauf --sans-acquis.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] pilote observer`
-- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire); `--depot`; `--sans-sessions`
+- **Paramètres** : `--base-de-donnees`; `--sortie` (obligatoire); `--depot`; `--sans-sessions`; `--sans-acquis`
 - **Fonctions natives réutilisées** : obsidia_p1_internal_pilot_v1.observer
 - **Résultat** : Relevé JSON : observé, déclaré, déduit, inconnu
 - **Préconditions** : Fichier de sortie neuf
@@ -1738,7 +1738,7 @@ Relever les chantiers Git du poste sans rien modifier.
 
 ### `fonctions pilote lancer`
 
-Ouvrir ou réviser la mission du pilote Obsidia et mener l'analyse jusqu'à votre décision.
+Ouvrir ou réviser la mission du pilote Obsidia et mener l'analyse jusqu'à votre décision. Chaque proposition porte son avancement : restant, partiel, déjà effectué, non établi ou obsolète.
 
 - **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] pilote lancer`
 - **Paramètres** : `--base-de-donnees`; `--releve`
@@ -1763,6 +1763,48 @@ Lire la situation et les propositions du pilote.
 - **Preuves** : Résultats versionnés
 - **Effet** : LECTURE seule
 - **Limites** : Service local de laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Lecture et propositions seulement : aucun chantier n'est modifié.
+
+### `fonctions metiers catalogue`
+
+Lister les domaines métiers et leurs opérations : mandat exigé, entrées, contraintes, dépendances, preuves.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers catalogue`
+- **Paramètres** : `--base-de-donnees`
+- **Fonctions natives réutilisées** : obsidia_p1_business_domains_v1.catalogue
+- **Résultat** : Domaines et opérations
+- **Préconditions** : Aucune
+- **Refus et erreurs** : Aucun ; code 2
+- **Preuves** : Packs UDIP V1 validés
+- **Effet** : LECTURE seule
+- **Limites** : Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Une organisation peut fournir son propre domaine dans son besoin.
+
+### `fonctions metiers traduire`
+
+Traduire un besoin métier structuré en workflow, sans ouvrir de mission.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers traduire`
+- **Paramètres** : `--base-de-donnees`; `besoin` (obligatoire); `--json`
+- **Fonctions natives réutilisées** : obsidia_p1_need_translation_v1.traduire, obsidia_p1_business_workflow_v1.composer
+- **Résultat** : Trace de chaque niveau, analyse, empreinte de l'IR
+- **Préconditions** : Besoin JSON d'une des cinq classes
+- **Refus et erreurs** : Domaine, opération, entrée ou constat manquant, nommé ; code 2
+- **Preuves** : IR natif, contrat haché
+- **Effet** : LECTURE seule
+- **Limites** : Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Besoin structuré : aucune compréhension libre du langage.
+
+### `fonctions metiers parcours`
+
+Mener le parcours d'une organisation fictive (A à E) dans le service commun, jusqu'à la décision d'une personne.
+
+- **Commande** : `python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers parcours`
+- **Paramètres** : `--base-de-donnees`; `organisation` (obligatoire); `--releve`; `--relecture-fictive`; `--json`
+- **Fonctions natives réutilisées** : obsidia_p1_integrated_journeys_v1.ouvrir, obsidia_p1_scheduler_v1.Travailleur.tour
+- **Résultat** : État de la mission, étapes, proposition
+- **Préconditions** : --base de laboratoire où ce parcours n'est pas déjà ouvert
+- **Refus et erreurs** : Organisation inconnue ; mission déjà ouverte ; code 2
+- **Preuves** : Mission versionnée, journal chaîné
+- **Effet** : ÉCRIT dans --base (laboratoire)
+- **Limites** : Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Données et personnes fictives.
 
 ### `fonctions memoire creer`
 

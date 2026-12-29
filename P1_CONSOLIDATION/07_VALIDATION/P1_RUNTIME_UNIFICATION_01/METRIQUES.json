@@ -1,0 +1,157 @@
+{
+ "schema": "P1_UNIFICATION01_METRICS_V1",
+ "regle": "chaque ligne se lit seule ; aucune somme entre lignes",
+ "fonctions_accessibles": {
+  "canoniques": 15,
+  "eprouvees_dans_le_runtime_commun": 13
+ },
+ "capacites": {
+  "canoniques": 27,
+  "eprouvees_dans_le_runtime_commun": 11
+ },
+ "organes_influents": 7,
+ "operations_metiers": {
+  "declarees": 12,
+  "menees_dans_les_parcours": 10,
+  "liste": [
+   "E01_obsidia_org:OBSERVER_CHANTIERS@1.0.0",
+   "E01_obsidia_org:PROPOSER_RACCORD@1.0.0",
+   "E02_commercial_enterprise:ANALYSER_PROSPECTS@1.0.0",
+   "E02_commercial_enterprise:RESERVER_RESSOURCE@1.0.0",
+   "E03_software_enterprise:ANALYSER_CODE@1.0.0",
+   "E04_industrial_org:INGERER_MESURE_CAPTEUR@1.0.0",
+   "E04_industrial_org:RESERVER_RESSOURCE@1.0.0",
+   "E05_administrative_org:CONTROLER_COMPLETUDE@1.0.0",
+   "E05_administrative_org:RESERVER_RESSOURCE@1.0.0",
+   "E06_infrastructure_autonomy:PREPARER_SOLUTION@1.0.0"
+  ]
+ },
+ "formats_lus_par_logiciel_lire": {
+  "essayes_ici": [
+   "SQL_SELECT",
+   "CSV_BYTES",
+   "JSON_TEXT",
+   "XML_TEXT",
+   "OPENAPI_DOCUMENT"
+  ],
+  "autres": "acceptés, couverts par les suites du routeur"
+ },
+ "missions_persistantes_terminees": {
+  "A": "TERMINEE",
+  "B": "TERMINEE",
+  "C": "TERMINEE",
+  "D": "TERMINEE",
+  "E": "TERMINEE"
+ },
+ "reprises": {
+  "points_de_coupure_essayes": 2,
+  "etapes_refaites_a_tort": 0
+ },
+ "contraintes_dans_les_cinq_parcours": {
+  "True": 14
+ },
+ "optimisations_mesurees": "une seule famille : ordre des étapes d'un processus (process.optimiser), dans le parcours B ; aucun gain économique revendiqué",
+ "garanties_tenues": [
+  15,
+  15
+ ],
+ "performances": {
+  "machine": {
+   "processeurs": 6,
+   "cpu_avant_pourcent": 97.7,
+   "memoire_occupee_pourcent": 82.2
+  },
+  "latences_ms": {
+   "besoin.composer": {
+    "essais": 1,
+    "mediane": 9.9,
+    "max": 9.9
+   },
+   "besoin.traduire": {
+    "essais": 1,
+    "mediane": 898.5,
+    "max": 898.5
+   },
+   "capacite.rechercher": {
+    "essais": 2,
+    "mediane": 996.1,
+    "max": 1371.4
+   },
+   "composition.qualifier": {
+    "essais": 5,
+    "mediane": 2.1,
+    "max": 9.8
+   },
+   "logiciel.lire": {
+    "essais": 5,
+    "mediane": 715.2,
+    "max": 11023.5
+   },
+   "metier.contraindre": {
+    "essais": 5,
+    "mediane": 2.1,
+    "max": 21.7
+   },
+   "metier.operer": {
+    "essais": 11,
+    "mediane": 787.3,
+    "max": 1135.0
+   },
+   "outil.construire": {
+    "essais": 1,
+    "mediane": 7528.3,
+    "max": 7528.3
+   },
+   "pilote.etape": {
+    "essais": 5,
+    "mediane": 13.9,
+    "max": 65.4
+   },
+   "processus.optimiser": {
+    "essais": 1,
+    "mediane": 15174.3,
+    "max": 15174.3
+   },
+   "proposition.presenter": {
+    "essais": 5,
+    "mediane": 1.8,
+    "max": 581.7
+   },
+   "reunification.etape": {
+    "essais": 2,
+    "mediane": 28.7,
+    "max": 42.9
+   },
+   "sigma.aviser": {
+    "essais": 5,
+    "mediane": 5.0,
+    "max": 187.8
+   }
+  },
+  "trois_travailleurs": {
+   "etats": {
+    "A": "TERMINEE",
+    "B": "TERMINEE",
+    "C": "TERMINEE",
+    "D": "TERMINEE",
+    "E": "TERMINEE"
+   },
+   "etapes_jugees": 55,
+   "duree_s": 25.4,
+   "etapes_par_s": 2.16,
+   "memoire_mo": 137,
+   "disque_octets": 11571015
+  },
+  "reouverture_ms": 143
+ },
+ "disque_et_memoire_un_travailleur": {
+  "disque_octets": 11587398,
+  "memoire_mo": 124
+ },
+ "lecture_des_performances": "processeur déjà occupé par d'autres programmes du poste au début des mesures (voir machine) : durées pessimistes, non comparables à celles de FUNCTIONAL-02",
+ "non_mesure": [
+  "CPU des bacs à sable WSL",
+  "disque lu et écrit par seconde",
+  "charge au-delà de trois travailleurs (voir FUNCTIONAL-02)"
+ ]
+}

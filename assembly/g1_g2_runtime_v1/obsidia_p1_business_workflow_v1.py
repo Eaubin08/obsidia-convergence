@@ -11,8 +11,8 @@ import copy
 import obsidia_p1_control_relations_v1 as CR
 from obsidia_p1_service_store_v1 import sha
 
-CHAMPS = {"objectif", "acteurs", "etapes", "entrees", "livrables", "contraintes", "reussite", "reprise"}
-ETAPE = {"id", "role", "action", "entree", "depend_de", "si", "approbation", "ressources", "duree_supposee_h", "exception", "delegation"}
+CHAMPS = {"objectif", "acteurs", "etapes", "entrees", "livrables", "contraintes", "reussite", "reprise", "domaines"}
+ETAPE = {"id", "role", "action", "entree", "depend_de", "si", "approbation", "ressources", "duree_supposee_h", "exception", "delegation", "operation", "preuves", "constats"}
 CONTRAINTES = ("AVANT", "SEPARATION", "APPROBATION_AVANT")
 
 
@@ -56,8 +56,30 @@ def _impossible(par_id: dict, t: dict, exige: dict | None = None) -> str | None:
     return None
 
 
+def _metier(t: dict, packs: dict) -> dict:
+    """Étape écrite dans la langue du métier (`operation` : {domaine, nom}) → étape native. Entrées, preuves et dépendances exigées par le domaine sont vérifiées ici, avant toute mission."""
+    import obsidia_p1_business_domains_v1 as MD
+    if t.get("action"):
+        raise WorkflowRefuse(f"ACTION_ET_OPERATION:{t['id']}")
+    o = t["operation"]
+    if not isinstance(o, dict) or set(o) != {"domaine", "nom"}:
+        raise WorkflowRefuse(f"OPERATION_ILLISIBLE:{t['id']}")
+    try:
+        p, spec = MD.operation(o["domaine"], o["nom"], packs.get(o["domaine"]))
+    except MD.MetierRefuse as exc:
+        raise WorkflowRefuse(f"{t['id']}:{exc}") from exc
+    d = t.get("entree") or {}
+    if x := [k for k in spec["entrees"] if d.get(k) in (None, "")]:
+        raise WorkflowRefuse(f"ENTREE_METIER_MANQUANTE:{t['id']}:{','.join(x)}")
+    if x := [k for k in spec.get("dependances_requises", []) if k not in (t.get("constats") or {})]:
+        raise WorkflowRefuse(f"CONSTAT_METIER_MANQUANT:{t['id']}:{','.join(x)}")
+    return {**{k: v for k, v in t.items() if k not in ("operation", "preuves", "constats")}, "action": "metier.operer", "depend_de": [*t.get("depend_de", []), *(x for x in (t.get("preuves") or {}).values() if x != MD.MANDAT), *(t.get("constats") or {}).values()],
+            "entree": {"domaine": p["domain_id"], "operation": o["nom"], "donnees": d, **{k: t[k] for k in ("preuves", "constats") if t.get(k)}, **({"pack": p} if o["domaine"] in packs else {})}}
+
+
 def composer(c: dict, *, org: dict | None = None) -> dict:
     """Rend {"workflow", "analyse"} ou refuse en nommant la cause."""
+    from obsidia_p1_client_service_v1 import SOUS_ACCORD
     from obsidia_p1_workflow_functions_v1 import FONCTIONS
     from obsidia_product_mission_delegation_review_v1 import _toposort
     if x := sorted(set(c) - CHAMPS):
@@ -68,9 +90,14 @@ def composer(c: dict, *, org: dict | None = None) -> dict:
     if len(set(ids)) != len(ids) or not all(isinstance(i, str) and i for i in ids):
         raise WorkflowRefuse("ETAPES_EN_DOUBLE_OU_SANS_NOM")
     entrees, etapes, vus = c.get("entrees") or {}, [], set(ids)
+    packs = {p["domain_id"]: p for p in c.get("domaines") or []}
     for t in c["etapes"]:
         if x := sorted(set(t) - ETAPE):
             raise WorkflowRefuse(f"CHAMP_INCONNU:{t['id']}:{','.join(x)}")
+        if t.get("operation"):
+            t = _metier(t, packs)
+        elif t.get("preuves") or t.get("constats"):
+            raise WorkflowRefuse(f"PREUVES_SANS_OPERATION:{t['id']}")
         if t.get("role") not in c["acteurs"]:
             raise WorkflowRefuse(f"ROLE_SANS_ACTEUR:{t['id']}:{t.get('role')}")
         if t.get("action") not in FONCTIONS:
@@ -80,7 +107,7 @@ def composer(c: dict, *, org: dict | None = None) -> dict:
         if x := sorted(set(dep) - vus):
             raise WorkflowRefuse(f"DEPENDANCE_INCONNUE:{t['id']}:{','.join(x)}")
         n = {"id": t["id"], "fonction": t["action"], "entree": e, "depend_de": dep, "acteur": c["acteurs"][t["role"]], **{k: t[k] for k in ("si", "ressources", "duree_supposee_h", "delegation") if t.get(k)}}
-        if t.get("approbation") or t["action"] == "effet.demander":
+        if t.get("approbation") or t["action"] in SOUS_ACCORD:
             n["approbation"] = True
         etapes.append(n)
         if t.get("exception"):                                                # branche prise quand l'étape rend `valide = false`
@@ -118,9 +145,10 @@ def composer(c: dict, *, org: dict | None = None) -> dict:
         al = [f"ACTEUR_INCONNU_DE_L_ORGANISATION:{r}→{a}" for r, a in c["acteurs"].items() if a not in actifs]
         if al:
             raise WorkflowRefuse(";".join(al))
+    ops = [t for t in etapes if t["fonction"] == "metier.operer"]
     lus = {d for t in etapes for d in t["depend_de"]}
     return {"workflow": {"etapes": etapes}, "analyse": {"etapes": len(etapes), "paralleles": _largeur(etapes), "conditionnelles": sum(bool(t.get("si")) for t in etapes), "approbations": [t["id"] for t in etapes if t.get("approbation")], "acteurs": sorted({t["acteur"] for t in etapes}),
-                                                        "finales_non_livrees": sorted(set(ids) - lus - set(c["livrables"])), "contraintes_verifiees": len(c.get("contraintes") or []), "contrat_sha256": sha(c), "valide": True, "autorise": False}}
+                                                        "finales_non_livrees": sorted(set(ids) - lus - set(c["livrables"])), "contraintes_verifiees": len(c.get("contraintes") or []), "operations_metier": {t["id"]: f"{t['entree']['domaine']}:{t['entree']['operation']}" for t in ops}, "domaines": sorted({t["entree"]["domaine"] for t in ops}), "contrat_sha256": sha(c), "valide": True, "autorise": False}}
 
 
 def _largeur(etapes: list[dict]) -> int:

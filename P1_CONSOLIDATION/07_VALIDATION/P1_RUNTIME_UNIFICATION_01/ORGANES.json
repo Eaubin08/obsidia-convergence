@@ -1,0 +1,375 @@
+{
+ "schema": "P1_RUNTIME_UNIFICATION_01_ORGANS_V1",
+ "organes_uniques": {
+  "persistance": "obsidia_p1_service_store_v1.py",
+  "service, missions, workflows, accords": "obsidia_p1_client_service_v1.py",
+  "ordonnancement": "obsidia_p1_scheduler_v1.py",
+  "traduction (cinq classes)": "obsidia_p1_need_translation_v1.py",
+  "fonctions des étapes": "obsidia_p1_workflow_functions_v1.py",
+  "organisations, identités, mandats": "obsidia_p1_organization_campaign_v1.py",
+  "ressources (consultatif)": "obsidia_p1_resource_holders_v1.py"
+ },
+ "modules": {
+  "obsidia_p1_service_store_v1.py": {
+   "role": "persistance",
+   "depend_de": [],
+   "bases_ouvertes": [
+    "str(self.chemin)"
+   ],
+   "fonctions": 3,
+   "classes": [
+    "Refus",
+    "Magasin",
+    "Espace"
+   ]
+  },
+  "obsidia_p1_client_service_v1.py": {
+   "role": "service, missions, workflows, accords",
+   "depend_de": [
+    "obsidia_p1_business_domains_v1",
+    "obsidia_p1_governance_depth_v1",
+    "obsidia_p1_native_organs_v1",
+    "obsidia_p1_resource_holders_v1",
+    "obsidia_p1_resources_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_p1_scheduler_v1",
+    "obsidia_p1_service_store_v1",
+    "obsidia_p1_workflow_functions_v1",
+    "obsidia_product_admin_journey_v1",
+    "obsidia_product_client_identity_v1",
+    "obsidia_product_mission_delegation_review_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 5,
+   "classes": [
+    "Appelant",
+    "Service"
+   ]
+  },
+  "obsidia_p1_scheduler_v1.py": {
+   "role": "ordonnancement",
+   "depend_de": [
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_control_relations_v1",
+    "obsidia_p1_resource_holders_v1",
+    "obsidia_p1_scheduler_v1",
+    "obsidia_p1_service_store_v1",
+    "obsidia_product_mission_delegation_review_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 18,
+   "classes": [
+    "Travailleur"
+   ]
+  },
+  "obsidia_p1_need_translation_v1.py": {
+   "role": "traduction (cinq classes)",
+   "depend_de": [
+    "obsidia_domain_translator_v0",
+    "obsidia_p1_business_workflow_v1",
+    "obsidia_p1_capability_resolver_v1",
+    "obsidia_p1_engineering_projects_v1",
+    "obsidia_p1_functional_reunification_v1",
+    "obsidia_p1_native_organs_v1",
+    "obsidia_p1_resources_v1",
+    "obsidia_p1_reunification_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 6,
+   "classes": [
+    "BesoinRefuse"
+   ]
+  },
+  "obsidia_p1_workflow_functions_v1.py": {
+   "role": "fonctions des étapes",
+   "depend_de": [
+    "obsidia_p1_business_domains_v1",
+    "obsidia_p1_chain_organs_v1",
+    "obsidia_p1_engineering_projects_v1",
+    "obsidia_p1_functional_reunification_v1",
+    "obsidia_p1_internal_pilot_v1",
+    "obsidia_p1_native_organs_v1",
+    "obsidia_p1_need_translation_v1",
+    "obsidia_p1_organization_campaign_v1",
+    "obsidia_p1_process_optimization_v1",
+    "obsidia_p1_resources_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_product_structural_optimization_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 17,
+   "classes": []
+  },
+  "obsidia_p1_organization_campaign_v1.py": {
+   "role": "organisations, identités, mandats",
+   "depend_de": [
+    "obsidia_p1_chain_organs_v1",
+    "obsidia_p1_governance_depth_v1",
+    "obsidia_p1_native_organs_v1",
+    "obsidia_p1_organ_trials_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_product_mission_delegation_review_v1",
+    "obsidia_product_organization_assignments_v1",
+    "obsidia_product_organization_lifecycle_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 20,
+   "classes": []
+  },
+  "obsidia_p1_resource_holders_v1.py": {
+   "role": "ressources (consultatif)",
+   "depend_de": [
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_native_organs_v1",
+    "obsidia_p1_resources_v1",
+    "obsidia_p1_service_store_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 19,
+   "classes": []
+  },
+  "obsidia_udip_contract_v1.py": {
+   "role": "contrat des opérations métiers, appelé par metier.operer",
+   "depend_de": [
+    "obsidia_domain_translator_v0",
+    "obsidia_p1_reunification_v1",
+    "obsidia_product_translator_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 7,
+   "classes": []
+  },
+  "obsidia_udip_packs_v1.py": {
+   "role": "registre des domaines",
+   "depend_de": [
+    "obsidia_p1_resources_v1",
+    "obsidia_udip_contract_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 2,
+   "classes": []
+  },
+  "obsidia_udip_composition_v1.py": {
+   "role": "algèbre des contraintes et contrat de graphe",
+   "depend_de": [
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_resources_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_product_admin_journey_v1",
+    "obsidia_product_structural_optimization_v1",
+    "obsidia_product_structural_router_v1",
+    "obsidia_translation_composition_v1",
+    "obsidia_udip_contract_v1",
+    "obsidia_udip_packs_v1"
+   ],
+   "bases_ouvertes": [
+    "db_path"
+   ],
+   "fonctions": 9,
+   "classes": []
+  },
+  "obsidia_p1_business_domains_v1.py": {
+   "role": "sept étapes métiers du registre natif",
+   "depend_de": [
+    "obsidia_p1_capability_resolver_v1",
+    "obsidia_p1_governance_depth_v1",
+    "obsidia_p1_native_organs_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_p1_workflow_functions_v1",
+    "obsidia_product_structural_router_v1",
+    "obsidia_udip_composition_v1",
+    "obsidia_udip_contract_v1",
+    "obsidia_udip_packs_v1"
+   ],
+   "bases_ouvertes": [
+    "':memory:'"
+   ],
+   "fonctions": 19,
+   "classes": [
+    "MetierRefuse"
+   ]
+  },
+  "obsidia_p1_integrated_journeys_v1.py": {
+   "role": "besoins et organisations de laboratoire",
+   "depend_de": [
+    "obsidia_p1_business_workflow_v1",
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_need_translation_v1",
+    "obsidia_p1_scheduler_v1",
+    "obsidia_p1_service_lab_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 14,
+   "classes": []
+  },
+  "obsidia_udip_a04_a09_runner_v1.py": {
+   "role": "campagne conservée et rejouée ; n'est pas un moteur du runtime",
+   "depend_de": [
+    "obsidia_application_model_discovery_v1",
+    "obsidia_domain_translator_v0",
+    "obsidia_ir_operation_graph_v1",
+    "obsidia_ir_trace_v1",
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_resources_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_product_admin_journey_v1",
+    "obsidia_product_structural_router_v1",
+    "obsidia_product_translator_v1",
+    "obsidia_translation_composition_v1",
+    "obsidia_udip_contract_v1",
+    "obsidia_udip_packs_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 9,
+   "classes": []
+  },
+  "obsidia_udip_b04_b09_runner_v1.py": {
+   "role": "campagne conservée et rejouée ; n'est pas un moteur du runtime",
+   "depend_de": [
+    "obsidia_application_model_discovery_v1",
+    "obsidia_codex2.python_language",
+    "obsidia_domain_translator_v0",
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_resources_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_product_admin_journey_v1",
+    "obsidia_product_structural_router_v1",
+    "obsidia_product_translator_v1",
+    "obsidia_translation_composition_v1",
+    "obsidia_udip_contract_v1",
+    "obsidia_udip_packs_v1"
+   ],
+   "bases_ouvertes": [
+    "db_path"
+   ],
+   "fonctions": 8,
+   "classes": []
+  },
+  "obsidia_p1_exploitation_05_v1.py": {
+   "role": "campagne conservée et rejouée ; n'est pas un moteur du runtime",
+   "depend_de": [
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_native_organs_v1",
+    "obsidia_p1_need_translation_v1",
+    "obsidia_p1_process_optimization_v1",
+    "obsidia_p1_resources_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_product_admin_journey_v1",
+    "obsidia_product_structural_router_v1",
+    "obsidia_udip_composition_v1",
+    "obsidia_udip_contract_v1",
+    "obsidia_udip_packs_v1"
+   ],
+   "bases_ouvertes": [
+    "db"
+   ],
+   "fonctions": 8,
+   "classes": []
+  },
+  "obsidia_p1_exploitation_06_v1.py": {
+   "role": "campagne conservée et rejouée ; n'est pas un moteur du runtime",
+   "depend_de": [
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_native_organs_v1",
+    "obsidia_p1_need_translation_v1",
+    "obsidia_p1_process_optimization_v1",
+    "obsidia_p1_resources_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_product_admin_journey_v1",
+    "obsidia_product_structural_router_v1",
+    "obsidia_udip_composition_v1",
+    "obsidia_udip_contract_v1",
+    "obsidia_udip_packs_v1"
+   ],
+   "bases_ouvertes": [
+    "db"
+   ],
+   "fonctions": 8,
+   "classes": []
+  },
+  "obsidia_p1_business_workflow_v1.py": {
+   "role": "organe natif",
+   "depend_de": [
+    "obsidia_p1_business_domains_v1",
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_control_relations_v1",
+    "obsidia_p1_organization_campaign_v1",
+    "obsidia_p1_service_store_v1",
+    "obsidia_p1_workflow_functions_v1",
+    "obsidia_product_mission_delegation_review_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 11,
+   "classes": [
+    "WorkflowRefuse"
+   ]
+  },
+  "obsidia_p1_process_optimization_v1.py": {
+   "role": "organe natif",
+   "depend_de": [
+    "obsidia_p1_client_service_v1",
+    "obsidia_p1_native_organs_v1",
+    "obsidia_p1_workflow_functions_v1",
+    "obsidia_product_structural_optimization_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 6,
+   "classes": []
+  },
+  "obsidia_p1_internal_pilot_v1.py": {
+   "role": "organe natif",
+   "depend_de": [
+    "obsidia_p1_service_lab_v1",
+    "obsidia_product_mission_delegation_review_v1",
+    "obsidia_product_organization_assignments_v1",
+    "obsidia_product_organization_lifecycle_v1",
+    "obsidia_product_structural_optimization_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 19,
+   "classes": []
+  },
+  "obsidia_p1_native_organs_v1.py": {
+   "role": "organe natif",
+   "depend_de": [
+    "obsidia_batch_execution",
+    "obsidia_batch_selector",
+    "obsidia_branching_ledger",
+    "obsidia_canonical_receipt_envelope_v1",
+    "obsidia_canonical_receipt_replay_v1",
+    "obsidia_governance_runtime_v1",
+    "obsidia_kx108_pre_execution_evidence_adapter_v0",
+    "obsidia_os4_registry_sigma_bridge_v1",
+    "obsidia_os_authority_bindings_v1",
+    "obsidia_p1_reunification_v1",
+    "obsidia_pre_execution_context",
+    "obsidia_product_constitutional_convergence_v1",
+    "obsidia_product_engineering_governance_v1",
+    "obsidia_product_governed_execution_v1",
+    "obsidia_product_mission_delegation_review_v1",
+    "obsidia_product_resource_admission_v1",
+    "obsidia_product_translator_v1",
+    "obsidia_test_contract",
+    "obsidia_translation_composition_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 27,
+   "classes": []
+  },
+  "obsidia_product_structural_router_v1.py": {
+   "role": "organe natif",
+   "depend_de": [
+    "obsidia_domain_translator_v0",
+    "obsidia_ir_l2_v1",
+    "obsidia_ir_operation_graph_v1",
+    "obsidia_ir_trace_v1",
+    "obsidia_kx108_readonly_context_bridge_v1",
+    "obsidia_product_translator_v1",
+    "obsidia_translation_composition_v1"
+   ],
+   "bases_ouvertes": [],
+   "fonctions": 2,
+   "classes": []
+  }
+ }
+}

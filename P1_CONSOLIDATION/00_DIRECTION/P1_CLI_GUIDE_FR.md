@@ -200,3 +200,14 @@ Même base que `fonctions service`. Local, de laboratoire : KX108 répond HOLD. 
 - `fonctions temoin …` : témoin externe ; sur l'autre machine, `python p1_temoin_portable_v1.py initialiser|recevoir|derniere`
 - `fonctions pilote observer|lancer|etat` : chantiers Obsidia, lecture et propositions
 - Réservé au Fondateur, avec sa clé : `fonctions fondateur finalite-qualifier --confirmer` écrit le reçu qui clôt les trois derniers lots
+
+## Métiers dans le runtime commun (P1-RUNTIME-UNIFICATION-01)
+
+Une opération métier est une étape de mission ordinaire : mêmes identités, mandats, ordonnanceur, base et accords humains. Organisations et personnes fictives, aucun effet réel. Détail : `P1_CONSOLIDATION/07_VALIDATION/P1_RUNTIME_UNIFICATION_01/LISEZMOI.md`.
+
+- `fonctions metiers catalogue` : domaines, opérations, mandat exigé, entrées, contraintes, dépendances, preuves
+- `fonctions metiers traduire BESOIN.json [--json]` : besoin → contrat → représentation → workflow, sans ouvrir de mission
+- `fonctions metiers parcours A|B|C|D|E [--relecture-fictive] [--releve R.json] [--json]` : Obsidia, commerciale, industrielle, administrative, technique ; s'arrête à la décision d'une personne
+- `fonctions pilote observer --sortie R.json [--sans-acquis]` : relevé confronté à l'historique Git et aux dossiers ; chaque proposition dit ce qui reste, ce qui est fait, et ce qui n'est pas établi
+
+Un mandat métier est tenu par une affectation native active qui porte cette référence (`mandate_ref`), ou transmis par une délégation native. Le retirer se fait par `organisation.evoluer`.

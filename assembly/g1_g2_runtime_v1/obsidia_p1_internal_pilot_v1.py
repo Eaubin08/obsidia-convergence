@@ -65,6 +65,81 @@ def _blobs(g, depot, h, fs) -> list:
     return [(g(depot, "rev-parse", "--verify", "--quiet", f"{h}:{f}").strip()[:16] or None) for f in fs]        # un fichier supprimé n'a pas d'objet
 
 
+# ───────────── acquis : ce que les campagnes et l'historique Git établissent déjà (lecture seule, hors du service) ─────────────
+STATUTS = ("RESTANT", "PARTIELLEMENT_EFFECTUE", "DEJA_EFFECTUE", "NON_ETABLI", "OBSOLETE")
+
+
+def acquis(obs: dict, depot: str | None = None, *, declarations: list[dict] = (), documents: Path | None = None, courant: str = "HEAD") -> dict:
+    """Confronte le relevé à l'historique et aux dossiers des campagnes. Rend des FAITS par fichier et par chantier ; le statut des propositions s'en déduit plus loin."""
+    import hashlib
+
+    from scripts import obsidia_p1_functions_cli_v1 as F
+    g, depot = F._git_ro, depot or str(F.REPO)
+    ch = {c["chantier"]: c for c in obs["chantiers"]}
+    wts = {Path(w["chemin"]).name: w for w in F._observer_worktrees(depot)}
+    comp = comprendre(obs)
+    tetes = _tetes(comp)
+    refs = {"reference": obs["reference"]["tete"], "courant": g(depot, "rev-parse", courant).strip()}
+
+    def dispute(x):
+        f, a, b = x
+        ba, bb = ch[a]["fichiers"][f], ch[b]["fichiers"][f]
+        for n, r in refs.items():
+            if (y := g(depot, "rev-parse", "--verify", "--quiet", f"{r}:{f}").strip()[:16]) and y in (ba, bb):
+                return {"fichier": f, "etat": "TRANCHE_DANS_" + n.upper(), "garde": a if y == ba else b}
+        vu = lambda blob, h: bool(blob) and bool(g(depot, "log", "-1", "--format=%H", "--find-object=" + g(depot, "rev-parse", f"{blob[0]}:{f}").strip(), blob[1], "--", f).strip()) if h else False  # noqa: E731
+        dans_b, dans_a = vu((ch[a]["tete"], ch[b]["tete"]), ba), vu((ch[b]["tete"], ch[a]["tete"]), bb)
+        return {"fichier": f, "etat": "REMPLACE_PAR_L_AUTRE" if dans_a != dans_b else "NON_TRANCHE", "garde": (b if dans_b else a) if dans_a != dans_b else None}
+    paires = [(f, c["a"], c["b"]) for c in comp["communs"] if c["a"] in tetes and c["b"] in tetes for f in c["contenus_differents"]]
+
+    def suspendus(n):
+        w, out = wts.get(n), []
+        for l in g(w["chemin"], "status", "--porcelain", "--untracked-files=no").splitlines() if w and w["present"] else []:
+            f, p = l[3:].split(" -> ")[-1].strip('"'), None
+            try:
+                p = (Path(w["chemin"]) / f).read_bytes()
+            except OSError:
+                pass
+            objets = {hashlib.sha1(b"blob %d\0" % len(v) + v).hexdigest() for v in (p, p.replace(b"\r\n", b"\n"))} if p is not None else set()      # identité d'objet Git, avec ou sans fins de ligne converties
+            ici = g(depot, "rev-parse", "--verify", "--quiet", f"{w['tete']}:{f}").strip()
+            lieu = "SUPPRESSION" if p is None else "MEME_CONTENU_QUE_SA_TETE" if ici in objets else next((m for m, c in {**{k: v["tete"] for k, v in ch.items() if k != n}, **refs}.items() if g(depot, "rev-parse", "--verify", "--quiet", f"{c}:{f}").strip() in objets), None)
+            out.append({"fichier": f, "deja_garde": lieu})
+        return out
+    anciens = [n for n, c in ch.items() if c["modifies_non_commites"]]
+    noms, docs = [n for n, c in ch.items() if len(n) > 8], {}
+    base = documents or Path(depot) / "P1_CONSOLIDATION" / "07_VALIDATION"
+    for f in sorted(x for x in base.rglob("*") if x.suffix in (".md", ".json") and x.is_file() and x.stat().st_size < 2_000_000) if base.is_dir() else []:
+        t = f.read_text(encoding="utf-8", errors="replace")
+        cites = [n for n in noms if n in t]
+        for n in cites if len(cites) < 5 else []:                             # un inventaire cite tout le monde (celui du pilote aussi) : il ne documente l'usage de personne
+            docs.setdefault(n, []).append(f.relative_to(base).as_posix())
+    with ThreadPoolExecutor(4) as ex:
+        dis, sus = list(ex.map(dispute, paires)), dict(zip(anciens, ex.map(suspendus, anciens)))
+    return {"schema": "P1_OBSIDIA_PILOT_ACQUIRED_V1", "references": {k: v[:12] for k, v in refs.items()}, "disputes": dis, "suspendus": sus, "documents": {n: {"nombre": len(v), "exemples": v[:3]} for n, v in docs.items()}, "declarations": list(declarations), "origines": {"OBSERVE": ["historique Git", "contenu des fichiers suivis modifiés"], "DOCUMENTE": ["dossiers de P1_CONSOLIDATION"], "DECLARE": ["consignes du Fondateur"]}}
+
+
+def avancement(p: dict, acq: dict | None, ch: dict) -> dict:
+    """Où en est vraiment une proposition ? Le statut se calcule ; sans fait, il reste NON_ETABLI."""
+    r = lambda s, fait=(), reste=(), inconnu=(), motif="": {"statut": s, "fait": len(fait), "restant": len(reste), "non_etabli": len(inconnu), "a_traiter": sorted(reste)[:60], "motif": motif}  # noqa: E731
+    if acq is None:
+        return r("NON_ETABLI", motif="aucun acquis consulté")
+    if d := next((x for x in acq["declarations"] if x["proposition"] == p["id"]), None):
+        return r("OBSOLETE", motif=f"{d['source']} : « {d['citation']} »")
+    bilan = lambda fait, reste, inc, m: r("DEJA_EFFECTUE" if fait and not reste and not inc else "PARTIELLEMENT_EFFECTUE" if fait else "RESTANT" if reste else "NON_ETABLI", fait, reste, inc, m)  # noqa: E731
+    if p["id"] == "relire-ensemble-les-chantiers-qui-se-recouvrent":
+        d = acq["disputes"]
+        suc = [x for x in d if x["etat"] == "REMPLACE_PAR_L_AUTRE"]
+        gardes = {n: sum(x["garde"] == n for x in suc) for n in sorted({x["garde"] for x in suc})}
+        return {**bilan([x["fichier"] for x in d if x["etat"].startswith("TRANCHE")], [x["fichier"] for x in d if not x["etat"].startswith("TRANCHE")], [], "tranché : une version est déjà dans la référence ou le candidat courant ; une succession lue dans l'historique éclaire la relecture, elle ne décide pas de l'intégration"), "successions_lues": gardes, "sans_succession": sum(x["etat"] == "NON_TRANCHE" for x in d)}
+    if p["id"] == "mettre-a-l-abri-le-travail-non-commite":
+        l = [(n, x) for n in p["sujets"] for x in acq["suspendus"].get(n, [])]
+        return bilan([f"{n}:{x['fichier']}" for n, x in l if x["deja_garde"] not in (None, "SUPPRESSION")], [f"{n}:{x['fichier']}" for n, x in l if x["deja_garde"] is None], [n for n, x in l if x["deja_garde"] == "SUPPRESSION"], "un fichier est à l'abri si son contenu exact existe au même chemin dans une tête connue")
+    if p["id"] == "relire-les-chantiers-sans-apport":
+        doc = [n for n in p["sujets"] if acq["documents"].get(n)]
+        return r("PARTIELLEMENT_EFFECTUE", p["sujets"], [], [n for n in p["sujets"] if n not in doc], "conservation établie : chaque commit est déjà gardé par une référence ; `non_etabli` compte ceux dont aucun dossier de campagne ne décrit l'usage. La relecture reste à faire")
+    return r("RESTANT", reste=p["sujets"], motif="aucun acquis ne porte sur cette proposition")
+
+
 # ───────────── organisation minimale : seulement ce qui est observé ou déclaré ─────────────
 def organisation(obs: dict) -> dict:
     """Chantiers = unités observées ; responsabilité de chacune SANS titulaire, faute de déclaration. Deux personnes : l'opérateur de laboratoire et le Fondateur."""
@@ -222,6 +297,8 @@ def comparer(obs: dict, diag: dict, plan: dict) -> dict:
         prop("mettre-a-l-abri-le-travail-non-commite", "le travail en suspens est relu puis gardé ou abandonné par son auteur", {"fichiers_non_commites": sum(ch[y]["modifies_non_commites"] for y in x)}, x, {"fichiers_non_commites": 0}, "HYPOTHETIQUE", ["peut contenir un essai volontairement laissé ouvert"], True)
     if x := n("CHANTIER_SANS_APPORT_PROPRE"):
         prop("relire-les-chantiers-sans-apport", "savoir lesquels servent encore ; aucun retrait proposé", {"chantiers_sans_apport": len(x)}, x, {}, "NON_ETABLI", ["certains servent de témoin à une validation"], False)
+    for x in props:
+        x["avancement"] = avancement(x, obs.get("acquis"), ch)
     return {"propositions": props, "classement": None, "classement_motif": "le choix appartient au Fondateur"}
 
 
@@ -240,11 +317,13 @@ def qualifier(obs: dict, comp: dict, diag: dict, cmp_: dict) -> dict:
         ko += ["SUJET_INCONNU:" + s for s in p["sujets"] if s not in ch]
         if p["nature_de_l_effet"] == "MESURE":
             ko.append("GAIN_DIT_MESURE_SANS_MESURE:" + p["id"])
+        if p["avancement"] != avancement({k: v for k, v in p.items() if k != "avancement"}, obs.get("acquis"), ch):
+            ko.append("AVANCEMENT_NON_RETROUVE:" + p["id"])
     return {"verdict": "QUALIFIEES_EN_LABORATOIRE" if not ko else "REFUSEES", "ecarts": ko, "propositions": len(cmp_["propositions"]), "releve_stable": obs["empreinte"][0] == obs["empreinte"][1]}
 
 
 def presenter(obs, diag, trad, plan, cmp_, qual) -> dict:
-    return {"a": obs["a"], "reference": obs["reference"], "diagnostics": diag["bilan"], "besoins": trad["besoins"], "abstentions": trad["abstentions"], "plan": plan, "propositions": cmp_["propositions"], "qualification": qual, "decisions_reservees_au_fondateur": sorted(p["id"] for p in cmp_["propositions"]), "origines": obs["origines"], **AUTORITE}
+    return {"a": obs["a"], "reference": obs["reference"], "diagnostics": diag["bilan"], "besoins": trad["besoins"], "abstentions": trad["abstentions"], "plan": plan, "propositions": cmp_["propositions"], "avancement": {p["id"]: p["avancement"]["statut"] for p in cmp_["propositions"]}, "qualification": qual, "decisions_reservees_au_fondateur": sorted(p["id"] for p in cmp_["propositions"] if p["avancement"]["statut"] not in ("DEJA_EFFECTUE", "OBSOLETE")), "origines": obs["origines"], **AUTORITE}
 
 
 ETAPES = ("OBSERVATION", "COMPREHENSION", "DIAGNOSTIC", "TRADUCTION", "PLANIFICATION", "COMPARAISON", "QUALIFICATION", "PRESENTATION")

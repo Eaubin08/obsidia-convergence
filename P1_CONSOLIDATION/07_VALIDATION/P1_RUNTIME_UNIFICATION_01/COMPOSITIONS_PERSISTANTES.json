@@ -1,0 +1,83 @@
+{
+ "schema": "P1_UNIFICATION01_COMPOSITIONS_V1",
+ "compositions": {
+  "A": {
+   "organisation": "org:obsidia-labo",
+   "operations_metiers": [
+    "E01_obsidia_org:OBSERVER_CHANTIERS@1.0.0",
+    "E01_obsidia_org:PROPOSER_RACCORD@1.0.0"
+   ],
+   "composition": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "reserves": []
+  },
+  "B": {
+   "organisation": "org:commerce-labo",
+   "operations_metiers": [
+    "E02_commercial_enterprise:ANALYSER_PROSPECTS@1.0.0",
+    "E02_commercial_enterprise:RESERVER_RESSOURCE@1.0.0"
+   ],
+   "composition": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "reserves": []
+  },
+  "C": {
+   "organisation": "org:usine-labo",
+   "operations_metiers": [
+    "E02_commercial_enterprise:RESERVER_RESSOURCE@1.0.0",
+    "E04_industrial_org:INGERER_MESURE_CAPTEUR@1.0.0",
+    "E04_industrial_org:RESERVER_RESSOURCE@1.0.0"
+   ],
+   "composition": "GRAPHE_QUALIFIE",
+   "reserves": [
+    "PREUVE_NON_RESOLUE:planifier:habilitation_hse"
+   ]
+  },
+  "D": {
+   "organisation": "org:mairie-labo",
+   "operations_metiers": [
+    "E05_administrative_org:CONTROLER_COMPLETUDE@1.0.0",
+    "E05_administrative_org:RESERVER_RESSOURCE@1.0.0"
+   ],
+   "composition": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "reserves": []
+  },
+  "E": {
+   "organisation": "org:tech-labo",
+   "operations_metiers": [
+    "E03_software_enterprise:ANALYSER_CODE@1.0.0",
+    "E06_infrastructure_autonomy:PREPARER_SOLUTION@1.0.0"
+   ],
+   "composition": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "reserves": []
+  }
+ },
+ "ordonnancement": {
+  "sequence et parallèle": "test_cinq_organisations_ensemble",
+  "conditions": "test_une_contrainte_non_tenue_mene_au_constat_pas_a_la_proposition",
+  "résultats propagés, dépendants refaits, indépendants gardés": "test_replanification_garde_l_independant_et_refait_le_dependant",
+  "réservations concurrentes": "test_ressource_metier_partagee_et_disponibilite_modifiee",
+  "disponibilité modifiée": "test_disponibilite_retiree_puis_rendue",
+  "mandat révoqué": "test_mandat_metier_revoque_pendant_la_mission",
+  "attente et refus humains": "test_reparation_confiee_au_service",
+  "interruption et reprise": "test_interruption_puis_reprise_apres_redemarrage"
+ },
+ "resultats": {
+  "test_p1_unification01_journeys_v1::test_ablation_du_controle_des_mandats_par_le_service": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_acquis_lus_dans_git_sans_rien_modifier": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_cinq_organisations_ensemble": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_cli_metiers": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_creation_refusee_sans_mandat_metier": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_decision_de_laboratoire_jamais_pour_le_fondateur": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_disponibilite_retiree_puis_rendue": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_interruption_puis_reprise_apres_redemarrage[composition]": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_interruption_puis_reprise_apres_redemarrage[mesurer]": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_l_etat_se_recalcule_depuis_les_preuves": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_mandat_metier_revoque_pendant_la_mission": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_reparation_confiee_au_service": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_replanification_garde_l_independant_et_refait_le_dependant": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_ressource_metier_partagee_et_disponibilite_modifiee": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_une_contrainte_non_tenue_mene_au_constat_pas_a_la_proposition[B-<lambda>-E02:stock-suffisant:NON_SATISFAITE]": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_une_contrainte_non_tenue_mene_au_constat_pas_a_la_proposition[C-<lambda>-E04:temperature-d-intervention:NON_SATISFAITE]": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_une_contrainte_non_tenue_mene_au_constat_pas_a_la_proposition[C-<lambda>-arret:INTERVALLE_VIDE]": "REUSSI",
+  "test_p1_unification01_journeys_v1::test_une_contrainte_non_tenue_mene_au_constat_pas_a_la_proposition[D-<lambda>-E05:piece-justificatif:NON_SATISFAITE]": "REUSSI"
+ }
+}

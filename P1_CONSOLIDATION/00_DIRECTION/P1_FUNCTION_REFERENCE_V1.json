@@ -1021,6 +1021,143 @@
    "resume": "Affiche un objet, son enregistrement natif relu dans Git et ses relations.",
    "sortie": "JSON ; code 0/1/2"
   },
+  "metiers catalogue": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers catalogue",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_business_domains_v1.catalogue"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Une organisation peut fournir son propre domaine dans son besoin.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Aucune",
+   "preuves": "Packs UDIP V1 validés",
+   "refus_et_erreurs": "Aucun ; code 2",
+   "resume": "Lister les domaines métiers et leurs opérations : mandat exigé, entrées, contraintes, dépendances, preuves.",
+   "sortie": "Domaines et opérations"
+  },
+  "metiers parcours": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers parcours",
+   "effet": "ÉCRIT dans --base (laboratoire)",
+   "fonctions_natives": [
+    "obsidia_p1_integrated_journeys_v1.ouvrir",
+    "obsidia_p1_scheduler_v1.Travailleur.tour"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Données et personnes fictives.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "organisation",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "relevé du pilote, pour A",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--releve",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "faire décider une personne fictive du laboratoire",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--relecture-fictive",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--json",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "--base de laboratoire où ce parcours n'est pas déjà ouvert",
+   "preuves": "Mission versionnée, journal chaîné",
+   "refus_et_erreurs": "Organisation inconnue ; mission déjà ouverte ; code 2",
+   "resume": "Mener le parcours d'une organisation fictive (A à E) dans le service commun, jusqu'à la décision d'une personne.",
+   "sortie": "État de la mission, étapes, proposition"
+  },
+  "metiers traduire": {
+   "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] metiers traduire",
+   "effet": "LECTURE seule",
+   "fonctions_natives": [
+    "obsidia_p1_need_translation_v1.traduire",
+    "obsidia_p1_business_workflow_v1.composer"
+   ],
+   "limites": "Laboratoire, non souverain : aucune autorisation d'exécution, KX108 répond HOLD. Besoin structuré : aucune compréhension libre du langage.",
+   "parametres": [
+    {
+     "aide": "base SQLite de l'API (sinon : --base/service/service.db)",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "--base-de-donnees",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": null,
+     "drapeau": false,
+     "nom": "besoin",
+     "obligatoire": true,
+     "positionnel": true,
+     "repetable": false
+    },
+    {
+     "aide": "",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--json",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
+    }
+   ],
+   "preconditions": "Besoin JSON d'une des cinq classes",
+   "preuves": "IR natif, contrat haché",
+   "refus_et_erreurs": "Domaine, opération, entrée ou constat manquant, nommé ; code 2",
+   "resume": "Traduire un besoin métier structuré en workflow, sans ouvrir de mission.",
+   "sortie": "Trace de chaque niveau, analyse, empreinte de l'IR"
+  },
   "mission creer": {
    "commande": "python assembly/g1_g2_runtime_v1/obsidia_p1_cli_v1.py fonctions [--base DOSSIER] mission creer",
    "effet": "ÉCRIT dans --base (laboratoire)",
@@ -2623,7 +2760,7 @@
    "preconditions": "Aucune",
    "preuves": "Mission versionnée, contrôleur indépendant",
    "refus_et_erreurs": "Relevé illisible ; code 2",
-   "resume": "Ouvrir ou réviser la mission du pilote Obsidia et mener l'analyse jusqu'à votre décision.",
+   "resume": "Ouvrir ou réviser la mission du pilote Obsidia et mener l'analyse jusqu'à votre décision. Chaque proposition porte son avancement : restant, partiel, déjà effectué, non établi ou obsolète.",
    "sortie": "Mission en attente d'approbation"
   },
   "pilote observer": {
@@ -2673,12 +2810,22 @@
      "obligatoire": false,
      "positionnel": false,
      "repetable": false
+    },
+    {
+     "aide": "ne pas confronter le relevé à l'historique ni aux dossiers",
+     "choix": null,
+     "defaut": false,
+     "drapeau": true,
+     "nom": "--sans-acquis",
+     "obligatoire": false,
+     "positionnel": false,
+     "repetable": false
     }
    ],
    "preconditions": "Fichier de sortie neuf",
    "preuves": "Empreinte du dépôt avant et après",
    "refus_et_erreurs": "Fichier existant ; code 2",
-   "resume": "Relever les chantiers Git du poste sans rien modifier.",
+   "resume": "Relever les chantiers Git du poste sans rien modifier. Le relevé est confronté à l'historique Git et aux dossiers des campagnes, sauf --sans-acquis.",
    "sortie": "Relevé JSON : observé, déclaré, déduit, inconnu"
   },
   "projet affecter": {

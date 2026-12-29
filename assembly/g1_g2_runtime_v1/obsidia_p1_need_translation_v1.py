@@ -241,6 +241,8 @@ def traduire(besoin: dict, *, org: dict | None = None, mandat: dict | None = Non
             r = {"analyse": RF.contrat(contrat), "workflow": RF.mission(contrat)} if classe == "REUNIFIER" else BW.composer(contrat, org=org)
         except (RF.DemandeRefusee, BW.WorkflowRefuse) as exc:
             raise BesoinRefuse(str(exc)) from exc
+        if r["analyse"].get("domaines"):
+            trace.append(["DOMAINES METIERS", ", ".join(r["analyse"]["domaines"])])
         trace += [["CONTRAT TECHNIQUE", f"{len(r['workflow']['etapes'])} étapes"], ["COMPOSITION", "besoin → workflow natif → mission.creer → ordonnanceur"]]
         return {"classe": classe, "trace": trace, "workflow": r["workflow"], "analyse": r["analyse"], "ir_sha256": rep["graphe_sha256"], "autorise": False, "limites": "un workflow valide n'est pas un workflow autorisé"}
     extra = {}

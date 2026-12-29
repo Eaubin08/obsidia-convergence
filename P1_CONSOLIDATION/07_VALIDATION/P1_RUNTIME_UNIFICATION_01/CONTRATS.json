@@ -1,0 +1,340 @@
+{
+ "schema": "P1_RUNTIME_UNIFICATION_01_CONTRACTS_V1",
+ "classes_de_besoins": [
+  "ADAPTER_DONNEES",
+  "PLANIFIER",
+  "REPARER",
+  "REUNIFIER",
+  "WORKFLOW"
+ ],
+ "operations_du_service": 41,
+ "operations_du_service_ajoutees": 0,
+ "etapes_metiers": [
+  "capacite.rechercher",
+  "composition.qualifier",
+  "logiciel.lire",
+  "metier.contraindre",
+  "metier.operer",
+  "proposition.presenter",
+  "sigma.aviser"
+ ],
+ "etapes_sous_accord_humain": [
+  "effet.demander",
+  "proposition.presenter"
+ ],
+ "domaines": [
+  {
+   "domaine": "E01_obsidia_org",
+   "nom": "Organisation Obsidia (pilote lecture & propositions)",
+   "version": "1.0.0",
+   "operations": {
+    "OBSERVER_CHANTIERS": {
+     "mandat": "mandat:e01:lecture_seule",
+     "entrees": [
+      "depot_cible",
+      "branche"
+     ],
+     "contraintes": [
+      "lecture_seule_stricte",
+      "exclusion_worktree_functional02"
+     ],
+     "dependances": [
+      "git_readonly"
+     ],
+     "preuves": [
+      "sha256_observation"
+     ],
+     "mode": "LECTURE",
+     "adaptateur": "CLI_NATIVE"
+    },
+    "PROPOSER_RACCORD": {
+     "mandat": "mandat:e01:proposition",
+     "entrees": [
+      "chaine_dormante",
+      "module_cible"
+     ],
+     "contraintes": [
+      "applied_false",
+      "kx108_hold"
+     ],
+     "dependances": [
+      "bac_a_sable"
+     ],
+     "preuves": [
+      "hash_contrat_build09"
+     ],
+     "mode": "PROPOSITION",
+     "adaptateur": "OBSIDURE_PATCH"
+    }
+   }
+  },
+  {
+   "domaine": "E02_commercial_enterprise",
+   "nom": "Entreprise commerciale (CRM, commandes, stocks, facturation)",
+   "version": "1.0.0",
+   "operations": {
+    "ANALYSER_PROSPECTS": {
+     "mandat": "mandat:e02:crm_lecture",
+     "entrees": [
+      "export_crm_id",
+      "fenetre_jours"
+     ],
+     "contraintes": [
+      "rgpd_consentement_requis",
+      "lecture_seule"
+     ],
+     "dependances": [
+      "connecteur_crm_labo"
+     ],
+     "preuves": [
+      "hash_export_crm"
+     ],
+     "mode": "LECTURE",
+     "adaptateur": "API_OPENAPI"
+    },
+    "RESERVER_RESSOURCE": {
+     "mandat": "mandat:e02:reservation_stock",
+     "entrees": [
+      "sku",
+      "quantite",
+      "unite",
+      "commande_ref"
+     ],
+     "contraintes": [
+      "quantite_positive",
+      "unite_commerciale_explicite",
+      "aucun_paiement_reel"
+     ],
+     "dependances": [
+      "registre_stock_labo"
+     ],
+     "preuves": [
+      "etat_stock_initial",
+      "mandat_commercial"
+     ],
+     "mode": "PROPOSITION",
+     "adaptateur": "STATES_COMPANY_C1"
+    }
+   }
+  },
+  {
+   "domaine": "E03_software_enterprise",
+   "nom": "Entreprise logicielle (dépôts, tests, correctifs candidats)",
+   "version": "1.0.0",
+   "operations": {
+    "ANALYSER_CODE": {
+     "mandat": "mandat:e03:analyse_code",
+     "entrees": [
+      "fichier_source",
+      "langage"
+     ],
+     "contraintes": [
+      "lecture_statique_uniquement",
+      "aucun_secret_expose"
+     ],
+     "dependances": [
+      "parseur_ast_local"
+     ],
+     "preuves": [
+      "sha256_source"
+     ],
+     "mode": "LECTURE",
+     "adaptateur": "TYPES_AND_SYMBOLS"
+    },
+    "RESERVER_RESSOURCE": {
+     "mandat": "mandat:e03:reservation_compute",
+     "entrees": [
+      "runner_id",
+      "cpu_units",
+      "duree_h"
+     ],
+     "contraintes": [
+      "confinement_bac_a_sable_requis",
+      "quota_respecte",
+      "aucun_acces_reseau"
+     ],
+     "dependances": [
+      "planificateur_resources"
+     ],
+     "preuves": [
+      "quota_disponible",
+      "mandat_tech"
+     ],
+     "mode": "PROPOSITION",
+     "adaptateur": "STATES_COMPANY_C1"
+    }
+   }
+  },
+  {
+   "domaine": "E04_industrial_org",
+   "nom": "Organisation industrielle (équipements, capteurs, maintenance, HSE)",
+   "version": "1.0.0",
+   "operations": {
+    "INGERER_MESURE_CAPTEUR": {
+     "mandat": "mandat:e04:telemetrie_lecture",
+     "entrees": [
+      "capteur_id",
+      "metric",
+      "value",
+      "unit",
+      "evidence_ref"
+     ],
+     "contraintes": [
+      "unite_physique_obligatoire",
+      "art_28_observation_non_autorite"
+     ],
+     "dependances": [
+      "source_telemetrie_labo"
+     ],
+     "preuves": [
+      "evidence_ref_capteur"
+     ],
+     "mode": "LECTURE",
+     "adaptateur": "DOCUMENTS_OFFICE_PDF"
+    },
+    "RESERVER_RESSOURCE": {
+     "mandat": "mandat:e04:reservation_equipement",
+     "entrees": [
+      "equipement_id",
+      "creneau_h",
+      "habilitation_hse"
+     ],
+     "contraintes": [
+      "habilitation_hse_valide",
+      "separation_maintenance_qualite",
+      "aucune_commande_scada"
+     ],
+     "dependances": [
+      "planificateur_resources"
+     ],
+     "preuves": [
+      "habilitation_hse",
+      "etat_equipement"
+     ],
+     "mode": "PROPOSITION",
+     "adaptateur": "STATES_COMPANY_C1"
+    }
+   }
+  },
+  {
+   "domaine": "E05_administrative_org",
+   "nom": "Organisation administrative (dossiers, mandats, délais, départs art. 64)",
+   "version": "1.0.0",
+   "operations": {
+    "CONTROLER_COMPLETUDE": {
+     "mandat": "mandat:e05:instruction_dossier",
+     "entrees": [
+      "dossier_id",
+      "pieces_fournies"
+     ],
+     "contraintes": [
+      "distinction_claim_preuve_art7",
+      "minimisation_donnees_art16"
+     ],
+     "dependances": [
+      "parseur_documentaire"
+     ],
+     "preuves": [
+      "hash_pieces_dossier"
+     ],
+     "mode": "LECTURE",
+     "adaptateur": "DOCUMENTS_OFFICE_PDF"
+    },
+    "RESERVER_RESSOURCE": {
+     "mandat": "mandat:e05:reservation_creneau",
+     "entrees": [
+      "commission_id",
+      "duree_h",
+      "dossier_id"
+     ],
+     "contraintes": [
+      "respect_delai_legal",
+      "confidentialite_juridiction",
+      "aucune_decision_auto"
+     ],
+     "dependances": [
+      "planificateur_resources"
+     ],
+     "preuves": [
+      "completude_verifiee",
+      "mandat_instruction"
+     ],
+     "mode": "PROPOSITION",
+     "adaptateur": "STATES_COMPANY_C1"
+    }
+   }
+  },
+  {
+   "domaine": "E06_infrastructure_autonomy",
+   "nom": "Autonomie infrastructurelle (assemblage, construction, réparation Niveau 3)",
+   "version": "1.0.0",
+   "operations": {
+    "PREPARER_SOLUTION": {
+     "mandat": "mandat:e06:assembler_solution",
+     "entrees": [
+      "besoin_titre",
+      "formats_requis"
+     ],
+     "contraintes": [
+      "formats_dans_mandat",
+      "conservation_fonctions_protegees",
+      "confinement_requis"
+     ],
+     "dependances": [
+      "capability_resolver"
+     ],
+     "preuves": [
+      "sante_capacites",
+      "mandat_construction"
+     ],
+     "mode": "PROPOSITION",
+     "adaptateur": "GRAPHS_IR_CAPABILITY"
+    }
+   }
+  },
+  {
+   "domaine": "E07_health_clinical_triage",
+   "nom": "Santé — Triage clinique & Dossier patient (7e domaine expérimental)",
+   "version": "1.0.0",
+   "operations": {
+    "EVALUER_CONSTANTES": {
+     "mandat": "mandat:e07:triage_observation",
+     "entrees": [
+      "patient_pseudo_id",
+      "metric",
+      "value",
+      "unit",
+      "evidence_ref"
+     ],
+     "contraintes": [
+      "secret_medical_strict",
+      "non_substitution_medecin",
+      "unite_clinique_obligatoire"
+     ],
+     "dependances": [
+      "capteur_clinique_hl7_fhir_absent"
+     ],
+     "preuves": [
+      "consentement_patient_ref",
+      "evidence_ref"
+     ],
+     "mode": "LECTURE",
+     "adaptateur": "DOCUMENTS_OFFICE_PDF"
+    }
+   }
+  }
+ ],
+ "invariants_udip": {
+  "KX108_ONLY": true,
+  "KX108_AUTHORITY": "UNCHANGED",
+  "CORE_FREEZE": "PRESERVED",
+  "FRONTEND_AUTHORITY": "NONE",
+  "SIGMA_AUTHORITY": "CONSULTATIVE",
+  "UDIP_SOVEREIGN_AUTHORITY": "NONE",
+  "RESOURCES_ALLOCATION_AUTHORITY": "NONE",
+  "OBSIDIA_PILOT_MODE": "READ_AND_PROPOSE",
+  "FREEZE": "HOLD",
+  "RELEASE": "HOLD"
+ },
+ "mandat_metier": "affectation native active et datée portant `mandate_ref`, ou délégation native qui la transmet ; relu à la création, à l'exécution et après chaque changement d'organisation"
+}

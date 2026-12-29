@@ -251,7 +251,7 @@ def test_recu_de_finalite_perime_des_que_le_module_change(tmp_path):
     r = X.qualifier_finalite(F, str(tmp_path / "test_k.py"))
     m = tmp_path / "m.py"
     m.write_bytes((ROOT / CT._essai("interruptions")["module"]).read_bytes())
-    assert r["conforme"] and r["finalite"]["reussis"] >= 5 and X.recu_valide(r, m)
+    assert r["conforme"] and r["finalite"]["reussis"] >= 5 and X.recu_valide(r, m), (r["k1"], r["finalite"])
     assert not X.recu_valide({**r, "conforme": True, "k1": {**r["k1"], "resultat": "ECHEC"}}, m)
     m.write_bytes(m.read_bytes() + b"\n")
     assert not X.recu_valide(r, m)

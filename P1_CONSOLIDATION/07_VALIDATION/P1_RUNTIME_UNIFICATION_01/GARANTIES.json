@@ -1,0 +1,129 @@
+{
+ "schema": "P1_RUNTIME_UNIFICATION_01_GUARANTEES_V1",
+ "garanties": {
+  "un mandat métier vient du registre natif": {
+   "contre_epreuves": [
+    "test_p1_unification01_domains_v1::test_operations_refusees",
+    "test_p1_unification01_domains_v1::test_ablations",
+    "test_p1_unification01_journeys_v1::test_creation_refusee_sans_mandat_metier"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "une révocation arrête la suite, pas ce qui est fait": {
+   "contre_epreuves": [
+    "test_p1_unification01_journeys_v1::test_mandat_metier_revoque_pendant_la_mission"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "une délégation ne transmet que ce que le délégant tient": {
+   "contre_epreuves": [
+    "test_p1_unification01_domains_v1::test_une_delegation_native_transmet_le_mandat_et_seulement_celui_la"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "un domaine du registre ne se remplace pas": {
+   "contre_epreuves": [
+    "test_p1_unification01_domains_v1::test_domaine_fourni_par_une_organisation_sans_modifier_le_runtime"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "les résultats intermédiaires sont consommés": {
+   "contre_epreuves": [
+    "test_p1_unification01_domains_v1::test_composition_qualifiee_sur_les_resultats_reels",
+    "test_p1_unification01_journeys_v1::test_replanification_garde_l_independant_et_refait_le_dependant"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "une satisfaction ne se déclare pas": {
+   "contre_epreuves": [
+    "test_p1_unification01_domains_v1::test_contrainte_declaree_satisfaite_ou_illisible",
+    "test_p1_unification01_domains_v1::test_contraintes_evaluees_et_composees"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "Sigma n'influence aucune décision": {
+   "contre_epreuves": [
+    "test_p1_unification01_domains_v1::test_sigma_eclaire_sans_decider"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "une proposition attend une personne": {
+   "contre_epreuves": [
+    "test_p1_unification01_journeys_v1::test_cinq_organisations_ensemble",
+    "test_p1_unification01_journeys_v1::test_creation_refusee_sans_mandat_metier"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "une ressource unique ne sert pas deux missions à la fois": {
+   "contre_epreuves": [
+    "test_p1_unification01_journeys_v1::test_ressource_metier_partagee_et_disponibilite_modifiee"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "après une coupure, rien de fait n'est refait": {
+   "contre_epreuves": [
+    "test_p1_unification01_journeys_v1::test_interruption_puis_reprise_apres_redemarrage"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "lecture de base sans écriture possible": {
+   "contre_epreuves": [
+    "test_p1_unification01_domains_v1::test_lectures_refusees"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "aucun second système": {
+   "contre_epreuves": [
+    "test_p1_unification01_domains_v1::test_aucun_second_systeme"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "chaque organe réunifié compte": {
+   "contre_epreuves": [
+    "test_p1_unification01_domains_v1::test_ablations",
+    "test_p1_unification01_journeys_v1::test_ablation_du_controle_des_mandats_par_le_service"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "le pilote lit sans rien modifier": {
+   "contre_epreuves": [
+    "test_p1_unification01_journeys_v1::test_acquis_lus_dans_git_sans_rien_modifier"
+   ],
+   "tenue": true,
+   "absents": []
+  },
+  "aucune décision prise pour le Fondateur": {
+   "contre_epreuves": [
+    "test_p1_unification01_journeys_v1::test_decision_de_laboratoire_jamais_pour_le_fondateur"
+   ],
+   "tenue": true,
+   "absents": []
+  }
+ },
+ "constitution": {
+  "entrees": 105,
+  "statuts_conserves": {
+   "CONNECTED_NOT_DEMONSTRATED": 31,
+   "CONTRACT_DEFINED": 52,
+   "FUNCTIONALLY_DEMONSTRATED": 8,
+   "IMPLEMENTED_NOT_CONNECTED": 14
+  },
+  "modifiees": 0,
+  "ratifiee": false,
+  "preuve_formelle_ajoutee": 0,
+  "lecture": "statuts inchangés : aucun essai de cette campagne ne vaut ratification"
+ }
+}

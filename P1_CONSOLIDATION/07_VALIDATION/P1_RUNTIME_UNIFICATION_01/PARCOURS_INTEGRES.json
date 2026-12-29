@@ -1,0 +1,125 @@
+{
+ "schema": "P1_UNIFICATION01_JOURNEYS_V1",
+ "donnees": "fictives, sauf le relevé Obsidia (A), réel et en lecture",
+ "parcours": {
+  "A": {
+   "organisation": "org:obsidia-labo",
+   "etat": "TERMINEE",
+   "contrat_reussi": true,
+   "etapes": {
+    "FAITE": 13,
+    "IGNOREE": 1
+   },
+   "duree_s": 11.68,
+   "cpu_s_du_processus": 6.58,
+   "contraintes": {
+    "True": 2
+   },
+   "operations_metiers": [
+    "E01_obsidia_org:OBSERVER_CHANTIERS@1.0.0",
+    "E01_obsidia_org:PROPOSER_RACCORD@1.0.0"
+   ],
+   "composition": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "reserves": [],
+   "decision": "personne fictive du laboratoire"
+  },
+  "B": {
+   "organisation": "org:commerce-labo",
+   "etat": "TERMINEE",
+   "contrat_reussi": true,
+   "etapes": {
+    "FAITE": 9,
+    "IGNOREE": 1
+   },
+   "duree_s": 19.03,
+   "cpu_s_du_processus": 6.86,
+   "contraintes": {
+    "True": 3
+   },
+   "operations_metiers": [
+    "E02_commercial_enterprise:ANALYSER_PROSPECTS@1.0.0",
+    "E02_commercial_enterprise:RESERVER_RESSOURCE@1.0.0"
+   ],
+   "composition": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "reserves": [],
+   "decision": "personne fictive du laboratoire"
+  },
+  "C": {
+   "organisation": "org:usine-labo",
+   "etat": "TERMINEE",
+   "contrat_reussi": true,
+   "etapes": {
+    "FAITE": 9,
+    "IGNOREE": 1
+   },
+   "duree_s": 5.68,
+   "cpu_s_du_processus": 1.84,
+   "contraintes": {
+    "True": 4
+   },
+   "operations_metiers": [
+    "E02_commercial_enterprise:RESERVER_RESSOURCE@1.0.0",
+    "E04_industrial_org:INGERER_MESURE_CAPTEUR@1.0.0",
+    "E04_industrial_org:RESERVER_RESSOURCE@1.0.0"
+   ],
+   "composition": "GRAPHE_QUALIFIE",
+   "reserves": [
+    "PREUVE_NON_RESOLUE:planifier:habilitation_hse"
+   ],
+   "decision": "personne fictive du laboratoire"
+  },
+  "D": {
+   "organisation": "org:mairie-labo",
+   "etat": "TERMINEE",
+   "contrat_reussi": true,
+   "etapes": {
+    "FAITE": 7,
+    "IGNOREE": 1
+   },
+   "duree_s": 4.6,
+   "cpu_s_du_processus": 1.67,
+   "contraintes": {
+    "True": 3
+   },
+   "operations_metiers": [
+    "E05_administrative_org:CONTROLER_COMPLETUDE@1.0.0",
+    "E05_administrative_org:RESERVER_RESSOURCE@1.0.0"
+   ],
+   "composition": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "reserves": [],
+   "decision": "personne fictive du laboratoire"
+  },
+  "E": {
+   "organisation": "org:tech-labo",
+   "etat": "TERMINEE",
+   "contrat_reussi": true,
+   "etapes": {
+    "FAITE": 11,
+    "IGNOREE": 2
+   },
+   "duree_s": 14.21,
+   "cpu_s_du_processus": 3.69,
+   "contraintes": {
+    "True": 2
+   },
+   "operations_metiers": [
+    "E03_software_enterprise:ANALYSER_CODE@1.0.0",
+    "E06_infrastructure_autonomy:PREPARER_SOLUTION@1.0.0"
+   ],
+   "composition": "GRAPHE_EXECUTABILE_SOUS_CONDITIONS",
+   "reserves": [],
+   "decision": "personne fictive du laboratoire"
+  }
+ },
+ "refus_et_constats": {
+  "essai": "test_p1_unification01_journeys_v1::test_une_contrainte_non_tenue_mene_au_constat_pas_a_la_proposition",
+  "cas": [
+   "stock insuffisant",
+   "température trop haute",
+   "arrêt demandé plus long que toléré",
+   "pièce manquante"
+  ],
+  "resultat": "constat rendu, aucune proposition"
+ },
+ "effet_reel": false
+}

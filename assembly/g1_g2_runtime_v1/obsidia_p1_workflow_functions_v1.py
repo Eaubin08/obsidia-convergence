@@ -153,6 +153,15 @@ FONCTIONS = {"organisation.examiner": examiner_organisation, "organisation.gouve
              "outil.construire": construire_outil, "outil.optimiser": optimiser_outil, "outil.executer": executer_outil, "effet.demander": demander_effet, "reunification.etape": reunifier, "metier.controler": controler_resultat, "pilote.etape": piloter}
 
 
+def _metiers() -> None:
+    """Fonctions métiers issues d'EXPLOITATION : même registre, même service, mêmes contrôles."""
+    from obsidia_p1_business_domains_v1 import FONCTIONS as M
+    FONCTIONS.update(M)
+
+
+_metiers()
+
+
 def executer(nom: str, entree: dict, ctx: dict) -> dict:
     base = Path(tempfile.mkdtemp(prefix="p1svc_"))
     try:

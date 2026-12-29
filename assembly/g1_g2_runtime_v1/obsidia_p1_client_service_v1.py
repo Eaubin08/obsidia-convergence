@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import obsidia_p1_business_domains_v1 as MD
 import obsidia_p1_governance_depth_v1 as D
 import obsidia_p1_native_organs_v1 as N
 import obsidia_p1_resource_holders_v1 as RH
@@ -32,6 +33,7 @@ AUDIENCE = "obsidia:p1:client-service"
 DROITS = ("LIRE", "ORGANISER", "PILOTER", "AVISER", "APPROUVER")
 OPTIONS = ["APPROUVER", "REFUSER", "REPRENDRE_POUR_MODIFICATION"]
 DUREE_DEMANDE_H, BAIL_S, SORTIE_MAX = 24, 900, 400_000
+SOUS_ACCORD = ("effet.demander", "proposition.presenter")                    # jamais sans l'accord d'une personne
 _REF = re.compile(r"^[a-z][a-z0-9_.:-]{0,120}$")
 _INTERDITS = {"allow", "authorized", "execution_authorized", "authority_granted", "permission_granted", "sovereign_allow", "pre_allow", "organisation_ref", "organization_ref"}
 
@@ -305,7 +307,7 @@ class Service:
             for r, b in t["ressources"].items():
                 if R._capacite(f.get(r, []), 0) < b["quantite"]:
                     out.append("RESSOURCE_INDISPONIBLE:" + r)
-        return out
+        return out + MD.droits(org, at, t)
 
     # ═════════ missions ═════════
     def _workflow(self, org, declaree, w) -> dict:
@@ -323,7 +325,7 @@ class Service:
             lus = {x["$de"] for x in _renvois(t["entree"])} | ({t["si"]["de"]} if t.get("si") else set())
             if lus - set(t["depend_de"]):
                 raise Refus("RENVOI_SANS_DEPENDANCE", 400, t["id"])
-            if t["fonction"] == "effet.demander" and not t.get("approbation"):
+            if t["fonction"] in SOUS_ACCORD and not t.get("approbation"):
                 raise Refus("EFFET_SANS_APPROBATION", 400, t["id"])
         from obsidia_product_mission_delegation_review_v1 import _toposort
         if not _toposort(ids, [(t["id"], x) for t in w["etapes"] for x in t["depend_de"]]):
@@ -493,9 +495,9 @@ class Service:
         debut, t0 = self._at(), time.perf_counter()
         try:
             entree = _resoudre(t["entree"], m["resultats"])
-        except (Refus, KeyError, TypeError, IndexError) as exc:                 # renvoi vers un champ absent : l'étape est refusée, la mission n'est pas laissée « en cours »
+        except (Refus, KeyError, TypeError, IndexError, ValueError) as exc:                 # renvoi vers un champ absent : l'étape est refusée, la mission n'est pas laissée « en cours »
             return {"conforme": False, "raisons": ["RENVOI_INVALIDE:" + str(exc)[:120]]}
-        r = WF.executer(t["fonction"], entree, {"org": org, "at": debut, "maintenant": self.horloge(), "mission_ref": m["mission_ref"], "porte": self._lire_porte})
+        r = WF.executer(t["fonction"], entree, {"org": org, "at": debut, "maintenant": self.horloge(), "mission_ref": m["mission_ref"], "porte": self._lire_porte, **contexte_etape(m["workflow"]["etapes"], t, m["resultats"])})
         if len(texte := canon(r["sortie"])) > SORTIE_MAX:
             return {"conforme": False, "raisons": [f"SORTIE_TROP_GRANDE:{len(texte)}"]}
         return {"conforme": r["conforme"], "raisons": r["raisons"], "sortie": r["sortie"], "sortie_sha256": sha(r["sortie"]), "entree_sha256": sha(entree), "definition_sha256": sha(t), "debut": debut, "duree_s": round(time.perf_counter() - t0, 4)}
@@ -614,8 +616,9 @@ class Service:
             raise Refus("DROITS_INSUFFISANTS", 403, r)
         self._perimer(e, m)
         self._lever(q, m)
+        abandonnes = sorted(set(m["resultats"]) - set(gardes))                 # avant la mise à jour : `m` et l'état lu sont le même objet
         m.update(workflow=w, version_workflow=m["version_workflow"] + 1, resultats=gardes, etat="EN_COURS", arret=None)
-        return {**self._rendre(e.ecrire("mission", mission_ref, m, attendu=o["version"])), "resultats_abandonnes": sorted(set(o["corps"]["resultats"]) - set(gardes))}
+        return {**self._rendre(e.ecrire("mission", mission_ref, m, attendu=o["version"])), "resultats_abandonnes": abandonnes}
 
     def mi_reaffecter(self, q, e, mission_ref, etape, acteur):
         w = copy.deepcopy(e.lire("mission", mission_ref)["corps"]["workflow"])
@@ -797,11 +800,16 @@ def _resoudre(v, resultats: dict):
             raise Refus("RENVOI_SANS_RESULTAT", 409, v["$de"])
         x = x["sortie"]
         for k in filter(None, str(v.get("champ", "")).split(".")):
-            x = x[k]
+            x = x[int(k)] if isinstance(x, list) else x[k]
         return x
     if isinstance(v, dict):
         return {k: _resoudre(x, resultats) for k, x in v.items()}
     return [_resoudre(x, resultats) for x in v] if isinstance(v, list) else v
+
+
+def contexte_etape(etapes: list, t: dict, resultats: dict) -> dict:
+    """Ce qu'une étape peut savoir d'elle-même : son acteur, sa délégation, les résultats dont elle DÉPEND, et l'ordre du workflow."""
+    return {"acteur": t.get("acteur"), "delegation": t.get("delegation"), "amont": {i: {k: resultats[i].get(k) for k in ("etat", "sortie_sha256")} for i in t.get("depend_de", []) if i in resultats}, "graphe": {x["id"]: x.get("depend_de", []) for x in etapes}}
 
 
 def _condition(t: dict, resultats: dict) -> bool:
