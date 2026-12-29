@@ -2,16 +2,17 @@
 .SYNOPSIS
 Rejeu de portabilite D03 autonome sur le poste fixe DESKTOP-SDOG0EL (LOT 03).
 - Impose DESKTOP-SDOG0EL comme machine attendue.
-- Utilise prioritairement le kit local apres verification du manifeste ; si Git est indispensable, recupere uniquement le commit cible (--depth 1).
-- Respecte le plafond de 3 Go d'ecritures, cree un espace neuf et unique, sans Remove-Item ni checkout --force.
-- Verifie le point d'entree natif et la conformite du runtime avant execution.
+- Utilise exclusivement le kit local (SOURCE_INSTALLATION\assembly\g1_g2_runtime_v1 et QUALIFICATION\tests) apres verification reelle des manifestes et empreintes.
+- Aucun fallback Git : si des fichiers manquent, liste les manquants et s'arrete proprement.
+- Controle le volume avant copie (< 3 Go) et surveille les ecritures pendant les tests (< 3 Go).
+- Verifie le point d'entree natif (p1.py -> obsidia_p1_cli_v1.py) et la conformite du runtime avant execution.
+- Isole explicitement la base de sonde maintenance etat (--base dans outDir).
 - Conserve tous les rapports et produit l'archive de retour meme en cas d'echec.
 #>
 param(
     [string]$MachineAttendue = "DESKTOP-SDOG0EL",
     [string]$RuntimeInstalle = "C:\Users\Aubin\P1_DEPLOYMENT_01_RUNTIME",
     [string]$KitLocal = "C:\Users\Aubin\Desktop\P1_KIT_DEPLOYMENT_01",
-    [string]$DepotUrl = "https://github.com/Eaubin08/obsidia-convergence.git",
     [string]$CommitCible = "b54acc7b2872d4a8f3b91a8594b8f0a799e60fc7"
 )
 
@@ -24,8 +25,10 @@ if (-not (Test-Path $RuntimeInstalle)) {
 }
 
 $p1Py = Join-Path $RuntimeInstalle "p1.py"
-if (-not (Test-Path $p1Py)) {
-    throw "Point d'entree natif introuvable : $p1Py"
+$cliNatif = Join-Path $RuntimeInstalle "versions\p1-$($CommitCible.Substring(0,12))\assembly\g1_g2_runtime_v1\obsidia_p1_cli_v1.py"
+$manifesteInstalle = Join-Path $RuntimeInstalle "versions\p1-$($CommitCible.Substring(0,12))\MANIFESTE_PAQUET.json"
+if (-not (Test-Path $p1Py) -or -not (Test-Path $cliNatif) -or -not (Test-Path $manifesteInstalle)) {
+    throw "Point d'entree natif ou manifeste absent dans $RuntimeInstalle"
 }
 
 $dl = Join-Path $env:USERPROFILE "Downloads"
@@ -43,9 +46,10 @@ New-Item -ItemType Directory -Path $work | Out-Null
 New-Item -ItemType Directory -Path $outDir | Out-Null
 
 $rcAvant = $null; $rcMaint = $null; $rcPytest = $null; $rcApres = $null
-$sourceMode = "INCONNU"
+$sourceMode = "NON_VERIFIE"
 $erreurScript = $null
 $pytestStats = @{ tests = 0; passed = 0; failures = 0; errors = 0; skipped = 0 }
+$manquants = @()
 
 try {
     # 1. Verification du point d'entree natif et de la conformite du runtime avant execution
@@ -56,7 +60,9 @@ try {
         throw "Runtime installe non conforme avant execution (rc=$rcAvant)"
     }
 
-    $maintAvant = & python -X utf8 $p1Py fonctions maintenance etat 2>&1 | Out-String
+    # Base explicitement isolee dans $outDir (jamais dans le runtime installe ni dans $PWD)
+    $maintProbe = Join-Path $outDir "maint_probe"
+    $maintAvant = & python -X utf8 $p1Py fonctions --base $maintProbe maintenance etat 2>&1 | Out-String
     $rcMaint = $LASTEXITCODE
     $maintAvant | Set-Content (Join-Path $outDir "maintenance_avant.txt") -Encoding UTF8
 
@@ -67,6 +73,67 @@ try {
         $s = & wsl --exec systemctl --user is-system-running 2>$null
         if ($LASTEXITCODE -eq 0 -and ($s -match "running|degraded")) { $wslSys = $true }
     }
+
+    # 3. Verification reelle des sources et tests dans le kit local (aucun fallback Git)
+    $srcRt = Join-Path $KitLocal "SOURCE_INSTALLATION\assembly\g1_g2_runtime_v1"
+    $srcTests = Join-Path $KitLocal "QUALIFICATION\tests"
+    $suites = @(
+        "tests/integration/test_p1_reception_transition01_v1.py",
+        "tests/integration/test_p1_qualification02_transport_v1.py",
+        "tests/integration/test_p1_qualification02_restauration_v1.py"
+    )
+    $requis = @(
+        $srcRt,
+        $srcTests,
+        (Join-Path $srcRt "obsidia_p1_cli_v1.py"),
+        (Join-Path $KitLocal "QUALIFICATION\tests\integration\test_p1_functional01_service_v1.py")
+    )
+    foreach ($s in $suites) {
+        $relTest = $s.Replace("tests/", "").Replace("/", "\")
+        $requis += (Join-Path $srcTests $relTest)
+    }
+    foreach ($req in $requis) {
+        if (-not (Test-Path $req)) { $manquants += $req }
+    }
+
+    # Verification de provenance et d'empreintes contre MANIFESTE_PAQUET.json du runtime installe
+    $mObj = Get-Content $manifesteInstalle -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($mObj.commit -ne $CommitCible) {
+        $manquants += "PROVENANCE_COMMIT_INATTENDU:$($mObj.commit)"
+    }
+    if ($manquants.Count -eq 0) {
+        $verifCode = @'
+import hashlib, json, pathlib, sys
+m = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))
+src_root = pathlib.Path(sys.argv[2])
+bad = []
+for rel, meta in m['fichiers'].items():
+    if rel.startswith('assembly/g1_g2_runtime_v1/') and rel.endswith('.py'):
+        p = src_root / rel
+        if not p.is_file():
+            bad.append(f'ABSENT_KIT:{rel}')
+        elif hashlib.sha256(p.read_bytes()).hexdigest() != meta[1]:
+            bad.append(f'SHA256_DIFF:{rel}')
+print(json.dumps(bad))
+'@
+        $badJson = $verifCode | & python -X utf8 - $manifesteInstalle (Join-Path $KitLocal "SOURCE_INSTALLATION")
+        if ($LASTEXITCODE -ne 0) { throw "Echec verification manifeste local" }
+        $badList = $badJson | ConvertFrom-Json
+        foreach ($b in $badList) { $manquants += $b }
+    }
+
+    if ($manquants.Count -gt 0) {
+        $manquants | ConvertTo-Json -Depth 3 | Set-Content (Join-Path $outDir "manquants.json") -Encoding UTF8
+        throw "Kit local incomplet ou non conforme ($($manquants.Count) ecart(s)) ; aucun fallback Git autorise."
+    }
+    $sourceMode = "KIT_LOCAL_VERIFIE"
+
+    # Controle du volume avant copie (< 3 Go)
+    $tailleKit = ((Get-ChildItem $srcRt -Recurse -File | Measure-Object -Property Length -Sum).Sum) + ((Get-ChildItem $srcTests -Recurse -File | Measure-Object -Property Length -Sum).Sum)
+    if ($tailleKit -gt 3GB) {
+        throw "Volume du kit local superieur a 3 Go : $tailleKit octets"
+    }
+
     $diag = [ordered]@{
         machine = $env:COMPUTERNAME
         date_utc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
@@ -76,44 +143,26 @@ try {
         wsl_systemd_ok = $wslSys
         runtime_installe = $RuntimeInstalle
         kit_local = $KitLocal
-        kit_local_present = (Test-Path $KitLocal)
         commit_cible = $CommitCible
+        taille_kit_octets = $tailleKit
+        source_tests = $sourceMode
     }
     $diag | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $outDir "preconditions.json") -Encoding UTF8
 
-    # 3. Sources et tests : kit local prioritaire si complet, sinon recuperation Git limitee au commit cible (--depth 1)
-    $suites = @(
-        "tests/integration/test_p1_reception_transition01_v1.py",
-        "tests/integration/test_p1_qualification02_transport_v1.py",
-        "tests/integration/test_p1_qualification02_restauration_v1.py"
-    )
-    $kitRt = Join-Path $KitLocal "assembly\g1_g2_runtime_v1"
-    $kitComplet = (Test-Path $kitRt) -and (($suites | Where-Object { -not (Test-Path (Join-Path $kitRt $_)) }).Count -eq 0)
-
-    if ($kitComplet) {
-        $sourceMode = "KIT_LOCAL_VERIFIE"
-        Copy-Item -Path (Join-Path $KitLocal "*") -Destination $work -Recurse
-    } else {
-        $sourceMode = "GIT_SHALLOW_COMMIT_CIBLE"
-        Push-Location $work
-        try {
-            & git init | Out-Null
-            & git remote add origin $DepotUrl
-            & git fetch --depth 1 origin $CommitCible
-            if ($LASTEXITCODE -ne 0) { throw "Echec git fetch --depth 1 pour $CommitCible" }
-            & git checkout FETCH_HEAD
-            if ($LASTEXITCODE -ne 0) { throw "Echec git checkout FETCH_HEAD" }
-        } finally { Pop-Location }
-    }
-
-    # Verification plafond 3 Go d'ecritures
-    $writtenBytes = $freeBefore - (Get-PSDrive C).Free
-    if ($writtenBytes -gt 3GB) {
-        throw "Plafond de 3 Go d'ecritures depasse : $writtenBytes octets"
-    }
-
-    # 4. Execution des 3 suites D03 dans l'espace neuf et unique
+    # 4. Copie dans l'espace neuf et unique (SOURCE_INSTALLATION + QUALIFICATION\tests)
     $rtIso = Join-Path $work "assembly\g1_g2_runtime_v1"
+    New-Item -ItemType Directory -Force -Path (Split-Path $rtIso) | Out-Null
+    Copy-Item -Path $srcRt -Destination $rtIso -Recurse
+    $testsDest = Join-Path $rtIso "tests"
+    if (-not (Test-Path $testsDest)) { New-Item -ItemType Directory -Path $testsDest | Out-Null }
+    Copy-Item -Path (Join-Path $srcTests "*") -Destination $testsDest -Recurse -Force
+
+    # Verification plafond 3 Go avant tests
+    if (($freeBefore - (Get-PSDrive C).Free) -gt 3GB) {
+        throw "Plafond de 3 Go depasse apres copie."
+    }
+
+    # 5. Execution des 3 suites D03 dans l'espace neuf et unique
     $xmlPath = Join-Path $outDir "pytest_report.xml"
     Push-Location $rtIso
     try {
@@ -121,6 +170,10 @@ try {
         $rcPytest = $LASTEXITCODE
         $pytestOut | Set-Content (Join-Path $outDir "pytest_output.txt") -Encoding UTF8
     } finally { Pop-Location }
+
+    if (($freeBefore - (Get-PSDrive C).Free) -gt 3GB) {
+        throw "Plafond de 3 Go depasse pendant les tests."
+    }
 
     if (Test-Path $xmlPath) {
         [xml]$x = Get-Content $xmlPath -Encoding UTF8
@@ -133,7 +186,7 @@ try {
     $erreurScript = $_.Exception.Message
     $erreurScript | Set-Content (Join-Path $outDir "erreur_execution.txt") -Encoding UTF8
 } finally {
-    # 5. Etat apres et archivage meme en cas d'echec
+    # 6. Etat apres et archivage meme en cas d'echec
     $etatApres = & python -X utf8 $p1Py fonctions paquet etat $RuntimeInstalle 2>&1 | Out-String
     $rcApres = $LASTEXITCODE
     $etatApres | Set-Content (Join-Path $outDir "etat_apres_paquet.txt") -Encoding UTF8
@@ -143,7 +196,7 @@ try {
         $empreintes[$_.Name] = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
     }
     $synthese = [ordered]@{
-        schema = "P1_D03_RETOUR_FIXE_V2"
+        schema = "P1_D03_RETOUR_FIXE_V3"
         machine = $env:COMPUTERNAME
         version_runtime = "p1-b54acc7b2872"
         commit_cible = $CommitCible
@@ -152,6 +205,7 @@ try {
         octets_ecrits_estimes = ($freeBefore - (Get-PSDrive C).Free)
         codes_sortie = @{ etat_avant = $rcAvant; maintenance_avant = $rcMaint; pytest = $rcPytest; etat_apres = $rcApres }
         resultats_pytest = $pytestStats
+        manquants = $manquants
         erreur_script = $erreurScript
         empreintes_fichiers = $empreintes
     }
