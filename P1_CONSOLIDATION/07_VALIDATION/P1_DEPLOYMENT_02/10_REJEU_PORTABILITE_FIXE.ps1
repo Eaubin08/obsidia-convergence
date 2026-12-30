@@ -2,6 +2,7 @@
 .SYNOPSIS
 Rejeu de portabilite D03 autonome sur le poste fixe DESKTOP-SDOG0EL (LOT 03).
 - Impose DESKTOP-SDOG0EL comme machine attendue.
+- Isole tous les diagnostics optionnels (dont WSL) via ProcessStartInfo pour ne jamais declencher le catch global.
 - Utilise exclusivement le kit local (SOURCE_INSTALLATION\assembly\g1_g2_runtime_v1 et QUALIFICATION\tests) apres verification reelle des manifestes et empreintes.
 - Aucun fallback Git : si des fichiers manquent, liste les manquants et s'arrete proprement.
 - Controle le volume avant copie (< 3 Go) et surveille les ecritures pendant les tests (< 3 Go).
@@ -17,6 +18,37 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+function Invoke-OptionalDiag {
+    param([string]$FileName, [string]$Arguments)
+    try {
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName = $FileName
+        $psi.Arguments = $Arguments
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $proc = [System.Diagnostics.Process]::Start($psi)
+        $stdout = $proc.StandardOutput.ReadToEnd()
+        $stderr = $proc.StandardError.ReadToEnd()
+        $proc.WaitForExit()
+        return [ordered]@{
+            executed = $true
+            exit_code = $proc.ExitCode
+            stdout = ($stdout -replace "`0", "").Trim()
+            stderr = ($stderr -replace "`0", "").Trim()
+        }
+    } catch {
+        return [ordered]@{
+            executed = $false
+            exit_code = -1
+            stdout = ""
+            stderr = $_.Exception.Message
+        }
+    }
+}
+
 if ($env:COMPUTERNAME -ne $MachineAttendue) {
     throw "SECURITE : machine courante ($env:COMPUTERNAME) != machine attendue ($MachineAttendue)."
 }
@@ -48,7 +80,7 @@ New-Item -ItemType Directory -Path $outDir | Out-Null
 $rcAvant = $null; $rcMaint = $null; $rcPytest = $null; $rcApres = $null
 $sourceMode = "NON_VERIFIE"
 $erreurScript = $null
-$pytestStats = @{ tests = 0; passed = 0; failures = 0; errors = 0; skipped = 0 }
+$pytestStats = @{ tests = 0; passed = 0; failures = 0; errors = 0; skipped = 0; collection_errors = 0 }
 $manquants = @()
 
 try {
@@ -66,12 +98,18 @@ try {
     $rcMaint = $LASTEXITCODE
     $maintAvant | Set-Content (Join-Path $outDir "maintenance_avant.txt") -Encoding UTF8
 
-    # 2. Diagnostic des preconditions (lecture seule, sans presumer de WSL)
-    $wslDisp = [bool](Get-Command wsl.exe -ErrorAction SilentlyContinue)
+    # 2. Diagnostics optionnels isoles (non bloquants)
+    $pyDiag = Invoke-OptionalDiag -FileName "python" -Arguments "-c `"import sys; print(sys.version)`""
+    $pytestDiag = Invoke-OptionalDiag -FileName "python" -Arguments "-m pytest --version"
+    $wslCmd = Get-Command wsl.exe -ErrorAction SilentlyContinue
+    $wslDisp = [bool]$wslCmd
     $wslSys = $false
+    $wslDiag = [ordered]@{ executed = $false; exit_code = -1; stdout = ""; stderr = "wsl.exe absent" }
     if ($wslDisp) {
-        $s = & wsl --exec systemctl --user is-system-running 2>$null
-        if ($LASTEXITCODE -eq 0 -and ($s -match "running|degraded")) { $wslSys = $true }
+        $wslDiag = Invoke-OptionalDiag -FileName $wslCmd.Source -Arguments "--exec systemctl --user is-system-running"
+        if ($wslDiag.exit_code -eq 0 -and ($wslDiag.stdout -match "running|degraded")) {
+            $wslSys = $true
+        }
     }
 
     # 3. Verification reelle des sources et tests dans le kit local (aucun fallback Git)
@@ -122,6 +160,20 @@ print(json.dumps(bad))
         foreach ($b in $badList) { $manquants += $b }
     }
 
+    $diag = [ordered]@{
+        machine = $env:COMPUTERNAME
+        date_utc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+        python = $pyDiag.stdout
+        pytest = $pytestDiag.stdout
+        wsl_disponible = $wslDisp
+        WSL_SYSTEMCTL_DISPONIBLE = $(if ($wslSys) { "TRUE" } else { "FALSE" })
+        wsl_diagnostic = $wslDiag
+        runtime_installe = $RuntimeInstalle
+        kit_local = $KitLocal
+        commit_cible = $CommitCible
+    }
+    $diag | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $outDir "preconditions.json") -Encoding UTF8
+
     if ($manquants.Count -gt 0) {
         $manquants | ConvertTo-Json -Depth 3 | Set-Content (Join-Path $outDir "manquants.json") -Encoding UTF8
         throw "Kit local incomplet ou non conforme ($($manquants.Count) ecart(s)) ; aucun fallback Git autorise."
@@ -134,21 +186,6 @@ print(json.dumps(bad))
         throw "Volume du kit local superieur a 3 Go : $tailleKit octets"
     }
 
-    $diag = [ordered]@{
-        machine = $env:COMPUTERNAME
-        date_utc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-        python = (& python -c "import sys; print(sys.version)" 2>&1 | Out-String).Trim()
-        pytest = (& python -m pytest --version 2>&1 | Out-String).Trim()
-        wsl_disponible = $wslDisp
-        wsl_systemd_ok = $wslSys
-        runtime_installe = $RuntimeInstalle
-        kit_local = $KitLocal
-        commit_cible = $CommitCible
-        taille_kit_octets = $tailleKit
-        source_tests = $sourceMode
-    }
-    $diag | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $outDir "preconditions.json") -Encoding UTF8
-
     # 4. Copie dans l'espace neuf et unique (SOURCE_INSTALLATION + QUALIFICATION\tests)
     $rtIso = Join-Path $work "assembly\g1_g2_runtime_v1"
     New-Item -ItemType Directory -Force -Path (Split-Path $rtIso) | Out-Null
@@ -157,17 +194,19 @@ print(json.dumps(bad))
     if (-not (Test-Path $testsDest)) { New-Item -ItemType Directory -Path $testsDest | Out-Null }
     Copy-Item -Path (Join-Path $srcTests "*") -Destination $testsDest -Recurse -Force
 
-    # Verification plafond 3 Go avant tests
     if (($freeBefore - (Get-PSDrive C).Free) -gt 3GB) {
         throw "Plafond de 3 Go depasse apres copie."
     }
 
-    # 5. Execution des 3 suites D03 dans l'espace neuf et unique
+    # 5. Execution des 3 suites D03 dans l'espace neuf et unique (capture non bloquante)
     $xmlPath = Join-Path $outDir "pytest_report.xml"
     Push-Location $rtIso
     try {
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
         $pytestOut = & python -m pytest -v -p no:cacheprovider --junitxml=$xmlPath @suites 2>&1 | Out-String
         $rcPytest = $LASTEXITCODE
+        $ErrorActionPreference = $prevPref
         $pytestOut | Set-Content (Join-Path $outDir "pytest_output.txt") -Encoding UTF8
     } finally { Pop-Location }
 
@@ -180,7 +219,9 @@ print(json.dumps(bad))
         $ts = $x.testsuites.testsuite
         if (-not $ts) { $ts = $x.testsuite }
         $t = [int]$ts.tests; $f = [int]$ts.failures; $e = [int]$ts.errors; $sk = [int]$ts.skipped
-        $pytestStats = @{ tests = $t; passed = ($t - $f - $e - $sk); failures = $f; errors = $e; skipped = $sk }
+        $pytestStats = @{ tests = $t; passed = ($t - $f - $e - $sk); failures = $f; errors = $e; skipped = $sk; collection_errors = $e }
+    } elseif ($rcPytest -eq 2) {
+        $pytestStats.collection_errors = 1
     }
 } catch {
     $erreurScript = $_.Exception.Message
@@ -196,11 +237,12 @@ print(json.dumps(bad))
         $empreintes[$_.Name] = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
     }
     $synthese = [ordered]@{
-        schema = "P1_D03_RETOUR_FIXE_V3"
+        schema = "P1_D03_RETOUR_FIXE_V4"
         machine = $env:COMPUTERNAME
         version_runtime = "p1-b54acc7b2872"
         commit_cible = $CommitCible
         source_tests = $sourceMode
+        WSL_SYSTEMCTL_DISPONIBLE = $(if ($wslSys) { "TRUE" } else { "FALSE" })
         espace_qualification = $work
         octets_ecrits_estimes = ($freeBefore - (Get-PSDrive C).Free)
         codes_sortie = @{ etat_avant = $rcAvant; maintenance_avant = $rcMaint; pytest = $rcPytest; etat_apres = $rcApres }
