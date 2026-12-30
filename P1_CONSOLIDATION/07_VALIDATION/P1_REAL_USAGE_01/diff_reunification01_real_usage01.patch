@@ -1,0 +1,1570 @@
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/package-lock.json b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/package-lock.json
+index 3aa73ab..05f7d5c 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/package-lock.json
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/package-lock.json
+@@ -8,6 +8,8 @@
+       "name": "obsidia-p1-product",
+       "version": "0.1.0",
+       "dependencies": {
++        "@xterm/addon-fit": "0.11.0",
++        "@xterm/xterm": "6.0.0",
+         "@xyflow/react": "13.1.0",
+         "lucide-react": "1.93.0",
+         "react": "19.3.1",
+@@ -431,6 +433,21 @@
+         }
+       }
+     },
++    "node_modules/@xterm/addon-fit": {
++      "version": "0.11.0",
++      "resolved": "https://registry.npmjs.org/@xterm/addon-fit/-/addon-fit-0.11.0.tgz",
++      "integrity": "sha512-jYcgT6xtVYhnhgxh3QgYDnnNMYTcf8ElbxxFzX0IZo+vabQqSPAjC3c1wJrKB5E19VwQei89QCiZZP86DCPF7g==",
++      "license": "MIT"
++    },
++    "node_modules/@xterm/xterm": {
++      "version": "6.0.0",
++      "resolved": "https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz",
++      "integrity": "sha512-TQwDdQGtwwDt+2cgKDLn0IRaSxYu1tSUjgKarSDkUM0ZNiSRXFpjxEsvc/Zgc5kq5omJ+V0a8/kIM2WD3sMOYg==",
++      "license": "MIT",
++      "workspaces": [
++        "addons/*"
++      ]
++    },
+     "node_modules/@xyflow/react": {
+       "version": "13.1.0",
+       "resolved": "https://registry.npmjs.org/@xyflow/react/-/react-13.1.0.tgz",
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/package.json b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/package.json
+index ffa97f5..58c9e70 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/package.json
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/package.json
+@@ -11,6 +11,8 @@
+     "test:resume": "node ../tests/product_resume_e2e_v16.cjs"
+   },
+   "dependencies": {
++    "@xterm/addon-fit": "0.11.0",
++    "@xterm/xterm": "6.0.0",
+     "@xyflow/react": "13.1.0",
+     "lucide-react": "1.93.0",
+     "react": "19.3.1",
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/App.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/App.tsx
+index e4639c8..6894e0f 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/App.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/App.tsx
+@@ -1,128 +1,49 @@
+-import { createContext, useContext, useMemo, useState } from "react";
+-import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
+-import { Bot, Building2, KeyRound, ChevronDown, CircleGauge, Database, FolderKanban, Gavel, Wrench, Layers3, Link2, Menu, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+-import type { Environment } from "./lib/api";
+-import { HomePage } from "./pages/HomePage";
+-import { ConnectionsPage } from "./pages/ConnectionsPage";
+-import { OrganizationPage } from "./pages/OrganizationPage";
+-import { WorkflowsPage } from "./pages/WorkflowsPage";
+-import { AgentsPage } from "./pages/AgentsPage";
+-import { MissionsPage } from "./pages/MissionsPage";
+-import { DecisionsPage } from "./pages/DecisionsPage";
+-import { ApprovalsPage } from "./pages/ApprovalsPage";
+-import { HistoryProofsPage } from "./pages/HistoryProofsPage";
+-import { PilotagePage } from "./pages/PilotagePage";
+-import { ImprovePage } from "./pages/ImprovePage";
+-import { GovernedExecutionPage } from "./pages/GovernedExecutionPage";
+-import { GovernancePage } from "./pages/GovernancePage";
+-import { BuildPage } from "./pages/BuildPage";
+-import { CapabilityMatrixPage } from "./pages/CapabilityMatrixPage";
+-
+-type EnvironmentContextValue = { environment: Environment; setEnvironment: (environment: Environment) => void };
+-const EnvironmentContext = createContext<EnvironmentContextValue | null>(null);
+-export function useEnvironment() {
+-  const value = useContext(EnvironmentContext);
+-  if (!value) throw new Error("EnvironmentContext unavailable");
+-  return value;
+-}
+-
+-const clientNavigation = [
+-  { to: "/", label: "Accueil", icon: CircleGauge, end: true },
+-  { to: "/organization", label: "Organisation", icon: Building2 },
+-  { to: "/connections", label: "Connexions", icon: Link2 },
+-  { to: "/workflows", label: "Processus", icon: Workflow },
+-  { to: "/agents", label: "Assistants", icon: Bot },
+-  { to: "/improve", label: "Améliorer", icon: Sparkles },
+-];
+-
+-const founderNavigation = [
+-  { to: "/", label: "Accueil", icon: CircleGauge, end: true },
+-  { to: "/organization", label: "Organisation", icon: Building2 },
+-  { to: "/connections", label: "Connexions", icon: Link2 },
+-  { to: "/workflows", label: "Processus", icon: Workflow },
+-  { to: "/agents", label: "Assistants", icon: Bot },
+-  { to: "/projects", label: "Missions", icon: FolderKanban },
+-  { to: "/decisions", label: "Décisions", icon: Gavel },
+-  { to: "/approvals", label: "Approbations", icon: KeyRound },
+-];
+-
+-const founderAdvancedNavigation = [
+-  { to: "/heritage", label: "Historique & preuves", icon: Layers3 },
+-  { to: "/improve", label: "Améliorer", icon: Sparkles },
+-  { to: "/pilotage", label: "Pilotage de l’organisation", icon: Building2 },
+-  { to: "/governed", label: "Exécution gouvernée", icon: ShieldCheck },
+-  { to: "/build", label: "Construire et réparer", icon: Wrench },
+-  { to: "/governance", label: "Sécurité", icon: Scale },
+-  { to: "/qualification", label: "État des fonctions", icon: Database },
+-];
+-
+-function pageTitle(path: string, _env: Environment) {
+-  if (path === "/") return "Accueil";
+-  return ({
+-    "/organization": "Organisation",
+-    "/connections": "Centre de connexion",
+-    "/workflows": "Processus",
+-    "/agents": "Assistants",
+-    "/improve": "Améliorer",
+-    "/projects": "Missions",
+-    "/decisions": "Décisions",
+-    "/approvals": "Approbations",
+-    "/heritage": "Historique & preuves",
+-    "/build": "Construire et réparer",
+-    "/governed": "Exécution gouvernée",
+-    "/pilotage": "Pilotage de l’organisation",
+-    "/governance": "Sécurité et preuves",
+-    "/qualification": "État des fonctions",
+-  } as Record<string, string>)[path] || "OBSIDIA P1";
+-}
+-
+-export function App() {
+-  const [environment, setEnvironmentState] = useState<Environment>(() => localStorage.getItem("obsidia.product.environment") === "FOUNDER" ? "FOUNDER" : "CLIENT");
+-  const setEnvironment = (value: Environment) => {
+-    localStorage.setItem("obsidia.product.environment", value);
+-    setEnvironmentState(value);
+-  };
+-  const context = useMemo(() => ({ environment, setEnvironment }), [environment]);
+-
+-  return <EnvironmentContext.Provider value={context}><ProductShell /></EnvironmentContext.Provider>;
+-}
+-
+-function ProductShell() {
+-  const { environment, setEnvironment } = useEnvironment();
+-  const location = useLocation();
+-  const navigation = environment === "CLIENT" ? clientNavigation : founderNavigation;
+-  const [mobileNav, setMobileNav] = useState(false);
+-
+-  return <div className={`product-shell ${mobileNav ? "mobile-nav-open" : ""}`}>
+-    <aside className="sidebar">
+-      <div className="brand"><div className="brand-mark">O<span>.</span></div><div><strong>OBSIDIA</strong><small>Product 1</small></div></div>
+-      <div className="environment-switch" aria-label="Environnement"><button className={environment === "CLIENT" ? "selected" : ""} onClick={() => setEnvironment("CLIENT")}>Client</button><button className={environment === "FOUNDER" ? "selected" : ""} onClick={() => setEnvironment("FOUNDER")}>Fondateur</button></div>
+-      <div className="sidebar-section-label">ESPACE {environment === "CLIENT" ? "CLIENT" : "FONDATEUR"}</div>
+-      <nav className="primary-nav" aria-label="Navigation principale">{navigation.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}
+-        {environment === "FOUNDER" && <><div className="sidebar-section-label nav-subsection">AVANCÉ</div>{founderAdvancedNavigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} onClick={() => setMobileNav(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></NavLink>)}</>}</nav>
+-      <div className="sidebar-bottom"><div className="sidebar-status"><span className="status-indicator" /><div><strong>Autorité KX108</strong><small>Exécution réelle : HOLD</small></div></div><div className="sidebar-version">Espace produit indépendant · V1</div></div>
+-    </aside>
+-    {mobileNav && <button className="mobile-scrim" aria-label="Fermer la navigation" onClick={() => setMobileNav(false)} />}
+-    <main className="main-area">
+-      <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileNav(!mobileNav)} aria-label="Ouvrir la navigation"><Menu size={19} /></button><div className="breadcrumbs"><span>{environment === "CLIENT" ? "Client" : "Fondateur"}</span><span className="crumb-sep">/</span><strong>{pageTitle(location.pathname, environment)}</strong></div><div className="topbar-actions"><div className="security-label"><ShieldCheck size={15} /><span>Mode sécurisé · aucune action réelle sans validation</span></div><button className="topbar-profile" title="Paramètres"><span className="avatar">{environment === "CLIENT" ? "C" : "F"}</span><ChevronDown size={14} /></button></div></header>
+-      <div className="page-content" key={environment}><Routes>
+-        <Route path="/" element={<HomePage />} />
+-        <Route path="/organization" element={<OrganizationPage />} />
+-        <Route path="/connections" element={<ConnectionsPage />} />
+-        <Route path="/workflows" element={<WorkflowsPage />} />
+-        <Route path="/agents" element={<AgentsPage />} />
+-        <Route path="/improve" element={<ImprovePage />} />
+-        <Route path="/projects" element={environment === "FOUNDER" ? <MissionsPage /> : <Navigate to="/" replace />} />
+-        <Route path="/heritage" element={environment === "FOUNDER" ? <HistoryProofsPage /> : <Navigate to="/" replace />} />
+-        <Route path="/pilotage" element={<PilotagePage />} />
+-        <Route path="/governed" element={environment === "FOUNDER" ? <GovernedExecutionPage /> : <Navigate to="/" replace />} />
+-        <Route path="/build" element={environment === "FOUNDER" ? <BuildPage mode="heritage" /> : <Navigate to="/" replace />} />
+-        <Route path="/approvals" element={environment === "FOUNDER" ? <ApprovalsPage /> : <Navigate to="/" replace />} />
+-        <Route path="/decisions" element={environment === "FOUNDER" ? <DecisionsPage /> : <Navigate to="/" replace />} />
+-        <Route path="/governance" element={<GovernancePage />} />
+-        <Route path="/qualification" element={<CapabilityMatrixPage />} />
+-        <Route path="*" element={<Navigate to="/" replace />} />
+-      </Routes></div>
+-    </main>
+-  </div>;
+-}
++import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useState } from "react";
++import { BrowserRouter } from "react-router-dom";
++import { type Environment, get, post } from "./lib/api";
++import { Shell } from "./shell/Shell";
++
++const Classic = lazy(() => import("./Classic"));
++/** L’enveloppe historique garde l’adresse du navigateur ; le bureau Obsidia donne un routeur à chaque onglet et panneau. */
++const ProductShell = () => <BrowserRouter basename="/product"><Classic /></BrowserRouter>;
++
++type EnvironmentContextValue = { environment: Environment; setEnvironment: (environment: Environment) => void };
++const EnvironmentContext = createContext<EnvironmentContextValue | null>(null);
++export function useEnvironment() {
++  const value = useContext(EnvironmentContext);
++  if (!value) throw new Error("EnvironmentContext unavailable");
++  return value;
++}
++
++
++export function App() {
++  const [environment, setEnvironmentState] = useState<Environment>(() => localStorage.getItem("obsidia.product.environment") === "FOUNDER" ? "FOUNDER" : "CLIENT");
++  const setEnvironment = (value: Environment) => {
++    localStorage.setItem("obsidia.product.environment", value);
++    setEnvironmentState(value);
++  };
++  const context = useMemo(() => ({ environment, setEnvironment }), [environment]);
++
++  const classic = localStorage.getItem("obsidia.shell") === "classic";
++  return <EnvironmentContext.Provider value={context}><Suspense fallback={<div className="ob-gate"><p>Ouverture…</p></div>}><FounderGate>{classic ? <><button type="button" className="ob-back" onClick={() => { localStorage.removeItem("obsidia.shell"); window.location.reload(); }}>Revenir au bureau Obsidia</button><ProductShell /></> : <Shell key={environment} />}</FounderGate></Suspense></EnvironmentContext.Provider>;
++}
++
++/** Le sélecteur d'espace n'ouvre aucun droit : le serveur vérifie la clé et refuse les routes du Fondateur sans elle. */
++function FounderGate({ children }: { children: React.ReactNode }) {
++  const { environment, setEnvironment } = useEnvironment();
++  const [state, setState] = useState<{ enforced: boolean; founder: boolean } | null>(null);
++  const [key, setKey] = useState(""); const [error, setError] = useState("");
++  const open = async (value: string) => { setError(""); try { await post("/api/access/open", { key: value }); setKey(""); setState({ enforced: true, founder: true }); return true; } catch (e) { setError((e as Error).message === "FOUNDER_KEY_REFUSED" ? "Cette clé n’est pas la bonne." : (e as Error).message); return false; } };
++  useEffect(() => {
++    const link = /^#acces=(.+)$/.exec(window.location.hash);
++    if (link) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
++    void (async () => {
++      if (link && await open(decodeURIComponent(link[1]))) { setEnvironment("FOUNDER"); return; }
++      try { setState(await get("/api/access/state")); } catch (e) { setError((e as Error).message); setState({ enforced: true, founder: false }); }
++    })();
++  }, []); // eslint-disable-line react-hooks/exhaustive-deps
++  if (!state) return <div className="ob-gate"><p>Ouverture…</p></div>;
++  if (environment === "FOUNDER" && state.enforced && !state.founder) return <div className="ob-gate"><form onSubmit={(e) => { e.preventDefault(); void open(key); }}><div className="ob-brand" aria-hidden>O<i>.</i></div><h1>Espace Fondateur</h1><p>Entrez la clé locale. Le raccourci Obsidia l’ouvre directement.</p><input type="password" autoFocus autoComplete="off" aria-label="Clé locale" value={key} onChange={(e) => setKey(e.target.value)} />{error && <p role="alert">{error}</p>}<button className="ob-btn primary">Ouvrir</button><button type="button" className="ob-btn quiet" onClick={() => setEnvironment("CLIENT")}>Aller à l’espace P1 Client</button></form></div>;
++  // Serveur lancé sans clé locale : les services du poste de travail n'existent pas, l'enveloppe historique reste servie.
++  return state.enforced ? <>{children}</> : <ProductShell />;
++}
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/connections/GitHubConnectorPanel.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/connections/GitHubConnectorPanel.tsx
+index 88f44fe..3d6989f 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/connections/GitHubConnectorPanel.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/connections/GitHubConnectorPanel.tsx
+@@ -20,6 +20,7 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
+   const links = useLoad<{ links: Array<{ project_id: string; full_name: string; relation_state: string }> }>(`/api/v16/github/project-links?environment=${environment}`);
+   const [token, setToken] = useState("");
+   const [repositories, setRepositories] = useState<Repo[]>([]);
++  const [reuseAsk, setReuseAsk] = useState(false);
+   const [hasMore, setHasMore] = useState(false);
+   const [page, setPage] = useState(1);
+   const [selected, setSelected] = useState<Repo | null>(null);
+@@ -82,6 +83,15 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
+   }
+ 
+   const isConnected = connection.data?.connected === true;
++  async function reuseOther() {
++    setBusy(true); setError(""); setNotice("");
++    try {
++      const result = await post<{ repositories: Repo[]; has_more: boolean }>("/api/v16/github/reuse", { environment, from_environment: environment === "FOUNDER" ? "CLIENT" : "FOUNDER", confirm: true });
++      setRepositories(result.repositories); setHasMore(result.has_more); setReuseAsk(false); await connection.refresh();
++      setNotice(`Connexion réutilisée : ${result.repositories.length} dépôt(s) visibles.`);
++    } catch (reason) { setError(friendlyError(reason, "La connexion n’a pas pu être réutilisée.")); }
++    finally { setBusy(false); }
++  }
+   useEffect(() => { if (isConnected && repositories.length === 0) void reloadRepos(1); }, [isConnected]);
+   if (connection.loading || projects.loading || links.loading) return <Loading label="Chargement de la connexion GitHub…" />;
+   const connected = connection.data?.connected === true;
+@@ -126,7 +136,12 @@ export function GitHubConnectorPanel({ environment }: { environment: Environment
+       </Panel>
+       <Panel title="Vos dépôts" description="Les dépôts que GitHub vous a autorisés. Cliquez sur l’un d’eux pour parcourir ses fichiers." action={<Button variant="ghost" busy={busy} onClick={() => void reloadRepos(1)}><RefreshCw size={14} />Actualiser</Button>}>
+         {busy && repositories.length === 0 && <Loading label="Lecture de vos dépôts sur GitHub…" />}
+-        {repositories.length > 0 && !hasMore && repositories.every(r => !r.private) && <InlineNotice tone="warning">Ce jeton ne voit que {repositories.length} dépôt(s), tous publics. Si vous avez des dépôts privés, le jeton n’y a pas accès. Sur GitHub : Settings, Developer settings, Fine-grained tokens, votre jeton, « Repository access » : choisissez « All repositories », puis revenez ici et cliquez sur « Actualiser » (pas besoin de recoller le jeton).</InlineNotice>}
++        {repositories.length > 0 && !hasMore && repositories.every(r => !r.private) && <InlineNotice tone="warning">Ce jeton ne voit que {repositories.length} dépôt(s), tous publics. Si vous avez des dépôts privés, le jeton n’y a pas accès. Sur GitHub : Settings, Developer settings, Fine-grained tokens, votre jeton, « Repository access » : choisissez « All repositories », puis revenez ici et cliquez sur « Actualiser » (pas besoin de recoller le jeton).
++          <div className="reuse-box"><strong>Plus rapide :</strong> si l’autre espace ({environment === "FOUNDER" ? "Client" : "Fondateur"}) est déjà connecté avec un jeton qui voit tous vos dépôts, vous pouvez le réutiliser ici.
++            {!reuseAsk ? <div><Button variant="secondary" onClick={() => setReuseAsk(true)}>Utiliser la connexion de l’espace {environment === "FOUNDER" ? "Client" : "Fondateur"}</Button></div>
++              : <div><p className="small">Le jeton est recopié sur ce PC, dans le coffre chiffré, sans jamais s’afficher. Les deux espaces utiliseront alors le même jeton (même compte GitHub, lecture seule).</p>
++                <Button disabled={busy} onClick={() => void reuseOther()}>Oui, réutiliser</Button> <Button variant="ghost" onClick={() => setReuseAsk(false)}>Annuler</Button></div>}</div>
++        </InlineNotice>}
+         {repositories.length > 0 && <p className="muted small">{repositories.length} dépôt(s) visibles dont {repositories.filter(r => r.private).length} privé(s){hasMore ? " (liste partielle : « Charger la suite »)" : ""}.</p>}
+         <input className="repo-search" value={repoQuery} onChange={e => setRepoQuery(e.target.value)} placeholder="Rechercher un dépôt…" aria-label="Rechercher un dépôt" />
+         {(() => {
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/lib/api.ts b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/lib/api.ts
+index 9187945..e9d3436 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/lib/api.ts
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/lib/api.ts
+@@ -1,140 +1,150 @@
+-export type Environment = "CLIENT" | "FOUNDER";
+-
+-export class ApiError extends Error {
+-  constructor(message: string, readonly status: number, readonly detail?: unknown) {
+-    super(message);
+-    this.name = "ApiError";
+-  }
+-}
+-
+-const apiErrorLabels: Record<string, string> = {
+-  GOOGLE_WEB_OAUTH_CLIENT_ID_REQUIRED: "Entrez un ID client OAuth Google de type Application Web.",
+-  GOOGLE_WEB_OAUTH_CLIENT_SECRET_REQUIRED: "Entrez le secret client Google ou importez le fichier OAuth Web.",
+-  GOOGLE_WEB_OAUTH_CLIENT_SECRET_INVALID_LENGTH: "Le secret OAuth semble incomplet. Vérifiez la valeur fournie par Google.",
+-  OS_SECRET_STORE_UNAVAILABLE: "Le coffre DPAPI Windows n’est pas disponible dans ce processus.",
+-  OS_SECRET_STORE_OPERATION_FAILED: "Windows n’a pas pu chiffrer le secret avec DPAPI.",
+-  SECRET_VAULT_UNREADABLE: "Le coffre local est illisible. Aucun nouveau secret n’a été confirmé.",
+-  LEGACY_PLAINTEXT_VAULT_MIGRATION_REQUIRED: "Le coffre contient un ancien format. Une migration sécurisée est requise avant d’enregistrer un secret.",
+-  SECRET_STORE_WRITE_FAILED: "Le coffre Windows a refusé l’enregistrement du secret.",
+-  SECRET_VAULT_WRITE_FAILED: "Le coffre a chiffré le secret, mais n’a pas pu enregistrer son fichier.",
+-  WINDOWS_DPAPI_SECRET_STORE_UNAVAILABLE: "Le coffre DPAPI Windows n’a pas pu enregistrer le secret.",
+-  GOOGLE_OAUTH_CONFIGURATION_REGISTRY_WRITE_FAILED: "Le secret a été chiffré, mais le registre local n’a pas confirmé la configuration. Réessayez et vérifiez l’état avant de continuer.",
+-  GOOGLE_OAUTH_CONFIGURATION_REQUIRED: "Enregistrez d’abord le client OAuth et son secret.",
+-  GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_ORIGIN: "La configuration OAuth locale exige d’ouvrir Obsidia sur localhost ou 127.0.0.1.",
+-  GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_CLIENT: "La requête doit provenir du navigateur local de cette machine.",
+-};
+-
+-function currentEnvironment(): Environment {
+-  return localStorage.getItem("obsidia.product.environment") === "FOUNDER" ? "FOUNDER" : "CLIENT";
+-}
+-
+-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+-  let response: Response;
+-  try {
+-    response = await fetch(path, {
+-      ...init,
+-      headers: { ...(init?.body ? { "Content-Type": "application/json" } : {}), "X-Obsidia-Environment": currentEnvironment(), ...init?.headers },
+-    });
+-  } catch (error) {
+-    throw new ApiError(error instanceof Error ? error.message : "Serveur indisponible", 0);
+-  }
+-  const contentType = response.headers.get("content-type") || "";
+-  const payload: unknown = contentType.includes("application/json") ? await response.json() : await response.text();
+-  if (!response.ok) {
+-    const body = payload as { detail?: unknown; reason?: string };
+-    const detail = body?.detail ?? body?.reason ?? payload;
+-    const reason = typeof detail === "string" ? detail : (detail as { reason?: string })?.reason;
+-    throw new ApiError((reason && apiErrorLabels[reason]) || reason || `Erreur serveur (${response.status})`, response.status, detail);
+-  }
+-  return payload as T;
+-}
+-
+-export const get = <T,>(path: string) => api<T>(path);
+-export const post = <T,>(path: string, body: unknown) => api<T>(path, { method: "POST", body: JSON.stringify(body) });
+-export const remove = <T,>(path: string) => api<T>(path, { method: "DELETE" });
+-
+-export function environmentQuery(environment: Environment) {
+-  return `environment=${encodeURIComponent(environment)}`;
+-}
+-
+-export type OperationParameter = {
+-  name: string;
+-  in: "query" | "header" | string;
+-  required: boolean;
+-  type?: string;
+-  description?: string;
+-  enum?: string[];
+-};
+-
+-export type ApiOperation = {
+-  operation_id: string;
+-  method: string;
+-  path: string;
+-  summary?: string;
+-  parameters?: OperationParameter[];
+-  request_schema?: Record<string, unknown> | null;
+-  request_body_required?: boolean;
+-  response_schemas?: Record<string, unknown>;
+-  status?: string;
+-};
+-
+-export type McpTool = {
+-  name: string;
+-  description?: string;
+-  input_schema?: Record<string, unknown>;
+-};
+-
+-export type McpServer = {
+-  server_id: string;
+-  environment: Environment;
+-  name: string;
+-  transport: string;
+-  command?: string;
+-  args?: string[];
+-  url?: string;
+-  status: string;
+-  tools: McpTool[];
+-  selected_tools?: string[];
+-  protocol_version?: string;
+-  auth_mode?: string;
+-  header_name?: string;
+-  has_secret?: boolean;
+-};
+-
+-export type ApiService = {
+-  service_id: string;
+-  environment: Environment;
+-  name: string;
+-  base_url: string;
+-  interface_type: string;
+-  auth_mode: string;
+-  header_name?: string;
+-  has_secret: boolean;
+-  operations: ApiOperation[];
+-  observed_status: string;
+-};
+-
+-export type NovaOrganization = {
+-  id?: string;
+-  organization_id?: string;
+-  name?: string;
+-  company: { name: string; activity: string; services_count: number; collaborators_count: number; agents_count: number; apps_count: number; workflows_count: number; situations_count: number };
+-  services: Array<{ id: string; name: string; lead?: string; mission?: string; record_state?: string }>;
+-  collaborators: Array<{ id: string; name: string; role: string; service: string; hats?: string[]; transversal_responsibility?: string; mandate_candidate?: string; record_state?: string }>;
+-  agents: Array<{ id: string; name: string; role?: string; objective?: string; active_mission?: string; restrictions?: string; usable_tools?: string[]; state?: string }>;
+-  workflows: Array<{ id: string; name: string; objective: string; steps?: string[]; graph_nodes?: WorkflowNode[]; graph_edges?: WorkflowEdge[]; record_state?: string }>;
+-  is_synthetic_demo: boolean;
+-};
+-
+-export type WorkflowNode = {
+-  node_id: string;
+-  label: string;
+-  capability_id?: string;
+-  agent_id?: string;
+-  responsible?: string;
+-  condition?: string;
+-  inputs?: string;
+-  outputs?: string;
+-};
+-
+-export type WorkflowEdge = { edge_id: string; source: string; target: string; condition?: string };
++export type Environment = "CLIENT" | "FOUNDER";
++
++export class ApiError extends Error {
++  constructor(message: string, readonly status: number, readonly detail?: unknown) {
++    super(message);
++    this.name = "ApiError";
++  }
++}
++
++const apiErrorLabels: Record<string, string> = {
++  GOOGLE_WEB_OAUTH_CLIENT_ID_REQUIRED: "Entrez un ID client OAuth Google de type Application Web.",
++  GOOGLE_WEB_OAUTH_CLIENT_SECRET_REQUIRED: "Entrez le secret client Google ou importez le fichier OAuth Web.",
++  GOOGLE_WEB_OAUTH_CLIENT_SECRET_INVALID_LENGTH: "Le secret OAuth semble incomplet. Vérifiez la valeur fournie par Google.",
++  OS_SECRET_STORE_UNAVAILABLE: "Le coffre DPAPI Windows n’est pas disponible dans ce processus.",
++  OS_SECRET_STORE_OPERATION_FAILED: "Windows n’a pas pu chiffrer le secret avec DPAPI.",
++  SECRET_VAULT_UNREADABLE: "Le coffre local est illisible. Aucun nouveau secret n’a été confirmé.",
++  LEGACY_PLAINTEXT_VAULT_MIGRATION_REQUIRED: "Le coffre contient un ancien format. Une migration sécurisée est requise avant d’enregistrer un secret.",
++  SECRET_STORE_WRITE_FAILED: "Le coffre Windows a refusé l’enregistrement du secret.",
++  SECRET_VAULT_WRITE_FAILED: "Le coffre a chiffré le secret, mais n’a pas pu enregistrer son fichier.",
++  WINDOWS_DPAPI_SECRET_STORE_UNAVAILABLE: "Le coffre DPAPI Windows n’a pas pu enregistrer le secret.",
++  GOOGLE_OAUTH_CONFIGURATION_REGISTRY_WRITE_FAILED: "Le secret a été chiffré, mais le registre local n’a pas confirmé la configuration. Réessayez et vérifiez l’état avant de continuer.",
++  GOOGLE_OAUTH_CONFIGURATION_REQUIRED: "Enregistrez d’abord le client OAuth et son secret.",
++  GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_ORIGIN: "La configuration OAuth locale exige d’ouvrir Obsidia sur localhost ou 127.0.0.1.",
++  GMAIL_OAUTH_REQUIRES_LOCAL_LOOPBACK_CLIENT: "La requête doit provenir du navigateur local de cette machine.",
++};
++
++function currentEnvironment(): Environment {
++  return localStorage.getItem("obsidia.product.environment") === "FOUNDER" ? "FOUNDER" : "CLIENT";
++}
++
++// Le navigateur n'ouvre que six connexions vers la même adresse. Trois au plus vont au service P1, lent à son réveil : le reste de l'ordinateur ne l'attend jamais.
++let busy = 0; const queue: Array<() => void> = [];
++const enter = () => new Promise<void>((go) => { if (busy < 3) { busy++; go(); } else queue.push(go); });
++const leave = () => { const next = queue.shift(); if (next) next(); else busy--; };
++
++export async function api<T>(path: string, init?: RequestInit): Promise<T> {
++  if (path.startsWith("/api/ws/") && !/^\/api\/ws\/(projects|interventions|uwg)/.test(path)) return call<T>(path, init);
++  await enter(); try { return await call<T>(path, init); } finally { leave(); }
++}
++
++async function call<T>(path: string, init?: RequestInit): Promise<T> {
++  let response: Response;
++  try {
++    response = await fetch(path, {
++      ...init,
++      headers: { ...(init?.body ? { "Content-Type": "application/json" } : {}), "X-Obsidia-Environment": currentEnvironment(), ...init?.headers },
++    });
++  } catch (error) {
++    throw new ApiError(error instanceof Error ? error.message : "Serveur indisponible", 0);
++  }
++  const contentType = response.headers.get("content-type") || "";
++  const payload: unknown = contentType.includes("application/json") ? await response.json() : await response.text();
++  if (!response.ok) {
++    const body = payload as { detail?: unknown; reason?: string };
++    const detail = body?.detail ?? body?.reason ?? payload;
++    const reason = typeof detail === "string" ? detail : (detail as { reason?: string })?.reason;
++    throw new ApiError((reason && apiErrorLabels[reason]) || reason || `Erreur serveur (${response.status})`, response.status, detail);
++  }
++  return payload as T;
++}
++
++export const get = <T,>(path: string) => api<T>(path);
++export const post = <T,>(path: string, body: unknown) => api<T>(path, { method: "POST", body: JSON.stringify(body) });
++export const remove = <T,>(path: string) => api<T>(path, { method: "DELETE" });
++
++export function environmentQuery(environment: Environment) {
++  return `environment=${encodeURIComponent(environment)}`;
++}
++
++export type OperationParameter = {
++  name: string;
++  in: "query" | "header" | string;
++  required: boolean;
++  type?: string;
++  description?: string;
++  enum?: string[];
++};
++
++export type ApiOperation = {
++  operation_id: string;
++  method: string;
++  path: string;
++  summary?: string;
++  parameters?: OperationParameter[];
++  request_schema?: Record<string, unknown> | null;
++  request_body_required?: boolean;
++  response_schemas?: Record<string, unknown>;
++  status?: string;
++};
++
++export type McpTool = {
++  name: string;
++  description?: string;
++  input_schema?: Record<string, unknown>;
++};
++
++export type McpServer = {
++  server_id: string;
++  environment: Environment;
++  name: string;
++  transport: string;
++  command?: string;
++  args?: string[];
++  url?: string;
++  status: string;
++  tools: McpTool[];
++  selected_tools?: string[];
++  protocol_version?: string;
++  auth_mode?: string;
++  header_name?: string;
++  has_secret?: boolean;
++};
++
++export type ApiService = {
++  service_id: string;
++  environment: Environment;
++  name: string;
++  base_url: string;
++  interface_type: string;
++  auth_mode: string;
++  header_name?: string;
++  has_secret: boolean;
++  operations: ApiOperation[];
++  observed_status: string;
++};
++
++export type NovaOrganization = {
++  id?: string;
++  organization_id?: string;
++  name?: string;
++  company: { name: string; activity: string; services_count: number; collaborators_count: number; agents_count: number; apps_count: number; workflows_count: number; situations_count: number };
++  services: Array<{ id: string; name: string; lead?: string; mission?: string; record_state?: string }>;
++  collaborators: Array<{ id: string; name: string; role: string; service: string; hats?: string[]; transversal_responsibility?: string; mandate_candidate?: string; record_state?: string }>;
++  agents: Array<{ id: string; name: string; role?: string; objective?: string; active_mission?: string; restrictions?: string; usable_tools?: string[]; state?: string }>;
++  workflows: Array<{ id: string; name: string; objective: string; steps?: string[]; graph_nodes?: WorkflowNode[]; graph_edges?: WorkflowEdge[]; record_state?: string }>;
++  is_synthetic_demo: boolean;
++};
++
++export type WorkflowNode = {
++  node_id: string;
++  label: string;
++  capability_id?: string;
++  agent_id?: string;
++  responsible?: string;
++  condition?: string;
++  inputs?: string;
++  outputs?: string;
++};
++
++export type WorkflowEdge = { edge_id: string; source: string; target: string; condition?: string };
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/lib/useLoad.ts b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/lib/useLoad.ts
+index 1b14e23..7f75d47 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/lib/useLoad.ts
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/lib/useLoad.ts
+@@ -8,6 +8,7 @@ export function useLoad<T>(path: string) {
+   const [version, setVersion] = useState(0);
+   const refresh = useCallback(() => setVersion((v) => v + 1), []);
+   useEffect(() => {
++    if (!path) { setLoading(false); return; } // lecture sans objet dans cet espace
+     let active = true;
+     setLoading(true);
+     setError("");
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/main.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/main.tsx
+index d705176..9b72b14 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/main.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/main.tsx
+@@ -1,14 +1,11 @@
+ import React from "react";
+ import ReactDOM from "react-dom/client";
+-import { BrowserRouter } from "react-router-dom";
+ import { App } from "./App";
+ import "./styles.css";
+ import "@xyflow/react/dist/style.css";
+ 
+ ReactDOM.createRoot(document.getElementById("root")!).render(
+   <React.StrictMode>
+-    <BrowserRouter basename="/product">
+-      <App />
+-    </BrowserRouter>
++    <App />
+   </React.StrictMode>,
+ );
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/AgentsPage.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/AgentsPage.tsx
+index cee3d51..54c6ccd 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/AgentsPage.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/AgentsPage.tsx
+@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
+ import { useLoad } from "../lib/useLoad";
+ import { environmentQuery, post } from "../lib/api";
+ import type { ApiService, McpServer, NovaOrganization } from "../lib/api";
+-import { Badge, Button, InlineNotice, Loading, PageHeader, Panel, TextAreaField, TextField } from "../components/ui";
++import { Advanced, Badge, Button, Dialog, EmptyState, InlineNotice, Loading, PageHeader, Panel, TextAreaField, TextField } from "../components/ui";
+ import { useEnvironment } from "../App";
+ import { Link } from "react-router-dom";
+ 
+@@ -20,13 +20,14 @@ const TEMPLATES = [
+ export function AgentsPage() {
+   const { environment } = useEnvironment();
+   const org = useLoad<Org>("/api/v13/nova");
+-  const adapters = useLoad<External>("/api/agents");
++  const adapters = useLoad<External>(environment === "FOUNDER" ? "/api/agents" : "");
+   const mcp = useLoad<{ servers: McpServer[] }>(`/api/v15/mcp/servers?${environmentQuery(environment)}`);
+   const apiServices = useLoad<{ services: ApiService[] }>(`/api/v15/api-client/services?${environmentQuery(environment)}`);
+   const gmail = useLoad<GmailCapabilities>(`/api/v16/gmail/capabilities?${environmentQuery(environment)}`);
+   const github = useLoad<{ capabilities: string[] }>(`/api/v16/github/connection?${environmentQuery(environment)}`);
+   const [name, setName] = useState(""); const [role, setRole] = useState(""); const [objective, setObjective] = useState(""); const [restrictions, setRestrictions] = useState("");
+   const [notice, setNotice] = useState(""); const [error, setError] = useState("");
++  const [managed, setManaged] = useState<string | null>(null);
+   const capabilities = useMemo<Capability[]>(() => {
+     const list: Capability[] = [
+     ...(mcp.data?.servers || []).flatMap(server => (server.selected_tools || server.tools.map(tool => tool.name)).map(tool => ({ id: `MCP:${server.name}/${tool}`, label: `${server.name} · ${tool}` }))),
+@@ -37,26 +38,61 @@ export function AgentsPage() {
+     return [...new Map(list.map(item => [item.id, item])).values()];
+   }, [mcp.data, apiServices.data, gmail.data, github.data, environment]);
+   if (org.loading || adapters.loading || mcp.loading || apiServices.loading || gmail.loading || github.loading) return <Loading />;
+-  async function create() {
++  async function createWith(values: { name: string; role: string; objective: string; restrictions: string }, openAfter: boolean) {
+     setError(""); setNotice("");
+-    try { await post("/api/v13/nova/agents", { name, role, objective, restrictions }); setName(""); setRole(""); setObjective(""); setRestrictions(""); setNotice("Assistant créé. Cochez ci-dessous les outils qu’il peut utiliser, puis enregistrez."); await org.refresh(); }
++    try {
++      const res = await post<{ agent: { id: string } }>("/api/v13/nova/agents", values);
++      setName(""); setRole(""); setObjective(""); setRestrictions(""); await org.refresh();
++      if (openAfter) { setManaged(res.agent.id); setNotice("Assistant créé. Cochez les outils qu’il peut utiliser, puis enregistrez."); }
++      else setNotice("Assistant créé. Cliquez sur « Gérer » pour lui donner des outils.");
++    }
+     catch (e) { setError(e instanceof Error ? e.message : "Creation refusee"); }
+   }
++  const create = () => createWith({ name, role, objective, restrictions }, true);
+   async function saveAgent(id: string, values: Record<string, unknown>) {
+     setError(""); setNotice("");
+     try { await post(`/api/v13/nova/agents/${encodeURIComponent(id)}`, values); setNotice("Enregistré."); await org.refresh(); }
+     catch (e) { setError(e instanceof Error ? e.message : "Enregistrement refuse"); }
+   }
++  const agents = org.data?.agents || [];
++  const managedAgent = agents.find((a) => a.id === managed) || null;
+   return <>
+-    <PageHeader eyebrow={environment === "CLIENT" ? "ESPACE CLIENT" : "ESPACE FONDATEUR"} title="Assistants" help={{"purpose": "Un assistant est une fiche de poste : un nom, un rôle, ce qu’il doit faire, ce qu’il ne doit pas faire, et la liste exacte des outils qu’il a le droit d’utiliser (GitHub, Gmail…). Il ne fait rien tout seul.", "steps": ["Créez un assistant (ou partez d’un modèle ci-dessous).", "Cochez les outils qu’il peut utiliser : sans coche, il n’a aucun accès.", "Dans un processus, attribuez-lui une étape : c’est là qu’il travaille, dans les limites que vous avez fixées."], "note": "Ne cochez que le nécessaire. Vous pouvez retirer un outil à tout moment."}} description={environment === "CLIENT" ? "Un assistant fait un travail précis pour vous, avec uniquement les outils que vous lui donnez." : "Configurez les assistants et examinez les exécutants effectivement observés par le système."} />
++    <PageHeader eyebrow={environment === "CLIENT" ? "ESPACE CLIENT" : "ESPACE FONDATEUR"} title="Assistants" help={{"purpose":"Un assistant est une fiche de poste : un nom, un rôle, ce qu’il doit faire, ce qu’il ne doit pas faire, et la liste exacte des outils qu’il a le droit d’utiliser (GitHub, Gmail…). Il ne fait rien tout seul.","steps":["Créez un assistant à partir d’un modèle (un clic), ou sur mesure.","Cliquez sur « Gérer » et cochez ses outils : sans coche, il n’a aucun accès.","Dans Mes processus, attribuez-le à une étape : c’est là qu’il travaille, dans les limites que vous avez fixées."],"note":"Ne cochez que le nécessaire. Vous pouvez retirer un outil à tout moment."}} description="Des collaborateurs numériques avec un rôle précis et uniquement les outils que vous leur donnez." />
+     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}{error && <InlineNotice tone="error">{error}</InlineNotice>}
+-    {<Panel title="Modèles prêts à l’emploi" description="Un clic remplit le formulaire ci-dessous. Vous pouvez tout modifier avant de créer l’assistant."><div className="row">{TEMPLATES.map(t => <Button key={t.title} variant="secondary" onClick={() => { setName(t.title); setRole(t.role); setObjective(t.objective); setRestrictions(t.restrictions); setNotice("Modèle chargé : vérifiez le formulaire, puis cliquez sur « Créer l’assistant »."); setError(""); }}>{t.title}</Button>)}</div></Panel>}
+-    {<Panel title="Créer un assistant" description="Donnez-lui un nom et expliquez ce qu’il doit faire. Il ne lance rien tout seul."><div className="form-grid"><TextField label="Nom de l’assistant" value={name} onChange={e => setName(e.target.value)} required /><TextField label="Son rôle (ex. Aide au support)" value={role} onChange={e => setRole(e.target.value)} required /><TextAreaField label="Ce qu’il doit faire" value={objective} onChange={e => setObjective(e.target.value)} required /><TextAreaField label="Ce qu’il ne doit pas faire (facultatif)" value={restrictions} onChange={e => setRestrictions(e.target.value)} /></div><div className="form-actions"><Button onClick={() => void create()} disabled={!name.trim() || !role.trim() || !objective.trim()}>Créer l’assistant</Button></div></Panel>}
+-    <div className="grid grid-2">
+-      <Panel title="Vos assistants" description="Cochez les outils que chaque assistant a le droit d’utiliser.">{(org.data?.agents || []).map(agent => <AgentCard key={agent.id} agent={agent} capabilities={capabilities} onSave={values => void saveAgent(agent.id, values)} />)}</Panel>
+-      {environment === "FOUNDER" && <Panel title="Exécutants observés" description="Statuts provenant des adaptateurs natifs. Aucune session externe n’est fabriquée.">{(adapters.data?.agents || []).map(agent => <div className="connection-row" key={agent.id}><div><strong>{agent.name}</strong><small>{agent.kind || agent.id}</small></div><Badge tone={agent.state.includes("AVAILABLE") || agent.state === "ACTIVE" ? "green" : "amber"}>{agent.state}</Badge></div>)}{!adapters.data?.agents?.length && <p className="muted">Aucun exécutant observé.</p>}</Panel>}
+-    </div>
+-    {environment === "FOUNDER" && <Panel title="États à distinguer"><div className="row"><Badge tone="neutral">CONFIGURE</Badge><Badge tone="blue">DISPONIBLE</Badge><Badge tone="green">CONNECTE</Badge><Badge tone="amber">QUALIFIE</Badge></div><p className="muted">La configuration ne confere ni disponibilite, ni connexion, ni qualification.</p></Panel>}
++
++    <Panel title="Mes assistants" description={agents.length ? "Cliquez sur « Gérer » pour changer son rôle ou ses outils." : undefined}>
++      {agents.length === 0
++        ? <EmptyState title="Aucun assistant pour l’instant" description="Choisissez un modèle prêt à l’emploi ci-dessous : un clic suffit." />
++        : <div className="grid grid-3">{agents.map((agent) => {
++          const toolCount = (agent.usable_tools || []).length;
++          return <article className="app-card" key={agent.id} data-agent-id={agent.id}>
++            <div className="app-name">{agent.name}</div><div className="app-family">{agent.role || "Sans rôle défini"}</div>
++            <p className="muted small">{toolCount ? `${toolCount} outil(s) autorisé(s)` : "Aucun outil autorisé : il ne peut encore rien utiliser."}</p>
++            <div className="app-state"><Badge tone={toolCount ? "green" : "amber"}>{toolCount ? "Prêt" : "Sans outil"}</Badge><Button variant="secondary" onClick={() => setManaged(agent.id)}>Gérer</Button></div>
++          </article>;
++        })}</div>}
++    </Panel>
++
++    <Panel title="Prêts à l’emploi" description="Un clic crée l’assistant ; vous choisirez ensuite ses outils.">
++      <div className="grid grid-3">{TEMPLATES.map((t) => <article className="app-card" key={t.title}>
++        <div className="app-name">{t.title}</div><div className="app-family">{t.role}</div><p className="muted small">{t.objective}</p>
++        <div className="app-state"><span /><Button onClick={() => void createWith({ name: t.title, role: t.role, objective: t.objective, restrictions: t.restrictions }, true)}>Créer</Button></div>
++      </article>)}</div>
++    </Panel>
++
++    <Advanced title="Créer un assistant sur mesure">
++      <Panel title="Créer un assistant" description="Donnez-lui un nom et expliquez ce qu’il doit faire. Il ne lance rien tout seul."><div className="form-grid"><TextField label="Nom de l’assistant" value={name} onChange={e => setName(e.target.value)} required /><TextField label="Son rôle (ex. Aide au support)" value={role} onChange={e => setRole(e.target.value)} required /><TextAreaField label="Ce qu’il doit faire" value={objective} onChange={e => setObjective(e.target.value)} required /><TextAreaField label="Ce qu’il ne doit pas faire (facultatif)" value={restrictions} onChange={e => setRestrictions(e.target.value)} /></div><div className="form-actions"><Button onClick={() => void create()} disabled={!name.trim() || !role.trim() || !objective.trim()}>Créer l’assistant</Button></div></Panel>
++    </Advanced>
++
++    {environment === "FOUNDER" && <Advanced title="Outils locaux détectés sur ce PC (exécutants observés)">
++      <p className="muted small">Statuts provenant des adaptateurs natifs. Aucune session externe n’est fabriquée. La configuration ne confère ni disponibilité, ni connexion, ni qualification.</p>
++      {(adapters.data?.agents || []).map(agent => <div className="connection-row" key={agent.id}><div><strong>{agent.name}</strong><small>{agent.kind || agent.id}</small></div><Badge tone={agent.state.includes("AVAILABLE") || agent.state === "ACTIVE" ? "green" : "amber"}>{agent.state}</Badge></div>)}
++      {!adapters.data?.agents?.length && <p className="muted">Aucun exécutant observé.</p>}
++    </Advanced>}
++
++    <Dialog open={!!managedAgent} onClose={() => setManaged(null)} title={managedAgent ? `Gérer : ${managedAgent.name}` : ""} description="Cochez les outils que cet assistant a le droit d’utiliser.">
++      {managedAgent && <AgentCard key={managedAgent.id} agent={managedAgent} capabilities={capabilities} onSave={values => void saveAgent(managedAgent.id, values)} />}
++    </Dialog>
+   </>;
+ }
+ 
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/ApprovalsPage.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/ApprovalsPage.tsx
+index 9758184..4098598 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/ApprovalsPage.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/ApprovalsPage.tsx
+@@ -1,9 +1,10 @@
+ import { useState } from "react";
++import { SectionTabs } from "../components/SectionTabs";
+ import { useLoad } from "../lib/useLoad";
+ import { post } from "../lib/api";
+ import type { NovaOrganization } from "../lib/api";
+ import { friendlyError } from "../lib/friendlyErrors";
+-import { Advanced, Badge, Button, EmptyState, FormError, InlineNotice, Loading, PageHeader, Panel, TextAreaField, TextField } from "../components/ui";
++import { Advanced, Badge, Button, FormError, InlineNotice, Loading, PageHeader, Panel, TextAreaField, TextField } from "../components/ui";
+ 
+ type Approval = { id: string; subject: string; details: string; subject_sha256: string; status: string; created_at: string; expires_at: string; decided_at?: string; decided_by?: string };
+ 
+@@ -24,10 +25,14 @@ export function ApprovalsPage() {
+   const [busy, setBusy] = useState(false);
+   const [error, setError] = useState("");
+   const [notice, setNotice] = useState("");
++  const [showForm, setShowForm] = useState<boolean | null>(null);
+ 
+   if ((org.loading && !org.data) || (list.loading && !list.data)) return <Loading />;
+   const founder = (org.data?.collaborators || []).find((c) => /fondateur/i.test(c.role || ""));
+   const approvals = list.data?.approvals || [];
++  const pendingList = approvals.filter((a) => a.status === "PENDING");
++  const doneList = approvals.filter((a) => a.status !== "PENDING");
++  const formOpen = showForm ?? pendingList.length === 0;
+ 
+   async function act(work: () => Promise<unknown>, done: string) {
+     setBusy(true); setError(""); setNotice("");
+@@ -46,6 +51,7 @@ export function ApprovalsPage() {
+   }, "Demande créée. Confirmez-la maintenant dans le terminal (voir plus bas).");
+ 
+   return <>
++    <SectionTabs group="ia" />
+     <PageHeader eyebrow="ESPACE FONDATEUR" title="Mes approbations" description="Quand quelque chose demande votre accord, vous le donnez ici et dans votre terminal, jamais d’un simple clic." help={{
+       purpose: "Cette page garde la trace de ce que vous, Fondateur, approuvez ou refusez. L’approbation se confirme dans un terminal, en retapant un code : un clic accidentel ne peut donc rien valider.",
+       steps: ["Vérifiez que vous êtes bien déclaré comme Fondateur (carte « Qui approuve »).", "Créez une demande : ce que vous allez approuver, en une phrase.", "Ouvrez le terminal (double-clic sur OBSIDIA_TERMINAL.cmd) puis tapez la commande affichée sous la demande.", "Le terminal affiche la demande et vous demande de retaper un code. La page se met à jour."],
+@@ -53,6 +59,22 @@ export function ApprovalsPage() {
+     }} />
+     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}<FormError>{error}</FormError>
+ 
++    {pendingList.length > 0 && <Panel title="À confirmer maintenant" description="Ces demandes attendent votre confirmation dans le terminal.">
++      {pendingList.map((a) => <div className="approval-item" key={a.id} data-approval-id={a.id}>
++        <div className="space-between"><strong>{a.subject}</strong><Badge tone="amber">{STATUS.PENDING.label}</Badge></div>
++        {a.details && <p className="muted">{a.details}</p>}
++        <small className="muted">{a.id} · créée le {when(a.created_at)}</small>
++        <p className="muted small">Dans le terminal, tapez :</p><code className="terminal-cmd">obsidia approuver {a.id}</code><p className="muted small">Pour refuser : <code>obsidia refuser {a.id}</code></p>
++      </div>)}
++    </Panel>}
++    <div className="board-actions"><Button onClick={() => setShowForm(!formOpen)}>{formOpen ? "Fermer" : "Nouvelle demande"}</Button></div>
++    {formOpen && <Panel title="Nouvelle demande d’approbation" description="Écrivez ce que vous vous apprêtez à approuver. L’empreinte de ce texte est enregistrée pour qu’il ne puisse pas changer ensuite.">
++      <div className="form-grid">
++        <TextField label="Objet (une phrase)" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Ex. Autoriser la relance du processus « Lire mes dépôts GitHub »" />
++        <TextAreaField label="Détails (facultatif)" rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
++      </div>
++      <div className="form-actions"><Button busy={busy} disabled={!subject.trim()} onClick={() => void createRequest()}>Créer la demande</Button></div>
++    </Panel>}
+     <Panel title="Qui approuve" description="La personne déclarée Fondateur dans l’organisation « Obsidia » de cet espace.">
+       {founder
+         ? <div className="connection-row"><div><strong>{founder.name}</strong><small>{founder.role} · {founder.service}</small></div><Badge tone="green">Déclaré</Badge></div>
+@@ -68,22 +90,11 @@ export function ApprovalsPage() {
+       </Advanced>
+     </Panel>
+ 
+-    <Panel title="Nouvelle demande d’approbation" description="Écrivez ce que vous vous apprêtez à approuver. L’empreinte de ce texte est enregistrée pour qu’il ne puisse pas changer ensuite.">
+-      <div className="form-grid">
+-        <TextField label="Objet (une phrase)" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Ex. Autoriser la relance du processus « Lire mes dépôts GitHub »" />
+-        <TextAreaField label="Détails (facultatif)" rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
+-      </div>
+-      <div className="form-actions"><Button busy={busy} disabled={!subject.trim()} onClick={() => void createRequest()}>Créer la demande</Button></div>
+-    </Panel>
+-
+-    <Panel title="Mes demandes" description="La plus récente d’abord. Une demande en attente expire au bout de 24 h.">
+-      {approvals.length === 0 ? <EmptyState title="Aucune demande" description="Créez-en une ci-dessus." /> :
+-        approvals.map((a) => <div className="approval-item" key={a.id} data-approval-id={a.id}>
+-          <div className="space-between"><strong>{a.subject}</strong><Badge tone={(STATUS[a.status] || STATUS.EXPIRED).tone}>{(STATUS[a.status] || { label: a.status }).label}</Badge></div>
+-          {a.details && <p className="muted">{a.details}</p>}
+-          <small className="muted">{a.id} · créée le {when(a.created_at)}{a.decided_at ? ` · décidée le ${when(a.decided_at)} par ${a.decided_by}` : ""}</small>
+-          {a.status === "PENDING" && <><p className="muted small">Dans le terminal, tapez :</p><code className="terminal-cmd">obsidia approuver {a.id}</code><p className="muted small">Pour refuser : <code>obsidia refuser {a.id}</code></p></>}
+-        </div>)}
+-    </Panel>
++    <Advanced title={`Historique des demandes (${doneList.length})`}>
++      {doneList.length === 0 ? <p className="muted">Aucune demande terminée.</p> : doneList.map((a) => <div className="approval-item" key={a.id} data-approval-id={a.id}>
++        <div className="space-between"><strong>{a.subject}</strong><Badge tone={(STATUS[a.status] || STATUS.EXPIRED).tone}>{(STATUS[a.status] || { label: a.status }).label}</Badge></div>
++        <small className="muted">{a.id} · créée le {when(a.created_at)}{a.decided_at ? ` · décidée le ${when(a.decided_at)} par ${a.decided_by}` : ""}</small>
++      </div>)}
++    </Advanced>
+   </>;
+ }
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/CapabilityMatrixPage.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/CapabilityMatrixPage.tsx
+index 1850513..1dfc1d7 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/CapabilityMatrixPage.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/CapabilityMatrixPage.tsx
+@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
+ import { useLoad } from "../lib/useLoad";
+ import { Badge, EmptyState, EvidenceButton, InlineNotice, Loading, PageHeader, Panel } from "../components/ui";
+ import { BuildModules } from "../components/BuildModules";
++import { ConvergencePanel } from "../components/ConvergencePanel";
+ 
+ type Capability = { id: string; domain: string; capability: string; status_in_P1: string; client_access: string; evidence_observed: string; limit: string; source_documents: string; operational_authorization: string };
+ type Matrix = { source: string; sha256: string; status_date: string; production_authorization: string; counts: Record<string, number>; capabilities: Capability[] };
+@@ -55,6 +56,7 @@ export function CapabilityMatrixPage() {
+         </div>}
+       </li>)}</ul>
+     </Panel>
++    <ConvergencePanel />
+     <BuildModules />
+     <p className="muted small">Source : {data.source} · empreinte SHA-256 {data.sha256.slice(0, 16)}…</p>
+   </>;
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/DecisionsPage.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/DecisionsPage.tsx
+index 09b88d3..5ea7a77 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/DecisionsPage.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/DecisionsPage.tsx
+@@ -14,6 +14,11 @@ const OPERATIONS: Array<{ value: string; label: string }> = [
+   { value: "UPDATE_TARGET_FROM_SOURCE", label: "Modifier une cible à partir d’une source" },
+   { value: "WORLD_ACTION", label: "Agir sur le monde réel" },
+ ];
++const OP_HELP: Record<string, string> = {
++  CREATE_TARGET_FROM_SOURCE: "Je veux créer quelque chose à partir d’une source (ex. un fichier à partir d’un modèle).",
++  UPDATE_TARGET_FROM_SOURCE: "Je veux modifier quelque chose qui existe déjà, à partir d’une source.",
++  WORLD_ACTION: "Je veux faire une action réelle (envoyer, publier, payer…). La plus sensible.",
++};
+ const opLabel = (value?: string) => OPERATIONS.find((o) => o.value === value)?.label || value || "Opération";
+ 
+ const RAILS: Record<string, { name: string; text: Record<string, string> }> = {
+@@ -72,9 +77,9 @@ export function DecisionsPage() {
+     finally { setBusy(false); }
+   }
+ 
+-  async function ask() {
+-    setBusy(true); setError(""); setAttempt(null);
+-    try { setAttempt(await post<Attempt>("/api/governed/execute-attempt", { operation })); audit.refresh(); }
++  async function ask(op: string) {
++    setOperation(op); setBusy(true); setError(""); setAttempt(null);
++    try { setAttempt(await post<Attempt>("/api/governed/execute-attempt", { operation: op })); audit.refresh(); }
+     catch (reason) { setError(friendlyError(reason, "La demande a échoué.")); }
+     finally { setBusy(false); }
+   }
+@@ -99,10 +104,10 @@ export function DecisionsPage() {
+     <FormError>{error}</FormError>
+ 
+     <Panel title="Faire une demande au noyau" description="La demande passe par la vraie porte d’entrée du noyau. Aucune opération n’est exécutée.">
+-      <div className="process-bar">
+-        <SelectField label="Que voulez-vous demander ?" value={operation} onChange={(e) => setOperation(e.target.value)}>{OPERATIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
+-        <div className="inline-action"><Button busy={busy} onClick={() => void ask()}>Demander au noyau</Button></div>
+-      </div>
++      <div className="grid grid-3">{OPERATIONS.map((o) => <article className="app-card" key={o.value}>
++        <div className="app-name">{o.label}</div><p className="muted small">{OP_HELP[o.value]}</p>
++        <div className="app-state"><span /><Button busy={busy && operation === o.value} disabled={busy} onClick={() => void ask(o.value)}>Demander au noyau</Button></div>
++      </article>)}</div>
+       {verdict && <div className="decision-card">
+         <div className="space-between"><strong>Réponse du noyau</strong><Badge tone={tone(verdict.status)}>{verdict.status === "HOLD" ? "HOLD · en attente" : verdict.status}</Badge></div>
+         <p className="muted">{opLabel(operation)}</p>
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/GovernancePage.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/GovernancePage.tsx
+index ea459aa..df9eb72 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/GovernancePage.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/GovernancePage.tsx
+@@ -1,2 +1,2 @@
+-import{useLoad}from"../lib/useLoad";import{BackupPanel}from"../components/BackupPanel";import{Badge,Button,EvidenceButton,Loading,PageHeader,Panel}from"../components/ui";
+-export function GovernancePage(){const snap=useLoad<Record<string,unknown>>('/api/constitutional');const native=useLoad<Record<string,unknown>>('/api/lab/smoke-matrix');if(snap.loading||native.loading)return <Loading/>;return <><PageHeader eyebrow="SÉCURITÉ" title="Sécurité et preuves" help={{"purpose": "Les garde-fous du produit, et la sauvegarde de vos données (organisations, processus, missions).", "steps": ["Lisez l’état des garde-fous.", "Faites une sauvegarde de vos données avant un gros changement.", "Restaurez-la si besoin (une confirmation est demandée)."]}} description="Ce qui garantit que rien ne s’exécute sans validation. Cette page est en lecture seule."/><div className="grid grid-2"><Panel title="Garanties en vigueur"><div className="stack">{[["Qui décide","Le contrôle KX108 seul"],["Cette interface","Aucun pouvoir de décision"],["Aide à la décision","Consultative uniquement"],["Règles fondamentales","Non modifiables"],["Actions réelles côté client","Désactivées"],["Mise en production","En attente (HOLD)"]].map(([a,b])=><div className="summary-row" key={a}><strong>{a}</strong><Badge tone="amber">{b}</Badge></div>)}</div></Panel><Panel title="Détails techniques" description="Pour les personnes qui veulent vérifier."><div className="row"><EvidenceButton label="Voir l’état des règles" proof={snap.data}/><EvidenceButton label="Voir les contrôles du système" proof={native.data}/></div></Panel></div><BackupPanel/><Panel title="Rappel" description="Connecter une application n’autorise pas à l’utiliser pour agir. Les opérations sensibles passent toujours par une validation."><Button variant="secondary" onClick={()=>void snap.refresh()}>Actualiser</Button></Panel></>}
++import{useLoad}from"../lib/useLoad";import{useEnvironment}from"../App";import{BackupPanel}from"../components/BackupPanel";import{Badge,Button,EvidenceButton,Loading,PageHeader,Panel}from"../components/ui";
++export function GovernancePage(){const founder=useEnvironment().environment==='FOUNDER';const snap=useLoad<Record<string,unknown>>(founder?'/api/constitutional':'');const native=useLoad<Record<string,unknown>>(founder?'/api/lab/smoke-matrix':'');if(snap.loading||native.loading)return <Loading/>;return <><PageHeader eyebrow="SÉCURITÉ" title="Sécurité et preuves" help={{"purpose": "Les garde-fous du produit, et la sauvegarde de vos données (organisations, processus, missions).", "steps": ["Lisez l’état des garde-fous.", "Faites une sauvegarde de vos données avant un gros changement.", "Restaurez-la si besoin (une confirmation est demandée)."]}} description="Ce qui garantit que rien ne s’exécute sans validation. Cette page est en lecture seule."/><div className="grid grid-2"><Panel title="Garanties en vigueur"><div className="stack">{[["Qui décide","Le contrôle KX108 seul"],["Cette interface","Aucun pouvoir de décision"],["Aide à la décision","Consultative uniquement"],["Règles fondamentales","Non modifiables"],["Actions réelles côté client","Désactivées"],["Mise en production","En attente (HOLD)"]].map(([a,b])=><div className="summary-row" key={a}><strong>{a}</strong><Badge tone="amber">{b}</Badge></div>)}</div></Panel>{founder&&<Panel title="Détails techniques" description="Pour les personnes qui veulent vérifier."><div className="row"><EvidenceButton label="Voir l’état des règles" proof={snap.data}/><EvidenceButton label="Voir les contrôles du système" proof={native.data}/></div></Panel>}</div>{founder?<BackupPanel/>:<Panel title="Sauvegarde" description="La sauvegarde couvre toute l’installation. Elle se fait depuis l’espace Fondateur."> </Panel>}<Panel title="Rappel" description="Connecter une application n’autorise pas à l’utiliser pour agir. Les opérations sensibles passent toujours par une validation."><Button variant="secondary" onClick={()=>void snap.refresh()}>Actualiser</Button></Panel></>}
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/HomePage.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/HomePage.tsx
+index 6219b01..cdc2830 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/HomePage.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/HomePage.tsx
+@@ -4,11 +4,40 @@ import { Link } from "react-router-dom";
+ import { useLoad } from "../lib/useLoad";
+ import { get } from "../lib/api";
+ import type { NovaOrganization } from "../lib/api";
+-import { Loading, PageHeader, Panel } from "../components/ui";
++import { Badge, Loading, PageHeader, Panel } from "../components/ui";
++import { missionGroup } from "../lib/missions";
+ import { useEnvironment } from "../App";
+ 
+ type Task = { to: string; title: string; text: string; done: boolean; optional?: boolean };
+ 
++type HMission = { id: string; title: string; owner: string; status: string; handoff_id: string };
++type HHandoff = { handoff_id: string; mission_id: string; tracking_state: string; instruction_json?: { objective?: string } };
++const COLS: Array<{ id: string; label: string }> = [{ id: "TODO", label: "À faire" }, { id: "DOING", label: "En cours" }, { id: "REVIEW", label: "À contrôler" }];
++const DERIVED: Record<string, string> = { todo: "TODO", ai: "DOING", check: "REVIEW", done: "DONE" };
++
++function FounderOverview() {
++  const missions = useLoad<{ missions: HMission[] }>("/api/v16/missions?environment=FOUNDER");
++  const handoffs = useLoad<{ handoffs: HHandoff[] }>("/api/gateway/handoffs");
++  const approvals = useLoad<{ approvals: Array<{ id: string; subject: string; status: string }> }>("/api/v16/approvals?environment=FOUNDER");
++  if ((missions.loading && !missions.data) || (handoffs.loading && !handoffs.data)) return null;
++  const mine = missions.data?.missions || [];
++  const linked = new Set(mine.map((m) => m.handoff_id).filter(Boolean));
++  const loose = (handoffs.data?.handoffs || []).filter((h) => !linked.has(h.handoff_id));
++  const items = [
++    ...mine.map((m) => ({ key: m.id, title: m.title, status: m.status, who: m.owner })),
++    ...loose.map((h) => ({ key: h.handoff_id, title: h.instruction_json?.objective?.slice(0, 80) || h.mission_id, status: DERIVED[missionGroup(h.tracking_state)], who: "confiée à une IA" })),
++  ];
++  const pending = (approvals.data?.approvals || []).filter((a) => a.status === "PENDING");
++  const open = items.filter((i) => i.status !== "DONE");
++  return <Panel title="Où j’en suis" description="Ce qu’il y a à faire et ce qui est en cours.">
++    <div className="overview-counts">{COLS.map((c) => <Link key={c.id} to="/projects" className="overview-count"><strong>{items.filter((i) => i.status === c.id).length}</strong><span>{c.label}</span></Link>)}
++      <Link to="/approvals" className={`overview-count ${pending.length ? "attention" : ""}`}><strong>{pending.length}</strong><span>Approbation{pending.length > 1 ? "s" : ""} à confirmer</span></Link></div>
++    {open.length === 0 && pending.length === 0 ? <p className="muted">Rien en attente. Ajoutez une mission dans « Travailler avec une IA » pour suivre ce qu’il y a à faire.</p>
++      : <ul className="task-list">{pending.slice(0, 3).map((a) => <li key={a.id}><Link className="task-item next" to="/approvals"><Circle size={20} className="task-open" /><span className="task-copy"><strong>À approuver : {a.subject}</strong><small>Confirmez-la dans le terminal.</small></span><ArrowRight size={16} className="action-arrow" /></Link></li>)}
++        {open.slice(0, 5).map((i) => <li key={i.key}><Link className="task-item" to="/projects"><Circle size={20} className="task-open" /><span className="task-copy"><strong>{i.title}</strong><small>{i.who || "Sans responsable"}</small></span><Badge tone={i.status === "DOING" ? "amber" : i.status === "REVIEW" ? "blue" : "neutral"}>{COLS.find((c) => c.id === i.status)?.label}</Badge></Link></li>)}</ul>}
++  </Panel>;
++}
++
+ export function HomePage() {
+   const { environment } = useEnvironment();
+   const organization = useLoad<NovaOrganization>("/api/v13/nova");
+@@ -41,6 +70,7 @@ export function HomePage() {
+ 
+   return <>
+     <PageHeader eyebrow={environment === "FOUNDER" ? "ESPACE FONDATEUR" : "ACCUEIL"} title={`Bonjour${org?.company?.name ? ` · ${org.company.name}` : ""}`} description={doneCount === required.length ? "Tout est en place. Vous pouvez relancer vos processus ou en créer d’autres." : "Voici les premiers pas pour démarrer."} />
++    {environment === "FOUNDER" && <FounderOverview />}
+     <Panel title="Premiers pas" description={`${doneCount} sur ${required.length} étapes terminées`}>
+       <div className="progress-bar" aria-hidden="true"><div className="progress-fill" style={{ width: `${(doneCount / required.length) * 100}%` }} /></div>
+       <ul className="task-list">{tasks.map((t) => <li key={t.title}><Link className={`task-item ${t.done ? "done" : ""} ${next === t ? "next" : ""}`} to={t.to}>
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/MissionsPage.tsx b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/MissionsPage.tsx
+index 2252bd7..53b3db5 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/MissionsPage.tsx
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/pages/MissionsPage.tsx
+@@ -1,11 +1,15 @@
+-import { useMemo, useState } from "react";
+-import { Check, ClipboardCopy, ChevronRight, Plus } from "lucide-react";
++import { useEffect, useMemo, useState } from "react";
++import { useSearchParams } from "react-router-dom";
++import { ArrowLeft, ArrowRight, Check, ClipboardCopy, ChevronRight, Plus } from "lucide-react";
++import { SectionTabs } from "../components/SectionTabs";
+ import { useLoad } from "../lib/useLoad";
+ import { post } from "../lib/api";
+ import { friendlyError } from "../lib/friendlyErrors";
+ import { Badge, Button, EmptyState, FormError, InlineNotice, Loading, PageHeader, Panel, SelectField, TextAreaField, TextField } from "../components/ui";
+ import { FounderDirectionPage } from "./FounderDirectionPage";
++import { missionGroup } from "../lib/missions";
+ 
++type Mission = { id: string; title: string; details: string; owner: string; status: "TODO" | "DOING" | "REVIEW" | "DONE"; handoff_id: string; updated_at: string };
+ type Project = { project_id: string; name: string; description?: string };
+ type Finding = { code: string; severity: string; detail: string };
+ type Handoff = {
+@@ -16,7 +20,8 @@ type Handoff = {
+ };
+ 
+ const NEW_PROJECT = "__new__";
+-const TARGETS = ["Codex", "Claude", "AGY", "Hermes", "Autre IA ou outil"];
++const TARGETS = ["Qwen (local)", "Codex", "Claude", "AGY", "Hermes", "Autre IA ou outil"];
++const LOCAL_REASONS: Record<string, string> = { OLLAMA_UNREACHABLE: "Ollama n’est pas lancé sur ce PC.", NO_QWEN_MODEL_INSTALLED: "Aucun modèle Qwen n’est installé dans Ollama.", OLLAMA_NO_ANSWER: "Qwen n’a pas répondu à temps. Réessayez.", OLLAMA_EMPTY_ANSWER: "Qwen n’a rien répondu.", INSTRUCTION_TOO_LONG: "La consigne est trop longue pour Qwen local." };
+ const STATE: Record<string, { label: string; tone: "neutral" | "blue" | "amber" | "green" }> = {
+   INSTRUCTION_PREPARED: { label: "Instruction prête", tone: "blue" },
+   INSTRUCTION_EXPORTED: { label: "Instruction copiée", tone: "blue" },
+@@ -25,6 +30,13 @@ const STATE: Record<string, { label: string; tone: "neutral" | "blue" | "amber"
+   RETURN_CHECKED: { label: "Retour incomplet", tone: "amber" },
+   NATIVE_VALIDATION_REQUIRED: { label: "Retour conforme · à valider par KX108", tone: "green" },
+ };
++const BOARD = [
++  { id: "TODO", title: "À faire", hint: "Ce qu’il y a à faire pour le projet." },
++  { id: "DOING", title: "En cours", hint: "Ce sur quoi on travaille maintenant, y compris chez une IA." },
++  { id: "REVIEW", title: "À contrôler", hint: "Le travail est rendu : il reste à le relire." },
++  { id: "DONE", title: "Terminées", hint: "Marquées terminées par vous. Cela n’atteste rien : KX108 décide." },
++] as const;
++const DERIVED: Record<string, string> = { todo: "TODO", ai: "DOING", check: "REVIEW", done: "DONE" };
+ const STEPS = ["Objectif", "Instruction", "Retour de l’IA", "Résumé"];
+ 
+ const RESPONSE_FORMAT = `
+@@ -65,6 +77,12 @@ const slug = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g,
+ export function MissionsPage() {
+   const projects = useLoad<{ projects: Project[] }>("/api/projects");
+   const handoffs = useLoad<{ handoffs: Handoff[] }>("/api/gateway/handoffs");
++  const missions = useLoad<{ missions: Mission[] }>("/api/v16/missions?environment=FOUNDER");
++  const local = useLoad<{ reachable: boolean; model: string | null }>("/api/v16/guide/status");
++  const [linkId, setLinkId] = useState("");
++  const [showForm, setShowForm] = useState(false);
++  const [mTitle, setMTitle] = useState(""); const [mDetails, setMDetails] = useState(""); const [mOwner, setMOwner] = useState("");
++  const [view, setView] = useState<"board" | "wizard">("board");
+   const [step, setStep] = useState(1);
+   const [current, setCurrent] = useState<Handoff | null>(null);
+   const [projectId, setProjectId] = useState("");
+@@ -94,6 +112,7 @@ export function MissionsPage() {
+     }
+     const missionId = `M-${slug(title)}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`;
+     const result = await post<{ handoff: Handoff }>("/api/gateway/prepare", { project_id: id, mission_id: missionId, agent_target: target, objective: objective.trim() });
++    if (linkId) { await post(`/api/v16/missions/${encodeURIComponent(linkId)}`, { environment: "FOUNDER", handoff_id: result.handoff.handoff_id, status: "DOING" }); setLinkId(""); missions.refresh(); }
+     setCurrent(result.handoff); setStep(2); handoffs.refresh();
+   }, "Préparation impossible.");
+ 
+@@ -109,6 +128,17 @@ export function MissionsPage() {
+     await copyText((exported.txt || "") + RESPONSE_FORMAT, "Instruction copiée. Collez-la dans votre IA (Codex, Claude, AGY…).");
+   }, "Export impossible.");
+ 
++  const sendLocal = () => run(async () => {
++    if (!current) return;
++    setNotice("Qwen travaille… (de quelques secondes à quelques minutes sur ce PC)");
++    const res = await post<{ ok: boolean; answer?: string; reason?: string }>("/api/v16/missions/run-local", { instruction: (current.instruction_txt || "") + RESPONSE_FORMAT });
++    if (!res.ok || !res.answer) throw new Error(LOCAL_REASONS[res.reason || ""] || "Qwen n’a pas pu répondre.");
++    await post(`/api/gateway/${encodeURIComponent(current.handoff_id)}/declare-transmission`, {});
++    const imported = await post<{ handoff: Handoff }>(`/api/gateway/${encodeURIComponent(current.handoff_id)}/import-return`, { returned_payload: extractReturnPayload(res.answer) });
++    setCurrent(imported.handoff); setStep(4); handoffs.refresh();
++    setNotice("Réponse reçue de Qwen (local), sans copier-coller. Elle n’est pas attestée : lisez le contrôle ci-dessous.");
++  }, "L’envoi à Qwen a échoué.");
++
+   const declareSent = () => run(async () => {
+     if (!current) return;
+     const result = await post<{ handoff: Handoff }>(`/api/gateway/${encodeURIComponent(current.handoff_id)}/declare-transmission`, {});
+@@ -121,19 +151,63 @@ export function MissionsPage() {
+     setCurrent(result.handoff); setReply(""); setStep(4); handoffs.refresh();
+   }, "Analyse impossible.");
+ 
+-  function open(h: Handoff) { setCurrent(h); setStep(stepFor(h.tracking_state)); setError(""); setNotice(""); }
++  function open(h: Handoff) { setView("wizard"); setCurrent(h); setStep(stepFor(h.tracking_state)); setError(""); setNotice(""); }
++  const createMission = () => run(async () => {
++    await post("/api/v16/missions", { environment: "FOUNDER", title: mTitle.trim(), details: mDetails.trim(), owner: mOwner.trim() });
++    setMTitle(""); setMDetails(""); setMOwner(""); setShowForm(false); missions.refresh(); setNotice("Mission ajoutée dans « À faire ».");
++  }, "Création impossible.");
++  const moveMission = (m: Mission, status: string) => run(async () => { await post(`/api/v16/missions/${encodeURIComponent(m.id)}`, { environment: "FOUNDER", status }); missions.refresh(); }, "Changement impossible.");
++  function delegate(m: Mission) { setLinkId(m.id); setCurrent(null); setStep(1); setTitle(m.title); setObjective(m.details || m.title); setError(""); setNotice(""); setView("wizard"); }
++  function startNew() { setView("wizard"); restart(); }
++  const [params, setParams] = useSearchParams();
++  const wanted = params.get("delegate");
++  useEffect(() => {
++    if (!wanted || !missions.data) return;
++    const m = missions.data.missions.find((x) => x.id === wanted);
++    if (m) delegate(m);
++    setParams({}, { replace: true });
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [wanted, missions.data]);
+   function restart() { setCurrent(null); setStep(1); setTitle(""); setObjective(""); setReply(""); setError(""); setNotice(""); }
+ 
+-  if ((projects.loading && !projects.data) || (handoffs.loading && !handoffs.data)) return <Loading label="Chargement des missions…" />;
++  if ((projects.loading && !projects.data) || (handoffs.loading && !handoffs.data) || (missions.loading && !missions.data)) return <Loading label="Chargement des missions…" />;
+   const verification = current?.verification;
+   const blocking = (verification?.findings || []).filter((f) => f.severity === "BLOCKING");
+   const payloadSummary = String((current?.returned_payload?.summary as string | undefined) || "").trim();
+   const ready = (projectId && projectId !== NEW_PROJECT ? true : newProject.trim().length > 0) && title.trim() && objective.trim();
+ 
+   return <>
++    <SectionTabs group="ia" />
+     <PageHeader eyebrow="ESPACE FONDATEUR" title="Missions" help={{"purpose": "Une mission, c’est un travail que vous confiez à une IA (Codex, Claude, AGY…). Obsidia prépare la consigne, puis vérifie le compte rendu que l’IA vous rend. Il ne pilote aucune IA à votre place.", "steps": ["Décrivez le travail voulu.", "Copiez la consigne préparée et donnez-la à l’IA, dans son propre outil.", "Collez ici ce que l’IA a répondu.", "Lisez le contrôle : Obsidia signale ce qui manque ou ne tient pas."], "note": "Le contrôle n’est pas une validation : la décision finale appartient au noyau KX108."}} description="Confiez un travail à une IA (Codex, Claude, AGY…), puis importez son retour pour le vérifier. Obsidia prépare et contrôle ; il ne pilote aucune session à votre place." action={step > 1 ? <Button variant="ghost" onClick={restart}><Plus size={14} />Nouvelle mission</Button> : undefined} />
+     {notice && <InlineNotice tone="success">{notice}</InlineNotice>}<FormError>{error}</FormError>
+ 
++    {view === "board" ? <>
++      <div className="board-actions"><Button variant="secondary" onClick={() => startNew()}>Confier un travail à une IA</Button><Button onClick={() => setShowForm(!showForm)}><Plus size={15} />Nouvelle mission</Button></div>
++      {showForm && <Panel title="Nouvelle mission" description="Décrivez ce qu’il y a à faire, en une phrase. Le reste est facultatif.">
++        <div className="form-grid"><TextField label="Titre de la mission" value={mTitle} onChange={(e) => setMTitle(e.target.value)} placeholder="Ex. Brancher Brody au guide" /><TextField label="Qui s’en occupe (facultatif)" value={mOwner} onChange={(e) => setMOwner(e.target.value)} placeholder="Ex. moi, Codex, Claude…" /></div>
++        <TextAreaField label="Détails (facultatif)" rows={2} value={mDetails} onChange={(e) => setMDetails(e.target.value)} />
++        <div className="form-actions"><Button variant="ghost" onClick={() => setShowForm(false)}>Annuler</Button><Button busy={busy} disabled={!mTitle.trim()} onClick={() => void createMission()}>Ajouter</Button></div>
++      </Panel>}
++      {list.length === 0 && (missions.data?.missions || []).length === 0 && !showForm && <Panel><EmptyState title="Aucune mission pour l’instant" description="Une mission, c’est une chose à faire pour le projet. Ajoutez la première, puis déplacez-la d’une colonne à l’autre au fil de l’avancement. Vous pouvez aussi la confier à une IA." action={<Button onClick={() => setShowForm(true)}><Plus size={15} />Nouvelle mission</Button>} /></Panel>}
++      <div className="mission-board">{BOARD.map((col, ci) => {
++        const mine = (missions.data?.missions || []).filter((m) => m.status === col.id);
++        const linkedIds = new Set((missions.data?.missions || []).map((m) => m.handoff_id).filter(Boolean));
++        const orphans = list.filter((h) => !linkedIds.has(h.handoff_id) && DERIVED[missionGroup(h.tracking_state)] === col.id);
++        const count = mine.length + orphans.length;
++        return <section className="board-col" key={col.id} aria-label={col.title}><div className="board-col-head"><strong>{col.title}</strong><Badge tone={count ? "amber" : "neutral"}>{count}</Badge></div><p className="muted small">{col.hint}</p>
++          {mine.map((m) => { const h = list.find((x) => x.handoff_id === m.handoff_id); return <article className="app-card" key={m.id}>
++            <div className="app-name">{m.title}</div>{m.owner && <div className="app-family">{m.owner}</div>}{m.details && <p className="muted small">{m.details.slice(0, 120)}</p>}
++            {h && <div><Badge tone={(STATE[h.tracking_state] || STATE.RETURN_IMPORTED).tone}>IA · {(STATE[h.tracking_state] || STATE.RETURN_IMPORTED).label}</Badge></div>}
++            <div className="mission-actions">
++              {ci > 0 && <Button variant="ghost" aria-label="Reculer" onClick={() => void moveMission(m, BOARD[ci - 1].id)}><ArrowLeft size={14} /></Button>}
++              {h ? <Button variant="secondary" onClick={() => open(h)}>Voir l’IA</Button> : <Button variant="secondary" onClick={() => delegate(m)}>Confier à une IA</Button>}
++              {ci < BOARD.length - 1 ? <Button variant="ghost" aria-label="Avancer" onClick={() => void moveMission(m, BOARD[ci + 1].id)}><ArrowRight size={14} /></Button> : <Button variant="ghost" onClick={() => void moveMission(m, "ARCHIVED")}>Archiver</Button>}
++            </div></article>; })}
++          {orphans.map((h) => <article className="app-card" key={h.handoff_id}><div className="app-name">{h.instruction_json?.objective ? h.instruction_json.objective.slice(0, 90) : h.mission_id}</div><div className="app-family">Travail confié à l’IA · {projectName(h.project_id)} · {h.agent_target} · {h.mission_id}</div><div className="app-state"><Badge tone={(STATE[h.tracking_state] || STATE.RETURN_IMPORTED).tone}>{(STATE[h.tracking_state] || STATE.RETURN_IMPORTED).label}</Badge><Button variant="secondary" onClick={() => open(h)}>Ouvrir<ChevronRight size={14} /></Button></div></article>)}
++          {count === 0 && <p className="muted small board-empty">Rien ici.</p>}</section>;
++      })}</div>
++    </> : <>
++      <button type="button" className="guide-back" onClick={() => { setView("board"); restart(); }}>← Retour à mes missions</button>
+     <Panel>
+       <ol className="mission-steps">{STEPS.map((label, i) => <li key={label} className={`mission-step ${step === i + 1 ? "current" : ""} ${step > i + 1 ? "done" : ""}`}><span className="wizard-num">{step > i + 1 ? <Check size={14} /> : i + 1}</span>{label}</li>)}</ol>
+ 
+@@ -155,7 +229,7 @@ export function MissionsPage() {
+       {step === 2 && current && <div className="stack">
+         <p className="muted">Mission <strong>{current.mission_id}</strong> pour <strong>{current.agent_target}</strong>. Copiez ce texte, collez-le dans l’IA choisie, et laissez-la travailler.</p>
+         <TextAreaField label="Instruction (avec le format de réponse attendu)" readOnly rows={12} value={(current.instruction_txt || "") + RESPONSE_FORMAT} />
+-        <div className="form-actions"><Button variant="secondary" busy={busy} onClick={() => void copyInstruction()}><ClipboardCopy size={14} />Copier l’instruction</Button><Button busy={busy} onClick={() => void declareSent()}>Je l’ai envoyée à l’IA<ChevronRight size={14} /></Button></div>
++        <div className="form-actions">{local.data?.reachable && local.data.model && <Button busy={busy} onClick={() => void sendLocal()}>Envoyer directement à Qwen (local)</Button>}<Button variant="secondary" busy={busy} onClick={() => void copyInstruction()}><ClipboardCopy size={14} />Copier l’instruction</Button><Button busy={busy} onClick={() => void declareSent()}>Je l’ai envoyée à l’IA<ChevronRight size={14} /></Button></div>
+       </div>}
+ 
+       {step === 3 && current && <div className="stack">
+@@ -176,12 +250,7 @@ export function MissionsPage() {
+       </div>}
+     </Panel>
+ 
+-    <Panel title="Missions précédentes" description="Cliquez sur une mission pour la reprendre ou relire son résumé.">
+-      {list.length === 0 ? <EmptyState title="Aucune mission" description="Votre première mission apparaîtra ici." /> :
+-        <ul className="cap-list">{list.map((h) => <li key={h.handoff_id} className="cap-item"><button type="button" className="cap-head" onClick={() => open(h)}>
+-          <span className="cap-main"><strong>{h.mission_id}</strong><small>{projectName(h.project_id)} · {h.agent_target}{h.instruction_json?.objective ? ` · ${h.instruction_json.objective.slice(0, 80)}` : ""}</small></span>
+-          <Badge tone={(STATE[h.tracking_state] || STATE.RETURN_IMPORTED).tone}>{(STATE[h.tracking_state] || STATE.RETURN_IMPORTED).label}</Badge></button></li>)}</ul>}
+-    </Panel>
++    </>}
+ 
+     <details className="advanced-block"><summary>Options avancées : projets, ressources, campagnes</summary>
+       <FounderDirectionPage embedded />
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/styles.css b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/styles.css
+index 41fb4b4..7a56a91 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/styles.css
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/src/styles.css
+@@ -1,143 +1,290 @@
+-
+-:root{font-family:"DM Sans",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#e9e9eb;background:#101114;font-synthesis:none;text-rendering:optimizeLegibility;font-optical-sizing:auto;font-weight:400;--bg:#101114;--panel:#17181d;--panel-raised:#1d1f25;--border:#2a2c34;--muted:#989aa4;--soft:#c4c6cf;--gold:#d8b15c;--green:#32c69a;--blue:#85abff;--red:#f1867c;--amber:#eab966;--side:244px}*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:var(--bg)}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.product-shell{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);background:#141519;border-right:1px solid var(--border);padding:22px 14px;display:flex;flex-direction:column;z-index:20}.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 26px}.brand-mark{width:37px;height:37px;border:1px solid #6d582f;border-radius:11px;display:grid;place-items:center;color:#fff4d6;font-family:Manrope,sans-serif;font-size:19px;font-weight:800;background:linear-gradient(150deg,#27241d,#17181b)}.brand-mark span{color:var(--gold)}.brand strong{font-family:Manrope,sans-serif;letter-spacing:.13em;font-size:13px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.environment-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#1a1b20;border:1px solid #282a32;border-radius:10px;margin-bottom:27px}.environment-switch button{border:0;background:transparent;color:var(--muted);border-radius:7px;padding:9px 5px;font-size:12px}.environment-switch button.selected{background:#28251e;color:#f1d18a;box-shadow:inset 0 0 0 1px #544729}.sidebar-section-label{padding:0 10px 9px;color:#777984;font-size:9px;letter-spacing:.13em;font-weight:700}.primary-nav{display:grid;gap:4px}.nav-link{height:42px;padding:0 11px;border:1px solid transparent;border-radius:8px;display:flex;align-items:center;gap:12px;color:#a9abb3;font-size:12.5px;transition:background .16s,color .16s}.nav-link:hover{background:#1d1e23;color:#efeff1}.nav-link.active{background:#21211f;border-color:#39352a;color:#f2d795}.nav-link.active svg{color:var(--gold)}.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding:16px 9px 0}.sidebar-status{display:flex;gap:10px;align-items:center}.status-indicator{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px #eab9665a}.sidebar-status strong{font-size:11px;display:block}.sidebar-status small{color:var(--muted);font-size:10px;display:block;margin-top:3px}.sidebar-version{color:#70727c;font-size:10px;margin:17px 0 0}.main-area{margin-left:var(--side);min-height:100vh}.topbar{height:62px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#111216;position:sticky;top:0;z-index:10}.breadcrumbs{display:flex;align-items:center;gap:10px;color:#8f919a;font-size:12px}.breadcrumbs strong{color:#e5e5e8;font-weight:500}.crumb-sep{color:#454750}.topbar-actions{display:flex;align-items:center;gap:22px}.security-label{display:flex;align-items:center;gap:7px;font-size:10px;color:#9da798}.security-label svg{color:var(--green)}.topbar-profile{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#9d9fa8}.avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#27272c;border:1px solid #3a3b42;color:#ddd;font-size:11px}.page-content{max-width:1500px;margin:0 auto;padding:35px 36px 64px}.page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:27px}.page-header h1{font-family:Manrope,sans-serif;font-size:26px;line-height:1.2;letter-spacing:-.03em;margin:4px 0 8px;color:#f1f0ef}.page-header p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.65;max-width:750px}.eyebrow{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#b89a5a;font-weight:700}.page-header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;margin:0 0 16px}.panel-content{padding:20px}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin:0 0 18px}.panel-head h2{font-family:Manrope,sans-serif;font-size:14px;letter-spacing:-.01em;margin:0 0 6px}.panel-head p{font-size:11.5px;line-height:1.55;color:var(--muted);margin:0}.grid{display:grid;gap:15px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}.stack{display:grid;gap:12px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.space-between{display:flex;align-items:center;justify-content:space-between;gap:12px}.stat-card{padding:17px;border:1px solid var(--border);border-radius:10px;background:linear-gradient(140deg,#1c1d22,#18191e)}.stat-value{font-family:Manrope,sans-serif;font-size:23px;font-weight:700}.stat-label{color:var(--muted);font-size:10.5px;margin-top:5px}.metric-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:17px}.button{min-height:36px;border-radius:8px;padding:8px 12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:11.5px;font-weight:600;transition:background .15s,border .15s,color .15s}.button:disabled{opacity:.55;cursor:not-allowed}.button-primary{background:#d8b15c;color:#181711}.button-primary:hover:not(:disabled){background:#e8c878}.button-secondary{background:#22242a;border-color:#363842;color:#dedee2}.button-secondary:hover:not(:disabled){background:#2b2d35;border-color:#4a4c56}.button-ghost{background:transparent;border-color:#353741;color:#c5c6cd}.button-ghost:hover:not(:disabled){background:#24252c}.button-danger{background:#321f20;border-color:#623234;color:#f39d93}.button-danger:hover:not(:disabled){background:#462728}.icon-button{width:33px;height:33px;border:1px solid #363842;border-radius:8px;background:#1b1c21;color:#bfc0c6;display:grid;place-items:center}.field{display:grid;gap:7px;min-width:0}.field-label{font-size:10.5px;color:#c4c5cc;display:flex;align-items:center;gap:7px}.field input,.field select,.field textarea,.control{width:100%;border:1px solid #33353e;border-radius:8px;background:#111216;color:#e9e9ec;padding:10px 11px;font-size:11.5px;outline:none;min-height:37px}.field textarea{min-height:84px;resize:vertical;line-height:1.5}.field input:focus,.field select:focus,.field textarea:focus,.control:focus{border-color:#9c824e;box-shadow:0 0 0 3px #d8b15c1a}.field input::placeholder,.field textarea::placeholder{color:#686a74}.field select{appearance:none;padding-right:30px}.select-wrap{position:relative}.select-wrap>svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#90929a;pointer-events:none}.help-tip{display:inline-flex;color:#777a84}.form-error{color:#f18a83;font-size:10.5px;line-height:1.5}.field-hint{color:#82848e;font-size:10px;line-height:1.55}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form-grid .span-2{grid-column:span 2}.form-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:5px}.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 8px;font-size:9px;letter-spacing:.02em;white-space:nowrap;border:1px solid transparent}.badge-dot{width:5px;height:5px;border-radius:50%;background:currentColor}.badge-neutral{background:#24252b;color:#b2b4bc;border-color:#34363f}.badge-green{background:#142a25;color:#68d6b3;border-color:#254d40}.badge-amber{background:#302719;color:#eac573;border-color:#574727}.badge-red{background:#321e20;color:#ed938d;border-color:#593033}.badge-blue{background:#1b2535;color:#a7c1ff;border-color:#344664}.notice{border-radius:9px;border:1px solid #333640;padding:11px 12px;display:flex;align-items:flex-start;gap:9px;font-size:11px;line-height:1.55}.notice>svg{flex:none;margin-top:1px}.notice-info{background:#19202a;border-color:#303f51;color:#bfcee2}.notice-info svg{color:#92b6ee}.notice-success{background:#14241f;border-color:#2a493d;color:#b6dfcf}.notice-success svg{color:#5bd1a6}.notice-warning{background:#282216;border-color:#514327;color:#e6d1a2}.notice-warning svg{color:var(--amber)}.notice-error{background:#2a1c1d;border-color:#573032;color:#efb6b1}.notice-error svg{color:var(--red)}.loading{display:flex;align-items:center;justify-content:center;gap:9px;color:#a7a9b1;padding:28px 8px;font-size:11.5px}.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.empty-state{text-align:center;padding:35px 16px;color:var(--muted)}.empty-icon{margin:0 auto 11px;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid #353741;background:#202127;color:#b9a16d}.empty-state h3{margin:0 0 6px;color:#e4e4e7;font-size:13px}.empty-state p{margin:0 auto 15px;max-width:400px;font-size:11px;line-height:1.6}.divider{height:1px;background:var(--border);margin:15px 0}.muted{color:var(--muted)}.small{font-size:10px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px}.modal-backdrop{position:fixed;inset:0;background:#050609bd;z-index:50;display:grid;place-items:center;padding:20px}.modal{max-height:min(90vh,900px);overflow:auto;width:min(760px,100%);background:#18191e;border:1px solid #41434d;border-radius:14px;box-shadow:0 24px 80px #0008;padding:22px}.modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:19px}.modal-header h2{font-family:Manrope,sans-serif;font-size:18px;margin:5px 0}.evidence-code{white-space:pre-wrap;word-break:break-word;background:#101114;border:1px solid var(--border);border-radius:9px;color:#c2c5ce;padding:13px;font-size:10px;line-height:1.55;max-height:60vh;overflow:auto}.app-card{background:#1a1b20;border:1px solid #2e3038;border-radius:10px;padding:15px;display:flex;flex-direction:column;gap:11px;min-height:150px}.app-card:hover{border-color:#51472f;transform:translateY(-1px)}.app-brand{display:flex;align-items:center;gap:11px}.app-logo{width:32px;height:32px;object-fit:contain;background:#fff;border-radius:8px;padding:5px}.app-name{font-size:12px;font-weight:700}.app-family{font-size:9.5px;color:var(--muted);margin-top:3px}.app-state{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}.tab-list{display:flex;gap:6px;border-bottom:1px solid var(--border);margin:-4px 0 18px;padding-bottom:10px;overflow-x:auto}.tab-button{border:1px solid transparent;border-radius:7px;padding:8px 10px;background:transparent;color:#9698a2;font-size:10.5px;white-space:nowrap}.tab-button.active{background:#27251f;border-color:#51452a;color:#efd18d}.connection-row,.data-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #292b32}.connection-row:last-child,.data-row:last-child{border-bottom:0}.connection-primary{min-width:0}.connection-primary strong,.data-row strong{display:block;font-size:11.5px}.connection-primary small,.data-row small{display:block;color:var(--muted);font-size:9.5px;margin-top:4px}.selection-list{display:grid;gap:7px}.selection-item{display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid #30323a;background:#1b1c22;border-radius:8px}.selection-item input{margin-top:3px;accent-color:var(--gold)}.selection-item strong{display:block;font-size:10.5px}.selection-item small{display:block;color:var(--muted);margin-top:4px;line-height:1.45;font-size:9.5px}.workflow-page{height:calc(100vh - 130px);min-height:630px;display:flex;flex-direction:column}.workflow-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.workflow-canvas{flex:1;background:#141519;border:1px solid var(--border);border-radius:11px;overflow:hidden}.react-flow__node-default{background:#1d1f24!important;color:#e9e9ed!important;border:1px solid #494b55!important;border-radius:9px!important;min-width:180px!important;padding:12px!important;font:500 11px "DM Sans",sans-serif!important;box-shadow:0 6px 20px #0004}.react-flow__edge-path{stroke:#82724e!important;stroke-width:1.5!important}.react-flow__controls button{background:#22242a!important;fill:#d7d8dd!important;border-bottom:1px solid #34363f!important}.react-flow__minimap{background:#17181d!important}.mobile-menu,.mobile-scrim{display:none}
+-
+-@media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.page-content{padding:28px 24px 50px}.topbar{padding:0 24px}}
+-@media(max-width:760px){:root{--side:270px}.sidebar{transform:translateX(-100%);transition:transform .2s}.mobile-nav-open .sidebar{transform:translateX(0)}.mobile-scrim{display:block;position:fixed;inset:0;border:0;background:#0008;z-index:15}.main-area{margin:0}.mobile-menu{display:grid}.topbar{height:56px;padding:0 15px;gap:10px}.breadcrumbs{margin-right:auto}.topbar-actions{gap:10px}.security-label span{display:none}.page-content{padding:24px 15px 42px}.page-header{align-items:flex-start;flex-direction:column;margin-bottom:20px;gap:13px}.page-header h1{font-size:22px}.metric-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2,.grid-3,.grid-4,.form-grid{grid-template-columns:1fr}.form-grid .span-2{grid-column:auto}.panel-content{padding:15px}.workflow-page{height:calc(100vh - 125px);min-height:560px}.modal{padding:17px}.connection-row{align-items:flex-start}}
+-
+-.selection-item{display:flex;align-items:center;justify-content:space-between;gap:12px}.selection-label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.selection-label>span{display:grid;gap:4px}.selection-label small{color:var(--muted);font-size:10px}.workflow-toolbar{display:grid;grid-template-columns:1fr 1.1fr 1.4fr auto;align-items:end;gap:10px;margin-bottom:15px}.project-select{display:grid;width:100%;text-align:left;gap:4px;padding:12px;border:1px solid var(--border);border-radius:8px;background:#111216;color:#e9e9eb}.project-select.active{border-color:#9c824e;background:#24211a}.project-select small{color:var(--muted)}
+-@media(max-width:900px){.workflow-toolbar{grid-template-columns:1fr 1fr}.workflow-toolbar .button{grid-column:span 2}}
+-.composition-create { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:12px; align-items:end; }
+-.composition-list { display:grid; gap:8px; margin-top:14px; }
+-@media (max-width: 900px) { .composition-create { grid-template-columns:1fr; } }
+-
+-/* ---- Phase 1 : simplification (connexions, assistant, accueil) ---- */
+-.connection-toolbar{display:flex;align-items:center;gap:12px}
+-.search-box{display:flex;align-items:center;gap:8px;background:#1a1b20;border:1px solid #2e3038;border-radius:9px;padding:0 12px;height:38px;flex:1;max-width:420px;color:#9a9ca6}
+-.search-box input{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;color:#e8e9ee;flex:1;width:100%;font:inherit;font-size:13px}
+-.app-section{display:flex;flex-direction:column;gap:10px}
+-.section-title{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:14px;font-weight:600;color:#e8e9ee}
+-.count-pill{background:#24252b;border:1px solid #34363f;border-radius:999px;padding:1px 8px;font-size:11px;color:#b2b4bc;font-weight:500}
+-.soon-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+-.soon-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px dashed #2e3038;border-radius:9px;opacity:.6;cursor:not-allowed}
+-.soon-initial{width:24px;height:24px;border-radius:6px;background:#24252b;color:#9a9ca6;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none}
+-.soon-name{flex:1;font-size:12px;color:#c9cbd3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+-.soon-tag{font-size:10px;color:#8a8c96;white-space:nowrap}
+-.wizard-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+-.wizard-step{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
+-.wizard-step-future{opacity:.55;border-style:dashed}
+-.wizard-num{flex:none;width:28px;height:28px;border-radius:50%;background:#302719;border:1px solid #574727;color:#eac573;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+-.wizard-body{flex:1;display:flex;flex-direction:column;gap:8px}
+-.wizard-body strong{font-size:14px}
+-.wizard-body p{margin:0;font-size:12px;line-height:1.55;color:#b2b4bc}
+-.wizard-link{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+-.next-steps{display:flex;gap:10px;flex-wrap:wrap}
+-.next-steps .button{text-decoration:none}
+-.action-copy{display:flex;flex-direction:column;gap:3px}
+-.action-copy strong{font-size:14px}
+-.action-copy span{font-size:12px;color:#b2b4bc;line-height:1.5}
+-.home-security{display:flex;align-items:center;gap:8px;font-size:11px;color:#8a8c96;margin-top:6px}
+-
+-input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 100px #1a1b20 inset!important;-webkit-text-fill-color:#e8e9ee!important;caret-color:#e8e9ee}
+-.step-test{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px dashed #2e3038}
+-.result-list{margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.7}
+-.result-text{margin:8px 0 0;max-height:220px;overflow:auto;background:#121317;border:1px solid #2e3038;border-radius:8px;padding:10px;font-size:11px;white-space:pre-wrap}
+-.repo-search{margin-bottom:8px}
+-.tool-hint{font-size:12px;color:#b2b4bc}
+-.quick-add{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+-.run-result{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
+-.run-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+-.run-step{padding:10px 12px;border:1px solid #2e3038;border-radius:10px;background:#16171b}
+-.run-step p{margin:4px 0 0}
+-.run-history{margin-top:10px;font-size:12px}
+-.run-history ul{margin:8px 0 0;padding-left:18px;line-height:2}
+-.process-bar{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px}
+-@media(max-width:900px){.process-bar{grid-template-columns:1fr}}
+-.step-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+-.step-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
+-.step-head{display:flex;align-items:flex-end;gap:12px}
+-.step-title{flex:1}
+-.step-num{flex:none;width:28px;height:28px;margin-bottom:6px;border-radius:50%;background:#302719;border:1px solid #574727;color:#eac573;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+-.step-actions{display:flex;gap:6px;margin-bottom:4px}
+-.icon-button.danger:hover{color:#ed938d;border-color:#593033}
+-.step-options{font-size:12px}
+-.step-options summary,.advanced-block summary{cursor:pointer;color:#b2b4bc;padding:4px 0}
+-.step-picker{display:flex;flex-direction:column;gap:8px;padding:12px;margin-bottom:12px;border:1px dashed #574727;border-radius:12px;background:#17181c}
+-.picker-list{display:flex;flex-wrap:wrap;gap:8px}
+-.picker-item{background:#24252b;border:1px solid #34363f;color:#e8e9ee;border-radius:9px;padding:9px 12px;font-size:12px;cursor:pointer}
+-.picker-item:hover{border-color:#574727;background:#2a2b32}
+-.picker-plain{color:#b2b4bc;border-style:dashed}
+-.advanced-block{margin-top:6px;padding:10px 14px;border:1px solid #2e3038;border-radius:12px}
+-.flow-preview{height:260px;margin-top:12px;border:1px solid #2e3038;border-radius:10px;overflow:hidden}
+-.disconnect-row{display:flex;justify-content:flex-end;margin-top:4px}
+-.link-button{background:none;border:0;color:#8a8c96;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px}
+-.link-button:hover{color:#ed938d}
+-.button-primary.button,a.button{display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+-.github-repo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:#1a1b20;border:1px solid #2e3038;border-radius:10px;padding:10px 12px;color:#e8e9ee;cursor:pointer;font:inherit}
+-.github-repo-row:hover,.github-repo-row.selected{border-color:#574727;background:#202127}
+-.github-repo-row .connection-primary{display:flex;flex-direction:column;gap:2px;min-width:0}
+-.github-repo-row small{color:#9a9ca6;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:520px}
+-.github-file-entry{width:100%;text-align:left}
+-.repo-search{width:100%;background:#1a1b20!important;border:1px solid #2e3038!important;border-radius:9px;padding:9px 12px!important;color:#e8e9ee;font:inherit;font-size:13px;outline:0}
+-.repo-search:focus{border-color:#574727!important}
+-.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+-.chip{background:#24252b;border:1px solid #34363f;border-radius:999px;padding:5px 12px;font-size:12px;color:#e8e9ee}
+-.person-card{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
+-.inline-action{display:flex;align-items:flex-end;gap:8px}
+-.progress-bar{height:6px;border-radius:999px;background:#24252b;overflow:hidden;margin-bottom:14px}
+-.progress-fill{height:100%;background:#d8b45a;transition:width .3s}
+-.task-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+-.task-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20;text-decoration:none;color:inherit}
+-.task-item:hover{border-color:#574727}
+-.task-item.next{border-color:#574727;background:#202127}
+-.task-item.done{opacity:.65}
+-.task-check{color:#68d6b3;flex:none}
+-.task-open{color:#8a8c96;flex:none}
+-.task-copy{flex:1;display:flex;flex-direction:column;gap:2px}
+-.task-copy strong{font-size:14px}
+-.task-copy small{font-size:12px;color:#b2b4bc}
+-.mini-steps{margin:2px 0 4px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.55;color:#b2b4bc}
+-.mini-steps a{color:#eac573;display:inline-flex;align-items:center;gap:4px}
+-.copy-box{display:flex;align-items:center;gap:8px;background:#121317;border:1px solid #2e3038;border-radius:9px;padding:6px 8px 6px 12px}
+-.copy-box code{flex:1;font-size:12px;overflow:auto;white-space:nowrap}
+-.file-pick{cursor:pointer}
+-.disconnect-row{gap:14px}
+-.nav-subsection{margin-top:14px;padding-left:14px}
+-.stat-filter{cursor:pointer;text-align:left;font:inherit;color:inherit}
+-.stat-filter.active{border-color:#574727;background:#202127}
+-.cap-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+-.cap-item{border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
+-.cap-item.open{border-color:#574727}
+-.cap-head{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+-.cap-id{flex:none;font-size:11px;color:#8a8c96;width:34px}
+-.cap-main{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+-.cap-main strong{font-size:13px}
+-.cap-main small{font-size:11px;color:#9a9ca6}
+-.cap-detail{padding:2px 14px 14px 60px;display:flex;flex-direction:column;gap:10px;font-size:12px;line-height:1.6;color:#c9cbd3}
+-.cap-detail p{margin:2px 0 0}
+-.mission-steps{list-style:none;margin:0 0 16px;padding:0;display:flex;gap:18px;flex-wrap:wrap}
+-.mission-step{display:flex;align-items:center;gap:8px;font-size:13px;color:#8a8c96}
+-.mission-step.current{color:#e8e9ee;font-weight:600}
+-.mission-step.done{color:#68d6b3}
+-.mission-step .wizard-num{margin:0;width:24px;height:24px;font-size:12px}
+-.mission-summary{margin:4px 0 0;white-space:pre-wrap;font-size:13px;line-height:1.6;color:#c9cbd3}
+-.decision-card{margin-top:14px;padding:16px;border:1px solid #574727;border-radius:12px;background:#1d1c17;display:flex;flex-direction:column;gap:6px}
+-.decision-card p{margin:0;font-size:13px;line-height:1.6}
+-.hash-code{word-break:break-all;font-size:12px}
+-.vote-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
+-
+-
+-/* Aide de page et blocs avancés */
+-.howto { background: var(--panel-raised); color: var(--soft); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 10px; padding: 12px 16px; margin: 0 0 16px; }
+-
+-.howto strong { color: #f1f0ef; }
+-.howto-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+-.howto p { margin: 6px 0; }
+-.howto ol { margin: 6px 0 4px 20px; padding: 0; }
+-.howto li { margin: 3px 0; }
+-.howto-note { color: var(--muted); font-size: 0.92em; }
+-.howto-reopen { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--gold); cursor: pointer; padding: 0 0 12px; font: inherit; font-size: 0.92em; }
+-.advanced-block { border: 1px dashed var(--border); border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; }
+-.advanced-block > summary { cursor: pointer; font-weight: 600; }
+-.advanced-body { margin-top: 12px; }
+-.approval-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+-.approval-item code.terminal-cmd { display: block; background: #0f1720; color: #e6edf3; padding: 8px 10px; border-radius: 6px; margin-top: 8px; user-select: all; }
++
++:root{font-family:"DM Sans",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#e9e9eb;background:#101114;font-synthesis:none;text-rendering:optimizeLegibility;font-optical-sizing:auto;font-weight:400;--bg:#101114;--panel:#17181d;--panel-raised:#1d1f25;--border:#2a2c34;--muted:#989aa4;--soft:#c4c6cf;--gold:#d8b15c;--green:#32c69a;--blue:#85abff;--red:#f1867c;--amber:#eab966;--side:244px}*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:var(--bg)}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.product-shell{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);background:#141519;border-right:1px solid var(--border);padding:22px 14px;display:flex;flex-direction:column;z-index:20}.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 26px}.brand-mark{width:37px;height:37px;border:1px solid #6d582f;border-radius:11px;display:grid;place-items:center;color:#fff4d6;font-family:Manrope,sans-serif;font-size:19px;font-weight:800;background:linear-gradient(150deg,#27241d,#17181b)}.brand-mark span{color:var(--gold)}.brand strong{font-family:Manrope,sans-serif;letter-spacing:.13em;font-size:13px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.environment-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#1a1b20;border:1px solid #282a32;border-radius:10px;margin-bottom:27px}.environment-switch button{border:0;background:transparent;color:var(--muted);border-radius:7px;padding:9px 5px;font-size:12px}.environment-switch button.selected{background:#28251e;color:#f1d18a;box-shadow:inset 0 0 0 1px #544729}.sidebar-section-label{padding:0 10px 9px;color:#777984;font-size:9px;letter-spacing:.13em;font-weight:700}.primary-nav{display:grid;gap:4px}.nav-link{height:42px;padding:0 11px;border:1px solid transparent;border-radius:8px;display:flex;align-items:center;gap:12px;color:#a9abb3;font-size:12.5px;transition:background .16s,color .16s}.nav-link:hover{background:#1d1e23;color:#efeff1}.nav-link.active{background:#21211f;border-color:#39352a;color:#f2d795}.nav-link.active svg{color:var(--gold)}.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding:16px 9px 0}.sidebar-status{display:flex;gap:10px;align-items:center}.status-indicator{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px #eab9665a}.sidebar-status strong{font-size:11px;display:block}.sidebar-status small{color:var(--muted);font-size:10px;display:block;margin-top:3px}.sidebar-version{color:#70727c;font-size:10px;margin:17px 0 0}.main-area{margin-left:var(--side);min-height:100vh}.topbar{height:62px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#111216;position:sticky;top:0;z-index:10}.breadcrumbs{display:flex;align-items:center;gap:10px;color:#8f919a;font-size:12px}.breadcrumbs strong{color:#e5e5e8;font-weight:500}.crumb-sep{color:#454750}.topbar-actions{display:flex;align-items:center;gap:22px}.security-label{display:flex;align-items:center;gap:7px;font-size:10px;color:#9da798}.security-label svg{color:var(--green)}.topbar-profile{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#9d9fa8}.avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#27272c;border:1px solid #3a3b42;color:#ddd;font-size:11px}.page-content{max-width:1500px;margin:0 auto;padding:35px 36px 64px}.page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:27px}.page-header h1{font-family:Manrope,sans-serif;font-size:26px;line-height:1.2;letter-spacing:-.03em;margin:4px 0 8px;color:#f1f0ef}.page-header p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.65;max-width:750px}.eyebrow{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#b89a5a;font-weight:700}.page-header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;margin:0 0 16px}.panel-content{padding:20px}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin:0 0 18px}.panel-head h2{font-family:Manrope,sans-serif;font-size:14px;letter-spacing:-.01em;margin:0 0 6px}.panel-head p{font-size:11.5px;line-height:1.55;color:var(--muted);margin:0}.grid{display:grid;gap:15px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}.stack{display:grid;gap:12px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.space-between{display:flex;align-items:center;justify-content:space-between;gap:12px}.stat-card{padding:17px;border:1px solid var(--border);border-radius:10px;background:linear-gradient(140deg,#1c1d22,#18191e)}.stat-value{font-family:Manrope,sans-serif;font-size:23px;font-weight:700}.stat-label{color:var(--muted);font-size:10.5px;margin-top:5px}.metric-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:17px}.button{min-height:36px;border-radius:8px;padding:8px 12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:11.5px;font-weight:600;transition:background .15s,border .15s,color .15s}.button:disabled{opacity:.55;cursor:not-allowed}.button-primary{background:#d8b15c;color:#181711}.button-primary:hover:not(:disabled){background:#e8c878}.button-secondary{background:#22242a;border-color:#363842;color:#dedee2}.button-secondary:hover:not(:disabled){background:#2b2d35;border-color:#4a4c56}.button-ghost{background:transparent;border-color:#353741;color:#c5c6cd}.button-ghost:hover:not(:disabled){background:#24252c}.button-danger{background:#321f20;border-color:#623234;color:#f39d93}.button-danger:hover:not(:disabled){background:#462728}.icon-button{width:33px;height:33px;border:1px solid #363842;border-radius:8px;background:#1b1c21;color:#bfc0c6;display:grid;place-items:center}.field{display:grid;gap:7px;min-width:0}.field-label{font-size:10.5px;color:#c4c5cc;display:flex;align-items:center;gap:7px}.field input,.field select,.field textarea,.control{width:100%;border:1px solid #33353e;border-radius:8px;background:#111216;color:#e9e9ec;padding:10px 11px;font-size:11.5px;outline:none;min-height:37px}.field textarea{min-height:84px;resize:vertical;line-height:1.5}.field input:focus,.field select:focus,.field textarea:focus,.control:focus{border-color:#9c824e;box-shadow:0 0 0 3px #d8b15c1a}.field input::placeholder,.field textarea::placeholder{color:#686a74}.field select{appearance:none;padding-right:30px}.select-wrap{position:relative}.select-wrap>svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#90929a;pointer-events:none}.help-tip{display:inline-flex;color:#777a84}.form-error{color:#f18a83;font-size:10.5px;line-height:1.5}.field-hint{color:#82848e;font-size:10px;line-height:1.55}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form-grid .span-2{grid-column:span 2}.form-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:5px}.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 8px;font-size:9px;letter-spacing:.02em;white-space:nowrap;border:1px solid transparent}.badge-dot{width:5px;height:5px;border-radius:50%;background:currentColor}.badge-neutral{background:#24252b;color:#b2b4bc;border-color:#34363f}.badge-green{background:#142a25;color:#68d6b3;border-color:#254d40}.badge-amber{background:#302719;color:#eac573;border-color:#574727}.badge-red{background:#321e20;color:#ed938d;border-color:#593033}.badge-blue{background:#1b2535;color:#a7c1ff;border-color:#344664}.notice{border-radius:9px;border:1px solid #333640;padding:11px 12px;display:flex;align-items:flex-start;gap:9px;font-size:11px;line-height:1.55}.notice>svg{flex:none;margin-top:1px}.notice-info{background:#19202a;border-color:#303f51;color:#bfcee2}.notice-info svg{color:#92b6ee}.notice-success{background:#14241f;border-color:#2a493d;color:#b6dfcf}.notice-success svg{color:#5bd1a6}.notice-warning{background:#282216;border-color:#514327;color:#e6d1a2}.notice-warning svg{color:var(--amber)}.notice-error{background:#2a1c1d;border-color:#573032;color:#efb6b1}.notice-error svg{color:var(--red)}.loading{display:flex;align-items:center;justify-content:center;gap:9px;color:#a7a9b1;padding:28px 8px;font-size:11.5px}.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.empty-state{text-align:center;padding:35px 16px;color:var(--muted)}.empty-icon{margin:0 auto 11px;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid #353741;background:#202127;color:#b9a16d}.empty-state h3{margin:0 0 6px;color:#e4e4e7;font-size:13px}.empty-state p{margin:0 auto 15px;max-width:400px;font-size:11px;line-height:1.6}.divider{height:1px;background:var(--border);margin:15px 0}.muted{color:var(--muted)}.small{font-size:10px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px}.modal-backdrop{position:fixed;inset:0;background:#050609bd;z-index:50;display:grid;place-items:center;padding:20px}.modal{max-height:min(90vh,900px);overflow:auto;width:min(760px,100%);background:#18191e;border:1px solid #41434d;border-radius:14px;box-shadow:0 24px 80px #0008;padding:22px}.modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:19px}.modal-header h2{font-family:Manrope,sans-serif;font-size:18px;margin:5px 0}.evidence-code{white-space:pre-wrap;word-break:break-word;background:#101114;border:1px solid var(--border);border-radius:9px;color:#c2c5ce;padding:13px;font-size:10px;line-height:1.55;max-height:60vh;overflow:auto}.app-card{background:#1a1b20;border:1px solid #2e3038;border-radius:10px;padding:15px;display:flex;flex-direction:column;gap:11px;min-height:150px}.app-card:hover{border-color:#51472f;transform:translateY(-1px)}.app-brand{display:flex;align-items:center;gap:11px}.app-logo{width:32px;height:32px;object-fit:contain;background:#fff;border-radius:8px;padding:5px}.app-name{font-size:12px;font-weight:700}.app-family{font-size:9.5px;color:var(--muted);margin-top:3px}.app-state{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}.tab-list{display:flex;gap:6px;border-bottom:1px solid var(--border);margin:-4px 0 18px;padding-bottom:10px;overflow-x:auto}.tab-button{border:1px solid transparent;border-radius:7px;padding:8px 10px;background:transparent;color:#9698a2;font-size:10.5px;white-space:nowrap}.tab-button.active{background:#27251f;border-color:#51452a;color:#efd18d}.connection-row,.data-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #292b32}.connection-row:last-child,.data-row:last-child{border-bottom:0}.connection-primary{min-width:0}.connection-primary strong,.data-row strong{display:block;font-size:11.5px}.connection-primary small,.data-row small{display:block;color:var(--muted);font-size:9.5px;margin-top:4px}.selection-list{display:grid;gap:7px}.selection-item{display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid #30323a;background:#1b1c22;border-radius:8px}.selection-item input{margin-top:3px;accent-color:var(--gold)}.selection-item strong{display:block;font-size:10.5px}.selection-item small{display:block;color:var(--muted);margin-top:4px;line-height:1.45;font-size:9.5px}.workflow-page{height:calc(100vh - 130px);min-height:630px;display:flex;flex-direction:column}.workflow-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.workflow-canvas{flex:1;background:#141519;border:1px solid var(--border);border-radius:11px;overflow:hidden}.react-flow__node-default{background:#1d1f24!important;color:#e9e9ed!important;border:1px solid #494b55!important;border-radius:9px!important;min-width:180px!important;padding:12px!important;font:500 11px "DM Sans",sans-serif!important;box-shadow:0 6px 20px #0004}.react-flow__edge-path{stroke:#82724e!important;stroke-width:1.5!important}.react-flow__controls button{background:#22242a!important;fill:#d7d8dd!important;border-bottom:1px solid #34363f!important}.react-flow__minimap{background:#17181d!important}.mobile-menu,.mobile-scrim{display:none}
++
++@media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.page-content{padding:28px 24px 50px}.topbar{padding:0 24px}}
++@media(max-width:760px){:root{--side:270px}.sidebar{transform:translateX(-100%);transition:transform .2s}.mobile-nav-open .sidebar{transform:translateX(0)}.mobile-scrim{display:block;position:fixed;inset:0;border:0;background:#0008;z-index:15}.main-area{margin:0}.mobile-menu{display:grid}.topbar{height:56px;padding:0 15px;gap:10px}.breadcrumbs{margin-right:auto}.topbar-actions{gap:10px}.security-label span{display:none}.page-content{padding:24px 15px 42px}.page-header{align-items:flex-start;flex-direction:column;margin-bottom:20px;gap:13px}.page-header h1{font-size:22px}.metric-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2,.grid-3,.grid-4,.form-grid{grid-template-columns:1fr}.form-grid .span-2{grid-column:auto}.panel-content{padding:15px}.workflow-page{height:calc(100vh - 125px);min-height:560px}.modal{padding:17px}.connection-row{align-items:flex-start}}
++
++.selection-item{display:flex;align-items:center;justify-content:space-between;gap:12px}.selection-label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.selection-label>span{display:grid;gap:4px}.selection-label small{color:var(--muted);font-size:10px}.workflow-toolbar{display:grid;grid-template-columns:1fr 1.1fr 1.4fr auto;align-items:end;gap:10px;margin-bottom:15px}.project-select{display:grid;width:100%;text-align:left;gap:4px;padding:12px;border:1px solid var(--border);border-radius:8px;background:#111216;color:#e9e9eb}.project-select.active{border-color:#9c824e;background:#24211a}.project-select small{color:var(--muted)}
++@media(max-width:900px){.workflow-toolbar{grid-template-columns:1fr 1fr}.workflow-toolbar .button{grid-column:span 2}}
++.composition-create { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:12px; align-items:end; }
++.composition-list { display:grid; gap:8px; margin-top:14px; }
++@media (max-width: 900px) { .composition-create { grid-template-columns:1fr; } }
++
++/* ---- Phase 1 : simplification (connexions, assistant, accueil) ---- */
++.connection-toolbar{display:flex;align-items:center;gap:12px}
++.search-box{display:flex;align-items:center;gap:8px;background:#1a1b20;border:1px solid #2e3038;border-radius:9px;padding:0 12px;height:38px;flex:1;max-width:420px;color:#9a9ca6}
++.search-box input{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;color:#e8e9ee;flex:1;width:100%;font:inherit;font-size:13px}
++.app-section{display:flex;flex-direction:column;gap:10px}
++.section-title{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:14px;font-weight:600;color:#e8e9ee}
++.count-pill{background:#24252b;border:1px solid #34363f;border-radius:999px;padding:1px 8px;font-size:11px;color:#b2b4bc;font-weight:500}
++.soon-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
++.soon-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px dashed #2e3038;border-radius:9px;opacity:.6;cursor:not-allowed}
++.soon-initial{width:24px;height:24px;border-radius:6px;background:#24252b;color:#9a9ca6;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none}
++.soon-name{flex:1;font-size:12px;color:#c9cbd3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.soon-tag{font-size:10px;color:#8a8c96;white-space:nowrap}
++.wizard-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
++.wizard-step{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
++.wizard-step-future{opacity:.55;border-style:dashed}
++.wizard-num{flex:none;width:28px;height:28px;border-radius:50%;background:#302719;border:1px solid #574727;color:#eac573;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
++.wizard-body{flex:1;display:flex;flex-direction:column;gap:8px}
++.wizard-body strong{font-size:14px}
++.wizard-body p{margin:0;font-size:12px;line-height:1.55;color:#b2b4bc}
++.wizard-link{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
++.next-steps{display:flex;gap:10px;flex-wrap:wrap}
++.next-steps .button{text-decoration:none}
++.action-copy{display:flex;flex-direction:column;gap:3px}
++.action-copy strong{font-size:14px}
++.action-copy span{font-size:12px;color:#b2b4bc;line-height:1.5}
++.home-security{display:flex;align-items:center;gap:8px;font-size:11px;color:#8a8c96;margin-top:6px}
++
++input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 100px #1a1b20 inset!important;-webkit-text-fill-color:#e8e9ee!important;caret-color:#e8e9ee}
++.step-test{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px dashed #2e3038}
++.result-list{margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.7}
++.result-text{margin:8px 0 0;max-height:220px;overflow:auto;background:#121317;border:1px solid #2e3038;border-radius:8px;padding:10px;font-size:11px;white-space:pre-wrap}
++.repo-search{margin-bottom:8px}
++.tool-hint{font-size:12px;color:#b2b4bc}
++.quick-add{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
++.run-result{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
++.run-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
++.run-step{padding:10px 12px;border:1px solid #2e3038;border-radius:10px;background:#16171b}
++.run-step p{margin:4px 0 0}
++.run-history{margin-top:10px;font-size:12px}
++.run-history ul{margin:8px 0 0;padding-left:18px;line-height:2}
++.process-bar{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px}
++@media(max-width:900px){.process-bar{grid-template-columns:1fr}}
++.step-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
++.step-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
++.step-head{display:flex;align-items:flex-end;gap:12px}
++.step-title{flex:1}
++.step-num{flex:none;width:28px;height:28px;margin-bottom:6px;border-radius:50%;background:#302719;border:1px solid #574727;color:#eac573;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
++.step-actions{display:flex;gap:6px;margin-bottom:4px}
++.icon-button.danger:hover{color:#ed938d;border-color:#593033}
++.step-options{font-size:12px}
++.step-options summary,.advanced-block summary{cursor:pointer;color:#b2b4bc;padding:4px 0}
++.step-picker{display:flex;flex-direction:column;gap:8px;padding:12px;margin-bottom:12px;border:1px dashed #574727;border-radius:12px;background:#17181c}
++.picker-list{display:flex;flex-wrap:wrap;gap:8px}
++.picker-item{background:#24252b;border:1px solid #34363f;color:#e8e9ee;border-radius:9px;padding:9px 12px;font-size:12px;cursor:pointer}
++.picker-item:hover{border-color:#574727;background:#2a2b32}
++.picker-plain{color:#b2b4bc;border-style:dashed}
++.advanced-block{margin-top:6px;padding:10px 14px;border:1px solid #2e3038;border-radius:12px}
++.flow-preview{height:260px;margin-top:12px;border:1px solid #2e3038;border-radius:10px;overflow:hidden}
++.disconnect-row{display:flex;justify-content:flex-end;margin-top:4px}
++.link-button{background:none;border:0;color:#8a8c96;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px}
++.link-button:hover{color:#ed938d}
++.button-primary.button,a.button{display:inline-flex;align-items:center;gap:7px;text-decoration:none}
++.github-repo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:#1a1b20;border:1px solid #2e3038;border-radius:10px;padding:10px 12px;color:#e8e9ee;cursor:pointer;font:inherit}
++.github-repo-row:hover,.github-repo-row.selected{border-color:#574727;background:#202127}
++.github-repo-row .connection-primary{display:flex;flex-direction:column;gap:2px;min-width:0}
++.github-repo-row small{color:#9a9ca6;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:520px}
++.github-file-entry{width:100%;text-align:left}
++.repo-search{width:100%;background:#1a1b20!important;border:1px solid #2e3038!important;border-radius:9px;padding:9px 12px!important;color:#e8e9ee;font:inherit;font-size:13px;outline:0}
++.repo-search:focus{border-color:#574727!important}
++.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
++.chip{background:#24252b;border:1px solid #34363f;border-radius:999px;padding:5px 12px;font-size:12px;color:#e8e9ee}
++.person-card{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
++.inline-action{display:flex;align-items:flex-end;gap:8px}
++.progress-bar{height:6px;border-radius:999px;background:#24252b;overflow:hidden;margin-bottom:14px}
++.progress-fill{height:100%;background:#d8b45a;transition:width .3s}
++.task-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
++.task-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20;text-decoration:none;color:inherit}
++.task-item:hover{border-color:#574727}
++.task-item.next{border-color:#574727;background:#202127}
++.task-item.done{opacity:.65}
++.task-check{color:#68d6b3;flex:none}
++.task-open{color:#8a8c96;flex:none}
++.task-copy{flex:1;display:flex;flex-direction:column;gap:2px}
++.task-copy strong{font-size:14px}
++.task-copy small{font-size:12px;color:#b2b4bc}
++.mini-steps{margin:2px 0 4px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.55;color:#b2b4bc}
++.mini-steps a{color:#eac573;display:inline-flex;align-items:center;gap:4px}
++.copy-box{display:flex;align-items:center;gap:8px;background:#121317;border:1px solid #2e3038;border-radius:9px;padding:6px 8px 6px 12px}
++.copy-box code{flex:1;font-size:12px;overflow:auto;white-space:nowrap}
++.file-pick{cursor:pointer}
++.disconnect-row{gap:14px}
++.nav-subsection{margin-top:14px;padding-left:14px}
++.stat-filter{cursor:pointer;text-align:left;font:inherit;color:inherit}
++.stat-filter.active{border-color:#574727;background:#202127}
++.cap-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
++.cap-item{border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
++.cap-item.open{border-color:#574727}
++.cap-head{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
++.cap-id{flex:none;font-size:11px;color:#8a8c96;width:34px}
++.cap-main{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
++.cap-main strong{font-size:13px}
++.cap-main .cap-limits{color:#d9b46a;font-size:11.5px;line-height:1.35}
++.cap-main .cap-limits strong{font-size:11.5px}
++.cap-main small{font-size:11px;color:#9a9ca6}
++.cap-detail{padding:2px 14px 14px 60px;display:flex;flex-direction:column;gap:10px;font-size:12px;line-height:1.6;color:#c9cbd3}
++.cap-detail p{margin:2px 0 0}
++.mission-steps{list-style:none;margin:0 0 16px;padding:0;display:flex;gap:18px;flex-wrap:wrap}
++.mission-step{display:flex;align-items:center;gap:8px;font-size:13px;color:#8a8c96}
++.mission-step.current{color:#e8e9ee;font-weight:600}
++.mission-step.done{color:#68d6b3}
++.mission-step .wizard-num{margin:0;width:24px;height:24px;font-size:12px}
++.mission-summary{margin:4px 0 0;white-space:pre-wrap;font-size:13px;line-height:1.6;color:#c9cbd3}
++.decision-card{margin-top:14px;padding:16px;border:1px solid #574727;border-radius:12px;background:#1d1c17;display:flex;flex-direction:column;gap:6px}
++.decision-card p{margin:0;font-size:13px;line-height:1.6}
++.hash-code{word-break:break-all;font-size:12px}
++.vote-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #2e3038;border-radius:12px;background:#1a1b20}
++
++
++/* Aide de page et blocs avancés */
++.howto { background: var(--panel-raised); color: var(--soft); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 10px; padding: 12px 16px; margin: 0 0 16px; }
++
++.howto strong { color: #f1f0ef; }
++.howto-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
++.howto p { margin: 6px 0; }
++.howto ol { margin: 6px 0 4px 20px; padding: 0; }
++.howto li { margin: 3px 0; }
++.howto-note { color: var(--muted); font-size: 0.92em; }
++.howto-reopen { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--gold); cursor: pointer; padding: 0 0 12px; font: inherit; font-size: 0.92em; }
++.advanced-block { border: 1px dashed var(--border); border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; }
++.advanced-block > summary { cursor: pointer; font-weight: 600; }
++.advanced-body { margin-top: 12px; }
++.approval-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
++.approval-item code.terminal-cmd { display: block; background: #0f1720; color: #e6edf3; padding: 8px 10px; border-radius: 6px; margin-top: 8px; user-select: all; }
++
++
++/* Guide (chatbot) */
++.guide-fab { position: fixed; right: 22px; bottom: 22px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; background: var(--gold); color: #181711; border: 0; border-radius: 999px; padding: 11px 18px; font-weight: 700; box-shadow: 0 8px 28px #0008; }
++.guide-panel { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: min(400px, calc(100vw - 32px)); height: min(620px, calc(100vh - 44px)); display: flex; flex-direction: column; background: var(--panel); border: 1px solid #4a4c56; border-radius: 14px; box-shadow: 0 18px 60px #000a; }
++.guide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
++.guide-head small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 4px; }
++.guide-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
++.guide-hello { margin: 0; color: var(--soft); font-size: 12.5px; }
++.guide-list { display: grid; gap: 7px; }
++.guide-item { text-align: left; background: var(--panel-raised); color: #e9e9eb; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 12px; }
++.guide-item:hover { border-color: #6d582f; }
++.guide-msg { padding: 9px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; max-width: 92%; }
++.guide-msg-user { align-self: flex-end; background: #28251e; border: 1px solid #544729; color: #f1d18a; }
++.guide-msg-assistant { align-self: flex-start; background: var(--panel-raised); border: 1px solid var(--border); color: var(--soft); }
++.guide-steps h3 { margin: 6px 0 10px; font-size: 14px; }
++.guide-steps ol { margin: 0 0 0 18px; padding: 0; color: var(--soft); font-size: 12.5px; line-height: 1.6; }
++.guide-steps li { margin-bottom: 8px; }
++.guide-link { color: var(--gold); text-decoration: underline; }
++.guide-note { color: var(--muted); font-size: 11.5px; border-left: 3px solid var(--gold); padding-left: 10px; }
++.guide-back { background: none; border: 0; color: var(--gold); display: inline-flex; align-items: center; gap: 6px; padding: 0; font-size: 12px; }
++.guide-input { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
++.guide-input input { flex: 1; background: #111216; color: #e9e9ec; border: 1px solid #33353e; border-radius: 8px; padding: 9px 11px; font-size: 12px; min-width: 0; }
++.guide-foot { color: var(--muted); font-size: 10px; padding: 0 14px 10px; }
++
++
++/* Nouveau menu */
++.nav-group { display: grid; gap: 4px; margin-bottom: 14px; }
++.nav-atelier { margin-top: 4px; }
++.nav-atelier > summary { cursor: pointer; list-style: none; padding: 6px 10px; }
++.nav-atelier > summary::-webkit-details-marker { display: none; }
++.nav-atelier[open] > summary { margin-bottom: 6px; }
++.menu-toggle { margin: 12px 8px 0; background: none; border: 1px dashed var(--border); color: var(--muted); border-radius: 8px; padding: 7px 10px; font-size: 11px; }
++.menu-toggle:hover { color: var(--gold); border-color: #6d582f; }
++.section-tabs { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
++.section-tab { padding: 8px 14px; border-radius: 8px; border: 1px solid transparent; color: #9698a2; font-size: 12px; }
++.section-tab.active { background: #27251f; border-color: #51452a; color: #efd18d; }
++
++.sidebar { overflow-y: auto; }
++.sidebar-bottom .menu-toggle { margin: 0 0 12px; width: 100%; }
++
++.reuse-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
++
++/* Tableau de missions */
++.board-actions { display: flex; justify-content: flex-end; margin: 0 0 14px; }
++.mission-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
++.board-col { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
++.board-col-head { display: flex; justify-content: space-between; align-items: center; }
++.board-empty { text-align: center; padding: 8px 0; }
++@media (max-width: 1100px) { .mission-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
++@media (max-width: 640px) { .mission-board { grid-template-columns: 1fr; } }
++
++.mission-actions { display: flex; gap: 6px; align-items: center; justify-content: space-between; margin-top: auto; }
++.board-actions { gap: 10px; }
++
++.overview-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
++.overview-count { background: var(--panel-raised); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
++.overview-count strong { font-size: 22px; font-family: Manrope, sans-serif; }
++.overview-count span { color: var(--muted); font-size: 11px; }
++.overview-count.attention { border-color: #6d582f; }
++.overview-count.attention strong { color: var(--gold); }
++@media (max-width: 760px) { .overview-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
++
++.guide-sources { margin-top: 8px; font-size: 11px; color: var(--muted); }
++.guide-sources summary { cursor: pointer; color: var(--gold); }
++.guide-sources ul { margin: 6px 0 0 16px; padding: 0; }
++.guide-sources li { margin-bottom: 6px; word-break: break-word; }
++.guide-sources small { display: block; color: #7f818b; margin-top: 2px; }
++
++.guide-warning { margin-top: 8px; padding: 6px 8px; border-radius: 6px; background: #282216; border: 1px solid #514327; color: #e6d1a2; font-size: 11px; }
++
++.intent-try{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #2e3038;border-radius:12px;background:#17181d;margin:10px 0}
++.intent-try input{flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid #3a3c46;background:#101114;color:inherit}
++.intent-try textarea,.intent-try select{padding:8px 10px;border-radius:8px;border:1px solid #3a3c46;background:#101114;color:inherit;font:inherit}
++.intent-try textarea{resize:vertical;width:100%;box-sizing:border-box}
++.intent-try small{color:#9a9ca6;display:block;overflow-wrap:anywhere}
++.intent-try .cap-limits{color:#d9b46a}
++.chain-text{white-space:pre-wrap;font-size:12px;color:#c9cad2;margin:6px 0 0}
++.intent-try .cap-main small{overflow-wrap:anywhere;word-break:break-word}
++.intent-try .cap-item{min-width:0}
++.intent-try summary,.cap-details summary{cursor:pointer;color:#d9b46a;padding:4px 0}
++.cap-details{margin-top:14px}
++.intent-try details input{width:100%;box-sizing:border-box;margin-top:6px}
++.code-preview{background:#0b0f14;border:1px solid #2a3340;border-radius:8px;padding:12px;overflow:auto;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:13px}
++.intent-try label{display:block}.intent-try label input{display:block;width:100%}
++.next-step{background:rgba(212,160,23,.08);border-left:3px solid #d4a017;border-radius:6px;padding:8px 12px;margin:8px 0}
++.next-step small{display:block;overflow-wrap:anywhere}
++.next-step code{background:#0b0f14;padding:1px 6px;border-radius:4px}
++.pilot-tabs{margin:4px 0 14px}
++.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start;margin:8px 0 14px}
++@media(max-width:900px){.kanban{grid-template-columns:1fr}}
++.kanban-col{background:rgba(255,255,255,.03);border:1px solid #2a3340;border-radius:10px;padding:8px;max-height:340px;overflow:auto}
++.kanban-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:2px 4px 8px}
++.kanban-card{display:block;width:100%;text-align:left;background:#10161d;color:inherit;border:1px solid #2a3340;border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
++.kanban-card:hover,.kanban-card.on{border-color:#d4a017}
++.kanban-card strong{display:block;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
++.kanban-card small{display:block;opacity:.8;overflow-wrap:anywhere}
++.kanban-card .kanban-next{color:#d4a017;opacity:1}
++.kanban-card .bar{display:block;height:4px;background:#2a3340;border-radius:3px;margin:6px 0}
++.kanban-card .bar span{display:block;height:100%;background:#3fb950;border-radius:3px}
++#site-detail .cap-item{display:block}
++#site-detail .cap-head{display:block}
++#site-detail .cap-main{display:block;width:100%}
++#site-detail .cap-main>strong{font-size:16px;display:block}
++#site-detail .cap-main>small{display:block}
++#site-detail .row{margin:10px 0}
++.lab-runner{margin:6px 0}
++.atelier-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
++@media(max-width:1000px){.atelier-grid{grid-template-columns:1fr}}
++.chat-box{height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px;border:1px solid #2a3340;border-radius:10px;background:#0b0f14;margin-bottom:10px}
++.bubble{max-width:92%;padding:8px 12px;border-radius:10px;border:1px solid #2a3340}
++.bubble p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
++.bubble.user{align-self:flex-end;background:rgba(212,160,23,.12);border-color:#d4a017}
++.bubble.brody,.bubble.qwen{align-self:flex-start;background:#10161d}
++.atelier-grid textarea{flex:1;min-width:0}
++.atelier-simple{max-width:940px;margin:0 auto}
++.atelier-simple h1{margin:0 0 4px}
++.atelier-lead{opacity:.8;margin:0 0 12px}
++.chat-wide{height:auto;min-height:340px;max-height:58vh}
++.abilities .row{margin:4px 0 10px}
++.composer{align-items:flex-end;margin-top:10px}
++.composer textarea{flex:1;min-width:0;min-height:72px;font-size:15px}
++.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:10px}
++.comp-card{background:#10161d;border:1px solid #2a3340;border-radius:8px;padding:10px 12px;margin-bottom:8px}
++.comp-card small{display:block;opacity:.85;overflow-wrap:anywhere}
++.cap-table .cap-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #1d2630;padding:8px 0}
++.cap-table .cap-row small{display:block;opacity:.8}
++.composer{padding-right:130px}
++.assistant-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
++@media(max-width:900px){.assistant-layout{grid-template-columns:1fr}}
++.assistant-side{display:flex;flex-direction:column;gap:6px;position:sticky;top:8px}
++.conv-item{display:flex;justify-content:space-between;align-items:center;background:#10161d;border:1px solid #2a3340;border-radius:8px;color:inherit;text-align:left;padding:0;cursor:pointer}
++.conv-item>button:first-child,button.conv-item{background:none;border:none;color:inherit;text-align:left;padding:8px 10px;cursor:pointer;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.conv-item.on{border-color:#d4a017}
++.conv-del{background:none;border:none;color:#8b98a5;cursor:pointer;padding:6px 10px}
++.assistant-links{display:flex;flex-direction:column;gap:4px;margin-top:10px}
++.assistant-main{min-width:0}
++.guide-box{background:rgba(212,160,23,.06);border:1px solid #3a3320;border-radius:10px;padding:8px 12px;margin-bottom:10px}
++.guide-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:8px}
++.guide-card{background:#10161d;border:1px solid #2a3340;border-radius:8px;padding:8px 10px}
++.guide-card small{display:block;opacity:.85;margin:4px 0}
++.guide-list{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
++.hub-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #2a3340}
++.hub-tabs select{background:#10161d;color:inherit;border:1px solid #2a3340;border-radius:8px;padding:8px 10px}
++.hub-tabs select.on{border-color:#d4a017}
+diff --git a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/vite.config.ts b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/vite.config.ts
+index b12f8b7..3e3b3ee 100644
+--- a/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/vite.config.ts
++++ b/assembly/g1_g2_runtime_v1/apps/p1_governance_console/frontend_product/vite.config.ts
+@@ -1,9 +1,15 @@
+ import { defineConfig } from "vite";
+ import react from "@vitejs/plugin-react";
++import { execFileSync } from "node:child_process";
++
++const git = (...a: string[]) => { try { return execFileSync("git", a, { encoding: "utf8" }).trim(); } catch { return ""; } };
++// Identité de l'interface, affichée dans Paramètres et comparée à celle de l'hôte.
++const ui = { release: "UI-R08 FINAL", commit: (git("rev-parse", "--short=10", "HEAD") || "inconnu") + (git("status", "--porcelain", "--untracked-files=no", "--", ".") ? " (modifié)" : ""), built: new Date().toISOString() };
+ 
+ export default defineConfig({
+   base: "/product-assets/",
+   plugins: [react()],
++  define: { __OBSIDIA_UI__: JSON.stringify(ui) },
+   server: {
+     host: "127.0.0.1",
+     port: 5173,
+diff --git a/assembly/g1_g2_runtime_v1/scripts/obsidia_p1_service_cli_v1.py b/assembly/g1_g2_runtime_v1/scripts/obsidia_p1_service_cli_v1.py
+index 82e6664..41aa5d5 100644
+--- a/assembly/g1_g2_runtime_v1/scripts/obsidia_p1_service_cli_v1.py
++++ b/assembly/g1_g2_runtime_v1/scripts/obsidia_p1_service_cli_v1.py
+@@ -13,6 +13,7 @@ def enregistrer(top, F) -> None:
+ 
+     def ouvrir(a):
+         import obsidia_p1_client_service_v1 as S
++        import obsidia_p1_canonical_runtime_v1 as CR  # noqa: F401 (enregistre besoin.soumettre, resultat.*)
+         d = Path(a.base) / "service"
+         return S, S.Service(d, magasin=a.base_de_donnees or None)
+ 
+@@ -55,6 +56,7 @@ def enregistrer(top, F) -> None:
+ 
+     def operations(a) -> int:
+         import obsidia_p1_client_service_v1 as S
++        import obsidia_p1_canonical_runtime_v1 as CR  # noqa: F401
+         for k, (_, d, r, p) in S.OPERATIONS.items():
+             out(f"  {k} [{d}] {' '.join(r)}" + (f" (facultatif : {' '.join(p)})" if p else ""))
+         out(f"{len(S.OPERATIONS)} opérations, identiques dans l'API : POST /api/p1/client/op/<operation>.")

@@ -13,6 +13,7 @@ def enregistrer(top, F) -> None:
 
     def ouvrir(a):
         import obsidia_p1_client_service_v1 as S
+        import obsidia_p1_canonical_runtime_v1 as CR  # noqa: F401 (enregistre besoin.soumettre, resultat.*)
         d = Path(a.base) / "service"
         return S, S.Service(d, magasin=a.base_de_donnees or None)
 
@@ -55,6 +56,7 @@ def enregistrer(top, F) -> None:
 
     def operations(a) -> int:
         import obsidia_p1_client_service_v1 as S
+        import obsidia_p1_canonical_runtime_v1 as CR  # noqa: F401
         for k, (_, d, r, p) in S.OPERATIONS.items():
             out(f"  {k} [{d}] {' '.join(r)}" + (f" (facultatif : {' '.join(p)})" if p else ""))
         out(f"{len(S.OPERATIONS)} opérations, identiques dans l'API : POST /api/p1/client/op/<operation>.")
