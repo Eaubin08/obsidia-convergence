@@ -1,0 +1,20 @@
+{
+  "schema": "P1_REUNIFICATION_MATRICE_15_FONCTIONS_V1",
+  "fonctions_15": [
+    {"id": "FP01", "definition": "Identites et isolation inter-organisations", "source": "obsidia_p1_client_service_v1.py", "entree": "Service.espace / operateur", "statut": "PERSISTANTE", "preuve": "test_r02_r03_point_entree_canonique_et_isolation_organisations"},
+    {"id": "FP02", "definition": "Approbations, mandats et refus natifs", "source": "obsidia_p1_client_service_v1.py", "entree": "approbation.decider", "statut": "EXERCEE", "preuve": "test_u43_continuite_effective_nouveau_processus"},
+    {"id": "FP03", "definition": "Orchestration et workflows persistants", "source": "obsidia_p1_canonical_runtime_v1.py", "entree": "executer_graphe_dans_service", "statut": "PERSISTANTE", "preuve": "test_r04_r05_r07_graphe_generique_et_recalcul_selectif"},
+    {"id": "FP04", "definition": "Traduction et canonicalisation (Codex 1)", "source": "obsidia_domain_translator_v0.py", "entree": "besoin.soumettre", "statut": "CAUSALEMENT_INFLUENTE", "preuve": "07_PERSISTANCE_RESULTATS.json"},
+    {"id": "FP05", "definition": "Contrats UDIP et packs (Codex 2)", "source": "obsidia_udip_contract_v1.py", "entree": "translate_udip_operation", "statut": "CAUSALEMENT_INFLUENTE", "preuve": "test_u31_udip_discriminant_et_codex3_qualification"},
+    {"id": "FP06", "definition": "Composition de contraintes", "source": "obsidia_udip_composition_v1.py", "entree": "compose_constraints", "statut": "COMPOSEE", "preuve": "test_parcours_b_optimisation"},
+    {"id": "FP07", "definition": "Qualification et gouvernance (Codex 3)", "source": "obsidia_product_engineering_governance_v1.py", "entree": "EP.prepare / OPT.compare_candidates", "statut": "EXERCEE", "preuve": "test_r10_r11_r13_r14_familles_resources_obsidia_et_parite"},
+    {"id": "FP08", "definition": "Optimisation structurelle multiobjectifs", "source": "obsidia_product_structural_optimization_v1.py", "entree": "analyze_structure / compare_candidates", "statut": "COMPOSEE", "preuve": "test_u34_optimisation_multiobjectifs_pareto"},
+    {"id": "FP09", "definition": "Construction et reparation (Obsidure)", "source": "obsidia_p1_engineering_projects_v1.py", "entree": "construire_par_famille", "statut": "COMPOSEE", "preuve": "14_CONSTRUCTION_NATIVE_OBSIDURE.md"},
+    {"id": "FP10", "definition": "Planification et conflits (Resources)", "source": "obsidia_p1_resources_v1.py", "entree": "RES.placer / RES.conflits", "statut": "CAUSALEMENT_INFLUENTE", "preuve": "15_RESOURCES_TRANSVERSAL.json"},
+    {"id": "FP11", "definition": "Apprentissage structurel causal (NCL)", "source": "native_constraint_learning.py", "entree": "comparer_apprentissage_causal_reel", "statut": "REUTILISABLE", "preuve": "13_APPRENTISSAGE_CAUSAL.json"},
+    {"id": "FP12", "definition": "Continuite autonome multi-processus", "source": "obsidia_p1_canonical_runtime_v1.py", "entree": "executer_etape_dans_processus_isole", "statut": "PERSISTANTE", "preuve": "10_CONTINUITE_MULTIPROCESSUS.json"},
+    {"id": "FP13", "definition": "Parite CLI / API / MCP / Interface", "source": "obsidia_p1_client_service_v1.py", "entree": "S.OPERATIONS", "statut": "RACCORDEE", "preuve": "19_PARITE_INTERFACES.json"},
+    {"id": "FP14", "definition": "Confinement et temoin externe C26/C132", "source": "DEPLOYMENT-02 / QUALIFICATION-02", "entree": "run_sandbox_tests", "statut": "PARTIELLE", "preuve": "27_LIMITES_RESIDUELLES.md"},
+    {"id": "FP15", "definition": "Autorite souveraine KX108", "source": "Noyau gele", "entree": "KX108_ONLY", "statut": "PRESENTE", "preuve": "27_LIMITES_RESIDUELLES.md"}
+  ]
+}

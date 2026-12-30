@@ -1,0 +1,6 @@
+# PLAN DIRECTEUR — P1-RUNTIME-FINAL-REUNIFICATION-01 (Lots R01 à R15)
+
+1. **R01–R03** : Fermeture des dépendances patrimoniales, extension non destructive du `Magasin` SQLite natif (`p1c_resultats_metier`) et du `Service` canonique (`resultat.enregistrer`, `resultat.lire`, `resultat.lister`, `resultat.invalider`).
+2. **R04–R07** : Moteur de graphe fonctionnel générique (dérivé de la mission, multi-topologies), exécution composée raccordée à `Service`, continuité autonome 3 processus récupérant les résultats **uniquement** depuis `Magasin`, invalidation transitive et recalcul générique.
+3. **R08–R12** : Réunification effective des trois Codex, apprentissage causal comparé réellement (Instance A sans acquis vs Instance B avec acquis), construction native Obsidure multi-familles (`EP.create`/`EP.prepare`), `Resources` transversal, composition des 3 finalités (`GOUVERNER`, `OPTIMISER`, `CONSTRUIRE`).
+4. **R13–R15** : Pilote réel Obsidia (lecture seule) + 3 organisations labo (Industrie, Commerce/Logistique, Administration), convergence CLI / API / MCP, contre-épreuves, matrice individuelle des 15 fonctions principales et 27 fonctions approfondies, 30 livrables `00_`..`29_`, export ZIP vérifié et commit sélectif sur `p1-runtime-final-reunification-01`.

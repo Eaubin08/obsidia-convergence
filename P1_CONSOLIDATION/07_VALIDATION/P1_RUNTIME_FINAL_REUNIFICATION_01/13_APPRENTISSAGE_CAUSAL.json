@@ -1,0 +1,81 @@
+{
+  "instance_a_sans_acquis": {
+    "statut_acquis": "NOUVEL_ACQUIS_PERSISTE",
+    "appels_moteurs": 5,
+    "etapes_executees": [
+      "CANONICALISER",
+      "REPRESENTER_IR",
+      "COMPOSER_CONTRAINTES",
+      "ACQUERIR"
+    ],
+    "duree_ms": 3.944
+  },
+  "instance_b_avec_acquis": {
+    "statut_acquis": "REUTILISE_DEPUIS_ACQUIS",
+    "appels_moteurs": 2,
+    "etapes_executees": [
+      "REUTILISER_ACQUIS"
+    ],
+    "etapes_evitees": [
+      "CANONICALISER",
+      "REPRESENTER_IR",
+      "COMPOSER_CONTRAINTES"
+    ],
+    "duree_ms": 1.415
+  },
+  "gain_appels_mesure": 3,
+  "gain_etapes_mesure": 3,
+  "traces_a": [
+    {
+      "etape": "A_Codex1",
+      "module_source": "obsidia_domain_translator_v0.py",
+      "fonction_appelee": "canonicalize_product_request",
+      "empreinte_entree": "9bfc1c4715850b89f4b0aa04e8f8ac8ac445956913bdba731e16130ecf48136a",
+      "empreinte_sortie": "6308801feaaa2586f13a647a88a4a3b93b8a86f0295080910e5ee69ffd859b56"
+    },
+    {
+      "etape": "A_IR",
+      "module_source": "obsidia_p1_reunification_v1.py",
+      "fonction_appelee": "representer",
+      "empreinte_entree": "9bfc1c4715850b89f4b0aa04e8f8ac8ac445956913bdba731e16130ecf48136a",
+      "empreinte_sortie": "7b540e4489782bb88816e95c918b8d2c00ea6944e5a7980318249f92eb8d7587"
+    },
+    {
+      "etape": "A_Compose",
+      "module_source": "obsidia_udip_composition_v1.py",
+      "fonction_appelee": "compose_constraints",
+      "empreinte_entree": "00db598b0479252e3887f9bfb5ffea536c26bc568d4f5433cfbf806b768e8267",
+      "empreinte_sortie": "5d50c26cb4da917ccb748c9c5a2dd327a1300df0f01524a6c417ceb12c9288fe"
+    },
+    {
+      "etape": "Codex1_Descripteur",
+      "module_source": "native_constraint_learning.py",
+      "fonction_appelee": "stable_pattern_descriptor",
+      "empreinte_entree": "0954e898c775f2ad990872e46a8ed3bde9269ba241d2673c59233fc1ac798e3d",
+      "empreinte_sortie": "7e43e84b53b9d4ddccc9f5026171321f3c44ffc7d73e7a206241a1a9088f93e7"
+    },
+    {
+      "etape": "Codex1_Identite",
+      "module_source": "native_constraint_learning.py",
+      "fonction_appelee": "stable_pattern_identity",
+      "empreinte_entree": "0954e898c775f2ad990872e46a8ed3bde9269ba241d2673c59233fc1ac798e3d",
+      "empreinte_sortie": "c4878d22fd98e12b75e1cbe0170bfdfd1a7e5f3217d3ec9ad189667c2bf6100b"
+    }
+  ],
+  "traces_b": [
+    {
+      "etape": "Codex1_Descripteur",
+      "module_source": "native_constraint_learning.py",
+      "fonction_appelee": "stable_pattern_descriptor",
+      "empreinte_entree": "0954e898c775f2ad990872e46a8ed3bde9269ba241d2673c59233fc1ac798e3d",
+      "empreinte_sortie": "621592f3574ae77fea30e5981045be43f7ad9a83dd2e7ac699dfa361cdd9de67"
+    },
+    {
+      "etape": "Codex1_Identite",
+      "module_source": "native_constraint_learning.py",
+      "fonction_appelee": "stable_pattern_identity",
+      "empreinte_entree": "0954e898c775f2ad990872e46a8ed3bde9269ba241d2673c59233fc1ac798e3d",
+      "empreinte_sortie": "b453bf048f6ab6c52d722f94bef7f060b71a7433aa2967483e94c9a93532310a"
+    }
+  ]
+}
