@@ -1,0 +1,407 @@
+{
+  "scope": "NATIVE09_SOURCE_CONTRACTS",
+  "files": [
+    {
+      "path": "obsidia_p1_service_store_v1.py",
+      "sha256": "9aaf8895fd969d42d6765edb8f5756ebbdc133c628cb1272241865ccf543bab6",
+      "functions": [
+        {
+          "name": "ecrire",
+          "line": 319,
+          "source": "def ecrire(self, genre: str, ref: str, corps: dict, *, attendu: int) -> dict:\n        \"\"\"`attendu` : version sur laquelle l'auteur s'est fondé (0 pour une création). Une écriture concurrente est refusée, jamais écrasée.\"\"\"\n        q, texte = self.quotas(), canon(corps)\n        if len(texte.encode()) > q[\"octets_par_objet\"]:\n            raise Refus(\"QUOTA_DEPASSE:octets_par_objet\", 413)\n        with self._m.tx() as c:\n            r = c.execute(\"SELECT version,sha FROM p1c_objets WHERE org=? AND genre=? AND ref=? ORDER BY version DESC LIMIT 1\", (self.org, genre, ref)).fetchone()\n            if (r[\"version\"] if r else 0) != attendu:\n                raise Refus(\"CONFLIT_DE_VERSION\", 409, {\"attendue\": attendu, \"presente\": r[\"version\"] if r else 0})\n            n, o = c.execute(\"SELECT COUNT(*),COALESCE(SUM(LENGTH(CAST(corps AS BLOB))),0) FROM p1c_objets WHERE org=?\", (self.org,)).fetchone()\n            if genre != \"quotas\" and (n >= q[\"objets\"] or o + len(texte.encode()) > q[\"octets\"]):\n                raise Refus(\"QUOTA_DEPASSE:\" + (\"objets\" if n >= q[\"objets\"] else \"octets\"), 429)\n            x = {\"org\": self.org, \"genre\": genre, \"ref\": ref, \"version\": attendu + 1, \"corps\": json.loads(texte), \"auteur\": self.auteur, \"a\": iso(self._h()), \"precedent\": r[\"sha\"] if r else None}\n            c.execute(\"INSERT INTO p1c_objets VALUES(?,?,?,?,?,?,?,?,?)\", (self.org, genre, ref, attendu + 1, texte, self.auteur, x[\"a\"], x[\"precedent\"], sha(x)))\n        return {**x, \"sha\": sha(x)}"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/native_runs.py",
+      "sha256": "518fe0887c862534f9585ab8ce86a60305a17682a61af5ce69f3b243489c71b2",
+      "functions": [
+        {
+          "name": "mutate",
+          "line": 18,
+          "source": "def mutate(q,e,expected,rid,command,fn):\r\n    def f(d):\r\n        r=d[\"runs\"][rid]\r\n        active(d,q,r[\"chantier_id\"])\r\n        require(r[\"responsible_session\"] in (None,sid(q)))\r\n        return fn(d,r)\r\n    return change(q,e,expected,command,f)"
+        },
+        {
+          "name": "resume",
+          "line": 50,
+          "source": "def resume(s,q,e,expected,rid):\r\n    def f(d,r):\r\n        require(d[\"sessions\"][sid(q)][\"run\"] in (None,rid))\r\n        return L5.resume(d,sid(q),rid=rid)\r\n    return mutate(q,e,expected,rid,\"run-resume\",f)"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/native_transaction.py",
+      "sha256": "06f1383d5e5e4777bae2d5fe43b9cb158f8b55f62a7043117fe1a72533976b90",
+      "functions": [
+        {
+          "name": "snapshot",
+          "line": 9,
+          "source": "def snapshot(self):\n        x=self.e.trouver(GENRE,REF)\n        d=deepcopy(x['corps']) if x else {'lot05':deepcopy(L5.EMPTY),'lot06':L6.Store.empty(None)}\n        self.validate(d)\n        return (x['version'] if x else 0),d"
+        },
+        {
+          "name": "validate",
+          "line": 15,
+          "source": "def validate(d):\n        if d['lot05']['schema']!=L5.SCHEMA or d['lot06']['schema']!=L6.SCHEMA: raise ValueError('SCHEMA')\n        bad=L5.problems(d['lot05'])\n        if bad: raise L5.Refused(str(bad))\n        L6.Store.check_objects(None,d['lot06'])"
+        },
+        {
+          "name": "mutate",
+          "line": 20,
+          "source": "def mutate(self, expected, command, fn):\n        v,d=self.snapshot()\n        if v!=expected: raise L5.StaleVersion('VERSION')\n        before=deepcopy(d); result=fn(d)\n        self.validate(d)\n        if d!=before:\n            for k in ('lot05','lot06'):\n                if d[k]!=before[k]: d[k]['journal'].append({'at':L5.stamp(),'command':command,'actor':self.e.auteur})\n            self.e.ecrire(GENRE,REF,d,attendu=v)\n        return result"
+        },
+        {
+          "name": "mutate",
+          "line": 34,
+          "source": "def mutate(self, command, actor, fn):\n        if command!='constraint-register' or actor!=self.bridge.e.auteur: raise L5.Refused('SCOPE')\n        return self.bridge.mutate(self.expected,command,lambda d:fn(d['lot06']))"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT06_PERSISTANCE_INTER_IA_20261229/moteur/lot06_reprise.py",
+      "sha256": "148d8a83c0d4c8f87e2ffbaa1a67cdc5c483cbb4c4ab21c75ba6139ba7620f46",
+      "functions": [
+        {
+          "name": "receipt",
+          "line": 779,
+          "source": "def receipt(st: Store, run: str, session: str, output: str, next_action: str, tests: list[dict[str, Any]] | None = None) -> dict[str, Any]:\n    \"\"\"L'état est calculé à partir des registres, jamais fourni.\"\"\"\n    out = L5.new_file(output); r, reg = responsible(st, run, session); d = st.read(); chantier = r[\"chantier_id\"]\n    resumes = [x for x in d[\"resumes\"].values() if x[\"run\"] == run and x[\"provenance\"] == session]\n    ident = latest_id(d, run); why: list[str] = []\n    if not resumes: why.append(\"aucune reprise enregistrée pour cette session\")\n    check = checkpoint_verify(st, ident) if ident else None\n    if not check or check[\"state\"] != \"VALID\": why.append(f\"dernier checkpoint {check['state'] if check else 'UNAVAILABLE'}\")\n    ops = [o for o in d[\"operations\"].values() if o[\"chantier\"] == chantier and o[\"campaign\"] == r[\"campaign_id\"]]\n    why += [f\"opération non aboutie : {o['id']} {classify(o)}\" for o in ops if classify(o) != \"realisee\"]\n    if not tests: why.append(\"aucun test déclaré\")\n    why += [f\"test non PASS : {t.get('commande')}\" for t in tests or [] if t.get(\"resultat\") != \"PASS\"]\n    proofs = [{\"chemin\": o[\"proof\"][\"path\"], \"sha256\": o[\"proof\"][\"sha256\"]} for o in ops if o[\"proof\"]]\n    if ident: proofs.append({\"chemin\": d[\"checkpoints\"][ident][\"path\"], \"sha256\": sha(Path(d[\"checkpoints\"][ident][\"path\"]).read_bytes())})\n    why += [f\"preuve absente ou modifiée : {p['chemin']}\" for p in proofs if not L5.intact({\"path\": p[\"chemin\"], \"sha256\": p[\"sha256\"]})]\n    s = reg[\"sessions\"][session]; env = s[\"environment\"] if s[\"environment\"] in (\"claude-code\", \"codex\", \"agy\") else \"script\"\n    core = {\"contrat\": \"receipt/1\", \"chantier_id\": chantier, \"etat\": \"PARTIAL\" if why else \"COMPLETED\", \"ecrit_le\": L5.second(), \"auteur\": {\"environnement\": env, \"modele\": s[\"model\"], \"effort\": s[\"effort\"], \"session\": session},\n            \"git_initial\": None, \"git_final\": None, \"fichiers_nouveaux\": [], \"fichiers_modifies\": [], \"tests\": tests or [], \"preuves\": proofs, \"commits\": [], \"synchronisation\": {\"attendue\": False, \"verifiee\": \"SANS_OBJET\"}, \"ressources\": {}, \"perimetre_respecte\": not any(\"élargissement\" in x for v in (check or {}).get(\"findings\", {}).values() for x in v), \"restes\": why, \"prochaine_action\": next_action}\n    bad = L5.contract02(\"18\", core)\n    if bad: raise Refused(\"reçu LOT 02 invalide : \" + \"; \".join(bad[:5]))\n    body = {\"schema\": \"lot06/receipt/1\", \"run\": run, \"checkpoint\": ident, \"resume\": resumes[-1][\"id\"] if resumes else None, \"operations_done\": [o[\"id\"] for o in ops if classify(o) == \"realisee\"], \"receipt\": core}\n    body[\"sha256\"] = seal(body)\n    if not st.dry_run: L5.write_new(out, dumps(body).encode(\"utf-8\"))\n    return {\"status\": core[\"etat\"], \"reasons\": why, \"path\": str(out), \"sha256\": body[\"sha256\"]}"
+        },
+        {
+          "name": "mutate",
+          "line": 95,
+          "source": "def mutate(self, command: str, actor: str, fn: Callable[[dict[str, Any]], Any]) -> Any:\n        if self.dry_run: return fn(self.read())\n        with L5.Mutex(self.path, self.timeout) as lock:\n            guard = L5.Guarded(self.path); meta = guard.settle(); L5.expect(meta, self.expected)\n            if meta[\"state\"] == \"EXTERNAL_WRITE\": self.check_objects(self.read())\n            d = self.read(); before = dumps(d); value = fn(d)\n            if lock.recovered: d[\"journal\"].append({\"at\": stamp(), \"command\": \"mutex-recovered\", \"actor\": actor, \"object\": lock.recovered})\n            if dumps(d) != before:\n                d[\"journal\"].append({\"at\": stamp(), \"command\": command, \"actor\": actor, \"object\": value.get(\"id\") if isinstance(value, dict) else None})\n                meta[\"version\"] = guard.commit(dumps(d), actor)\n            self.version = meta[\"version\"]; return value"
+        },
+        {
+          "name": "check_objects",
+          "line": 107,
+          "source": "def check_objects(self, d: dict[str, Any]) -> None:\n        bad = [o[\"id\"] for k in KINDS for o in d[k].values() if not sealed(o)]\n        if bad: raise Refused(f\"registre modifié hors protection, objets altérés : {bad[:5]}\")"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT06_PERSISTANCE_INTER_IA_20261229/tests/cli_coverage.py",
+      "sha256": "0d526d72205f7894b90702c3462edf5d10286c7132859f1b296fc78eed4f41ef",
+      "functions": [
+        {
+          "name": "snapshot",
+          "line": 25,
+          "source": "def snapshot():\n            return {str(p.relative_to(x.dir)): digest(p) for p in x.dir.rglob(\"*\") if p.is_file() and \".git\" not in str(p) and \".lock\" not in str(p)}"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT06_PERSISTANCE_INTER_IA_20261229/tests/cloture.py",
+      "sha256": "cac5e06c583d45cc6d77921d1a64110405a542cd156908a8e4713241271882e4",
+      "functions": [
+        {
+          "name": "load",
+          "line": 15,
+          "source": "def load(name): return json.loads((ROOT / name).read_text(encoding=\"utf-8-sig\"))"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT06_PERSISTANCE_INTER_IA_20261229/tests/contre_exemples.py",
+      "sha256": "28a6751238f0c92cbd72cd54ff75d8d3902c0dbbf5c64711d91ad239a0b5275b",
+      "functions": [
+        {
+          "name": "mutate",
+          "line": 125,
+          "source": "def mutate(i):\n    n, label, wanted, old, new = M[i]; source = ENGINE.read_text(encoding=\"utf-8\"); wanted = (wanted,) if isinstance(wanted, str) else wanted\n    with tempfile.TemporaryDirectory(prefix=\"lot06-ce-\", ignore_cleanup_errors=True) as tmp: r = Q.run_one(n, Q.SCENARIOS, source.replace(old, new), Path(tmp).resolve() / \"lab\")\n    failed = next((a for a in r[\"assertions\"] if not a[\"ok\"]), None); hit = r[\"error_type\"] == \"AssertionError\" and failed is not None and failed[\"assertion\"] in wanted\n    return {\"id\": f\"CE{i + 1:03}\", \"scenario\": f\"T{n:02}\", \"defect\": label, \"original\": old, \"altered\": new, \"expected_assertion\": list(wanted), \"failed_assertion\": failed, \"observed\": r[\"observed\"], \"detected\": hit, \"duration_seconds\": r[\"duration_seconds\"]}"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT06_PERSISTANCE_INTER_IA_20261229/tests/labo.py",
+      "sha256": "184a7c5296ed5ea11e31ca23d309dc0736a050c4066186c3f5a6bb1e494fa0f5",
+      "functions": [
+        {
+          "name": "transition",
+          "line": 184,
+          "source": "def transition(self, ident, state, text, *extra):\n        return self.do(\"decision-transition\", ident, state, \"--actor\", \"fondateur\", \"--authority\", \"utilisateur\", \"--proof\", self.proof(f\"Utilisateur : {text}\"), *extra)"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT06_PERSISTANCE_INTER_IA_20261229/tests/qualifier.py",
+      "sha256": "6c0e69bd0820f1b6d68fc45b21055823c8afd1d7ec8987915ede766a64f5b23f",
+      "functions": [
+        {
+          "name": "resume",
+          "line": 32,
+          "source": "def resume(x, sid, *extra): return x.cli(\"resume-execute\", \"--run\", x.rid, \"--session\", sid, *extra)"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT05_CHANTIERS_INTER_IA_20261229/moteur/lot05_chantiers.py",
+      "sha256": "fd1ba7e19993558344b1815181d4581b119b6028a2c3efd36d1558f0db91f53b",
+      "functions": [
+        {
+          "name": "load",
+          "line": 65,
+          "source": "def load(path: str | Path) -> Any: return json.loads(Path(path).read_text(encoding=\"utf-8-sig\"))"
+        },
+        {
+          "name": "reference",
+          "line": 79,
+          "source": "def reference(path: str | Path) -> dict[str, str]:\n    p = Path(path).resolve(); return {\"path\": str(p), \"sha256\": sha(p.read_bytes())}"
+        },
+        {
+          "name": "intact",
+          "line": 83,
+          "source": "def intact(ref: dict[str, str] | None) -> bool:\n    return bool(ref) and Path(ref[\"path\"]).is_file() and sha(Path(ref[\"path\"]).read_bytes()) == ref[\"sha256\"]"
+        },
+        {
+          "name": "transition",
+          "line": 514,
+          "source": "def transition(d: dict[str, Any], rid: str, target: str, actor: str, cause: str, next_action: str, evidence: list[str] | None = None, system: list[dict[str, Any]] | None = None) -> dict[str, Any]:\n    r = get(d, \"runs\", rid); allowed = contract(\"09\")[\"transitions\"]\n    if target not in allowed: raise Refused(f\"état inconnu : {target}\")\n    if target not in allowed[r[\"state\"]]: raise Refused(f\"transition interdite : {r['state']} vers {target}\")\n    if not cause or not next_action: raise Refused(\"cause et prochaine action obligatoires\")\n    if system is None:\n        if actor.startswith(\"humain:\"):\n            if target != \"HOLD\" and r[\"state\"] != \"HOLD\": raise Refused(\"un humain pose ou lève HOLD ; les autres transitions reviennent à la session responsable\")\n        else:\n            touch(d, actor)\n            if r[\"responsible_session\"] not in (None, actor): raise Refused(f\"run sous la responsabilité de {r['responsible_session']}\")\n            if target == \"RUNNING\" and r[\"state\"] == \"HANDOFF_READY\": raise Refused(\"une passation s'accepte avec resume\")\n            if target == \"RUNNING\" and r[\"responsible_session\"] is None: raise Refused(\"démarrer avec run-start ou resume\")\n    if target == \"COMPLETED\":\n        done = [x for x in r[\"receipts\"] if intact(x) and load(x[\"path\"])[\"receipt\"][\"etat\"] == \"COMPLETED\"]\n        if not done: raise Refused(\"COMPLETED exige un reçu COMPLETED intact pour ce run\")\n    proofs = system if system is not None else [reference(p) for p in evidence or []]; at = stamp(); account(r, target, at)\n    r[\"transitions\"].append({\"from\": r[\"state\"], \"to\": target, \"cause\": cause, \"at\": at, \"actor\": actor, \"evidence\": proofs, \"checkpoint\": r[\"checkpoints\"][-1][\"path\"] if r[\"checkpoints\"] else None, \"next_action\": next_action})\n    r.update(state=target, next_action=next_action)\n    if target in TERMINAL and r[\"responsible_session\"]: d[\"sessions\"][r[\"responsible_session\"]][\"run\"] = None\n    return r"
+        },
+        {
+          "name": "attach",
+          "line": 537,
+          "source": "def attach(d: dict[str, Any], run: dict[str, Any], sid: str) -> None:\n    s = d[\"sessions\"][sid]\n    if s[\"active_chantier\"] != run[\"chantier_id\"]: raise Refused(f\"chantier actif de la session : {s['active_chantier']} ; sélectionner explicitement {run['chantier_id']}\")\n    run[\"responsible_session\"] = sid; s[\"run\"] = run[\"id\"]\n    if sid not in run[\"sessions\"]: run[\"sessions\"].append(sid)\n    if s[\"machine\"] not in run[\"machines\"]: run[\"machines\"].append(s[\"machine\"])"
+        },
+        {
+          "name": "run_view",
+          "line": 576,
+          "source": "def run_view(d: dict[str, Any], rid: str) -> dict[str, Any]:\n    r = get(d, \"runs\", rid); return {**r, \"worker_observed\": worker_status(r), \"responsible_observed\": session_observed(d, r[\"responsible_session\"]) if r[\"responsible_session\"] else None, \"time\": timing_view(r), \"progress\": progress_view(r)}"
+        },
+        {
+          "name": "heartbeat",
+          "line": 593,
+          "source": "def heartbeat(d: dict[str, Any], rid: str, sid: str, worker: str | None = None, pid: int | None = None, state: str = \"RUNNING\", step_name: str | None = None, evidence: str | None = None, next_check: float | None = None) -> dict[str, Any]:\n    r = owned(d, rid, sid); s = d[\"sessions\"][sid]\n    if r[\"state\"] != \"RUNNING\": raise Refused(f\"heartbeat refusé : run {r['state']}\")\n    r[\"heartbeat\"] = {\"worker_id\": worker or sid, \"session\": sid, \"at\": stamp(), \"machine\": s[\"machine\"], \"process\": process_record(pid, s[\"machine\"]) or s[\"process\"], \"declared_state\": state, \"step\": step_name, \"evidence\": evidence, \"next_check_seconds\": next_check}\n    return {\"run\": rid, \"worker\": worker_status(r), \"heartbeat\": r[\"heartbeat\"]}"
+        },
+        {
+          "name": "reconcile",
+          "line": 600,
+          "source": "def reconcile(d: dict[str, Any]) -> dict[str, Any]:\n    \"\"\"Compare déclaré et observé. Seul un arrêt prouvé modifie un état.\"\"\"\n    rows = []\n    for sid, s in d[\"sessions\"].items():\n        if s[\"state\"] == \"DECLARED\" and observe(s[\"process\"]) == \"STOPPED\": s.update(state=\"INTERRUPTED\", end_cause=\"processus déclaré arrêté\"); rows.append({\"session\": sid, \"action\": \"INTERRUPTED\", \"observed\": \"STOPPED\"})\n    for rid, r in d[\"runs\"].items():\n        if r[\"state\"] not in (\"RUNNING\", \"PAUSED\"): continue\n        worker = worker_status(r); who = session_observed(d, r[\"responsible_session\"]); row = {\"run\": rid, \"declared\": r[\"state\"], \"worker\": worker, \"session_observed\": who, \"time_elapsed\": timing_view(r)[\"time_elapsed\"], \"action\": \"NONE\"}\n        if who == \"INTERRUPTED\" or (worker == \"STOPPED\" and who not in (\"ACTIVE_VERIFIED\", \"ASSUMED_ACTIVE\")):\n            transition(d, rid, \"INTERRUPTED\", \"reconcile\", \"arrêt établi par observation\", \"reprendre avec resume\", system=[{\"worker\": worker, \"session\": who, \"heartbeat\": r[\"heartbeat\"], \"observed_at\": stamp()}]); row[\"action\"] = \"INTERRUPTED\"\n        elif worker == \"STOPPED\": row[\"action\"] = \"REPORT_WORKER_STOPPED\"\n        elif worker not in (\"ACTIVE\", \"SILENT\"): row[\"action\"] = \"UNDETERMINED\"\n        rows.append(row)\n    return {\"at\": stamp(), \"findings\": rows, \"changed\": sum(x[\"action\"] == \"INTERRUPTED\" for x in rows)}"
+        },
+        {
+          "name": "scope_check",
+          "line": 677,
+          "source": "def scope_check(d: dict[str, Any], sid: str) -> dict[str, Any]:\n    get(d, \"sessions\", sid); live = live_scopes(d); mine = [x for x in live if x[\"session\"] == sid]; rows = []\n    if not mine: return {\"session\": sid, \"verdict\": \"UNKNOWN\", \"findings\": [], \"reason\": \"aucun périmètre déclaré\"}\n    for a in mine:\n        for b in live:\n            if b[\"session\"] != sid: rows.append({\"scope\": a[\"id\"], \"other_scope\": b[\"id\"], \"session\": b[\"session\"], \"session_observed\": session_observed(d, b[\"session\"]), **compare_scopes(a, b)})\n    order = (\"REAL_COLLISION\", \"UNKNOWN\", \"SHARED_WRITE\", \"POTENTIAL_COLLISION\", \"CONCURRENT_READ\", \"INDEPENDENT\")\n    return {\"session\": sid, \"verdict\": next((v for v in order if any(x[\"verdict\"] == v for x in rows)), \"INDEPENDENT\"), \"findings\": rows, \"limit\": \"les sessions non déclarées ne sont pas visibles\"}"
+        },
+        {
+          "name": "lock_acquire",
+          "line": 694,
+          "source": "def lock_acquire(d: dict[str, Any], sid: str, raw: str, mode: str = \"exclusive\", lease: float | None = None, run: str | None = None) -> dict[str, Any]:\n    s = touch(d, sid); r = get(d, \"runs\", run) if run else None; res = resolve(d, s[\"machine\"], raw, (r or {}).get(\"worktree\") or (r or {}).get(\"repository\"))\n    for x in d[\"locks\"].values():\n        if x[\"state\"] == \"RELEASED\" or x[\"machine\"] != s[\"machine\"] or not overlaps(x[\"resource\"], res): continue\n        if x[\"session\"] == sid:\n            if key(x[\"resource\"]) == key(res) and x[\"mode\"] == mode: return {\"result\": \"ACQUIRED\", \"lock\": x[\"id\"], \"already_held\": True, \"resource\": res}\n            continue\n        if mode == x[\"mode\"] == \"shared\": continue\n        state = lock_state(d, x); result = state if state != \"ACQUIRED\" else \"BUSY\" if key(x[\"resource\"]) == key(res) else \"CONFLICT\"\n        return {\"result\": result, \"resource\": res, \"held_by\": x[\"session\"], \"lock\": x[\"id\"], \"held_resource\": x[\"resource\"], \"recoverable\": lock_recoverable(d, x)[0]}\n    if mode == \"exclusive\":\n        for sc in live_scopes(d):\n            if sc[\"session\"] != sid and sc[\"machine\"] == s[\"machine\"] and any(key(p) == key(res) for p in paths(sc, \"write\")) and not any(key(p) == key(res) for p in paths(sc, \"shared\")): return {\"result\": \"CONFLICT\", \"resource\": res, \"held_by\": sc[\"session\"], \"scope\": sc[\"id\"], \"recoverable\": False}\n    at = stamp(); lid = \"ver-\" + uuid.uuid4().hex[:10]\n    d[\"locks\"][lid] = {\"id\": lid, \"resource\": res, \"raw\": raw, \"machine\": s[\"machine\"], \"mode\": mode, \"session\": sid, \"run\": run, \"acquired_at\": at, \"renewed_at\": at, \"lease_seconds\": lease if lease is not None else config()[\"lock_lease_seconds\"], \"state\": \"ACQUIRED\", \"history\": [{\"at\": at, \"event\": \"ACQUIRED\", \"session\": sid}]}\n    return {\"result\": \"ACQUIRED\", \"lock\": lid, \"already_held\": False, \"resource\": res}"
+        },
+        {
+          "name": "lock_renew",
+          "line": 719,
+          "source": "def lock_renew(d: dict[str, Any], lid: str, sid: str) -> dict[str, Any]:\n    x = lock_owned(d, lid, sid); x[\"renewed_at\"] = stamp(); x[\"history\"].append({\"at\": x[\"renewed_at\"], \"event\": \"RENEWED\", \"session\": sid}); return {\"result\": \"ACQUIRED\", \"lock\": lid, \"renewed_at\": x[\"renewed_at\"]}"
+        },
+        {
+          "name": "lock_release",
+          "line": 723,
+          "source": "def lock_release(d: dict[str, Any], lid: str, sid: str) -> dict[str, Any]:\n    x = lock_owned(d, lid, sid); x[\"state\"] = \"RELEASED\"; x[\"history\"].append({\"at\": stamp(), \"event\": \"RELEASED\", \"session\": sid}); return {\"result\": \"RELEASED\", \"lock\": lid}"
+        },
+        {
+          "name": "lock_recover",
+          "line": 735,
+          "source": "def lock_recover(d: dict[str, Any], lid: str, sid: str, cause: str) -> dict[str, Any]:\n    x = get(d, \"locks\", lid); touch(d, sid)\n    if x[\"state\"] == \"RELEASED\": raise Refused(\"verrou déjà libéré\")\n    ok, why = lock_recoverable(d, x)\n    if not ok: raise Refused(f\"récupération refusée : {why}\")\n    x[\"state\"] = \"RELEASED\"; x[\"history\"].append({\"at\": stamp(), \"event\": \"RECOVERED\", \"session\": sid, \"cause\": cause, \"evidence\": why}); return {\"result\": \"RELEASED\", \"lock\": lid, \"evidence\": why, \"previous_owner\": x[\"session\"]}"
+        },
+        {
+          "name": "pre_run",
+          "line": 774,
+          "source": "def pre_run(st: Store, rid: str, sid: str, output: str, registry: str | None = None, files: list[str] | None = None) -> dict[str, Any]:\n    r = owned(st.read(), rid, sid); repo = need_repo(r)\n    if \"pre\" in r[\"git\"]: raise Refused(\"PRE-RUN déjà enregistré pour ce run\")\n    out = new_file(output); entry: dict[str, Any] = {}; objects: list[str] = []\n    if registry:\n        side = out.with_name(out.stem + \".lot03.json\"); new_file(side)\n        v = patrimoine(registry, [\"pre-run\", rid, repo, *[a for f in files or [] for a in (\"--path\", f)], \"--output\", str(out)], sid)\n        if v[\"exit_code\"] == 2: raise Refused(f\"PRE-RUN LOT 04 refusé : {v['error']}\")\n        entry = {\"lot03\": reference(side), \"patrimoine\": reference(out), \"registry\": str(Path(registry).resolve())}; objects = v[\"result\"][\"selected_ids\"]\n    else: source(\"lot03\").pre_run(repo, out, rid, ai_environment=\"script\"); entry = {\"lot03\": reference(out)}\n\n    def record(d: dict[str, Any]) -> dict[str, Any]:\n        x = owned(d, rid, sid); x[\"git\"][\"pre\"] = entry; x[\"objects\"] = sorted(set(x[\"objects\"]) | set(objects)); return {\"run\": rid, \"pre\": entry, \"objects\": x[\"objects\"], \"head\": load(entry[\"lot03\"][\"path\"])[\"repository\"].get(\"head\")}\n    return st.mutate(\"pre-run\", sid, record)"
+        },
+        {
+          "name": "post_run",
+          "line": 790,
+          "source": "def post_run(st: Store, rid: str, sid: str, output: str) -> dict[str, Any]:\n    r = owned(st.read(), rid, sid); repo = need_repo(r); pre = r[\"git\"].get(\"pre\")\n    if not pre or not intact(pre[\"lot03\"]): raise Refused(\"PRE-RUN absent ou altéré\")\n    out = new_file(output); objects: list[str] = []\n    if pre.get(\"patrimoine\"):\n        if not intact(pre[\"patrimoine\"]): raise Refused(\"PRE-RUN patrimonial altéré\")\n        side = out.with_name(out.stem + \".lot03.json\"); new_file(side)\n        v = patrimoine(pre[\"registry\"], [\"post-run\", rid, repo, \"--pre\", pre[\"patrimoine\"][\"path\"], \"--output\", str(out)], sid)\n        if v[\"exit_code\"] == 2: raise Refused(f\"POST-RUN LOT 04 refusé : {v['error']}\")\n        entry = {\"lot03\": reference(side), \"patrimoine\": reference(out)}; objects = v[\"result\"][\"new_ids\"]; unregistered = v[\"result\"][\"unregistered_outputs\"]\n    else: source(\"lot03\").post_run(repo, pre[\"lot03\"][\"path\"], out); entry = {\"lot03\": reference(out)}; unregistered = None\n    delta = changes(repo, load(pre[\"lot03\"][\"path\"])[\"repository\"], load(entry[\"lot03\"][\"path\"])[\"final_inventory\"])\n\n    def record(d: dict[str, Any]) -> dict[str, Any]:\n        x = owned(d, rid, sid); x[\"git\"][\"post\"] = entry; x[\"objects\"] = sorted(set(x[\"objects\"]) | set(objects))\n        x[\"artifacts\"] = [reference(Path(repo) / f) for f in delta[\"new\"] if (Path(repo) / f).is_file()]\n        return {\"run\": rid, \"post\": entry, \"changes\": delta, \"new_objects\": objects, \"unregistered_outputs\": unregistered}\n    return st.mutate(\"post-run\", sid, record)"
+        },
+        {
+          "name": "checkpoint",
+          "line": 810,
+          "source": "def checkpoint(st: Store, rid: str, sid: str, output: str, summary: str, next_action: str, git_files: list[str] | None = None, message: str | None = None, remaining: list[str] | None = None) -> dict[str, Any]:\n    r = owned(st.read(), rid, sid); out = new_file(output); commit = None\n    if git_files: commit = source(\"lot03\").checkpoint(need_repo(r), git_files, rid, \"checkpoint\", message or summary, False)\n    body = {\"schema\": \"lot05/checkpoint/1\", \"run\": rid, \"chantier\": r[\"chantier_id\"], \"session\": sid, \"state\": r[\"state\"], \"at\": stamp(), \"summary\": summary, \"progress\": progress_view(r), \"steps_done\": [x[\"name\"] for x in r[\"steps\"][\"done\"]], \"remaining\": remaining or [], \"git\": git_card(r[\"worktree\"] or r[\"repository\"]), \"git_checkpoint\": commit, \"next_action\": next_action}\n    write_new(out, dumps(body).encode(\"utf-8\")); ref = reference(out)\n\n    def record(d: dict[str, Any]) -> dict[str, Any]: x = owned(d, rid, sid); x[\"checkpoints\"].append(ref); x[\"next_action\"] = next_action; return {\"run\": rid, \"checkpoint\": ref, \"git_checkpoint\": commit}\n    return st.mutate(\"checkpoint\", sid, record)"
+        },
+        {
+          "name": "handoff",
+          "line": 836,
+          "source": "def handoff(st: Store, rid: str, sid: str, output: str, next_action: str, to_environment: str | None = None, to_session: str | None = None, tests: list[dict[str, Any]] | None = None, evidence: list[str] | None = None, blockers: list[str] | None = None, remaining: list[str] | None = None, cause: str = \"TRANSFERT\") -> dict[str, Any]:\n    out = new_file(output); seen = owned(st.read(), rid, sid); repo = seen[\"worktree\"] or seen[\"repository\"]\n    current = git_card(repo); start = dict(current); delta: dict[str, Any] = {\"new\": [], \"modified\": [], \"commits\": []}\n    if repo and seen[\"git\"].get(\"pre\") and intact(seen[\"git\"][\"pre\"][\"lot03\"]):\n        inv = load(seen[\"git\"][\"pre\"][\"lot03\"][\"path\"])[\"repository\"]; start = {\"machine\": inv[\"machine\"], \"depot\": inv[\"root\"], \"branche\": inv[\"branch\"] or \"(HEAD détaché)\", \"head\": inv[\"head\"] or \"AUCUN\"}; delta = changes(repo, inv, source(\"lot03\").inventory(repo))\n\n    def record(d: dict[str, Any]) -> dict[str, Any]:\n        r = owned(d, rid, sid); same_run(seen, r); c = d[\"campaigns\"][r[\"campaign_id\"]]; ch = d[\"chantiers\"][r[\"chantier_id\"]]\n        if not c[\"instruction\"] or not intact(c[\"instruction\"]): raise Refused(\"instruction principale absente ou modifiée : la passation ne serait pas autonome\")\n        if to_session and to_environment and get(d, \"sessions\", to_session)[\"environment\"] != to_environment: raise Refused(\"session et environnement destinataires incohérents\")\n        held = [k for k, x in d[\"locks\"].items() if x[\"run\"] == rid and x[\"state\"] == \"ACQUIRED\"]\n        rep = {\"contrat\": \"reprise/1\", \"chantier_id\": ch[\"id\"], \"mission\": c[\"mission\"], \"objectif\": ch[\"objective\"], \"statut\": \"EN_COURS\", \"ecrit_le\": second(), \"auteur\": author(d, sid), \"cause\": cause, \"etat_initial\": start, \"etat_actuel\": current, \"decisions_validees\": [], \"taches_terminees\": [x[\"name\"] for x in r[\"steps\"][\"done\"]], \"taches_restantes\": remaining or [], \"fichiers_modifies\": delta[\"modified\"], \"nouveaux_fichiers\": delta[\"new\"], \"tests\": tests or [], \"preuves\": [{\"chemin\": x[\"path\"], \"sha256\": x[\"sha256\"]} for x in [reference(p) for p in evidence or []] + r[\"checkpoints\"]], \"commits\": delta[\"commits\"], \"blocages\": blockers or [], \"prochaine_action\": next_action, **({\"transfert\": {\"vers\": to_environment, \"statut_transfert\": \"PROPOSE\"}} if to_environment else {})}\n        bad = contract02(\"06\", rep)\n        if bad: raise Refused(\"reprise LOT 02 invalide : \" + \"; \".join(bad[:5]))\n        hid = \"pas-\" + uuid.uuid4().hex[:10]; scope = [{k: x[k] for k in (\"id\", \"write\", \"read\", \"shared\", \"exclude\")} for x in d[\"scopes\"].values() if x[\"session\"] == sid and x[\"run\"] == rid]\n        doc = {\"schema\": \"lot05/handoff/1\", \"id\": hid, \"source_run\": rid, \"source_session\": sid, \"to_environment\": to_environment, \"to_session\": to_session, \"instruction\": c[\"instruction\"], \"scope\": scope, \"locks\": [{\"id\": k, \"resource\": d[\"locks\"][k][\"resource\"]} for k in held], \"checkpoints\": r[\"checkpoints\"], \"reprise\": rep}\n        transition(d, rid, \"HANDOFF_READY\", sid, f\"passation {hid}\", next_action)\n        body = dumps(doc).encode(\"utf-8\")\n        d[\"handoffs\"][hid] = {\"id\": hid, \"run\": rid, \"source_session\": sid, \"to_environment\": to_environment, \"to_session\": to_session, \"status\": \"PROPOSED\", \"proposed_at\": stamp(), \"accepted_at\": None, \"accepted_by\": None, \"document\": {\"path\": str(out), \"sha256\": sha(body)}, \"locks\": held}\n        if not st.dry_run: write_new(out, body)\n        return {\"handoff\": hid, \"run\": rid, \"state\": \"HANDOFF_READY\", \"document\": d[\"handoffs\"][hid][\"document\"], \"locks\": held}\n    return st.mutate(\"handoff\", sid, record)"
+        },
+        {
+          "name": "resume",
+          "line": 865,
+          "source": "def resume(d: dict[str, Any], sid: str, rid: str | None = None, hid: str | None = None) -> dict[str, Any]:\n    \"\"\"Prise de responsabilité unique : sous mutex, la première acceptation l'emporte.\"\"\"\n    s = touch(d, sid)\n    if hid:\n        h = get(d, \"handoffs\", hid); rid = h[\"run\"]; r = d[\"runs\"][rid]\n        if h[\"status\"] != \"PROPOSED\": raise Refused(f\"passation déjà acceptée par {h['accepted_by']}\")\n        if r[\"state\"] != \"HANDOFF_READY\": raise Refused(f\"run {r['state']} : passation inactive\")\n        if h[\"to_environment\"] and h[\"to_environment\"] != s[\"environment\"]: raise Refused(f\"passation destinée à {h['to_environment']}\")\n        if h[\"to_session\"] and h[\"to_session\"] != sid: raise Refused(f\"passation destinée à la session {h['to_session']}\")\n        if not intact(h[\"document\"]): raise Refused(\"document de passation absent ou modifié\")\n        ins = load(h[\"document\"][\"path\"])[\"instruction\"]\n        if not intact(ins): raise Refused(\"instruction principale absente ou modifiée\")\n        source_sid = h[\"source_session\"]; h.update(status=\"ACCEPTED\", accepted_at=stamp(), accepted_by=sid); evidence = [h[\"document\"]]; cause = f\"passation {hid} acceptée\"\n    else:\n        r = get(d, \"runs\", rid or \"\"); source_sid = r[\"responsible_session\"]\n        if r[\"state\"] == \"HANDOFF_READY\": raise Refused(\"accepter la passation par son identifiant\")\n        if r[\"state\"] not in (\"INTERRUPTED\", \"PAUSED\"): raise Refused(f\"reprise impossible depuis {r['state']}\")\n        if source_sid != sid and d[\"sessions\"][source_sid][\"state\"] == \"DECLARED\" and session_observed(d, source_sid) != \"PROCESS_STOPPED\": raise Refused(f\"la session {source_sid} n'est pas prouvée inactive\")\n        evidence = [x for x in r[\"checkpoints\"][-1:] if intact(x)]; cause = \"reprise après \" + r[\"state\"]\n    attach(d, r, sid)\n    if source_sid and source_sid != sid and d[\"sessions\"][source_sid][\"run\"] == rid: d[\"sessions\"][source_sid][\"run\"] = None\n    moved = []\n    for x in d[\"locks\"].values():\n        if x[\"run\"] == rid and x[\"session\"] == source_sid and x[\"state\"] == \"ACQUIRED\" and source_sid != sid and x[\"machine\"] == s[\"machine\"]:\n            x[\"session\"] = sid; x[\"renewed_at\"] = stamp(); x[\"history\"].append({\"at\": stamp(), \"event\": \"TRANSFERRED\", \"from\": source_sid, \"session\": sid}); moved.append(x[\"id\"])\n    for sc in d[\"scopes\"].values():\n        if sc[\"run\"] == rid and sc[\"session\"] == source_sid != sid and sc[\"machine\"] == s[\"machine\"]: sc[\"session\"] = sid; sc[\"history\"].append({\"at\": stamp(), \"cause\": f\"transfert depuis {source_sid}\", \"write\": paths(sc, \"write\")})\n    r[\"heartbeat\"] = None; transition(d, rid, \"RUNNING\", sid, cause, r[\"next_action\"] or \"poursuivre\", system=evidence)\n    return {**resume_view(d, rid), \"previous_session\": source_sid, \"locks_transferred\": moved}"
+        },
+        {
+          "name": "receipt",
+          "line": 896,
+          "source": "def receipt(st: Store, rid: str, sid: str, output: str, tests: list[dict[str, Any]], evidence: list[str], rest: list[str], next_action: str, patrimony_receipt: str | None = None, sync_expected: bool = False) -> dict[str, Any]:\n    \"\"\"Reçu LOT02 receipt/1 dérivé des preuves ; l'état est calculé, jamais fourni.\"\"\"\n    out = new_file(output); seen = owned(st.read(), rid, sid); repo = seen[\"worktree\"] or seen[\"repository\"]; pre, post = seen[\"git\"].get(\"pre\"), seen[\"git\"].get(\"post\"); a = b = live = None; delta: dict[str, Any] = {\"new\": [], \"modified\": [], \"commits\": []}\n    if repo and pre and post and intact(pre[\"lot03\"]) and intact(post[\"lot03\"]):\n        a, b = load(pre[\"lot03\"][\"path\"])[\"repository\"], load(post[\"lot03\"][\"path\"])[\"final_inventory\"]; delta = changes(repo, a, b); live = source(\"lot03\").inventory(repo)\n\n    def record(d: dict[str, Any]) -> dict[str, Any]:\n        r = owned(d, rid, sid); same_run(seen, r); why: list[str] = []; start = end = None; sync = \"SANS_OBJET\"; inside = True\n        proofs = []\n        for p in evidence:\n            if Path(p).is_file(): proofs.append(reference(p))\n            else: why.append(f\"preuve absente : {p}\")\n        if not proofs: why.append(\"aucune preuve\")\n        if not tests: why.append(\"aucun test déclaré\")\n        why += [f\"test non PASS : {t.get('commande')}\" for t in tests if t.get(\"resultat\") != \"PASS\"]; why += [f\"reste : {x}\" for x in rest]\n        left = progress_view(r)[\"remaining\"]\n        if left: why.append(f\"{left} étape(s) non terminée(s)\")\n        if repo:\n            if live is None: why.append(\"PRE-RUN ou POST-RUN Git absent ou altéré\")\n            else:\n                card = lambda v: {\"machine\": v[\"machine\"], \"depot\": v[\"root\"], \"branche\": v[\"branch\"] or \"(HEAD détaché)\", \"head\": v[\"head\"] or \"AUCUN\", \"modifies\": sorted(set(v[\"modified\"]) | set(v[\"staged\"])), \"non_suivis\": v[\"untracked\"]}\n                start, end = card(a), card(b)\n                if any(live.get(k) != b.get(k) for k in (\"head\", \"modified\", \"staged\", \"untracked\")): why.append(\"le dépôt a changé depuis le POST-RUN\")\n                sync = \"ls-remote\" if source(\"lot04\").sync_state(b) == \"SYNCED\" else \"NON_VERIFIEE\"\n                scopes = [x for x in d[\"scopes\"].values() if x[\"run\"] == rid]; allowed = [p for x in scopes for p in paths(x, \"write\")]; banned = [p for x in scopes for p in paths(x, \"exclude\")]\n                outside = [f for f in delta[\"new\"] + delta[\"modified\"] if not any(key(p) == key(str(Path(repo).resolve() / f)) or contains(p, str(Path(repo).resolve() / f)) for p in allowed) or any(key(p) == key(str(Path(repo).resolve() / f)) or contains(p, str(Path(repo).resolve() / f)) for p in banned)]\n                inside = not outside; why += [f\"hors périmètre : {f}\" for f in outside]\n                if sync_expected and sync != \"ls-remote\": why.append(\"synchronisation attendue non vérifiée\")\n        if pre and pre.get(\"patrimoine\"):\n            if not patrimony_receipt or not Path(patrimony_receipt).is_file(): why.append(\"reçu patrimonial absent\")\n            else:\n                pat = load(patrimony_receipt); proofs.append(reference(patrimony_receipt))\n                if pat.get(\"campaign_id\") != rid or not post or pat.get(\"post_run_reference\", {}).get(\"sha256\") != post.get(\"patrimoine\", {}).get(\"sha256\"): why.append(\"reçu patrimonial d'une autre campagne\")\n                elif pat.get(\"status\") != \"COMPLETED\": why.append(\"reçu patrimonial incomplet\")\n        body = {\"contrat\": \"receipt/1\", \"chantier_id\": r[\"chantier_id\"], \"etat\": \"PARTIAL\" if why else \"COMPLETED\", \"ecrit_le\": second(), \"auteur\": author(d, sid), \"git_initial\": start, \"git_final\": end, \"fichiers_nouveaux\": delta[\"new\"], \"fichiers_modifies\": delta[\"modified\"], \"tests\": tests, \"preuves\": [{\"chemin\": x[\"path\"], \"sha256\": x[\"sha256\"]} for x in proofs], \"commits\": delta[\"commits\"], \"synchronisation\": {\"attendue\": sync_expected, \"verifiee\": sync}, \"ressources\": {\"duree\": f\"{timing_view(r)['active_seconds']} s actives\"}, \"perimetre_respecte\": inside, \"restes\": why, \"prochaine_action\": next_action}\n        bad = contract02(\"18\", body)\n        if bad: raise Refused(\"reçu LOT 02 invalide : \" + \"; \".join(bad[:5]))\n        raw = dumps({\"schema\": \"lot05/receipt/1\", \"run\": rid, \"campaign\": r[\"campaign_id\"], \"objects\": r[\"objects\"], \"git\": r[\"git\"], \"receipt\": body}).encode(\"utf-8\")\n        if not st.dry_run: write_new(out, raw)\n        ref = {\"path\": str(out), \"sha256\": sha(raw)}; r[\"receipts\"].append(ref); return {\"run\": rid, \"status\": body[\"etat\"], \"reasons\": why, \"receipt\": ref}\n    return st.mutate(\"receipt\", sid, record)"
+        },
+        {
+          "name": "mutate",
+          "line": 297,
+          "source": "def mutate(self, command: str, actor: str, fn: Callable[[dict[str, Any]], Any]) -> Any:\n        if self.dry_run:\n            d = self.read(); value = fn(d); bad = problems(d)\n            if bad: raise Refused(\"; \".join(bad[:5]))\n            return value\n        with Mutex(self.path, self.timeout) as lock:\n            guard = Guarded(self.path); meta = guard.settle(); expect(meta, self.expected); d = self.read(); before = dumps(d); value = fn(d)\n            if lock.recovered: d[\"journal\"].append({\"at\": stamp(), \"command\": \"mutex-recovered\", \"actor\": actor, \"kept\": lock.recovered})\n            if dumps(d) != before:\n                d[\"journal\"].append({\"at\": stamp(), \"command\": command, \"actor\": actor})\n                bad = problems(d)\n                if bad: raise Refused(\"; \".join(bad[:5]))\n                meta[\"version\"] = guard.commit(dumps(d), actor)\n            self.version = meta[\"version\"]; return value"
+        },
+        {
+          "name": "save",
+          "line": 239,
+          "source": "def save(self: Any) -> None:\n            if self.dry_run: return\n            if self.data.get(\"schema\") != \"lot04/registry/1\" or any(x[\"object_id\"] not in self.data[\"objects\"] for x in self.data[\"locations\"]): raise ValueError(\"registre patrimonial incohérent, écriture refusée\")\n            versions.append(guard.commit(json.dumps(self.data, ensure_ascii=False, indent=2, sort_keys=True) + \"\\n\", actor))"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT05_CHANTIERS_INTER_IA_20261229/tests/contre_exemples.py",
+      "sha256": "e25338ab14e45627def49061aabaa11d4535a4b8ea0fe3fa2944ed0b5037e3b0",
+      "functions": [
+        {
+          "name": "mutate",
+          "line": 108,
+          "source": "def mutate(i):\n    n, label, wanted, old, new = M[i]; source = ENGINE.read_text(encoding=\"utf-8\")\n    if source.count(old) != 1: raise SystemExit(f\"défaut {i} ({label}) : {source.count(old)} occurrences\")\n    with tempfile.TemporaryDirectory(prefix=\"lot05-ce-\", ignore_cleanup_errors=True) as tmp: r = Q.run_one(n, Q.SCENARIOS, source.replace(old, new), Path(tmp).resolve() / f\"T{n:02}\")\n    failed = next((a for a in r[\"assertions\"] if not a[\"ok\"]), None); hit = r[\"error_type\"] == \"AssertionError\" and failed is not None and failed[\"assertion\"] == wanted\n    return {\"id\": f\"CE{i + 1:02}\", \"scenario\": f\"T{n:02}\", \"defect\": label, \"original\": old, \"altered\": new, \"expected_assertion\": wanted, \"failed_assertion\": failed, \"observed\": r[\"observed\"], \"detected\": hit, \"duration_seconds\": r[\"duration_seconds\"]}"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT05_CHANTIERS_INTER_IA_20261229/tests/qualifier.py",
+      "sha256": "550ddbe8c3856df523b795f4881cee41e88a324a7508f66436326345515a1241",
+      "functions": [
+        {
+          "name": "receipt",
+          "line": 328,
+          "source": "def receipt(x, rid, name, *extra, tests=\"tests.json\"): return x.cli(\"receipt\", \"--run\", rid, \"--session\", \"s1\", \"--output\", x.dir / name, \"--next-action\", \"revue\", *([\"--tests\", x.dir / tests] if tests else []), *extra)"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT04_PATRIMOINE_INTER_IA_20261229/moteur/lot04_registry.py",
+      "sha256": "63d667c46dd3a8b8eab54a57e8022be8e773f8f233a2bb978fb2c8d658cb7629",
+      "functions": [
+        {
+          "name": "reference",
+          "line": 358,
+          "source": "def reference(path: str | Path) -> dict[str, str]:\n    p=Path(path).resolve(); return {\"path\":str(p),\"sha256\":sha256(p)}"
+        },
+        {
+          "name": "pre_run",
+          "line": 362,
+          "source": "def pre_run(reg: Registry, campaign: str, repository: str, paths: list[str], output: str) -> dict[str, Any]:\n    mod=lot03_engine()\n    if mod is None: raise RuntimeError(\"LOT03 engine unavailable: no Git baseline can be captured\")\n    registered=[]; absent=[]\n    for raw in paths:\n        p=Path(raw)\n        if p.is_file(): registered.append(reg.register(p,repository=repository)[\"id\"])\n        else: absent.append(str(p.resolve()))\n    lot03=mod.pre_run(repository,sidecar(output),campaign,ai_environment=\"script\"); git=lot03[\"repository\"]\n    if registered: reg.verify(set(registered))\n    refresh_git(reg,registered,git); reg.save()\n    snap={\"schema\":\"lot04/campaign-snapshot/1\",\"phase\":\"PRE-RUN\",\"campaign_id\":campaign,\"run_id\":lot03[\"run_id\"],\"generated_at\":now(),\"registry\":copy.deepcopy(reg.data),\"git\":git,\"lot03_pre_run\":reference(sidecar(output)),\"selected_ids\":sorted(set(registered)),\"absent_paths\":absent,\"provenance\":{\"registry\":str(reg.path.resolve()),\"repository\":str(Path(repository).resolve()),\"paths\":[str(Path(x).resolve()) for x in paths]}}\n    save_json(output,snap); return snap"
+        },
+        {
+          "name": "post_run",
+          "line": 377,
+          "source": "def post_run(reg: Registry, before_path: str, campaign: str, repository: str, output: str) -> dict[str, Any]:\n    before=load_json(before_path)\n    if before.get(\"phase\")!=\"PRE-RUN\" or before.get(\"campaign_id\")!=campaign: raise ValueError(\"snapshot is not the PRE-RUN of this campaign\")\n    if not same_path(before[\"provenance\"][\"repository\"],Path(repository).resolve()): raise ValueError(\"PRE-RUN was captured on another repository\")\n    if reference(before[\"lot03_pre_run\"][\"path\"])[\"sha256\"]!=before[\"lot03_pre_run\"][\"sha256\"]: raise ValueError(\"LOT03 PRE-RUN evidence changed since capture\")\n    mod=lot03_engine(); lot03=mod.post_run(repository,before[\"lot03_pre_run\"][\"path\"],sidecar(output)); git=lot03[\"final_inventory\"]; pre_git=before[\"git\"]\n    root=Path(repository).resolve(); old=before[\"registry\"][\"objects\"]\n    def inside(raw: str) -> bool:\n        try: Path(raw).relative_to(root); return True\n        except ValueError: return False\n    in_repo={x[\"object_id\"] for x in reg.data[\"locations\"] if x.get(\"observed_by\")==local_machine() and inside(x[\"path\"])}\n    created={k for k,v in reg.data[\"objects\"].items() if k not in old and (k in in_repo or v.get(\"project\")==campaign)}\n    scope=set(before[\"selected_ids\"])|in_repo|created\n    reg.verify(scope); comparison=reg.compare(before[\"registry\"],scope)\n    refresh_git(reg,sorted(scope&set(reg.data[\"objects\"])),git); reg.save()\n    # Campaign files Git can see but the registry does not know.\n    seen=[x for k in (\"untracked\",\"modified\",\"staged\") for x in git.get(k,[])]\n    if git.get(\"complete\") and pre_git.get(\"head\") and git.get(\"head\")!=pre_git[\"head\"]:\n        seen+=[x for x in mod.run_git(root,\"diff\",\"--name-only\",\"-z\",pre_git[\"head\"],git[\"head\"]).stdout.split(\"\\0\") if x]\n    known={os.path.normcase(x[\"path\"]) for x in reg.data[\"locations\"]}\n    known|={os.path.normcase(str(Path(x).resolve())) for x in (reg.path,before_path,output,sidecar(output),before[\"lot03_pre_run\"][\"path\"])}\n    unknown=sorted({x for x in seen if (root/x).is_file() and os.path.normcase(str((root/x).resolve())) not in known})\n    earlier={x for k in (\"untracked\",\"modified\",\"staged\") for x in pre_git.get(k,[])}\n    result={\"schema\":\"lot04/campaign-snapshot/1\",\"phase\":\"POST-RUN\",\"campaign_id\":campaign,\"run_id\":before[\"run_id\"],\"generated_at\":now(),\"pre_run_reference\":reference(before_path),\"lot03_post_run\":reference(sidecar(output)),\"registry\":copy.deepcopy(reg.data),\"git\":git,\"git_state\":git.get(\"classification\",\"UNKNOWN\"),\"sync_state\":sync_state(git),\"comparison\":comparison,\"git_delta\":{\"pre_head\":lot03[\"pre_head\"],\"post_head\":lot03[\"post_head\"],\"changed\":lot03[\"pre_head\"]!=lot03[\"post_head\"],**lot03[\"delta\"]},\"historical_ids\":sorted(k for k in scope if k in old or reg.data[\"objects\"].get(k,{}).get(\"historical\")),\"new_ids\":sorted(k for k in created if not reg.data[\"objects\"][k].get(\"historical\")),\"modified_ids\":comparison[\"modified\"],\"retained_ids\":comparison[\"retained\"],\"missing_ids\":comparison[\"missing\"],\"moved_ids\":comparison[\"moved\"],\"unverifiable_ids\":comparison[\"unverifiable\"],\"absent_paths\":before[\"absent_paths\"],\"unregistered_outputs\":[x for x in unknown if x not in earlier],\"preexisting_unregistered\":[x for x in unknown if x in earlier]}\n    save_json(output,result); return result"
+        },
+        {
+          "name": "save",
+          "line": 99,
+          "source": "def save(self) -> None:\n        if self.dry_run: return\n        self.path.parent.mkdir(parents=True, exist_ok=True)\n        tmp = self.path.with_suffix(self.path.suffix + \".tmp\")\n        tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n        tmp.replace(self.path)"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT04_PATRIMOINE_INTER_IA_20261229/qualification/lab/T44/engine_copy.py",
+      "sha256": "02a079b5f9521dec81cdc95911525568b9626cb3fcadad1c2a7531d64b4bfa1b",
+      "functions": [
+        {
+          "name": "reference",
+          "line": 358,
+          "source": "def reference(path: str | Path) -> dict[str, str]:\r\n    p=Path(path).resolve(); return {\"path\":str(p),\"sha256\":sha256(p)}"
+        },
+        {
+          "name": "pre_run",
+          "line": 362,
+          "source": "def pre_run(reg: Registry, campaign: str, repository: str, paths: list[str], output: str) -> dict[str, Any]:\r\n    mod=lot03_engine()\r\n    if mod is None: raise RuntimeError(\"LOT03 engine unavailable: no Git baseline can be captured\")\r\n    registered=[]; absent=[]\r\n    for raw in paths:\r\n        p=Path(raw)\r\n        if p.is_file(): registered.append(reg.register(p,repository=repository)[\"id\"])\r\n        else: absent.append(str(p.resolve()))\r\n    lot03=mod.pre_run(repository,sidecar(output),campaign,ai_environment=\"script\"); git=lot03[\"repository\"]\r\n    if registered: reg.verify(set(registered))\r\n    refresh_git(reg,registered,git); reg.save()\r\n    snap={\"schema\":\"lot04/campaign-snapshot/1\",\"phase\":\"PRE-RUN\",\"campaign_id\":campaign,\"run_id\":lot03[\"run_id\"],\"generated_at\":now(),\"registry\":copy.deepcopy(reg.data),\"git\":git,\"lot03_pre_run\":reference(sidecar(output)),\"selected_ids\":sorted(set(registered)),\"absent_paths\":absent,\"provenance\":{\"registry\":str(reg.path.resolve()),\"repository\":str(Path(repository).resolve()),\"paths\":[str(Path(x).resolve()) for x in paths]}}\r\n    save_json(output,snap); return snap"
+        },
+        {
+          "name": "post_run",
+          "line": 377,
+          "source": "def post_run(reg: Registry, before_path: str, campaign: str, repository: str, output: str) -> dict[str, Any]:\r\n    before=load_json(before_path)\r\n    if before.get(\"phase\")!=\"PRE-RUN\" or before.get(\"campaign_id\")!=campaign: raise ValueError(\"snapshot is not the PRE-RUN of this campaign\")\r\n    if not same_path(before[\"provenance\"][\"repository\"],Path(repository).resolve()): raise ValueError(\"PRE-RUN was captured on another repository\")\r\n    if reference(before[\"lot03_pre_run\"][\"path\"])[\"sha256\"]!=before[\"lot03_pre_run\"][\"sha256\"]: raise ValueError(\"LOT03 PRE-RUN evidence changed since capture\")\r\n    mod=lot03_engine(); lot03=mod.post_run(repository,before[\"lot03_pre_run\"][\"path\"],sidecar(output)); git=lot03[\"final_inventory\"]; pre_git=before[\"git\"]\r\n    root=Path(repository).resolve(); old=before[\"registry\"][\"objects\"]\r\n    def inside(raw: str) -> bool:\r\n        try: Path(raw).relative_to(root); return True\r\n        except ValueError: return False\r\n    in_repo={x[\"object_id\"] for x in reg.data[\"locations\"] if x.get(\"observed_by\")==local_machine() and inside(x[\"path\"])}\r\n    created={k for k,v in reg.data[\"objects\"].items() if k not in old and (k in in_repo or v.get(\"project\")==campaign)}\r\n    scope=set(before[\"selected_ids\"])|in_repo|created\r\n    reg.verify(scope); comparison=reg.compare(before[\"registry\"],scope)\r\n    refresh_git(reg,sorted(scope&set(reg.data[\"objects\"])),git); reg.save()\r\n    # Campaign files Git can see but the registry does not know.\r\n    seen=[x for k in (\"untracked\",\"modified\",\"staged\") for x in git.get(k,[])]\r\n    if git.get(\"complete\") and pre_git.get(\"head\") and git.get(\"head\")!=pre_git[\"head\"]:\r\n        seen+=[x for x in mod.run_git(root,\"diff\",\"--name-only\",\"-z\",pre_git[\"head\"],git[\"head\"]).stdout.split(\"\\0\") if x]\r\n    known={os.path.normcase(x[\"path\"]) for x in reg.data[\"locations\"]}\r\n    known|={os.path.normcase(str(Path(x).resolve())) for x in (reg.path,before_path,output,sidecar(output),before[\"lot03_pre_run\"][\"path\"])}\r\n    unknown=sorted({x for x in seen if (root/x).is_file() and os.path.normcase(str((root/x).resolve())) not in known})\r\n    earlier={x for k in (\"untracked\",\"modified\",\"staged\") for x in pre_git.get(k,[])}\r\n    result={\"schema\":\"lot04/campaign-snapshot/1\",\"phase\":\"POST-RUN\",\"campaign_id\":campaign,\"run_id\":before[\"run_id\"],\"generated_at\":now(),\"pre_run_reference\":reference(before_path),\"lot03_post_run\":reference(sidecar(output)),\"registry\":copy.deepcopy(reg.data),\"git\":git,\"git_state\":git.get(\"classification\",\"UNKNOWN\"),\"sync_state\":sync_state(git),\"comparison\":comparison,\"git_delta\":{\"pre_head\":lot03[\"pre_head\"],\"post_head\":lot03[\"post_head\"],\"changed\":lot03[\"pre_head\"]!=lot03[\"post_head\"],**lot03[\"delta\"]},\"historical_ids\":sorted(k for k in scope if k in old or reg.data[\"objects\"].get(k,{}).get(\"historical\")),\"new_ids\":sorted(k for k in created if not reg.data[\"objects\"][k].get(\"historical\")),\"modified_ids\":comparison[\"modified\"],\"retained_ids\":comparison[\"retained\"],\"missing_ids\":comparison[\"missing\"],\"moved_ids\":comparison[\"moved\"],\"unverifiable_ids\":comparison[\"unverifiable\"],\"absent_paths\":before[\"absent_paths\"],\"unregistered_outputs\":[x for x in unknown if x not in earlier],\"preexisting_unregistered\":[x for x in unknown if x in earlier]}\r\n    save_json(output,result); return result"
+        },
+        {
+          "name": "save",
+          "line": 99,
+          "source": "def save(self) -> None:\r\n        if self.dry_run: return\r\n        self.path.parent.mkdir(parents=True, exist_ok=True)\r\n        tmp = self.path.with_suffix(self.path.suffix + \".tmp\")\r\n        tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\r\n        tmp.replace(self.path)"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT04_PATRIMOINE_INTER_IA_20261229/qualification/lab/T48/engine_copy.py",
+      "sha256": "02a079b5f9521dec81cdc95911525568b9626cb3fcadad1c2a7531d64b4bfa1b",
+      "functions": [
+        {
+          "name": "reference",
+          "line": 358,
+          "source": "def reference(path: str | Path) -> dict[str, str]:\r\n    p=Path(path).resolve(); return {\"path\":str(p),\"sha256\":sha256(p)}"
+        },
+        {
+          "name": "pre_run",
+          "line": 362,
+          "source": "def pre_run(reg: Registry, campaign: str, repository: str, paths: list[str], output: str) -> dict[str, Any]:\r\n    mod=lot03_engine()\r\n    if mod is None: raise RuntimeError(\"LOT03 engine unavailable: no Git baseline can be captured\")\r\n    registered=[]; absent=[]\r\n    for raw in paths:\r\n        p=Path(raw)\r\n        if p.is_file(): registered.append(reg.register(p,repository=repository)[\"id\"])\r\n        else: absent.append(str(p.resolve()))\r\n    lot03=mod.pre_run(repository,sidecar(output),campaign,ai_environment=\"script\"); git=lot03[\"repository\"]\r\n    if registered: reg.verify(set(registered))\r\n    refresh_git(reg,registered,git); reg.save()\r\n    snap={\"schema\":\"lot04/campaign-snapshot/1\",\"phase\":\"PRE-RUN\",\"campaign_id\":campaign,\"run_id\":lot03[\"run_id\"],\"generated_at\":now(),\"registry\":copy.deepcopy(reg.data),\"git\":git,\"lot03_pre_run\":reference(sidecar(output)),\"selected_ids\":sorted(set(registered)),\"absent_paths\":absent,\"provenance\":{\"registry\":str(reg.path.resolve()),\"repository\":str(Path(repository).resolve()),\"paths\":[str(Path(x).resolve()) for x in paths]}}\r\n    save_json(output,snap); return snap"
+        },
+        {
+          "name": "post_run",
+          "line": 377,
+          "source": "def post_run(reg: Registry, before_path: str, campaign: str, repository: str, output: str) -> dict[str, Any]:\r\n    before=load_json(before_path)\r\n    if before.get(\"phase\")!=\"PRE-RUN\" or before.get(\"campaign_id\")!=campaign: raise ValueError(\"snapshot is not the PRE-RUN of this campaign\")\r\n    if not same_path(before[\"provenance\"][\"repository\"],Path(repository).resolve()): raise ValueError(\"PRE-RUN was captured on another repository\")\r\n    if reference(before[\"lot03_pre_run\"][\"path\"])[\"sha256\"]!=before[\"lot03_pre_run\"][\"sha256\"]: raise ValueError(\"LOT03 PRE-RUN evidence changed since capture\")\r\n    mod=lot03_engine(); lot03=mod.post_run(repository,before[\"lot03_pre_run\"][\"path\"],sidecar(output)); git=lot03[\"final_inventory\"]; pre_git=before[\"git\"]\r\n    root=Path(repository).resolve(); old=before[\"registry\"][\"objects\"]\r\n    def inside(raw: str) -> bool:\r\n        try: Path(raw).relative_to(root); return True\r\n        except ValueError: return False\r\n    in_repo={x[\"object_id\"] for x in reg.data[\"locations\"] if x.get(\"observed_by\")==local_machine() and inside(x[\"path\"])}\r\n    created={k for k,v in reg.data[\"objects\"].items() if k not in old and (k in in_repo or v.get(\"project\")==campaign)}\r\n    scope=set(before[\"selected_ids\"])|in_repo|created\r\n    reg.verify(scope); comparison=reg.compare(before[\"registry\"],scope)\r\n    refresh_git(reg,sorted(scope&set(reg.data[\"objects\"])),git); reg.save()\r\n    # Campaign files Git can see but the registry does not know.\r\n    seen=[x for k in (\"untracked\",\"modified\",\"staged\") for x in git.get(k,[])]\r\n    if git.get(\"complete\") and pre_git.get(\"head\") and git.get(\"head\")!=pre_git[\"head\"]:\r\n        seen+=[x for x in mod.run_git(root,\"diff\",\"--name-only\",\"-z\",pre_git[\"head\"],git[\"head\"]).stdout.split(\"\\0\") if x]\r\n    known={os.path.normcase(x[\"path\"]) for x in reg.data[\"locations\"]}\r\n    known|={os.path.normcase(str(Path(x).resolve())) for x in (reg.path,before_path,output,sidecar(output),before[\"lot03_pre_run\"][\"path\"])}\r\n    unknown=sorted({x for x in seen if (root/x).is_file() and os.path.normcase(str((root/x).resolve())) not in known})\r\n    earlier={x for k in (\"untracked\",\"modified\",\"staged\") for x in pre_git.get(k,[])}\r\n    result={\"schema\":\"lot04/campaign-snapshot/1\",\"phase\":\"POST-RUN\",\"campaign_id\":campaign,\"run_id\":before[\"run_id\"],\"generated_at\":now(),\"pre_run_reference\":reference(before_path),\"lot03_post_run\":reference(sidecar(output)),\"registry\":copy.deepcopy(reg.data),\"git\":git,\"git_state\":git.get(\"classification\",\"UNKNOWN\"),\"sync_state\":sync_state(git),\"comparison\":comparison,\"git_delta\":{\"pre_head\":lot03[\"pre_head\"],\"post_head\":lot03[\"post_head\"],\"changed\":lot03[\"pre_head\"]!=lot03[\"post_head\"],**lot03[\"delta\"]},\"historical_ids\":sorted(k for k in scope if k in old or reg.data[\"objects\"].get(k,{}).get(\"historical\")),\"new_ids\":sorted(k for k in created if not reg.data[\"objects\"][k].get(\"historical\")),\"modified_ids\":comparison[\"modified\"],\"retained_ids\":comparison[\"retained\"],\"missing_ids\":comparison[\"missing\"],\"moved_ids\":comparison[\"moved\"],\"unverifiable_ids\":comparison[\"unverifiable\"],\"absent_paths\":before[\"absent_paths\"],\"unregistered_outputs\":[x for x in unknown if x not in earlier],\"preexisting_unregistered\":[x for x in unknown if x in earlier]}\r\n    save_json(output,result); return result"
+        },
+        {
+          "name": "save",
+          "line": 99,
+          "source": "def save(self) -> None:\r\n        if self.dry_run: return\r\n        self.path.parent.mkdir(parents=True, exist_ok=True)\r\n        tmp = self.path.with_suffix(self.path.suffix + \".tmp\")\r\n        tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\r\n        tmp.replace(self.path)"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT04_PATRIMOINE_INTER_IA_20261229/qualification/lab/T50/engine_copy.py",
+      "sha256": "02a079b5f9521dec81cdc95911525568b9626cb3fcadad1c2a7531d64b4bfa1b",
+      "functions": [
+        {
+          "name": "reference",
+          "line": 358,
+          "source": "def reference(path: str | Path) -> dict[str, str]:\r\n    p=Path(path).resolve(); return {\"path\":str(p),\"sha256\":sha256(p)}"
+        },
+        {
+          "name": "pre_run",
+          "line": 362,
+          "source": "def pre_run(reg: Registry, campaign: str, repository: str, paths: list[str], output: str) -> dict[str, Any]:\r\n    mod=lot03_engine()\r\n    if mod is None: raise RuntimeError(\"LOT03 engine unavailable: no Git baseline can be captured\")\r\n    registered=[]; absent=[]\r\n    for raw in paths:\r\n        p=Path(raw)\r\n        if p.is_file(): registered.append(reg.register(p,repository=repository)[\"id\"])\r\n        else: absent.append(str(p.resolve()))\r\n    lot03=mod.pre_run(repository,sidecar(output),campaign,ai_environment=\"script\"); git=lot03[\"repository\"]\r\n    if registered: reg.verify(set(registered))\r\n    refresh_git(reg,registered,git); reg.save()\r\n    snap={\"schema\":\"lot04/campaign-snapshot/1\",\"phase\":\"PRE-RUN\",\"campaign_id\":campaign,\"run_id\":lot03[\"run_id\"],\"generated_at\":now(),\"registry\":copy.deepcopy(reg.data),\"git\":git,\"lot03_pre_run\":reference(sidecar(output)),\"selected_ids\":sorted(set(registered)),\"absent_paths\":absent,\"provenance\":{\"registry\":str(reg.path.resolve()),\"repository\":str(Path(repository).resolve()),\"paths\":[str(Path(x).resolve()) for x in paths]}}\r\n    save_json(output,snap); return snap"
+        },
+        {
+          "name": "post_run",
+          "line": 377,
+          "source": "def post_run(reg: Registry, before_path: str, campaign: str, repository: str, output: str) -> dict[str, Any]:\r\n    before=load_json(before_path)\r\n    if before.get(\"phase\")!=\"PRE-RUN\" or before.get(\"campaign_id\")!=campaign: raise ValueError(\"snapshot is not the PRE-RUN of this campaign\")\r\n    if not same_path(before[\"provenance\"][\"repository\"],Path(repository).resolve()): raise ValueError(\"PRE-RUN was captured on another repository\")\r\n    if reference(before[\"lot03_pre_run\"][\"path\"])[\"sha256\"]!=before[\"lot03_pre_run\"][\"sha256\"]: raise ValueError(\"LOT03 PRE-RUN evidence changed since capture\")\r\n    mod=lot03_engine(); lot03=mod.post_run(repository,before[\"lot03_pre_run\"][\"path\"],sidecar(output)); git=lot03[\"final_inventory\"]; pre_git=before[\"git\"]\r\n    root=Path(repository).resolve(); old=before[\"registry\"][\"objects\"]\r\n    def inside(raw: str) -> bool:\r\n        try: Path(raw).relative_to(root); return True\r\n        except ValueError: return False\r\n    in_repo={x[\"object_id\"] for x in reg.data[\"locations\"] if x.get(\"observed_by\")==local_machine() and inside(x[\"path\"])}\r\n    created={k for k,v in reg.data[\"objects\"].items() if k not in old and (k in in_repo or v.get(\"project\")==campaign)}\r\n    scope=set(before[\"selected_ids\"])|in_repo|created\r\n    reg.verify(scope); comparison=reg.compare(before[\"registry\"],scope)\r\n    refresh_git(reg,sorted(scope&set(reg.data[\"objects\"])),git); reg.save()\r\n    # Campaign files Git can see but the registry does not know.\r\n    seen=[x for k in (\"untracked\",\"modified\",\"staged\") for x in git.get(k,[])]\r\n    if git.get(\"complete\") and pre_git.get(\"head\") and git.get(\"head\")!=pre_git[\"head\"]:\r\n        seen+=[x for x in mod.run_git(root,\"diff\",\"--name-only\",\"-z\",pre_git[\"head\"],git[\"head\"]).stdout.split(\"\\0\") if x]\r\n    known={os.path.normcase(x[\"path\"]) for x in reg.data[\"locations\"]}\r\n    known|={os.path.normcase(str(Path(x).resolve())) for x in (reg.path,before_path,output,sidecar(output),before[\"lot03_pre_run\"][\"path\"])}\r\n    unknown=sorted({x for x in seen if (root/x).is_file() and os.path.normcase(str((root/x).resolve())) not in known})\r\n    earlier={x for k in (\"untracked\",\"modified\",\"staged\") for x in pre_git.get(k,[])}\r\n    result={\"schema\":\"lot04/campaign-snapshot/1\",\"phase\":\"POST-RUN\",\"campaign_id\":campaign,\"run_id\":before[\"run_id\"],\"generated_at\":now(),\"pre_run_reference\":reference(before_path),\"lot03_post_run\":reference(sidecar(output)),\"registry\":copy.deepcopy(reg.data),\"git\":git,\"git_state\":git.get(\"classification\",\"UNKNOWN\"),\"sync_state\":sync_state(git),\"comparison\":comparison,\"git_delta\":{\"pre_head\":lot03[\"pre_head\"],\"post_head\":lot03[\"post_head\"],\"changed\":lot03[\"pre_head\"]!=lot03[\"post_head\"],**lot03[\"delta\"]},\"historical_ids\":sorted(k for k in scope if k in old or reg.data[\"objects\"].get(k,{}).get(\"historical\")),\"new_ids\":sorted(k for k in created if not reg.data[\"objects\"][k].get(\"historical\")),\"modified_ids\":comparison[\"modified\"],\"retained_ids\":comparison[\"retained\"],\"missing_ids\":comparison[\"missing\"],\"moved_ids\":comparison[\"moved\"],\"unverifiable_ids\":comparison[\"unverifiable\"],\"absent_paths\":before[\"absent_paths\"],\"unregistered_outputs\":[x for x in unknown if x not in earlier],\"preexisting_unregistered\":[x for x in unknown if x in earlier]}\r\n    save_json(output,result); return result"
+        },
+        {
+          "name": "save",
+          "line": 99,
+          "source": "def save(self) -> None:\r\n        if self.dry_run: return\r\n        self.path.parent.mkdir(parents=True, exist_ok=True)\r\n        tmp = self.path.with_suffix(self.path.suffix + \".tmp\")\r\n        tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\r\n        tmp.replace(self.path)"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/moteur/lot03_git.py",
+      "sha256": "f5de4447ec97b19e21b41220253d4ae70989ca1b04d9f361dd1a9936e80be0d1",
+      "functions": [
+        {
+          "name": "pre_run",
+          "line": 163,
+          "source": "def pre_run(repo: str | Path, out: str | Path, campaign: str, run_id: str | None = None, ai_environment: str | None = None, session: str | None = None) -> dict:\n    inv = inventory(repo, query_remote=True)\n    value = {\"schema\": \"lot03/pre-run/1\", \"campaign_id\": campaign, \"run_id\": run_id or str(uuid.uuid4()), \"captured_at\": dt.datetime.now().astimezone().isoformat(), \"machine\": platform.node(), \"session\": session or os.environ.get(\"LOT03_SESSION_ID\"), \"ai_environment\": ai_environment or os.environ.get(\"LOT03_AI_ENV\", \"unknown\"), \"repository\": inv, \"preexisting\": {k: inv.get(k) for k in (\"modified\", \"staged\", \"untracked\", \"stash\", \"head\")}, \"concurrent_interventions\": \"not independently discoverable; registry is advisory\", \"interference_assessed\": False}\n    save_json(out, value); return value"
+        },
+        {
+          "name": "checkpoint",
+          "line": 169,
+          "source": "def checkpoint(repo: str | Path, files: list[str], campaign: str, stage: str, message: str, dry_run: bool) -> dict:\n    inv = inventory(repo)\n    if not inv.get(\"complete\"): raise GitError(\"Repository inaccessible\")\n    if inv[\"conflicts\"] or inv[\"git_operations\"]: raise GitError(\"Git conflict or operation in progress; no mutation attempted\")\n    if not files: raise GitError(\"Empty selection\")\n    for f in files:\n        p = Path(inv[\"root\"]) / f\n        if not p.exists() and not p.is_symlink(): raise GitError(f\"Selected path absent: {f}\")\n    before = run_git(repo, \"diff\", \"--cached\", \"--name-only\", \"-z\").stdout.split(\"\\0\")\n    before = [x for x in before if x]\n    overlap = set(before) & set(files)\n    if overlap: raise GitError(\"Selected path is already staged by prior work: \" + \", \".join(sorted(overlap)))\n    cmd = [\"add\", \"--\"] + files\n    if dry_run: return {\"operation\": \"checkpoint\", \"dry_run\": True, \"selected\": files, \"preexisting_index\": before, \"commit_message\": f\"{campaign}: {stage} {message}\"}\n    run_git(repo, *cmd)\n    staged = [x for x in run_git(repo, \"diff\", \"--cached\", \"--name-only\", \"-z\").stdout.split(\"\\0\") if x]\n    allowed = set(before) | set(files)\n    if set(staged) - allowed: raise GitError(\"Index contains paths outside explicit selection; refusing commit\")\n    if not (run_git(repo, \"diff\", \"--cached\", \"--quiet\", check=False).returncode): raise GitError(\"Refusing empty commit\")\n    run_git(repo, \"-c\", \"user.name=LOT03 Git Discipline\", \"-c\", \"user.email=lot03@localhost\", \"commit\", \"--only\", \"-m\", f\"{campaign}: {stage} {message}\", \"--\", *files)\n    return {\"operation\": \"checkpoint\", \"dry_run\": False, \"selected\": files, \"preexisting_index\": before, \"committed_paths\": sorted(set(staged) - set(before)), \"head\": run_git(repo, \"rev-parse\", \"HEAD\").stdout.strip()}"
+        },
+        {
+          "name": "post_run",
+          "line": 266,
+          "source": "def post_run(repo: str | Path, pre_file: str | Path, out: str | Path) -> dict:\n    pre = json.loads(Path(pre_file).read_text(encoding=\"utf-8\")); final = inventory(repo, query_remote=True); before = pre[\"repository\"]\n    value = {\"schema\": \"lot03/post-run/1\", \"campaign_id\": pre[\"campaign_id\"], \"run_id\": pre[\"run_id\"], \"captured_at\": dt.datetime.now().astimezone().isoformat(), \"pre_head\": before.get(\"head\"), \"post_head\": final.get(\"head\"), \"delta\": {k: sorted(set(final.get(k, [])) - set(before.get(k, []))) for k in (\"modified\", \"staged\", \"untracked\", \"deleted\", \"renamed\")}, \"preexisting\": pre.get(\"preexisting\"), \"final_inventory\": final}\n    save_json(out, value); return value"
+        }
+      ]
+    },
+    {
+      "path": "p1_heritage_integration/historical/LOT02_REFERENTIEL_INTER_IA_20261229/outils/referentiel.py",
+      "sha256": "b1f156971856ae2a6cd15245c8e0c67ce5cfc5f78ca8164359ab232acbada073",
+      "functions": [
+        {
+          "name": "ecrire",
+          "line": 44,
+          "source": "def ecrire(chemin: Path, texte: str) -> None:\n    chemin.parent.mkdir(parents=True, exist_ok=True)\n    chemin.write_text(texte, encoding=\"utf-8\", newline=\"\\n\")"
+        }
+      ]
+    }
+  ],
+  "file_count": 18,
+  "function_count": 58,
+  "runtime_mutation": false,
+  "release": "HOLD"
+}
