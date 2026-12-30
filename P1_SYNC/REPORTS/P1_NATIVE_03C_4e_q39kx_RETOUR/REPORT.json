@@ -1,0 +1,13 @@
+{
+  "status": "BLOCKED",
+  "release": "HOLD",
+  "checks": [
+    {
+      "mode": "first",
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\User\\Downloads\\P1_NATIVE_03C_4e_q39kx\\test.py\", line 9, in <module>\n    assert b.snapshot()[0]==0\n           ~~~~~~~~~~^^\n  File \"C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\assembly\\g1_g2_runtime_v1\\p1_heritage_integration\\native_transaction.py\", line 12, in snapshot\n    self.validate(d)\n    ~~~~~~~~~~~~~^^^\n  File \"C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\assembly\\g1_g2_runtime_v1\\p1_heritage_integration\\native_transaction.py\", line 17, in validate\n    bad=L5.problems(d['lot05'])\n  File \"C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\assembly\\g1_g2_runtime_v1\\p1_heritage_integration\\historical\\LOT05_CHANTIERS_INTER_IA_20261229\\moteur\\lot05_chantiers.py\", line 260, in problems\n    check = source(\"lot02\").erreurs; r: list[str] = []\n            ~~~~~~^^^^^^^^^\n  File \"C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\assembly\\g1_g2_runtime_v1\\p1_heritage_integration\\historical\\LOT05_CHANTIERS_INTER_IA_20261229\\moteur\\lot05_chantiers.py\", line 56, in source\n    if not path.is_file(): raise Refused(f\"moteur {name} absent : {path}\")\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nlot05_engine.Refused: moteur lot02 absent : C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\assembly\\g1_g2_runtime_v1\\p1_heritage_integration\\historical\\LOT02_REFERENTIEL_INTER_IA_20261229\\outils\\referentiel.py\n",
+      "returncode": 1
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\User\\Downloads\\P1_INTEGRATION_NATIVE_03C.py\", line 22, in main\n    assert p.returncode==0,'QUALIFICATION_FAILED'\n           ^^^^^^^^^^^^^^^\nAssertionError: QUALIFICATION_FAILED\n"
+}

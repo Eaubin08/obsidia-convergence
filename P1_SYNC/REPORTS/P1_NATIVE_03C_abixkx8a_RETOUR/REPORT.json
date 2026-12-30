@@ -1,0 +1,13 @@
+{
+  "status": "BLOCKED",
+  "release": "HOLD",
+  "checks": [
+    {
+      "mode": "first",
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\User\\Downloads\\P1_NATIVE_03C_abixkx8a\\test.py\", line 9, in <module>\n    assert b.snapshot()[0]==0\n           ~~~~~~~~~~^^\n  File \"C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\assembly\\g1_g2_runtime_v1\\p1_heritage_integration\\native_transaction.py\", line 12, in snapshot\n    self.validate(d)\n    ~~~~~~~~~~~~~^^^\n  File \"C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\assembly\\g1_g2_runtime_v1\\p1_heritage_integration\\native_transaction.py\", line 17, in validate\n    bad=L5.problems(d['lot05'])\n  File \"C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\assembly\\g1_g2_runtime_v1\\p1_heritage_integration\\historical\\LOT05_CHANTIERS_INTER_IA_20261229\\moteur\\lot05_chantiers.py\", line 261, in problems\n    shapes = {\"chantiers\": contract(\"03\"), \"campaigns\": contract(\"04\")[\"campaign\"], \"runs\": contract(\"04\")[\"run\"], \"sessions\": contract(\"05\"), \"scopes\": contract(\"06\"), \"locks\": contract(\"07\"), \"handoffs\": contract(\"12\"), \"machines\": contract(\"13\")}\n                           ~~~~~~~~^^^^^^\n  File \"C:\\Users\\User\\OBSIDIA_CONSOLIDATION_P1_TMP\\assembly\\g1_g2_runtime_v1\\p1_heritage_integration\\historical\\LOT05_CHANTIERS_INTER_IA_20261229\\moteur\\lot05_chantiers.py\", line 67, in contract\n    if name not in _modules: _modules[name] = load(next(ROOT.glob(name + \"_*.json\")))\n                                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nStopIteration\n",
+      "returncode": 1
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\User\\Downloads\\P1_INTEGRATION_NATIVE_03C.py\", line 22, in main\n    assert p.returncode==0,'QUALIFICATION_FAILED'\n           ^^^^^^^^^^^^^^^\nAssertionError: QUALIFICATION_FAILED\n"
+}
