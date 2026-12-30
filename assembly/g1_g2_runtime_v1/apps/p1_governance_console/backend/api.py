@@ -3276,6 +3276,10 @@ def create_app(db_path: str | Path | None = None, *, client_service: Any = None,
     def v15_ollama_probe() -> dict[str, Any]:
         return probe_ollama_live()
 
+    # P1-USAGE-01 : routes READ_AND_PROPOSE pour l'interface Rust sans autorité souveraine.
+    from .usage_routes import enregistrer_usage as _enregistrer_usage
+    _enregistrer_usage(app, registry.db_path.parent / "p1_usage")
+
     # Service client authentifié (P1-FUNCTIONAL-01) : mêmes fonctions natives que la CLI, données séparées par organisation.
     from .client_routes import enregistrer as _enregistrer_clients, service_par_defaut
     _enregistrer_clients(app, (lambda: client_service) if client_service is not None else (lambda: service_par_defaut(registry.db_path)), clients_only=clients_only)

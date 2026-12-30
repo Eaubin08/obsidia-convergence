@@ -1,0 +1,148 @@
+{
+ "schema": "P1_USAGE_01_TRADUCTEUR_V1",
+ "besoins": [
+  {
+   "id": "BESOIN_REEL_01",
+   "titre": "Capitalisation sélective des 532 fichiers non suivis de build-repair",
+   "classe": "rapatriement_patrimonial",
+   "chantier": "C07_PATRIMOINE_GIT_CONSERVATION",
+   "source": "C:\\Users\\User\\obsidia-convergence-p1-build-repair",
+   "description": "Trier et conserver sans perte les fichiers non suivis du worktree Codex 1."
+  },
+  {
+   "id": "BESOIN_REEL_02",
+   "titre": "Raccordement de l interface Rust UI-R08 au contrat /api/p1/usage/*",
+   "classe": "qualification_raccordement",
+   "chantier": "C05_INTERFACE_RUST_UIR08",
+   "source": "C:\\Users\\User\\obsidia-ui-r08-build08",
+   "description": "Exposer les vues lecture/propositions sans autorité UI ni refonte graphique."
+  },
+  {
+   "id": "BESOIN_REEL_03",
+   "titre": "Vérification confinée d un candidat calculateur de fermeture de dépendances",
+   "classe": "construction_laboratoire",
+   "chantier": "C01_P1_GOUVERNANCE",
+   "source": "P1_DEPLOYMENT_02/PREUVES/VALIDATION_COMPLEMENT_D03.json",
+   "description": "Evaluer en laboratoire confiné (exiger_separee=True) un vérificateur pur de fermeture.",
+   "code_candidat": "def fermeture_complete(manquants):\n    return len(manquants) == 0\n",
+   "cas_test": [
+    {
+     "nom": "vide",
+     "expression": "fermeture_complete([])",
+     "attendu": true
+    }
+   ]
+  }
+ ],
+ "traductions": [
+  {
+   "statut": "TRADUIT_EN_PROPOSITION",
+   "codex1": {
+    "etape": "Codex_1_Formalisation",
+    "need_id": "BESOIN_REEL_01",
+    "titre": "Capitalisation sélective des 532 fichiers non suivis de build-repair",
+    "classe": "rapatriement_patrimonial",
+    "chantier": "C07_PATRIMOINE_GIT_CONSERVATION",
+    "source": "C:\\Users\\User\\obsidia-convergence-p1-build-repair",
+    "perimetre": "READ_AND_PROPOSE"
+   },
+   "codex2": {
+    "etape": "Codex_2_Transformation",
+    "organes_natifs_mobilises": [
+     "obsidia_p1_usage_pilot_v1"
+    ],
+    "effets_reels_autorises": false
+   },
+   "obsidure": {
+    "etape": "Obsidure_Laboratoire",
+    "statut": "NON_SOLLICITE"
+   },
+   "codex3": {
+    "etape": "Codex_3_Gouvernance",
+    "statut": "PROPOSITION_CANDIDATE_HOLD",
+    "execution_authorized": false,
+    "decision_authority": "KX108_ONLY"
+   },
+   "execution_authorized": false,
+   "decision_authority": "KX108_ONLY"
+  },
+  {
+   "statut": "TRADUIT_EN_PROPOSITION",
+   "codex1": {
+    "etape": "Codex_1_Formalisation",
+    "need_id": "BESOIN_REEL_02",
+    "titre": "Raccordement de l interface Rust UI-R08 au contrat /api/p1/usage/*",
+    "classe": "qualification_raccordement",
+    "chantier": "C05_INTERFACE_RUST_UIR08",
+    "source": "C:\\Users\\User\\obsidia-ui-r08-build08",
+    "perimetre": "READ_AND_PROPOSE"
+   },
+   "codex2": {
+    "etape": "Codex_2_Transformation",
+    "organes_natifs_mobilises": [
+     "obsidia_p1_usage_pilot_v1",
+     "obsidia_p1_engineering_projects_v1"
+    ],
+    "effets_reels_autorises": false
+   },
+   "obsidure": {
+    "etape": "Obsidure_Laboratoire",
+    "statut": "NON_SOLLICITE"
+   },
+   "codex3": {
+    "etape": "Codex_3_Gouvernance",
+    "statut": "PROPOSITION_CANDIDATE_HOLD",
+    "execution_authorized": false,
+    "decision_authority": "KX108_ONLY"
+   },
+   "execution_authorized": false,
+   "decision_authority": "KX108_ONLY"
+  },
+  {
+   "statut": "TRADUIT_EN_PROPOSITION",
+   "codex1": {
+    "etape": "Codex_1_Formalisation",
+    "need_id": "BESOIN_REEL_03",
+    "titre": "Vérification confinée d un candidat calculateur de fermeture de dépendances",
+    "classe": "construction_laboratoire",
+    "chantier": "C01_P1_GOUVERNANCE",
+    "source": "P1_DEPLOYMENT_02/PREUVES/VALIDATION_COMPLEMENT_D03.json",
+    "perimetre": "READ_AND_PROPOSE"
+   },
+   "codex2": {
+    "etape": "Codex_2_Transformation",
+    "organes_natifs_mobilises": [
+     "obsidia_p1_usage_pilot_v1",
+     "obsidia_p1_engineering_projects_v1"
+    ],
+    "effets_reels_autorises": false
+   },
+   "obsidure": {
+    "status": "ALL_PASS",
+    "load_error": null,
+    "results": [
+     {
+      "name": "vide",
+      "status": "PASS",
+      "detail": "",
+      "observation": "SEPAREE"
+     }
+    ],
+    "observation_separee_uniquement": true,
+    "cas_non_separes": [],
+    "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + groupe de contrôle (famille : mémoire 1 Go, 96 tâches, un cœur) + prlimit + racine minimale en lecture seule (/usr seul, sans partage Windows), /tmp de 32 Mo + aucune capacité + appels système sur liste d'autorisation + juge séparé du candidat ; PAS un confinement complet (noyau partagé)",
+    "limite_s": 20,
+    "candidat_sha256": "b913ad3eaa6c88eba1f9f54ed307cf70ec81aa0ccf48832c58595b944b89c8a5",
+    "cas_sha256": "a3780a9fef24365c7e339d724f9953f7c9f015c20962ead09109691ac48f4942"
+   },
+   "codex3": {
+    "etape": "Codex_3_Gouvernance",
+    "statut": "PROPOSITION_CANDIDATE_HOLD",
+    "execution_authorized": false,
+    "decision_authority": "KX108_ONLY"
+   },
+   "execution_authorized": false,
+   "decision_authority": "KX108_ONLY"
+  }
+ ]
+}

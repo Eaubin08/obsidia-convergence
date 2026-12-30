@@ -1,0 +1,27 @@
+{
+  "schema": "P1_USAGE_01_MATRICE_ACQUIS_V1",
+  "capacites": [
+    {"domaine": "Organisation", "source": "obsidia_p1_client_service_v1.py / obsidia_p1_organization_campaign_v1.py", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Données de laboratoire ; pilote externe requiert accord écrit"},
+    {"domaine": "Missions", "source": "obsidia_p1_client_service_v1.py (mission.*)", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Aucune exécution réelle sans KX108"},
+    {"domaine": "Projets", "source": "obsidia_p1_engineering_projects_v1.py (projet.*)", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Confinement WSL2 partagé sur poste"},
+    {"domaine": "Workflows", "source": "backend/api.py (/api/workflows*) + fonctions workflow", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Orchestration cliente non qualifiée en production"},
+    {"domaine": "Ressources", "source": "backend/api.py (/api/resources/local, /api/v16/resources) + ressource.*", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "RESOURCE_ALLOCATION_AUTHORITY = NONE (consultatif uniquement)"},
+    {"domaine": "Machines", "source": "P1_DEPLOYMENT_01/08_REGISTRE_MACHINES.json + 09_DIAGNOSTIC_MACHINE.ps1", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Déclaration dynamique ; pas de scan réseau automatique"},
+    {"domaine": "Agents", "source": "backend/api.py (/api/agents, /api/agents/prepare-handoff)", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Observation locale limitée ; aucun envoi automatique"},
+    {"domaine": "Sessions", "source": "obsidia_p1_client_service_v1.py (ouvrir_session, fermer)", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Identités de laboratoire (BUILD06)"},
+    {"domaine": "Identités", "source": "obsidia_p1_service_lab_v1.py + P1_DECISION_IDENTITY_FR.md", "statut": "NON_DEMONTRE", "limite": "Identité civile hors laboratoire attend décision Fondateur"},
+    {"domaine": "Mandats", "source": "obsidia_p1_client_service_v1.py + admin founder mandate-anchor-*", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "PUBLISHED_LAB_ONLY"},
+    {"domaine": "Dépendances", "source": "backend/api.py (/api/dependencies/closure) + obsidia_p1_package_v1.py", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Vérification par manifeste"},
+    {"domaine": "Patrimoine", "source": "backend/api.py (/api/heritage*) + fonctions pilote observer", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Lecture seule sans contenu privé"},
+    {"domaine": "Git", "source": "scripts/obsidia_p1_functions_cli_v1.py (pilote observer)", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Aucune fusion ni push automatique"},
+    {"domaine": "Audit", "source": "obsidia_p1_service_store_v1.py (p1c_journal) + /api/audit*", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "SQLite local"},
+    {"domaine": "Optimisation", "source": "scripts/obsidia_p1_functions_cli_v1.py (metiers optimiser)", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Propositions uniquement"},
+    {"domaine": "Construction", "source": "obsidia_p1_engineering_projects_v1.py (Obsidure)", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "exiger_separee=True pour inconnus"},
+    {"domaine": "Traducteur universel", "source": "candidate/codex2_tinygrad_reverse/ + /api/translator/*", "statut": "RACCORDEMENT_MANQUANT", "limite": "Chaîne Codex 1 -> 2 -> 3 à raccorder sur besoins réels d'usage"},
+    {"domaine": "API", "source": "backend/api.py + backend/client_routes.py", "statut": "COMPLEMENT_NECESSAIRE", "limite": "Ajouter routes /api/p1/usage/* en READ_AND_PROPOSE"},
+    {"domaine": "MCP", "source": "adapters/mcp_client_v15.py + /api/v15/mcp/*", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Dépend du paquet mcp"},
+    {"domaine": "Interface Rust", "source": "worktree obsidia-ui-r08-build08 (desktop_rust, Tauri)", "statut": "RACCORDEMENT_MANQUANT", "limite": "Branche ui-r08-final-stabilisation non fusionnée dans p1-usage-01"},
+    {"domaine": "Persistance", "source": "obsidia_p1_service_store_v1.py + obsidia_p1_service_backup_v1.py", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Anti-rollback disque nécessite C26 indépendant"},
+    {"domaine": "Reprise après interruption", "source": "backend/api.py (/api/missions/{id}/checkpoint, /resume)", "statut": "REUTILISABLE_DIRECTEMENT", "limite": "Ne jamais interrompre un run actif"}
+  ]
+}

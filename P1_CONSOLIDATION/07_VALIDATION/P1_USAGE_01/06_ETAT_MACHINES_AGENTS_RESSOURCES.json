@@ -1,0 +1,27 @@
+{
+  "schema": "P1_USAGE_01_MACHINES_AGENTS_RESSOURCES_V1",
+  "regle": "RESOURCE_ALLOCATION_AUTHORITY = NONE. Aucune machine figée PC1/PC2. Distinction stricte déclarée / observée / accessible / indisponible / inconnue.",
+  "machines": [
+    {
+      "id": "DESKTOP-Q5MD7J7",
+      "etat_acces": "OBSERVEE_ET_ACCESSIBLE",
+      "roles_declares": ["developpement", "qualification_locale", "consolidation_p1"],
+      "disque_c_libre_octets": 139950284800,
+      "worktrees_observes": 28,
+      "limites": "Noyau WSL2 partagé"
+    },
+    {
+      "id": "DESKTOP-SDOG0EL",
+      "etat_acces": "DECLAREE_ET_EPROUVEE_HORS_LIGNE",
+      "roles_declares": ["fixe_exploitation_test", "temoin_c26_exercice_d04"],
+      "dernier_retour": "P1_D03_TLS_FINAL_20261230_011425.zip (Python 3.14.4, 2/2 TLS PASS)",
+      "limites": "WSL_SYSTEMCTL_DISPONIBLE=FALSE (confinement WSL indisponible)"
+    }
+  ],
+  "agents": [
+    {"id": "AGY", "etat": "OBSERVE_ACTIF", "perimetre": "OBSIDIA_CONSOLIDATION_P1_TMP (branche p1-usage-01)"},
+    {"id": "Claude", "etat": "INCONNU_TEMPS_REEL", "perimetre": "Historique QUALIFICATION-01/02"},
+    {"id": "Codex_1", "etat": "INCONNU_TEMPS_REEL", "perimetre": "obsidia-convergence-p1-build-repair (532 fichiers non suivis)"},
+    {"id": "Codex_2", "etat": "INCONNU_TEMPS_REEL", "perimetre": "obsidia-ir-tinygrad-reverse (20 fichiers non suivis)"}
+  ]
+}
