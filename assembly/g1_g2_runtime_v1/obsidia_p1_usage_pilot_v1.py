@@ -1,7 +1,11 @@
-"""P1-USAGE-01 : Exploitation fonctionnelle transversale d'Obsidia en mode READ_AND_PROPOSE.
+"""P1-USAGE-02 : Exploitation fonctionnelle transversale d'Obsidia en mode READ_AND_PROPOSE.
 
-Réutilise les mécanismes natifs existants (obsidia_p1_engineering_projects_v1, Git lecture seule,
-registre persistant) sans créer d'autorité souveraine ni modifier les autres chantiers.
+Raccorde les véritables organes natifs :
+- obsidia_udip_contract_v1 + obsidia_udip_packs_v1 (PACK_E01_OBSIDIA)
+- obsidia_udip_composition_v1 (compose_constraints)
+- obsidia_product_structural_optimization_v1 (analyze_structure)
+- obsidia_p1_engineering_projects_v1 (run_sandbox_tests, exiger_separee=True)
+- obsidia_p1_client_service_v1.Service (source de vérité métier native pour les missions)
 """
 from __future__ import annotations
 
@@ -12,6 +16,10 @@ from pathlib import Path
 from typing import Any
 
 import obsidia_p1_engineering_projects_v1 as EP
+import obsidia_product_structural_optimization_v1 as OPT
+import obsidia_udip_composition_v1 as COMP
+import obsidia_udip_contract_v1 as UDIP
+import obsidia_udip_packs_v1 as PACKS
 
 INVARIANTS = {
     "KX108_ONLY": True,
@@ -26,6 +34,8 @@ INVARIANTS = {
     "ECOM": "HOLD",
 }
 
+CARTO_PATH = Path(__file__).resolve().parent / "apps" / "p1_governance_console" / "reference" / "cartographie.json"
+
 
 class RefusUsage(ValueError):
     def __init__(self, code: str, http: int = 403) -> None:
@@ -38,30 +48,45 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def observer_chantier_git(nom: str, chemin: str | Path) -> dict[str, Any]:
-    """Observation en lecture seule d'un worktree Git réel (sans modifier ni lire de contenu privé)."""
+def charger_cartographie() -> dict[str, Any]:
+    if CARTO_PATH.is_file():
+        return json.loads(CARTO_PATH.read_text(encoding="utf-8"))
+    return {"schema": "obsidia.cartographie/1", "families": [], "projects": [], "works": []}
+
+
+def observer_chantier_git(nom: str, chemin: str | Path, *, deja_sauvegardes: int = 0) -> dict[str, Any]:
+    """Observation en lecture seule d'un worktree Git réel en distinguant modifiés, non suivis, ignorés et sauvegardés."""
     p = Path(chemin)
     if not p.exists():
-        return {"id": nom, "chemin": str(p), "statut_observation": "INCONNU_ABSENT", "dirty_count": None}
+        return {"id": nom, "chemin": str(p), "statut_observation": "INCONNU_ABSENT", "date_observation": _now_iso()}
     try:
         br = subprocess.check_output(["git", "--no-optional-locks", "-C", str(p), "branch", "--show-current"], text=True, stderr=subprocess.DEVNULL).strip()
         hd = subprocess.check_output(["git", "--no-optional-locks", "-C", str(p), "rev-parse", "--short", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
-        st = subprocess.check_output(["git", "--no-optional-locks", "-C", str(p), "status", "--short"], text=True, stderr=subprocess.DEVNULL).splitlines()
+        st = subprocess.check_output(["git", "--no-optional-locks", "-C", str(p), "status", "--porcelain"], text=True, stderr=subprocess.DEVNULL).splitlines()
+        ig = subprocess.check_output(["git", "--no-optional-locks", "-C", str(p), "status", "--ignored", "--porcelain"], text=True, stderr=subprocess.DEVNULL).splitlines()
+        modifies_suivis = sum(1 for l in st if not l.startswith("??"))
+        non_suivis = sum(1 for l in st if l.startswith("??"))
+        ignores = sum(1 for l in ig if l.startswith("!!"))
         return {
             "id": nom,
             "chemin": str(p),
+            "source": "git_status_porcelain",
             "statut_observation": "OBSERVE",
             "branche": br or "DETACHED",
             "head": hd,
-            "dirty_count": len(st),
+            "modifies_suivis": modifies_suivis,
+            "non_suivis": non_suivis,
+            "ignores": ignores,
+            "deja_sauvegardes_ref": deja_sauvegardes,
+            "conservation_inconnue": max(0, (modifies_suivis + non_suivis) - deja_sauvegardes),
             "date_observation": _now_iso(),
         }
     except (subprocess.SubprocessError, OSError):
-        return {"id": nom, "chemin": str(p), "statut_observation": "INCONNU_ERREUR_GIT", "dirty_count": None}
+        return {"id": nom, "chemin": str(p), "statut_observation": "INCONNU_ERREUR_GIT", "date_observation": _now_iso()}
 
 
 def traduire_besoin_reel(besoin: dict[str, Any], *, evaluer_labo: bool = False) -> dict[str, Any]:
-    """Chaîne native : Besoin -> Codex 1 -> Codex 2 -> Obsidure (si demandé/autorisé en labo) -> Codex 3 / KX108 HOLD."""
+    """Appelle les véritables moteurs natifs UDIP (Codex 1/2), composition et Obsidure (laboratoire), sans imitation JSON."""
     titre = str(besoin.get("titre") or "").strip()
     desc = str(besoin.get("description") or "").strip()
     classe = str(besoin.get("classe") or "").strip()
@@ -72,115 +97,145 @@ def traduire_besoin_reel(besoin: dict[str, Any], *, evaluer_labo: bool = False) 
             "execution_authorized": False,
             "decision_authority": "KX108_ONLY",
         }
-    codex1 = {
-        "etape": "Codex_1_Formalisation",
-        "need_id": besoin.get("id") or "BESOIN_NON_NUM",
-        "titre": titre,
-        "classe": classe,
-        "chantier": besoin.get("chantier") or "NON_SPECIFIE",
-        "source": besoin.get("source") or "DECLARATION_FONDATEUR",
-        "perimetre": "READ_AND_PROPOSE",
-    }
-    organes = ["obsidia_p1_usage_pilot_v1"]
-    if classe in ("reunification_fonctionnelle", "dependances_manquantes", "transfert_machines"):
-        organes.append("obsidia_p1_package_v1")
-    if classe in ("construction_laboratoire", "qualification_raccordement"):
-        organes.append("obsidia_p1_engineering_projects_v1")
-    if classe in ("workflow_persistant", "reprise_campagne"):
-        organes.append("obsidia_p1_client_service_v1")
 
-    codex2 = {
-        "etape": "Codex_2_Transformation",
-        "organes_natifs_mobilises": organes,
-        "effets_reels_autorises": False,
+    op_name = "PROPOSER_RACCORD" if classe in ("qualification_raccordement", "construction_laboratoire") else "OBSERVER_CHANTIERS"
+    mandate = {
+        "mandate_ref": f"mandat:e01:{'proposition' if op_name == 'PROPOSER_RACCORD' else 'lecture_seule'}",
+        "status": "ACTIVE_CANDIDATE",
+        "actor_ref": "fondateur",
+        "organization_ref": "org:obsidia",
+        "scope": "READ_AND_PROPOSE",
     }
+    entree_udip = {
+        "operation_name": op_name,
+        "actor_ref": "fondateur",
+        "organization_ref": "org:obsidia",
+        "payload": {"depot_cible": str(besoin.get("source") or "OBSIDIA_CONSOLIDATION_P1_TMP"), "branche": "p1-usage-02", "chaine_dormante": titre, "module_cible": str(besoin.get("chantier") or "P1")},
+    }
+    sortie_udip = UDIP.translate_udip_operation(
+        PACKS.PACK_E01_OBSIDIA,
+        operation_name=op_name,
+        actor_ref="fondateur",
+        organization_ref="org:obsidia",
+        mandate=mandate,
+        payload=entree_udip["payload"],
+        dependency_states={"git_readonly": True, "registry_present": True},
+        resolved_proofs={"sha256_observation": UDIP.canonical_sha256(entree_udip)},
+    )
 
-    obsidure = {"etape": "Obsidure_Laboratoire", "statut": "NON_SOLLICITE"}
+    comp_entree = {
+        "E01_obsidia_org": [
+            {"id": "pilot_scope", "value": "READ_AND_PROPOSE", "scope": "org:obsidia", "satisfied": True},
+            {"id": "kx108_only", "value": True, "scope": "global", "satisfied": True},
+        ],
+        str(besoin.get("chantier") or "C01_P1"): [
+            {"id": "pilot_scope", "value": "READ_AND_PROPOSE", "scope": "org:obsidia", "satisfied": True},
+        ],
+    }
+    sortie_comp = COMP.compose_constraints(comp_entree)
+
+    obsidure_res: dict[str, Any] = {"statut": "NON_SOLLICITEE", "module_source": "obsidia_p1_engineering_projects_v1.py"}
     if evaluer_labo and besoin.get("code_candidat") and besoin.get("cas_test"):
-        obsidure = EP.run_sandbox_tests(
+        obsidure_res = EP.run_sandbox_tests(
             besoin["code_candidat"],
             besoin["cas_test"],
             limite_s=20,
             exiger_separee=True,
         )
 
-    codex3 = {
-        "etape": "Codex_3_Gouvernance",
-        "statut": "PROPOSITION_CANDIDATE_HOLD",
+    return {
+        "statut": "TRADUIT_PAR_MOTEURS_NATIFS",
+        "etapes_natives": [
+            {
+                "etape": "UDIP_Codex_Formalisation",
+                "fonction_appelee": "translate_udip_operation",
+                "module_source": "obsidia_udip_contract_v1.py",
+                "entree_native": entree_udip,
+                "sortie_native_statut": sortie_udip.get("status"),
+                "empreinte_entree": UDIP.canonical_sha256(entree_udip),
+                "empreinte_sortie": UDIP.canonical_sha256(sortie_udip),
+                "limites": "CANDIDATE_LAB_ONLY : identité non vérifiée civilement (require_verified_identity=False)",
+            },
+            {
+                "etape": "Composition_Contraintes",
+                "fonction_appelee": "compose_constraints",
+                "module_source": "obsidia_udip_composition_v1.py",
+                "entree_native": comp_entree,
+                "sortie_native": sortie_comp,
+                "empreinte_sortie": UDIP.canonical_sha256(sortie_comp),
+                "limites": "Vérification algébrique de cohérence ; aucune autorisation d'exécution",
+            },
+            {
+                "etape": "Obsidure_Qualification",
+                "fonction_appelee": "run_sandbox_tests" if evaluer_labo else "NON_SOLLICITEE",
+                "module_source": "obsidia_p1_engineering_projects_v1.py",
+                "sortie_native": obsidure_res,
+                "limites": "Noyau WSL2 partagé ; exiger_separee=True",
+            },
+        ],
+        "codex1_corpus_apprentissage": "NON_RACCORDEE (branche codex1/persistent-structural-learning-20261216 séparée)",
         "execution_authorized": False,
         "decision_authority": "KX108_ONLY",
     }
+
+
+def analyser_optimisation_native(observations: list[dict[str, Any]]) -> dict[str, Any]:
+    """Appelle le moteur natif obsidia_product_structural_optimization_v1.analyze_structure sur les chantiers observés."""
+    entities = [
+        {"id": "org:obsidia", "kind": "organization", "source_refs": ["cartographie.json"]},
+        {"id": "kx108", "kind": "authority", "source_refs": ["constitution_v0.3"]},
+    ]
+    relations = []
+    facts = []
+    for o in observations:
+        oid = o["id"]
+        src = str(o.get("chemin") or "cartographie.json")
+        entities.append({"id": oid, "kind": "worktree", "source_refs": [src]})
+        relations.append({"source": "org:obsidia", "target": oid, "kind": o.get("statut_observation", "INCONNU"), "source_ref": src})
+        if o.get("conservation_inconnue", 0) > 0:
+            facts.append({"subject": oid, "epistemic_state": "UNKNOWN", "sources": [src]})
+    modele = {"scope": "READ_AND_PROPOSE", "entities": entities, "relations": relations, "facts": facts}
+    analyse = OPT.analyze_structure(modele)
+    propositions = []
+    for o in observations:
+        if o.get("statut_observation") == "OBSERVE" and o.get("conservation_inconnue", 0) > 0:
+            propositions.append({
+                "id": f"PROP_OPT_{o['id']}",
+                "source": o.get("chemin"),
+                "date_observation": o.get("date_observation"),
+                "justification": f"{o['modifies_suivis']} modifiés suivis, {o['non_suivis']} non suivis, {o['ignores']} ignorés (réf sauvegardée: {o['deja_sauvegardes_ref']}).",
+                "benefice_attendu": f"Clarifier l'état de conservation de {o['conservation_inconnue']} entrées non couvertes par la référence.",
+                "mesure_reelle": {"modifies_suivis": o["modifies_suivis"], "non_suivis": o["non_suivis"], "ignores": o["ignores"]},
+                "risque": "Ne jamais supprimer d'artefact patrimonial.",
+                "prerequis": "Revue du Fondateur.",
+                "travaux_affectes": [o["id"]],
+                "autorite_necessaire": "ACCORD_FONDATEUR",
+                "appliquee": False,
+                "execution_authorized": False,
+            })
     return {
-        "statut": "TRADUIT_EN_PROPOSITION",
-        "codex1": codex1,
-        "codex2": codex2,
-        "obsidure": obsidure,
-        "codex3": codex3,
+        "module_source": "obsidia_product_structural_optimization_v1.py",
+        "fonction_appelee": "analyze_structure",
+        "analyse_native": analyse,
+        "propositions": propositions,
         "execution_authorized": False,
-        "decision_authority": "KX108_ONLY",
     }
 
 
 def generer_propositions_optimisation(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Produit des propositions sourcées sans jamais les appliquer (READ_AND_PROPOSE)."""
-    props: list[dict[str, Any]] = []
-    for obs in observations:
-        dirty = obs.get("dirty_count")
-        if obs.get("statut_observation") == "OBSERVE" and isinstance(dirty, int) and dirty > 0:
-            props.append({
-                "id": f"PROP_CONSERVATION_{obs['id']}",
-                "constat": f"{dirty} fichiers modifiés ou non suivis observés dans {obs['id']} (branche {obs.get('branche')}).",
-                "source": obs.get("chemin"),
-                "perimetre_concerne": obs["id"],
-                "justification": "Réduire le risque de perte ou de chevauchement entre sessions.",
-                "benefice_attendu": {
-                    "mesure": f"Nombre de fichiers non conservés ramené de {dirty} à 0 après tri.",
-                    "estime": "Reprise inter-agents plus rapide sans ré-inventaire.",
-                },
-                "risques": "Ne pas supprimer de fichiers patrimoniaux lors du tri.",
-                "prerequis": "Revue explicite du Fondateur sur les fichiers non suivis.",
-                "travaux_affectes": [obs["id"]],
-                "autorisation_necessaire": "ACCORD_FONDATEUR",
-                "retour_arriere": "Référence Git de conservation avant tri.",
-                "appliquee": False,
-                "execution_authorized": False,
-            })
-        if obs.get("id") == "obsidia-ui-r08-build08" and obs.get("statut_observation") == "OBSERVE":
-            props.append({
-                "id": "PROP_RACCORDEMENT_UIR08",
-                "constat": "L'interface Rust UI-R08 (ui-r08-final-stabilisation) est propre (0 dirty) mais absente de p1-deployment-02.",
-                "source": obs.get("chemin"),
-                "perimetre_concerne": "Interface Rust / P1 Backend",
-                "justification": "Raccorder progressivement les vues UI-R08 au contrat /api/p1/usage/* sans refonte.",
-                "benefice_attendu": {
-                    "mesure": "1 point d'entrée contrat unifié /api/p1/usage/* exposé en lecture/proposition.",
-                    "estime": "Visibilité quotidienne directe des chantiers dans la fenêtre Rust.",
-                },
-                "risques": "Écrasement si fusion non contrôlée.",
-                "prerequis": "Validation du contrat /api/p1/usage/* par le Fondateur.",
-                "travaux_affectes": ["C01_P1_GOUVERNANCE", "C05_INTERFACE_RUST_UIR08"],
-                "autorisation_necessaire": "ACCORD_FONDATEUR",
-                "retour_arriere": "Branche isolée p1-usage-01.",
-                "appliquee": False,
-                "execution_authorized": False,
-            })
-    return props
+    """Compatibilité ascendante USAGE-01 -> délègue à analyser_optimisation_native."""
+    return analyser_optimisation_native(observations)["propositions"]
 
 
 class PiloteUsage:
-    """État persistant du pilote P1-USAGE-01 en mode READ_AND_PROPOSE."""
+    """État de PRÉSENTATION et de registre déclaratif uniquement (la vérité métier des missions vit dans Service/SQLite)."""
 
     def __init__(self, dossier_etat: Path) -> None:
         self.dossier = Path(dossier_etat)
         self.dossier.mkdir(parents=True, exist_ok=True)
         self.fichier = self.dossier / "usage_state.json"
         if not self.fichier.is_file():
-            self._sauver({
-                "chantier_actif": "C01_P1_GOUVERNANCE",
-                "propositions": [],
-                "traductions": [],
-                "dossiers_transmission": [],
-            })
+            self._sauver({"chantier_actif": "p1", "chantiers_declares": [], "dossiers_transmission": []})
 
     def _charger(self) -> dict[str, Any]:
         return json.loads(self.fichier.read_text(encoding="utf-8"))
@@ -191,10 +246,10 @@ class PiloteUsage:
         tmp.replace(self.fichier)
 
     def etat(self) -> dict[str, Any]:
-        return {**self._charger(), "invariants": INVARIANTS}
+        return {**self._charger(), "role_fichier": "PRESENTATION_ET_REGISTRE_UNIQUEMENT", "invariants": INVARIANTS}
 
     def changer_chantier_actif(self, chantier_id: str, *, explicit_founder_action: bool = False) -> dict[str, Any]:
-        """LE CHANTIER ACTIF NE CHANGE JAMAIS SANS ACTION EXPLICITE DU FONDATEUR."""
+        """Garde-fou d'intention UI : explicit_founder_action n'est PAS une authentification cryptographique du Fondateur."""
         if not explicit_founder_action:
             raise RefusUsage("ACTION_FONDATEUR_EXPLICITE_REQUISE", 403)
         if not chantier_id or not isinstance(chantier_id, str):
@@ -203,14 +258,20 @@ class PiloteUsage:
         st["chantier_actif"] = chantier_id
         st["derniere_bascule_utc"] = _now_iso()
         self._sauver(st)
-        return {"chantier_actif": chantier_id, "invariants": INVARIANTS}
+        return {"chantier_actif": chantier_id, "avertissement_authentification": "INTENTION_UI_NON_CRYPTOGRAPHIQUE", "invariants": INVARIANTS}
 
-    def enregistrer_traduction(self, besoin: dict[str, Any], *, evaluer_labo: bool = False) -> dict[str, Any]:
-        res = traduire_besoin_reel(besoin, evaluer_labo=evaluer_labo)
+    def declarer_chantier(self, projet: dict[str, Any]) -> dict[str, Any]:
+        pid = str(projet.get("id") or "").strip()
+        nom = str(projet.get("name") or "").strip()
+        if not pid or not nom:
+            raise RefusUsage("CHAMPS_CHANTIER_REQUIS", 400)
         st = self._charger()
-        st["traductions"].append({"a": _now_iso(), "besoin": besoin.get("id"), "resultat": res})
+        decl = [p for p in st.get("chantiers_declares", []) if p.get("id") != pid]
+        entree = {"id": pid, "name": nom, "what": str(projet.get("what") or ""), "paths": list(projet.get("paths") or []), "source": "DECLARATION_INTERFACE", "declare_a": _now_iso()}
+        decl.append(entree)
+        st["chantiers_declares"] = decl
         self._sauver(st)
-        return res
+        return entree
 
     def preparer_dossier_transmission(self, mission_id: str, *, instruction_originale: str, plan_directeur: str, etat_reel: dict[str, Any], acquis: list[str], sources: list[str], checkpoint: dict[str, Any], limites: list[str], prochaine_action: str) -> dict[str, Any]:
         dossier = {
@@ -229,6 +290,6 @@ class PiloteUsage:
             "envoi_automatique": False,
         }
         st = self._charger()
-        st["dossiers_transmission"].append(dossier)
+        st.setdefault("dossiers_transmission", []).append(dossier)
         self._sauver(st)
         return dossier

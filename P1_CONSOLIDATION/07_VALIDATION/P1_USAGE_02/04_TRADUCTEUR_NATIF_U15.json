@@ -1,0 +1,144 @@
+{
+ "traduction_udip": {
+  "statut": "TRADUIT_PAR_MOTEURS_NATIFS",
+  "etapes_natives": [
+   {
+    "etape": "UDIP_Codex_Formalisation",
+    "fonction_appelee": "translate_udip_operation",
+    "module_source": "obsidia_udip_contract_v1.py",
+    "entree_native": {
+     "operation_name": "PROPOSER_RACCORD",
+     "actor_ref": "fondateur",
+     "organization_ref": "org:obsidia",
+     "payload": {
+      "depot_cible": "OBSIDIA_CONSOLIDATION_P1_TMP",
+      "branche": "p1-usage-02",
+      "chaine_dormante": "Raccordement cockpit UI-R08 et verification fermeture",
+      "module_cible": "p1"
+     }
+    },
+    "sortie_native_statut": "HOLD",
+    "empreinte_entree": "30572ea52a1779b78d46a5590dd69821a2a38ab2778a555d689d8249d634720e",
+    "empreinte_sortie": "b9c94d8b436db826542d1ff485caf5132bc23d3a78f6e68ff567b8764afd6666",
+    "limites": "CANDIDATE_LAB_ONLY : identité non vérifiée civilement (require_verified_identity=False)"
+   },
+   {
+    "etape": "Composition_Contraintes",
+    "fonction_appelee": "compose_constraints",
+    "module_source": "obsidia_udip_composition_v1.py",
+    "entree_native": {
+     "E01_obsidia_org": [
+      {
+       "id": "pilot_scope",
+       "value": "READ_AND_PROPOSE",
+       "scope": "org:obsidia",
+       "satisfied": true
+      },
+      {
+       "id": "kx108_only",
+       "value": true,
+       "scope": "global",
+       "satisfied": true
+      }
+     ],
+     "p1": [
+      {
+       "id": "pilot_scope",
+       "value": "READ_AND_PROPOSE",
+       "scope": "org:obsidia",
+       "satisfied": true
+      }
+     ]
+    },
+    "sortie_native": {
+     "schema": "P1_EXP04_C08_COMPOSITION_CONTRAINTES_V1",
+     "compatible": [
+      {
+       "domain": "E01_obsidia_org",
+       "id": "kx108_only",
+       "value": true,
+       "scope": "global",
+       "satisfied": true
+      }
+     ],
+     "redondante": [
+      {
+       "id": "pilot_scope",
+       "domains": [
+        "E01_obsidia_org",
+        "p1"
+       ],
+       "value": "READ_AND_PROPOSE"
+      }
+     ],
+     "complementaire": [],
+     "contradictoire": [],
+     "insatisfaites": [],
+     "incomparable": [],
+     "non_demontree": [],
+     "admissible": true,
+     "sovereign_authority_granted": false
+    },
+    "empreinte_sortie": "9f2289401a65b8c3472a91cd1743eee604a6aaba05ab202bf1febe2c078d5368",
+    "limites": "Vérification algébrique de cohérence ; aucune autorisation d'exécution"
+   },
+   {
+    "etape": "Obsidure_Qualification",
+    "fonction_appelee": "NON_SOLLICITEE",
+    "module_source": "obsidia_p1_engineering_projects_v1.py",
+    "sortie_native": {
+     "statut": "NON_SOLLICITEE",
+     "module_source": "obsidia_p1_engineering_projects_v1.py"
+    },
+    "limites": "Noyau WSL2 partagé ; exiger_separee=True"
+   }
+  ],
+  "codex1_corpus_apprentissage": "NON_RACCORDEE (branche codex1/persistent-structural-learning-20261216 séparée)",
+  "execution_authorized": false,
+  "decision_authority": "KX108_ONLY"
+ },
+ "optimisation_native": {
+  "module_source": "obsidia_product_structural_optimization_v1.py",
+  "fonction_appelee": "analyze_structure",
+  "analyse_native": {
+   "status": "ANALYZED",
+   "schema": "P1_STRUCTURAL_ANALYSIS_V1",
+   "model_sha256": "d43f12275f3fe84b7fdf2d198b312f6839a46fa5c0fdd16ff70b13ed5a07753c",
+   "scope": "READ_AND_PROPOSE",
+   "findings": [],
+   "unknowns": [
+    {
+     "subject": "OBSIDIA_CONSOLIDATION_P1_TMP",
+     "epistemic_state": "UNKNOWN",
+     "sources": [
+      "."
+     ]
+    }
+   ],
+   "authorizing": false
+  },
+  "propositions": [
+   {
+    "id": "PROP_OPT_OBSIDIA_CONSOLIDATION_P1_TMP",
+    "source": ".",
+    "date_observation": "2026-12-30T00:40:03Z",
+    "justification": "2 modifiés suivis, 17 non suivis, 36 ignorés (réf sauvegardée: 0).",
+    "benefice_attendu": "Clarifier l'état de conservation de 19 entrées non couvertes par la référence.",
+    "mesure_reelle": {
+     "modifies_suivis": 2,
+     "non_suivis": 17,
+     "ignores": 36
+    },
+    "risque": "Ne jamais supprimer d'artefact patrimonial.",
+    "prerequis": "Revue du Fondateur.",
+    "travaux_affectes": [
+     "OBSIDIA_CONSOLIDATION_P1_TMP"
+    ],
+    "autorite_necessaire": "ACCORD_FONDATEUR",
+    "appliquee": false,
+    "execution_authorized": false
+   }
+  ],
+  "execution_authorized": false
+ }
+}
