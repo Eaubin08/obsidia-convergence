@@ -1,0 +1,36 @@
+{
+  "schema": "P1_USAGE_03_MATRICE_AVANT_APRES_V1",
+  "lot": "U30",
+  "comparatif": [
+    {
+      "capacite": "Chaines inter-organes (Codex 1 -> Codex 2 -> Resources / Obsidure -> Codex 3)",
+      "avant_usage_03": "Organes existants mais appeles separement ou en silos",
+      "apres_usage_03": "Raccordes dans obsidia_p1_unified_chains_v1.py avec traces reelles d'appels",
+      "preuve": "tests/integration/test_p1_usage03_chains_v1.py (6/6 PASS)"
+    },
+    {
+      "capacite": "Resources (placement et refus de capacite)",
+      "avant_usage_03": "Module obsidia_p1_resources_v1.py non mobilise dans la chaine unifiee",
+      "apres_usage_03": "Mobilise dans Parcours A (PROPOSE) et Parcours G (BESOIN_SUPERIEUR_A_LA_CAPACITE)",
+      "preuve": "15_CHAINES_FONCTIONNELLES.json + 16_TRACES_APPELS_NATIFS.json"
+    },
+    {
+      "capacite": "Apprentissage structurel persistant",
+      "avant_usage_03": "Isole sans reutilisation tracee dans la chaine unifiee",
+      "apres_usage_03": "ApprentissageStructurelPersistant : NOUVEL_ACQUIS_PERSISTE puis REUTILISE_DEPUIS_ACQUIS avec provenance_originale",
+      "preuve": "test_parcours_e_continuite_et_parcours_f_apprentissage"
+    },
+    {
+      "capacite": "Composition des trois finalites (Optimiser -> Construire -> Gouverner)",
+      "avant_usage_03": "Non composee de bout en bout",
+      "apres_usage_03": "Parcours D : analyze_structure -> Obsidure ALL_PASS -> Service mission.creer OUVERTE",
+      "preuve": "test_parcours_d_composition_trois_finalites"
+    },
+    {
+      "capacite": "Souverainete et bornes d'autorite",
+      "avant_usage_03": "KX108_ONLY = TRUE, RELEASE = HOLD",
+      "apres_usage_03": "Inchange (execution_authorized = False sur toutes les chaines, KX108_MUTATION = FALSE)",
+      "preuve": "18_NON_REGRESSION_CIBLEE.json"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "P1_USAGE_03_PROVENANCE_ORGANES_NATIFS_V1",
+  "depot": "Eaubin08/obsidia-convergence",
+  "branche": "p1-usage-03",
+  "organes": [
+    {
+      "organe": "Codex 1 (Traduction & Canonicalisation)",
+      "fichier": "assembly/g1_g2_runtime_v1/obsidia_domain_translator_v0.py",
+      "symboles": ["canonicalize_product_request", "translate_domain_observation"],
+      "mode_raccord": "Import natif dans obsidia_p1_unified_chains_v1.py"
+    },
+    {
+      "organe": "Codex 1 / Apprentissage structurel persistant",
+      "fichier": "assembly/g1_g2_runtime_v1/obsidia_p1_unified_chains_v1.py",
+      "symboles": ["ApprentissageStructurelPersistant", "obsidia_codex2.native_constraint_learning"],
+      "mode_raccord": "Persistance JSON locale avec empreinte SHA-256 et provenance"
+    },
+    {
+      "organe": "Codex 2 (Contrats UDIP & Packs)",
+      "fichier": "assembly/g1_g2_runtime_v1/obsidia_udip_contract_v1.py",
+      "symboles": ["translate_udip_operation", "canonical_sha256", "PACK_E01_OBSIDIA"],
+      "mode_raccord": "Import natif dans obsidia_p1_unified_chains_v1.py"
+    },
+    {
+      "organe": "Codex 2 (Composition des contraintes)",
+      "fichier": "assembly/g1_g2_runtime_v1/obsidia_udip_composition_v1.py",
+      "symboles": ["compose_constraints"],
+      "mode_raccord": "Import natif dans obsidia_p1_unified_chains_v1.py"
+    },
+    {
+      "organe": "Codex 3 (Qualification & Gouvernance)",
+      "fichier": "apps/p1_governance_console/adapters/codex3_convergence.py",
+      "symboles": ["get_codex3_capability_registry"],
+      "mode_raccord": "Import natif dans obsidia_p1_unified_chains_v1.py"
+    },
+    {
+      "organe": "Obsidure (Qualification separee)",
+      "fichier": "assembly/g1_g2_runtime_v1/obsidia_p1_engineering_projects_v1.py",
+      "symboles": ["run_sandbox_tests"],
+      "mode_raccord": "Import natif avec exiger_separee=True"
+    },
+    {
+      "organe": "Resources (Placement & Conflits)",
+      "fichier": "assembly/g1_g2_runtime_v1/obsidia_p1_resources_v1.py",
+      "symboles": ["fenetres", "placer", "conflits"],
+      "mode_raccord": "Import natif dans executer_chaine_gouvernance"
+    },
+    {
+      "organe": "Optimisation structurelle",
+      "fichier": "assembly/g1_g2_runtime_v1/obsidia_product_structural_optimization_v1.py",
+      "symboles": ["analyze_structure", "evaluate_synthetic_effects"],
+      "mode_raccord": "Import natif dans executer_chaine_optimisation"
+    },
+    {
+      "organe": "Service client & Workflows persistants",
+      "fichier": "assembly/g1_g2_runtime_v1/obsidia_p1_client_service_v1.py",
+      "symboles": ["Service", "Refus"],
+      "mode_raccord": "Exerce dans Parcours D, E et G"
+    }
+  ]
+}

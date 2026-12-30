@@ -1,0 +1,102 @@
+{
+  "schema": "P1_USAGE_03_MATRICE_COMPLETUDE_FONCTIONNELLE_V1",
+  "lot": "U19",
+  "baseline_commit": "e3821a5ce9737bf05ed0a9f071bdd9c5d7d4bcf8",
+  "finalites_universelles": [
+    "GOUVERNER",
+    "OPTIMISER",
+    "CONSTRUIRE"
+  ],
+  "capacites": [
+    {
+      "id": "CAP_01_CODEX1_CANONICALISATION",
+      "finalite": "TRANSVERSAL",
+      "organe": "Codex 1",
+      "module": "assembly/g1_g2_runtime_v1/obsidia_domain_translator_v0.py",
+      "fonctions": ["canonicalize_product_request", "translate_domain_observation"],
+      "statut_u19_initial": "EXISTANTE_PARTIELLEMENT_RACCORDEE",
+      "statut_u30_final": "EXISTANTE_ET_RACCORDEE"
+    },
+    {
+      "id": "CAP_02_CODEX1_APPRENTISSAGE_PERSISTANT",
+      "finalite": "TRANSVERSAL",
+      "organe": "Codex 1 / Learning",
+      "module": "assembly/g1_g2_runtime_v1/obsidia_p1_unified_chains_v1.py + obsidia_codex2/native_constraint_learning",
+      "fonctions": ["ApprentissageStructurelPersistant.acquerir_ou_reutiliser"],
+      "statut_u19_initial": "EXISTANTE_NON_RACCORDEE",
+      "statut_u30_final": "EXISTANTE_ET_RACCORDEE"
+    },
+    {
+      "id": "CAP_03_CODEX2_UDIP_CONTRAT",
+      "finalite": "GOUVERNER",
+      "organe": "Codex 2 / UDIP",
+      "module": "assembly/g1_g2_runtime_v1/obsidia_udip_contract_v1.py",
+      "fonctions": ["translate_udip_operation", "canonical_sha256"],
+      "statut_u19_initial": "EXISTANTE_ET_RACCORDEE",
+      "statut_u30_final": "EXISTANTE_ET_RACCORDEE"
+    },
+    {
+      "id": "CAP_04_CODEX2_COMPOSITION_CONTRAINTES",
+      "finalite": "OPTIMISER",
+      "organe": "Codex 2 / Composition",
+      "module": "assembly/g1_g2_runtime_v1/obsidia_udip_composition_v1.py",
+      "fonctions": ["compose_constraints"],
+      "statut_u19_initial": "EXISTANTE_PARTIELLEMENT_RACCORDEE",
+      "statut_u30_final": "EXISTANTE_ET_RACCORDEE"
+    },
+    {
+      "id": "CAP_05_CODEX3_QUALIFICATION",
+      "finalite": "GOUVERNER",
+      "organe": "Codex 3",
+      "module": "apps/p1_governance_console/adapters/codex3_convergence.py",
+      "fonctions": ["get_codex3_capability_registry"],
+      "statut_u19_initial": "EXISTANTE_PARTIELLEMENT_RACCORDEE",
+      "statut_u30_final": "EXISTANTE_ET_RACCORDEE"
+    },
+    {
+      "id": "CAP_06_OBSIDURE_SANDBOX",
+      "finalite": "CONSTRUIRE",
+      "organe": "Obsidure",
+      "module": "assembly/g1_g2_runtime_v1/obsidia_p1_engineering_projects_v1.py",
+      "fonctions": ["run_sandbox_tests"],
+      "statut_u19_initial": "EXISTANTE_PARTIELLEMENT_RACCORDEE",
+      "statut_u30_final": "EXISTANTE_ET_RACCORDEE"
+    },
+    {
+      "id": "CAP_07_RESOURCES_PLACEMENT",
+      "finalite": "GOUVERNER",
+      "organe": "Resources",
+      "module": "assembly/g1_g2_runtime_v1/obsidia_p1_resources_v1.py",
+      "fonctions": ["fenetres", "placer", "conflits"],
+      "statut_u19_initial": "EXISTANTE_NON_MOBILISEE",
+      "statut_u30_final": "EXISTANTE_ET_RACCORDEE"
+    },
+    {
+      "id": "CAP_08_OPTIMISATION_STRUCTURELLE",
+      "finalite": "OPTIMISER",
+      "organe": "Optimisation structurelle",
+      "module": "assembly/g1_g2_runtime_v1/obsidia_product_structural_optimization_v1.py",
+      "fonctions": ["analyze_structure", "evaluate_synthetic_effects"],
+      "statut_u19_initial": "EXISTANTE_PARTIELLEMENT_RACCORDEE",
+      "statut_u30_final": "EXISTANTE_ET_RACCORDEE"
+    },
+    {
+      "id": "CAP_09_WORKFLOWS_PERSISTANTS",
+      "finalite": "GOUVERNER",
+      "organe": "Service client / Workflows",
+      "module": "assembly/g1_g2_runtime_v1/obsidia_p1_client_service_v1.py",
+      "fonctions": ["Service.appeler", "Service.fermer"],
+      "statut_u19_initial": "EXISTANTE_ET_RACCORDEE",
+      "statut_u30_final": "EXISTANTE_ET_RACCORDEE"
+    },
+    {
+      "id": "CAP_10_SOUVERAINETE_KX108",
+      "finalite": "GOUVERNER",
+      "organe": "KX108",
+      "module": "Noyau gele",
+      "fonctions": ["autorite_exclusive_inchangée"],
+      "statut_u19_initial": "HORS_PERIMETRE",
+      "statut_u30_final": "HORS_PERIMETRE"
+    }
+  ]
+}
