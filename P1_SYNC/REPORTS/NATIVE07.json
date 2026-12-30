@@ -1,0 +1,61 @@
+{
+  "release": "HOLD",
+  "status": "PASS_ISOLATED",
+  "tooling_commit": "f1ad5a04f61e6085415a638c93a6f354745a2aa1",
+  "checks": [
+    "disk_reserve",
+    "pinned_commit",
+    "estimate_positive",
+    "phase_denied",
+    "audit_compatible",
+    "empty_register_denied",
+    "missing_obligation_denied",
+    "unresolved_denied",
+    "raw_preserved",
+    "failure_preserved",
+    "contract_preserved",
+    "canonical_persistence"
+  ],
+  "results": {
+    "tooling_commit": "f1ad5a04f61e6085415a638c93a6f354745a2aa1",
+    "estimate": {
+      "estimated_ram_mb": 48.76,
+      "estimated_duration_sec": 6.62,
+      "estimated_disk_mb": 7.43,
+      "recommended_cpu_slots": 1
+    },
+    "phase_advice": {
+      "admitted": true,
+      "decision": "ALLOW",
+      "reason": "phase_mandate_nature_compatible"
+    },
+    "phase_refusal": {
+      "admitted": false,
+      "decision": "DENY",
+      "reason": "local_phase_incompatible_with_global:P09>P02"
+    },
+    "closure": {
+      "closure_allowed": false,
+      "blocker_count": 1,
+      "blockers": [
+        {
+          "obligation_id": "LAB-01",
+          "reason": "unresolved_or_missing:ATTENDU"
+        }
+      ]
+    },
+    "io_metrics": {
+      "bytes_read": 713,
+      "bytes_retained": 713,
+      "projection_bytes": 720,
+      "bytes_transmitted_to_llm": 0,
+      "transport_observed": false,
+      "projection_reduction_rate": 0,
+      "wall_ms": 0.234,
+      "cpu_ms": 0.0,
+      "credits_saved": "UNKNOWN"
+    },
+    "authority": "NONE",
+    "release": "HOLD"
+  }
+}
