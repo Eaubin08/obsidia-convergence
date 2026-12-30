@@ -1,0 +1,75 @@
+{
+  "schema": "P1_USAGE_04_CAS_METIER_INTEGRAUX_V1",
+  "cas_a_obsidia": {
+    "composition": "COMPOSE_COMPLET",
+    "udip_status": "UDIP_TRANSLATED_CANDIDATE",
+    "codex3_disposition": "CANDIDAT_QUALIFIE"
+  },
+  "cas_b_industrie": {
+    "pareto_non_dominees": [
+      "ind_1",
+      "ind_2"
+    ],
+    "candidat_statut": "CANDIDAT_QUALIFIE",
+    "obsidure_status": "ALL_PASS"
+  },
+  "cas_c_commerce_logistique": {
+    "scenarios": [
+      {
+        "id": "sc_stock_rapide",
+        "etat": "SCENARIO_ADMISSIBLE",
+        "structure": "direct",
+        "metriques": {
+          "cout": 5.0,
+          "delai": 2.0
+        }
+      },
+      {
+        "id": "sc_stock_eco",
+        "etat": "SCENARIO_ADMISSIBLE",
+        "structure": "groupe",
+        "metriques": {
+          "cout": 3.0,
+          "delai": 4.0
+        }
+      },
+      {
+        "id": "sc_domine",
+        "etat": "SCENARIO_DOMINE",
+        "structure": "lent",
+        "metriques": {
+          "cout": 6.0,
+          "delai": 5.0
+        }
+      }
+    ]
+  },
+  "cas_d_administration": {
+    "status": "COMPOSE_PARTIEL",
+    "exploitables": [
+      "adm_collecte"
+    ],
+    "abstentions": [
+      "adm_manquant"
+    ]
+  },
+  "cas_e_transfert": {
+    "valide": "TRANSFERT_VALIDE",
+    "refuse": "TRANSFERT_REFUSE"
+  },
+  "cas_f_continuite": {
+    "etat_apres_reouverture": "EN_ATTENTE",
+    "invalidees": [
+      "etape_2_placement"
+    ],
+    "preservees": [
+      "etape_1_cadrage",
+      "etape_3_audit"
+    ]
+  },
+  "cas_g_contre_epreuves": {
+    "udip_discriminant": true,
+    "capacite_ok": "PROPOSE",
+    "capacite_ko": "REFUSE"
+  }
+}
