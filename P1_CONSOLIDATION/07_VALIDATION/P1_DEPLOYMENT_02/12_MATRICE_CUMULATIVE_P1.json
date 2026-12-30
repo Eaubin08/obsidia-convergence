@@ -11,7 +11,12 @@
     "QUALIFICATION-02": {"etat": "CLOTURE", "niveau": "QUALIFICATION_INTERNE", "serie": {"reussis": 1557, "ignores": 23, "echecs_connus": 6}, "garanties": 37, "matrice": "15/27/105"},
     "RECEPTION-TRANSITION-01": {"etat": "CLOTURE", "niveau": "QUALIFICATION_INTERNE_CROISEE_AGY", "diff": {"q02": 35, "suites_adaptees": 62, "r02": 4}},
     "DEPLOYMENT-01": {"etat": "CLOTURE_LOCALE", "niveau": "QUALIFICATION_PHYSIQUE_PARTIELLE", "paquet_reproductible": true, "demo_native": "PASS (5.79s)"},
-    "DEPLOYMENT-02": {"etat": "EN_COURS_CLOTURE", "niveau": "QUALIFICATION_PHYSIQUE_D04_10_SUR_10", "d04_separation_physique": "DEMONTREE", "d04_independance_admin": "NON_DEMONTREE", "d03_fixe": "PRET_ATTENTE_EXECUTION_FIXE"}
+    "DEPLOYMENT-02": {
+      "etat": "CLOTURE_TECHNIQUE_AVEC_RESERVES_DOCUMENTEES",
+      "niveau": "QUALIFICATION_PHYSIQUE_D03_ET_D04",
+      "d04": {"tests": "10/10 FUNCTIONAL_PASS", "separation_physique": "DEMONTREE", "independance_admin": "NON_DEMONTREE"},
+      "d03": {"statut": "PORTABILITE_EPROUVEE_AVEC_LIMITATION_CONFINEMENT", "portable_isole": "15/15 PASS", "fixe_cumul_distinct": "13/15 PASS + 2 FAIL REFUSED_NO_CONFINEMENT"}
+    }
   },
   "niveaux_souverains_et_exploitation": {
     "qualification_independante": "NON_EXECUTEE",
