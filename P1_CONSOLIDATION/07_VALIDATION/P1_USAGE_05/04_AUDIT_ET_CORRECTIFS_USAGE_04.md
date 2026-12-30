@@ -1,0 +1,7 @@
+# LOT U41 — AUDIT ET CORRECTIFS USAGE-04
+
+1. **Dispositions de qualification (U41.1)** : `qualifier_codex3_revue` retourne désormais `CANDIDAT_ADMISSIBLE_POUR_REVUE` (jamais `CANDIDAT_QUALIFIE`). Seul `EP.prepare` (`TECHNICAL_CANDIDATE_READY_FOR_REVIEW` + `ALL_PASS`) peut conduire à `CANDIDAT_QUALIFIE`, et `ALL_PASS` seul à `CANDIDAT_TESTE`.
+2. **Preuves UDIP authentiques (U41.2)** : `traduire_udip_authentique` ne substitue plus `c1_sha` aux preuves manquantes, ne déclare plus automatiquement `git_readonly`/`bac_a_sable`, et tague `mandate_origin = "LAB_FIXTURE_MANDATE"` (`is_real_authority = False`).
+3. **Construction Obsidure (U41.3)** : raccordement effectif à `EP.create` + `EP.prepare` (`NativePlan`, `build_native_repair_proposal`) sur deux architectures distinctes (`AGREGATEUR_ETAT_SEUIL` et `FILTRE_TRANSFORMATION_CHAINE`) et refus explicite des architectures non représentables (`REFUSED_NON_REPRESENTABLE`).
+4. **Contrats de composition (U41.4)** : séparation stricte entre `SORTIE_ATTENDUE`, `REPRESENTATION_STRUCTURELLE`, `RESULTAT_EFFECTIVEMENT_PRODUIT` et `RESULTAT_INDISPONIBLE`, avec détection de `DUPLICATE_ID`, `DANGLING_DEPENDENCY` et `INCOMPATIBLE_PRODUCERS`.
+5. **Continuité multi-processus (U43) & Recalcul sélectif (U45)** : reprise effective dans un nouveau processus Python isolé (`pid_2 != pid_1`) exécutant l'étape 2, et recalcul sélectif réel sur `A -> B -> C -> D` + `E` indépendante.
