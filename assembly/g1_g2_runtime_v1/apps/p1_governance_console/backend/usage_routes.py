@@ -1,8 +1,13 @@
 """Routes FastAPI READ_AND_PROPOSE pour P1-USAGE-02 (raccordement effectif cockpit + moteurs natifs)."""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any
+
+_RT_DIR = str(Path(__file__).resolve().parents[3])
+if _RT_DIR not in sys.path:
+    sys.path.insert(0, _RT_DIR)
 
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
