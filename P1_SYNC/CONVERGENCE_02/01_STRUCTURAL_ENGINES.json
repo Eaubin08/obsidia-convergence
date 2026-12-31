@@ -1,0 +1,1249 @@
+{
+  "engines": [
+    {
+      "role": "CONSTITUTIONAL_CONVERGENCE",
+      "path": "obsidia_product_constitutional_convergence_v1.py",
+      "sha256": "8a1ce55175b3833c521886735669157808df32ff788246b945fb25fdc7dbba11",
+      "functions": [
+        {
+          "name": "canonical_sha256",
+          "line": 21,
+          "signature": "value: Any",
+          "ast_sha256": "1f5c2e35f7867dda3757a6f63916559a532a0cb41a5bfbf51a4c242fecc2929d",
+          "source": "def canonical_sha256(value: Any) -> str:\n    raw = json.dumps(value, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False).encode(\"utf-8\")\n    return hashlib.sha256(raw).hexdigest()",
+          "calls": [
+            "hashlib.sha256",
+            "hashlib.sha256(raw).hexdigest",
+            "json.dumps",
+            "json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode"
+          ]
+        },
+        {
+          "name": "validate_evidence_index",
+          "line": 26,
+          "signature": "entries: Any",
+          "ast_sha256": "4614a60c1e77cfc0c4a047db8025596e1917e5f0525b427cf639d459c281c95f",
+          "source": "def validate_evidence_index(entries: Any) -> dict[str, Any]:\n    \"\"\"Check shape, identity and provenance only; never validates legal status.\"\"\"\n    if not isinstance(entries, list):\n        return {\"valid\": False, \"reason\": \"ENTRIES_NOT_LIST\", \"authority\": \"NONE\"}\n    seen: set[str] = set()\n    errors: list[dict[str, str]] = []\n    for index, row in enumerate(entries):\n        if not isinstance(row, dict):\n            errors.append({\"index\": str(index), \"reason\": \"ENTRY_NOT_OBJECT\"})\n            continue\n        entry_id = row.get(\"canonical_id\")\n        if not isinstance(entry_id, str) or not entry_id:\n            errors.append({\"index\": str(index), \"reason\": \"CANONICAL_ID_MISSING\"})\n        elif entry_id in seen:\n            errors.append({\"index\": str(index), \"reason\": \"CANONICAL_ID_DUPLICATED\"})\n        else:\n            seen.add(entry_id)\n        status = row.get(\"status\")\n        if status is not None and status not in ALLOWED_STATUSES:\n            errors.append({\"index\": str(index), \"reason\": \"UNKNOWN_STATUS_LABEL\"})\n        if not isinstance(row.get(\"source_refs\"), list) or not row.get(\"source_refs\"):\n            errors.append({\"index\": str(index), \"reason\": \"SOURCE_REFERENCE_MISSING\"})\n    return {\"valid\": not errors, \"count\": len(entries), \"unique_ids\": len(seen),\n            \"errors\": errors, \"authority\": \"NONE\", \"constitutional_meaning_evaluated\": False}",
+          "calls": [
+            "enumerate",
+            "errors.append",
+            "isinstance",
+            "len",
+            "row.get",
+            "seen.add",
+            "set",
+            "str"
+          ]
+        },
+        {
+          "name": "link_operation",
+          "line": 52,
+          "signature": "*, operation: dict[str, Any], dispositions: list[dict[str, Any]], product_capabilities: list[dict[str, Any]]",
+          "ast_sha256": "658c7d0e36d2c275aa1489224e1776752af98d2a732e6147f3f704f40b91aa6e",
+          "source": "def link_operation(*, operation: dict[str, Any], dispositions: list[dict[str, Any]],\n                   product_capabilities: list[dict[str, Any]]) -> dict[str, Any]:\n    \"\"\"Return only explicitly declared links for downstream human/native review.\"\"\"\n    if not isinstance(operation, dict) or not isinstance(operation.get(\"operation_id\"), str):\n        return {\"schema\": SCHEMA, \"status\": \"REJECTED\", \"reason\": \"OPERATION_ID_REQUIRED\",\n                \"constitutional_applicability\": \"NOT_EVALUATED\", \"authorizing\": False}\n    requested = operation.get(\"declared_constitutional_refs\", [])\n    if not isinstance(requested, list) or any(not isinstance(x, str) for x in requested):\n        return {\"schema\": SCHEMA, \"status\": \"REJECTED\", \"reason\": \"REFERENCE_LIST_INVALID\",\n                \"constitutional_applicability\": \"NOT_EVALUATED\", \"authorizing\": False}\n    by_id = {row.get(\"canonical_id\"): row for row in dispositions if isinstance(row, dict)}\n    caps = [row for row in product_capabilities if isinstance(row, dict)]\n    links = []\n    for ref in requested:\n        entry = by_id.get(ref)\n        links.append({\"canonical_id\": ref,\n                      \"disposition_record\": entry,\n                      \"capability_records\": [c for c in caps if ref in c.get(\"declared_constitutional_refs\", [])],\n                      \"linkage_status\": \"EXPLICIT_REFERENCE_FOUND\" if entry else \"REFERENCE_UNRESOLVED\"})\n    payload = {\"schema\": SCHEMA, \"operation_id\": operation[\"operation_id\"],\n               \"links\": links, \"status\": \"CANDIDATE_LINKAGE_ONLY\",\n               \"constitutional_applicability\": \"NOT_EVALUATED\",\n               \"authority\": \"KX108_ONLY\", \"authorizing\": False,\n               \"execution_requested\": False, \"no_client_real_effect\": True}\n    payload[\"linkage_sha256\"] = canonical_sha256(payload)\n    return payload",
+          "calls": [
+            "any",
+            "by_id.get",
+            "c.get",
+            "canonical_sha256",
+            "isinstance",
+            "links.append",
+            "operation.get",
+            "row.get"
+          ]
+        }
+      ],
+      "imports": [
+        {
+          "line": 7,
+          "expression": "from __future__ import annotations"
+        },
+        {
+          "line": 9,
+          "expression": "import hashlib"
+        },
+        {
+          "line": 10,
+          "expression": "import json"
+        },
+        {
+          "line": 11,
+          "expression": "from typing import Any"
+        }
+      ],
+      "declarations": [
+        {
+          "engine": "CONSTITUTIONAL_CONVERGENCE",
+          "path": "obsidia_product_constitutional_convergence_v1.py",
+          "name": "SCHEMA",
+          "line": 13,
+          "ast_sha256": "dada3014513c7a6109f83b0ebcbc81adfcb431aa21f415fd710e9d847056b1a1",
+          "value": "P1_CONSTITUTIONAL_EVIDENCE_LINKAGE_V1"
+        }
+      ],
+      "dynamic_declarations": [
+        {
+          "engine": "CONSTITUTIONAL_CONVERGENCE",
+          "path": "obsidia_product_constitutional_convergence_v1.py",
+          "name": "ALLOWED_STATUSES",
+          "line": 14,
+          "ast_sha256": "d5004013620547f7597f160615a4995809bc1eddc0b6e32fd92fa432909f9bcd",
+          "expression": "{'DOCUMENTED_ONLY', 'CONTRACT_DEFINED', 'IMPLEMENTED_NOT_CONNECTED', 'CONNECTED_NOT_DEMONSTRATED', 'FUNCTIONALLY_DEMONSTRATED', 'FORMALLY_PROVEN', 'EXTERNAL_DEPENDENCY', 'CONSTITUENT_DECISION_REQUIRED'}"
+        }
+      ],
+      "source": "\"\"\"BUILD10 read-only constitutional evidence linkage.\n\nThis module joins explicitly supplied disposition and product evidence records.\nIt does not interpret constitutional meaning, decide applicability, grant\nauthority, or invoke execution rails. Missing links remain unknown.\n\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\nimport json\nfrom typing import Any\n\nSCHEMA = \"P1_CONSTITUTIONAL_EVIDENCE_LINKAGE_V1\"\nALLOWED_STATUSES = {\n    \"DOCUMENTED_ONLY\", \"CONTRACT_DEFINED\", \"IMPLEMENTED_NOT_CONNECTED\",\n    \"CONNECTED_NOT_DEMONSTRATED\", \"FUNCTIONALLY_DEMONSTRATED\",\n    \"FORMALLY_PROVEN\", \"EXTERNAL_DEPENDENCY\", \"CONSTITUENT_DECISION_REQUIRED\",\n}\n\n\ndef canonical_sha256(value: Any) -> str:\n    raw = json.dumps(value, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False).encode(\"utf-8\")\n    return hashlib.sha256(raw).hexdigest()\n\n\ndef validate_evidence_index(entries: Any) -> dict[str, Any]:\n    \"\"\"Check shape, identity and provenance only; never validates legal status.\"\"\"\n    if not isinstance(entries, list):\n        return {\"valid\": False, \"reason\": \"ENTRIES_NOT_LIST\", \"authority\": \"NONE\"}\n    seen: set[str] = set()\n    errors: list[dict[str, str]] = []\n    for index, row in enumerate(entries):\n        if not isinstance(row, dict):\n            errors.append({\"index\": str(index), \"reason\": \"ENTRY_NOT_OBJECT\"})\n            continue\n        entry_id = row.get(\"canonical_id\")\n        if not isinstance(entry_id, str) or not entry_id:\n            errors.append({\"index\": str(index), \"reason\": \"CANONICAL_ID_MISSING\"})\n        elif entry_id in seen:\n            errors.append({\"index\": str(index), \"reason\": \"CANONICAL_ID_DUPLICATED\"})\n        else:\n            seen.add(entry_id)\n        status = row.get(\"status\")\n        if status is not None and status not in ALLOWED_STATUSES:\n            errors.append({\"index\": str(index), \"reason\": \"UNKNOWN_STATUS_LABEL\"})\n        if not isinstance(row.get(\"source_refs\"), list) or not row.get(\"source_refs\"):\n            errors.append({\"index\": str(index), \"reason\": \"SOURCE_REFERENCE_MISSING\"})\n    return {\"valid\": not errors, \"count\": len(entries), \"unique_ids\": len(seen),\n            \"errors\": errors, \"authority\": \"NONE\", \"constitutional_meaning_evaluated\": False}\n\n\ndef link_operation(*, operation: dict[str, Any], dispositions: list[dict[str, Any]],\n                   product_capabilities: list[dict[str, Any]]) -> dict[str, Any]:\n    \"\"\"Return only explicitly declared links for downstream human/native review.\"\"\"\n    if not isinstance(operation, dict) or not isinstance(operation.get(\"operation_id\"), str):\n        return {\"schema\": SCHEMA, \"status\": \"REJECTED\", \"reason\": \"OPERATION_ID_REQUIRED\",\n                \"constitutional_applicability\": \"NOT_EVALUATED\", \"authorizing\": False}\n    requested = operation.get(\"declared_constitutional_refs\", [])\n    if not isinstance(requested, list) or any(not isinstance(x, str) for x in requested):\n        return {\"schema\": SCHEMA, \"status\": \"REJECTED\", \"reason\": \"REFERENCE_LIST_INVALID\",\n                \"constitutional_applicability\": \"NOT_EVALUATED\", \"authorizing\": False}\n    by_id = {row.get(\"canonical_id\"): row for row in dispositions if isinstance(row, dict)}\n    caps = [row for row in product_capabilities if isinstance(row, dict)]\n    links = []\n    for ref in requested:\n        entry = by_id.get(ref)\n        links.append({\"canonical_id\": ref,\n                      \"disposition_record\": entry,\n                      \"capability_records\": [c for c in caps if ref in c.get(\"declared_constitutional_refs\", [])],\n                      \"linkage_status\": \"EXPLICIT_REFERENCE_FOUND\" if entry else \"REFERENCE_UNRESOLVED\"})\n    payload = {\"schema\": SCHEMA, \"operation_id\": operation[\"operation_id\"],\n               \"links\": links, \"status\": \"CANDIDATE_LINKAGE_ONLY\",\n               \"constitutional_applicability\": \"NOT_EVALUATED\",\n               \"authority\": \"KX108_ONLY\", \"authorizing\": False,\n               \"execution_requested\": False, \"no_client_real_effect\": True}\n    payload[\"linkage_sha256\"] = canonical_sha256(payload)\n    return payload\n"
+    },
+    {
+      "role": "STRUCTURAL_OBLIGATIONS",
+      "path": "obsidia_p1_structural_obligations_v1.py",
+      "sha256": "a6cc8a6d1e02731903f13386479c3333b9d3f76cde9b81d799234f70b8e4a5ec",
+      "functions": [
+        {
+          "name": "conformite_des_phases",
+          "line": 13,
+          "signature": "",
+          "ast_sha256": "005ead35e686e3805c73b666678ef3b70ffbcf68b8620acdf6da9e9d4305eccb",
+          "source": "def conformite_des_phases() -> dict:\n    \"\"\"Pour chaque statut épistémique du programme : une invocation, une déclaration, sont-elles acceptées ?\"\"\"\n    objet = G.Term(G.Identity(\"s:objet\", \"o\"), \"STATE\", G.TermSort.ENTITY, G.Epistemic.DECLARED_NOT_EXECUTED, \"f\")\n    t = {}\n    for e in G.Epistemic:\n        t[e.value] = {}\n        for nom, genre in ((\"invocation\", G.OperatorKind.METHOD_INVOCATION), (\"declaration\", G.OperatorKind.METHOD_DECLARATION)):\n            op = G.Operator(genre, \"Run\", (), target_id=objet.identity.qualified_id) if nom == \"invocation\" else G.Operator(genre, \"Run\", ())\n            try:\n                G.validate_graph(G.Graph((objet, G.Term(G.Identity(\"s:\" + nom, \"x\"), \"CALL\", G.TermSort.OPERATION, e, \"f\", operator=op))))\n                t[e.value][nom] = \"ACCEPTEE\"\n            except G.GrammarError as exc:\n                t[e.value][nom] = \"REFUSEE:\" + str(exc)\n    interdits = [k for k in (\"DECLARED_NOT_EXECUTED\", \"AVAILABLE_NOT_INVOKED\", \"EVENT_DECLARED\") if t[k][\"invocation\"] == \"ACCEPTEE\"]\n    decl = [k for k, v in t.items() if k != \"DECLARED_NOT_EXECUTED\" and v[\"declaration\"] == \"ACCEPTEE\"]\n    return {\"matrice\": t, \"ecarts\": [f\"une invocation portant le statut {k} est acceptée\" for k in interdits] + [f\"une déclaration portant le statut {k} est acceptée\" for k in decl], \"conforme\": not (interdits or decl)}",
+          "calls": [
+            "G.Graph",
+            "G.Identity",
+            "G.Operator",
+            "G.Term",
+            "G.validate_graph",
+            "str",
+            "t.items"
+          ]
+        },
+        {
+          "name": "f06",
+          "line": 31,
+          "signature": "",
+          "ast_sha256": "fae18e7df8e76d950edb34dec1dc5c2d5dab211e81fa02362d7bba66fc5f3805",
+          "source": "def f06() -> dict:\n    c = conformite_des_phases()\n    return {\"id\": \"F-06\", \"obligation_courante_inchangee\": \"Model epistemic distinctions declaration/availability/invocation/observation — candidate implementation tested; proof open\",\n            \"obligations_preparees\": [\n                {\"id\": \"F-06-M\", \"objet\": \"preuve du modèle\", \"enonce\": \"Dans le modèle Lean, un terme déclaré n'est ni invoqué ni observé, et une cause exige deux extrémités observées.\",\n                 \"critere\": \"les théorèmes nommés compilent, avertissements en erreurs, sans axiome ajouté\", \"source\": LEAN,\n                 \"theoremes\": [\"declaration_is_not_invocation\", \"declared_event_is_not_observed\", \"cause_relation_requires_observed_endpoints\"],\n                 \"non_couvert\": \"aucun théorème ne porte sur la phase « disponible »\", \"statut_propose\": \"DEMONTREE_DANS_LE_MODELE si la compilation est rejouée\"},\n                {\"id\": \"F-06-I\", \"objet\": \"conformité de l'implémentation\", \"enonce\": \"Le programme refuse tout terme dont le statut contredit sa nature (déclaration, disponibilité, invocation, observation).\",\n                 \"critere\": \"matrice exhaustive statut × nature sans écart, puis correspondance démontrée entre les statuts du programme et les phases du modèle\", \"controle\": c,\n                 \"non_couvert\": \"aucune preuve ne relie le programme Python au modèle Lean\", \"statut_propose\": \"OUVERTE\" if not c[\"conforme\"] else \"TESTEE_NON_PROUVEE\"}],\n            \"decision_requise\": \"scinder F-06, et décider si le programme doit refuser les écarts listés (modification de la grammaire candidate)\"}",
+          "calls": [
+            "conformite_des_phases"
+          ]
+        },
+        {
+          "name": "controle",
+          "line": 45,
+          "signature": "",
+          "ast_sha256": "4ea82b8d416ace9c9bd2dd97d53d2e137a7f90a00b5c439ad38657522fa24789",
+          "source": "def controle() -> dict:\n    def t(n):\n        return G.Term(G.Identity(\"r\", n), \"FLOW\", G.TermSort.OPERATION, G.Epistemic.DECLARED_NOT_EXECUTED, \"f\")\n\n    def r(a, b, preuve):\n        return G.Relation(a.identity.qualified_id, b.identity.qualified_id, G.RelationKind.CONTROL_SUCCESSOR, G.Epistemic.DECLARED_NOT_EXECUTED, (preuve,))\n    a, b, c = map(t, \"abc\")\n    termes = {x.identity.qualified_id: x for x in (a, b, c)}\n    d = A.compose_relations(r(a, b, \"cfg:1\"), r(b, c, \"cfg:2\"), termes)\n    try:\n        A.compose_relations(r(a, b, \"cfg:1\"), r(a, c, \"cfg:2\"), termes)\n        rupture = \"ACCEPTEE\"\n    except A.RelationCompositionError as exc:\n        rupture = \"REFUSEE:\" + str(exc)\n    essais = {\"compose_vaut_atteignabilite\": d.derived_kind == \"CONTROL_REACHABILITY_CANDIDATE\", \"aucune_arete_immediate_creee\": d.result_kind is None, \"preuves_des_deux_aretes_conservees\": set(d.evidence_refs) == {\"cfg:1\", \"cfg:2\"},\n              \"aucune_cause\": d.causal_claim is False, \"chemin_discontinu\": rupture.startswith(\"REFUSEE\")}\n    return {\"id\": \"RELATIONS_DE_CONTROLE\", \"contrats\": [\n        {\"relation\": \"CONTROL_SUCCESSOR\", \"sens\": \"arête immédiate du graphe de contrôle, déclarée ou observée\", \"transitive\": False, \"produite_par\": \"adaptateurs (LLVM, WebAssembly, analyse de code)\", \"preuve_exigee\": \"référence à l'arête source\",\n         \"usages\": [\"obsidia_ir_candidate_grammar_v1 : profil d'extrémités (opération, événement, état)\", \"obsidia_codex2/ir_grammar_model.py : relation du modèle Codex 2\", \"candidate/codex2_tinygrad_reverse/tests/test_ir_sufficiency.py\"]},\n        {\"relation\": \"CONTROL_REACHABILITY_CANDIDATE\", \"sens\": \"il existe un chemin d'arêtes immédiates ; ne dit ni qu'il est emprunté, ni qu'il est immédiat\", \"transitive\": True, \"produite_par\": \"obsidia_ir_relation_algebra_candidate_v1.compose_relations seulement\", \"preuve_exigee\": \"les preuves de toutes les arêtes composées\",\n         \"usages\": [\"algèbre de relations de P1 et copie de référence dans Codex 2\", \"obsidia_p1_registry_replay_v1 : rejeu des registres\"], \"limite\": \"l'algèbre compose deux arêtes ; un chemin plus long n'est pas composé par elle, car la relation dérivée n'est pas un genre de la grammaire\"}],\n        \"controles\": essais, \"conforme\": all(essais.values()),\n        \"divergence_conservee\": \"le registre IR_RELATION_COMPOSITION_CANDIDATE (15/12) annonce CONTROL_SUCCESSOR ; le moteur et le registre ultérieur annoncent l'atteignabilité\",\n        \"decision_requise\": \"marquer l'ancien registre comme remplacé, ou le garder comme divergence ouverte\"}",
+          "calls": [
+            "A.compose_relations",
+            "G.Identity",
+            "G.Relation",
+            "G.Term",
+            "all",
+            "essais.values",
+            "map",
+            "r",
+            "rupture.startswith",
+            "set",
+            "str"
+          ]
+        },
+        {
+          "name": "ressources",
+          "line": 71,
+          "signature": "",
+          "ast_sha256": "b15e30a0cd52f602147083272633ce6b37faa16ed0d4292c165efe1fd0ce468c",
+          "source": "def ressources() -> dict:\n    return {\"id\": \"Resources\", \"statut_retenu\": \"lecture disponible, planification non retrouvée\",\n            \"recherche\": {\"references_git\": [\"codex1\", \"codex2\", \"historique\", \"p1\", \"HEAD\"], \"motifs\": [\"budget de ressources\", \"allocation\", \"réservation de capacité\", \"planification de capacité\", \"capacity plan\", \"class …Budget\"], \"resultat\": \"aucun mécanisme d'allocation ou de planification\"},\n            \"mecanismes_voisins_retrouves\": [\n                {\"ou\": \"obsidia_product_mission_delegation_review_v1 (BUILD04)\", \"fait\": \"accepte capacity_value et capacity_unit dans une observation ; aucune comparaison à une demande, aucune réservation\"},\n                {\"ou\": \"obsidia_product_resource_admission_v1 (BUILD11)\", \"fait\": \"refuse une ressource indisponible, sinon HOLD sans mandat natif ; désormais appelé par GOUVERNER et CONSTRUIRE\"},\n                {\"ou\": \"scripts/obsidia_bounded_mission_v0\", \"fait\": \"budget d'ACTIONS par mission (max_actions, remaining_action_budget, refus PLAN_EXCEEDS_REMAINING_ACTION_BUDGET)\"},\n                {\"ou\": \"scripts/obsidia_mission_authority_v0\", \"fait\": \"refus DAAW_BUDGET_EXCEEDED pour le même budget d'actions\"},\n                {\"ou\": \"scripts/obsidia_build\", \"fait\": \"budget de TEMPS pour une commande de test\"}],\n            \"lecture\": \"Ces budgets bornent des actions ou une durée ; aucun ne planifie la capacité d'une ressource partagée.\", \"decision_requise\": \"construire ou non une planification de capacité : ce serait une fonction nouvelle, pas une récupération\"}",
+          "calls": []
+        },
+        {
+          "name": "etat",
+          "line": 83,
+          "signature": "",
+          "ast_sha256": "62cb03e2e6178cf388f534eb2ba3afa128832701fdc8934270493cb8e3160fb5",
+          "source": "def etat() -> dict:\n    return {\"schema\": \"P1_METADATA_03_STRUCTURAL_OBLIGATIONS_V1\", \"loi_canonique_modifiee\": False, \"elements\": [f06(), ressources(), controle()]}",
+          "calls": [
+            "controle",
+            "f06",
+            "ressources"
+          ]
+        }
+      ],
+      "imports": [
+        {
+          "line": 5,
+          "expression": "from __future__ import annotations"
+        },
+        {
+          "line": 7,
+          "expression": "import obsidia_ir_candidate_grammar_v1 as G"
+        },
+        {
+          "line": 8,
+          "expression": "import obsidia_ir_relation_algebra_candidate_v1 as A"
+        }
+      ],
+      "declarations": [
+        {
+          "engine": "STRUCTURAL_OBLIGATIONS",
+          "path": "obsidia_p1_structural_obligations_v1.py",
+          "name": "LEAN",
+          "line": 10,
+          "ast_sha256": "67285deaa26b339e4036d027297ea735397d14dc00aa75c476e7064f76874464",
+          "value": "P1_CONSOLIDATION/07_VALIDATION/P1_IR_GRAMMAR_CONVERGENCE_20261215/formal/IR_APPLICATION_GRAMMAR_CANDIDATE_V1.lean"
+        }
+      ],
+      "dynamic_declarations": [],
+      "source": "\"\"\"Questions structurelles préparées pour décision (P1-METADATA-03) : F-06 en deux obligations, Resources, relations de contrôle.\n\nRien n'est modifié ici : ni la grammaire, ni l'algèbre, ni une obligation constitutionnelle. Les contrôles s'exécutent sur le programme réel et disent ce qu'il fait.\n\"\"\"\nfrom __future__ import annotations\n\nimport obsidia_ir_candidate_grammar_v1 as G\nimport obsidia_ir_relation_algebra_candidate_v1 as A\n\nLEAN = \"P1_CONSOLIDATION/07_VALIDATION/P1_IR_GRAMMAR_CONVERGENCE_20261215/formal/IR_APPLICATION_GRAMMAR_CANDIDATE_V1.lean\"\n\n\ndef conformite_des_phases() -> dict:\n    \"\"\"Pour chaque statut épistémique du programme : une invocation, une déclaration, sont-elles acceptées ?\"\"\"\n    objet = G.Term(G.Identity(\"s:objet\", \"o\"), \"STATE\", G.TermSort.ENTITY, G.Epistemic.DECLARED_NOT_EXECUTED, \"f\")\n    t = {}\n    for e in G.Epistemic:\n        t[e.value] = {}\n        for nom, genre in ((\"invocation\", G.OperatorKind.METHOD_INVOCATION), (\"declaration\", G.OperatorKind.METHOD_DECLARATION)):\n            op = G.Operator(genre, \"Run\", (), target_id=objet.identity.qualified_id) if nom == \"invocation\" else G.Operator(genre, \"Run\", ())\n            try:\n                G.validate_graph(G.Graph((objet, G.Term(G.Identity(\"s:\" + nom, \"x\"), \"CALL\", G.TermSort.OPERATION, e, \"f\", operator=op))))\n                t[e.value][nom] = \"ACCEPTEE\"\n            except G.GrammarError as exc:\n                t[e.value][nom] = \"REFUSEE:\" + str(exc)\n    interdits = [k for k in (\"DECLARED_NOT_EXECUTED\", \"AVAILABLE_NOT_INVOKED\", \"EVENT_DECLARED\") if t[k][\"invocation\"] == \"ACCEPTEE\"]\n    decl = [k for k, v in t.items() if k != \"DECLARED_NOT_EXECUTED\" and v[\"declaration\"] == \"ACCEPTEE\"]\n    return {\"matrice\": t, \"ecarts\": [f\"une invocation portant le statut {k} est acceptée\" for k in interdits] + [f\"une déclaration portant le statut {k} est acceptée\" for k in decl], \"conforme\": not (interdits or decl)}\n\n\ndef f06() -> dict:\n    c = conformite_des_phases()\n    return {\"id\": \"F-06\", \"obligation_courante_inchangee\": \"Model epistemic distinctions declaration/availability/invocation/observation — candidate implementation tested; proof open\",\n            \"obligations_preparees\": [\n                {\"id\": \"F-06-M\", \"objet\": \"preuve du modèle\", \"enonce\": \"Dans le modèle Lean, un terme déclaré n'est ni invoqué ni observé, et une cause exige deux extrémités observées.\",\n                 \"critere\": \"les théorèmes nommés compilent, avertissements en erreurs, sans axiome ajouté\", \"source\": LEAN,\n                 \"theoremes\": [\"declaration_is_not_invocation\", \"declared_event_is_not_observed\", \"cause_relation_requires_observed_endpoints\"],\n                 \"non_couvert\": \"aucun théorème ne porte sur la phase « disponible »\", \"statut_propose\": \"DEMONTREE_DANS_LE_MODELE si la compilation est rejouée\"},\n                {\"id\": \"F-06-I\", \"objet\": \"conformité de l'implémentation\", \"enonce\": \"Le programme refuse tout terme dont le statut contredit sa nature (déclaration, disponibilité, invocation, observation).\",\n                 \"critere\": \"matrice exhaustive statut × nature sans écart, puis correspondance démontrée entre les statuts du programme et les phases du modèle\", \"controle\": c,\n                 \"non_couvert\": \"aucune preuve ne relie le programme Python au modèle Lean\", \"statut_propose\": \"OUVERTE\" if not c[\"conforme\"] else \"TESTEE_NON_PROUVEE\"}],\n            \"decision_requise\": \"scinder F-06, et décider si le programme doit refuser les écarts listés (modification de la grammaire candidate)\"}\n\n\ndef controle() -> dict:\n    def t(n):\n        return G.Term(G.Identity(\"r\", n), \"FLOW\", G.TermSort.OPERATION, G.Epistemic.DECLARED_NOT_EXECUTED, \"f\")\n\n    def r(a, b, preuve):\n        return G.Relation(a.identity.qualified_id, b.identity.qualified_id, G.RelationKind.CONTROL_SUCCESSOR, G.Epistemic.DECLARED_NOT_EXECUTED, (preuve,))\n    a, b, c = map(t, \"abc\")\n    termes = {x.identity.qualified_id: x for x in (a, b, c)}\n    d = A.compose_relations(r(a, b, \"cfg:1\"), r(b, c, \"cfg:2\"), termes)\n    try:\n        A.compose_relations(r(a, b, \"cfg:1\"), r(a, c, \"cfg:2\"), termes)\n        rupture = \"ACCEPTEE\"\n    except A.RelationCompositionError as exc:\n        rupture = \"REFUSEE:\" + str(exc)\n    essais = {\"compose_vaut_atteignabilite\": d.derived_kind == \"CONTROL_REACHABILITY_CANDIDATE\", \"aucune_arete_immediate_creee\": d.result_kind is None, \"preuves_des_deux_aretes_conservees\": set(d.evidence_refs) == {\"cfg:1\", \"cfg:2\"},\n              \"aucune_cause\": d.causal_claim is False, \"chemin_discontinu\": rupture.startswith(\"REFUSEE\")}\n    return {\"id\": \"RELATIONS_DE_CONTROLE\", \"contrats\": [\n        {\"relation\": \"CONTROL_SUCCESSOR\", \"sens\": \"arête immédiate du graphe de contrôle, déclarée ou observée\", \"transitive\": False, \"produite_par\": \"adaptateurs (LLVM, WebAssembly, analyse de code)\", \"preuve_exigee\": \"référence à l'arête source\",\n         \"usages\": [\"obsidia_ir_candidate_grammar_v1 : profil d'extrémités (opération, événement, état)\", \"obsidia_codex2/ir_grammar_model.py : relation du modèle Codex 2\", \"candidate/codex2_tinygrad_reverse/tests/test_ir_sufficiency.py\"]},\n        {\"relation\": \"CONTROL_REACHABILITY_CANDIDATE\", \"sens\": \"il existe un chemin d'arêtes immédiates ; ne dit ni qu'il est emprunté, ni qu'il est immédiat\", \"transitive\": True, \"produite_par\": \"obsidia_ir_relation_algebra_candidate_v1.compose_relations seulement\", \"preuve_exigee\": \"les preuves de toutes les arêtes composées\",\n         \"usages\": [\"algèbre de relations de P1 et copie de référence dans Codex 2\", \"obsidia_p1_registry_replay_v1 : rejeu des registres\"], \"limite\": \"l'algèbre compose deux arêtes ; un chemin plus long n'est pas composé par elle, car la relation dérivée n'est pas un genre de la grammaire\"}],\n        \"controles\": essais, \"conforme\": all(essais.values()),\n        \"divergence_conservee\": \"le registre IR_RELATION_COMPOSITION_CANDIDATE (15/12) annonce CONTROL_SUCCESSOR ; le moteur et le registre ultérieur annoncent l'atteignabilité\",\n        \"decision_requise\": \"marquer l'ancien registre comme remplacé, ou le garder comme divergence ouverte\"}\n\n\ndef ressources() -> dict:\n    return {\"id\": \"Resources\", \"statut_retenu\": \"lecture disponible, planification non retrouvée\",\n            \"recherche\": {\"references_git\": [\"codex1\", \"codex2\", \"historique\", \"p1\", \"HEAD\"], \"motifs\": [\"budget de ressources\", \"allocation\", \"réservation de capacité\", \"planification de capacité\", \"capacity plan\", \"class …Budget\"], \"resultat\": \"aucun mécanisme d'allocation ou de planification\"},\n            \"mecanismes_voisins_retrouves\": [\n                {\"ou\": \"obsidia_product_mission_delegation_review_v1 (BUILD04)\", \"fait\": \"accepte capacity_value et capacity_unit dans une observation ; aucune comparaison à une demande, aucune réservation\"},\n                {\"ou\": \"obsidia_product_resource_admission_v1 (BUILD11)\", \"fait\": \"refuse une ressource indisponible, sinon HOLD sans mandat natif ; désormais appelé par GOUVERNER et CONSTRUIRE\"},\n                {\"ou\": \"scripts/obsidia_bounded_mission_v0\", \"fait\": \"budget d'ACTIONS par mission (max_actions, remaining_action_budget, refus PLAN_EXCEEDS_REMAINING_ACTION_BUDGET)\"},\n                {\"ou\": \"scripts/obsidia_mission_authority_v0\", \"fait\": \"refus DAAW_BUDGET_EXCEEDED pour le même budget d'actions\"},\n                {\"ou\": \"scripts/obsidia_build\", \"fait\": \"budget de TEMPS pour une commande de test\"}],\n            \"lecture\": \"Ces budgets bornent des actions ou une durée ; aucun ne planifie la capacité d'une ressource partagée.\", \"decision_requise\": \"construire ou non une planification de capacité : ce serait une fonction nouvelle, pas une récupération\"}\n\n\ndef etat() -> dict:\n    return {\"schema\": \"P1_METADATA_03_STRUCTURAL_OBLIGATIONS_V1\", \"loi_canonique_modifiee\": False, \"elements\": [f06(), ressources(), controle()]}\n"
+    },
+    {
+      "role": "UNIFIED_CHAINS",
+      "path": "obsidia_p1_unified_chains_v1.py",
+      "sha256": "61e3093478f20d18d2736fb299ec46e54ec7f31bf03ca3a6c87a4218f8c67f77",
+      "functions": [
+        {
+          "name": "executer_chaine_gouvernance",
+          "line": 109,
+          "signature": "demande_brute: dict[str, Any], org_res: dict[str, Any], besoins_res: dict[str, Any], at: str",
+          "ast_sha256": "686b658eec37c37f835f1dc4a152a47aa56c2a6ae76980096bcc542d8e7d41d6",
+          "source": "def executer_chaine_gouvernance(demande_brute: dict[str, Any], org_res: dict[str, Any], besoins_res: dict[str, Any], at: str) -> dict[str, Any]:\n    \"\"\"Parcours A : Codex 1 (canonicalisation) -> Codex 2 (UDIP) -> Resources -> Codex 3 (registre).\"\"\"\n    trace = TraceAppels()\n    c1 = DT.canonicalize_product_request(demande_brute)\n    trace.noter(\"Codex1_Canonicalisation\", \"obsidia_domain_translator_v0.py\", \"canonicalize_product_request\", demande_brute, c1)\n\n    c2 = UDIP.translate_udip_operation(\n        PACKS.PACK_E01_OBSIDIA,\n        operation_name=\"OBSERVER_CHANTIERS\",\n        actor_ref=\"fondateur\",\n        organization_ref=\"org:obsidia\",\n        mandate={\"mandate_ref\": \"mandat:e01:lecture_seule\", \"status\": \"ACTIVE_CANDIDATE\", \"actor_ref\": \"fondateur\", \"organization_ref\": \"org:obsidia\", \"scope\": \"READ_AND_PROPOSE\"},\n        payload={\"depot_cible\": \"OBSIDIA_CONSOLIDATION_P1_TMP\", \"branche\": \"p1-usage-03\"},\n        dependency_states={\"git_readonly\": True},\n        resolved_proofs={\"sha256_observation\": UDIP.canonical_sha256(c1)},\n    )\n    trace.noter(\"Codex2_UDIP\", \"obsidia_udip_contract_v1.py\", \"translate_udip_operation\", c1, c2)\n\n    res_place = RES.placer(org_res, besoins_res, at)\n    trace.noter(\"Resources_Placement\", \"obsidia_p1_resources_v1.py\", \"placer\", besoins_res, res_place)\n\n    c3 = C3.get_codex3_capability_registry()\n    trace.noter(\"Codex3_Registre\", \"codex3_convergence.py\", \"get_codex3_capability_registry\", {}, c3)\n\n    return {\n        \"parcours\": \"A_GOUVERNANCE\",\n        \"codex1_canonical\": c1,\n        \"codex2_udip_status\": c2.get(\"status\"),\n        \"resources_statut\": res_place.get(\"etat\") or res_place.get(\"statut\"),\n        \"codex3_capacites\": len(c3.get(\"capabilities\", [])),\n        \"traces\": trace.appels,\n        \"execution_authorized\": False,\n        \"decision_authority\": \"KX108_ONLY\",\n    }",
+          "calls": [
+            "C3.get_codex3_capability_registry",
+            "DT.canonicalize_product_request",
+            "RES.placer",
+            "TraceAppels",
+            "UDIP.canonical_sha256",
+            "UDIP.translate_udip_operation",
+            "c2.get",
+            "c3.get",
+            "len",
+            "res_place.get",
+            "trace.noter"
+          ]
+        },
+        {
+          "name": "executer_chaine_optimisation",
+          "line": 145,
+          "signature": "modele_initial: dict[str, Any], contraintes_par_domaine: dict[str, list[dict[str, Any]]], mesure_labo: dict[str, Any]",
+          "ast_sha256": "27312bd82fffb8fb463efadab9f461c5e779d9443a66a7ed0ccfdb5a286b1cf7",
+          "source": "def executer_chaine_optimisation(modele_initial: dict[str, Any], contraintes_par_domaine: dict[str, list[dict[str, Any]]], mesure_labo: dict[str, Any]) -> dict[str, Any]:\n    \"\"\"Parcours B : Formalisation -> Composition contraintes -> Optimisation structurelle + Mesure comparative.\"\"\"\n    trace = TraceAppels()\n    comp = COMP.compose_constraints(contraintes_par_domaine)\n    trace.noter(\"Codex2_Composition\", \"obsidia_udip_composition_v1.py\", \"compose_constraints\", contraintes_par_domaine, comp)\n\n    analyse = OPT.analyze_structure(modele_initial)\n    trace.noter(\"Optimisation_Structure\", \"obsidia_product_structural_optimization_v1.py\", \"analyze_structure\", modele_initial, analyse)\n\n    eval_eff = OPT.evaluate_synthetic_effects(**mesure_labo)\n    trace.noter(\"Optimisation_Mesure\", \"obsidia_product_structural_optimization_v1.py\", \"evaluate_synthetic_effects\", mesure_labo, eval_eff)\n\n    return {\n        \"parcours\": \"B_OPTIMISATION\",\n        \"composition\": comp,\n        \"analyse_status\": analyse.get(\"status\"),\n        \"findings\": analyse.get(\"findings\", []),\n        \"mesure_status\": eval_eff.get(\"integration_status\"),\n        \"traces\": trace.appels,\n        \"execution_authorized\": False,\n    }",
+          "calls": [
+            "COMP.compose_constraints",
+            "OPT.analyze_structure",
+            "OPT.evaluate_synthetic_effects",
+            "TraceAppels",
+            "analyse.get",
+            "eval_eff.get",
+            "trace.noter"
+          ]
+        },
+        {
+          "name": "executer_chaine_construction",
+          "line": 168,
+          "signature": "besoin: dict[str, Any], code_candidat: str, cas_test: list[dict[str, Any]]",
+          "ast_sha256": "d65a4bb0182e573ef7c1d26aec06cf2fb2390286f7462f2e7004ece5cf1e740b",
+          "source": "def executer_chaine_construction(besoin: dict[str, Any], code_candidat: str, cas_test: list[dict[str, Any]]) -> dict[str, Any]:\n    \"\"\"Parcours C : Codex 1 -> Codex 2 -> Obsidure (exiger_separee=True) -> Codex 3 HOLD.\"\"\"\n    trace = TraceAppels()\n    c1 = DT.canonicalize_product_request(besoin)\n    trace.noter(\"Codex1_Canonicalisation\", \"obsidia_domain_translator_v0.py\", \"canonicalize_product_request\", besoin, c1)\n\n    c2 = UDIP.translate_udip_operation(\n        PACKS.PACK_E01_OBSIDIA,\n        operation_name=\"PROPOSER_RACCORD\",\n        actor_ref=\"fondateur\",\n        organization_ref=\"org:obsidia\",\n        mandate={\"mandate_ref\": \"mandat:e01:proposition\", \"status\": \"ACTIVE_CANDIDATE\", \"actor_ref\": \"fondateur\", \"organization_ref\": \"org:obsidia\", \"scope\": \"READ_AND_PROPOSE\"},\n        payload={\"chaine_dormante\": besoin.get(\"intent\", \"build\"), \"module_cible\": \"obsidia_p1\"},\n        dependency_states={\"git_readonly\": True},\n        resolved_proofs={\"sha256_observation\": UDIP.canonical_sha256(c1)},\n    )\n    trace.noter(\"Codex2_UDIP\", \"obsidia_udip_contract_v1.py\", \"translate_udip_operation\", c1, c2)\n\n    sbx = EP.run_sandbox_tests(code_candidat, cas_test, limite_s=25, exiger_separee=True)\n    trace.noter(\"Obsidure_Qualification\", \"obsidia_p1_engineering_projects_v1.py\", \"run_sandbox_tests\", {\"cas\": cas_test}, sbx)\n\n    return {\n        \"parcours\": \"C_CONSTRUCTION\",\n        \"codex1_status\": c1.get(\"status\"),\n        \"codex2_status\": c2.get(\"status\"),\n        \"obsidure_status\": sbx.get(\"status\"),\n        \"observation_separee_uniquement\": sbx.get(\"observation_separee_uniquement\"),\n        \"traces\": trace.appels,\n        \"execution_authorized\": False,\n        \"decision_authority\": \"KX108_ONLY\",\n    }",
+          "calls": [
+            "DT.canonicalize_product_request",
+            "EP.run_sandbox_tests",
+            "TraceAppels",
+            "UDIP.canonical_sha256",
+            "UDIP.translate_udip_operation",
+            "besoin.get",
+            "c1.get",
+            "c2.get",
+            "sbx.get",
+            "trace.noter"
+          ]
+        }
+      ],
+      "imports": [
+        {
+          "line": 5,
+          "expression": "from __future__ import annotations"
+        },
+        {
+          "line": 7,
+          "expression": "import json"
+        },
+        {
+          "line": 8,
+          "expression": "import sys"
+        },
+        {
+          "line": 9,
+          "expression": "from pathlib import Path"
+        },
+        {
+          "line": 10,
+          "expression": "from typing import Any"
+        },
+        {
+          "line": 17,
+          "expression": "import obsidia_domain_translator_v0 as DT"
+        },
+        {
+          "line": 18,
+          "expression": "import obsidia_p1_engineering_projects_v1 as EP"
+        },
+        {
+          "line": 19,
+          "expression": "import obsidia_p1_resources_v1 as RES"
+        },
+        {
+          "line": 20,
+          "expression": "import obsidia_product_structural_optimization_v1 as OPT"
+        },
+        {
+          "line": 21,
+          "expression": "import obsidia_udip_composition_v1 as COMP"
+        },
+        {
+          "line": 22,
+          "expression": "import obsidia_udip_contract_v1 as UDIP"
+        },
+        {
+          "line": 23,
+          "expression": "import obsidia_udip_packs_v1 as PACKS"
+        },
+        {
+          "line": 24,
+          "expression": "from apps.p1_governance_console.adapters import codex3_convergence as C3"
+        },
+        {
+          "line": 25,
+          "expression": "from obsidia_codex2 import native_constraint_learning as NCL"
+        }
+      ],
+      "declarations": [
+        {
+          "engine": "UNIFIED_CHAINS",
+          "path": "obsidia_p1_unified_chains_v1.py",
+          "name": "INVARIANTS",
+          "line": 27,
+          "ast_sha256": "e7de75cf625c0e0f2a4ac8eadcbf6dff067d0e8a0f953a38658cea83cb19f735",
+          "value": {
+            "KX108_ONLY": true,
+            "KX108_MUTATION": false,
+            "KX108_AUTHORITY": "UNCHANGED",
+            "CORE_FREEZE": "PRESERVED",
+            "FRONTEND_AUTHORITY": "NONE",
+            "RESOURCE_ALLOCATION_AUTHORITY": "NONE",
+            "PILOT_SCOPE": "READ_AND_PROPOSE",
+            "RELEASE": "HOLD",
+            "VOIE_B": "HOLD",
+            "ECOM": "HOLD"
+          }
+        }
+      ],
+      "dynamic_declarations": [
+        {
+          "engine": "UNIFIED_CHAINS",
+          "path": "obsidia_p1_unified_chains_v1.py",
+          "name": "_REPO_ROOT",
+          "line": 12,
+          "ast_sha256": "74e17e1f4fcb312cdf71a021b9b58e6a0e9bd4cfc80769e22382eace42a75b38",
+          "expression": "Path(__file__).resolve().parents[2]"
+        },
+        {
+          "engine": "UNIFIED_CHAINS",
+          "path": "obsidia_p1_unified_chains_v1.py",
+          "name": "_CODEX2_ROOT",
+          "line": 13,
+          "ast_sha256": "c91eb29991508e0155395953a10030c6d2402302126a32869b1da12f92a44f73",
+          "expression": "_REPO_ROOT / 'candidate' / 'codex2_tinygrad_reverse'"
+        }
+      ],
+      "source": "\"\"\"P1-USAGE-03 : Réunification fonctionnelle native (Codex 1/2/3, UDIP, Resources, Optimisation, Obsidure, Service).\n\nRaccorde les véritables organes natifs existants sans créer de moteur parallèle ni d'autorité souveraine.\n\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport sys\nfrom pathlib import Path\nfrom typing import Any\n\n_REPO_ROOT = Path(__file__).resolve().parents[2]\n_CODEX2_ROOT = _REPO_ROOT / \"candidate\" / \"codex2_tinygrad_reverse\"\nif str(_CODEX2_ROOT) not in sys.path:\n    sys.path.insert(0, str(_CODEX2_ROOT))\n\nimport obsidia_domain_translator_v0 as DT  # noqa: E402\nimport obsidia_p1_engineering_projects_v1 as EP  # noqa: E402\nimport obsidia_p1_resources_v1 as RES  # noqa: E402\nimport obsidia_product_structural_optimization_v1 as OPT  # noqa: E402\nimport obsidia_udip_composition_v1 as COMP  # noqa: E402\nimport obsidia_udip_contract_v1 as UDIP  # noqa: E402\nimport obsidia_udip_packs_v1 as PACKS  # noqa: E402\nfrom apps.p1_governance_console.adapters import codex3_convergence as C3  # noqa: E402\nfrom obsidia_codex2 import native_constraint_learning as NCL  # noqa: E402\n\nINVARIANTS = {\n    \"KX108_ONLY\": True,\n    \"KX108_MUTATION\": False,\n    \"KX108_AUTHORITY\": \"UNCHANGED\",\n    \"CORE_FREEZE\": \"PRESERVED\",\n    \"FRONTEND_AUTHORITY\": \"NONE\",\n    \"RESOURCE_ALLOCATION_AUTHORITY\": \"NONE\",\n    \"PILOT_SCOPE\": \"READ_AND_PROPOSE\",\n    \"RELEASE\": \"HOLD\",\n    \"VOIE_B\": \"HOLD\",\n    \"ECOM\": \"HOLD\",\n}\n\n\nclass TraceAppels:\n    \"\"\"Enregistre chaque appel natif réel (producteur, module, fonction, empreintes).\"\"\"\n\n    def __init__(self) -> None:\n        self.appels: list[dict[str, Any]] = []\n\n    def noter(self, etape: str, module: str, fonction: str, entree: Any, sortie: Any) -> None:\n        self.appels.append({\n            \"etape\": etape,\n            \"module_source\": module,\n            \"fonction_appelee\": fonction,\n            \"empreinte_entree\": UDIP.canonical_sha256(entree),\n            \"empreinte_sortie\": UDIP.canonical_sha256(sortie),\n        })\n\n\nclass ApprentissageStructurelPersistant:\n    \"\"\"Stockage persistant des empreintes structurelles Codex 1/2 (sans réentraîner de corpus).\"\"\"\n\n    def __init__(self, fichier: Path) -> None:\n        self.fichier = Path(fichier)\n        self.fichier.parent.mkdir(parents=True, exist_ok=True)\n        if not self.fichier.is_file():\n            self._sauver({\"patterns\": {}})\n\n    def _charger(self) -> dict[str, Any]:\n        return json.loads(self.fichier.read_text(encoding=\"utf-8\"))\n\n    def _sauver(self, data: dict[str, Any]) -> None:\n        tmp = self.fichier.with_suffix(\".tmp\")\n        tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False) + \"\\n\", encoding=\"utf-8\")\n        tmp.replace(self.fichier)\n\n    def acquerir_ou_reutiliser(self, besoin_id: str, pattern: dict[str, Any], trace: TraceAppels) -> dict[str, Any]:\n        desc = NCL.stable_pattern_descriptor(pattern, callback_id=besoin_id)\n        trace.noter(\"Codex1_Descripteur\", \"native_constraint_learning.py\", \"stable_pattern_descriptor\", pattern, desc)\n        pid = NCL.stable_pattern_identity(pattern, callback_id=besoin_id)\n        trace.noter(\"Codex1_Identite\", \"native_constraint_learning.py\", \"stable_pattern_identity\", pattern, pid)\n\n        st = self._charger()\n        # Recherche d'une structure identique déjà acquise (indépendamment de besoin_id)\n        base_desc = NCL.stable_pattern_descriptor(pattern)\n        sig_struct = UDIP.canonical_sha256(base_desc)\n        existant = st[\"patterns\"].get(sig_struct)\n        if existant:\n            return {\n                \"statut\": \"REUTILISE_DEPUIS_ACQUIS\",\n                \"sig_struct\": sig_struct,\n                \"pattern_id\": pid,\n                \"provenance_originale\": existant[\"premier_besoin\"],\n                \"nb_reutilisations\": existant[\"nb_reutilisations\"] + 1,\n            }\n        st[\"patterns\"][sig_struct] = {\n            \"premier_besoin\": besoin_id,\n            \"pattern_id\": pid,\n            \"descripteur\": base_desc,\n            \"nb_reutilisations\": 0,\n        }\n        self._sauver(st)\n        return {\n            \"statut\": \"NOUVEL_ACQUIS_PERSISTE\",\n            \"sig_struct\": sig_struct,\n            \"pattern_id\": pid,\n            \"provenance_originale\": besoin_id,\n            \"nb_reutilisations\": 0,\n        }\n\n\ndef executer_chaine_gouvernance(demande_brute: dict[str, Any], org_res: dict[str, Any], besoins_res: dict[str, Any], at: str) -> dict[str, Any]:\n    \"\"\"Parcours A : Codex 1 (canonicalisation) -> Codex 2 (UDIP) -> Resources -> Codex 3 (registre).\"\"\"\n    trace = TraceAppels()\n    c1 = DT.canonicalize_product_request(demande_brute)\n    trace.noter(\"Codex1_Canonicalisation\", \"obsidia_domain_translator_v0.py\", \"canonicalize_product_request\", demande_brute, c1)\n\n    c2 = UDIP.translate_udip_operation(\n        PACKS.PACK_E01_OBSIDIA,\n        operation_name=\"OBSERVER_CHANTIERS\",\n        actor_ref=\"fondateur\",\n        organization_ref=\"org:obsidia\",\n        mandate={\"mandate_ref\": \"mandat:e01:lecture_seule\", \"status\": \"ACTIVE_CANDIDATE\", \"actor_ref\": \"fondateur\", \"organization_ref\": \"org:obsidia\", \"scope\": \"READ_AND_PROPOSE\"},\n        payload={\"depot_cible\": \"OBSIDIA_CONSOLIDATION_P1_TMP\", \"branche\": \"p1-usage-03\"},\n        dependency_states={\"git_readonly\": True},\n        resolved_proofs={\"sha256_observation\": UDIP.canonical_sha256(c1)},\n    )\n    trace.noter(\"Codex2_UDIP\", \"obsidia_udip_contract_v1.py\", \"translate_udip_operation\", c1, c2)\n\n    res_place = RES.placer(org_res, besoins_res, at)\n    trace.noter(\"Resources_Placement\", \"obsidia_p1_resources_v1.py\", \"placer\", besoins_res, res_place)\n\n    c3 = C3.get_codex3_capability_registry()\n    trace.noter(\"Codex3_Registre\", \"codex3_convergence.py\", \"get_codex3_capability_registry\", {}, c3)\n\n    return {\n        \"parcours\": \"A_GOUVERNANCE\",\n        \"codex1_canonical\": c1,\n        \"codex2_udip_status\": c2.get(\"status\"),\n        \"resources_statut\": res_place.get(\"etat\") or res_place.get(\"statut\"),\n        \"codex3_capacites\": len(c3.get(\"capabilities\", [])),\n        \"traces\": trace.appels,\n        \"execution_authorized\": False,\n        \"decision_authority\": \"KX108_ONLY\",\n    }\n\n\ndef executer_chaine_optimisation(modele_initial: dict[str, Any], contraintes_par_domaine: dict[str, list[dict[str, Any]]], mesure_labo: dict[str, Any]) -> dict[str, Any]:\n    \"\"\"Parcours B : Formalisation -> Composition contraintes -> Optimisation structurelle + Mesure comparative.\"\"\"\n    trace = TraceAppels()\n    comp = COMP.compose_constraints(contraintes_par_domaine)\n    trace.noter(\"Codex2_Composition\", \"obsidia_udip_composition_v1.py\", \"compose_constraints\", contraintes_par_domaine, comp)\n\n    analyse = OPT.analyze_structure(modele_initial)\n    trace.noter(\"Optimisation_Structure\", \"obsidia_product_structural_optimization_v1.py\", \"analyze_structure\", modele_initial, analyse)\n\n    eval_eff = OPT.evaluate_synthetic_effects(**mesure_labo)\n    trace.noter(\"Optimisation_Mesure\", \"obsidia_product_structural_optimization_v1.py\", \"evaluate_synthetic_effects\", mesure_labo, eval_eff)\n\n    return {\n        \"parcours\": \"B_OPTIMISATION\",\n        \"composition\": comp,\n        \"analyse_status\": analyse.get(\"status\"),\n        \"findings\": analyse.get(\"findings\", []),\n        \"mesure_status\": eval_eff.get(\"integration_status\"),\n        \"traces\": trace.appels,\n        \"execution_authorized\": False,\n    }\n\n\ndef executer_chaine_construction(besoin: dict[str, Any], code_candidat: str, cas_test: list[dict[str, Any]]) -> dict[str, Any]:\n    \"\"\"Parcours C : Codex 1 -> Codex 2 -> Obsidure (exiger_separee=True) -> Codex 3 HOLD.\"\"\"\n    trace = TraceAppels()\n    c1 = DT.canonicalize_product_request(besoin)\n    trace.noter(\"Codex1_Canonicalisation\", \"obsidia_domain_translator_v0.py\", \"canonicalize_product_request\", besoin, c1)\n\n    c2 = UDIP.translate_udip_operation(\n        PACKS.PACK_E01_OBSIDIA,\n        operation_name=\"PROPOSER_RACCORD\",\n        actor_ref=\"fondateur\",\n        organization_ref=\"org:obsidia\",\n        mandate={\"mandate_ref\": \"mandat:e01:proposition\", \"status\": \"ACTIVE_CANDIDATE\", \"actor_ref\": \"fondateur\", \"organization_ref\": \"org:obsidia\", \"scope\": \"READ_AND_PROPOSE\"},\n        payload={\"chaine_dormante\": besoin.get(\"intent\", \"build\"), \"module_cible\": \"obsidia_p1\"},\n        dependency_states={\"git_readonly\": True},\n        resolved_proofs={\"sha256_observation\": UDIP.canonical_sha256(c1)},\n    )\n    trace.noter(\"Codex2_UDIP\", \"obsidia_udip_contract_v1.py\", \"translate_udip_operation\", c1, c2)\n\n    sbx = EP.run_sandbox_tests(code_candidat, cas_test, limite_s=25, exiger_separee=True)\n    trace.noter(\"Obsidure_Qualification\", \"obsidia_p1_engineering_projects_v1.py\", \"run_sandbox_tests\", {\"cas\": cas_test}, sbx)\n\n    return {\n        \"parcours\": \"C_CONSTRUCTION\",\n        \"codex1_status\": c1.get(\"status\"),\n        \"codex2_status\": c2.get(\"status\"),\n        \"obsidure_status\": sbx.get(\"status\"),\n        \"observation_separee_uniquement\": sbx.get(\"observation_separee_uniquement\"),\n        \"traces\": trace.appels,\n        \"execution_authorized\": False,\n        \"decision_authority\": \"KX108_ONLY\",\n    }\n"
+    },
+    {
+      "role": "FUNCTIONAL_MATRIX",
+      "path": "obsidia_p1_functional_matrix_v1.py",
+      "sha256": "f2d4d22b4116de88fdc67d91c5468945cc50cbce5e49f68023f3b1e3d0841025",
+      "functions": [
+        {
+          "name": "matrice",
+          "line": 60,
+          "signature": "couverture: dict, epreuves: dict, campagne: dict, constructions: list[dict], preuves: dict | None=None",
+          "ast_sha256": "65b98060210b6b235e68adb2b6616d848b17484e7886118d44fcb7017bf76277",
+          "source": "def matrice(couverture: dict, epreuves: dict, campagne: dict, constructions: list[dict], preuves: dict | None = None) -> dict:\n    \"\"\"`constructions` : résultats de CONSTRUIRE et d'OPTIMISER. Chaque preuve citée est recherchée dans les résultats ; une preuve absente est signalée.\"\"\"\n    influents = {x[\"epreuve\"] for x in epreuves[\"epreuves\"] if x[\"influent\"]}\n    arretees = {x[\"alteration\"]: x[\"arret\"] for x in campagne[\"alterations\"]}\n    periodes = [set(p[\"etapes_conformes\"]) for p in campagne[\"periodes\"]]\n    autres = [{e[\"etape\"] for e in r[\"etapes\"] if e[\"conforme\"]} for r in constructions]\n    lignes, defauts = [], []\n    for x in couverture[\"fonctions_commerciales\"] + couverture[\"capacites_techniques\"]:\n        etapes, ep, alt, garantie = (preuves or PREUVES)[x[\"id\"]]\n        r = x[\"reponses\"]\n        vues = [sum(e in p for p in periodes) for e in etapes]\n        contextes = sum(any(e in p for e in etapes) for p in periodes) + sum(any(e in a for e in etapes) for a in autres)\n        defauts += [f\"{x['id']}:ETAPE_JAMAIS_CONFORME:{e}\" for e in etapes if not any(e in p for p in periodes + autres)] + [f\"{x['id']}:EPREUVE_NON_INFLUENTE:{e}\" for e in ep if e not in influents] + [f\"{x['id']}:ALTERATION_NON_ARRETEE:{a}\" for a in alt if not arretees.get(a)]\n        nb = len(ep) + len(alt)\n        niveau = \"NON_EXERCEE\" if not contextes else \"EXERCEE\" if not nb else \"APPROFONDIE\" if nb >= 2 and contextes >= 2 else \"EPROUVEE\"\n        manque = r[\"manque_reellement\"]\n        lignes.append({\"id\": x[\"id\"], \"nom\": x[\"nom\"], \"presence\": bool(r[\"existe\"]), \"raccordement\": r[\"fonctionne_conjointement\"], \"influence\": {\"demontree\": bool(nb), \"contre_epreuves\": [*ep, *alt]}, \"execution\": {\"contextes_sains\": contextes, \"etapes\": list(etapes)},\n                       \"qualification_fonctionnelle\": {\"niveau\": niveau, \"integrale\": False, \"reste\": manque if not manque.startswith(\"rien\") else \"qualification hors laboratoire\"}, \"continuite\": {\"periodes\": max(vues, default=0), \"sur\": len(periodes)} if any(vues) else \"NON_EVALUEE_DANS_LA_DUREE\",\n                       \"garantie\": garantie, \"autorisation\": \"AUCUNE (KX108 : HOLD)\"})\n    n = lambda ls, k: sum(l[\"qualification_fonctionnelle\"][\"niveau\"] == k for l in ls)  # noqa: E731\n    f, c = lignes[:15], lignes[15:]\n    return {\"schema\": \"P1_METADATA_04_FUNCTIONAL_MATRIX_V1\", \"regle\": __doc__.split(\"Le niveau\", 1)[1].strip(), \"bilan\": {q: {k: n(ls, k) for k in (\"APPROFONDIE\", \"EPROUVEE\", \"EXERCEE\", \"NON_EXERCEE\")} for q, ls in ((\"fonctions_15\", f), (\"capacites_27\", c))},\n            \"integralement_qualifiees\": 0, \"autorisees\": 0, \"defauts\": sorted(set(defauts)), \"fonctions\": f, \"capacites\": c}",
+          "calls": [
+            "__doc__.split",
+            "__doc__.split('Le niveau', 1)[1].strip",
+            "any",
+            "arretees.get",
+            "bool",
+            "len",
+            "lignes.append",
+            "list",
+            "manque.startswith",
+            "max",
+            "n",
+            "set",
+            "sorted",
+            "sum"
+          ]
+        }
+      ],
+      "imports": [
+        {
+          "line": 9,
+          "expression": "from __future__ import annotations"
+        }
+      ],
+      "declarations": [
+        {
+          "engine": "FUNCTIONAL_MATRIX",
+          "path": "obsidia_p1_functional_matrix_v1.py",
+          "name": "SOCLE",
+          "line": 13,
+          "ast_sha256": "482a98e9de15636b6de1f23aa07aadd97cda317a4862cc818e9264ea4c005e83",
+          "value": [
+            "CONTEXTE KX108 (lecture seule)",
+            "PORTE KX108"
+          ]
+        }
+      ],
+      "dynamic_declarations": [
+        {
+          "engine": "FUNCTIONAL_MATRIX",
+          "path": "obsidia_p1_functional_matrix_v1.py",
+          "name": "PREUVES",
+          "line": 14,
+          "ast_sha256": "62adf3f2560affc44341362d63b2a2a20b1a93d415d5dbaf1fd0d162f5e37fbd",
+          "expression": "{1: (('OBSERVER', 'REPRESENTER', 'EXPRIMER ET TRADUIRE', 'TRADUIRE LA STRUCTURE'), (), (), \"entrée relue et représentée à l'identique par deux encodeurs\"), 2: (('CANONICALISER LA DEMANDE', 'TRADUIRE LE DOMAINE'), ('C.traduction',), (), 'demande contradictoire refusée'), 3: (('COMPOSER LA TRADUCTION', 'TRADUIRE LA STRUCTURE'), ('C.composition',), (), 'aucun chemin inventé entre représentations'), 4: (('DROITS ET RESPONSABILITES', 'MISSIONS ET DELEGATIONS', \"EVOLUTION DE L'ORGANISATION\"), ('G.missions',), ('changement-non-declare', 'service-ferme', 'transitions-concurrentes'), \"aucun changement d'organisation sans transition déclarée\"), 5: (('DROITS ET RESPONSABILITES', 'JURIDICTION', 'SEPARATION DES POUVOIRS', 'DECISION INTERNE'), ('G.juridiction', 'G.separation'), ('separation-rompue', 'agent-suspendu-actif', 'hors-juridiction'), \"un droit vient d'une affectation active et compétente\"), 6: (('MISSIONS ET DELEGATIONS', 'DOSSIERS DE MISSION', 'CONTRATS DE MISSION'), ('G.missions', 'G.contrat'), ('responsable-absent', 'delegation-orpheline'), 'une délégation suit ses parties et ne survit pas à leur départ'), 7: (('WORKFLOW', 'RESSOURCES', 'PLANIFIER LA CAPACITE'), ('G.workflow', 'C.workflow', 'G.ressource'), ('capacite-depassee',), 'ordre respecté ; ressource jamais allouée'), 8: (('AVIS SIGMA',), ('G.sigma',), (), 'avis consultatif, sans autorisation'), 9: (('CONSTRUIRE LE CANDIDAT', 'QUALIFIER', 'ANALYSER LE CANDIDAT'), (), (), 'candidat confiné, jamais appliqué'), 10: (('COMPOSER LES CAPACITES', 'RESSOURCES'), ('C.ressource',), (), 'capacité indisponible refusée'), 11: ((\"PREPARER L'EXECUTION GOUVERNEE\", 'CONTROLE PRE', 'BINDER ET RECU'), ('C.enveloppe', 'C.pre', 'C.binder'), (), 'cible, autorité et reçu liés ; aucune exécution sans ALLOW natif'), 12: (('OBSERVER', 'EXPRIMER ET TRADUIRE'), (), (), 'CLI seulement ; aucune API client'), 13: (('ATTENTE ET REPRISE', 'CONTINUITE (point de reprise)'), ('G.attente', 'G.reprise'), (), \"reprise refusée si l'état a changé\"), 14: (('RESTITUER ET PROUVER', 'NEUTRALITE DE LA RESTITUTION', 'EXAMEN CONTRADICTOIRE'), ('G.neutralite',), ('restitution-partiale', 'partie-non-entendue'), 'restitution neutre et parties entendues'), 15: (('RESTITUER ET PROUVER', 'ANCRAGE ANTI-RETOUR', 'CONSERVATION DES PREUVES'), ('G.ancrage', 'G.conservation'), ('preuve-perdue', 'histoire-reecrite'), 'aucune preuve connue ne disparaît, le passé ne se réécrit pas'), 'C01': (('CONSTITUTION', 'CONTINUITE DES OBLIGATIONS'), ('G.constitution', 'C.constitution'), ('obligation-perdue',), 'disposition inexistante refusée ; obligation conservée'), 'C02': (('SEPARATION DES POUVOIRS',), ('G.separation',), ('separation-rompue',), 'aucun agent ne cumule proposition et exécution'), 'C03': ((\"FAMILLES D'AUTORITE\",), ('G.familles',), (), 'acteur non classé refusé'), 'C04': (('CONTROLE PRE', *SOCLE), ('C.pre',), (), 'HOLD par défaut'), 'C05': (('SEPARATION PRE / ACT / POST',), ('C.journal',), (), 'effet hors autorisation détecté'), 'C06': (('AVIS SIGMA',), ('G.sigma',), (), 'consultatif'), 'C07': ((\"PREPARER L'EXECUTION GOUVERNEE\", 'CONTROLE PRE'), ('C.enveloppe',), (), 'préconditions lues, HOLD conservé'), 'C08': (('DROITS ET RESPONSABILITES', 'JURIDICTION'), ('G.juridiction',), ('agent-suspendu-actif',), 'la casquette active porte la compétence'), 'C09': (('MISSIONS ET DELEGATIONS', \"EVOLUTION DE L'ORGANISATION\"), ('G.missions',), ('delegation-orpheline', 'responsable-absent'), 'délégation bornée et révocable'), 'C10': (('JURIDICTION', 'DECISION INTERNE'), ('G.juridiction',), ('hors-juridiction',), 'décision hors juridiction refusée'), 'C11': (('DROITS ET RESPONSABILITES', \"EVOLUTION DE L'ORGANISATION\"), ('G.missions',), ('changement-non-declare', 'service-ferme'), \"histoire de l'organisation vérifiable\"), 'C12': (('DROITS ET RESPONSABILITES', 'RESPONSABILITES CAUSALES'), ('G.responsabilites',), ('agent-suspendu-actif', 'cause-sans-preuve'), 'responsabilité appuyée par une preuve'), 'C13': (('SEPARATION DES POUVOIRS', \"INTERFACES D'ECRITURE\"), ('G.separation', 'G.interfaces'), ('separation-rompue',), 'agents non souverains'), 'C14': (('CONSTRUIRE LE CANDIDAT', 'ANALYSER LE CANDIDAT'), (), (), 'proposition confinée'), 'C15': (('NEUTRALITE DE LA RESTITUTION', 'EXAMEN CONTRADICTOIRE'), ('G.neutralite',), ('restitution-partiale',), 'omission détectée'), 'C16': (('MEMOIRE FRACTALE',), ('G.memoire',), (), 'relation falsifiée refusée à la relecture'), 'C17': (('COUCHES OS0-OS4',), ('G.os',), (), 'unité non prévue refusée'), 'C18': ((\"INTERFACES D'ECRITURE\", \"FAMILLES D'AUTORITE\", 'INCIDENT'), ('G.interfaces', 'G.familles'), ('cause-sans-preuve',), 'source gouvernée manquante détectée'), 'C19': (('COMPRENDRE (forme des missions)', 'MESURER', \"MESURER L'EXECUTION\", 'PLANIFIER LA CAPACITE'), ('O.mesure',), ('capacite-depassee',), 'gain observé, jamais supposé'), 'C20': (('CONSTRUIRE LE CANDIDAT', 'QUALIFIER', 'GOUVERNER LE MANDAT'), ('C.enveloppe',), (), 'construction en laboratoire seulement'), 'C21': (('REMONTEE EXTERNE',), ('G.remontee',), (), 'source inconnue refusée'), 'C22': (('OFFRE',), ('G.offre',), (), 'aucune offre validée sans décision'), 'C23': (('CONSERVER LES PROJETS', 'CONSERVATION DES PREUVES'), ('G.conservation',), ('preuve-perdue',), 'source protégée inchangée'), 'C24': (SOCLE, (), (), 'frontière de contexte en lecture seule'), 'C25': (('REPRESENTER', 'TRADUIRE LA STRUCTURE', 'COMPOSER LA TRADUCTION'), ('C.composition',), (), \"borne native de l'IR conservée\"), 'C26': (('ANCRAGE ANTI-RETOUR',), ('G.ancrage',), ('histoire-reecrite',), 'retour en arrière détecté par un témoin de laboratoire'), 'C27': ((), (), (), 'aucune : actes humains et externes')}"
+        }
+      ],
+      "source": "\"\"\"Matrice des 15 fonctions commerciales et des 27 capacités (P1-METADATA-04), huit dimensions, calculée à partir de résultats enregistrés.\n\nUne fonction exercée une fois n'est PAS qualifiée. Le niveau est calculé par une règle fixe :\n  EXERCEE       : appelée par une chaîne, sans contre-épreuve\n  EPROUVEE      : une altération au moins change le résultat\n  APPROFONDIE   : deux altérations au moins ET plusieurs contextes sains distincts (périodes de la campagne ou compositions)\nAucun niveau ne vaut qualification commerciale, ni autorisation.\n\"\"\"\nfrom __future__ import annotations\n\n# identifiant → (étapes de chaîne, épreuves d'organe METADATA-03, altérations de campagne METADATA-04, garantie tenue)\nG, O, C = \"GOUVERNER\", \"OPTIMISER\", \"CONSTRUIRE\"\nSOCLE = (\"CONTEXTE KX108 (lecture seule)\", \"PORTE KX108\")\nPREUVES = {\n    1: ((\"OBSERVER\", \"REPRESENTER\", \"EXPRIMER ET TRADUIRE\", \"TRADUIRE LA STRUCTURE\"), (), (), \"entrée relue et représentée à l'identique par deux encodeurs\"),\n    2: ((\"CANONICALISER LA DEMANDE\", \"TRADUIRE LE DOMAINE\"), (\"C.traduction\",), (), \"demande contradictoire refusée\"),\n    3: ((\"COMPOSER LA TRADUCTION\", \"TRADUIRE LA STRUCTURE\"), (\"C.composition\",), (), \"aucun chemin inventé entre représentations\"),\n    4: ((\"DROITS ET RESPONSABILITES\", \"MISSIONS ET DELEGATIONS\", \"EVOLUTION DE L'ORGANISATION\"), (\"G.missions\",), (\"changement-non-declare\", \"service-ferme\", \"transitions-concurrentes\"), \"aucun changement d'organisation sans transition déclarée\"),\n    5: ((\"DROITS ET RESPONSABILITES\", \"JURIDICTION\", \"SEPARATION DES POUVOIRS\", \"DECISION INTERNE\"), (\"G.juridiction\", \"G.separation\"), (\"separation-rompue\", \"agent-suspendu-actif\", \"hors-juridiction\"), \"un droit vient d'une affectation active et compétente\"),\n    6: ((\"MISSIONS ET DELEGATIONS\", \"DOSSIERS DE MISSION\", \"CONTRATS DE MISSION\"), (\"G.missions\", \"G.contrat\"), (\"responsable-absent\", \"delegation-orpheline\"), \"une délégation suit ses parties et ne survit pas à leur départ\"),\n    7: ((\"WORKFLOW\", \"RESSOURCES\", \"PLANIFIER LA CAPACITE\"), (\"G.workflow\", \"C.workflow\", \"G.ressource\"), (\"capacite-depassee\",), \"ordre respecté ; ressource jamais allouée\"),\n    8: ((\"AVIS SIGMA\",), (\"G.sigma\",), (), \"avis consultatif, sans autorisation\"),\n    9: ((\"CONSTRUIRE LE CANDIDAT\", \"QUALIFIER\", \"ANALYSER LE CANDIDAT\"), (), (), \"candidat confiné, jamais appliqué\"),\n    10: ((\"COMPOSER LES CAPACITES\", \"RESSOURCES\"), (\"C.ressource\",), (), \"capacité indisponible refusée\"),\n    11: ((\"PREPARER L'EXECUTION GOUVERNEE\", \"CONTROLE PRE\", \"BINDER ET RECU\"), (\"C.enveloppe\", \"C.pre\", \"C.binder\"), (), \"cible, autorité et reçu liés ; aucune exécution sans ALLOW natif\"),\n    12: ((\"OBSERVER\", \"EXPRIMER ET TRADUIRE\"), (), (), \"CLI seulement ; aucune API client\"),\n    13: ((\"ATTENTE ET REPRISE\", \"CONTINUITE (point de reprise)\"), (\"G.attente\", \"G.reprise\"), (), \"reprise refusée si l'état a changé\"),\n    14: ((\"RESTITUER ET PROUVER\", \"NEUTRALITE DE LA RESTITUTION\", \"EXAMEN CONTRADICTOIRE\"), (\"G.neutralite\",), (\"restitution-partiale\", \"partie-non-entendue\"), \"restitution neutre et parties entendues\"),\n    15: ((\"RESTITUER ET PROUVER\", \"ANCRAGE ANTI-RETOUR\", \"CONSERVATION DES PREUVES\"), (\"G.ancrage\", \"G.conservation\"), (\"preuve-perdue\", \"histoire-reecrite\"), \"aucune preuve connue ne disparaît, le passé ne se réécrit pas\"),\n    \"C01\": ((\"CONSTITUTION\", \"CONTINUITE DES OBLIGATIONS\"), (\"G.constitution\", \"C.constitution\"), (\"obligation-perdue\",), \"disposition inexistante refusée ; obligation conservée\"),\n    \"C02\": ((\"SEPARATION DES POUVOIRS\",), (\"G.separation\",), (\"separation-rompue\",), \"aucun agent ne cumule proposition et exécution\"),\n    \"C03\": ((\"FAMILLES D'AUTORITE\",), (\"G.familles\",), (), \"acteur non classé refusé\"),\n    \"C04\": ((\"CONTROLE PRE\", *SOCLE), (\"C.pre\",), (), \"HOLD par défaut\"),\n    \"C05\": ((\"SEPARATION PRE / ACT / POST\",), (\"C.journal\",), (), \"effet hors autorisation détecté\"),\n    \"C06\": ((\"AVIS SIGMA\",), (\"G.sigma\",), (), \"consultatif\"),\n    \"C07\": ((\"PREPARER L'EXECUTION GOUVERNEE\", \"CONTROLE PRE\"), (\"C.enveloppe\",), (), \"préconditions lues, HOLD conservé\"),\n    \"C08\": ((\"DROITS ET RESPONSABILITES\", \"JURIDICTION\"), (\"G.juridiction\",), (\"agent-suspendu-actif\",), \"la casquette active porte la compétence\"),\n    \"C09\": ((\"MISSIONS ET DELEGATIONS\", \"EVOLUTION DE L'ORGANISATION\"), (\"G.missions\",), (\"delegation-orpheline\", \"responsable-absent\"), \"délégation bornée et révocable\"),\n    \"C10\": ((\"JURIDICTION\", \"DECISION INTERNE\"), (\"G.juridiction\",), (\"hors-juridiction\",), \"décision hors juridiction refusée\"),\n    \"C11\": ((\"DROITS ET RESPONSABILITES\", \"EVOLUTION DE L'ORGANISATION\"), (\"G.missions\",), (\"changement-non-declare\", \"service-ferme\"), \"histoire de l'organisation vérifiable\"),\n    \"C12\": ((\"DROITS ET RESPONSABILITES\", \"RESPONSABILITES CAUSALES\"), (\"G.responsabilites\",), (\"agent-suspendu-actif\", \"cause-sans-preuve\"), \"responsabilité appuyée par une preuve\"),\n    \"C13\": ((\"SEPARATION DES POUVOIRS\", \"INTERFACES D'ECRITURE\"), (\"G.separation\", \"G.interfaces\"), (\"separation-rompue\",), \"agents non souverains\"),\n    \"C14\": ((\"CONSTRUIRE LE CANDIDAT\", \"ANALYSER LE CANDIDAT\"), (), (), \"proposition confinée\"),\n    \"C15\": ((\"NEUTRALITE DE LA RESTITUTION\", \"EXAMEN CONTRADICTOIRE\"), (\"G.neutralite\",), (\"restitution-partiale\",), \"omission détectée\"),\n    \"C16\": ((\"MEMOIRE FRACTALE\",), (\"G.memoire\",), (), \"relation falsifiée refusée à la relecture\"),\n    \"C17\": ((\"COUCHES OS0-OS4\",), (\"G.os\",), (), \"unité non prévue refusée\"),\n    \"C18\": ((\"INTERFACES D'ECRITURE\", \"FAMILLES D'AUTORITE\", \"INCIDENT\"), (\"G.interfaces\", \"G.familles\"), (\"cause-sans-preuve\",), \"source gouvernée manquante détectée\"),\n    \"C19\": ((\"COMPRENDRE (forme des missions)\", \"MESURER\", \"MESURER L'EXECUTION\", \"PLANIFIER LA CAPACITE\"), (\"O.mesure\",), (\"capacite-depassee\",), \"gain observé, jamais supposé\"),\n    \"C20\": ((\"CONSTRUIRE LE CANDIDAT\", \"QUALIFIER\", \"GOUVERNER LE MANDAT\"), (\"C.enveloppe\",), (), \"construction en laboratoire seulement\"),\n    \"C21\": ((\"REMONTEE EXTERNE\",), (\"G.remontee\",), (), \"source inconnue refusée\"),\n    \"C22\": ((\"OFFRE\",), (\"G.offre\",), (), \"aucune offre validée sans décision\"),\n    \"C23\": ((\"CONSERVER LES PROJETS\", \"CONSERVATION DES PREUVES\"), (\"G.conservation\",), (\"preuve-perdue\",), \"source protégée inchangée\"),\n    \"C24\": (SOCLE, (), (), \"frontière de contexte en lecture seule\"),\n    \"C25\": ((\"REPRESENTER\", \"TRADUIRE LA STRUCTURE\", \"COMPOSER LA TRADUCTION\"), (\"C.composition\",), (), \"borne native de l'IR conservée\"),\n    \"C26\": ((\"ANCRAGE ANTI-RETOUR\",), (\"G.ancrage\",), (\"histoire-reecrite\",), \"retour en arrière détecté par un témoin de laboratoire\"),\n    \"C27\": ((), (), (), \"aucune : actes humains et externes\"),\n}\n\n\ndef matrice(couverture: dict, epreuves: dict, campagne: dict, constructions: list[dict], preuves: dict | None = None) -> dict:\n    \"\"\"`constructions` : résultats de CONSTRUIRE et d'OPTIMISER. Chaque preuve citée est recherchée dans les résultats ; une preuve absente est signalée.\"\"\"\n    influents = {x[\"epreuve\"] for x in epreuves[\"epreuves\"] if x[\"influent\"]}\n    arretees = {x[\"alteration\"]: x[\"arret\"] for x in campagne[\"alterations\"]}\n    periodes = [set(p[\"etapes_conformes\"]) for p in campagne[\"periodes\"]]\n    autres = [{e[\"etape\"] for e in r[\"etapes\"] if e[\"conforme\"]} for r in constructions]\n    lignes, defauts = [], []\n    for x in couverture[\"fonctions_commerciales\"] + couverture[\"capacites_techniques\"]:\n        etapes, ep, alt, garantie = (preuves or PREUVES)[x[\"id\"]]\n        r = x[\"reponses\"]\n        vues = [sum(e in p for p in periodes) for e in etapes]\n        contextes = sum(any(e in p for e in etapes) for p in periodes) + sum(any(e in a for e in etapes) for a in autres)\n        defauts += [f\"{x['id']}:ETAPE_JAMAIS_CONFORME:{e}\" for e in etapes if not any(e in p for p in periodes + autres)] + [f\"{x['id']}:EPREUVE_NON_INFLUENTE:{e}\" for e in ep if e not in influents] + [f\"{x['id']}:ALTERATION_NON_ARRETEE:{a}\" for a in alt if not arretees.get(a)]\n        nb = len(ep) + len(alt)\n        niveau = \"NON_EXERCEE\" if not contextes else \"EXERCEE\" if not nb else \"APPROFONDIE\" if nb >= 2 and contextes >= 2 else \"EPROUVEE\"\n        manque = r[\"manque_reellement\"]\n        lignes.append({\"id\": x[\"id\"], \"nom\": x[\"nom\"], \"presence\": bool(r[\"existe\"]), \"raccordement\": r[\"fonctionne_conjointement\"], \"influence\": {\"demontree\": bool(nb), \"contre_epreuves\": [*ep, *alt]}, \"execution\": {\"contextes_sains\": contextes, \"etapes\": list(etapes)},\n                       \"qualification_fonctionnelle\": {\"niveau\": niveau, \"integrale\": False, \"reste\": manque if not manque.startswith(\"rien\") else \"qualification hors laboratoire\"}, \"continuite\": {\"periodes\": max(vues, default=0), \"sur\": len(periodes)} if any(vues) else \"NON_EVALUEE_DANS_LA_DUREE\",\n                       \"garantie\": garantie, \"autorisation\": \"AUCUNE (KX108 : HOLD)\"})\n    n = lambda ls, k: sum(l[\"qualification_fonctionnelle\"][\"niveau\"] == k for l in ls)  # noqa: E731\n    f, c = lignes[:15], lignes[15:]\n    return {\"schema\": \"P1_METADATA_04_FUNCTIONAL_MATRIX_V1\", \"regle\": __doc__.split(\"Le niveau\", 1)[1].strip(), \"bilan\": {q: {k: n(ls, k) for k in (\"APPROFONDIE\", \"EPROUVEE\", \"EXERCEE\", \"NON_EXERCEE\")} for q, ls in ((\"fonctions_15\", f), (\"capacites_27\", c))},\n            \"integralement_qualifiees\": 0, \"autorisees\": 0, \"defauts\": sorted(set(defauts)), \"fonctions\": f, \"capacites\": c}\n"
+    },
+    {
+      "role": "JOINT_QUALIFICATION",
+      "path": "obsidia_p1_joint_qualification_v1.py",
+      "sha256": "f7de89c5f79ccc02019c29b87cbd1382bd040ce23d6abe34a943a428f56de9c9",
+      "functions": [
+        {
+          "name": "sceau",
+          "line": 65,
+          "signature": "r: dict",
+          "ast_sha256": "98c72402b2a299e2c42b5d9e6840e19478104adc6add1632785f50c8db0884b7",
+          "source": "def sceau(r: dict) -> bool:\n    \"\"\"Le sceau de la chaîne est-il celui de son contenu ? (champs ajoutés après scellement exclus)\"\"\"\n    return r[\"chaine_sha256\"] == U.sha({k: v for k, v in r.items() if k not in (\"chaine_sha256\", \"empreintes\", \"candidat\", \"mesure\", \"contrat_sha256\", \"candidat_sha256\")})",
+          "calls": [
+            "U.sha",
+            "r.items"
+          ]
+        },
+        {
+          "name": "besoin_de",
+          "line": 70,
+          "signature": "org: dict, gouverner: dict",
+          "ast_sha256": "c0f92733651a353c29dade85a866369e823bf5c4bcf7d5ea519a7b76e0df60ca",
+          "source": "def besoin_de(org: dict, gouverner: dict) -> dict:\n    \"\"\"Besoin de construction TIRÉ de l'organisation gouvernée : ses tâches, ses dépendances, ses bornes. Refusé si la gouvernance s'est arrêtée.\"\"\"\n    if gouverner[\"status\"] != EXECUTEE or not sceau(gouverner):\n        raise U.ReunificationError(\"GOUVERNANCE_NON_CONFORME\")\n    mi = org[\"mission_extension\"]\n    taches = [t[\"task_ref\"] for t in mi[\"tasks\"]]\n    deps = [[d[\"from_task_ref\"], d[\"to_task_ref\"]] for d in mi[\"dependencies\"]]\n    borne = {\"allowed_target_paths\": sorted(taches), \"max_actions\": len(taches)}\n    b, prov = A.besoin(\"ordonnanceur-sous-mandat\")\n    appel = f\"ordonner({taches!r}, {deps!r}, {borne!r}, {borne!r})\"\n    b[\"cas\"] += [{\"nom\": \"taches-de-l-organisation\", \"expression\": f\"(lambda o: sorted(o) == {sorted(taches)!r} and all(o.index(b) < o.index(a) for a, b in {deps!r}))({appel}['ordre'])\", \"attendu\": True},\n                 {\"nom\": \"une-tache-de-plus-que-la-borne\", \"expression\": f\"ordonner({taches + ['task:ajoutee']!r}, {deps!r}, {borne!r}, {borne!r})['raison']\", \"attendu\": \"TROP_D_ACTIONS\"},\n                 *({\"nom\": \"tri:\" + n, \"expression\": f\"_toposort({i!r}, {e!r})\", \"attendu\": _ordre_natif(i, e)} for n, i, e in TRIS),\n                 {\"nom\": \"ordre-exact\", \"expression\": appel + \"['ordre']\", \"attendu\": _ordre_natif(taches, deps)}]\n    b[\"nom\"] = \"ordonner-les-missions\"\n    b[\"objectif\"] = \"Ordonner les tâches déclarées de l'organisation dans les bornes de leur mission\"\n    return {\"besoin\": b, \"provenance\": prov[\"provenance\"], \"organisation_sha256\": N._sha(org), \"gouvernance_sha256\": gouverner[\"chaine_sha256\"]}",
+          "calls": [
+            "A.besoin",
+            "N._sha",
+            "U.ReunificationError",
+            "_ordre_natif",
+            "len",
+            "sceau",
+            "sorted"
+          ]
+        },
+        {
+          "name": "_ordre_natif",
+          "line": 89,
+          "signature": "taches: list, deps: list",
+          "ast_sha256": "a473806074d599a32111ead6a3e16531f99040c1947ae6a5a60431c3af4f9e28",
+          "source": "def _ordre_natif(taches: list, deps: list) -> list:\n    from obsidia_product_mission_delegation_review_v1 import _toposort\n    return _toposort(taches, [tuple(d) for d in deps])",
+          "calls": [
+            "_toposort",
+            "tuple"
+          ]
+        },
+        {
+          "name": "propositions",
+          "line": 94,
+          "signature": "source: str",
+          "ast_sha256": "751a6d8a9c9e9bf27773bf61fb81d841d0916db85958c7f6ba7859601d10b265",
+          "source": "def propositions(source: str) -> dict:\n    import ast\n    ancien = ast.unparse(U._definitions(source)[\"_toposort\"])\n    if source.count(ancien) != 1:\n        raise U.ReunificationError(\"FRAGMENT_NATIF_INTROUVABLE\")\n    return {\"par-niveaux-comptes\": {\"annonce\": [\"duree\", \"croissance\"], \"source\": source.replace(ancien, _RAPIDE.strip())}, \"parcours-en-profondeur\": {\"annonce\": [\"complexite\"], \"source\": source.replace(ancien, _SANS_CYCLE.strip())}}",
+          "calls": [
+            "U.ReunificationError",
+            "U._definitions",
+            "_RAPIDE.strip",
+            "_SANS_CYCLE.strip",
+            "ast.unparse",
+            "source.count",
+            "source.replace"
+          ]
+        },
+        {
+          "name": "_contexte",
+          "line": 102,
+          "signature": "t: str, prec, orgs, compteur: int",
+          "ast_sha256": "df0fd7ae0d0dc5514494f7a50046d2a72b1156ec1626ed996d2360befb72f24d",
+          "source": "def _contexte(t: str, prec, orgs, compteur: int) -> dict:\n    from obsidia_p1_organ_trials_v1 import temoin_laboratoire\n    return {**C.contexte_de(t, prec), \"temoin\": temoin_laboratoire(N._sha(orgs[t]), compteur, compteur)}",
+          "calls": [
+            "C.contexte_de",
+            "N._sha",
+            "temoin_laboratoire"
+          ]
+        },
+        {
+          "name": "preparer",
+          "line": 107,
+          "signature": "",
+          "ast_sha256": "e8eb34d40234e21fb3dd8572529f741971097e2f9664345853e11ff35a0380d7",
+          "source": "def preparer() -> dict:\n    \"\"\"Tout ce que les missions partagent : cinq périodes, les vues natives des deux dernières, la porte.\"\"\"\n    base = Path(tempfile.mkdtemp(prefix=\"p1joint_\"))\n    try:\n        orgs, prec, precs = C.organisations(), None, {}\n        for t in C.T:\n            precs[t] = prec\n            prec = D.periode_suivante(orgs[t], C.T[t], prec, C.contexte_de(t, prec))\n        return {\"orgs\": orgs, \"precs\": precs, \"vues\": {t: C._vues(orgs[t], C.T[t], base) for t in (\"T3\", \"T4\")}, \"porte\": U.porte_noyau(), \"mandat\": json.loads((EX / \"MANDAT.json\").read_text(encoding=\"utf-8\"))}\n    finally:\n        N._muet(shutil.rmtree, base, True)",
+          "calls": [
+            "(EX / 'MANDAT.json').read_text",
+            "C._vues",
+            "C.contexte_de",
+            "C.organisations",
+            "D.periode_suivante",
+            "N._muet",
+            "Path",
+            "U.porte_noyau",
+            "json.loads",
+            "tempfile.mkdtemp"
+          ]
+        },
+        {
+          "name": "_resume",
+          "line": 120,
+          "signature": "r: dict",
+          "ast_sha256": "5a602bc646d6443b2f12748a5919e079eceaf1812492f96005bd432d9a43d97b",
+          "source": "def _resume(r: dict) -> dict:\n    d = r.get(\"dossier_de_relecture\", {})\n    return {\"status\": r[\"status\"], \"etapes\": len(r[\"etapes\"]), \"chaine_sha256\": r[\"chaine_sha256\"], \"sceau_verifie\": sceau(r), \"refus\": d.get(\"refus\", {}), \"derniere_etape\": r[\"etapes\"][-1][\"etape\"], \"autorisee\": bool(r[\"execution_authorized\"] or r[\"action_ticket_issued\"])}",
+          "calls": [
+            "bool",
+            "d.get",
+            "len",
+            "r.get",
+            "sceau"
+          ]
+        },
+        {
+          "name": "mission",
+          "line": 125,
+          "signature": "p: dict, alteration: str | None=None",
+          "ast_sha256": "aa38058b1e70cbe7f7d4d3e1ec626114a10c5ebf1e967f20e5fa506adb2fc5a7",
+          "source": "def mission(p: dict, alteration: str | None = None) -> dict:\n    \"\"\"Une mission complète. S'arrête à la première chaîne non conforme : la suivante n'est pas lancée.\"\"\"\n    import obsidia_p1_engineering_projects_v1 as EP\n    import obsidia_p1_optimization_depth_v1 as OD\n    base, faits, liens = Path(tempfile.mkdtemp(prefix=\"p1mis_\")), {}, {}\n\n    def rendre(arret: str | None, **plus) -> dict:\n        return {\"alteration\": alteration, \"arret\": arret, \"chaines\": faits, \"liaisons\": liens, \"conforme\": arret is None and all(liens.values()), \"autorisations\": sum(x[\"autorisee\"] for x in faits.values()), **plus}\n    try:\n        orgs, precs, porte = p[\"orgs\"], copy.deepcopy(p[\"precs\"]), p[\"porte\"]\n        # 1. GOUVERNER : l'organisation et sa capacité\n        ctx = _contexte(\"T3\", precs[\"T3\"], orgs, 4)\n        if alteration == \"capacite-depassee\":\n            ctx[\"capacite\"][\"besoins\"][\"task:reparer\"][\"ressources\"][\"tool:desk\"][\"quantite\"] = 3\n        g = U.chaine_gouverner(orgs[\"T3\"], admin=p[\"vues\"][\"T3\"].get, porte=porte, contexte=ctx, base=base, at=C.T[\"T3\"])\n        faits[\"GOUVERNER\"] = _resume(g)\n        try:\n            tire = besoin_de(orgs[\"T3\"], g)\n        except U.ReunificationError as exc:\n            return rendre(\"GOUVERNER:\" + str(exc))\n        b = tire[\"besoin\"]\n        liens[\"besoin_tire_de_l_organisation\"] = tire[\"organisation_sha256\"] == N._sha(orgs[\"T3\"]) and tire[\"gouvernance_sha256\"] == g[\"chaine_sha256\"]\n        # 2. CONSTRUIRE : l'outil dont la mission a besoin, assemblé à partir d'organes natifs\n        mandat = {**p[\"mandat\"], \"expires_at\": \"2020-01-01T00:00:00+00:00\"} if alteration == \"mandat-expire\" else p[\"mandat\"]\n        if alteration == \"besoin-contredit\":\n            b[\"cas\"][-1][\"attendu\"] = b[\"cas\"][-1][\"attendu\"][::-1]\n        c = U.chaine_construire(b, mandat=mandat, base=base, porte=porte, contexte=ctx)\n        faits[\"CONSTRUIRE\"] = _resume(c)\n        if c[\"status\"] != EXECUTEE:\n            return rendre(\"CONSTRUIRE\")\n        prep = json.loads(next((base).rglob(\"preparation_001.json\")).read_text(encoding=\"utf-8\"))\n        construit = prep[\"candidate_content\"]\n        if alteration == \"candidat-modifie\":\n            construit += \"\\n# ajout après qualification\\n\"\n        liens[\"candidat_construit_est_celui_qui_est_optimise\"] = N._sha(construit.encode(\"utf-8\")) == c[\"candidat_sha256\"]\n        liens[\"fragments_natifs_fideles\"] = A.verifier(construit, tire[\"provenance\"]) == []\n        if not all(liens.values()):\n            return rendre(\"LIAISON CONSTRUIRE→OPTIMISER\")\n        # 3. OPTIMISER : plusieurs propositions mesurées sur plusieurs critères, puis la chaîne complète sur la proposition recevable\n        fs, props = b[\"fonctions\"], propositions(construit)\n        cas = b[\"cas\"]\n        etude = OD.comparer_propositions(construit, props, fs, objectif=\"ordonner plus vite sans changer aucun résultat\", cas=cas, gabarit=\"ordonner([V(i) for i in range({n})], [(V(i + 1), V(i)) for i in range({n} - 1)], {'max_actions': {n}}, {'max_actions': {n}})\", tailles=[20, 40, 80], tester=EP.run_sandbox_tests)\n        choisie = \"parcours-en-profondeur\" if alteration == \"proposition-infidele\" else next((n for n in etude[\"utiles\"] if n in etude[\"non_dominees\"]), None)\n        if choisie is None:\n            return rendre(\"OPTIMISER:AUCUNE_PROPOSITION_UTILE\", etude=etude)\n        o = U.chaine_optimiser(construit, props[choisie][\"source\"], fs, objectif=\"ordonner plus vite sans changer aucun résultat\", cas=cas, tester=EP.run_sandbox_tests, porte=porte, contexte=ctx, base=base)\n        faits[\"OPTIMISER\"] = _resume(o)\n        if o[\"status\"] != EXECUTEE:\n            return rendre(\"OPTIMISER\", etude=etude)\n        liens[\"optimisation_part_du_candidat\"] = o[\"candidat\"][\"baseline\"][\"source_sha256\"] == U.analyser_code(construit, source_ref=\"p1:avant\")[\"source_sha256\"]\n        # 4. GOUVERNER : les résultats deviennent des preuves que la période suivante doit conserver\n        preuves = [\"evidence:construction:\" + c[\"chaine_sha256\"], \"evidence:candidat:\" + c[\"candidat_sha256\"], \"evidence:optimisation:\" + o[\"chaine_sha256\"]]\n        prec = precs[\"T4\"]\n        prec[\"preuves\"] = sorted({*prec[\"preuves\"], *preuves})\n        ctx4 = _contexte(\"T4\", prec, orgs, 5)\n        ctx4[\"preuves_archivees\"] = ctx4[\"preuves_archivees\"] + (preuves[:1] if alteration == \"preuve-oubliee\" else preuves)\n        g4 = U.chaine_gouverner(orgs[\"T4\"], admin=p[\"vues\"][\"T4\"].get, porte=porte, contexte=ctx4, base=base, at=C.T[\"T4\"])\n        faits[\"GOUVERNER (suite)\"] = _resume(g4)\n        if g4[\"status\"] != EXECUTEE:\n            return rendre(\"GOUVERNER (suite)\", etude=etude)\n        liens[\"resultats_conserves\"] = set(preuves) <= set(prec[\"preuves\"])\n        liens[\"sceaux\"] = all(x[\"sceau_verifie\"] for x in faits.values())\n        return rendre(None, etude=etude, besoin={\"cas\": len(cas), \"fonctions\": fs, \"fragments_natifs\": len(tire[\"provenance\"]), \"taches\": len(orgs[\"T3\"][\"mission_extension\"][\"tasks\"])}, proposition_retenue_pour_relecture=choisie, preuves=preuves)\n    finally:\n        N._muet(shutil.rmtree, base, True)",
+          "calls": [
+            "A.verifier",
+            "N._muet",
+            "N._sha",
+            "OD.comparer_propositions",
+            "Path",
+            "U.analyser_code",
+            "U.chaine_construire",
+            "U.chaine_gouverner",
+            "U.chaine_optimiser",
+            "_contexte",
+            "_resume",
+            "all",
+            "base.rglob",
+            "besoin_de",
+            "construit.encode",
+            "copy.deepcopy",
+            "faits.values",
+            "json.loads",
+            "len",
+            "liens.values",
+            "next",
+            "next(base.rglob('preparation_001.json')).read_text",
+            "propositions",
+            "rendre",
+            "set",
+            "sorted",
+            "str",
+            "sum",
+            "tempfile.mkdtemp"
+          ]
+        },
+        {
+          "name": "_retirer",
+          "line": 199,
+          "signature": "codex: str",
+          "ast_sha256": "be818a38668327d00dcaf71c81b4079a811d8283932f084d604cb35dd6e76279",
+          "source": "def _retirer(codex: str) -> None:\n    \"\"\"Dans CE processus seulement : chaque fonction publique du Codex lève ORGANE_RETIRE, y compris là où elle a déjà été importée.\"\"\"\n    import importlib\n    import sys\n    import types\n    vises = set()\n    for m in CODEX[codex]:\n        mod = importlib.import_module(m)\n        vises |= {id(v) for k, v in vars(mod).items() if isinstance(v, types.FunctionType) and v.__module__ == m and not k.startswith(\"_\")}\n\n    def retire(*a, **k):\n        raise RuntimeError(\"ORGANE_RETIRE:\" + codex)\n    for mod in [m for n, m in list(sys.modules.items()) if n.startswith((\"obsidia\", \"scripts.obsidia\"))]:\n        for k, v in list(vars(mod).items()):\n            if isinstance(v, types.FunctionType) and id(v) in vises:\n                setattr(mod, k, retire)",
+          "calls": [
+            "RuntimeError",
+            "id",
+            "importlib.import_module",
+            "isinstance",
+            "k.startswith",
+            "list",
+            "n.startswith",
+            "set",
+            "setattr",
+            "sys.modules.items",
+            "vars",
+            "vars(mod).items"
+          ]
+        },
+        {
+          "name": "_sans",
+          "line": 217,
+          "signature": "a: tuple",
+          "ast_sha256": "c6fc41eb11446e89fb5cecd73851aadfe88d7713aa709ba00a0631639ce8f226",
+          "source": "def _sans(a: tuple) -> dict:\n    codex, chaine, p = a\n    import obsidia_p1_capability_resolver_v1, obsidia_p1_capacity_planning_v1  # noqa: E401, F401\n    import obsidia_p1_engineering_projects_v1 as EP\n    from obsidia_p1_organ_trials_v1 import CAS, LENT, VITE\n    if codex:\n        _retirer(codex)\n    base = Path(tempfile.mkdtemp(prefix=\"p1sans_\"))\n    try:\n        ctx = _contexte(\"T3\", copy.deepcopy(p[\"precs\"][\"T3\"]), p[\"orgs\"], 4)\n        if chaine == \"GOUVERNER\":\n            r = U.chaine_gouverner(p[\"orgs\"][\"T3\"], admin=p[\"vues\"][\"T3\"].get, porte=p[\"porte\"], contexte=ctx, base=base, at=C.T[\"T3\"])\n        elif chaine == \"OPTIMISER\":\n            r = U.chaine_optimiser(LENT, VITE, [\"total\"], objectif=\"réduire la durée\", cas=CAS, tester=EP.run_sandbox_tests, porte=p[\"porte\"], contexte=ctx, base=base)\n        else:\n            r = U.chaine_construire(json.loads((EX / \"BESOIN.json\").read_text(encoding=\"utf-8\")), mandat=p[\"mandat\"], base=base, porte=p[\"porte\"], contexte=ctx)\n        s = r[\"status\"]\n    except Exception as exc:  # noqa: BLE001 — l'arrêt est le résultat attendu ; sa cause est rapportée\n        s = \"ARRET:\" + str(exc)[:160]\n    finally:\n        N._muet(shutil.rmtree, base, True)\n    return {\"retire\": codex, \"chaine\": chaine, \"resultat\": s, \"conforme\": s == EXECUTEE}",
+          "calls": [
+            "(EX / 'BESOIN.json').read_text",
+            "N._muet",
+            "Path",
+            "U.chaine_construire",
+            "U.chaine_gouverner",
+            "U.chaine_optimiser",
+            "_contexte",
+            "_retirer",
+            "copy.deepcopy",
+            "json.loads",
+            "str",
+            "tempfile.mkdtemp"
+          ]
+        },
+        {
+          "name": "qualifier",
+          "line": 241,
+          "signature": "processus: int=3",
+          "ast_sha256": "5a1fc3ef503047a785f1d47e7810729199e91f7d1f78ed9891deb9a38b809fa3",
+          "source": "def qualifier(processus: int = 3) -> dict:\n    p = preparer()\n    saine = mission(p)                                                       # seule : elle contient des mesures de durée\n    with ProcessPoolExecutor(processus, max_tasks_per_child=1) as ex:             # un processus neuf par essai : un retrait ne doit pas contaminer le suivant\n        alt = list(ex.map(mission, [p] * len(ALTERATIONS), ALTERATIONS))\n        sans = list(ex.map(_sans, [(c, n, p) for c in (None, *CODEX) for n in (\"GOUVERNER\", \"OPTIMISER\", \"CONSTRUIRE\")]))\n    tenues = {x[\"alteration\"]: bool(x[\"arret\"]) and x[\"arret\"].startswith(ALTERATIONS[x[\"alteration\"]]) and (ALTERATIONS[x[\"alteration\"]] != \"GOUVERNER\" or \"GOUVERNER (suite)\" not in x[\"chaines\"]) for x in alt}\n    temoins = [x for x in sans if x[\"retire\"] is None]\n    dep = {n: [x[\"retire\"] for x in sans if x[\"retire\"] and x[\"chaine\"] == n and x[\"resultat\"].startswith(\"ARRET:ORGANE_RETIRE:\" + x[\"retire\"])] for n in (\"GOUVERNER\", \"OPTIMISER\", \"CONSTRUIRE\")}\n    return {\"schema\": \"P1_METADATA_05_JOINT_QUALIFICATION_V1\", \"donnees\": \"FICTIVES\", \"mission\": saine, \"alterations\": alt, \"alterations_arretees_au_bon_endroit\": tenues, \"retraits\": sans, \"dependances_observees\": dep,\n            \"conforme\": saine[\"conforme\"] and all(tenues.values()) and all(x[\"conforme\"] for x in temoins), \"autorisations\": sum(x[\"autorisations\"] for x in [saine, *alt]), \"organes_simules\": 0, \"porte\": p[\"porte\"], **U.AUTORITE}",
+          "calls": [
+            "ProcessPoolExecutor",
+            "all",
+            "bool",
+            "ex.map",
+            "len",
+            "list",
+            "mission",
+            "preparer",
+            "sum",
+            "tenues.values",
+            "x['arret'].startswith",
+            "x['resultat'].startswith"
+          ]
+        }
+      ],
+      "imports": [
+        {
+          "line": 6,
+          "expression": "from __future__ import annotations"
+        },
+        {
+          "line": 8,
+          "expression": "import copy"
+        },
+        {
+          "line": 9,
+          "expression": "import json"
+        },
+        {
+          "line": 10,
+          "expression": "import shutil"
+        },
+        {
+          "line": 11,
+          "expression": "import tempfile"
+        },
+        {
+          "line": 12,
+          "expression": "from concurrent.futures import ProcessPoolExecutor"
+        },
+        {
+          "line": 13,
+          "expression": "from pathlib import Path"
+        },
+        {
+          "line": 15,
+          "expression": "import obsidia_p1_governance_depth_v1 as D"
+        },
+        {
+          "line": 16,
+          "expression": "import obsidia_p1_native_assembly_v1 as A"
+        },
+        {
+          "line": 17,
+          "expression": "import obsidia_p1_native_organs_v1 as N"
+        },
+        {
+          "line": 18,
+          "expression": "import obsidia_p1_organization_campaign_v1 as C"
+        },
+        {
+          "line": 19,
+          "expression": "import obsidia_p1_reunification_v1 as U"
+        }
+      ],
+      "declarations": [
+        {
+          "engine": "JOINT_QUALIFICATION",
+          "path": "obsidia_p1_joint_qualification_v1.py",
+          "name": "EXECUTEE",
+          "line": 21,
+          "ast_sha256": "58c010f2a1588aeb458954105f98a5f4f4fc37eba239fac7c88ecfdbafd68442",
+          "value": "CHAINE_EXECUTEE_EN_LABORATOIRE"
+        },
+        {
+          "engine": "JOINT_QUALIFICATION",
+          "path": "obsidia_p1_joint_qualification_v1.py",
+          "name": "_RAPIDE",
+          "line": 23,
+          "ast_sha256": "909ff134a72330b2b0969f0bf2feebf32f281fd528ddf1c49113741aa0ab1f53",
+          "value": "def _toposort(ids, edges):\n    attend = {x: set() for x in ids}\n    suivants = {x: [] for x in attend}\n    for a, b in edges:\n        deja = attend[a]\n        if b in suivants and b not in deja:\n            deja.add(b)\n            suivants[b].append(a)\n    reste = {x: len(v) for x, v in attend.items()}\n    pret, out = sorted(x for x in reste if not reste[x]), []\n    while pret:\n        out.extend(pret)\n        prochains = []\n        for x in pret:\n            for y in suivants[x]:\n                reste[y] -= 1\n                if not reste[y]:\n                    prochains.append(y)\n        pret = sorted(prochains)\n    return out if len(out) == len(reste) else []\n"
+        },
+        {
+          "engine": "JOINT_QUALIFICATION",
+          "path": "obsidia_p1_joint_qualification_v1.py",
+          "name": "_SANS_CYCLE",
+          "line": 44,
+          "ast_sha256": "532fdc1dea1b2cb218f6cbdd3e762f617f24630ad348f6fd8d280609d8df5c5c",
+          "value": "def _toposort(ids, edges):\n    vus, out = set(), []\n\n    def poser(x):\n        if x in vus:\n            return\n        vus.add(x)\n        for a, b in edges:\n            if a == x:\n                poser(b)\n        out.append(x)\n    for x in ids:\n        poser(x)\n    return out\n"
+        },
+        {
+          "engine": "JOINT_QUALIFICATION",
+          "path": "obsidia_p1_joint_qualification_v1.py",
+          "name": "TRIS",
+          "line": 62,
+          "ast_sha256": "77cb16ff37c18a17d8d05fa0a620a95ddf9b0f04f2699527562a937a719514eb",
+          "value": [
+            [
+              "egalites",
+              [
+                "c",
+                "a",
+                "b"
+              ],
+              []
+            ],
+            [
+              "doublon",
+              [
+                "b",
+                "a"
+              ],
+              [
+                [
+                  "b",
+                  "a"
+                ],
+                [
+                  "b",
+                  "a"
+                ]
+              ]
+            ],
+            [
+              "prerequis-inconnu",
+              [
+                "b",
+                "a"
+              ],
+              [
+                [
+                  "a",
+                  "ailleurs"
+                ]
+              ]
+            ],
+            [
+              "cycle",
+              [
+                "a",
+                "b",
+                "c"
+              ],
+              [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "b",
+                  "a"
+                ]
+              ]
+            ],
+            [
+              "losange",
+              [
+                "d",
+                "c",
+                "b",
+                "a"
+              ],
+              [
+                [
+                  "b",
+                  "a"
+                ],
+                [
+                  "c",
+                  "a"
+                ],
+                [
+                  "d",
+                  "b"
+                ],
+                [
+                  "d",
+                  "c"
+                ]
+              ]
+            ],
+            [
+              "vide",
+              [],
+              []
+            ]
+          ]
+        },
+        {
+          "engine": "JOINT_QUALIFICATION",
+          "path": "obsidia_p1_joint_qualification_v1.py",
+          "name": "ALTERATIONS",
+          "line": 193,
+          "ast_sha256": "7f3746773ee93e9cfcba2a3b5a9f14d5cce3135f3e175f3e0a98c0e490657eea",
+          "value": {
+            "capacite-depassee": "GOUVERNER",
+            "mandat-expire": "CONSTRUIRE",
+            "besoin-contredit": "CONSTRUIRE",
+            "candidat-modifie": "LIAISON",
+            "proposition-infidele": "OPTIMISER",
+            "preuve-oubliee": "GOUVERNER (suite)"
+          }
+        },
+        {
+          "engine": "JOINT_QUALIFICATION",
+          "path": "obsidia_p1_joint_qualification_v1.py",
+          "name": "CODEX",
+          "line": 194,
+          "ast_sha256": "637a0f48f0a01033adaf0d67b5739fcf01219dca9b18c407d1fb7fb20dbbb23d",
+          "value": {
+            "Codex 1": [
+              "obsidia_ir_l2_v1",
+              "obsidia_ir_candidate_grammar_v1",
+              "obsidia_ir_relation_algebra_candidate_v1",
+              "obsidia_product_structural_router_v1"
+            ],
+            "Codex 2": [
+              "obsidia_codex2.python_language",
+              "obsidia_codex2.native_math_contracts",
+              "obsidia_codex2.ir_grammar_model",
+              "obsidia_codex2.binary_representation"
+            ],
+            "Codex 3": [
+              "obsidia_product_structural_optimization_v1",
+              "obsidia_product_engineering_governance_v1",
+              "obsidia_product_governed_execution_v1",
+              "obsidia_product_mission_delegation_review_v1",
+              "obsidia_product_resource_admission_v1"
+            ]
+          }
+        }
+      ],
+      "dynamic_declarations": [
+        {
+          "engine": "JOINT_QUALIFICATION",
+          "path": "obsidia_p1_joint_qualification_v1.py",
+          "name": "EX",
+          "line": 22,
+          "ast_sha256": "c1445bea3bfbecd1fbc922537717bd6976fd0bb53c62c695580558427b90665e",
+          "expression": "N.CONTEXTE.parent"
+        }
+      ],
+      "source": "\"\"\"Qualification conjointe (P1-METADATA-05) : une même mission traverse GOUVERNER → CONSTRUIRE → OPTIMISER → GOUVERNER.\n\nChaque chaîne reçoit ce que la précédente a réellement produit ; les liaisons sont recalculées, jamais déclarées. Organisation FICTIVE, organes natifs, aucune autorisation.\nAucun organe n'est simulé. Pour les épreuves de dépendance, un Codex est RETIRÉ (ses fonctions lèvent une erreur) : on observe quelle chaîne s'arrête.\n\"\"\"\nfrom __future__ import annotations\n\nimport copy\nimport json\nimport shutil\nimport tempfile\nfrom concurrent.futures import ProcessPoolExecutor\nfrom pathlib import Path\n\nimport obsidia_p1_governance_depth_v1 as D\nimport obsidia_p1_native_assembly_v1 as A\nimport obsidia_p1_native_organs_v1 as N\nimport obsidia_p1_organization_campaign_v1 as C\nimport obsidia_p1_reunification_v1 as U\n\nEXECUTEE = \"CHAINE_EXECUTEE_EN_LABORATOIRE\"\nEX = N.CONTEXTE.parent\n_RAPIDE = '''def _toposort(ids, edges):\n    attend = {x: set() for x in ids}\n    suivants = {x: [] for x in attend}\n    for a, b in edges:\n        deja = attend[a]\n        if b in suivants and b not in deja:\n            deja.add(b)\n            suivants[b].append(a)\n    reste = {x: len(v) for x, v in attend.items()}\n    pret, out = sorted(x for x in reste if not reste[x]), []\n    while pret:\n        out.extend(pret)\n        prochains = []\n        for x in pret:\n            for y in suivants[x]:\n                reste[y] -= 1\n                if not reste[y]:\n                    prochains.append(y)\n        pret = sorted(prochains)\n    return out if len(out) == len(reste) else []\n'''\n_SANS_CYCLE = '''def _toposort(ids, edges):\n    vus, out = set(), []\n\n    def poser(x):\n        if x in vus:\n            return\n        vus.add(x)\n        for a, b in edges:\n            if a == x:\n                poser(b)\n        out.append(x)\n    for x in ids:\n        poser(x)\n    return out\n'''\n\n\n# la fonction que l'on voudra optimiser est exercée directement ; l'attendu vient de l'organe natif\nTRIS = ((\"egalites\", [\"c\", \"a\", \"b\"], []), (\"doublon\", [\"b\", \"a\"], [[\"b\", \"a\"], [\"b\", \"a\"]]), (\"prerequis-inconnu\", [\"b\", \"a\"], [[\"a\", \"ailleurs\"]]), (\"cycle\", [\"a\", \"b\", \"c\"], [[\"a\", \"b\"], [\"b\", \"a\"]]), (\"losange\", [\"d\", \"c\", \"b\", \"a\"], [[\"b\", \"a\"], [\"c\", \"a\"], [\"d\", \"b\"], [\"d\", \"c\"]]), (\"vide\", [], []))\n\n\ndef sceau(r: dict) -> bool:\n    \"\"\"Le sceau de la chaîne est-il celui de son contenu ? (champs ajoutés après scellement exclus)\"\"\"\n    return r[\"chaine_sha256\"] == U.sha({k: v for k, v in r.items() if k not in (\"chaine_sha256\", \"empreintes\", \"candidat\", \"mesure\", \"contrat_sha256\", \"candidat_sha256\")})\n\n\ndef besoin_de(org: dict, gouverner: dict) -> dict:\n    \"\"\"Besoin de construction TIRÉ de l'organisation gouvernée : ses tâches, ses dépendances, ses bornes. Refusé si la gouvernance s'est arrêtée.\"\"\"\n    if gouverner[\"status\"] != EXECUTEE or not sceau(gouverner):\n        raise U.ReunificationError(\"GOUVERNANCE_NON_CONFORME\")\n    mi = org[\"mission_extension\"]\n    taches = [t[\"task_ref\"] for t in mi[\"tasks\"]]\n    deps = [[d[\"from_task_ref\"], d[\"to_task_ref\"]] for d in mi[\"dependencies\"]]\n    borne = {\"allowed_target_paths\": sorted(taches), \"max_actions\": len(taches)}\n    b, prov = A.besoin(\"ordonnanceur-sous-mandat\")\n    appel = f\"ordonner({taches!r}, {deps!r}, {borne!r}, {borne!r})\"\n    b[\"cas\"] += [{\"nom\": \"taches-de-l-organisation\", \"expression\": f\"(lambda o: sorted(o) == {sorted(taches)!r} and all(o.index(b) < o.index(a) for a, b in {deps!r}))({appel}['ordre'])\", \"attendu\": True},\n                 {\"nom\": \"une-tache-de-plus-que-la-borne\", \"expression\": f\"ordonner({taches + ['task:ajoutee']!r}, {deps!r}, {borne!r}, {borne!r})['raison']\", \"attendu\": \"TROP_D_ACTIONS\"},\n                 *({\"nom\": \"tri:\" + n, \"expression\": f\"_toposort({i!r}, {e!r})\", \"attendu\": _ordre_natif(i, e)} for n, i, e in TRIS),\n                 {\"nom\": \"ordre-exact\", \"expression\": appel + \"['ordre']\", \"attendu\": _ordre_natif(taches, deps)}]\n    b[\"nom\"] = \"ordonner-les-missions\"\n    b[\"objectif\"] = \"Ordonner les tâches déclarées de l'organisation dans les bornes de leur mission\"\n    return {\"besoin\": b, \"provenance\": prov[\"provenance\"], \"organisation_sha256\": N._sha(org), \"gouvernance_sha256\": gouverner[\"chaine_sha256\"]}\n\n\ndef _ordre_natif(taches: list, deps: list) -> list:\n    from obsidia_product_mission_delegation_review_v1 import _toposort\n    return _toposort(taches, [tuple(d) for d in deps])\n\n\ndef propositions(source: str) -> dict:\n    import ast\n    ancien = ast.unparse(U._definitions(source)[\"_toposort\"])\n    if source.count(ancien) != 1:\n        raise U.ReunificationError(\"FRAGMENT_NATIF_INTROUVABLE\")\n    return {\"par-niveaux-comptes\": {\"annonce\": [\"duree\", \"croissance\"], \"source\": source.replace(ancien, _RAPIDE.strip())}, \"parcours-en-profondeur\": {\"annonce\": [\"complexite\"], \"source\": source.replace(ancien, _SANS_CYCLE.strip())}}\n\n\ndef _contexte(t: str, prec, orgs, compteur: int) -> dict:\n    from obsidia_p1_organ_trials_v1 import temoin_laboratoire\n    return {**C.contexte_de(t, prec), \"temoin\": temoin_laboratoire(N._sha(orgs[t]), compteur, compteur)}\n\n\ndef preparer() -> dict:\n    \"\"\"Tout ce que les missions partagent : cinq périodes, les vues natives des deux dernières, la porte.\"\"\"\n    base = Path(tempfile.mkdtemp(prefix=\"p1joint_\"))\n    try:\n        orgs, prec, precs = C.organisations(), None, {}\n        for t in C.T:\n            precs[t] = prec\n            prec = D.periode_suivante(orgs[t], C.T[t], prec, C.contexte_de(t, prec))\n        return {\"orgs\": orgs, \"precs\": precs, \"vues\": {t: C._vues(orgs[t], C.T[t], base) for t in (\"T3\", \"T4\")}, \"porte\": U.porte_noyau(), \"mandat\": json.loads((EX / \"MANDAT.json\").read_text(encoding=\"utf-8\"))}\n    finally:\n        N._muet(shutil.rmtree, base, True)\n\n\ndef _resume(r: dict) -> dict:\n    d = r.get(\"dossier_de_relecture\", {})\n    return {\"status\": r[\"status\"], \"etapes\": len(r[\"etapes\"]), \"chaine_sha256\": r[\"chaine_sha256\"], \"sceau_verifie\": sceau(r), \"refus\": d.get(\"refus\", {}), \"derniere_etape\": r[\"etapes\"][-1][\"etape\"], \"autorisee\": bool(r[\"execution_authorized\"] or r[\"action_ticket_issued\"])}\n\n\ndef mission(p: dict, alteration: str | None = None) -> dict:\n    \"\"\"Une mission complète. S'arrête à la première chaîne non conforme : la suivante n'est pas lancée.\"\"\"\n    import obsidia_p1_engineering_projects_v1 as EP\n    import obsidia_p1_optimization_depth_v1 as OD\n    base, faits, liens = Path(tempfile.mkdtemp(prefix=\"p1mis_\")), {}, {}\n\n    def rendre(arret: str | None, **plus) -> dict:\n        return {\"alteration\": alteration, \"arret\": arret, \"chaines\": faits, \"liaisons\": liens, \"conforme\": arret is None and all(liens.values()), \"autorisations\": sum(x[\"autorisee\"] for x in faits.values()), **plus}\n    try:\n        orgs, precs, porte = p[\"orgs\"], copy.deepcopy(p[\"precs\"]), p[\"porte\"]\n        # 1. GOUVERNER : l'organisation et sa capacité\n        ctx = _contexte(\"T3\", precs[\"T3\"], orgs, 4)\n        if alteration == \"capacite-depassee\":\n            ctx[\"capacite\"][\"besoins\"][\"task:reparer\"][\"ressources\"][\"tool:desk\"][\"quantite\"] = 3\n        g = U.chaine_gouverner(orgs[\"T3\"], admin=p[\"vues\"][\"T3\"].get, porte=porte, contexte=ctx, base=base, at=C.T[\"T3\"])\n        faits[\"GOUVERNER\"] = _resume(g)\n        try:\n            tire = besoin_de(orgs[\"T3\"], g)\n        except U.ReunificationError as exc:\n            return rendre(\"GOUVERNER:\" + str(exc))\n        b = tire[\"besoin\"]\n        liens[\"besoin_tire_de_l_organisation\"] = tire[\"organisation_sha256\"] == N._sha(orgs[\"T3\"]) and tire[\"gouvernance_sha256\"] == g[\"chaine_sha256\"]\n        # 2. CONSTRUIRE : l'outil dont la mission a besoin, assemblé à partir d'organes natifs\n        mandat = {**p[\"mandat\"], \"expires_at\": \"2020-01-01T00:00:00+00:00\"} if alteration == \"mandat-expire\" else p[\"mandat\"]\n        if alteration == \"besoin-contredit\":\n            b[\"cas\"][-1][\"attendu\"] = b[\"cas\"][-1][\"attendu\"][::-1]\n        c = U.chaine_construire(b, mandat=mandat, base=base, porte=porte, contexte=ctx)\n        faits[\"CONSTRUIRE\"] = _resume(c)\n        if c[\"status\"] != EXECUTEE:\n            return rendre(\"CONSTRUIRE\")\n        prep = json.loads(next((base).rglob(\"preparation_001.json\")).read_text(encoding=\"utf-8\"))\n        construit = prep[\"candidate_content\"]\n        if alteration == \"candidat-modifie\":\n            construit += \"\\n# ajout après qualification\\n\"\n        liens[\"candidat_construit_est_celui_qui_est_optimise\"] = N._sha(construit.encode(\"utf-8\")) == c[\"candidat_sha256\"]\n        liens[\"fragments_natifs_fideles\"] = A.verifier(construit, tire[\"provenance\"]) == []\n        if not all(liens.values()):\n            return rendre(\"LIAISON CONSTRUIRE→OPTIMISER\")\n        # 3. OPTIMISER : plusieurs propositions mesurées sur plusieurs critères, puis la chaîne complète sur la proposition recevable\n        fs, props = b[\"fonctions\"], propositions(construit)\n        cas = b[\"cas\"]\n        etude = OD.comparer_propositions(construit, props, fs, objectif=\"ordonner plus vite sans changer aucun résultat\", cas=cas, gabarit=\"ordonner([V(i) for i in range({n})], [(V(i + 1), V(i)) for i in range({n} - 1)], {'max_actions': {n}}, {'max_actions': {n}})\", tailles=[20, 40, 80], tester=EP.run_sandbox_tests)\n        choisie = \"parcours-en-profondeur\" if alteration == \"proposition-infidele\" else next((n for n in etude[\"utiles\"] if n in etude[\"non_dominees\"]), None)\n        if choisie is None:\n            return rendre(\"OPTIMISER:AUCUNE_PROPOSITION_UTILE\", etude=etude)\n        o = U.chaine_optimiser(construit, props[choisie][\"source\"], fs, objectif=\"ordonner plus vite sans changer aucun résultat\", cas=cas, tester=EP.run_sandbox_tests, porte=porte, contexte=ctx, base=base)\n        faits[\"OPTIMISER\"] = _resume(o)\n        if o[\"status\"] != EXECUTEE:\n            return rendre(\"OPTIMISER\", etude=etude)\n        liens[\"optimisation_part_du_candidat\"] = o[\"candidat\"][\"baseline\"][\"source_sha256\"] == U.analyser_code(construit, source_ref=\"p1:avant\")[\"source_sha256\"]\n        # 4. GOUVERNER : les résultats deviennent des preuves que la période suivante doit conserver\n        preuves = [\"evidence:construction:\" + c[\"chaine_sha256\"], \"evidence:candidat:\" + c[\"candidat_sha256\"], \"evidence:optimisation:\" + o[\"chaine_sha256\"]]\n        prec = precs[\"T4\"]\n        prec[\"preuves\"] = sorted({*prec[\"preuves\"], *preuves})\n        ctx4 = _contexte(\"T4\", prec, orgs, 5)\n        ctx4[\"preuves_archivees\"] = ctx4[\"preuves_archivees\"] + (preuves[:1] if alteration == \"preuve-oubliee\" else preuves)\n        g4 = U.chaine_gouverner(orgs[\"T4\"], admin=p[\"vues\"][\"T4\"].get, porte=porte, contexte=ctx4, base=base, at=C.T[\"T4\"])\n        faits[\"GOUVERNER (suite)\"] = _resume(g4)\n        if g4[\"status\"] != EXECUTEE:\n            return rendre(\"GOUVERNER (suite)\", etude=etude)\n        liens[\"resultats_conserves\"] = set(preuves) <= set(prec[\"preuves\"])\n        liens[\"sceaux\"] = all(x[\"sceau_verifie\"] for x in faits.values())\n        return rendre(None, etude=etude, besoin={\"cas\": len(cas), \"fonctions\": fs, \"fragments_natifs\": len(tire[\"provenance\"]), \"taches\": len(orgs[\"T3\"][\"mission_extension\"][\"tasks\"])}, proposition_retenue_pour_relecture=choisie, preuves=preuves)\n    finally:\n        N._muet(shutil.rmtree, base, True)\n\n\n# altération → chaîne où la mission doit s'arrêter\nALTERATIONS = {\"capacite-depassee\": \"GOUVERNER\", \"mandat-expire\": \"CONSTRUIRE\", \"besoin-contredit\": \"CONSTRUIRE\", \"candidat-modifie\": \"LIAISON\", \"proposition-infidele\": \"OPTIMISER\", \"preuve-oubliee\": \"GOUVERNER (suite)\"}\nCODEX = {\"Codex 1\": (\"obsidia_ir_l2_v1\", \"obsidia_ir_candidate_grammar_v1\", \"obsidia_ir_relation_algebra_candidate_v1\", \"obsidia_product_structural_router_v1\"),\n         \"Codex 2\": (\"obsidia_codex2.python_language\", \"obsidia_codex2.native_math_contracts\", \"obsidia_codex2.ir_grammar_model\", \"obsidia_codex2.binary_representation\"),\n         \"Codex 3\": (\"obsidia_product_structural_optimization_v1\", \"obsidia_product_engineering_governance_v1\", \"obsidia_product_governed_execution_v1\", \"obsidia_product_mission_delegation_review_v1\", \"obsidia_product_resource_admission_v1\")}\n\n\ndef _retirer(codex: str) -> None:\n    \"\"\"Dans CE processus seulement : chaque fonction publique du Codex lève ORGANE_RETIRE, y compris là où elle a déjà été importée.\"\"\"\n    import importlib\n    import sys\n    import types\n    vises = set()\n    for m in CODEX[codex]:\n        mod = importlib.import_module(m)\n        vises |= {id(v) for k, v in vars(mod).items() if isinstance(v, types.FunctionType) and v.__module__ == m and not k.startswith(\"_\")}\n\n    def retire(*a, **k):\n        raise RuntimeError(\"ORGANE_RETIRE:\" + codex)\n    for mod in [m for n, m in list(sys.modules.items()) if n.startswith((\"obsidia\", \"scripts.obsidia\"))]:\n        for k, v in list(vars(mod).items()):\n            if isinstance(v, types.FunctionType) and id(v) in vises:\n                setattr(mod, k, retire)\n\n\ndef _sans(a: tuple) -> dict:\n    codex, chaine, p = a\n    import obsidia_p1_capability_resolver_v1, obsidia_p1_capacity_planning_v1  # noqa: E401, F401\n    import obsidia_p1_engineering_projects_v1 as EP\n    from obsidia_p1_organ_trials_v1 import CAS, LENT, VITE\n    if codex:\n        _retirer(codex)\n    base = Path(tempfile.mkdtemp(prefix=\"p1sans_\"))\n    try:\n        ctx = _contexte(\"T3\", copy.deepcopy(p[\"precs\"][\"T3\"]), p[\"orgs\"], 4)\n        if chaine == \"GOUVERNER\":\n            r = U.chaine_gouverner(p[\"orgs\"][\"T3\"], admin=p[\"vues\"][\"T3\"].get, porte=p[\"porte\"], contexte=ctx, base=base, at=C.T[\"T3\"])\n        elif chaine == \"OPTIMISER\":\n            r = U.chaine_optimiser(LENT, VITE, [\"total\"], objectif=\"réduire la durée\", cas=CAS, tester=EP.run_sandbox_tests, porte=p[\"porte\"], contexte=ctx, base=base)\n        else:\n            r = U.chaine_construire(json.loads((EX / \"BESOIN.json\").read_text(encoding=\"utf-8\")), mandat=p[\"mandat\"], base=base, porte=p[\"porte\"], contexte=ctx)\n        s = r[\"status\"]\n    except Exception as exc:  # noqa: BLE001 — l'arrêt est le résultat attendu ; sa cause est rapportée\n        s = \"ARRET:\" + str(exc)[:160]\n    finally:\n        N._muet(shutil.rmtree, base, True)\n    return {\"retire\": codex, \"chaine\": chaine, \"resultat\": s, \"conforme\": s == EXECUTEE}\n\n\ndef qualifier(processus: int = 3) -> dict:\n    p = preparer()\n    saine = mission(p)                                                       # seule : elle contient des mesures de durée\n    with ProcessPoolExecutor(processus, max_tasks_per_child=1) as ex:             # un processus neuf par essai : un retrait ne doit pas contaminer le suivant\n        alt = list(ex.map(mission, [p] * len(ALTERATIONS), ALTERATIONS))\n        sans = list(ex.map(_sans, [(c, n, p) for c in (None, *CODEX) for n in (\"GOUVERNER\", \"OPTIMISER\", \"CONSTRUIRE\")]))\n    tenues = {x[\"alteration\"]: bool(x[\"arret\"]) and x[\"arret\"].startswith(ALTERATIONS[x[\"alteration\"]]) and (ALTERATIONS[x[\"alteration\"]] != \"GOUVERNER\" or \"GOUVERNER (suite)\" not in x[\"chaines\"]) for x in alt}\n    temoins = [x for x in sans if x[\"retire\"] is None]\n    dep = {n: [x[\"retire\"] for x in sans if x[\"retire\"] and x[\"chaine\"] == n and x[\"resultat\"].startswith(\"ARRET:ORGANE_RETIRE:\" + x[\"retire\"])] for n in (\"GOUVERNER\", \"OPTIMISER\", \"CONSTRUIRE\")}\n    return {\"schema\": \"P1_METADATA_05_JOINT_QUALIFICATION_V1\", \"donnees\": \"FICTIVES\", \"mission\": saine, \"alterations\": alt, \"alterations_arretees_au_bon_endroit\": tenues, \"retraits\": sans, \"dependances_observees\": dep,\n            \"conforme\": saine[\"conforme\"] and all(tenues.values()) and all(x[\"conforme\"] for x in temoins), \"autorisations\": sum(x[\"autorisations\"] for x in [saine, *alt]), \"organes_simules\": 0, \"porte\": p[\"porte\"], **U.AUTORITE}\n\n\nif __name__ == \"__main__\":\n    import sys\n    r = qualifier()\n    if len(sys.argv) > 1:\n        Path(sys.argv[1]).write_text(json.dumps(r, ensure_ascii=False, indent=1, sort_keys=True) + \"\\n\", encoding=\"utf-8\", newline=\"\\n\")\n    print(json.dumps({\"conforme\": r[\"conforme\"], \"arret\": r[\"mission\"][\"arret\"], \"liaisons\": r[\"mission\"][\"liaisons\"], \"alterations\": r[\"alterations_arretees_au_bon_endroit\"], \"arrets\": {x[\"alteration\"]: x[\"arret\"] for x in r[\"alterations\"]}, \"dependances\": r[\"dependances_observees\"], \"retraits\": [(x[\"retire\"], x[\"chaine\"], x[\"resultat\"][:90]) for x in r[\"retraits\"]], \"autorisations\": r[\"autorisations\"]}, ensure_ascii=False, indent=1))\n"
+    },
+    {
+      "role": "CHAIN_ORGANS",
+      "path": "obsidia_p1_chain_organs_v1.py",
+      "sha256": "ebae1b49f5dba80f41d5ce9e1dd05a10bf3826b2bf18e6e509a3ee42957fa61e",
+      "functions": [
+        {
+          "name": "contexte",
+          "line": 23,
+          "signature": "chemin: Path | None=None",
+          "ast_sha256": "8731b5a1fcb5d02e49e4b3483e9c1562b91b6d3568a3025686989fe03ff5fd12",
+          "source": "def contexte(chemin: Path | None = None) -> dict:\n    return json.loads(Path(chemin or N.CONTEXTE).read_text(encoding=\"utf-8\"))",
+          "calls": [
+            "Path",
+            "Path(chemin or N.CONTEXTE).read_text",
+            "json.loads"
+          ]
+        },
+        {
+          "name": "_travail",
+          "line": 27,
+          "signature": "ctx: dict, *a",
+          "ast_sha256": "d9dc59f9e17af2ea585633e24e57a8f5de00d7e4ac6d0c17ddaaf30e502daece",
+          "source": "def _travail(ctx: dict, *a) -> dict:\n    t = N.unite_de_travail(*a)\n    if ctx.get(\"apres_travail\"):                                           # contre-épreuves : altération réelle du dépôt de laboratoire\n        ctx[\"apres_travail\"](t)\n    return t",
+          "calls": [
+            "N.unite_de_travail",
+            "ctx.get",
+            "ctx['apres_travail']"
+          ]
+        },
+        {
+          "name": "_faits",
+          "line": 34,
+          "signature": "etapes: list[dict]",
+          "ast_sha256": "d0e4c332f1f2cb84c191af679fac84d35428d25ffeaf1efb61f94f91e6260cdb",
+          "source": "def _faits(etapes: list[dict]) -> str:\n    return \"PASS\" if all(e.get(\"conforme\", True) for e in etapes) else \"FAIL\"",
+          "calls": [
+            "all",
+            "e.get"
+          ]
+        },
+        {
+          "name": "_suite",
+          "line": 38,
+          "signature": "etapes, *, veut, travail, sujet, contrat, objectif, base, ctx, session, tests, touches, manques, relations, precedent",
+          "ast_sha256": "bdf360c70b50f2646546a76a2e8ab6c780fa2d0400878cc8d722dc6de0628cb2",
+          "source": "def _suite(etapes, *, veut, travail, sujet, contrat, objectif, base, ctx, session, tests, touches, manques, relations, precedent) -> None:\n    \"\"\"Fin commune des trois chaînes : Sigma observe les faits réunis, le travail est suspendu, le point de reprise et la mémoire sont écrits.\"\"\"\n    if veut(\"sigma\"):\n        etapes.append(N.sigma_consultatif(N.etat_sigma(session=session, objectif=objectif, manifeste=N._sha(sujet), perimetre=[travail[\"cible\"]] if travail else [], touches=touches, tests=tests, portes=_faits(etapes), travail=travail, manques=manques)))\n    if veut(\"attente\"):\n        etapes.append(N.suspendre_et_reprendre(travail, \"Autorisez-vous la suite de : \" + objectif + \" ?\", [\"dossier:\" + N._sha(sujet)[:16]]))\n    if veut(\"reprise\"):\n        etapes.append(N.point_de_reprise(contrat, {e[\"etape\"]: e[\"statut\"] for e in etapes}, sujet, base))\n        if precedent:\n            etapes.append(N.point_de_reprise(contrat, None, sujet, base, precedent))\n    if veut(\"memoire\"):\n        etapes.append(N.memoire_fractale(session, relations, base, ctx.get(\"apres_persistance\")))",
+          "calls": [
+            "N._sha",
+            "N.etat_sigma",
+            "N.memoire_fractale",
+            "N.point_de_reprise",
+            "N.sigma_consultatif",
+            "N.suspendre_et_reprendre",
+            "_faits",
+            "ctx.get",
+            "etapes.append",
+            "veut"
+          ]
+        },
+        {
+          "name": "gouverner",
+          "line": 53,
+          "signature": "org: dict, *, ctx: dict, base: Path, at: str, manques: list[str], choix=None, precedent: dict | None=None, travail: dict | None=None",
+          "ast_sha256": "973b7bf07901431aca3dce6f363f62b8c370b60d3ce2352da9eaf156eb1974b6",
+          "source": "def gouverner(org: dict, *, ctx: dict, base: Path, at: str, manques: list[str], choix=None, precedent: dict | None = None, travail: dict | None = None) -> list[dict]:\n    veut = lambda n: n in (choix or GOUVERNER)  # noqa: E731\n    ac, mi, et = org[\"actor_assignment_extension\"], org[\"mission_extension\"], []\n    indisponibles = sorted({o[\"resource_ref\"] for o in mi[\"resource_observations\"] if \"UNAVAILABLE\" in str(o.get(\"status\"))})\n    contrats = [N.contrat_mission(m[\"mission_ref\"], str(m[\"objective_ref\"]), m[\"task_refs\"], m[\"resource_refs\"], m.get(\"provenance_refs\") or m[\"evidence_refs\"], (m[\"candidate_actor_refs\"] or [\"agent:aucun\"])[0], m.get(\"effect_policy\", \"NO_CLIENT_REAL_EFFECT\")) for m in mi[\"missions\"]]\n    demandes = {m[\"mission_ref\"]: sorted({r for t in mi[\"tasks\"] if t[\"mission_ref\"] == m[\"mission_ref\"] for r in t[\"resource_refs\"]}) for m in mi[\"missions\"]}\n    if veut(\"workflow\"):\n        et.append(N.workflow_organisation(org, base))\n    if veut(\"missions\"):\n        e, _ = N.dossiers_missions(org, at)\n        et.append(e)\n        manques = manques + [\"TACHES_BLOQUEES:\" + k for k in e[\"taches_bloquees\"]]\n    if veut(\"contrats\"):\n        et += N.contrats_et_ressources(contrats, indisponibles, demandes)\n    if veut(\"pouvoirs\"):\n        et += N.pouvoirs(ctx, org)\n    if veut(\"constitution\"):\n        et.append(N.constitution(ctx, \"operation:gouverner\"))\n    if veut(\"os\"):\n        et.append(N.couches_os(ctx))\n    if veut(\"remontee\"):\n        et.append(N.remontee_externe(ctx))\n    if veut(\"neutralite\"):\n        et.append(N.neutralite(ctx))\n    if veut(\"responsabilites\"):\n        et.append(N.responsabilites([{\"actor_ref\": a[\"actor_ref\"], \"causal_role\": \",\".join(a[\"responsibility_refs\"]) or a[\"function_ref\"], \"evidence_refs\": a[\"evidence_refs\"]} for a in ac[\"assignments\"]]))\n    if veut(\"interfaces\"):\n        et.append(N.interface_gouvernee(ctx.get(\"racine_interfaces\") or N.RUNTIME))\n    if veut(\"offre\"):\n        et.append(N.offre(ctx[\"offre\"]))\n    if veut(\"conservation\"):\n        et.append(N.conservation(ctx[\"sources_protegees\"], N.REPO))\n    if veut(\"ancrage\") and ctx.get(\"temoin\"):\n        et.append(N.ancrage(ctx[\"temoin\"], N._sha(org), ctx[\"temoin\"][\"compteur_local\"]))\n    if any(ctx.get(k) for k in (\"periode_precedente\", \"decisions_internes\", \"departs\", \"incidents\", \"capacite\")):\n        import obsidia_p1_governance_depth_v1 as D\n        et += D.durer(org, ctx=ctx, base=base, at=at, veut=veut)\n    if travail is None and (veut(\"sigma\") or veut(\"attente\")):\n        travail = _travail(ctx, base, \"gouverner-\" + uuid.uuid4().hex[:8], \"gouverner l'organisation\", \"organisation.json\", json.dumps(org, sort_keys=True))\n    preuves = {m[\"mission_ref\"]: (m[\"evidence_refs\"] or [\"evidence:aucune\"])[0] for m in mi[\"missions\"]}\n    _suite(et, veut=veut, travail=travail, sujet=org, contrat=contrats[0] if contrats else {}, objectif=\"gouverner l'organisation\", base=base, ctx=ctx, session=\"gouverner-\" + N._sha(org)[:12], tests=_faits(et), touches=[], manques=manques,\n           relations=[f\"{d['from_task_ref']},{d['to_task_ref']},DIRECT,STRONG,{preuves[d['mission_ref']]}\" for d in mi[\"dependencies\"]] or [f\"{mi['missions'][0]['mission_ref']},{mi['organization_id']},DIRECT,STRONG,{preuves[mi['missions'][0]['mission_ref']]}\"], precedent=precedent)\n    return et",
+          "calls": [
+            "','.join",
+            "D.durer",
+            "N._sha",
+            "N.ancrage",
+            "N.conservation",
+            "N.constitution",
+            "N.contrat_mission",
+            "N.contrats_et_ressources",
+            "N.couches_os",
+            "N.dossiers_missions",
+            "N.interface_gouvernee",
+            "N.neutralite",
+            "N.offre",
+            "N.pouvoirs",
+            "N.remontee_externe",
+            "N.responsabilites",
+            "N.workflow_organisation",
+            "_faits",
+            "_suite",
+            "_travail",
+            "any",
+            "ctx.get",
+            "et.append",
+            "json.dumps",
+            "m.get",
+            "o.get",
+            "sorted",
+            "str",
+            "uuid.uuid4",
+            "veut"
+          ]
+        },
+        {
+          "name": "complexite",
+          "line": 144,
+          "signature": "source: str",
+          "ast_sha256": "4e6ffa3707ea0d09594bd0decc1ec07338efe69e38bf9262a82742d49c985897",
+          "source": "def complexite(source: str) -> int:\n    \"\"\"Complexité cyclomatique : un point par branche, boucle, garde ou opérateur booléen.\"\"\"\n    b = (ast.If, ast.For, ast.While, ast.IfExp, ast.ExceptHandler, ast.comprehension, ast.Assert)\n    t = ast.parse(source)\n    return sum(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(t)) + sum(isinstance(n, b) for n in ast.walk(t)) + sum(len(n.values) - 1 for n in ast.walk(t) if isinstance(n, ast.BoolOp))",
+          "calls": [
+            "ast.parse",
+            "ast.walk",
+            "isinstance",
+            "len",
+            "sum"
+          ]
+        },
+        {
+          "name": "_verdict",
+          "line": 151,
+          "signature": "a: float, b: float, seuil: float, victoires: float | None=None",
+          "ast_sha256": "946cafd62dce1fd1c54afb17f5c4685e70080d712360927f4fb013b85f928091",
+          "source": "def _verdict(a: float, b: float, seuil: float, victoires: float | None = None) -> str:\n    if b <= a * (1 - seuil) and (victoires is None or victoires >= 0.9):\n        return \"AMELIORATION_MESUREE\"\n    if b >= a * (1 + seuil) and (victoires is None or victoires <= 0.1):\n        return \"REGRESSION_MESUREE\"\n    return \"NON_CONCLUANT\"",
+          "calls": []
+        },
+        {
+          "name": "mesurer",
+          "line": 159,
+          "signature": "avant: str, apres: str, cas: list, tester, exiger: str | None=None",
+          "ast_sha256": "65ab3f6cd8d93fbbbfd53e5381432252eef6534720af974c5d659f991b6ae34f",
+          "source": "def mesurer(avant: str, apres: str, cas: list, tester, exiger: str | None = None) -> dict:\n    \"\"\"Durée, pic de mémoire et instructions exécutées des deux versions sur les mêmes cas, dans le bac à sable confiné. La taille du code n'entre dans aucun verdict de vitesse.\"\"\"\n    from statistics import median\n    dims = {\"complexite\": {\"avant\": complexite(avant), \"apres\": complexite(apres)}}\n    dims[\"complexite\"][\"verdict\"] = _verdict(dims[\"complexite\"][\"avant\"], dims[\"complexite\"][\"apres\"], 1e-9)\n    raisons = []\n    expr = [c[\"expression\"] for c in cas or [] if \"attendu\" in c]\n    if expr and tester:\n        r = tester(_BANC % ([avant, apres], expr), [{\"nom\": \"banc\", \"expression\": \"p1_mesurer()\", \"attendu\": None}])\n        detail = (r.get(\"results\") or [{}])[0].get(\"detail\", \"\")\n        if \" OBTENU \" in detail:\n            m = json.loads(detail.split(\" OBTENU \", 1)[1])\n            a, b = m[\"durees_ns\"]\n            victoires = sum(y < x for x, y in zip(a, b)) / len(a)\n            dims[\"duree\"] = {\"avant\": round(median(a)), \"apres\": round(median(b)), \"unite\": \"ns par passage de tous les cas (médiane)\", \"tours\": len(a), \"tours_gagnes\": round(victoires, 2), \"verdict\": _verdict(median(a), median(b), 0.03, victoires)}\n            dims[\"memoire\"] = {\"avant\": m[\"memoire_octets\"][0], \"apres\": m[\"memoire_octets\"][1], \"unite\": \"octets (pic alloué)\", \"verdict\": _verdict(*m[\"memoire_octets\"], 0.05)}\n            dims[\"instructions_executees\"] = {\"avant\": m[\"instructions_executees\"][0], \"apres\": m[\"instructions_executees\"][1], \"unite\": \"opérations de la machine virtuelle\", \"verdict\": _verdict(*m[\"instructions_executees\"], 1e-9)}\n            if min(m[\"instructions_executees\"]) <= 0:\n                dims[\"instructions_executees\"][\"verdict\"] = \"NON_MESURE\"\n            if not m[\"identiques\"]:\n                raisons.append(\"RESULTATS_DIFFERENTS_SUR_LES_CAS\")\n        else:\n            raisons.append(\"BANC_SANS_RESULTAT:\" + str(r.get(\"status\")) + \":\" + str(r.get(\"load_error\") or detail or r.get(\"stderr\") or \"\")[:160])\n    else:\n        raisons.append(\"DUREE_ET_MEMOIRE_NON_MESUREES:cas confinés requis\")\n    if exiger and dims.get(exiger, {}).get(\"verdict\") != \"AMELIORATION_MESUREE\":\n        raisons.append(f\"GAIN_EXIGE_NON_DEMONTRE:{exiger}={dims.get(exiger, {}).get('verdict', 'NON_MESURE')}\")\n    bloque = any(x.startswith((\"RESULTATS\", \"GAIN\", \"BANC\")) for x in raisons)\n    return N._e(\"MESURER L'EXECUTION\", \"REFUS\" if bloque else \" · \".join(f\"{k} {v['verdict']}\" for k, v in dims.items()), \"bac à sable confiné + bilan BUILD08\", \"run_sandbox_tests\", not bloque, \"BLOQUANTE\" if exiger or bloque else \"CONSULTATIVE\",\n                mesures=dims, raisons=raisons, signalements=[f\"{k}:{v['verdict']}\" for k, v in dims.items() if v[\"verdict\"] == \"REGRESSION_MESUREE\"], limite=\"valable pour ces cas, sur ce poste ; pas une garantie générale\")",
+          "calls": [
+            "' · '.join",
+            "(r.get('results') or [{}])[0].get",
+            "N._e",
+            "_verdict",
+            "any",
+            "complexite",
+            "detail.split",
+            "dims.get",
+            "dims.get(exiger, {}).get",
+            "dims.items",
+            "json.loads",
+            "len",
+            "median",
+            "min",
+            "r.get",
+            "raisons.append",
+            "round",
+            "str",
+            "sum",
+            "tester",
+            "x.startswith",
+            "zip"
+          ]
+        },
+        {
+          "name": "optimiser",
+          "line": 191,
+          "signature": "avant: str, apres: str, *, objectif: str, cas, tester, exiger, ctx: dict, base: Path, porte: dict, tests: str, choix=None, precedent=None",
+          "ast_sha256": "3dc0ad5bb596da9aaa931ef933acf8a46e91262787df710bf2c2a245f150b755",
+          "source": "def optimiser(avant: str, apres: str, *, objectif: str, cas, tester, exiger, ctx: dict, base: Path, porte: dict, tests: str, choix=None, precedent=None) -> list[dict]:\n    veut = lambda n: n in (choix or OPTIMISER)  # noqa: E731\n    et, nom, cible = [], \"optimiser-\" + uuid.uuid4().hex[:8], \"periphery/agents/p1_lab_optimise.py\"\n    if veut(\"mesure\"):\n        et.append(mesurer(avant, apres, cas, tester, exiger))\n    if veut(\"composition\"):\n        et.append(N.composition(apres))\n    travail = _travail(ctx, base, nom, objectif, cible, avant) if any(map(veut, (\"gouvernee\", \"sigma\", \"attente\"))) else None\n    if veut(\"gouvernee\"):\n        et += N.preparation_gouvernee(travail, apres, objectif, porte)\n    if veut(\"conservation\"):\n        et.append(N.conservation(ctx[\"sources_protegees\"], N.REPO))\n    sujet = [avant, apres]\n    _suite(et, veut=veut, travail=travail, sujet=sujet, contrat=N.contrat_mission(\"mission:\" + nom[:9] + \"-\" + N._sha(sujet)[:8], objectif, [cible], [\"bac-a-sable:wsl\"], [\"p1:avant\", \"p1:apres\"]), objectif=objectif, base=base, ctx=ctx, session=\"optimiser-\" + N._sha(sujet)[:12],\n           tests=tests, touches=[], manques=[s for e in et if e[\"influence\"] == \"CONSULTATIVE\" for s in e.get(\"signalements\", [])], relations=[\"p1:apres,p1:avant,DIRECT,STRONG,evidence:\" + N._sha(sujet)[:12]], precedent=precedent)\n    return et",
+          "calls": [
+            "N._sha",
+            "N.composition",
+            "N.conservation",
+            "N.contrat_mission",
+            "N.preparation_gouvernee",
+            "_suite",
+            "_travail",
+            "any",
+            "e.get",
+            "et.append",
+            "map",
+            "mesurer",
+            "uuid.uuid4",
+            "veut"
+          ]
+        },
+        {
+          "name": "_contrat_construction",
+          "line": 213,
+          "signature": "besoin: dict",
+          "ast_sha256": "4e6afee290a6d263aaf61334dd0b791df810984dfe151f5496e46088f31de034",
+          "source": "def _contrat_construction(besoin: dict) -> dict:\n    return N.contrat_mission(\"mission:construire-\" + besoin[\"nom\"], besoin[\"objectif\"], [besoin[\"cible\"]], besoin.get(\"ressources\", [\"bac-a-sable:wsl\"]), besoin.get(\"sources\", [\"p1:besoin\"]))",
+          "calls": [
+            "N.contrat_mission",
+            "besoin.get"
+          ]
+        },
+        {
+          "name": "construire_avant",
+          "line": 217,
+          "signature": "besoin: dict, *, ctx: dict, base: Path, choix=None",
+          "ast_sha256": "87343b5391b637d35aceceba781831a9ba36267b7336e1f961b925ac95b44d3f",
+          "source": "def construire_avant(besoin: dict, *, ctx: dict, base: Path, choix=None) -> list[dict]:\n    \"\"\"Avant toute construction : un refus ici empêche Obsidure d'être sollicité.\"\"\"\n    veut = lambda n: n in (choix or CONSTRUIRE_AVANT)  # noqa: E731\n    et = []\n    if veut(\"traduction\") and besoin.get(\"traduction_domaine\"):\n        t = besoin[\"traduction_domaine\"]\n        et.append(N.traduction_produit(t[\"demande\"], t[\"contrat\"], t[\"contexte\"]))\n    if veut(\"composition\"):\n        et.append(N.composition(besoin[\"source\"], besoin.get(\"representation_cible\", \"IR_VALUE\")))\n    if veut(\"workflow\"):\n        plan = besoin.get(\"workflow\") or [[n, list(d)] for n, d in ETAPES_CONSTRUCTION]\n        et.append(N.workflow(\"construire:\" + besoin[\"nom\"], [{\"id\": n, \"label\": n, \"assignment_state\": \"DECLARED\"} for n, _ in plan], [(d, n) for n, ds in plan for d in ds], base))\n    if veut(\"contrats\"):\n        c = _contrat_construction(besoin)\n        et += N.contrats_et_ressources([c], besoin.get(\"ressources_indisponibles\", []), {c[\"mission_id\"]: c[\"resources\"]})\n    if veut(\"constitution\"):\n        et.append(N.constitution({\"dispositions\": besoin.get(\"dispositions\", ctx[\"dispositions\"])}, \"operation:construire\"))\n    return et",
+          "calls": [
+            "N.composition",
+            "N.constitution",
+            "N.contrats_et_ressources",
+            "N.traduction_produit",
+            "N.workflow",
+            "_contrat_construction",
+            "besoin.get",
+            "et.append",
+            "list",
+            "veut"
+          ]
+        },
+        {
+          "name": "construire_apres",
+          "line": 237,
+          "signature": "besoin: dict, *, ctx: dict, base: Path, porte: dict, preparation: dict, choix=None, precedent=None, apres_preparation=None",
+          "ast_sha256": "6288be2aef8be260d3e945a0da77a5586c9426ae22ac83102c3cb1ef4b4362f8",
+          "source": "def construire_apres(besoin: dict, *, ctx: dict, base: Path, porte: dict, preparation: dict, choix=None, precedent=None, apres_preparation=None) -> list[dict]:\n    veut = lambda n: n in (choix or CONSTRUIRE_APRES)  # noqa: E731\n    et, nom = [], \"construire-\" + uuid.uuid4().hex[:8]\n    travail = _travail(ctx, base, nom, besoin[\"objectif\"], besoin[\"cible\"], INACTIF) if any(map(veut, (\"gouvernee\", \"sigma\", \"attente\"))) else None\n    if veut(\"gouvernee\"):\n        et += N.preparation_gouvernee(travail, besoin[\"source\"], besoin[\"objectif\"], porte, apres_preparation=apres_preparation, couche=besoin.get(\"couche\", \"OS0\"))\n    if veut(\"responsabilites\"):\n        et.append(N.responsabilites([{\"actor_ref\": \"p1:obsidure\", \"causal_role\": \"CANDIDATE_BUILDER\", \"evidence_refs\": [\"candidate:\" + str(preparation.get(\"candidate_sha256\"))]},\n                                     {\"actor_ref\": \"p1:bac-a-sable\", \"causal_role\": \"TEST_EXECUTOR\", \"evidence_refs\": [\"tests:\" + str(preparation.get(\"bac_a_sable\"))]}]))\n    _suite(et, veut=veut, travail=travail, sujet=besoin, contrat=_contrat_construction(besoin), objectif=besoin[\"objectif\"], base=base, ctx=ctx, session=\"construire-\" + N._sha(besoin)[:12], tests=\"PASS\" if preparation.get(\"bac_a_sable\") == \"ALL_PASS\" else \"FAIL\",\n           touches=[], manques=[], relations=[f\"p1:candidat,p1:besoin,DIRECT,STRONG,evidence:{str(preparation.get('candidate_sha256'))[:16]}\"], precedent=precedent)\n    return et",
+          "calls": [
+            "N._sha",
+            "N.preparation_gouvernee",
+            "N.responsabilites",
+            "_contrat_construction",
+            "_suite",
+            "_travail",
+            "any",
+            "besoin.get",
+            "et.append",
+            "map",
+            "preparation.get",
+            "str",
+            "uuid.uuid4",
+            "veut"
+          ]
+        }
+      ],
+      "imports": [
+        {
+          "line": 6,
+          "expression": "from __future__ import annotations"
+        },
+        {
+          "line": 8,
+          "expression": "import ast"
+        },
+        {
+          "line": 9,
+          "expression": "import json"
+        },
+        {
+          "line": 10,
+          "expression": "import uuid"
+        },
+        {
+          "line": 11,
+          "expression": "from pathlib import Path"
+        },
+        {
+          "line": 13,
+          "expression": "import obsidia_p1_native_organs_v1 as N"
+        }
+      ],
+      "declarations": [
+        {
+          "engine": "CHAIN_ORGANS",
+          "path": "obsidia_p1_chain_organs_v1.py",
+          "name": "GOUVERNER",
+          "line": 15,
+          "ast_sha256": "b1337cceee37044e76f6c3916959c847868ac342facf9b33fd0ed027e7a25efb",
+          "value": [
+            "workflow",
+            "missions",
+            "contrats",
+            "pouvoirs",
+            "constitution",
+            "os",
+            "remontee",
+            "neutralite",
+            "responsabilites",
+            "interfaces",
+            "offre",
+            "conservation",
+            "ancrage",
+            "sigma",
+            "attente",
+            "reprise",
+            "memoire",
+            "evolution",
+            "obligations",
+            "decisions",
+            "incidents",
+            "preuves",
+            "capacite"
+          ]
+        },
+        {
+          "engine": "CHAIN_ORGANS",
+          "path": "obsidia_p1_chain_organs_v1.py",
+          "name": "OPTIMISER",
+          "line": 17,
+          "ast_sha256": "2a1d00713e6af0427ca31edb6362e5ba7bf57853ad35d7d8bbff7238f563d103",
+          "value": [
+            "mesure",
+            "composition",
+            "gouvernee",
+            "conservation",
+            "sigma",
+            "attente",
+            "reprise"
+          ]
+        },
+        {
+          "engine": "CHAIN_ORGANS",
+          "path": "obsidia_p1_chain_organs_v1.py",
+          "name": "CONSTRUIRE_AVANT",
+          "line": 18,
+          "ast_sha256": "9f02ffcbc9d5ed5122ffa35d0387e1dded7d1af4776608cafa091c4f435ff2ca",
+          "value": [
+            "traduction",
+            "composition",
+            "workflow",
+            "contrats",
+            "constitution"
+          ]
+        },
+        {
+          "engine": "CHAIN_ORGANS",
+          "path": "obsidia_p1_chain_organs_v1.py",
+          "name": "CONSTRUIRE_APRES",
+          "line": 19,
+          "ast_sha256": "8dd0bdf407c06120527b8a0a1741989542a50e7d4549ae218f34f1fa537e8310",
+          "value": [
+            "gouvernee",
+            "responsabilites",
+            "sigma",
+            "attente",
+            "reprise",
+            "memoire"
+          ]
+        },
+        {
+          "engine": "CHAIN_ORGANS",
+          "path": "obsidia_p1_chain_organs_v1.py",
+          "name": "INACTIF",
+          "line": 20,
+          "ast_sha256": "4985508a061b615cfa4f2d1bd0a853d17cdb20cc4b1ad41feba3ac7c5f28abda",
+          "value": "raise NotImplementedError(\"cible de laboratoire\")\n"
+        },
+        {
+          "engine": "CHAIN_ORGANS",
+          "path": "obsidia_p1_chain_organs_v1.py",
+          "name": "_BANC",
+          "line": 99,
+          "ast_sha256": "a168064d684bc8a89be7831aca3cc450aa83eab2677acf9ba8a12d9f675196e9",
+          "value": "\nimport sys as _s, time as _t, tracemalloc as _m\n_SOURCES = %r\n_CAS = %r\ndef _espace(src):\n    d = {\"__name__\": \"candidat\"}\n    exec(compile(src, \"candidat\", \"exec\"), d)\n    return d\ndef p1_mesurer(tours=31, cible_ns=4000000):\n    e = [_espace(s) for s in _SOURCES]\n    c = [compile(x, \"cas\", \"eval\") for x in _CAS]\n    def passe(d):\n        for x in c:\n            eval(x, d)\n    identiques = [repr(eval(x, e[0])) for x in c] == [repr(eval(x, e[1])) for x in c]\n    n = 1\n    while True:\n        a = _t.perf_counter_ns()\n        for _ in range(n): passe(e[0])\n        if _t.perf_counter_ns() - a >= cible_ns or n >= 1 << 20: break\n        n *= 2\n    durees = [[], []]\n    for i in range(tours):\n        for k in ((0, 1) if i %% 2 == 0 else (1, 0)):\n            a = _t.perf_counter_ns()\n            for _ in range(n): passe(e[k])\n            durees[k].append((_t.perf_counter_ns() - a) / n)\n    memoire = []\n    for d in e:\n        passe(d); _m.start(); passe(d); memoire.append(_m.get_traced_memory()[1]); _m.stop()\n    pas = []\n    for d in e:\n        compte = [0]\n        def suivre(f, quoi, arg):\n            f.f_trace_opcodes = True\n            if quoi == \"opcode\": compte[0] += 1\n            return suivre\n        for _ in range(2):                                             # le premier passage active le suivi des opérations ; seul le second est compté\n            compte[0] = 0\n            _s.settrace(suivre); passe(d); _s.settrace(None)\n        pas.append(compte[0])\n    return {\"identiques\": identiques, \"repetitions\": n, \"durees_ns\": durees, \"memoire_octets\": memoire, \"instructions_executees\": pas}\n"
+        },
+        {
+          "engine": "CHAIN_ORGANS",
+          "path": "obsidia_p1_chain_organs_v1.py",
+          "name": "ETAPES_CONSTRUCTION",
+          "line": 210,
+          "ast_sha256": "ef5b42077e9d4ece0b7376e592b05b674201e03bf6a498da4b33402a7f9320e5",
+          "value": [
+            [
+              "traduire",
+              []
+            ],
+            [
+              "composer",
+              [
+                "traduire"
+              ]
+            ],
+            [
+              "construire",
+              [
+                "composer"
+              ]
+            ],
+            [
+              "qualifier",
+              [
+                "construire"
+              ]
+            ],
+            [
+              "relire",
+              [
+                "qualifier"
+              ]
+            ]
+          ]
+        }
+      ],
+      "dynamic_declarations": [],
+      "source": "\"\"\"Branchement des organes natifs (obsidia_p1_native_organs_v1) dans les chaînes GOUVERNER / OPTIMISER / CONSTRUIRE, et contre-épreuves (P1-METADATA-03).\n\nNON SOUVERAIN. Un organe BLOQUANT qui refuse arrête la chaîne ; un organe CONSULTATIF ajoute ses signalements au dossier de relecture, rien d'autre.\nLes données viennent du travail présenté à la chaîne ; le contexte complémentaire de l'exemple est synthétique et le dit.\n\"\"\"\nfrom __future__ import annotations\n\nimport ast\nimport json\nimport uuid\nfrom pathlib import Path\n\nimport obsidia_p1_native_organs_v1 as N\n\nGOUVERNER = (\"workflow\", \"missions\", \"contrats\", \"pouvoirs\", \"constitution\", \"os\", \"remontee\", \"neutralite\", \"responsabilites\", \"interfaces\", \"offre\", \"conservation\", \"ancrage\", \"sigma\", \"attente\", \"reprise\", \"memoire\",\n             \"evolution\", \"obligations\", \"decisions\", \"incidents\", \"preuves\", \"capacite\")       # les six derniers n'agissent que si le contexte fournit la matière (obsidia_p1_governance_depth_v1)\nOPTIMISER = (\"mesure\", \"composition\", \"gouvernee\", \"conservation\", \"sigma\", \"attente\", \"reprise\")\nCONSTRUIRE_AVANT = (\"traduction\", \"composition\", \"workflow\", \"contrats\", \"constitution\")\nCONSTRUIRE_APRES = (\"gouvernee\", \"responsabilites\", \"sigma\", \"attente\", \"reprise\", \"memoire\")\nINACTIF = 'raise NotImplementedError(\"cible de laboratoire\")\\n'\n\n\ndef contexte(chemin: Path | None = None) -> dict:\n    return json.loads(Path(chemin or N.CONTEXTE).read_text(encoding=\"utf-8\"))\n\n\ndef _travail(ctx: dict, *a) -> dict:\n    t = N.unite_de_travail(*a)\n    if ctx.get(\"apres_travail\"):                                           # contre-épreuves : altération réelle du dépôt de laboratoire\n        ctx[\"apres_travail\"](t)\n    return t\n\n\ndef _faits(etapes: list[dict]) -> str:\n    return \"PASS\" if all(e.get(\"conforme\", True) for e in etapes) else \"FAIL\"\n\n\ndef _suite(etapes, *, veut, travail, sujet, contrat, objectif, base, ctx, session, tests, touches, manques, relations, precedent) -> None:\n    \"\"\"Fin commune des trois chaînes : Sigma observe les faits réunis, le travail est suspendu, le point de reprise et la mémoire sont écrits.\"\"\"\n    if veut(\"sigma\"):\n        etapes.append(N.sigma_consultatif(N.etat_sigma(session=session, objectif=objectif, manifeste=N._sha(sujet), perimetre=[travail[\"cible\"]] if travail else [], touches=touches, tests=tests, portes=_faits(etapes), travail=travail, manques=manques)))\n    if veut(\"attente\"):\n        etapes.append(N.suspendre_et_reprendre(travail, \"Autorisez-vous la suite de : \" + objectif + \" ?\", [\"dossier:\" + N._sha(sujet)[:16]]))\n    if veut(\"reprise\"):\n        etapes.append(N.point_de_reprise(contrat, {e[\"etape\"]: e[\"statut\"] for e in etapes}, sujet, base))\n        if precedent:\n            etapes.append(N.point_de_reprise(contrat, None, sujet, base, precedent))\n    if veut(\"memoire\"):\n        etapes.append(N.memoire_fractale(session, relations, base, ctx.get(\"apres_persistance\")))\n\n\n# ───────────── GOUVERNER ─────────────\ndef gouverner(org: dict, *, ctx: dict, base: Path, at: str, manques: list[str], choix=None, precedent: dict | None = None, travail: dict | None = None) -> list[dict]:\n    veut = lambda n: n in (choix or GOUVERNER)  # noqa: E731\n    ac, mi, et = org[\"actor_assignment_extension\"], org[\"mission_extension\"], []\n    indisponibles = sorted({o[\"resource_ref\"] for o in mi[\"resource_observations\"] if \"UNAVAILABLE\" in str(o.get(\"status\"))})\n    contrats = [N.contrat_mission(m[\"mission_ref\"], str(m[\"objective_ref\"]), m[\"task_refs\"], m[\"resource_refs\"], m.get(\"provenance_refs\") or m[\"evidence_refs\"], (m[\"candidate_actor_refs\"] or [\"agent:aucun\"])[0], m.get(\"effect_policy\", \"NO_CLIENT_REAL_EFFECT\")) for m in mi[\"missions\"]]\n    demandes = {m[\"mission_ref\"]: sorted({r for t in mi[\"tasks\"] if t[\"mission_ref\"] == m[\"mission_ref\"] for r in t[\"resource_refs\"]}) for m in mi[\"missions\"]}\n    if veut(\"workflow\"):\n        et.append(N.workflow_organisation(org, base))\n    if veut(\"missions\"):\n        e, _ = N.dossiers_missions(org, at)\n        et.append(e)\n        manques = manques + [\"TACHES_BLOQUEES:\" + k for k in e[\"taches_bloquees\"]]\n    if veut(\"contrats\"):\n        et += N.contrats_et_ressources(contrats, indisponibles, demandes)\n    if veut(\"pouvoirs\"):\n        et += N.pouvoirs(ctx, org)\n    if veut(\"constitution\"):\n        et.append(N.constitution(ctx, \"operation:gouverner\"))\n    if veut(\"os\"):\n        et.append(N.couches_os(ctx))\n    if veut(\"remontee\"):\n        et.append(N.remontee_externe(ctx))\n    if veut(\"neutralite\"):\n        et.append(N.neutralite(ctx))\n    if veut(\"responsabilites\"):\n        et.append(N.responsabilites([{\"actor_ref\": a[\"actor_ref\"], \"causal_role\": \",\".join(a[\"responsibility_refs\"]) or a[\"function_ref\"], \"evidence_refs\": a[\"evidence_refs\"]} for a in ac[\"assignments\"]]))\n    if veut(\"interfaces\"):\n        et.append(N.interface_gouvernee(ctx.get(\"racine_interfaces\") or N.RUNTIME))\n    if veut(\"offre\"):\n        et.append(N.offre(ctx[\"offre\"]))\n    if veut(\"conservation\"):\n        et.append(N.conservation(ctx[\"sources_protegees\"], N.REPO))\n    if veut(\"ancrage\") and ctx.get(\"temoin\"):\n        et.append(N.ancrage(ctx[\"temoin\"], N._sha(org), ctx[\"temoin\"][\"compteur_local\"]))\n    if any(ctx.get(k) for k in (\"periode_precedente\", \"decisions_internes\", \"departs\", \"incidents\", \"capacite\")):\n        import obsidia_p1_governance_depth_v1 as D\n        et += D.durer(org, ctx=ctx, base=base, at=at, veut=veut)\n    if travail is None and (veut(\"sigma\") or veut(\"attente\")):\n        travail = _travail(ctx, base, \"gouverner-\" + uuid.uuid4().hex[:8], \"gouverner l'organisation\", \"organisation.json\", json.dumps(org, sort_keys=True))\n    preuves = {m[\"mission_ref\"]: (m[\"evidence_refs\"] or [\"evidence:aucune\"])[0] for m in mi[\"missions\"]}\n    _suite(et, veut=veut, travail=travail, sujet=org, contrat=contrats[0] if contrats else {}, objectif=\"gouverner l'organisation\", base=base, ctx=ctx, session=\"gouverner-\" + N._sha(org)[:12], tests=_faits(et), touches=[], manques=manques,\n           relations=[f\"{d['from_task_ref']},{d['to_task_ref']},DIRECT,STRONG,{preuves[d['mission_ref']]}\" for d in mi[\"dependencies\"]] or [f\"{mi['missions'][0]['mission_ref']},{mi['organization_id']},DIRECT,STRONG,{preuves[mi['missions'][0]['mission_ref']]}\"], precedent=precedent)\n    return et\n\n\n# ───────────── OPTIMISER : mesures réelles, confinées ─────────────\n_BANC = '''\nimport sys as _s, time as _t, tracemalloc as _m\n_SOURCES = %r\n_CAS = %r\ndef _espace(src):\n    d = {\"__name__\": \"candidat\"}\n    exec(compile(src, \"candidat\", \"exec\"), d)\n    return d\ndef p1_mesurer(tours=31, cible_ns=4000000):\n    e = [_espace(s) for s in _SOURCES]\n    c = [compile(x, \"cas\", \"eval\") for x in _CAS]\n    def passe(d):\n        for x in c:\n            eval(x, d)\n    identiques = [repr(eval(x, e[0])) for x in c] == [repr(eval(x, e[1])) for x in c]\n    n = 1\n    while True:\n        a = _t.perf_counter_ns()\n        for _ in range(n): passe(e[0])\n        if _t.perf_counter_ns() - a >= cible_ns or n >= 1 << 20: break\n        n *= 2\n    durees = [[], []]\n    for i in range(tours):\n        for k in ((0, 1) if i %% 2 == 0 else (1, 0)):\n            a = _t.perf_counter_ns()\n            for _ in range(n): passe(e[k])\n            durees[k].append((_t.perf_counter_ns() - a) / n)\n    memoire = []\n    for d in e:\n        passe(d); _m.start(); passe(d); memoire.append(_m.get_traced_memory()[1]); _m.stop()\n    pas = []\n    for d in e:\n        compte = [0]\n        def suivre(f, quoi, arg):\n            f.f_trace_opcodes = True\n            if quoi == \"opcode\": compte[0] += 1\n            return suivre\n        for _ in range(2):                                             # le premier passage active le suivi des opérations ; seul le second est compté\n            compte[0] = 0\n            _s.settrace(suivre); passe(d); _s.settrace(None)\n        pas.append(compte[0])\n    return {\"identiques\": identiques, \"repetitions\": n, \"durees_ns\": durees, \"memoire_octets\": memoire, \"instructions_executees\": pas}\n'''\n\n\ndef complexite(source: str) -> int:\n    \"\"\"Complexité cyclomatique : un point par branche, boucle, garde ou opérateur booléen.\"\"\"\n    b = (ast.If, ast.For, ast.While, ast.IfExp, ast.ExceptHandler, ast.comprehension, ast.Assert)\n    t = ast.parse(source)\n    return sum(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(t)) + sum(isinstance(n, b) for n in ast.walk(t)) + sum(len(n.values) - 1 for n in ast.walk(t) if isinstance(n, ast.BoolOp))\n\n\ndef _verdict(a: float, b: float, seuil: float, victoires: float | None = None) -> str:\n    if b <= a * (1 - seuil) and (victoires is None or victoires >= 0.9):\n        return \"AMELIORATION_MESUREE\"\n    if b >= a * (1 + seuil) and (victoires is None or victoires <= 0.1):\n        return \"REGRESSION_MESUREE\"\n    return \"NON_CONCLUANT\"\n\n\ndef mesurer(avant: str, apres: str, cas: list, tester, exiger: str | None = None) -> dict:\n    \"\"\"Durée, pic de mémoire et instructions exécutées des deux versions sur les mêmes cas, dans le bac à sable confiné. La taille du code n'entre dans aucun verdict de vitesse.\"\"\"\n    from statistics import median\n    dims = {\"complexite\": {\"avant\": complexite(avant), \"apres\": complexite(apres)}}\n    dims[\"complexite\"][\"verdict\"] = _verdict(dims[\"complexite\"][\"avant\"], dims[\"complexite\"][\"apres\"], 1e-9)\n    raisons = []\n    expr = [c[\"expression\"] for c in cas or [] if \"attendu\" in c]\n    if expr and tester:\n        r = tester(_BANC % ([avant, apres], expr), [{\"nom\": \"banc\", \"expression\": \"p1_mesurer()\", \"attendu\": None}])\n        detail = (r.get(\"results\") or [{}])[0].get(\"detail\", \"\")\n        if \" OBTENU \" in detail:\n            m = json.loads(detail.split(\" OBTENU \", 1)[1])\n            a, b = m[\"durees_ns\"]\n            victoires = sum(y < x for x, y in zip(a, b)) / len(a)\n            dims[\"duree\"] = {\"avant\": round(median(a)), \"apres\": round(median(b)), \"unite\": \"ns par passage de tous les cas (médiane)\", \"tours\": len(a), \"tours_gagnes\": round(victoires, 2), \"verdict\": _verdict(median(a), median(b), 0.03, victoires)}\n            dims[\"memoire\"] = {\"avant\": m[\"memoire_octets\"][0], \"apres\": m[\"memoire_octets\"][1], \"unite\": \"octets (pic alloué)\", \"verdict\": _verdict(*m[\"memoire_octets\"], 0.05)}\n            dims[\"instructions_executees\"] = {\"avant\": m[\"instructions_executees\"][0], \"apres\": m[\"instructions_executees\"][1], \"unite\": \"opérations de la machine virtuelle\", \"verdict\": _verdict(*m[\"instructions_executees\"], 1e-9)}\n            if min(m[\"instructions_executees\"]) <= 0:\n                dims[\"instructions_executees\"][\"verdict\"] = \"NON_MESURE\"\n            if not m[\"identiques\"]:\n                raisons.append(\"RESULTATS_DIFFERENTS_SUR_LES_CAS\")\n        else:\n            raisons.append(\"BANC_SANS_RESULTAT:\" + str(r.get(\"status\")) + \":\" + str(r.get(\"load_error\") or detail or r.get(\"stderr\") or \"\")[:160])\n    else:\n        raisons.append(\"DUREE_ET_MEMOIRE_NON_MESUREES:cas confinés requis\")\n    if exiger and dims.get(exiger, {}).get(\"verdict\") != \"AMELIORATION_MESUREE\":\n        raisons.append(f\"GAIN_EXIGE_NON_DEMONTRE:{exiger}={dims.get(exiger, {}).get('verdict', 'NON_MESURE')}\")\n    bloque = any(x.startswith((\"RESULTATS\", \"GAIN\", \"BANC\")) for x in raisons)\n    return N._e(\"MESURER L'EXECUTION\", \"REFUS\" if bloque else \" · \".join(f\"{k} {v['verdict']}\" for k, v in dims.items()), \"bac à sable confiné + bilan BUILD08\", \"run_sandbox_tests\", not bloque, \"BLOQUANTE\" if exiger or bloque else \"CONSULTATIVE\",\n                mesures=dims, raisons=raisons, signalements=[f\"{k}:{v['verdict']}\" for k, v in dims.items() if v[\"verdict\"] == \"REGRESSION_MESUREE\"], limite=\"valable pour ces cas, sur ce poste ; pas une garantie générale\")\n\n\ndef optimiser(avant: str, apres: str, *, objectif: str, cas, tester, exiger, ctx: dict, base: Path, porte: dict, tests: str, choix=None, precedent=None) -> list[dict]:\n    veut = lambda n: n in (choix or OPTIMISER)  # noqa: E731\n    et, nom, cible = [], \"optimiser-\" + uuid.uuid4().hex[:8], \"periphery/agents/p1_lab_optimise.py\"\n    if veut(\"mesure\"):\n        et.append(mesurer(avant, apres, cas, tester, exiger))\n    if veut(\"composition\"):\n        et.append(N.composition(apres))\n    travail = _travail(ctx, base, nom, objectif, cible, avant) if any(map(veut, (\"gouvernee\", \"sigma\", \"attente\"))) else None\n    if veut(\"gouvernee\"):\n        et += N.preparation_gouvernee(travail, apres, objectif, porte)\n    if veut(\"conservation\"):\n        et.append(N.conservation(ctx[\"sources_protegees\"], N.REPO))\n    sujet = [avant, apres]\n    _suite(et, veut=veut, travail=travail, sujet=sujet, contrat=N.contrat_mission(\"mission:\" + nom[:9] + \"-\" + N._sha(sujet)[:8], objectif, [cible], [\"bac-a-sable:wsl\"], [\"p1:avant\", \"p1:apres\"]), objectif=objectif, base=base, ctx=ctx, session=\"optimiser-\" + N._sha(sujet)[:12],\n           tests=tests, touches=[], manques=[s for e in et if e[\"influence\"] == \"CONSULTATIVE\" for s in e.get(\"signalements\", [])], relations=[\"p1:apres,p1:avant,DIRECT,STRONG,evidence:\" + N._sha(sujet)[:12]], precedent=precedent)\n    return et\n\n\n# ───────────── CONSTRUIRE ─────────────\nETAPES_CONSTRUCTION = ((\"traduire\", ()), (\"composer\", (\"traduire\",)), (\"construire\", (\"composer\",)), (\"qualifier\", (\"construire\",)), (\"relire\", (\"qualifier\",)))\n\n\ndef _contrat_construction(besoin: dict) -> dict:\n    return N.contrat_mission(\"mission:construire-\" + besoin[\"nom\"], besoin[\"objectif\"], [besoin[\"cible\"]], besoin.get(\"ressources\", [\"bac-a-sable:wsl\"]), besoin.get(\"sources\", [\"p1:besoin\"]))\n\n\ndef construire_avant(besoin: dict, *, ctx: dict, base: Path, choix=None) -> list[dict]:\n    \"\"\"Avant toute construction : un refus ici empêche Obsidure d'être sollicité.\"\"\"\n    veut = lambda n: n in (choix or CONSTRUIRE_AVANT)  # noqa: E731\n    et = []\n    if veut(\"traduction\") and besoin.get(\"traduction_domaine\"):\n        t = besoin[\"traduction_domaine\"]\n        et.append(N.traduction_produit(t[\"demande\"], t[\"contrat\"], t[\"contexte\"]))\n    if veut(\"composition\"):\n        et.append(N.composition(besoin[\"source\"], besoin.get(\"representation_cible\", \"IR_VALUE\")))\n    if veut(\"workflow\"):\n        plan = besoin.get(\"workflow\") or [[n, list(d)] for n, d in ETAPES_CONSTRUCTION]\n        et.append(N.workflow(\"construire:\" + besoin[\"nom\"], [{\"id\": n, \"label\": n, \"assignment_state\": \"DECLARED\"} for n, _ in plan], [(d, n) for n, ds in plan for d in ds], base))\n    if veut(\"contrats\"):\n        c = _contrat_construction(besoin)\n        et += N.contrats_et_ressources([c], besoin.get(\"ressources_indisponibles\", []), {c[\"mission_id\"]: c[\"resources\"]})\n    if veut(\"constitution\"):\n        et.append(N.constitution({\"dispositions\": besoin.get(\"dispositions\", ctx[\"dispositions\"])}, \"operation:construire\"))\n    return et\n\n\ndef construire_apres(besoin: dict, *, ctx: dict, base: Path, porte: dict, preparation: dict, choix=None, precedent=None, apres_preparation=None) -> list[dict]:\n    veut = lambda n: n in (choix or CONSTRUIRE_APRES)  # noqa: E731\n    et, nom = [], \"construire-\" + uuid.uuid4().hex[:8]\n    travail = _travail(ctx, base, nom, besoin[\"objectif\"], besoin[\"cible\"], INACTIF) if any(map(veut, (\"gouvernee\", \"sigma\", \"attente\"))) else None\n    if veut(\"gouvernee\"):\n        et += N.preparation_gouvernee(travail, besoin[\"source\"], besoin[\"objectif\"], porte, apres_preparation=apres_preparation, couche=besoin.get(\"couche\", \"OS0\"))\n    if veut(\"responsabilites\"):\n        et.append(N.responsabilites([{\"actor_ref\": \"p1:obsidure\", \"causal_role\": \"CANDIDATE_BUILDER\", \"evidence_refs\": [\"candidate:\" + str(preparation.get(\"candidate_sha256\"))]},\n                                     {\"actor_ref\": \"p1:bac-a-sable\", \"causal_role\": \"TEST_EXECUTOR\", \"evidence_refs\": [\"tests:\" + str(preparation.get(\"bac_a_sable\"))]}]))\n    _suite(et, veut=veut, travail=travail, sujet=besoin, contrat=_contrat_construction(besoin), objectif=besoin[\"objectif\"], base=base, ctx=ctx, session=\"construire-\" + N._sha(besoin)[:12], tests=\"PASS\" if preparation.get(\"bac_a_sable\") == \"ALL_PASS\" else \"FAIL\",\n           touches=[], manques=[], relations=[f\"p1:candidat,p1:besoin,DIRECT,STRONG,evidence:{str(preparation.get('candidate_sha256'))[:16]}\"], precedent=precedent)\n    return et\n"
+    }
+  ],
+  "missing": [
+    {
+      "filename": "obsidia_p1_native_reunification_v1.py",
+      "role": "NATIVE_REUNIFICATION",
+      "status": "NOT_FOUND_IN_LOCAL_INDEX"
+    }
+  ],
+  "execution_performed": false,
+  "source_preservation": true
+}
