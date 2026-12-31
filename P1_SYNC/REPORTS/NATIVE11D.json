@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "release": "HOLD",
+  "checks": [
+    "disk",
+    "native11c_present",
+    "target_absent",
+    "no_collision",
+    "fresh_native08",
+    "legacy_acquisition_created",
+    "dependency_policy_active",
+    "all_producers_dependency_bound",
+    "dependency_fingerprints_deterministic",
+    "static_dependency_scope_explicit",
+    "old_generation_invalidated",
+    "stale_acquisition_refused",
+    "migration_recalculates_all_nodes",
+    "new_acquisition_persisted",
+    "historical_generation_preserved",
+    "historical_acquisition_preserved",
+    "migrated_generation_current",
+    "new_policy_reuse_equivalent",
+    "manifest_change_invalidates_producers",
+    "manifest_change_invalidates_generation",
+    "original_manifest_restored",
+    "native_receipt_and_binding_consulted",
+    "receipt_not_promoted_to_authority",
+    "no_unconfined_fallback",
+    "confinement_result_honestly_classified",
+    "no_premature_frontier_closure",
+    "dependency_generation_survives_restart",
+    "release_hold_preserved",
+    "runtime_unchanged"
+  ],
+  "confinement_probe": {
+    "status": "LAB_CONFINEMENT_PROBE_PASS",
+    "native_result": {
+      "status": "ALL_PASS",
+      "load_error": null,
+      "results": [
+        {
+          "name": "positive",
+          "status": "PASS",
+          "detail": "",
+          "observation": "SEPAREE"
+        },
+        {
+          "name": "zero",
+          "status": "PASS",
+          "detail": "",
+          "observation": "SEPAREE"
+        },
+        {
+          "name": "negative",
+          "status": "PASS",
+          "detail": "",
+          "observation": "SEPAREE"
+        }
+      ],
+      "observation_separee_uniquement": true,
+      "cas_non_separes": [],
+      "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + groupe de contr\u00f4le (famille : m\u00e9moire 1 Go, 96 t\u00e2ches, un c\u0153ur) + prlimit + racine minimale en lecture seule (/usr seul, sans partage Windows), /tmp de 32 Mo + aucune capacit\u00e9 + appels syst\u00e8me sur liste d'autorisation + juge s\u00e9par\u00e9 du candidat ; PAS un confinement complet (noyau partag\u00e9)",
+      "limite_s": 15,
+      "candidat_sha256": "ef5a27225d03a7d641e088a59b05a7c587901ee4207caf6a5444bf3b61f2fb0a",
+      "cas_sha256": "12a70ef1f32e2a1f253736ea76bc4b9ac35ec77b35550d56974a14ebaeb8f10f"
+    },
+    "fixed_lab_candidate": true,
+    "candidate_sha256": "ef5a27225d03a7d641e088a59b05a7c587901ee4207caf6a5444bf3b61f2fb0a",
+    "separate_observation_required": true,
+    "unconfined_fallback": false,
+    "general_candidate_qualification": false,
+    "independent_security_qualification": false,
+    "authority": "NONE",
+    "release": "HOLD"
+  },
+  "operations": [
+    "patrimoine.acquis.actualiser",
+    "patrimoine.composition.actualite",
+    "patrimoine.dependances.politique.etat",
+    "patrimoine.integration.execution.etat",
+    "patrimoine.obsidure.confinement.qualifier",
+    "patrimoine.run.preuves.consulter"
+  ]
+}
