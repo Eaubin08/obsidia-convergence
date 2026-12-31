@@ -1,0 +1,1830 @@
+[
+  {
+    "automatic_activation": false,
+    "block": "C2_AGENTS",
+    "compilation": "PASS",
+    "dossier_ids": [
+      "215867c2bb3fcfe7452d40164866788b4a1ecb8cb3e7105a21bfb79163f93937",
+      "422696a73226fbc0e0f659bb2ecdc93e66168fd4ef837f0412d44978ba2d04c5",
+      "46a6258998a5e0a5436d77505c89bf1545e3e8b254d9bbcbf3bf84d58c00fbcc",
+      "61324c208da803323e92dc170d123a96fa410df5970d3d61c03f5cc71f927891",
+      "749cabd432850090f6655f5ad501379cc99f7892591ffd16da5b70ae389c718a",
+      "95b208faeae747e9962ce39eedec3c905addb1f3e84c42bb6441ade8e821d907"
+    ],
+    "exact_local_functions": 0,
+    "functions": [
+      {
+        "ast_sha256": "2ebad8dc0ae7f6f67f388150e328b38b842de5d10c1db092153de107db460748",
+        "calls": [
+          "''.join",
+          "text.lower",
+          "unicodedata.category",
+          "unicodedata.normalize"
+        ],
+        "line": 18,
+        "name": "_plain",
+        "signature": "text: str"
+      },
+      {
+        "ast_sha256": "aadca870debd6e47ea5a6cdf91b4be669889846ac52ffb23435eb932fb6c2c46",
+        "calls": [
+          "_plain",
+          "re.search"
+        ],
+        "line": 22,
+        "name": "pick_tool",
+        "signature": "message: str"
+      },
+      {
+        "ast_sha256": "fdf809d90c47e004b83e620db55e85df850c75e14c6fa3996695a6dff59f1c66",
+        "calls": [
+          "_plain",
+          "re.search"
+        ],
+        "line": 35,
+        "name": "_domain",
+        "signature": "message: str"
+      },
+      {
+        "ast_sha256": "f881e7420f41f96df8ad7bf0b605bb6b4854a8e4da00875fa099eca55d07c24a",
+        "calls": [
+          "float",
+          "found.group",
+          "re.search",
+          "re.sub",
+          "re.sub('\\\\s', '', found.group(1)).replace"
+        ],
+        "line": 46,
+        "name": "_amount",
+        "signature": "message: str"
+      },
+      {
+        "ast_sha256": "12cd684eac9cd2021d989794fb2eb48ea7e4dee04952bb2d6235d576049d550e",
+        "calls": [
+          "message.split",
+          "p.strip",
+          "re.split"
+        ],
+        "line": 56,
+        "name": "_items",
+        "signature": "message: str"
+      },
+      {
+        "ast_sha256": "4e29491893246238a51e946e4c8a37da350e606074a14285985fd75a79ac6681",
+        "calls": [
+          "' ; '.join",
+          "', '.join",
+          "(guard or {}).get",
+          "GATE_TEXT.get",
+          "_amount",
+          "_domain",
+          "_items",
+          "ask_chain",
+          "chain.get",
+          "d.split",
+          "details.append",
+          "f\"{gate} {r.get('reason_code') or ''}\".strip",
+          "len",
+          "pick_tool",
+          "r.get",
+          "run_capability",
+          "str",
+          "summary_text",
+          "worksites"
+        ],
+        "line": 61,
+        "name": "pilot",
+        "signature": "message: str, worksites: Callable[[], dict[str, Any]] | None=None"
+      }
+    ],
+    "git_blob": "261da650b68a9ba873e4b6f7d90a3449f45ed9c8",
+    "historical_path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/adapters/pilot_router_v16.py",
+    "historical_refs": [
+      "refs/heads/convergence/reunification-canonique-20261228",
+      "refs/heads/p1-product-engineering",
+      "refs/heads/ui-r02-extended",
+      "refs/heads/ui-r03-rust-workstation",
+      "refs/heads/ui-r04-refoundation",
+      "refs/heads/ui-r05-guidage",
+      "refs/heads/ui-r06-raccordement-p1",
+      "refs/heads/ui-r08-build01-workspace-foundation",
+      "refs/heads/ui-r08-build02-home-work-control",
+      "refs/heads/ui-r08-build03-multiproject-workspace",
+      "refs/heads/ui-r08-build04-agents-assistants-control",
+      "refs/heads/ui-r08-build05-project-organisation",
+      "refs/heads/ui-r08-build06-bis-stabilisation",
+      "refs/heads/ui-r08-build06-native-organs",
+      "refs/heads/ui-r08-build07-assisted-governance",
+      "refs/heads/ui-r08-build07-bis-stabilisation",
+      "refs/heads/ui-r08-build08-global-convergence",
+      "refs/heads/ui-r08-final-stabilisation",
+      "refs/remotes/origin/convergence/reunification-canonique-20261228",
+      "refs/remotes/origin/p1-product-engineering",
+      "refs/remotes/origin/ui-r02-extended",
+      "refs/remotes/origin/ui-r03-rust-workstation",
+      "refs/remotes/origin/ui-r04-refoundation",
+      "refs/remotes/origin/ui-r05-guidage",
+      "refs/remotes/origin/ui-r06-raccordement-p1",
+      "refs/remotes/origin/ui-r08-build01-workspace-foundation",
+      "refs/remotes/origin/ui-r08-build02-home-work-control",
+      "refs/remotes/origin/ui-r08-build03-multiproject-workspace",
+      "refs/remotes/origin/ui-r08-build04-agents-assistants-control",
+      "refs/remotes/origin/ui-r08-build05-project-organisation",
+      "refs/remotes/origin/ui-r08-build06-bis-stabilisation",
+      "refs/remotes/origin/ui-r08-build06-native-organs",
+      "refs/remotes/origin/ui-r08-build07-assisted-governance",
+      "refs/remotes/origin/ui-r08-build07-bis-stabilisation",
+      "refs/remotes/origin/ui-r08-build08-global-convergence",
+      "refs/remotes/origin/ui-r08-final-stabilisation"
+    ],
+    "import_execution": "NOT_PERFORMED",
+    "imports": [
+      {
+        "level": 0,
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "re",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "unicodedata",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "typing",
+        "names": [
+          "Any",
+          "Callable"
+        ]
+      },
+      {
+        "level": 1,
+        "module": "convergence_runner_v16",
+        "names": [
+          "ask_chain",
+          "run_capability"
+        ]
+      },
+      {
+        "level": 1,
+        "module": "worksites_v16",
+        "names": [
+          "summary_text"
+        ]
+      }
+    ],
+    "local_destination_exists": false,
+    "native_integration": "OPEN",
+    "native_owner": "UNRESOLVED",
+    "restored_path": "P1_SYNC\\RESTORATION\\NATIVE20CD\\C2_AGENTS\\261da650b68a9ba873e4b6f7d90a3449f45ed9c8\\apps\\p1_governance_console\\adapters\\pilot_router_v16.py",
+    "source_sha256": "ab4b3c78790c0d06eaef542ab597fe3e70ecc6c8c5ebefe855e6a6a8a932f68a",
+    "static_effect_indicators": [
+      "FILESYSTEM_MUTATION"
+    ]
+  },
+  {
+    "automatic_activation": false,
+    "block": "C2_AGENTS",
+    "compilation": "PASS",
+    "dossier_ids": [
+      "009bf0a4671ec4f45b79af7e485a3b2fb13db9426e0300ab46bb52c621421400",
+      "07bf6d0e729d159ee1c1bcc5d00244de5bd773c5114e1f380eb736e696c141c1",
+      "0def04fee605b57e9128e7edba312984b107b270436cc77436f4e0a8b06a519a",
+      "0eaa0d8eb5eb96f9b3c211edf2b06f5c54e85aedc2f8f01249c438dd3745ab3d",
+      "17903d167775998f4df88200f452476641642770bc3fa6cdc5b256079d20bf18",
+      "1ad6ce3daec6c9b98a5605b03b9c81d92ff188653ab43246f715002fe944b3a1",
+      "211eda10e79adf7c052ae9b7269b566606be6825810d45b7ffed22f35fbc9da0",
+      "2728f2c4383d2b286c61dd34ac530f66bf63ce381696e92ef2b333d61e54c8f9",
+      "2ece3a061562b62d79ad76ef6e46b55adec456f0f3c560fa366e7c8bdc0d8007",
+      "57b0300692654ba19897ec26c50b026d09f9a0db9f585f365ae468066ebb01f5",
+      "583e55d955fac4c1f116afdab755bdab4c803e2d1166e925111c39a635543692",
+      "5aa155d8402c2159d5ea07b1a6dbe110df4b3a47bb02fbf00dd973946dba5008",
+      "6221a17dfd185e3df73071f65d72238f8f778bd247a6658ac3121b2b201aa6ab",
+      "6e82c93ce627c506fa8b338fa1ae93ffe6d16cc9e87fbdebed56ba63295dd064",
+      "80f61222ede4e15d33fc2a729700856e47004a946602df1b73048f50972ca3c1",
+      "828bd1364173472ae0d62c15e69bdff8b113a91f86c9a20db50fb70ba6550859",
+      "8bde90e70cfc9d71b28da9d003c202f7c80e18683c65cb0c4125b06c35805854",
+      "bbec6dbc43bb65c6f07e90c14c321e359b4b951b73513f1a9c6c1e3dd8ea4b24",
+      "dac66735c471bea7b71ef72fbe26c68a5fe41ade7e4a1312581e2cf60388c63d",
+      "e0d9b5c23d00a6b61428dc2358ebd170098453fbd2cbb6375fe836e2eb2bab54",
+      "e2b9ea71eccea952451cdcf45cbd7383684d43957c00c2ed5a68c2dadac3abd3",
+      "e7d9bdb169a587ab881baba7d0d47a133ef0967a9cae4bd0115e31df68498af6",
+      "eedf15ead7935660ea765a9d27507d106839efa7c32a5ab070d81173556f2600",
+      "f513420492f96ac82ab5ef209e0febb961ee608df2e101ccdbdfe9b02fd2303a",
+      "fd3a6991aa758470e0aa06c9ffd4fef1ad616fb49742bbfe341886cbc915f956"
+    ],
+    "exact_local_functions": 0,
+    "functions": [
+      {
+        "ast_sha256": "6346365e36d8761c7c26dc3f4e0e620b92398c40e5e964f38d6077f909458879",
+        "calls": [
+          "_ASSIGN.sub",
+          "_SECRETS.sub"
+        ],
+        "line": 33,
+        "name": "redact",
+        "signature": "text: str"
+      },
+      {
+        "ast_sha256": "d021d86f8243a38c6bc87c12a5890e564c8d803666cd05eee13016532a6b91b5",
+        "calls": [
+          "isinstance",
+          "json.dumps",
+          "len",
+          "redact"
+        ],
+        "line": 37,
+        "name": "clip",
+        "signature": "value: Any, limit: int=MAX_TEXT"
+      },
+      {
+        "ast_sha256": "b542271426b9ba337317e5ab8b5c9bf0f0d9e834d917154dcac612ee61edede4",
+        "calls": [
+          "(d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp",
+          "d.replace",
+          "datetime.fromisoformat",
+          "float",
+          "isinstance",
+          "value.replace"
+        ],
+        "line": 43,
+        "name": "_ts",
+        "signature": "value: Any"
+      },
+      {
+        "ast_sha256": "2490c45ac04b0f0f9125b4211ff49b178f1bd9b75ab8da87e75429fea0faa3e8",
+        "calls": [
+          "isinstance",
+          "json.loads"
+        ],
+        "line": 55,
+        "name": "_json_lines",
+        "signature": "lines: Iterable[bytes]"
+      },
+      {
+        "ast_sha256": "cd7b329f0a7c93c8445714146f568491888f5d0f765cb2f3faff7e6182f23299",
+        "calls": [
+          "_json_lines",
+          "fh.read",
+          "fh.seek",
+          "first.splitlines",
+          "last.splitlines",
+          "list",
+          "max",
+          "path.open",
+          "path.stat"
+        ],
+        "line": 65,
+        "name": "_ends",
+        "signature": "path: Path, head: int=200000, tail: int=400000"
+      },
+      {
+        "ast_sha256": "449314876bb64a0d0147f248e299b31f64997be15a9fc020c7ff736acbee6327",
+        "calls": [
+          "' '.join",
+          "TEST_CMD.search",
+          "bool",
+          "clip",
+          "data.get",
+          "isinstance",
+          "json.loads",
+          "map",
+          "next",
+          "re.findall",
+          "str"
+        ],
+        "line": 78,
+        "name": "_tool",
+        "signature": "name: str, tool_input: Any, call_id: str=''"
+      },
+      {
+        "ast_sha256": "3cb06e1fed6fcf1fa1a56befce2ed1aeae0f0de48088821514a4fc0a44395258",
+        "calls": [
+          "'\\n'.join",
+          "(o.get('origin') or {}).get",
+          "_tool",
+          "_ts",
+          "b.get",
+          "bool",
+          "clip",
+          "dict",
+          "isinstance",
+          "m.get",
+          "o.get",
+          "out.append",
+          "out[0].update",
+          "str",
+          "str(b.get('text') or '').strip",
+          "str(b.get('thinking') or '').strip",
+          "x.get"
+        ],
+        "line": 94,
+        "name": "_claude",
+        "signature": "o: dict[str, Any]"
+      },
+      {
+        "ast_sha256": "a5da12d4c7a550f643f2a1a3de50fab7ca818a7057b91cedfbaa4a20acd2c121",
+        "calls": [
+          "'\\n'.join",
+          "_tool",
+          "_ts",
+          "bool",
+          "clip",
+          "code.group",
+          "dict",
+          "isinstance",
+          "json.dumps",
+          "o.get",
+          "p.get",
+          "re.search",
+          "s.get",
+          "str"
+        ],
+        "line": 130,
+        "name": "_codex",
+        "signature": "o: dict[str, Any]"
+      },
+      {
+        "ast_sha256": "314e4d54e3d47805d8f5038c16fa9edb40427e597f5681d85df733676b04f05b",
+        "calls": [
+          "_tool",
+          "_ts",
+          "c.get",
+          "clip",
+          "dict",
+          "isinstance",
+          "o.get",
+          "out.append",
+          "out[0].update",
+          "str"
+        ],
+        "line": 158,
+        "name": "_agy",
+        "signature": "o: dict[str, Any]"
+      },
+      {
+        "ast_sha256": "8bab39fd233e3a7f7e6da22cdd627c1050a61fecdfc81880affebc074bfb9221",
+        "calls": [
+          "_cards.get",
+          "build",
+          "dict",
+          "path.stat",
+          "str"
+        ],
+        "line": 190,
+        "name": "_cached",
+        "signature": "path: Path, build"
+      },
+      {
+        "ast_sha256": "b134e560443a46ff8d717f3b30cc5e1e89e5e3e567279c5d14085a0388c9c176",
+        "calls": [
+          "e['text'].lstrip",
+          "e['text'].lstrip().startswith",
+          "next",
+          "re.sub",
+          "re.sub('\\\\s+', ' ', e['text']).strip"
+        ],
+        "line": 207,
+        "name": "_first_text",
+        "signature": "events: list[dict[str, Any]], kind: str"
+      },
+      {
+        "ast_sha256": "722a8b1652249a1a4ffbedfbfe74802a5dd224604c5a9128a1687c028b4e7dac",
+        "calls": [
+          "_claude",
+          "_ends",
+          "_first_text",
+          "_ts",
+          "isinstance",
+          "latest",
+          "len",
+          "list",
+          "m.get",
+          "next",
+          "o.get",
+          "path.with_suffix",
+          "redact",
+          "reversed",
+          "str",
+          "subs.glob",
+          "subs.is_dir"
+        ],
+        "line": 211,
+        "name": "_claude_card",
+        "signature": "path: Path, st: os.stat_result"
+      },
+      {
+        "ast_sha256": "5d873e6f3f29edc96067901951a5e70c9d2c701a45a419516ba61bc254ca5602",
+        "calls": [
+          "_codex",
+          "_ends",
+          "_first_text",
+          "_ts",
+          "git.get",
+          "isinstance",
+          "json.dumps",
+          "m.group",
+          "meta.get",
+          "next",
+          "o.get",
+          "o['payload'].get",
+          "re.search",
+          "reversed",
+          "str"
+        ],
+        "line": 224,
+        "name": "_codex_card",
+        "signature": "path: Path, st: os.stat_result"
+      },
+      {
+        "ast_sha256": "d12cadf8c18445e0d8a21fdaf213db4597a29d19bb852cc3f605797bd6c61958",
+        "calls": [
+          "unquote",
+          "unquote(urlsplit(uri).path).lstrip",
+          "unquote(urlsplit(uri).path).lstrip('/').replace",
+          "uri.startswith",
+          "urlsplit"
+        ],
+        "line": 243,
+        "name": "_file_uri",
+        "signature": "uri: str"
+      },
+      {
+        "ast_sha256": "7784c77a6a9b2d6e45fb56f987e29c1b7ddcbab3acf13e33aaa08a70182fbfdd",
+        "calls": [
+          "_file_uri",
+          "_ts",
+          "con.close",
+          "con.execute",
+          "con.execute('select conversation_id,title,preview,step_count,last_modified_time,workspace_uris,status,agent_name,parent_conversation_id from conversation_summaries').fetchall",
+          "counts.get",
+          "db.as_posix",
+          "db.exists",
+          "out.append",
+          "path.exists",
+          "path.stat",
+          "re.findall",
+          "re.sub",
+          "redact",
+          "sqlite3.connect",
+          "str"
+        ],
+        "line": 248,
+        "name": "_agy_list",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "0859abfdfc63f690f90ec07e0e2cff536a670ed66a30bb46458ffaa2685b2feb",
+        "calls": [
+          "_live.update",
+          "getattr",
+          "isinstance",
+          "json.loads",
+          "r.stdout.decode",
+          "refresh",
+          "shutil.which",
+          "subprocess.run",
+          "threading.Thread",
+          "threading.Thread(target=refresh, daemon=True).start",
+          "time.time"
+        ],
+        "line": 280,
+        "name": "claude_live",
+        "signature": "max_age: float=20.0"
+      },
+      {
+        "ast_sha256": "b2ad34b8cca53dfd6ef0d38433c926a4e9042d198f9381f092405dc5341fa98e",
+        "calls": [
+          "_live.update",
+          "getattr",
+          "isinstance",
+          "json.loads",
+          "r.stdout.decode",
+          "shutil.which",
+          "subprocess.run",
+          "time.time"
+        ],
+        "line": 288,
+        "name": "claude_live.refresh",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "b3488616d7fe9a43ea292ac3780b04b6362dbfdb7f30ce6d31b7a67ee77ab831",
+        "calls": [
+          "CLAUDE.glob",
+          "CLAUDE.is_dir",
+          "CODEX.is_dir",
+          "CODEX.rglob",
+          "_agy_list",
+          "_cached",
+          "_ts",
+          "bool",
+          "by_id.get",
+          "by_id.items",
+          "c.get",
+          "c.update",
+          "cards.append",
+          "children.get",
+          "claude_live",
+          "dict",
+          "known.add",
+          "set",
+          "sorted",
+          "str",
+          "x.get"
+        ],
+        "line": 308,
+        "name": "list_sessions",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "61aaf602d1ed8431c5e410355b1c7d7a4febf6bfdd83d74dd682c50d0c84f22d",
+        "calls": [
+          "SAFE_ID.match",
+          "list_sessions",
+          "next"
+        ],
+        "line": 336,
+        "name": "find",
+        "signature": "tool: str, sid: str"
+      },
+      {
+        "ast_sha256": "af73c64a0ca581174935c2674d40ac75723b99bb0f1ab4cd4c9344160019c293",
+        "calls": [
+          "PARSERS[tool]",
+          "_json_lines",
+          "_logs.get",
+          "_logs.pop",
+          "_logs.values",
+          "fh.seek",
+          "len",
+          "line.endswith",
+          "min",
+          "path.open",
+          "path.stat",
+          "state['events'].append",
+          "str",
+          "sum",
+          "time.time"
+        ],
+        "line": 347,
+        "name": "read_log",
+        "signature": "path: Path, tool: str"
+      },
+      {
+        "ast_sha256": "3ad1cc5d5f81f1c3df00c48483eebe293a7deb9a79dcc371abe91119fa4c9acd",
+        "calls": [
+          "Path",
+          "SAFE_ID.match",
+          "card.get",
+          "path.exists",
+          "path.with_suffix",
+          "read_log"
+        ],
+        "line": 374,
+        "name": "session_log",
+        "signature": "card: dict[str, Any], subagent: str=''"
+      },
+      {
+        "ast_sha256": "fb07929dc492bd6a461b52112334156c77222f996aad4817710a20bac6793c7b",
+        "calls": [
+          "codex.get",
+          "e.get",
+          "int",
+          "last.get",
+          "len",
+          "list",
+          "models.get",
+          "out.update",
+          "s",
+          "seen.values",
+          "str",
+          "sum",
+          "total.get",
+          "u.get"
+        ],
+        "line": 385,
+        "name": "usage",
+        "signature": "events: list[dict[str, Any]]"
+      },
+      {
+        "ast_sha256": "284ffe4a11534ed21106734916d995b2f7758fb524ea7f4fb980e3aaa53ede7d",
+        "calls": [
+          "(res or {}).get",
+          "bool",
+          "dict",
+          "e.get",
+          "files.setdefault",
+          "files.values",
+          "last",
+          "len",
+          "next",
+          "res.get",
+          "results.get",
+          "reversed",
+          "skills.get",
+          "skills.items",
+          "sorted",
+          "sum",
+          "tests.append",
+          "tools.items",
+          "tools.setdefault",
+          "usage"
+        ],
+        "line": 411,
+        "name": "digest",
+        "signature": "events: list[dict[str, Any]]"
+      },
+      {
+        "ast_sha256": "de11cee5060d62c1e9199291b31fbf3f4a0a50dc7cd372020327153f47e8e374",
+        "calls": [
+          "Path",
+          "Path(card['path']).with_suffix",
+          "_ends",
+          "_ts",
+          "c.get",
+          "card.get",
+          "folder.glob",
+          "folder.is_dir",
+          "json.loads",
+          "list_sessions",
+          "meta.get",
+          "next",
+          "o.get",
+          "out.append",
+          "p.stat",
+          "p.stem.removeprefix",
+          "p.with_suffix",
+          "p.with_suffix('.meta.json').read_text",
+          "redact",
+          "sorted",
+          "str"
+        ],
+        "line": 438,
+        "name": "subagents",
+        "signature": "card: dict[str, Any]"
+      },
+      {
+        "ast_sha256": "3ccc4d4bdd90bcadc905b841d252221f59d0ddc365d23747167b781c28db1608",
+        "calls": [
+          "c.get",
+          "found.append",
+          "len",
+          "list_sessions",
+          "min",
+          "os.path.abspath",
+          "os.path.normcase"
+        ],
+        "line": 454,
+        "name": "discover_native_id",
+        "signature": "tool: str, cwd: str, since: float, taken: set[str]"
+      }
+    ],
+    "git_blob": "83abf6cc42cb96036e09f9df18a62db44e91ed38",
+    "historical_path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/backend/workstation/agents.py",
+    "historical_refs": [
+      "refs/heads/convergence/reunification-canonique-20261228",
+      "refs/heads/ui-r02-extended",
+      "refs/heads/ui-r03-rust-workstation",
+      "refs/heads/ui-r04-refoundation",
+      "refs/heads/ui-r05-guidage",
+      "refs/heads/ui-r06-raccordement-p1",
+      "refs/heads/ui-r08-build01-workspace-foundation",
+      "refs/heads/ui-r08-build02-home-work-control",
+      "refs/heads/ui-r08-build03-multiproject-workspace",
+      "refs/heads/ui-r08-build04-agents-assistants-control",
+      "refs/heads/ui-r08-build05-project-organisation",
+      "refs/heads/ui-r08-build06-bis-stabilisation",
+      "refs/heads/ui-r08-build06-native-organs",
+      "refs/heads/ui-r08-build07-assisted-governance",
+      "refs/heads/ui-r08-build07-bis-stabilisation",
+      "refs/heads/ui-r08-build08-global-convergence",
+      "refs/heads/ui-r08-final-stabilisation",
+      "refs/remotes/origin/convergence/reunification-canonique-20261228",
+      "refs/remotes/origin/ui-r02-extended",
+      "refs/remotes/origin/ui-r03-rust-workstation",
+      "refs/remotes/origin/ui-r04-refoundation",
+      "refs/remotes/origin/ui-r05-guidage",
+      "refs/remotes/origin/ui-r06-raccordement-p1",
+      "refs/remotes/origin/ui-r08-build01-workspace-foundation",
+      "refs/remotes/origin/ui-r08-build02-home-work-control",
+      "refs/remotes/origin/ui-r08-build03-multiproject-workspace",
+      "refs/remotes/origin/ui-r08-build04-agents-assistants-control",
+      "refs/remotes/origin/ui-r08-build05-project-organisation",
+      "refs/remotes/origin/ui-r08-build06-bis-stabilisation",
+      "refs/remotes/origin/ui-r08-build06-native-organs",
+      "refs/remotes/origin/ui-r08-build07-assisted-governance",
+      "refs/remotes/origin/ui-r08-build07-bis-stabilisation",
+      "refs/remotes/origin/ui-r08-build08-global-convergence",
+      "refs/remotes/origin/ui-r08-final-stabilisation"
+    ],
+    "import_execution": "NOT_PERFORMED",
+    "imports": [
+      {
+        "level": 0,
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "json",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "os",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "re",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "shutil",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "sqlite3",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "subprocess",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "threading",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "time",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timezone"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "typing",
+        "names": [
+          "Any",
+          "Iterable"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "urllib.parse",
+        "names": [
+          "unquote",
+          "urlsplit"
+        ]
+      }
+    ],
+    "local_destination_exists": false,
+    "native_integration": "OPEN",
+    "native_owner": "UNRESOLVED",
+    "restored_path": "P1_SYNC\\RESTORATION\\NATIVE20CD\\C2_AGENTS\\83abf6cc42cb96036e09f9df18a62db44e91ed38\\apps\\p1_governance_console\\backend\\workstation\\agents.py",
+    "source_sha256": "33757e8ceaa3178d4c6db024fb5881b2b4a8b94de0300255e9932b1cb2443cc1",
+    "static_effect_indicators": [
+      "DYNAMIC_EXECUTION",
+      "FILESYSTEM_MUTATION",
+      "PROCESS_CONTROL",
+      "PROCESS_EXECUTION"
+    ]
+  },
+  {
+    "automatic_activation": false,
+    "block": "C1_RESOURCES",
+    "compilation": "PASS",
+    "dossier_ids": [
+      "08a3f1366a29e54806d340cd3de34431a8371bd089fce1749322f94ca6d21967",
+      "114eaa9092bf9049fa27a7aa4b2474dfe8634863eefd312d059f1599a18b658d",
+      "2e9574fad45c6cf1dd4e3801e0d83b15ae41268d2ab5cce623e52ab9d570338b",
+      "343559b660a2970ba620578ce03e62f6534a1e85d731c18ecf08026d45d4a0db",
+      "37f1cb44894d87849daf1e529249b38ab1542518213160e3fb019c5f54c50884",
+      "4b1c2cb6e0e9564c677e0114d17df9ea85af7403029d16db0d4df89e96f74dfc",
+      "581b93b2c9314079873fbe11cf64bcff3a942f761b920b1f64a8bc0a1f505929",
+      "603d9f6c6784dbad1c2e9f1f3a9634f7be2925bdbef13c2f06570c539901fde9",
+      "60ceac788815c26d7aad72ddac14db1ddb59a7838fe805912bca7a491c2ce3f1",
+      "63327725afc6b5ace838c69ead255e479ea1ae9a68ada9672d19963bfa9288c6",
+      "770928adaa77696a175ca77a501226279a0e7614b522cd2f2420789b2d016c7e",
+      "972a43a48931fe7d278f31266fe936d7ecfdbf358625e6376e733e4e684d576a",
+      "e4ff2f1ed343a7099a5a42c390b98dab9c8af6f12c65b4e0a049ffb91298340f",
+      "efec02b0e04d90b96754e7afde022ef99fa2f9d02e948356de3097cdbd6c7892"
+    ],
+    "exact_local_functions": 0,
+    "functions": [
+      {
+        "ast_sha256": "e78f342c2ea1072a3969f290b039bc1c004645e30e76317ad26b760c60c7421b",
+        "calls": [
+          "(out or err).splitlines",
+          "ThreadPoolExecutor",
+          "_versions.update",
+          "dict",
+          "machine.run",
+          "next",
+          "pool.map",
+          "shutil.which",
+          "time.time",
+          "x.strip"
+        ],
+        "line": 39,
+        "name": "_refresh_versions",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "15120be334a5fa349d56ef14fe58d7828fb968c2d0ef954c8e5411741b1e91ec",
+        "calls": [
+          "(out or err).splitlines",
+          "machine.run",
+          "next",
+          "shutil.which",
+          "x.strip"
+        ],
+        "line": 42,
+        "name": "_refresh_versions.one",
+        "signature": "c: tuple"
+      },
+      {
+        "ast_sha256": "ddac3e1be7e054ca75262ca77ade96dbe6e304f2905370f0a7eb64e199bcaf9b",
+        "calls": [
+          "dict",
+          "threading.Thread",
+          "threading.Thread(target=_refresh_versions, daemon=True).start",
+          "time.time"
+        ],
+        "line": 55,
+        "name": "versions",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "4066049f3e42532e072c53db553e634bef44967bf0ad985a740346511c64608c",
+        "calls": [
+          "endpoint.rstrip",
+          "isinstance",
+          "json.loads",
+          "json.loads(r.read()).get",
+          "r.read",
+          "urllib.request.urlopen"
+        ],
+        "line": 63,
+        "name": "ollama_models",
+        "signature": "endpoint: str"
+      },
+      {
+        "ast_sha256": "13caf00575ad48ef7f8313787a837add6cfa5c8d7afbeff98a34d46a4d8e5888",
+        "calls": [
+          "base.glob",
+          "base.is_dir",
+          "d.group",
+          "d.group(1).strip",
+          "f.read_text",
+          "out.append",
+          "re.search",
+          "sorted",
+          "str"
+        ],
+        "line": 71,
+        "name": "_skills",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "7bbb727bf2926395f0af9572eb702b2d195f51760dea56cba5d0c3ce63fe9b50",
+        "calls": [
+          "f.read_text",
+          "g.get",
+          "hooks.items",
+          "isinstance",
+          "json.loads",
+          "json.loads(f.read_text(encoding='utf-8')).get",
+          "len",
+          "out.append",
+          "str"
+        ],
+        "line": 81,
+        "name": "_hooks",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "8fe1ea43ba8ef4abe4367fc0b8ccce6e8af18ae57e35652c6b535bedf1872516",
+        "calls": [
+          "(HOME / '.claude.json').read_text",
+          "(cfg or {}).get",
+          "(sup or {}).get",
+          "AGENT_SUPPORT.get",
+          "_hooks",
+          "_skills",
+          "add",
+          "bool",
+          "c.get",
+          "count.get",
+          "d.get",
+          "declared.items",
+          "isinstance",
+          "item.get",
+          "json.loads",
+          "json.loads((HOME / '.claude.json').read_text(encoding='utf-8')).get",
+          "m.get",
+          "o.get",
+          "ollama_models",
+          "registry.list_api_connections",
+          "registry.list_founder_ecosystem_items",
+          "registry.list_mcp_connections",
+          "remote.items",
+          "remote.setdefault",
+          "rows.append",
+          "s.get",
+          "shutil.which",
+          "srv.get",
+          "str",
+          "svc.get",
+          "t.get",
+          "ver.get",
+          "versions"
+        ],
+        "line": 95,
+        "name": "resources",
+        "signature": "registry: Any, endpoint: str, native: list[dict[str, Any]], sessions: list[dict[str, Any]], machines: list[dict[str, Any]]"
+      },
+      {
+        "ast_sha256": "25bbdcdaaa27c85859cd4b4f7a5110e33046ba5777ee1bd2bd797f5bc0d94907",
+        "calls": [
+          "rows.append"
+        ],
+        "line": 100,
+        "name": "resources.add",
+        "signature": "rid: str, name: str, kind: str, **kw: Any"
+      },
+      {
+        "ast_sha256": "67e3dd9364f6159f32d9b78e5ceab5e2144971c4bbe1165db5e53ec7157267a0",
+        "calls": [
+          "(Path(e.path) / '.git').exists",
+          "HINTS.items",
+          "Path",
+          "Path(d['path']).is_dir",
+          "dict",
+          "e.is_dir",
+          "e.is_junction",
+          "e.name.startswith",
+          "os.path.normcase",
+          "os.scandir",
+          "out.append",
+          "rx.search"
+        ],
+        "line": 151,
+        "name": "collections",
+        "signature": "declared: list[dict[str, Any]]"
+      },
+      {
+        "ast_sha256": "da0d69a7e5d8a4d5c14cd1c1fe0f880c69eaecb2b226d6680ad2786ea95152dd",
+        "calls": [
+          "a.startswith",
+          "b.rstrip",
+          "os.path.abspath",
+          "os.path.normcase"
+        ],
+        "line": 168,
+        "name": "inside",
+        "signature": "path: str, folder: str"
+      },
+      {
+        "ast_sha256": "174a5a644770d8e149c00af3d21093f18c69317d1a7d1b27f16b7de20311bea5",
+        "calls": [
+          "Path",
+          "any",
+          "attached.update",
+          "bool",
+          "by_path.get",
+          "dict",
+          "inside",
+          "isinstance",
+          "len",
+          "link.get",
+          "links.get",
+          "m.get",
+          "max",
+          "os.path.normcase",
+          "out.append",
+          "p.get",
+          "registry.list_projects",
+          "s.get",
+          "set",
+          "sum",
+          "t.get"
+        ],
+        "line": 173,
+        "name": "projects",
+        "signature": "registry: Any, links: dict[str, Any], repos: list[dict[str, Any]], sessions: list[dict[str, Any]], terminals: list[dict[str, Any]], missions: list[dict[str, Any]]"
+      },
+      {
+        "ast_sha256": "81d073e1710038f9b6202d49e8b48d160c6fd975753dfc3fc116e25aec63f12e",
+        "calls": [
+          "(HOME / '.claude' / 'mcp-needs-auth-cache.json').read_text",
+          "a.get",
+          "add",
+          "agents._ts",
+          "bool",
+          "g.get",
+          "isinstance",
+          "json.loads",
+          "m.get",
+          "machine.disks",
+          "registry.list_mcp_connections",
+          "rows.append",
+          "s.get",
+          "seen.get",
+          "sorted",
+          "str",
+          "str(d['percent']).replace",
+          "str(s.get('status', '')).upper",
+          "t.get",
+          "time.time",
+          "verdict.upper",
+          "w.get"
+        ],
+        "line": 192,
+        "name": "interventions",
+        "signature": "registry: Any, terminals: list[dict[str, Any]], sessions: list[dict[str, Any]], approvals: list[dict[str, Any]], missions: list[dict[str, Any]], governed: list[dict[str, Any]], machines: list[dict[str, Any]], seen: dict[str, float]"
+      },
+      {
+        "ast_sha256": "214a34f78f131e8d210abe93661be53485bf33410356867667fd2b6c96408276",
+        "calls": [
+          "bool",
+          "rows.append",
+          "seen.get"
+        ],
+        "line": 196,
+        "name": "interventions.add",
+        "signature": "iid: str, kind: str, level: str, title: str, source: str, at: float | None, target: str, authority: str, **kw: Any"
+      },
+      {
+        "ast_sha256": "9a51d44b2216c3dcbe34dbfe5638e3091c27c675c9666defc8816dc1d4ad7526",
+        "calls": [
+          "agents.list_sessions",
+          "any",
+          "bool",
+          "dict",
+          "len",
+          "out.append",
+          "row.get",
+          "row.update",
+          "s.get",
+          "shutil.which",
+          "str",
+          "sum"
+        ],
+        "line": 241,
+        "name": "observed_adapters",
+        "signature": "rows: list[dict[str, Any]]"
+      }
+    ],
+    "git_blob": "33866790f2b1330092c6c778e1f4d61ac2a79a67",
+    "historical_path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/backend/workstation/inventory.py",
+    "historical_refs": [
+      "refs/heads/convergence/reunification-canonique-20261228",
+      "refs/heads/ui-r02-extended",
+      "refs/heads/ui-r03-rust-workstation",
+      "refs/heads/ui-r04-refoundation",
+      "refs/heads/ui-r05-guidage",
+      "refs/heads/ui-r06-raccordement-p1",
+      "refs/heads/ui-r08-build01-workspace-foundation",
+      "refs/heads/ui-r08-build02-home-work-control",
+      "refs/heads/ui-r08-build03-multiproject-workspace",
+      "refs/heads/ui-r08-build04-agents-assistants-control",
+      "refs/heads/ui-r08-build05-project-organisation",
+      "refs/heads/ui-r08-build06-bis-stabilisation",
+      "refs/heads/ui-r08-build06-native-organs",
+      "refs/heads/ui-r08-build07-assisted-governance",
+      "refs/heads/ui-r08-build07-bis-stabilisation",
+      "refs/heads/ui-r08-build08-global-convergence",
+      "refs/heads/ui-r08-final-stabilisation",
+      "refs/remotes/origin/convergence/reunification-canonique-20261228",
+      "refs/remotes/origin/ui-r02-extended",
+      "refs/remotes/origin/ui-r03-rust-workstation",
+      "refs/remotes/origin/ui-r04-refoundation",
+      "refs/remotes/origin/ui-r05-guidage",
+      "refs/remotes/origin/ui-r06-raccordement-p1",
+      "refs/remotes/origin/ui-r08-build01-workspace-foundation",
+      "refs/remotes/origin/ui-r08-build02-home-work-control",
+      "refs/remotes/origin/ui-r08-build03-multiproject-workspace",
+      "refs/remotes/origin/ui-r08-build04-agents-assistants-control",
+      "refs/remotes/origin/ui-r08-build05-project-organisation",
+      "refs/remotes/origin/ui-r08-build06-bis-stabilisation",
+      "refs/remotes/origin/ui-r08-build06-native-organs",
+      "refs/remotes/origin/ui-r08-build07-assisted-governance",
+      "refs/remotes/origin/ui-r08-build07-bis-stabilisation",
+      "refs/remotes/origin/ui-r08-build08-global-convergence",
+      "refs/remotes/origin/ui-r08-final-stabilisation"
+    ],
+    "import_execution": "NOT_PERFORMED",
+    "imports": [
+      {
+        "level": 0,
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "json",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "os",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "re",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "shutil",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "threading",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "time",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "urllib.request",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "typing",
+        "names": [
+          "Any"
+        ]
+      },
+      {
+        "level": 1,
+        "module": "",
+        "names": [
+          "agents",
+          "gitinfo",
+          "machine"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "concurrent.futures",
+        "names": [
+          "ThreadPoolExecutor"
+        ]
+      }
+    ],
+    "local_destination_exists": false,
+    "native_integration": "OPEN",
+    "native_owner": "UNRESOLVED",
+    "restored_path": "P1_SYNC\\RESTORATION\\NATIVE20CD\\C1_RESOURCES\\33866790f2b1330092c6c778e1f4d61ac2a79a67\\apps\\p1_governance_console\\backend\\workstation\\inventory.py",
+    "source_sha256": "a59e255621200c6858f7cc5deba9ad20b8ca0939aa42c03ce1bbd99c11601399",
+    "static_effect_indicators": [
+      "DYNAMIC_EXECUTION",
+      "FILESYSTEM_MUTATION",
+      "NETWORK_ACCESS",
+      "PROCESS_CONTROL"
+    ]
+  },
+  {
+    "automatic_activation": false,
+    "block": "C1_RESOURCES",
+    "compilation": "PASS",
+    "dossier_ids": [
+      "06bca96b8450f8a116cf305945a94e652b32baa07de60649ac62da3fe0c30179",
+      "0a40ce7a9f18e4d7777fadc413dc764c520f678714fb0f3cf6c377f8c1916bdb",
+      "0b1661058c04fadec89519d0d9268d91018fe91ab0c53c7345bd5ae4eee0fcfc",
+      "1308708061a7281bdcfce41eefc6a4f02819dca33473b2f293f9ca93f7aee615",
+      "3668ca4ae9a61fb65ff4b35acc3c3536fe4564c1eeecae12faa5741e1b453b6c",
+      "39332fa81ab58c2d039735442b8e56d756b686b16ab61f11a2020432f90f2631",
+      "3c8b20691b10ff2cb618448cc92ff73d79a628527d8599b25ef9bfa788c1d98c",
+      "446dff52e6ae704621c2605cd01e765530b9637dabf51f64fd7c6854c258e962",
+      "5fd035718db3f663a61c0420e13e2b85531e10d8a92fdb9b2d8eca4b1a8054c4",
+      "608c1d4aab049a29d1389dee1c5bb89ce5d0832dd1c0403ab90691ce25750ea0",
+      "68db7ec84bd29e0e00c54835cbc65205f582aa095e1b2429670203db4f29a59e",
+      "6e8400343df045137fa3e1f470e9bc08089169dc950487b9f609bd9f20ef5738",
+      "75def7ee3e49074b95e4f6b89e49dd5a87f426f0fce144258c1fc989ba091493",
+      "88ff91a938008e7fe2970559de08adce693dc90dd257ca014a62513f0cbf6346",
+      "8f1f85847a4057c838e8b1938eef9b6137d8c5cead854d3dd9a26142af503335",
+      "9b11c8186c2b7c85aead9b7cd8574e5fd6a4e58790735ef73f9ab461b9c8083e",
+      "9ed341712f86ca84f4adafe1074e16e6d226f3466796916b1f079b936599bb40",
+      "a3b05e215d191cd308d434b8b6ca956aa3107b521beff56e513b62923f65ae95",
+      "b40f5469462db6408226da8f32635bd9e2d332984ec14d2540d758b3243e2e42",
+      "b854d10f34d650c2b3bc37d45a314380bfa17808b21b407d19f6518d92e0e9f1",
+      "bdc805c36b19254b2860b60675de974bd89de7b34709f7b0a08b62b632c24a6b",
+      "be0439f7b109f2a76691354856a3d6e615c4f72eff911f01be7445ef36ec0cb5",
+      "cad5caa647e40b8682daae432a582c9c304acf7371a3d6fea42fe3256f4b40d4",
+      "cd2b13b6475544bbbdbc8bb26b707d7aed3d84ea0e5eab0c904ea5c34aa9d5af"
+    ],
+    "exact_local_functions": 0,
+    "functions": [
+      {
+        "ast_sha256": "445d4b6ee845420a2077f68eef2c4edf70af9a188ab6b4484a87e77f91bc63f7",
+        "calls": [
+          "r.stderr.decode",
+          "r.stdout.decode",
+          "shutil.which",
+          "subprocess.run",
+          "type"
+        ],
+        "line": 21,
+        "name": "run",
+        "signature": "argv: list[str], timeout: float=12, cwd: str | None=None, env: dict[str, str] | None=None"
+      },
+      {
+        "ast_sha256": "a5a913ce4d2e585de04e2c33f4e697575d62a70ff921cc194fb908756f80af29",
+        "calls": [
+          "threading.Lock"
+        ],
+        "line": 37,
+        "name": "_Gpu.__init__",
+        "signature": "self"
+      },
+      {
+        "ast_sha256": "ed74be764b359f81b9d55019241f136f9119d724727df5294dbf092409bccd62",
+        "calls": [
+          "max",
+          "min",
+          "per.get",
+          "per.values",
+          "re.sub",
+          "round",
+          "time.sleep",
+          "time.time",
+          "win32pdh.AddEnglishCounter",
+          "win32pdh.CollectQueryData",
+          "win32pdh.GetFormattedCounterArray",
+          "win32pdh.GetFormattedCounterArray(self.counter, win32pdh.PDH_FMT_DOUBLE).items",
+          "win32pdh.OpenQuery"
+        ],
+        "line": 40,
+        "name": "_Gpu.read",
+        "signature": "self"
+      },
+      {
+        "ast_sha256": "e9ba7e924f1a4667597df38934e2b1caf480451c379780d7720e923e99e8f698",
+        "calls": [
+          "GPU.read",
+          "_cpu.update",
+          "max",
+          "min",
+          "psutil.cpu_times",
+          "psutil.virtual_memory",
+          "round",
+          "time.time"
+        ],
+        "line": 69,
+        "name": "telemetry",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "aabf051f6407d5f43ff43c15d9258c051399a920e491d6292f6592f119c7acdd",
+        "calls": [
+          "item.update",
+          "out.append",
+          "psutil.disk_partitions",
+          "psutil.disk_usage"
+        ],
+        "line": 82,
+        "name": "disks",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "3042fb23577f35f20ef471c076882a4402addc8a605dcb9726e3512735bfef42",
+        "calls": [
+          "str",
+          "str(winreg.QueryValueEx(k, name)[0]).strip",
+          "winreg.OpenKey",
+          "winreg.QueryValueEx"
+        ],
+        "line": 97,
+        "name": "_registry",
+        "signature": "path: str, name: str"
+      },
+      {
+        "ast_sha256": "b424e5e69ebc882d5fdeff13fc5a241631d78a0755c51a59fb1f9024d285dabb",
+        "calls": [
+          "_registry",
+          "names.append",
+          "range"
+        ],
+        "line": 106,
+        "name": "_gpus",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "67a406b769e3078b6e00f1ca55f9c4947cce1cbaff2c0928011e42251744a7d3",
+        "calls": [
+          "_gpus",
+          "_registry",
+          "disks",
+          "platform.machine",
+          "platform.processor",
+          "platform.release",
+          "platform.system",
+          "platform.version",
+          "psutil.boot_time",
+          "psutil.cpu_count",
+          "psutil.sensors_battery",
+          "socket.gethostname",
+          "telemetry"
+        ],
+        "line": 116,
+        "name": "identity",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "39c21bbe4185e340b11dc6af3c759b7bca9d3c2a82eb768a4630064e369d0d9c",
+        "calls": [
+          "OSError",
+          "ctypes.WinDLL",
+          "ctypes.addressof",
+          "ctypes.byref",
+          "ctypes.c_ulong",
+          "ctypes.create_string_buffer",
+          "len",
+          "ntdll.NtQuerySystemInformation",
+          "raw[start:start + length].decode",
+          "struct.unpack_from",
+          "time.time"
+        ],
+        "line": 128,
+        "name": "_proc_sample",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "32b693a2e1e49ff6071f6319fa06758c5d5aea45ccf817ffef2c00c569ccfe15",
+        "calls": [
+          "_proc.update",
+          "_proc_sample",
+          "before.get",
+          "items.append",
+          "items.sort",
+          "len",
+          "max",
+          "psutil.cpu_count",
+          "round",
+          "rows.items",
+          "time.sleep",
+          "time.time"
+        ],
+        "line": 156,
+        "name": "processes",
+        "signature": "limit: int=80"
+      },
+      {
+        "ast_sha256": "0def5829b5d5e49ce6e3de2dd2e497d2a0c4b27deb89fbaa8bf501b8f21c991d",
+        "calls": [
+          "int",
+          "p['name'].lower",
+          "range",
+          "seen.values",
+          "sorted",
+          "str",
+          "val",
+          "winreg.EnumKey",
+          "winreg.OpenKey",
+          "winreg.QueryInfoKey",
+          "winreg.QueryValueEx"
+        ],
+        "line": 178,
+        "name": "programs",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "2b6e8198c559a8ddebd47b2349d5740c8c6132737e9a40802efbf5ea20ad5ee1",
+        "calls": [
+          "winreg.QueryValueEx"
+        ],
+        "line": 189,
+        "name": "programs.val",
+        "signature": "name: str"
+      },
+      {
+        "ast_sha256": "8436b544b89cd3602ba38e11310d7fd59dd93faec737c4665f95a46906808288",
+        "calls": [
+          "out.append",
+          "psutil.win_service_iter",
+          "s.display_name",
+          "s.name",
+          "s.pid",
+          "s.start_type",
+          "s.status",
+          "s['label'].lower",
+          "sorted"
+        ],
+        "line": 202,
+        "name": "services",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "691b58eb7a3581ec0dff706287444e3c63254da15876c8e82b7fa8f9821a3fb3",
+        "calls": [
+          "VPN_HINT.search",
+          "addrs.get",
+          "bool",
+          "listening.append",
+          "names.get",
+          "psutil.Process",
+          "psutil.Process(c.pid).name",
+          "psutil.net_connections",
+          "psutil.net_if_addrs",
+          "psutil.net_if_stats",
+          "psutil.net_io_counters",
+          "sorted",
+          "stats.items"
+        ],
+        "line": 215,
+        "name": "network",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "7ee31422aa800e48f892b2120a32757740b7332c025678dea460894cde8d42a3",
+        "calls": [
+          "bool",
+          "isinstance",
+          "json.loads",
+          "network",
+          "out.strip",
+          "run",
+          "shutil.which"
+        ],
+        "line": 235,
+        "name": "vpn",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "630b029d6f22fff07e8f1ed1687a79c1cf6be9308531d614b249d961243143fa",
+        "calls": [
+          "json.loads",
+          "out.splitlines",
+          "rows.append",
+          "run"
+        ],
+        "line": 247,
+        "name": "_docker_rows",
+        "signature": "args: list[str]"
+      },
+      {
+        "ast_sha256": "2119d39d2ed8004e50d7fa8984c31ca35fef49fadb7e1fcf52b2ef514b13a56c",
+        "calls": [
+          "_docker_rows",
+          "out.strip",
+          "run",
+          "shutil.which"
+        ],
+        "line": 260,
+        "name": "docker",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "7188c6711b124d50bd55f9460f30a44b5a7cf53a579a8790c38ddfb6fa644819",
+        "calls": [
+          "isinstance",
+          "json.loads",
+          "len",
+          "line.replace",
+          "line.replace('*', ' ').strip",
+          "line.strip",
+          "r.stdout.decode",
+          "r.stdout.decode('utf-16-le', 'replace').replace",
+          "r.stdout.decode('utf-16-le', 'replace').replace('\\ufeff', '').replace",
+          "re.split",
+          "run",
+          "shutil.which",
+          "subprocess.run",
+          "text.splitlines",
+          "text.strip"
+        ],
+        "line": 269,
+        "name": "virtual_machines",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "847a64de9998af87dc1ea4386efbc36eea61598ef5c5240309bfbdc4e7f580af",
+        "calls": [
+          "dict",
+          "enumerate",
+          "items.append",
+          "len",
+          "line.strip",
+          "line[a:b].strip",
+          "m.start",
+          "next",
+          "out.splitlines",
+          "re.finditer",
+          "run",
+          "set",
+          "x.split",
+          "x.split('\\r')[-1].rstrip",
+          "x.strip",
+          "zip"
+        ],
+        "line": 290,
+        "name": "updates",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "2c38dc16a53f2e1b7f892f413adf30f10f1f1588a027bd91957d63c63d698d1e",
+        "calls": [
+          "Path",
+          "e.is_dir",
+          "e.is_junction",
+          "e.is_symlink",
+          "e.stat",
+          "os.scandir",
+          "stack.append",
+          "stack.pop",
+          "time.time"
+        ],
+        "line": 309,
+        "name": "_size",
+        "signature": "path: Path, deadline: float"
+      },
+      {
+        "ast_sha256": "a45c81507470641e8bc53240a805f42b2768b7034d2a70baa54224b3f1159ed7",
+        "calls": [
+          "Path",
+          "_size",
+          "all",
+          "children.append",
+          "e.is_dir",
+          "e.is_file",
+          "e.is_junction",
+          "e.is_symlink",
+          "e.stat",
+          "enumerate",
+          "len",
+          "list",
+          "max",
+          "min",
+          "os.scandir",
+          "sorted",
+          "str",
+          "sum",
+          "time.time",
+          "type"
+        ],
+        "line": 333,
+        "name": "storage",
+        "signature": "path: Path, seconds: float=12"
+      },
+      {
+        "ast_sha256": "444db17134cb20271c8e84ae09e2104d5d344f6290f710f621d884a554edd76b",
+        "calls": [
+          "Dispatch",
+          "Dispatch('Shell.Application').NameSpace",
+          "Dispatch('Shell.Application').NameSpace(10).Items",
+          "enumerate",
+          "it.ExtendedProperty",
+          "pythoncom.CoInitialize",
+          "pythoncom.CoUninitialize",
+          "shell.SHQueryRecycleBin",
+          "str",
+          "type"
+        ],
+        "line": 350,
+        "name": "recycle_bin",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "d9af3e279cf60fc1df6f964155ccc60dddfcb9779b925fdc8774c30771d3e408",
+        "calls": [
+          "Path",
+          "_size",
+          "items.append",
+          "min",
+          "os.environ.get",
+          "p.is_dir",
+          "recycle_bin",
+          "str",
+          "time.time"
+        ],
+        "line": 366,
+        "name": "cleanup_candidates",
+        "signature": ""
+      },
+      {
+        "ast_sha256": "d7e7265d297b560facdb91ab780f03c1dfdef8897dac630e77bcf03bfca4729e",
+        "calls": [
+          "round",
+          "socket.create_connection",
+          "time.time",
+          "type"
+        ],
+        "line": 382,
+        "name": "probe",
+        "signature": "host: str, port: int, timeout: float=2.0"
+      }
+    ],
+    "git_blob": "6a8ce2a29bd152a5ebc426a6d8a1f7b31df38f65",
+    "historical_path": "assembly/g1_g2_runtime_v1/apps/p1_governance_console/backend/workstation/machine.py",
+    "historical_refs": [
+      "refs/heads/convergence/reunification-canonique-20261228",
+      "refs/heads/ui-r02-extended",
+      "refs/heads/ui-r03-rust-workstation",
+      "refs/heads/ui-r04-refoundation",
+      "refs/heads/ui-r05-guidage",
+      "refs/heads/ui-r06-raccordement-p1",
+      "refs/heads/ui-r08-build01-workspace-foundation",
+      "refs/heads/ui-r08-build02-home-work-control",
+      "refs/heads/ui-r08-build03-multiproject-workspace",
+      "refs/heads/ui-r08-build04-agents-assistants-control",
+      "refs/heads/ui-r08-build05-project-organisation",
+      "refs/heads/ui-r08-build06-bis-stabilisation",
+      "refs/heads/ui-r08-build06-native-organs",
+      "refs/heads/ui-r08-build07-assisted-governance",
+      "refs/heads/ui-r08-build07-bis-stabilisation",
+      "refs/heads/ui-r08-build08-global-convergence",
+      "refs/heads/ui-r08-final-stabilisation",
+      "refs/remotes/origin/convergence/reunification-canonique-20261228",
+      "refs/remotes/origin/ui-r02-extended",
+      "refs/remotes/origin/ui-r03-rust-workstation",
+      "refs/remotes/origin/ui-r04-refoundation",
+      "refs/remotes/origin/ui-r05-guidage",
+      "refs/remotes/origin/ui-r06-raccordement-p1",
+      "refs/remotes/origin/ui-r08-build01-workspace-foundation",
+      "refs/remotes/origin/ui-r08-build02-home-work-control",
+      "refs/remotes/origin/ui-r08-build03-multiproject-workspace",
+      "refs/remotes/origin/ui-r08-build04-agents-assistants-control",
+      "refs/remotes/origin/ui-r08-build05-project-organisation",
+      "refs/remotes/origin/ui-r08-build06-bis-stabilisation",
+      "refs/remotes/origin/ui-r08-build06-native-organs",
+      "refs/remotes/origin/ui-r08-build07-assisted-governance",
+      "refs/remotes/origin/ui-r08-build07-bis-stabilisation",
+      "refs/remotes/origin/ui-r08-build08-global-convergence",
+      "refs/remotes/origin/ui-r08-final-stabilisation"
+    ],
+    "import_execution": "NOT_PERFORMED",
+    "imports": [
+      {
+        "level": 0,
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "json",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "os",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "platform",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "re",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "shutil",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "socket",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "subprocess",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "threading",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "time",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "typing",
+        "names": [
+          "Any"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "psutil",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "ctypes",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "struct",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "winreg",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "winreg",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "pythoncom",
+        "names": []
+      },
+      {
+        "level": 0,
+        "module": "win32com.client",
+        "names": [
+          "Dispatch"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "win32com.shell",
+        "names": [
+          "shell"
+        ]
+      },
+      {
+        "level": 0,
+        "module": "win32pdh",
+        "names": []
+      }
+    ],
+    "local_destination_exists": false,
+    "native_integration": "OPEN",
+    "native_owner": "UNRESOLVED",
+    "restored_path": "P1_SYNC\\RESTORATION\\NATIVE20CD\\C1_RESOURCES\\6a8ce2a29bd152a5ebc426a6d8a1f7b31df38f65\\apps\\p1_governance_console\\backend\\workstation\\machine.py",
+    "source_sha256": "a98a1782c8ac044f280d0e444f66eec6e75031c82f8982fcf7c7a9352ca5c1cd",
+    "static_effect_indicators": [
+      "FILESYSTEM_MUTATION",
+      "NETWORK_ACCESS",
+      "PROCESS_EXECUTION"
+    ]
+  }
+]
