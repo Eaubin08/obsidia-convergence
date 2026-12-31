@@ -1,0 +1,264 @@
+{
+  "status": "PASS",
+  "release": "HOLD",
+  "checks": [
+    "disk",
+    "native11d_present",
+    "target_absent",
+    "no_collision",
+    "fresh_native08",
+    "native_dependency_policy_preserved",
+    "native_strict_policy_preserved",
+    "complete_observation_accepted",
+    "missing_observation_refused",
+    "duplicate_observation_refused",
+    "nonseparate_observation_refused",
+    "failed_observation_refused",
+    "empty_case_set_not_qualified",
+    "behavioral_receipt_persisted",
+    "all_original_units_accounted",
+    "behavioral_cases_present",
+    "no_false_behavioral_qualification",
+    "candidate_not_applied",
+    "behavioral_receipt_idempotent",
+    "native_records_resolved",
+    "foreign_composition_receipt_not_accepted",
+    "analytical_receipt_not_execution_authority",
+    "behavioral_receipt_survives_restart",
+    "no_premature_closure",
+    "runtime_unchanged"
+  ],
+  "behavioral_qualification": {
+    "status": "QUALIFIED_ON_OBSERVED_CASES",
+    "contract_sha256": "74dcf7112e1d63a8d026c9e160db16ce7af38cb4c2ebec724ba416caa67bb2ca",
+    "inventory_count": 2,
+    "represented_count": 2,
+    "unrepresented_units": [],
+    "uncovered_functions": [],
+    "missing_dependencies": [],
+    "protected_missing": [],
+    "open_divergences": [],
+    "composition": {
+      "etape": "COMPOSER",
+      "source": "def increment(x):\n    return x + 1\n\n\ndef double(x):\n    return x * 2\n",
+      "source_sha256": "d84d6497a158ddf47c38c2ec302b373b5693dde5226a1b2799198b6c3513c076",
+      "provenance": [
+        {
+          "nom_compose": "increment",
+          "unite": "LAB-A@1:calc.py:increment",
+          "represente": [
+            "LAB-A@1:calc.py:increment"
+          ],
+          "empreinte_source": "444e3621228e07b1c4b7bfa1b5a96e74e5b2dbfcc3473d413ae87f65dc36aa60",
+          "renomme": false
+        },
+        {
+          "nom_compose": "double",
+          "unite": "LAB-B@1:calc.py:double",
+          "represente": [
+            "LAB-B@1:calc.py:double"
+          ],
+          "empreinte_source": "04e22ce6055a7a531afd12a049f12cc0d78b84bece0f559023fb4ae67917b31b",
+          "renomme": false
+        }
+      ],
+      "ecartees": [],
+      "decisions": {},
+      "noms": {
+        "LAB-A@1:calc.py:increment": "increment",
+        "LAB-B@1:calc.py:double": "double"
+      },
+      "applique": false
+    },
+    "original_observations": [
+      {
+        "unit": "LAB-A@1:calc.py:increment",
+        "original_name": "increment",
+        "composed_name": "increment",
+        "observation": {
+          "source_sha256": "ef5a27225d03a7d641e088a59b05a7c587901ee4207caf6a5444bf3b61f2fb0a",
+          "cases_sha256": "6072aad618589c9dd17dc3f314fe5cf003815efdb71dcdd236cc93be810de3af",
+          "native_result": {
+            "status": "ALL_PASS",
+            "load_error": null,
+            "results": [
+              {
+                "name": "increment-positive",
+                "status": "PASS",
+                "detail": "",
+                "observation": "SEPAREE"
+              },
+              {
+                "name": "increment-negative",
+                "status": "PASS",
+                "detail": "",
+                "observation": "SEPAREE"
+              }
+            ],
+            "observation_separee_uniquement": true,
+            "cas_non_separes": [],
+            "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + groupe de contr\u00f4le (famille : m\u00e9moire 1 Go, 96 t\u00e2ches, un c\u0153ur) + prlimit + racine minimale en lecture seule (/usr seul, sans partage Windows), /tmp de 32 Mo + aucune capacit\u00e9 + appels syst\u00e8me sur liste d'autorisation + juge s\u00e9par\u00e9 du candidat ; PAS un confinement complet (noyau partag\u00e9)",
+            "limite_s": 15,
+            "candidat_sha256": "ef5a27225d03a7d641e088a59b05a7c587901ee4207caf6a5444bf3b61f2fb0a",
+            "cas_sha256": "6072aad618589c9dd17dc3f314fe5cf003815efdb71dcdd236cc93be810de3af"
+          },
+          "qualified": true,
+          "unconfined_fallback": false
+        }
+      },
+      {
+        "unit": "LAB-B@1:calc.py:double",
+        "original_name": "double",
+        "composed_name": "double",
+        "observation": {
+          "source_sha256": "0adcb531f78a384cb8bbd8939cd48524aab0dcfd4aa17deca3d3eef5598e809e",
+          "cases_sha256": "f8915d4467a37f57e87b03884b2bd0f388c8655bf0e51c6998e9ce81c40af80c",
+          "native_result": {
+            "status": "ALL_PASS",
+            "load_error": null,
+            "results": [
+              {
+                "name": "double-positive",
+                "status": "PASS",
+                "detail": "",
+                "observation": "SEPAREE"
+              },
+              {
+                "name": "double-negative",
+                "status": "PASS",
+                "detail": "",
+                "observation": "SEPAREE"
+              }
+            ],
+            "observation_separee_uniquement": true,
+            "cas_non_separes": [],
+            "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + groupe de contr\u00f4le (famille : m\u00e9moire 1 Go, 96 t\u00e2ches, un c\u0153ur) + prlimit + racine minimale en lecture seule (/usr seul, sans partage Windows), /tmp de 32 Mo + aucune capacit\u00e9 + appels syst\u00e8me sur liste d'autorisation + juge s\u00e9par\u00e9 du candidat ; PAS un confinement complet (noyau partag\u00e9)",
+            "limite_s": 15,
+            "candidat_sha256": "0adcb531f78a384cb8bbd8939cd48524aab0dcfd4aa17deca3d3eef5598e809e",
+            "cas_sha256": "f8915d4467a37f57e87b03884b2bd0f388c8655bf0e51c6998e9ce81c40af80c"
+          },
+          "qualified": true,
+          "unconfined_fallback": false
+        }
+      }
+    ],
+    "composed_observation": {
+      "source_sha256": "d84d6497a158ddf47c38c2ec302b373b5693dde5226a1b2799198b6c3513c076",
+      "cases_sha256": "009af889e02a19548e307e7ef9b8c372ce22e6f885418ede39c12e89e5e0d1ad",
+      "native_result": {
+        "status": "ALL_PASS",
+        "load_error": null,
+        "results": [
+          {
+            "name": "0-increment-positive",
+            "status": "PASS",
+            "detail": "",
+            "observation": "SEPAREE"
+          },
+          {
+            "name": "1-increment-negative",
+            "status": "PASS",
+            "detail": "",
+            "observation": "SEPAREE"
+          },
+          {
+            "name": "2-double-positive",
+            "status": "PASS",
+            "detail": "",
+            "observation": "SEPAREE"
+          },
+          {
+            "name": "3-double-negative",
+            "status": "PASS",
+            "detail": "",
+            "observation": "SEPAREE"
+          }
+        ],
+        "observation_separee_uniquement": true,
+        "cas_non_separes": [],
+        "isolation": "WSL_NAMESPACES_UTILISATEUR_MONTAGE_PID_RESEAU + groupe de contr\u00f4le (famille : m\u00e9moire 1 Go, 96 t\u00e2ches, un c\u0153ur) + prlimit + racine minimale en lecture seule (/usr seul, sans partage Windows), /tmp de 32 Mo + aucune capacit\u00e9 + appels syst\u00e8me sur liste d'autorisation + juge s\u00e9par\u00e9 du candidat ; PAS un confinement complet (noyau partag\u00e9)",
+        "limite_s": 15,
+        "candidat_sha256": "d84d6497a158ddf47c38c2ec302b373b5693dde5226a1b2799198b6c3513c076",
+        "cas_sha256": "009af889e02a19548e307e7ef9b8c372ce22e6f885418ede39c12e89e5e0d1ad"
+      },
+      "qualified": true,
+      "unconfined_fallback": false
+    },
+    "case_count": 4,
+    "candidate_applied": false,
+    "general_equivalence_proven": false,
+    "independent_security_qualification": false,
+    "authority": "NONE",
+    "execution_authorized": false,
+    "release": "HOLD",
+    "scope": "FIXED_LAB_CORPUS"
+  },
+  "native_record_correlation": {
+    "status": "HOLD_RECORD_CORRELATION",
+    "binding_ref": "LAB-N13-BINDING",
+    "receipt_ref": "LAB-N13-RECEIPT",
+    "binding_current": true,
+    "identity_fields": [
+      "composition_ref",
+      "composition_version",
+      "composition_sha256"
+    ],
+    "matched_records": 0,
+    "binding": {
+      "ref": "LAB-N13-BINDING",
+      "version": 1,
+      "binding": {
+        "authority": "NONE",
+        "chantier": "LAB-A",
+        "composition": "LAB-N13-SOURCE",
+        "composition_sha256": "2305accbda15e5e44b0e42957a3417944fa597ba2ae81e143136f178d443d0a2",
+        "composition_version": 1,
+        "continuity_version": 7,
+        "execution_authorized": false,
+        "policy_version": "P1-NATIVE11B-UNIFIED-1",
+        "release": "HOLD",
+        "run": "LAB-A.C01.R01",
+        "schema": "p1/native11b/binding/1",
+        "session": "ses-3f9b9e9c3d046bc84ff22de8d8c6b0b3"
+      },
+      "continuity_version": 7,
+      "operations": [],
+      "issues": [],
+      "status": "BOUND_FOR_ANALYTICAL_REVIEW",
+      "worker_started": false,
+      "automatic_execution": false,
+      "authority": "NONE",
+      "execution_authorized": false,
+      "release": "HOLD"
+    },
+    "receipt": {
+      "ref": "LAB-N13-RECEIPT",
+      "version": 1,
+      "review": {
+        "authority": "NONE",
+        "execution_authorized": false,
+        "issues": [],
+        "policy_version": "P1-NATIVE11-STRICT-1",
+        "qualification_independante": false,
+        "ref": "LAB-N13-SOURCE",
+        "release": "HOLD",
+        "schema": "p1/native11/review/1",
+        "state_sha256": "2305accbda15e5e44b0e42957a3417944fa597ba2ae81e143136f178d443d0a2",
+        "status": "ANALYTICAL_REVIEW_AVAILABLE",
+        "version": 1
+      }
+    },
+    "binding_sha256": "1bfbd72c48ae46f79613eae2a987655cad8cbaf2e980f468547bdb6962dcca16",
+    "receipt_sha256": "54da63f31f39f93fb365f10266282a79c6c32e6c696d2034f661190f1b556397",
+    "authenticated_execution_proof": false,
+    "udip_authority_granted": false,
+    "worker_started": false,
+    "release": "HOLD"
+  },
+  "operations": [
+    "patrimoine.integration.qualifications.etat",
+    "patrimoine.reunification.qualification.lire",
+    "patrimoine.reunification.qualifier_laboratoire",
+    "patrimoine.run.preuves.correlier"
+  ]
+}
